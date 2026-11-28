@@ -290,7 +290,10 @@ class Chip:
             if not p.free() or p._load is not None: return False
             p.load(i & 3, value); return True
         if _S.HOST_MAP["sram"][0] <= address < sum(_S.HOST_MAP["sram"]):
-            self.sram.write(address - _S.HOST_MAP["sram"][0], value); return True
+            if any(lane.running for lane in self.lanes):
+                return False
+            self.sram.write(address - _S.HOST_MAP["sram"][0], value)
+            return True
         return False
 
     # ---------------------------------------------------------------- pads

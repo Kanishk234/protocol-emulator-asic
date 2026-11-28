@@ -164,6 +164,9 @@ async def test_write_decode(dut):
     assert [(e[2], e[6]) for e in ev] == [(1, 0x3FF), (2, 0x001), (4, 0x2A5)]
     await h.write(HM["dropped"] + 3, [0])
     assert [e[2] for e in h.events("clr_dropped")] == [1 << 3]
+    await h.write(HM["pin_cfg"] + 32 * UT + 17, [0x1234])
+    assert not h.events("pcfg_we")
+    await h.write(HM["run"], [0])
     await h.write(HM["pin_cfg"] + 32 * UT + 17, [0xABCD])
     ev = h.events("pcfg_we")
     assert [(e[2], e[5], e[6]) for e in ev] == [(1 << UT, 17, 0xABCD)]
@@ -279,4 +282,11 @@ async def test_sram_through_the_host_slot(dut):
     assert await h.read(HM["sram"] + 0x10, len(words)) == words
     await h.write(HM["sram"] + 0x1FF, [0x7777])           # the last word
     assert await h.read(HM["sram"] + 0x1FF) == [0x7777]
+    await h.write(HM["run"], [1])
+    await h.write(HM["sram"] + 0x1FF, [0x3456])
+    assert await h.read(HM["sram"] + 0x1FF) == [0x7777]
+    await h.write(HM["run"], [0])
+    assert await h.read(HM["sram"] + 0x1FF) == [0x7777]
+    await h.write(HM["sram"] + 0x1FF, [0x5678])
+    assert await h.read(HM["sram"] + 0x1FF) == [0x5678]
     assert not off_slot, f"SRAM accessed off the host slot at {off_slot[:5]}"

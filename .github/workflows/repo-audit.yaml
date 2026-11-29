@@ -8,6 +8,19 @@ on:
         description: PDForge infrastructure validation correlation token (empty runs normal audit)
         type: string
         default: ''
+      pdforge_mode:
+        description: Separate infrastructure validation from isolated physical experiments
+        type: choice
+        options: [validation, physical]
+        default: validation
+      pdforge_manifest:
+        description: Published isolated physical job manifest
+        type: string
+        default: ''
+      pdforge_manifest_sha256:
+        description: Expected physical manifest content hash
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -26,7 +39,7 @@ jobs:
         run: PYTHONPATH=scripts/ci python -m pytest -q scripts/ci
 
   pdforge:
-    if: inputs.pdforge_token != '' && (github.ref_name == 'autonomous-pd' || startsWith(github.ref_name, 'pdforge/'))
+    if: inputs.pdforge_token != '' && (inputs.pdforge_mode == '' || inputs.pdforge_mode == 'validation') && (github.ref_name == 'autonomous-pd' || startsWith(github.ref_name, 'pdforge/'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     concurrency:
@@ -52,3 +65,14 @@ jobs:
           path: pdforge/.local/remote/
           retention-days: 14
           if-no-files-found: error
+
+  pdforge-physical:
+    if: inputs.pdforge_token != '' && inputs.pdforge_mode == 'physical' && (github.ref_name == 'autonomous-pd' || startsWith(github.ref_name, 'pdforge/'))
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/pdforge-physical.yaml
+    with:
+      token: ${{ inputs.pdforge_token }}
+      manifest: ${{ inputs.pdforge_manifest }}
+      manifest_sha256: ${{ inputs.pdforge_manifest_sha256 }}

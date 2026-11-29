@@ -1,0 +1,62 @@
+name: pdforge-physical
+run-name: PDForge ${{ inputs.token }}
+on:
+  workflow_dispatch:
+    inputs:
+      token:
+        description: Reserved experiment fingerprint
+        required: true
+        type: string
+      manifest:
+        description: Published physical job manifest path
+        required: true
+        type: string
+      manifest_sha256:
+        description: Exact published job manifest SHA-256
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      token:
+        required: true
+        type: string
+      manifest:
+        required: true
+        type: string
+      manifest_sha256:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pdforge-physical-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  physical:
+    if: github.ref_name == 'autonomous-pd' || startsWith(github.ref_name, 'pdforge/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Execute isolated pinned native physical job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PDFORGE_TOKEN: ${{ inputs.token }}
+          PDFORGE_MANIFEST: ${{ inputs.manifest }}
+          PDFORGE_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pdforge.adapters.physical_runner --execute
+      - name: Preserve physical evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdforge-physical-${{ github.run_id }}
+          path: pdforge/.local/physical/results/
+          retention-days: 14
+          if-no-files-found: error

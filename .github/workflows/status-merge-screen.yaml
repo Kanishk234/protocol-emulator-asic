@@ -16,6 +16,7 @@ on:
           - root-mode-b-edge-period-se0
           - root-mode-b-edge-period-se0-a-index
           - root-mode-b-edge-period-se0-a-index-rx
+          - root-mode-b-edge-period-se0-a-index-rx-split-fraction
           - root-mode-b-edge-period-se0-a-index-routine
           - root-mode-synth
           - root-mode-b-edge-synth

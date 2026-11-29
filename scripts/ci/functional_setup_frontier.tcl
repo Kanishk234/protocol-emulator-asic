@@ -17,6 +17,6 @@ puts "TRIPWIRE_FUNCTIONAL_SETUP $corner_name"
 puts "FLOP_DATA_ENDPOINTS [llength $trw_flop_d]"
 puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
 report_checks -path_delay max -to $trw_functional_ends -sort_by_slack \
-    -group_count 5 -endpoint_count 1 -format full_clock_expanded \
+    -group_count 25 -endpoint_count 1 -format full_clock_expanded \
     -fields {slew cap input net fanout} -digits 6 -corner $corner_name
 puts "%OL_END_REPORT"

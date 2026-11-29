@@ -36,6 +36,10 @@ A_INDEX_FOLLOWUPS = {
         'rx_late_select/timer.patch', '11a1ed0e0ef4af98182d8f54ebc14b1aa88a0c049efc3a9fc0cf5b3914ef9241',
         'src/trw_pin_rx.v', '64dc8cfa63541a3d2b002ef816d7990bfd7d8c9422afa5b930bc665f489ac5a6',
     ),
+    A_INDEX + '-rx-split-fraction': (
+        'rx_split_fraction/timer.patch', '1ed6f49c5efb129191e29442e5db24d91c8fb065b88ef3258145d2784b228761',
+        'src/trw_pin_rx.v', 'a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49',
+    ),
     A_INDEX + '-routine': (
         'rt_take/ready.patch', '9ba9e27dbdf61ac20284f943faaeacfe2c83fb4a87ad634f303bbd833401a547',
         'src/trw_lane.v', '12e7b34aaafc12adc930f58e0477ec716809e5f89a0a113f3dbaaa92611dd608',

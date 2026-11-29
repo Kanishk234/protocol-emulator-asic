@@ -72,7 +72,10 @@ def routine_service(image, name, *, reflex_budget=0):
             target = n + 1 + offset
             if not n < target < count:
                 return refuse('Branch must target a later word inside the routine')
-            following.append(target)
+            if _field(word, fields['cond']) == S.BR_COND['always']:
+                following = [target]
+            else:
+                following.append(target)
         if kind == 'SYS':
             if _field(word, fields['fn']) != S.SYS['RET']:
                 return refuse('Only RET is supported among SYS operations')
@@ -82,7 +85,7 @@ def routine_service(image, name, *, reflex_budget=0):
         successors.append(following)
         costs.append((1, int(kind == 'LD'), int(kind == 'ST')))
     # Forward edges form a DAG. Count each instruction on the path with
-    # the largest SRAM traffic, conservatively allowing either branch edge.
+    # the largest SRAM traffic, allowing either edge for conditional branches.
     path_costs = [(0, 0, 0)] * count
     for n in reversed(range(count)):
         tail = max((path_costs[i] for i in successors[n]), key=sum, default=(0, 0, 0))

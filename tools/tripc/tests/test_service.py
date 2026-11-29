@@ -143,6 +143,17 @@ def test_early_return_uses_longest_access_path_and_preserves_store_premise():
         assert branch_trace(image, phase, 0, 35) < branch_trace(image, phase, 1, 35) <= 35
 
 
+def test_unconditional_branch_excludes_skipped_sram_accesses():
+    image = tiny('    br done\n    ld r2, r3\n    ld r2, r3\n    done:\n    ret\n')
+    result = routine_service(image, 'worker')
+    assert result['status'] == 'conditional_bound'
+    assert result['instruction_fetches'] == 2
+    assert result['data_reads'] == 0
+    assert result['bound_clocks'] == 15
+    for phase in range(4):
+        assert branch_trace(image, phase, 0, 15) <= 15
+
+
 def test_report_uses_access_envelope_not_old_step_only_estimate():
     image, report = tripc.compile_file(PROGRAMS / 'i2c_target_eeprom_guard.trw')
     assert '| store_byte | 9 | 10 | ≤ 51 clocks |' in report

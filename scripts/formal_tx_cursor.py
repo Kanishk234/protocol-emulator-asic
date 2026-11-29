@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded reference-clock checks of LEVEL and OE actions."""
+"""Reference-clock and inductive checks of TX cursor and pending actions."""
 import subprocess
 
 from formal_channels import ROOT
@@ -14,6 +14,20 @@ def main():
     check(output, source, 'bounded', 'test_decision', 28)
     check(output, source, 'queued', 'test_second_due', 29)
     check(output, source, 'sync_gap', 'test_decision', 29)
+    clock_properties = (ROOT / 'formal/props/tx_pending_clock.vh').read_text()
+    verify(output, 'pending-clock', source, clock_properties,
+           '-seq 2 -tempinduct -maxsteps 4 -verify', 'Induction step proven: SUCCESS!')
+    due = "pend_v && (eq == 16'hffff) && (er == presc)"
+    clock_faults = (
+        ('frozen', 'eq <= q_inc;', 'eq <= pend_v ? eq : q_inc;'),
+        ('early', due, "pend_v && (eq == 16'hffff)"),
+        ('missing-late', 'assign late_set = tk_late &&', "assign late_set = 1'b0 &&"),
+    )
+    for name, old, new in clock_faults:
+        if source.count(old) != 1:
+            raise ValueError(f'Missing or ambiguous {name} cursor negative control')
+        verify(output, f'pending-clock-{name}', source.replace(old, new),
+               clock_properties, '-seq 8', 'model found: FAIL!')
     guard = 'wire pend_ok = !pend_v || (pend_go && (pend_k != K_START));'
     if source.count(guard) != 1:
         raise ValueError('Expected one pending admission guard')
@@ -26,7 +40,7 @@ def main():
     if source.count(sample) != 1:
         raise ValueError('Expected one SAMPLE dispatch assignment')
     verify(output, 'pending-lost-sample', source.replace(sample, 'smp       <= (tk_now && c_smp);'),
-           properties, '-seq 8', 'model found: FAIL!')
+           clock_properties, '-seq 8', 'model found: FAIL!')
     start = "p_act   <= 1'b1;"
     if source.count(start) != 1:
         raise ValueError('Expected one burst start assignment')
@@ -42,6 +56,26 @@ def main():
         raise ValueError('Expected one cached carrier mask')
     verify(output, 'pending-uncarried', source.replace(carrier_mask, 'nlvx[0]'),
            properties, '-seq 8', 'model found: FAIL!', configurations=(1,))
+    carrier_properties = (ROOT / 'formal/props/tx_carrier_effect.vh').read_text()
+    effects = (
+        ('level', 'oe <= due_oe;', 'oe <= oe;', (0, 1)),
+        ('shift', 'bt_pre - BT_ONE', 'bt_pre', (0, 1)),
+        ('pulse', "ps <= ps - 8'd1;", 'ps <= ps;', (1,)),
+        ('clkgen', "p_sw <= 1'b1;", "p_sw <= 1'b0;", (0, 1)),
+        ('carrier', 'cph <= !cph;', 'cph <= cph;', (1,)),
+    )
+    for mode, old, new, configurations in effects:
+        mutated = source.replace(old, new)
+        if mutated == source:
+            raise ValueError(f'Missing {mode} effect negative control')
+        effect = (ROOT / f'formal/props/tx_{mode}_effect.vh').read_text()
+        if mode != 'carrier':
+            effect = clock_properties + carrier_properties + effect
+        verify(output, f'{mode}-effect-native', source, effect,
+               '-seq 2 -tempinduct -maxsteps 4 -verify', 'Induction step proven: SUCCESS!',
+               configurations=configurations)
+        verify(output, f'{mode}-effect-mutated', mutated, effect,
+               '-seq 12', 'model found: FAIL!', configurations=configurations)
 
 
 def check(output, source, scenario, deadline, depth):
@@ -60,18 +94,24 @@ def check(output, source, scenario, deadline, depth):
 def verify(output, name, source, properties, options, expected, configurations=(0, 1)):
     design = output / f'{name}.v'
     design.write_text(source.replace('endmodule', properties + 'endmodule'))
-    for full in configurations:
+    # Production enables the level cache in both kinds of pin unit.
+    # Retain the default uncached lean instance as additional coverage.
+    variants = [(full, 1) for full in configurations]
+    if 0 in configurations:
+        variants.append((0, 0))
+    for full, cache in variants:
         cmd = (
             f'read_verilog -formal -sv -I src build/formal_tx_cursor/{design.name}; '
-            f'hierarchy -top trw_pin_tx -chparam FULL {full} -chparam USE_LEVEL_CACHE {full}; '
+            f'hierarchy -top trw_pin_tx -chparam FULL {full} -chparam USE_LEVEL_CACHE {cache}; '
             f'prep -top trw_pin_tx; chformal -lower; sat {options} -set-assumes -prove-asserts'
         )
         run = subprocess.run(['yosys', '-QT', '-p', cmd], cwd=ROOT,
-                             check=True, capture_output=True, text=True)
-        (output / f'{name}-{full}.log').write_text(run.stdout + run.stderr)
+                             capture_output=True, text=True)
+        (output / f'{name}-{full}-cache{cache}.log').write_text(run.stdout + run.stderr)
+        run.check_returncode()
         if expected not in run.stdout:
-            raise RuntimeError(f'Unexpected SAT result for {name}, FULL={full}')
-        print(f'{name}, FULL={full}: {expected}')
+            raise RuntimeError(f'Unexpected SAT result for {name}, FULL={full}, cache={cache}')
+        print(f'{name}, FULL={full}, cache={cache}: {expected}')
 
 
 if __name__ == '__main__':

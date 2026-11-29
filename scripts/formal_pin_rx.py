@@ -21,11 +21,18 @@ MUTATIONS={
 }
 
 
-def prepare(root, scratch):
-    for rel in FILES:
+def proof_inputs(root, rtl_dir):
+    return {
+        rel: rtl_dir / Path(rel).name if rtl_dir is not None and rel.startswith('src/') else root / rel
+        for rel in FILES
+    }
+
+
+def prepare(root, scratch, rtl_dir=None):
+    for rel, source in proof_inputs(root, rtl_dir).items():
         target = scratch / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / rel, target)
+        shutil.copyfile(source, target)
     rx = (scratch / 'src/trw_pin_rx.v').read_text()
     if 'input  wire        b_rise,' in rx and 'input  wire        b_fall,' in rx:
         config = scratch / 'formal/pin_rx.sby'
@@ -33,30 +40,31 @@ def prepare(root, scratch):
             'read -formal -sv', 'read -formal -sv -DTRW_RX_SHARED_EDGES', 1))
 
 
-def main(output):
+def main(output, rtl_dir=None):
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     for tool in ['sby','yosys','yosys-abc','z3']:
         if shutil.which(tool) is None:raise RuntimeError('Missing required tool: '+tool)
-    before={p:sha(ROOT/p) for p in FILES}
+    inputs = proof_inputs(ROOT, rtl_dir)
+    before={p:sha(path) for p,path in inputs.items()}
     report={'scope':'Native pin RX + producer; symbolic configuration, synchronized pins, TX commands and release; initial reset then deasserted; overrun output not sticky unit flag',
             'hardware_changed':False,'source_sha256':before,'runner_sha256':sha(__file__),
             'shared_runner_sha256':sha(ROOT/'scripts/formal_channels.py'),'proofs':{},'mutation_controls':{},
             'tool_versions':{t:subprocess.check_output(args,text=True).strip() for t,args in {
                 'yosys':['yosys','-V'],'sby':['sby','--version'],'z3':['z3','--version']}.items()}}
     scratch = output / 'native_sources'
-    prepare(ROOT, scratch)
+    prepare(ROOT, scratch, rtl_dir)
     for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
         report['proofs'][task]=run('pin_rx.sby',scratch/'formal',task,output/task,'PASS',engine)
     for name,(file,old,new) in MUTATIONS.items():
         scratch=output/'mutation_sources'/name
-        prepare(ROOT, scratch)
+        prepare(ROOT, scratch, rtl_dir)
         target=scratch/file;text=target.read_text()
         if text.count(old)!=1:raise RuntimeError('Mutation anchor missing/ambiguous: '+name)
         target.write_text(text.replace(old,new))
         result=run('pin_rx.sby',scratch/'formal','safety',output/('mutation_'+name),'FAIL','abc pdr')
         result['changed_file']=file;result['mutated_source_sha256']=sha(target)
         report['mutation_controls'][name]=result
-    assert before=={p:sha(ROOT/p) for p in FILES},'Native source changed during proof run'
+    assert before=={p:sha(path) for p,path in inputs.items()},'Native source changed during proof run'
     report['native_sources_unchanged']=True
     path=output/'result.json';path.write_text(json.dumps(report,indent=2)+'\n')
     print('Formal RX checks PASS; receipt:',path)
@@ -65,4 +73,6 @@ def main(output):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',default=str(ROOT/'build/formal_pin_rx'))
-    main(parser.parse_args().output)
+    parser.add_argument('--rtl-dir', type=Path, help='Directory containing the exact candidate RTL and headers')
+    args = parser.parse_args()
+    main(args.output, args.rtl_dir)

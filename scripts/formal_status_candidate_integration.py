@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Attempt full pin-unit proof on the scratch candidate; no source adoption."""
+"""Check the status-queue pin-unit candidate or an exact staged follow-up."""
+import argparse
 import json
+from pathlib import Path
 import shutil
 import subprocess
 from formal_channels import ROOT, run, sha
-from formal_pin_unit import FILES, prepare
+from formal_pin_unit import prepare, proof_inputs
 from formal_status_queue import PATCH, verified_sources
 
 
-def main():
-    output=ROOT/'build/formal_status_candidate_integration';scratch=output/'native'
-    before={p:sha(ROOT/p) for p in FILES}
-    _, candidate = verified_sources(ROOT/'src/trw_pin_bs.v')
-    cwd = prepare(scratch, bitsync_source=candidate)
+def main(output, rtl_dir=None):
+    scratch=output/'native'
+    inputs=proof_inputs(rtl_dir)
+    before={p:sha(path) for p,path in inputs.items()}
+    candidate = verified_sources(ROOT/'src/trw_pin_bs.v')[1] if rtl_dir is None else None
+    cwd = prepare(scratch, bitsync_source=candidate, rtl_dir=rtl_dir)
     # The candidate can enqueue the second new status after directly loading the
     # first. Update the historical transition check; the independent list oracle
     # separately checks which token should remain, exact loss, and full priority.
@@ -23,19 +26,27 @@ def main():
     source.write_text(text.replace('endmodule','`include "status_queue_reference.vh"\nendmodule'))
     config=cwd/'pin_unit.sby';text=config.read_text();text+='props/status_queue_reference.vh\n';config.write_text(text)
     report={'scope':'Actual candidate full pin unit with qualified cache parameters and explicit static interface premises; all native assertions and independent queue oracle enabled',
-            'runner_sha256':sha(__file__),'source_sha256':before,'helper_sha256':{p:sha(ROOT/p) for p in ['scripts/formal_pin_unit.py','scripts/formal_channels.py','scripts/formal_status_queue.py']},'tool_versions':{t:subprocess.check_output(args,text=True).strip() for t,args in {'yosys':['yosys','-V'],'sby':['sby','--version'],'z3':['z3','--version']}.items()},'patch_sha256':sha(PATCH),'queue_oracle_sha256':sha(ref),
+            'runner_sha256':sha(__file__),'source_sha256':before,'helper_sha256':{p:sha(ROOT/p) for p in ['scripts/formal_pin_unit.py','scripts/formal_channels.py','scripts/formal_status_queue.py']},'tool_versions':{t:subprocess.check_output(args,text=True).strip() for t,args in {'yosys':['yosys','-V'],'sby':['sby','--version'],'z3':['z3','--version']}.items()},'patch_sha256':sha(PATCH) if rtl_dir is None else None,'queue_oracle_sha256':sha(ref),
             'artifact_source_sha256':{str(p.relative_to(scratch)):sha(p) for p in sorted(scratch.rglob('*')) if p.is_file()},'proofs':{},'adopted':False}
-    for task,engine in [('qualified','abc pdr'),('qualified_cover','smtbmc z3')]:
+    tasks = [('qualified','abc pdr'),('qualified_cover','smtbmc z3')]
+    if rtl_dir is not None:
+        tasks += [('lean_qualified','abc pdr'),('lean_qualified_cover','smtbmc z3')]
+    for task,engine in tasks:
         try:report['proofs'][task]=run('pin_unit.sby',cwd,task,output/task,'PASS',engine)
         except RuntimeError as error:
             status=output/task/'status';report['proofs'][task]={'status':status.read_text().split()[0] if status.exists() else 'ERROR','error':str(error),'counts_as_pass':False}
             break
-    report['all_pass']=len(report['proofs'])==2 and all(r['status']=='PASS' for r in report['proofs'].values())
-    assert before=={p:sha(ROOT/p) for p in FILES},'Native sources changed during candidate proof'
+    report['all_pass']=len(report['proofs'])==len(tasks) and all(r['status']=='PASS' for r in report['proofs'].values())
+    assert before=={p:sha(path) for p,path in inputs.items()},'Native sources changed during candidate proof'
     report['native_sources_unchanged']=True
     (output/'result.json').write_text(json.dumps(report,indent=2)+'\n')
     print('Candidate full-unit result:',report['all_pass'],flush=True)
     if not report['all_pass']:raise SystemExit(1)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT/'build/formal_status_candidate_integration')
+    parser.add_argument('--rtl-dir', type=Path, help='Directory containing a staged status-queue candidate')
+    args=parser.parse_args()
+    main(args.output.resolve(), args.rtl_dir)

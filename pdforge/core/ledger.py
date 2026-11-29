@@ -29,6 +29,8 @@ def validate(p):
         raise ValueError('Incomplete cost reservation')
     for v in p['cost'].values():
         if finite(v) < 0: raise ValueError('Negative budget')
+    if any(type(p['cost'][k]) is not int for k in ('disk_bytes','agent_tokens','full_flows')):raise ValueError('Integer resource counts required')
+    if p['stage'] in ('detailed_route','extracted') and p['cost']['full_flows']<1:raise ValueError('Full-flow reservation required')
     if p['cost']['wall_s'] <= 0 or p['cost']['cpu_s'] <= 0:
         raise ValueError('Positive time reservation required')
     return digest({k: p[k] for k in ('baseline','patch_hash','config_hash','tool_hash','seed','stage')})
@@ -57,7 +59,7 @@ class Ledger:
         caps = caps or dict(wall_s=43200, cpu_s=43200, disk_bytes=10_000_000_000,
                             remote_minutes=720, agent_tokens=100000, full_flows=2, spend_usd=5, concurrency=1)
         expected = {'wall_s','cpu_s','disk_bytes','remote_minutes','agent_tokens','full_flows','spend_usd','concurrency'}
-        if set(caps) != expected or any(finite(v) <= 0 for v in caps.values()):
+        if set(caps) != expected or any(finite(v) < 0 for v in caps.values()) or caps['wall_s']<=0 or type(caps['concurrency']) is not int or caps['concurrency']<1:
             raise ValueError('Invalid caps')
         with self.transaction():
             self.db.execute('INSERT OR IGNORE INTO policy VALUES(1,?,?)', (json.dumps(caps),time.time()))
@@ -76,6 +78,8 @@ class Ledger:
             policy = self.db.execute('SELECT * FROM policy').fetchone()
             if policy is None: raise ValueError('Configure campaign first')
             caps = json.loads(policy['data'])
+            if self.db.execute("SELECT 1 FROM events WHERE kind='budget-overrun' LIMIT 1").fetchone():
+                raise ValueError('Campaign stopped after measured budget overrun')
             if time.time()-policy['created'] > caps['wall_s']:
                 raise ValueError('Campaign elapsed budget exhausted')
             rows = self.rows()
@@ -119,6 +123,17 @@ class Ledger:
         with self.transaction():
             self.db.execute('INSERT OR REPLACE INTO resets VALUES(?,?,?,?)',(family,json.dumps(evidence),reviewer,time.time()))
             self.event(None,'family-reset',{'family':family,'evidence':evidence,'reviewer':reviewer})
+    def record_usage(self,eid,actual):
+        with self.transaction():
+            row=self.db.execute('SELECT proposal FROM experiments WHERE id=?',(eid,)).fetchone()
+            if not row:raise ValueError('Unknown experiment')
+            reserved=json.loads(row[0])['cost']
+            if not actual or any(k not in reserved or finite(v)<0 for k,v in actual.items()):
+                raise ValueError('Invalid measured usage')
+            self.event(eid,'measured-usage',actual)
+            exceeded={k:{'actual':v,'reserved':reserved[k]} for k,v in actual.items() if v>reserved[k]}
+            if exceeded:self.event(eid,'budget-overrun',exceeded)
+            return {'within_reservation':not exceeded,'overruns':exceeded}
     def prepare_dispatch(self, eid, plan):
         with self.transaction():
             row=self.db.execute('SELECT state FROM experiments WHERE id=?',(eid,)).fetchone()

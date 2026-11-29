@@ -1,0 +1,15 @@
+{
+  "name": "tripwire-cmos5l",
+  "clock_period_ns": 20,
+  "tiles": "8x4",
+  "required_corners": ["nom_fast_1p32V_m40C", "nom_slow_1p08V_125C", "nom_typ_1p20V_25C"],
+  "input_audit": "scripts/ci/audit_promotion_inputs.py",
+  "qualification_audit": "scripts/ci/verify_integrated_candidate.py",
+  "functional_frontier_parser": "scripts/ci/functional_setup_frontier.py",
+  "pinned_engine_source": "scripts/ci/status_merge_screen.py",
+  "immutable_inputs": ["src/config.json", "info.yaml", "macro", ".github/workflows/gds.yaml"],
+  "stage_stops": {"synthesis": "Yosys.Synthesis", "global_route": "OpenROAD.STAMidPNR-3"},
+  "hold_margin_ns": 0.05,
+  "official_qualification": "User-reviewed unchanged GDS, precheck, gate-level replay and viewer",
+  "limitations": ["The screen's functional frontier does not qualify whole-design timing", "Magic overlap policy remains D-185; never label raw Magic zero", "No automatic production RTL changes or promotion"]
+}

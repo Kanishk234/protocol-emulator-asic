@@ -20,6 +20,11 @@ class GitHubBackend:
         if workflow not in ('status-merge-screen.yaml','gds.yaml'): raise ValueError('Unreviewed workflow')
         self.repository, self.workflow = repository, workflow
     def plan(self, experiment):
+        p=json.loads(experiment['proposal'])
+        if p['stage']=='static':
+            return {'backend':'github','repository':self.repository,'workflow':'repo-audit.yaml',
+                    'token':experiment['fingerprint'],'dispatch_enabled':True,'requires':'explicit remote authorization and published revision',
+                    'scope':'PDForge infrastructure validation only','job_timeout_minutes':5}
         return {'backend':'github','repository':self.repository,'workflow':self.workflow,
                 'token':experiment['fingerprint'], 'dispatch_enabled':False,
                 'required': ['explicit resource authorization','published exact source revision',

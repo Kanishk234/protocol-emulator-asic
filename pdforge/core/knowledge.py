@@ -22,6 +22,9 @@ class Index:
     def search(self, query):
         terms = re.findall(r'\w+', query)
         if not terms: raise ValueError('Empty search')
-        return [dict(zip(('excerpt','path','line','revision','sha256','url','license'),row))
+        result = [dict(zip(('excerpt','path','line','revision','sha256','url','license'),row))
                 for row in self.db.execute('SELECT * FROM excerpts WHERE excerpts MATCH ? LIMIT 12',
                                            (' OR '.join('"'+x+'"' for x in terms),))]
+        for row in result:
+            if sha(row['path']) != row['sha256']:raise ValueError('Indexed source changed; re-ingest pinned evidence')
+        return result

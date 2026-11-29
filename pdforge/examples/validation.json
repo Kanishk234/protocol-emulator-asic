@@ -1,17 +1,15 @@
 {
-  "family": "placement",
-  "mechanism": "infrastructure validation",
+  "family": "pdforge-infrastructure",
+  "mechanism": "cloud regression validation",
   "expected_effect": "Validate PDForge infrastructure on a cloud runner",
   "falsifier": "Tests fail or evidence identity does not match source/run/token",
-  "baseline": "0cb08fbb19bbacceba61b57f5701b95ac96bcfffbade22fcd3eccd3ad3c952fb",
-  "patch_hash": "c5449f79bb636603ccb19214c82d27de2ced6769efa976be5a720121c0aae1bc",
+  "baseline": "ba12aecd340e6a48442a081b5302f906da74edd0a9c7c80c24934cabcb6bcf7c",
+  "patch_hash": "757ea1dcd3ef6ad7a8a8bfb3dc9e1cb0f4826f8f79aca554bfb0178f73cefc92",
   "checks": [
-    "correctness",
-    "placement",
-    "congestion",
-    "cts",
-    "setup",
-    "pdn"
+    "controller",
+    "parser",
+    "resource limits",
+    "artifact provenance"
   ],
   "cost": {
     "wall_s": 300,
@@ -25,7 +23,7 @@
   "stage": "static",
   "rollback": "Discard isolated experiment",
   "evidence": [
-    "fixture-placement"
+    "source:757ea1dcd3ef6ad7a8a8bfb3dc9e1cb0f4826f8f79aca554bfb0178f73cefc92"
   ],
   "seed": 0,
   "config_hash": "f04d3191e858a675ef4b01b15db2d39ef15ed150ada2c262383b916506993a3f",

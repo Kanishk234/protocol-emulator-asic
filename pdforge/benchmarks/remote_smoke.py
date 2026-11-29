@@ -2,6 +2,8 @@
 import hashlib
 import json
 import os
+import platform
+import subprocess
 from pathlib import Path
 import sys
 import unittest
@@ -17,6 +19,8 @@ def main():
     receipt={'revision':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],
              'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'token':os.environ['PDFORGE_TOKEN'],
              'tests_run':result.testsRun,'tests_passed':result.wasSuccessful(),
+             'runtime':{'python':sys.version,'platform':platform.platform(),'runner_image':os.environ.get('ImageVersion'),'runner_os':os.environ.get('ImageOS')},
+             'source_files':{name:hashlib.sha256(Path(name).read_bytes()).hexdigest() for name in subprocess.check_output(['git','ls-files','pdforge','.github/workflows/repo-audit.yaml'],text=True).splitlines()},
              'test_failures':len(result.failures),'test_errors':len(result.errors),'physical_qualified':False,
              'files':{name:hashlib.sha256((out/name).read_bytes()).hexdigest() for name in ['tests.txt','benchmark.json']}}
     (out/'result.json').write_text(json.dumps(receipt,indent=2)+'\n')

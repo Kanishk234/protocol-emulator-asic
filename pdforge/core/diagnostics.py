@@ -35,6 +35,9 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
     if not stage or not corner:
         raise ValueError('Explicit stage and corner required')
     factor = UNITS[unit]
+    corners = set(re.findall(r'=+\s+(\S+) Corner\s+=+',text))
+    if corners and corners != {corner}:raise ValueError('Report corner does not match declared corner')
+    report_sha = sha(path)
     lines = text.splitlines()
     starts = [i for i, s in enumerate(lines) if s.startswith('Startpoint:')]
     if not starts:
@@ -60,12 +63,22 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
             raise ValueError('Slack sign contradicts report status')
         transitions = []
         nets = []
+        phase='launch_clock'
+        launch=field('Startpoint').split(' (')[0]
+        previous_pin=None
         for i, s in enumerate(block):
+            if 'data arrival time' in s:phase='capture_clock'
             transition = re.search(r'([\^v])\s+(\S+)\s+\(([^)]+)\)', s)
             if transition:
-                numbers = re.findall(NUM, s[:transition.start()])
+                prefix=s[:transition.start()]
+                if any(x.lower() in ('nan','inf','-inf','+inf') for x in prefix.split()):raise ValueError('Nonfinite timing column')
+                numbers = re.findall(NUM, prefix)
                 values = list(map(float, numbers))
-                transitions.append({'pin': transition[2], 'edge': transition[1],
+                pin=transition[2]
+                if phase=='launch_clock' and (pin==launch or pin.startswith(launch+'/')):phase='data'
+                same_cell=previous_pin is not None and '/' in pin and '/' in previous_pin and pin.rsplit('/',1)[0]==previous_pin.rsplit('/',1)[0]
+                arc_kind='cell' if same_cell else 'net_or_port'
+                transitions.append({'phase':phase,'arc_kind':arc_kind,'pin': transition[2], 'edge': transition[1],
                     'cell': transition[3], 'raw_columns': values,
                     'delay_ns': values[-2] * factor if len(values) >= 2 else None,
                     'arrival_ns': values[-1] * factor if values else None,
@@ -73,6 +86,7 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
                     'cap_original': values[-4] if len(values) >= 4 else None,
                     'fanout': values[-5] if len(values) >= 5 else None,
                     'line': a+i+1})
+                previous_pin=pin
             net = re.search(r'(\S+)\s+\(net\)', s)
             if net:
                 nets.append({'name': net[1], 'line': a+i+1})
@@ -89,12 +103,15 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
             'transitions': transitions, 'nets': nets,
             'clock_terms': [{'text': s.strip(), 'line': a+i+1} for i, s in enumerate(block)
                             if any(x in s for x in ['clock uncertainty', 'clock network delay', 'clock reconvergence'])],
-            'evidence': {'path': str(path.resolve()), 'sha256': sha(path), 'line': a+index+1}})
+            'evidence': {'path': str(path.resolve()), 'sha256': report_sha, 'line': a+index+1}})
     endpoint_slack = defaultdict(list)
     for p in paths:
         endpoint_slack[(p['corner'], p['check'], p['end'])].append(p['slack_ns'])
+    tns_groups=defaultdict(float)
+    for (c,check,_),v in endpoint_slack.items():tns_groups[c+'::'+check]+=min(0,min(v))
     return {'paths': paths, 'complete': complete, 'scope': 'reported paths; completeness is caller-attested',
-            'tns_ns': sum(min(0, min(v)) for v in endpoint_slack.values()) if complete else None,
+            'tns_ns': next(iter(tns_groups.values())) if complete and len(tns_groups)==1 else None,
+            'tns_by_corner_check_ns':dict(tns_groups) if complete else None,
             'worst_reported_slack_ns': min(p['slack_ns'] for p in paths),
             'official_signoff': False, 'evidence_id': digest(paths)}
 
@@ -126,7 +143,7 @@ def compare(a, b):
                        stages=[x[0]['stage'], y[0]['stage']],
                        evidence=[x[0]['evidence'], y[0]['evidence']])
         result.append(row)
-    return {'paths': result, 'tns_delta_ns': None, 'official_signoff': False}
+    return {'paths': result, 'baseline_compatibility':'Unverified without an exact-input provenance manifest; matching pins alone do not establish compatibility', 'tns_delta_ns': None, 'official_signoff': False}
 
 def objectives(observations, limits):
     """Limits are caller-reviewed; no metric can pass on absent evidence."""

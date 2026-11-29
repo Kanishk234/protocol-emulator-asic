@@ -1,0 +1,51 @@
+[
+  {
+    "path": "pdforge/.local/references/resizer.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "b7861360bdc1917757ef25ee4782585ce7e9cb39bf1f8994e735931b2035c40b",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/rsz/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/global-routing.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "024a28ab6f14b0ad80d0cd6c09e9a3a44aa4a0bc060f4f9fa8fd420456c25431",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/grt/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/OpenROAD-LICENSE",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "28cfc93cb2b552192bc316259d2c2a1aa5a980018cda1c5cd9b1143c9151aebb",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/LICENSE",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/autotuner.md",
+    "revision": "8ba54e723175036fbe1a3541c7a1141cfc4f83b9",
+    "sha256": "54dfb378a60fbe88ca2693350b3e6e6b25fa3daa651f6b1cfa7dbe7ed29dac9a",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/8ba54e723175036fbe1a3541c7a1141cfc4f83b9/docs/user/InstructionsForAutoTuner.md",
+    "license": "BSD-3-Clause (build/run scripts only)"
+  },
+  {
+    "path": "pdforge/.local/references/ORFS-LICENSE",
+    "revision": "8ba54e723175036fbe1a3541c7a1141cfc4f83b9",
+    "sha256": "fae0db7a4c00c3125f037e5818e8cd0c8aa5c67fff2e8c558312068e9f2d1592",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/8ba54e723175036fbe1a3541c7a1141cfc4f83b9/LICENSE_BUILD_RUN_SCRIPTS",
+    "license": "BSD-3-Clause (build/run scripts only)"
+  },
+  {
+    "path": "pdforge/.local/references/autodmp.md",
+    "revision": "866a1cb286a0c037ddf27feeeea1e12b68c9161c",
+    "sha256": "05bd0d3b862c136caec5956c68996fb42f0ebbe18ae9e2b6b277baa10cb8627b",
+    "url": "https://raw.githubusercontent.com/NVlabs/AutoDMP/866a1cb286a0c037ddf27feeeea1e12b68c9161c/README.md",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/AutoDMP-LICENSE",
+    "revision": "866a1cb286a0c037ddf27feeeea1e12b68c9161c",
+    "sha256": "74db2506d29d202ca0d1f16e719c689768e80b6b4d72c1615adf6f95b34f4ac4",
+    "url": "https://raw.githubusercontent.com/NVlabs/AutoDMP/866a1cb286a0c037ddf27feeeea1e12b68c9161c/LICENSE",
+    "license": "Apache-2.0"
+  }
+]

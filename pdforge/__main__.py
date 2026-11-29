@@ -39,6 +39,18 @@ def main():
     p.add_argument('experiment_id');p.add_argument('--db',default='pdforge/.local/campaign.sqlite')
     p.add_argument('--branch',default='autonomous-pd');p.add_argument('--revision')
     p.add_argument('--authorize-remote',action='store_true');p.add_argument('--artifact-dir')
+    p=sub.add_parser('init',help='Create a campaign with immutable user-configured resource caps')
+    p.add_argument('--db',default='pdforge/.local/campaign.sqlite');p.add_argument('--caps')
+    p=sub.add_parser('triage',help='Generate evidence-backed hypotheses across all PD categories');p.add_argument('metrics_json')
+    p=sub.add_parser('stagnation',help='Inspect measured cross-objective failure history');p.add_argument('history_json')
+    p=sub.add_parser('predict',help='Fit same-path empirical loss envelopes with candidate-family holdouts');p.add_argument('samples_json')
+    p=sub.add_parser('native-smoke',help='Explicitly run fixed optional toy synthesis without chip inputs')
+    p.add_argument('--db',default='pdforge/.local/native-smoke.sqlite');p.add_argument('--authorize-local',action='store_true')
+    p=sub.add_parser('agent',help='Run one separately budgeted no-shell Codex diagnosis')
+    p.add_argument('experiment_id');p.add_argument('evidence_json');p.add_argument('--db',default='pdforge/.local/agent-campaign.sqlite')
+    p.add_argument('--authorize-agent',action='store_true')
+    p=sub.add_parser('prepare-agent',help='Create an exact-evidence/tool-bound diagnostic proposal')
+    p.add_argument('evidence_json');p.add_argument('--seed',type=int,default=0);p.add_argument('--tokens',type=int,default=32000)
     args=parser.parse_args()
     try:
         for name in ('db','index'):
@@ -63,11 +75,16 @@ def main():
             result={'plan':backend.plan(row),'dry_run':True,'submitted':False}
             if args.reserve:
                 if args.dry_run: raise ValueError('--dry-run and --reserve are mutually exclusive')
-                ledger=Ledger(args.db);ledger.configure();result['experiment_id']=ledger.reserve(proposal,args.backend)
+                ledger=Ledger(args.db)
+                if not ledger.db.execute('SELECT id FROM policy').fetchone():ledger.configure()
+                result['experiment_id']=ledger.reserve(proposal,args.backend)
         elif args.command in ('status','resume','export'):
             if not Path(args.db).is_file(): raise ValueError('Campaign does not exist')
             ledger=Ledger(args.db)
             result={'experiments':ledger.rows(),'recovery':ledger.recovery()}
+            if args.command=='export':
+                result['policy']=[dict(r) for r in ledger.db.execute('SELECT * FROM policy')]
+                result['events']=[dict(r) for r in ledger.db.execute('SELECT * FROM events ORDER BY seq')]
         elif args.command=='remote':
             from .adapters.github import dispatch,resume,validate_result,GitHubValidation,download_artifact
             ledger=Ledger(args.db)
@@ -91,6 +108,29 @@ def main():
                 result=extract_zip(downloaded['path'],destination,10_000_000)
                 ledger.event(args.experiment_id,'artifact-download',downloaded)
                 result['directory']=str(destination)
+        elif args.command=='init':
+            ledger=Ledger(args.db);ledger.configure(load(args.caps) if args.caps else None)
+            result={'configured':True,'db':args.db}
+        elif args.command=='triage':
+            from .core.reasoning import triage
+            result=triage(load(args.metrics_json))
+        elif args.command=='stagnation':
+            from .core.reasoning import stagnation
+            result=stagnation(load(args.history_json))
+        elif args.command=='predict':
+            from .core.reasoning import stage_loss
+            result=stage_loss(load(args.samples_json))
+        elif args.command=='native-smoke':
+            from .adapters.native_smoke import smoke
+            ledger=Ledger(args.db)
+            if not ledger.db.execute('SELECT id FROM policy').fetchone():ledger.configure()
+            result=smoke(ledger,args.authorize_local)
+        elif args.command=='prepare-agent':
+            from .adapters.agents import prepare
+            result=prepare(load(args.evidence_json),args.seed,args.tokens)
+        elif args.command=='agent':
+            from .adapters.agents import diagnose
+            result=diagnose(Ledger(args.db),args.experiment_id,load(args.evidence_json),authorized=args.authorize_agent)
         elif args.command=='benchmark': result=benchmark()
         elif args.command=='unpack':
             if not Path(args.destination).resolve().is_relative_to(ROOT/'pdforge/.local'):

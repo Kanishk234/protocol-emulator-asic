@@ -2,6 +2,8 @@
 No production GDS dispatch, branch publishing, remote settings or arbitrary workflows.
 """
 import json
+import base64
+import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -33,6 +35,11 @@ class GitHubValidation:
         # Bind branch head just before submission. Discover by SHA again after submission.
         head=self.transport('GET',f'repos/{REPOSITORY}/commits/{plan["branch"]}')
         if head['sha']!=plan['revision']:raise ValueError('Published branch moved')
+        for name,expected in plan.get('expected_sources',{}).items():
+            source=self.transport('GET',f'repos/{REPOSITORY}/contents/{name}?ref={plan["revision"]}')
+            if source.get('encoding')!='base64':raise ValueError('Unverifiable source encoding')
+            if hashlib.sha256(base64.b64decode(source['content'])).hexdigest()!=expected:
+                raise ValueError('Published workflow/source differs from budgeted proposal')
         self.transport('POST',f'repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/dispatches',
                        {'ref':plan['branch'],'inputs':{'pdforge_token':plan['token']}})
     def discover(self, plan):
@@ -63,6 +70,8 @@ def dispatch(ledger, eid, branch, revision, *, authorized=False, bridge=None):
     if p['stage']!='static' or p['cost']['remote_minutes']<5 or p['cost']['wall_s']<300 or p['cost']['spend_usd']<.1 or p['cost']['full_flows']:
         raise ValueError('Only budgeted inexpensive validation is enabled')
     bridge=bridge or GitHubValidation();plan=bridge.plan(branch,revision,row['fingerprint'])
+    plan['expected_sources']={'.github/workflows/repo-audit.yaml':p['config_hash'],
+                              'pdforge/benchmarks/remote_smoke.py':p['patch_hash']}
     # Intent committed BEFORE POST. An uncertain response stays submitting forever until reconciled.
     ledger.prepare_dispatch(eid,plan)
     bridge.dispatch(plan)
@@ -83,9 +92,13 @@ def resume(ledger,eid,bridge=None):
     elif row['state']=='running':r=bridge.poll(row['remote_id'],plan)
     else:return {'state':row['state']}
     norm=normalize_github(r);ledger.event(eid,'remote-poll',norm)
+    if norm['status']=='completed' and r.get('run_started_at') and r.get('updated_at'):
+        from datetime import datetime
+        elapsed=(datetime.fromisoformat(r['updated_at'].replace('Z','+00:00'))-datetime.fromisoformat(r['run_started_at'].replace('Z','+00:00'))).total_seconds()
+        ledger.event(eid,'remote-elapsed',{'elapsed_s':elapsed,'note':'Workflow elapsed, not billed runner CPU/minutes; provider billing unknown'})
     if norm['status']=='completed' and norm['conclusion']!='success':
         ledger.transition(eid,'failed',result={'status':'fail','remote':norm})
-    return {'state':norm['status'],'receipt':r,'artifact_validation_required':True}
+    return {'state':norm['status'],'receipt':{k:r[k] for k in ('id','head_sha','head_branch','status','conclusion','run_attempt','html_url') if k in r},'artifact_validation_required':True}
 
 def validate_result(ledger,eid,directory):
     row=next(r for r in ledger.rows() if r['id']==eid)
@@ -104,6 +117,8 @@ def validate_result(ledger,eid,directory):
         raise ValueError('Test evidence incomplete')
     if receipt.get('physical_qualified') is not False:raise ValueError('Validation cannot claim physical qualification')
     if set(receipt.get('files',{}))!={'tests.txt','benchmark.json'}:raise ValueError('Missing evidence files')
+    for name,h in plan.get('expected_sources',{}).items():
+        if receipt.get('source_files',{}).get(name)!=h:raise ValueError('Artifact source provenance differs from proposal')
     for name,h in receipt['files'].items():
         from pdforge.core.evidence import inside
         if sha(inside(root,name))!=h:raise ValueError('Artifact hash mismatch')

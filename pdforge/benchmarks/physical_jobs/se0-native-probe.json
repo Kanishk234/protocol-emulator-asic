@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "kind": "archive_probe",
+  "stage": "static",
+  "engine": {
+    "image": "ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469",
+    "librelane": "3.1.0.dev4",
+    "openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "pdk": "89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+    "pdk_name": "ihp-sg13cmos5l",
+    "support_tools": "0922544e6c7f6126047c3fba720b0437fa32a1b8"
+  },
+  "resources": {
+    "wall_s": 1200,
+    "cpu_s": 1200,
+    "disk_bytes": 9000000000,
+    "memory_bytes": 6000000000,
+    "threads": 1
+  },
+  "files": {},
+  "config": {},
+  "qualify_resume": true,
+  "archive": {
+    "artifact_id": 15171349696,
+    "sha256": "12eb42aa16a457521039604eca2a6f750ffe34b20142b675dcbdac34d1f8dd36",
+    "member": "runs/wokwi/final/odb/tt_um_tripwire.odb",
+    "source_stage": "extracted",
+    "source_run": 45926954285
+  }
+}

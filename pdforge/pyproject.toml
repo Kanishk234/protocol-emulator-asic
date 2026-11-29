@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = "build_backend"
+backend-path = ["."]
+
+[project]
+name = "pdforge"
+dynamic = ["version"]
+description = "Evidence-directed autonomous physical design engineering"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+pdforge = "pdforge.__main__:main"

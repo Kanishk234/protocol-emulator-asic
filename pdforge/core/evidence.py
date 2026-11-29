@@ -8,7 +8,19 @@ from pathlib import Path
 import shutil
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[2]
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+
+def discover_workspace():
+    configured = os.environ.get('PDFORGE_WORKSPACE')
+    if configured:
+        return Path(configured).expanduser().resolve()
+    for candidate in (Path.cwd(), *Path.cwd().parents):
+        if (candidate / '.git').exists():
+            return candidate.resolve()
+    source_root = PACKAGE_ROOT.parent
+    return source_root if (source_root / '.git').exists() else Path.cwd().resolve()
+
+ROOT = discover_workspace()
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, allow_nan=False,
@@ -25,11 +37,16 @@ def run(args, cwd=ROOT):
     return subprocess.check_output(args, cwd=cwd, text=True, stderr=subprocess.PIPE).strip()
 
 def workspace():
-    if ROOT != Path('/home/younix/tripwire-autonomous-pd'):
-        raise ValueError('Workspace is not the authorized worktree')
-    if run(['git', 'branch', '--show-current']) != 'autonomous-pd':
-        raise ValueError('Requires autonomous-pd branch')
+    if ROOT == Path('/home/younix/protocol-emulator-asic').resolve():
+        raise ValueError('Original production worktree is forbidden for PDForge operation')
+    actual_root = Path(run(['git', 'rev-parse', '--show-toplevel'])).resolve()
+    if actual_root != ROOT:
+        raise ValueError('Run from the experimental worktree root or set PDFORGE_WORKSPACE')
+    branch = run(['git', 'branch', '--show-current'])
+    if branch != 'autonomous-pd' and not branch.startswith('pdforge/'):
+        raise ValueError('Requires autonomous-pd or a dedicated pdforge/* experimental branch')
     return {'root': str(ROOT), 'head': run(['git', 'rev-parse', 'HEAD']),
+            'branch': branch, 'package_root': str(PACKAGE_ROOT),
             'dirty': run(['git', 'status', '--porcelain', '--untracked-files=all'])}
 
 def inside(root, relative):

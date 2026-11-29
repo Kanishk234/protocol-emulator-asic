@@ -61,6 +61,13 @@ def main():
     p.add_argument('scenario');p.add_argument('--db',default='pdforge/.local/mock-campaign.sqlite');p.add_argument('--max-steps',type=int,default=20)
     p=sub.add_parser('roundtable',help='Validate a complete manual five-role hypothesis round, without execution')
     p.add_argument('case_json')
+    p=sub.add_parser('physical',help='Prepare, reserve, execute and inspect isolated native physical jobs')
+    p.add_argument('action',choices=['prepare-probe','prepare','reserve','dispatch','poll','download','validate'])
+    p.add_argument('target',nargs='?');p.add_argument('--manifest');p.add_argument('--revision')
+    p.add_argument('--branch',default='autonomous-pd');p.add_argument('--seed',type=int,default=0)
+    p.add_argument('--db',default='pdforge/.local/physical-campaign.sqlite')
+    p.add_argument('--authorize-remote',action='store_true');p.add_argument('--allow-expensive',action='store_true')
+    p.add_argument('--artifact-dir')
     args=parser.parse_args()
     try:
         for name in ('db','index'):
@@ -68,7 +75,10 @@ def main():
                 path=Path(getattr(args,name)).resolve()
                 if not path.is_relative_to(ROOT/'pdforge/.local'):raise ValueError('State must remain under pdforge/.local')
                 path.parent.mkdir(parents=True,exist_ok=True)
-        if args.command=='doctor': result=inventory()
+        if args.command=='physical':
+            from .operations import physical_action
+            result=physical_action(args)
+        elif args.command=='doctor': result=inventory()
         elif args.command in ('ingest','diagnose'):
             if args.metrics: result=ingest_metrics(args.path,args.stage)
             else:

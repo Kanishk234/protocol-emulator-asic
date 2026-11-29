@@ -8,6 +8,7 @@ required to analyze already exported artifacts.
 """
 from collections import Counter, defaultdict
 import bisect
+import csv
 import gzip
 import heapq
 import json
@@ -81,12 +82,23 @@ def _route_geometry(statement, scale):
         width = re.match(r"\s*(\d+)\s+(?:\+|\()", segment)
         if width:
             widths.append(int(width[1]) / scale)
-        if re.search(r"\b(?:RECT|POLYGON|VIRTUAL|TAPERRULE|MASK)\b", segment):
+        if re.search(r"\b(?:POLYGON|VIRTUAL|TAPERRULE|MASK)\b", segment):
             unsupported.add("non-centerline or masked route construct")
         previous = None
         coordinate_matches = list(re.finditer(r"\(\s*([^()]*)\)", segment))
         for point_index, match in enumerate(coordinate_matches):
             tokens = match[1].split()
+            if re.search(r"\bRECT\s*$", segment[:match.start()]):
+                if previous is None or len(tokens) != 4 or not all(re.fullmatch(r"[-+]?\d+", t) for t in tokens):
+                    unsupported.add("malformed route patch rectangle")
+                else:
+                    x1, y1, x2, y2 = (int(t) for t in tokens)
+                    if x1 > x2 or y1 > y2:
+                        raise ValueError("DEF patch rectangle has inverted coordinates")
+                    points.extend([(previous[0] + x1, previous[1] + y1),
+                                   (previous[0] + x2, previous[1] + y2)])
+                    unsupported.add("route patch metal rectangle has no unique centerline")
+                continue
             if len(tokens) not in (2, 3) or any(t != "*" and not re.fullmatch(r"[-+]?\d+", t) for t in tokens):
                 unsupported.add("non-integer or non-point route geometry")
                 previous = None
@@ -135,6 +147,7 @@ def _route_geometry(statement, scale):
         "unsupported_features": sorted(unsupported),
         "excluded_from_centerline_metric": sorted(excluded),
         "length_scope": "Union of reported planar centerlines; excludes via height, wire width and pin geometry",
+        "bbox_scope": "Reported centerline points and patch rectangles; excludes wire-width/via enclosures without LEF",
     }
 
 
@@ -623,6 +636,8 @@ def analyze_paths(sta_report, geometry, parasitics=None, bin_um=100., max_paths=
             row = {"net": net_name, "load_pin": transition["pin"], "reported_net_increment_ns": transition["delay_ns"],
                 "timing_evidence": {**path["evidence"], "line": transition["line"]},
                 "route_length_um": route["planar_centerline_length_um"] if route else None,
+                "known_axis_aligned_route_length_um": route["known_axis_aligned_length_um"] if route else None,
+                "route_geometry_limits": route["unsupported_features"] if route else None,
                 "route_evidence": route["evidence"] if route else None,
                 "spef_reported_cap_pf": spef["reported_cap_pf"] if spef else None,
                 "spef_coupling_cap_pf": spef["coupling_cap_pf"] if spef else None,
@@ -643,6 +658,7 @@ def analyze_paths(sta_report, geometry, parasitics=None, bin_um=100., max_paths=
         spef = parasitics["nets"].get(name) if parasitics else None
         shared_nets.append({"name": name, "failing_path_coverage": coverage,
             "route_length_um": route["planar_centerline_length_um"] if route else None,
+            "known_axis_aligned_route_length_um": route["known_axis_aligned_length_um"] if route else None,
             "route_layers": route["centerline_length_um_by_layer"] if route else None,
             "reported_cap_pf": spef["reported_cap_pf"] if spef else None,
             "resistance_sum_ohm": spef["resistance_sum_ohm"] if spef else None,
@@ -716,6 +732,7 @@ def map_yosys_origins(path, selected_nets, module=None):
         net = modules[module].get("netnames", {}).get(name)
         if net is None:
             records[name] = {"status": "no_exact_synthesis_net", "references": [],
+                "evidence": _evidence(path, 1, checksum),
                 "unknowns": ["May be repair-created, renamed or absent; no fuzzy name mapping was made"]}
             continue
         attributes = net.get("attributes", {})
@@ -740,3 +757,89 @@ def map_yosys_origins(path, selected_nets, module=None):
         raise ValueError("Yosys metadata changed during ingestion")
     return {"module": module, "producer": document.get("creator"), "nets": records,
             "evidence": _evidence(path, 1, checksum), "physical_qualified": False}
+
+
+def compare_native_inventory(geometry, instances_path, nets_path, receipt_path):
+    """Compare DEF interpretation with a hash-bound native OpenDB export.
+
+    A remote result must already have been authenticated by its execution
+    backend. This verifies exported file/source agreement, not a GitHub signature.
+    Power-net wildcard connectivity is deliberately not counted as literal pins.
+    """
+    receipt_path = Path(receipt_path)
+    receipt = json.loads(receipt_path.read_text())
+    files = receipt.get("files", {})
+    for path in (Path(instances_path), Path(nets_path)):
+        if files.get(path.name) != sha(path):
+            raise ValueError("Native inventory differs from result manifest")
+    if receipt.get("execution_status") != "completed" or receipt.get("source", {}).get("source_stage") != geometry["stage"]:
+        raise ValueError("Native receipt is incomplete or from a different physical stage")
+    if files.get("clean.def") != geometry["evidence"]["sha256"]:
+        raise ValueError("Native export and analyzed DEF differ")
+    scale = receipt.get("geometry", {}).get("dbu")
+    if type(scale) is not int or scale <= 0 or scale != geometry["dbu_per_um"]:
+        raise ValueError("Native database unit mismatch")
+    orientation = {"R0": "N", "R90": "W", "R180": "S", "R270": "E",
+                   "MY": "FN", "MX": "FS", "MYR90": "FE", "MXR90": "FW"}
+    status = {"PLACED": "PLACED", "FIRM": "FIXED", "LOCKED": "FIXED",
+              "COVER": "COVER", "NONE": "UNPLACED", "UNPLACED": "UNPLACED"}
+    mismatches, matched_instances, matched_nets = [], 0, 0
+    native_instances, native_nets = set(), set()
+    instance_hash, net_hash = sha(instances_path), sha(nets_path)
+    with Path(instances_path).open(newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if set(reader.fieldnames or []) != {"instance", "master", "x_dbu", "y_dbu", "orientation", "status"}:
+            raise ValueError("Unsupported native instance inventory columns")
+        for line, row in enumerate(reader, 2):
+            name = row["instance"]
+            if name in native_instances:
+                raise ValueError("Duplicate native instance")
+            native_instances.add(name)
+            if name not in geometry["components"]:
+                continue
+            component = geometry["components"][name]
+            try:
+                xy = [int(row["x_dbu"]) / scale, int(row["y_dbu"]) / scale]
+            except (ValueError, TypeError):
+                xy = None
+            expected = {"master": component["master"], "location_um": component["location_um"],
+                        "orientation": component["orientation"], "status": component["status"]}
+            actual = {"master": row["master"], "location_um": xy,
+                      "orientation": orientation.get(row["orientation"]), "status": status.get(row["status"])}
+            if expected != actual:
+                mismatches.append({"instance": name, "expected_def": expected, "actual_native": actual,
+                                   "evidence": _evidence(instances_path, line, instance_hash)})
+            else:
+                matched_instances += 1
+    with Path(nets_path).open(newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if set(reader.fieldnames or []) != {"net", "instance_pins", "boundary_pins", "signal_type"}:
+            raise ValueError("Unsupported native net inventory columns")
+        for line, row in enumerate(reader, 2):
+            name = row["net"]
+            if name in native_nets:
+                raise ValueError("Duplicate native net")
+            native_nets.add(name)
+            net = geometry["nets"].get(name)
+            if net is None:
+                continue
+            instance_pins = sum(c["instance"] != "PIN" for c in net["connections"])
+            boundary_pins = sum(c["instance"] == "PIN" for c in net["connections"])
+            if instance_pins != int(row["instance_pins"]) or boundary_pins != int(row["boundary_pins"]) or (net["use"] and net["use"] != row["signal_type"]):
+                mismatches.append({"net": name, "def_instance_pins": instance_pins, "def_boundary_pins": boundary_pins,
+                    "actual_native": row, "evidence": _evidence(nets_path, line, net_hash)})
+            else:
+                matched_nets += 1
+    missing_instances = sorted(geometry["components"].keys() - native_instances)
+    missing_nets = sorted(geometry["nets"].keys() - native_nets)
+    inventory_matches = (len(native_instances) == geometry["section_counts"].get("COMPONENTS")
+                         and len(native_nets) == geometry["section_counts"].get("NETS", 0) + geometry["section_counts"].get("SPECIALNETS", 0))
+    return {"agreement": not mismatches and not missing_instances and not missing_nets and inventory_matches,
+        "selected_instances_matched": matched_instances, "selected_nets_matched": matched_nets,
+        "native_instance_count": len(native_instances), "native_net_count": len(native_nets),
+        "mismatches": mismatches, "missing_instances": missing_instances, "missing_nets": missing_nets,
+        "inventory_counts_match": inventory_matches, "native_openroad_version": receipt.get("actual_openroad_version"),
+        "source_run": receipt.get("run_id"), "evidence": {"def": geometry["evidence"],
+            "native_result": _evidence(receipt_path, 1, sha(receipt_path)),
+            "instances": _evidence(instances_path, 1, instance_hash), "nets": _evidence(nets_path, 1, net_hash)},
+        "scope": "DEF placement/master/orientation/status and signal-net degree agree with native inventory; no timing or DRC signoff", "physical_qualified": False}

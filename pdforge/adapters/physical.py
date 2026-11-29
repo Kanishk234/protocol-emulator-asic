@@ -185,12 +185,12 @@ def dispatch(ledger, eid, branch, revision, job_path, *, authorized=False, bridg
 def accept_result(ledger, eid, directory):
     row = next(r for r in ledger.rows() if r['id'] == eid)
     event = ledger.db.execute("SELECT data FROM events WHERE experiment=? AND kind='dispatch-plan'", (eid,)).fetchone()
-    if row['state'] != 'running' or not event:
+    if row['state'] not in ('running','failed') or not event:
         raise ValueError('Physical experiment is not awaiting native evidence')
     poll=ledger.db.execute("SELECT data FROM events WHERE experiment=? AND kind='remote-poll' ORDER BY seq DESC LIMIT 1",(eid,)).fetchone()
     if not poll:raise ValueError('Missing terminal owned remote receipt')
     remote=json.loads(poll[0])
-    if remote.get('status')!='completed' or remote.get('conclusion')!='success':raise ValueError('Owned native workflow has not succeeded')
+    if remote.get('status')!='completed':raise ValueError('Owned native workflow is not terminal')
     plan = json.loads(event[0]); root = Path(directory)
     r = load(root/'physical_result.json')
     for field, expected in {'token': plan['token'], 'revision': plan['revision'],
@@ -199,7 +199,7 @@ def accept_result(ledger, eid, directory):
             raise ValueError('Physical artifact identity mismatch: ' + field)
     if str(r.get('attempt'))!=str(remote.get('attempt')):raise ValueError('Native attempt differs from terminal receipt')
     if r.get('code_identity')!=plan.get('expected_code_identity'):raise ValueError('Native executable/config/fixture identity mismatch')
-    if r.get('actual_openroad_version')!=engine()['openroad']:raise ValueError('Actual native OpenROAD version not pinned')
+    if r.get('actual_openroad_version')!=engine()['openroad'] and r.get('execution_status')=='completed':raise ValueError('Actual native OpenROAD version not pinned')
     if r.get('engine') != engine() or r.get('official_signoff') is not False:
         raise ValueError('Physical engine/signoff policy mismatch')
     for name, expected in r.get('files', {}).items():
@@ -207,12 +207,18 @@ def accept_result(ledger, eid, directory):
             raise ValueError('Physical artifact changed: ' + name)
     if not r.get('files'):
         raise ValueError('Native evidence files missing')
-    success = r.get('execution_status') == 'completed'
+    success = r.get('execution_status') == 'completed' and remote.get('conclusion')=='success'
+    if row['state']=='failed' and success:raise ValueError('Failed remote run cannot become successful')
     result = {'status': 'pass' if success else 'fail', 'evidence': sha(root/'physical_result.json'),
               'native_execution': success, 'kind': r['kind'], 'stage': r['stage'],
               'checkpoint': r.get('checkpoint'), 'physical_feasible':r.get('physical_feasible'), 'official_signoff': False,
               'physical_qualified': False, 'failure': r.get('failure')}
-    ledger.transition(eid, 'completed' if success else 'failed', result=result)
+    if row['state']=='running':
+        ledger.transition(eid, 'completed' if success else 'failed', result=result)
+    else:
+        # A poll already recorded remote failure; attach authenticated diagnostic
+        # evidence without rewriting that immutable terminal outcome.
+        ledger.event(eid,'physical-failure-evidence',result)
     if r.get('usage'):
         ledger.record_usage(eid, {k: v for k, v in r['usage'].items()
                                 if k in ('wall_s','cpu_s','disk_bytes') and v is not None})
@@ -220,5 +226,7 @@ def accept_result(ledger, eid, directory):
         paths=[root.resolve()]
         archive=Path(str(root.resolve())+'.zip')
         if archive.is_file():paths.append(archive)
-        result['resource_release']=ledger.release_executor(eid,result['evidence'],paths)
+        terminal=json.loads(row['result']) if row['state']=='failed' else result
+        terminal_evidence=(terminal or {}).get('evidence') or (terminal or {}).get('remote',{}).get('evidence')
+        result['resource_release']=ledger.release_executor(eid,terminal_evidence,paths)
     return result

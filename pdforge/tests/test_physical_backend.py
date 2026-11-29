@@ -63,3 +63,22 @@ class PhysicalBackendTests(unittest.TestCase):
         bridge=GitHubPhysical(lambda *args:None)
         with self.assertRaises(ValueError):bridge.plan_job('main','a'*40,'b'*64,'pdforge/job.json','c'*64)
         with self.assertRaises(ValueError):bridge.plan_job('autonomous-pd','a'*40,'b'*64,'../job.json','c'*64)
+
+    def test_pinned_flow_requires_existing_force_run_directory(self):
+        import json
+        from pdforge.core.evidence import ROOT,sha
+        job=archive_probe_job();job.update(kind='librelane',stage='synthesis',archive=None,
+            qualify_resume=False,files={'counter.v':{'source':'pdforge/benchmarks/inputs/checkpoint_counter.v',
+                'sha256':sha(ROOT/'pdforge/benchmarks/inputs/checkpoint_counter.v')}},
+            config={'DESIGN_NAME':'trw_pdforge_checkpoint_counter','CLOCK_PORT':'clk',
+                    'CLOCK_PERIOD':20,'DIE_AREA':'0 0 200 200'})
+        with tempfile.TemporaryDirectory() as d:
+            runner=NativeRunner(job,'a'*64,Path(d)/'job')
+            runner.provision_pdk=lambda:'/pdk/pinned'
+            def fake(command,label,**kwargs):
+                target=runner.results/'clean'
+                self.assertTrue(target.is_dir(),'Pinned --force-run-dir requires mkdir before invocation')
+                stage=target/'1-yosys-synthesis';stage.mkdir()
+                (stage/'state_out.json').write_text(json.dumps({'metrics':{}}))
+            runner.docker=fake
+            self.assertIsNone(runner.librelane()['physical_feasible'])

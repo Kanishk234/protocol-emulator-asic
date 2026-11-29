@@ -272,6 +272,9 @@ open("/work/pdk.json","w").write(json.dumps({"root":str(version.get_dir("/pdk"))
         pdk=self.provision_pdk()
         common=['python3','-m','librelane','--manual-pdk','--pdk-root',pdk,'--pdk','ihp-sg13cmos5l',
                 '--hide-progress-bar','--to',STOPS[self.job['stage']]]
+        # The pinned Click option requires an existing directory. Match the
+        # repository's native screen invoke() contract rather than latest docs.
+        (self.results/'clean').mkdir()
         self.docker(common+['--run-tag','clean','--force-run-dir','/work/results/clean','/work/design/config.json'],
                     'clean-native-flow',pdk=True,cwd='/work/design')
         clean_states=sorted((self.results/'clean').glob('*/state_out.json'),key=lambda p:int(p.parent.name.split('-')[0]))
@@ -283,6 +286,7 @@ open("/work/pdk.json","w").write(json.dumps({"root":str(version.get_dir("/pdk"))
             candidates=list((self.results/'clean').glob('*-openroad-staprepnr/state_out.json'))
             if len(candidates)!=1:raise ValueError('Exact native pre-floorplan checkpoint missing')
             source=candidates[0];initial='/work/'+str(source.relative_to(self.root))
+            (self.results/'resumed').mkdir()
             self.docker(common+['--from','OpenROAD.Floorplan','--with-initial-state',initial,
                                '--run-tag','resumed','--force-run-dir','/work/results/resumed','/work/design/config.json'],
                         'resumed-native-flow',pdk=True,cwd='/work/design')

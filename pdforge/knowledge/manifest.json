@@ -47,5 +47,180 @@
     "sha256": "74db2506d29d202ca0d1f16e719c689768e80b6b4d72c1615adf6f95b34f4ac4",
     "url": "https://raw.githubusercontent.com/NVlabs/AutoDMP/866a1cb286a0c037ddf27feeeea1e12b68c9161c/LICENSE",
     "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/placement.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "912eb053cf8373b37c1565a790f18d6c96508e55b4b416d264c6c321292d7bd7",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/gpl/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/detailed-placement.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "e2aa20a4e05ab9eede60c5756876f4dae5db49704766520c1bde823c4aacc963",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/dpl/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/clock-tree.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "8d54d95e3287e8fb113026d06295f518f37a647bdacc03866e800c5ff8d2420d",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/cts/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/detailed-routing.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "10350d2d497776f49e0dca609775cdf10508acec29ac6d59f767fa886b18050e",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/drt/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/antenna.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "c9d3af798f6e43f9e54daa93ac2fe12b70a5d0b3ed7a68ab387a35e5d2b9af3b",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/ant/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/pdn.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "51672921e8a51cc8bba7436973f4fff900d73bfb7b9d8ed1a4d03eba8f9db928",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/pdn/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/power-grid-analysis.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "ecd0fb6a7dd5854767f0819099c187ea902c12f750de2012721a1ca8c0c42265",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/psm/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/parasitics.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "cc8821279a9bbfbe882d572269b11c4d7e496994d0f26acfba1d94fe0db47ffe",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/est/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/extraction.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "17b534d3c82d8e21b604c4dd1ac66569de83538cba987883374c7b53f8effa47",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/rcx/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/opendb.md",
+    "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "sha256": "a6b9b356d21a891290a7f0ec1885dcf060d7154ee5494331109419c01a203a03",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/README.md",
+    "license": "BSD-3-Clause"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-api.txt",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "9f2f62cccdcc6d79eebef1f7f55da91b1c903753e8e8dc604bebb9502f463e0e",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/doc/StaApi.txt",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-commands.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "63a4351e9715f1f5d849dd48d80de5fa391c22dcd02a247d56b50bf120e0157e",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/tcl/Sta.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/OpenSTA-LICENSE",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/LICENSE",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-openroad.py",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "10886693acbf3b02f0ab6a62256d3d64e2e7b0d49779abcc45a52b5718c80aef",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/librelane/steps/openroad.py",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-checkers.py",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "0b11ac866ff62b5fb3153b28f9a3d9345baef98f61752bf92a48ee98dea96cb6",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/librelane/steps/checker.py",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-classic.py",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "db887038493b0b33def8f6317548c7a47ef292ca6fcdcfb43f5f4598a9a2caed",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/librelane/flows/classic.py",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-base.sdc",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "34c8f331c366db51a78ed8a0d2a7bbac3b6c1cfe0277a04c6aca9ba4948e7f78",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/librelane/scripts/base.sdc",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-configuration.md",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "6259e026f28eff804830c3e2312edc344ecc6b15060bce6cefd32b80fcc3a267",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/docs/source/reference/configuration.md",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/LibreLane-LICENSE",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/License",
+    "license": "Apache-2.0"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-timing.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "d4304a4b6b71a407b055145487df8276a565b82810dad59833e86602127c2bc7",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/search/Search.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-parasitics.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "954ea72d7ad5b227a4ff2afd0b35ec1999fce0ff81010271e8d75f77b0fa5fe6",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/parasitics/Parasitics.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-liberty.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "0d9d366170a72aed9a0fcda3a5a7873e463fb35caa1e5281b52d11768bb8ea46",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/liberty/Liberty.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-verilog.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "8b45d1a0f249fa52beb62ea7eebeb07d8619766090840e0dea68f43750bf5d8e",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/verilog/Verilog.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/opensta-sdc.tcl",
+    "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+    "sha256": "c7d0e8f56a9953a48d05ac0c5bd559b6711fd0d5314836f38414641015af616a",
+    "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/sdc/Sdc.tcl",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "path": "pdforge/.local/references/librelane-pyproject.toml",
+    "revision": "dcea37e640e792186684004142e51a81a0a554de",
+    "sha256": "0d1d037f03672c638a271a236a37381cc12659d80503cd242517862877dd82a2",
+    "url": "https://raw.githubusercontent.com/librelane/librelane/dcea37e640e792186684004142e51a81a0a554de/pyproject.toml",
+    "license": "Apache-2.0"
   }
 ]

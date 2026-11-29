@@ -178,7 +178,8 @@ class CodexPublicProvider:
         if context.get('data_policy') != 'manifest-verified-public-reference':
             raise ValueError('Hosted context lacks verified public-source policy')
         policy = {'requested_model':self.model,'limits':{'tokens':self.budgets[role],'wall_s':self.wall_s},'no_shell': True, 'no_apps': True, 'no_plugins': True, 'no_search': True,
-                  'schema': SCHEMAS[role], 'role': role}
+                  'schema': SCHEMAS[role], 'role': role,
+                  'token_accounting':'Ledger includes cached input; CLI weighted rollout accounting is a separate provider limit'}
         proposal = dict(family='independent-public-agents', mechanism=role,
                         expected_effect='Return source-cited independent ' + role,
                         falsifier='Malformed/uncited output, tool usage, or budget failure',
@@ -224,6 +225,8 @@ class CodexPublicProvider:
             args += ['--disable', flag]
         args += ['-c', 'web_search="disabled"', '-c', 'features.rollout_budget.enabled=true',
                  '-c', 'features.rollout_budget.limit_tokens=' + str(self.budgets[role]),
+                 '-c', 'features.rollout_budget.prefill_token_weight=1.0',
+                 '-c', 'features.rollout_budget.sampling_token_weight=1.0',
                  '-c', 'features.rollout_budget.reminder_at_remaining_tokens=[1000]', prompt]
         self.ledger.transition(eid, 'submitting')
         self.ledger.transition(eid, 'running', remote_id='codex-independent-' + eid)
@@ -240,20 +243,25 @@ class CodexPublicProvider:
         (scratch/'transcript.json').write_text(json.dumps(process, indent=2)+'\n')
         self.ledger.record_usage(eid, {'wall_s':process['wall_s'], 'cpu_s':process['cpu_s']})
         try:
-            if process['status'] != 'completed' or not final.is_file():
-                raise ValueError('Independent role failed or returned no structured output')
             usages = []
+            tool_used=False
             for line in process['log'].splitlines():
                 try: event=json.loads(line)
                 except json.JSONDecodeError: continue
                 if event.get('item',{}).get('type') in ('command_execution','mcp_tool_call','web_search'):
-                    raise ValueError('Unexpected role tool invocation')
+                    tool_used=True
                 if event.get('type') == 'turn.completed': usages.append(event.get('usage',{}))
-            if len(usages) != 1:
-                raise ValueError('Missing or ambiguous final agent token accounting')
-            tokens = usages[0].get('input_tokens',0)+usages[0].get('output_tokens',0)
-            if not self.ledger.record_usage(eid, {'agent_tokens':tokens})['within_reservation']:
-                raise ValueError('Independent role token reservation exceeded')
+            if usages:
+                for usage in usages:
+                    if any(type(usage.get(k)) is not int or usage[k]<0 for k in ('input_tokens','output_tokens')):
+                        raise ValueError('Invalid provider token accounting')
+                tokens=sum(u['input_tokens']+u['output_tokens'] for u in usages)
+                if not self.ledger.record_usage(eid, {'agent_tokens':tokens})['within_reservation']:
+                    raise ValueError('Independent role token reservation exceeded')
+            if process['status'] != 'completed' or not final.is_file():
+                raise ValueError('Independent role failed or returned no structured output; reported usage retained')
+            if len(usages) != 1:raise ValueError('Missing or ambiguous final agent token accounting')
+            if tool_used:raise ValueError('Unexpected role tool invocation')
             value=json.loads(final.read_text()); _shape(value, SCHEMAS[role])
             receipt={'role':role,'experiment_id':eid,'request_sha256':digest(context),'output_sha256':digest(value),
                      'transcript_sha256':sha(scratch/'transcript.json'),'usage':usages[0],
@@ -421,8 +429,8 @@ class RecoveryGate:
         native=json.loads(path.read_text())
         if native.get('job_identity')!=binding['job_identity'] or native.get('official_signoff') is not False:
             raise ValueError('Wrong job or qualification scope')
-        for name,expected in native.get('files',{}).items():
-            if sha(inside(root,name))!=expected:raise ValueError('Native evidence changed after acceptance')
+        from pdforge.adapters.physical_artifacts import verify_files
+        verify_files(self.ledger,eid,root,native)
         old=self.ledger.db.execute('SELECT data FROM autonomy_observations WHERE experiment=?',(eid,)).fetchone()
         if old:
             data=json.loads(old[0])
@@ -431,16 +439,29 @@ class RecoveryGate:
             return data
         metrics_path=root/'native_metrics.json'
         observations={}
+        fresh={}
+        audit_path=root/'stage_audit.json'
+        if audit_path.is_file():
+            if native.get('files',{}).get('stage_audit.json')!=sha(audit_path):
+                raise ValueError('Fresh audit was not included in verified native manifest')
+            audit=json.loads(audit_path.read_text())
+            if audit.get('stage')!=native.get('stage'):raise ValueError('Fresh audit stage mismatch')
+            fresh=audit.get('observations',{})
         if metrics_path.is_file():
             if native.get('files',{}).get('native_metrics.json')!=sha(metrics_path):
                 raise ValueError('Metrics were not included in verified native manifest')
             raw=json.loads(metrics_path.read_text());text=metrics_path.read_text()
             for key,rule in limits.items():
-                if key not in raw or raw[key] is None:continue
-                finite(raw[key])
-                observations[key]={'value':raw[key],'unit':rule['unit'],
-                    'evidence':{'path':str(metrics_path),'sha256':sha(metrics_path),
-                                'line':next((i for i,l in enumerate(text.splitlines(),1) if json.dumps(key) in l),1)}}
+                current=key.startswith(('timing__','design__max_','functional__'))
+                value=fresh.get(key,{}).get('value') if current else raw.get(key)
+                if value is None:continue
+                finite(value)
+                if current and abs(value)>=1e29:continue
+                source=audit_path if current else metrics_path
+                source_text=source.read_text()
+                observations[key]={'value':value,'unit':rule['unit'],
+                    'evidence':{'path':str(source),'sha256':sha(source),
+                                'line':next((i for i,l in enumerate(source_text.splitlines(),1) if json.dumps(key) in l),1)}}
         gates=objectives(observations,limits)
         if native.get('execution_status')!='completed':kind='native_command_failure'
         elif not gates['gates'] or any(v=='unknown' for v in gates['gates'].values()):kind='incomplete_physical_evidence'

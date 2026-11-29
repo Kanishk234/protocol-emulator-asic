@@ -169,12 +169,27 @@ def download_artifact(metadata, destination, max_bytes=500_000_000):
 def identity_member(name):
     return name.startswith('pdforge/') and name.endswith(('.py','.json')) and name!='pdforge/examples/validation.json' and '/.local/' not in name
 
+def source_inventory():
+    """Executable/config content without descending into generated caches."""
+    import os
+    from pdforge.core.evidence import ROOT
+    files={}
+    for base,dirs,names in os.walk(ROOT/'pdforge'):
+        dirs[:]=[d for d in dirs if d not in ('.local','__pycache__')]
+        for name in names:
+            p=Path(base)/name;relative=str(p.relative_to(ROOT))
+            if identity_member(relative):
+                if p.is_symlink():raise ValueError('Executable source symlink forbidden')
+                files[relative]=sha(p)
+    return files
+
 def code_identity(revision=None):
     """Content identity of executable sources and static JSON fixtures/config; excludes the self-referencing proposal."""
     from pdforge.core.evidence import ROOT
     if revision is None:
-        files={str(p.relative_to(ROOT)):sha(p) for p in (ROOT/'pdforge').rglob('*') if p.is_file()
-               if identity_member(str(p.relative_to(ROOT)))}
+        # Prune artifact/runtime caches before traversal. Filtering after rglob
+        # made identities scale with gigabytes of irrelevant native artifacts.
+        files=source_inventory()
     else:
         if not re.fullmatch('[0-9a-f]{40}',revision):raise ValueError('Invalid source revision')
         names=subprocess.check_output(['git','ls-tree','-r','--name-only',revision,'pdforge'],cwd=ROOT,text=True).splitlines()

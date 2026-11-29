@@ -37,6 +37,10 @@ def physical_action(args):
             if not args.artifact_dir:
                 raise ValueError('--artifact-dir required')
             return accept_result(ledger, args.target, args.artifact_dir)
+        if args.action=='compact':
+            from .adapters.physical_artifacts import compact
+            if not args.artifact_dir:raise ValueError('--artifact-dir required')
+            return compact(ledger,args.target,args.artifact_dir)
         row = next(r for r in ledger.rows() if r['id'] == args.target)
         event = ledger.db.execute("SELECT data FROM events WHERE experiment=? AND kind='dispatch-plan' ORDER BY seq DESC LIMIT 1",
                                   (args.target,)).fetchone()
@@ -59,8 +63,13 @@ def physical_action(args):
             downloaded = {'path': str(archive), 'sha256': sha(archive), 'metadata': items[0]}
         else:
             downloaded = download_artifact(items[0], archive, 500_000_000)
-        result = extract_zip(archive, destination, 1_000_000_000)
         ledger.event(args.target, 'physical-artifact-download', downloaded)
+        from .adapters.physical_artifacts import ingest,verify_files
+        compacted=ledger.db.execute("SELECT 1 FROM events WHERE experiment=? AND kind='physical-artifact-compacted'",(args.target,)).fetchone()
+        if compacted:
+            result=verify_files(ledger,args.target,destination,load(destination/'physical_result.json'))
+            result['resumed_compacted_archive']=True
+        else:result=ingest(archive,destination)
         result['directory'] = str(destination)
         return result
     finally:

@@ -35,7 +35,7 @@ def triage(metrics, limits=None):
             value=finite(o['value'])
             # Only defined violation-count metrics and negative slack have generic limits.
             violation=(category in ('setup','hold') and value<0 and o['unit']=='ns') or (
-                o['unit']=='count' and value>0 and any(x in o['key'] for x in ('violation','errors','error__count','unplaced','overflow','disconnected')))
+                o['unit']=='count' and value>0 and any(x in o['key'] for x in ('violation','violating','vio__count','errors','error__count','unplaced','overflow','disconnected')))
             if violation or custom['gates'].get(o['key'])=='fail':violations.append(eid)
         results.append({'category':category,'status':'observed_failure' if violations else 'observed_no_generic_failure' if rows else 'unknown',
                         'hypothesis':cause if violations else None,'evidence_ids':violations,

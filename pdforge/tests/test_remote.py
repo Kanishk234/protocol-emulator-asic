@@ -7,13 +7,13 @@ import unittest
 from pdforge.core.ledger import Ledger
 from pdforge.core.evidence import sha,ROOT,digest
 from pdforge.benchmarks.replay import proposal
-from pdforge.adapters.github import GitHubValidation,dispatch,resume,validate_result,identity_member
+from pdforge.adapters.github import GitHubValidation,dispatch,resume,validate_result,source_inventory
 
 class RemoteTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.root=Path(self.tmp.name);self.l=Ledger(self.root/'ledger.sqlite');self.l.configure();self.addCleanup(self.l.db.close)
-        self.p=proposal();self.sources={str(p.relative_to(ROOT)):sha(p) for p in (ROOT/'pdforge').rglob('*') if p.is_file() and identity_member(str(p.relative_to(ROOT)))}
+        self.p=proposal();self.sources=source_inventory()
         self.p['baseline']=digest(self.sources)
         self.p['patch_hash']=sha(ROOT/'pdforge/benchmarks/remote_smoke.py');self.p['config_hash']=sha(ROOT/'.github/workflows/repo-audit.yaml')
         self.p['stage']='static';self.p['cost'].update(remote_minutes=5,wall_s=300,spend_usd=.1)

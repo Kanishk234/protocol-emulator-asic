@@ -4,6 +4,7 @@ import base64
 import csv
 import hashlib
 import io
+import os
 from pathlib import Path
 import zipfile
 
@@ -47,7 +48,11 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     name = 'pdforge-' + version + '-py3-none-any.whl'
     dist_info = 'pdforge-' + version + '.dist-info'
     members = {}
-    for source in sorted(PACKAGE.rglob('*')):
+    sources=[]
+    for base,dirs,names in os.walk(PACKAGE):
+        dirs[:]=[d for d in dirs if d not in ('.local','__pycache__','.git','build','dist')]
+        sources.extend(Path(base)/name for name in names)
+    for source in sorted(sources):
         if not source.is_file() or source.is_symlink():
             continue
         relative = source.relative_to(PACKAGE)

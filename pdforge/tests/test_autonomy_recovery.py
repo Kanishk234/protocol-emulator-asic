@@ -48,6 +48,17 @@ class NativeRecoveryTests(unittest.TestCase):
         eid,out=self.result(1,failed=True)
         self.assertEqual(self.gate.observe(eid,out,self.limits)['kind'],'native_command_failure')
         self.assertEqual(self.gate.decision('case','physical-family','mechanism')['action'],'diagnose_infrastructure')
+    def test_cumulative_corner_metrics_do_not_prove_current_stage(self):
+        eid,out=self.result(1)
+        # A cumulative inherited key cannot establish a current-stage gate.
+        key='timing__setup__ws__corner:nom_fast_1p32V_m40C'
+        metrics=out/'native_metrics.json';metrics.write_text(json.dumps({key:10}))
+        result=out/'physical_result.json';native=json.loads(result.read_text())
+        native['files']['native_metrics.json']=sha(metrics);result.write_text(json.dumps(native))
+        self.ledger.db.execute('UPDATE experiments SET result=? WHERE id=?',
+            (json.dumps({'status':'pass','evidence':sha(result)}),eid))
+        limit={key:dict(unit='ns',direction='min',limit=0)}
+        self.assertEqual(self.gate.observe(eid,out,limit)['gates'][key],'unknown')
     def test_collateral_oscillation_and_reviewed_family_block(self):
         for i in range(3):
             eid,out=self.result(i,setup=-1 if i%2 else 1,hold=.1 if i%2 else -.1)

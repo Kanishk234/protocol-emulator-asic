@@ -63,7 +63,7 @@ def main():
     p=sub.add_parser('roundtable',help='Validate a complete manual five-role hypothesis round, without execution')
     p.add_argument('case_json')
     p=sub.add_parser('physical',help='Prepare, reserve, execute and inspect isolated native physical jobs')
-    p.add_argument('action',choices=['prepare-probe','prepare','reserve','dispatch','poll','download','validate'])
+    p.add_argument('action',choices=['prepare-probe','prepare','reserve','dispatch','poll','download','validate','compact'])
     p.add_argument('target',nargs='?');p.add_argument('--manifest');p.add_argument('--revision')
     p.add_argument('--branch',default='autonomous-pd');p.add_argument('--seed',type=int,default=0)
     p.add_argument('--db',default='pdforge/.local/physical-campaign.sqlite')

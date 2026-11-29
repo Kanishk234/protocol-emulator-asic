@@ -26,6 +26,8 @@ def audit(runner,config,config_file,state_path,state):
         for iteration in range(2):
             name=corner+'-'+str(iteration)
             c={**config,'meta':{'version':1,'flow':['OpenROAD.STAMidPNR']},'PNR_CORNERS':[corner]}
+            if runner.job['kind']=='archive_flow':
+                c['STA_EXTRA_CORNER_TCL_FILE']='/work/design/audit_helpers/status_merge_screen_audit.tcl'
             path=config_file.parent/('config_pdforge_audit_'+name+'.json')
             path.write_text(json.dumps(c,indent=2)+'\n')
             output=root/name;output.mkdir()
@@ -40,6 +42,19 @@ def audit(runner,config,config_file,state_path,state):
             raw,missing=native_state_metrics(metric_file)
             unknowns.extend({'corner':corner,'iteration':iteration,**v} for v in missing)
             selected={k:v for k,v in raw.items() if k.endswith('corner:'+corner) and k.startswith(('timing__','design__max_'))}
+            if runner.job['kind']=='archive_flow':
+                # Preserve the existing profile's unclamped functional frontier
+                # requirement; zero worst-slack metrics are not positive margin.
+                import importlib.util
+                from pdforge.core.evidence import ROOT
+                parser=ROOT/'scripts/ci/functional_setup_frontier.py'
+                provenance=json.loads((runner.root/'design/trial_inputs.json').read_text())
+                if sha(parser)!=provenance['report_parser_sha256']:
+                    raise ValueError('Existing functional parser differs from reviewed archive')
+                spec=importlib.util.spec_from_file_location('pdforge_profile_frontier',parser)
+                module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+                frontier=module.parse_report((steps[0]/'functional_setup_frontier.rpt').read_text(),corner)
+                selected['functional__setup__ws__corner:'+corner]=frontier['worst_reported_setup_slack_ns']
             for kind in ('max.rpt','min.rpt'):
                 report=steps[0]/kind
                 values=re.findall(r'([-+]?[0-9]+\.[0-9]+)\s+[-+0-9.]+\s+clock uncertainty',report.read_text())
@@ -52,12 +67,13 @@ def audit(runner,config,config_file,state_path,state):
         required=[f'timing__{kind}__ws__corner:{corner}' for kind in ('setup','hold')]
         required += [f'timing__{kind}_vio__count__corner:{corner}' for kind in ('setup','hold')]
         required += [f'design__max_{kind}_violation__count__corner:{corner}' for kind in ('slew','cap','fanout')]
+        if runner.job['kind']=='archive_flow':required.append('functional__setup__ws__corner:'+corner)
         for key in required:
             value=repeated[0].get(key)
             if value is None:observations[key]={'value':None,'status':'unknown'}
             else:
                 limit=.05 if key.startswith('timing__hold__ws') and corner==pins()['CORNERS'][0] else 0
-                passed=value>=limit if '__ws__' in key else value==0
+                passed=value>0 if key.startswith('functional__') else value>=limit if '__ws__' in key else value==0
                 observations[key]={'value':value,'limit':limit,'status':'pass' if passed else 'fail'}
     if frozen!={key:sha(host(state[key])) for key in frozen}:raise ValueError('Read-only audit changed physical views')
     result={'stage':runner.job['stage'],'corners':list(pins()['CORNERS']),'observations':observations,

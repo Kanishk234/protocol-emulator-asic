@@ -222,9 +222,11 @@ def accept_result(ledger, eid, directory):
     if r.get('actual_openroad_version')!=engine()['openroad'] and r.get('execution_status')=='completed':raise ValueError('Actual native OpenROAD version not pinned')
     if r.get('engine') != engine() or r.get('official_signoff') is not False:
         raise ValueError('Physical engine/signoff policy mismatch')
-    for name, expected in r.get('files', {}).items():
-        if sha(inside(root, name)) != expected:
-            raise ValueError('Physical artifact changed: ' + name)
+    from .physical_artifacts import verify_files,authenticated_archive,inspect
+    archive=authenticated_archive(ledger,eid,root)
+    zipped,result_hash,_=inspect(archive)
+    if zipped!=r or result_hash!=sha(root/'physical_result.json'):raise ValueError('Native result differs from authenticated archive')
+    verify_files(ledger,eid,root,r)
     if not r.get('files'):
         raise ValueError('Native evidence files missing')
     success = r.get('execution_status') == 'completed' and remote.get('conclusion')=='success'

@@ -181,3 +181,15 @@ def test_a_index_trial_changes_only_se0_candidate_pin_io(tmp_path):
     after = screen.check_inputs(trial)['candidate_inputs']
     assert before.keys() == after.keys()
     assert {name for name in before if before[name] != after[name]} == {'src/trw_pin_io.v'}
+
+
+@pytest.mark.parametrize('suffix,source', [('rx', 'src/trw_pin_rx.v'), ('routine', 'src/trw_lane.v')])
+def test_a_index_followup_changes_one_physical_input(tmp_path, suffix, source):
+    base = tmp_path / screen.A_INDEX
+    trial = tmp_path / f'{screen.A_INDEX}-{suffix}'
+    screen.prepare(base, variant=base.name)
+    screen.prepare(trial, variant=trial.name)
+    before = screen.check_inputs(base)['candidate_inputs']
+    after = screen.check_inputs(trial)['candidate_inputs']
+    assert before.keys() == after.keys()
+    assert {name for name in before if before[name] != after[name]} == {source}

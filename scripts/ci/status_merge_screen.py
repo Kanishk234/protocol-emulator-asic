@@ -30,9 +30,20 @@ OPENROAD = 'dcf36133a369abc8f3c5e5738cd4d82e4903c0e0'
 CORNERS = ('nom_fast_1p32V_m40C', 'nom_slow_1p08V_125C', 'nom_typ_1p20V_25C')
 DEFAULT_DESIGN = ROOT / 'build/status_merge_screen/design'
 SYNTH_VARIANTS = ('root-mode-synth', 'root-mode-b-edge-synth')
+A_INDEX = 'root-mode-b-edge-period-se0-a-index'
+A_INDEX_FOLLOWUPS = {
+    A_INDEX + '-rx': (
+        'rx_late_select/timer.patch', '11a1ed0e0ef4af98182d8f54ebc14b1aa88a0c049efc3a9fc0cf5b3914ef9241',
+        'src/trw_pin_rx.v', '64dc8cfa63541a3d2b002ef816d7990bfd7d8c9422afa5b930bc665f489ac5a6',
+    ),
+    A_INDEX + '-routine': (
+        'rt_take/ready.patch', '9ba9e27dbdf61ac20284f943faaeacfe2c83fb4a87ad634f303bbd833401a547',
+        'src/trw_lane.v', '12e7b34aaafc12adc930f58e0477ec716809e5f89a0a113f3dbaaa92611dd608',
+    ),
+}
 VARIANTS = ('status-merge', 'root-mode', 'root-mode-fanout7', 'root-mode-b-edge',
             'root-mode-b-edge-period', 'root-mode-b-edge-period-se0',
-            'root-mode-b-edge-period-se0-a-index', *SYNTH_VARIANTS)
+            A_INDEX, *A_INDEX_FOLLOWUPS, *SYNTH_VARIANTS)
 
 
 def sha(path):
@@ -138,13 +149,21 @@ def prepare(design, *, variant="status-merge"):
         subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(se0_patch)],
                        cwd=design, check=True)
         expected['src/trw_pin_bs.v'] = '4aa56240fde9420e6392e6ff3bb6d8b4c3685e7f166cb686c95b70264ca7d0f4'
-    if variant == 'root-mode-b-edge-period-se0-a-index':
+    if variant.startswith(A_INDEX):
         index_patch = patch.parent / 'a_index/read.patch'
         if sha(index_patch) != 'e4a97d774dc12d934bd3817f699dc7e060fa209a6a65a2db8232b458287e663f':
             raise ValueError('A-index patch differs from the tested candidate')
         subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(index_patch)],
                        cwd=design, check=True)
         expected['src/trw_pin_io.v'] = '9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145'
+    if variant in A_INDEX_FOLLOWUPS:
+        patch_file, patch_hash, source_file, source_hash = A_INDEX_FOLLOWUPS[variant]
+        followup = patch.parent / patch_file
+        if sha(followup) != patch_hash:
+            raise ValueError('A-index follow-up patch differs from the tested candidate')
+        subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(followup)],
+                       cwd=design, check=True)
+        expected[source_file] = source_hash
     if variant == 'root-mode-fanout7':
         baseline_config = load(ROOT / 'src/config.json')
         if 'MAX_FANOUT_CONSTRAINT' in baseline_config:

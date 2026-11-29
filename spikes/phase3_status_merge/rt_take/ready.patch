@@ -1,0 +1,5 @@
+--- a/src/trw_lane.v
++++ b/src/trw_lane.v
+@@ -175 +175 @@
+-    wire rt_take = rt_ok && !fire;
++    wire rt_take = rt_ok && !(|urgent_ready);

@@ -96,6 +96,16 @@ def validate_job(job):
     return digest(job)
 
 
+def validate_sources(job):
+    validate_job(job)
+    checked={}
+    for target,item in job['files'].items():
+        source=inside(ROOT,item['source'])
+        if not source.is_file() or sha(source)!=item['sha256']:
+            raise ValueError('Missing or changed isolated source: '+item['source'])
+        checked[target]=item['sha256']
+    return checked
+
 def archive_probe_job():
     return {'schema': 1, 'kind': 'archive_probe', 'stage': 'static', 'engine': engine(),
             'resources': {'wall_s': 1200, 'cpu_s': 1200, 'disk_bytes': 9_000_000_000,
@@ -154,6 +164,7 @@ def dispatch(ledger, eid, branch, revision, job_path, *, authorized=False, bridg
     if row['state'] != 'queued' or row['backend'] != 'github':
         raise ValueError('Physical dispatch requires an unsubmitted GitHub reservation')
     path = inside(ROOT, job_path); job = load(path); identity = validate_job(job)
+    validate_sources(job)
     p = json.loads(row['proposal']); expected = proposal(job, p['seed'])
     if any(p[k] != expected[k] for k in ('baseline','patch_hash','config_hash','tool_hash','stage','cost')):
         raise ValueError('Physical reservation is not bound to job/source/resources')
@@ -205,4 +216,9 @@ def accept_result(ledger, eid, directory):
     if r.get('usage'):
         ledger.record_usage(eid, {k: v for k, v in r['usage'].items()
                                 if k in ('wall_s','cpu_s','disk_bytes') and v is not None})
+    if ledger.disk_mode()=='concurrent-retained':
+        paths=[root.resolve()]
+        archive=Path(str(root.resolve())+'.zip')
+        if archive.is_file():paths.append(archive)
+        result['resource_release']=ledger.release_executor(eid,result['evidence'],paths)
     return result

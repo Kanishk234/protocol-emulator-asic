@@ -44,6 +44,7 @@ class Ledger:
         CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY, fingerprint TEXT UNIQUE,
           proposal TEXT, state TEXT, backend TEXT, remote_id TEXT, result TEXT, created REAL);
         CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, experiment TEXT, kind TEXT, data TEXT, at REAL);
+        CREATE TABLE IF NOT EXISTS resource_policy(id INTEGER PRIMARY KEY CHECK(id=1), disk_mode TEXT);
         CREATE TABLE IF NOT EXISTS resets(family TEXT PRIMARY KEY, evidence TEXT, reviewer TEXT, at REAL);
         ''')
     @contextlib.contextmanager
@@ -55,13 +56,19 @@ class Ledger:
         except BaseException:
             self.db.execute('ROLLBACK')
             raise
-    def configure(self, caps=None):
+    def configure(self, caps=None, *, disk_mode=None):
         caps = caps or dict(wall_s=43200, cpu_s=43200, disk_bytes=10_000_000_000,
                             remote_minutes=720, agent_tokens=100000, full_flows=2, spend_usd=5, concurrency=1, experiments=20)
         expected = {'wall_s','cpu_s','disk_bytes','remote_minutes','agent_tokens','full_flows','spend_usd','concurrency','experiments'}
         if set(caps) != expected or any(finite(v) < 0 for v in caps.values()) or caps['wall_s']<=0 or type(caps['concurrency']) is not int or caps['concurrency']<1 or any(type(caps[k]) is not int for k in ('experiments','agent_tokens','full_flows','disk_bytes')):
             raise ValueError('Invalid caps')
+        if disk_mode not in (None,'cumulative','concurrent-retained'):raise ValueError('Unknown disk accounting policy')
         with self.transaction():
+            existing=self.db.execute('SELECT disk_mode FROM resource_policy WHERE id=1').fetchone()
+            prior=self.db.execute('SELECT id FROM policy WHERE id=1').fetchone()
+            if existing and disk_mode is not None and existing[0]!=disk_mode:raise ValueError('Campaign resource policy immutable')
+            if prior and not existing and disk_mode not in (None,'cumulative'):raise ValueError('Legacy campaign policy immutable; use a new explicit campaign')
+            self.db.execute('INSERT OR IGNORE INTO resource_policy VALUES(1,?)',(disk_mode or 'cumulative',))
             self.db.execute('INSERT OR IGNORE INTO policy VALUES(1,?,?)', (json.dumps(caps),time.time()))
             if json.loads(self.db.execute('SELECT data FROM policy').fetchone()[0]) != caps:
                 raise ValueError('Campaign budget immutable; create a new campaign')
@@ -85,7 +92,10 @@ class Ledger:
             rows = self.rows()
             if any(r['fingerprint']==fingerprint for r in rows): raise ValueError('Duplicate fingerprint')
             if len(rows)>=caps.get('experiments',20):raise ValueError('Experiment count budget exhausted')
-            if sum(r['state'] in ('queued','submitting','running') for r in rows) >= caps['concurrency']:
+            releases=self._releases() if self.disk_mode()=='concurrent-retained' else {}
+            intents={r[0] for r in self.db.execute("SELECT DISTINCT experiment FROM events WHERE kind IN ('dispatch-plan','submitting','running')")}
+            active=sum(bool(r['state'] in ('queued','submitting','running') or (self.disk_mode()=='concurrent-retained' and r['id'] in intents and r['id'] not in releases)) for r in rows)
+            if active >= caps['concurrency']:
                 raise ValueError('Concurrency exhausted')
             failures = []
             reset = self.db.execute('SELECT at FROM resets WHERE family=?',(proposal['family'],)).fetchone()
@@ -99,7 +109,9 @@ class Ledger:
             if proposal['cost']['full_flows'] and not expensive:
                 raise ValueError('Expensive experiment opt-in required')
             for k, v in proposal['cost'].items():
-                used = sum(json.loads(r['proposal'])['cost'][k] for r in rows)
+                if k=='disk_bytes' and self.disk_mode()=='concurrent-retained':
+                    used=sum(self._retained_bytes(releases[r['id']]['paths']) if r['id'] in releases else json.loads(r['proposal'])['cost'][k] for r in rows)
+                else:used = sum(json.loads(r['proposal'])['cost'][k] for r in rows)
                 if used + v > caps[k]: raise ValueError('Budget exhausted: '+k)
             eid = str(uuid.uuid4())
             self.db.execute('INSERT INTO experiments VALUES(?,?,?,?,?,?,?,?)',
@@ -135,6 +147,45 @@ class Ledger:
             exceeded={k:{'actual':v,'reserved':reserved[k]} for k,v in actual.items() if v>reserved[k]}
             if exceeded:self.event(eid,'budget-overrun',exceeded)
             return {'within_reservation':not exceeded,'overruns':exceeded}
+    def disk_mode(self):
+        row=self.db.execute('SELECT disk_mode FROM resource_policy WHERE id=1').fetchone()
+        return row[0] if row else 'cumulative'
+    def _releases(self):
+        return {r['experiment']:json.loads(r['data']) for r in self.db.execute("SELECT experiment,data FROM events WHERE kind='executor-released' ORDER BY seq")}
+    @staticmethod
+    def _retained_bytes(paths):
+        from pathlib import Path
+        from .evidence import ROOT,inside
+        files={}
+        for value in paths:
+            path=Path(value)
+            if not path.is_absolute():raise ValueError('Retention paths must be absolute')
+            try:relative=path.relative_to(ROOT)
+            except ValueError:raise ValueError('Retention outside workspace')
+            path=inside(ROOT,str(relative))
+            if not path.is_relative_to(ROOT/'pdforge/.local'):raise ValueError('Retention outside campaign scratch')
+            entries=path.rglob('*') if path.is_dir() else [path]
+            for entry in entries:
+                checked=inside(ROOT,str(entry.relative_to(ROOT)))
+                if checked.is_file():files[str(checked)]=checked.stat().st_size
+        return sum(files.values())
+    def release_executor(self,eid,evidence,paths=()):
+        """Release ephemeral disk only after a terminal, independently verified receipt.
+        Compute/time/spend reservations remain charged, including failed attempts.
+        Retained local artifact bytes are remeasured at every later admission.
+        """
+        with self.transaction():
+            row=self.db.execute('SELECT * FROM experiments WHERE id=?',(eid,)).fetchone()
+            if not row or row['state'] not in ('completed','failed','abandoned'):raise ValueError('Executor not terminal')
+            result=(json.loads(row['result']) if row['result'] else None) or {}
+            known={result.get('evidence'),result.get('remote',{}).get('evidence')}
+            if not isinstance(evidence,str) or len(evidence)!=64 or evidence not in known:raise ValueError('Verified terminal evidence required')
+            paths=[str(path) for path in paths]
+            retained=self._retained_bytes(paths)
+            prior=self._releases().get(eid)
+            if prior and prior['evidence']!=evidence:raise ValueError('Termination receipt is immutable')
+            self.event(eid,'executor-released',{'evidence':evidence,'paths':paths,'retained_bytes':retained,'disk_mode':self.disk_mode()})
+            return {'retained_bytes':retained,'compute_reservation_refunded':False}
     def prepare_dispatch(self, eid, plan):
         with self.transaction():
             row=self.db.execute('SELECT state FROM experiments WHERE id=?',(eid,)).fetchone()

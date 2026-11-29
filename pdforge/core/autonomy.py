@@ -123,7 +123,18 @@ def validate_role(role, value, evidence_ids, sources=None, proposal_ids=()):
     if role in ROLES[1:4] or role in ('ordinary_codex','knowledge_only'):
         if not value['mechanism'] or not value['falsifier'] or not value['correctness_checks']:
             raise ValueError('Implementation needs mechanism, falsifier and correctness plan')
-        if not set(INTERACTIONS[value['category']]).issubset(value['collateral_checks']):
+        # Both canonical labels and explicit prose requirements are supported.
+        # Only literal category names count; no causal/semantic approval is inferred.
+        names={category:(category,) for category in CATEGORIES}
+        names['congestion']=('congestion','overflow')
+        names['electrical']=('electrical','slew','capacitance','fanout')
+        names['pdn']=('pdn','power grid','power distribution','ir drop')
+        names['cts']=('cts','clock skew','clock tree')
+        names['utilization']=('utilization','utilisation')
+        coverage={category for category,labels in names.items() for label in labels
+                  for check in value['collateral_checks']
+                  if re.search(r'\b'+re.escape(label)+r'\b',check,re.I)}
+        if not set(INTERACTIONS[value['category']]).issubset(coverage):
             raise ValueError('Missing interaction checks')
         change = value['change']
         if value['decision']=='defer':
@@ -251,6 +262,11 @@ class CodexPublicProvider:
             raise
 
 
+class ProposalRejected(ValueError):
+    def __init__(self,role,output,reason):
+        super().__init__(reason);self.role=role;self.output=output
+
+
 def independent_round(evidence, sources, invoke, *, knowledge=None, case_id=None, diagnosis_failure=None, route_contexts=True):
     """Operational reasoning + implementation + independent review, no auto dispatch."""
     if not evidence or not sources:
@@ -271,7 +287,13 @@ def independent_round(evidence, sources, invoke, *, knowledge=None, case_id=None
             ctx['evidence']={key:item for key,item in ctx['evidence'].items() if not any(item.get('url','').endswith('/'+path) for path in excluded)}
             ctx['frozen_input_identity']=digest(sources)
         if extra:ctx.update(deepcopy(extra))
-        result=validate_role(role, invoke(role,ctx), set(evidence), sources, proposal_ids)
+        raw=invoke(role,ctx)
+        try:result=validate_role(role,raw,set(evidence),sources,proposal_ids)
+        except ValueError as error:
+            if role in ROLES[1:4]:
+                records.append({'role':role,'request_sha256':digest(ctx),'output_sha256':digest(raw),'status':'rejected','reason':str(error)})
+                raise ProposalRejected(role,raw,str(error)) from error
+            raise
         records.append({'role':role,'request_sha256':digest(ctx),'output_sha256':digest(result)})
         return deepcopy(result)
     if diagnosis_failure is not None:
@@ -280,13 +302,17 @@ def independent_round(evidence, sources, invoke, *, knowledge=None, case_id=None
         records.append({'role':'diagnosis','status':'failed','prior_experiment_id':diagnosis_failure['experiment_id'],'output_accepted':False})
     else:diagnosis=call('diagnosis')
     # Proposers deliberately see neither each other's output nor the diagnosis.
-    candidates={}
+    candidates={};rejected={}
     for role in ROLES[1:4]:
-        value=call(role); candidates[digest(value)]={'role':role,'implementation':value}
+        try:value=call(role)
+        except ProposalRejected as error:
+            rejected[role]={'output_sha256':digest(error.output),'reason':str(error)}
+            continue
+        candidates[digest(value)]={'role':role,'implementation':value}
     selectable={key for key,item in candidates.items() if item['implementation']['decision']=='propose'}
-    review=call('skeptical_review',{'diagnosis':diagnosis,'proposals':candidates},selectable)
+    review=call('skeptical_review',{'diagnosis':diagnosis,'proposals':candidates,'rejected_proposals':rejected},selectable)
     selected=review['selected_proposal']
-    return {'case_id':case_id,'diagnosis':diagnosis,'proposals':candidates,'review':review,
+    return {'case_id':case_id,'diagnosis':diagnosis,'proposals':candidates,'rejected_proposals':rejected,'review':review,
             'selected':selected,'role_records':records,'diagnosis_complete':diagnosis_failure is None,'requires_correctness_and_physical_execution':bool(selected),
             'physical_qualified':False,'dispatch_authorized':False}
 

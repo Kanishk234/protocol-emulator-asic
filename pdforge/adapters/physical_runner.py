@@ -23,6 +23,16 @@ from pdforge.adapters.github import GitHubValidation, REPOSITORY, code_identity
 from pdforge.adapters.physical import HELP_COMMANDS, STOPS, engine, valid_hash, validate_job
 
 
+METER_SOURCE = '''import json,resource,subprocess,sys,time
+started=time.monotonic()
+before=resource.getrusage(resource.RUSAGE_SELF)
+child=subprocess.run(sys.argv[2:])
+after=resource.getrusage(resource.RUSAGE_SELF)
+usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+json.dump({"cpu_s":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime+usage.ru_utime+usage.ru_stime,"wall_s":time.monotonic()-started,"peak_child_rss_bytes":usage.ru_maxrss*1024,"exit_code":child.returncode},open(sys.argv[1],"w"))
+sys.exit(child.returncode)
+'''
+
 def bytes_used(root):
     return sum(p.lstat().st_size for p in Path(root).rglob('*') if p.is_file() and not p.is_symlink())
 
@@ -39,6 +49,8 @@ class NativeRunner:
         self.image_bytes = 0
         self.native_version = None
         self.commands = []
+        self.container_usage=[];self.container_calls=0
+        (self.root/'resource_command.py').write_text(METER_SOURCE)
 
     def command(self, args, label, env=None, container_name=None):
         self.counter += 1
@@ -88,8 +100,15 @@ class NativeRunner:
         if not network:args += ['--network','none']
         if pdk:
             args += ['--mount','type=bind,source='+str(self.root/'pdk')+',target=/pdk'+('' if network else ',readonly')]
-        args += [self.job['engine']['image'],*command]
-        return self.command(args,label,container_name=name)
+        self.container_calls+=1
+        meter=self.results/('container-usage-'+str(self.container_calls)+'.json')
+        wrapped=['python3','/work/resource_command.py','/work/results/'+meter.name,*command]
+        args += [self.job['engine']['image'],*wrapped]
+        try:return self.command(args,label,container_name=name)
+        finally:
+            if meter.is_file():
+                usage=load(meter)
+                if type(usage.get('cpu_s')) in (int,float) and usage['cpu_s']>=0:self.container_usage.append(usage)
 
     def bind_engine(self):
         image = self.job['engine']['image']
@@ -303,10 +322,11 @@ open("/work/pdk.json","w").write(json.dumps({"root":str(version.get_dir("/pdk"))
             result['failure']={'type':type(error).__name__,'message':str(error)}
         finally:
             result.update(actual_openroad_version=self.native_version,actual_librelane_version=getattr(self,'actual_librelane_version',None),commands=self.commands,
-                          code_identity=code_identity(),usage={'wall_s':time.monotonic()-self.start,'cpu_s':None,
+                          code_identity=code_identity(),usage={'wall_s':time.monotonic()-self.start,'cpu_s':sum(u['cpu_s'] for u in self.container_usage) if len(self.container_usage)==self.container_calls and self.container_calls else None,
                           'disk_bytes':self.image_bytes+bytes_used(self.root)},
                           usage_limits={'container_cpu_cap':self.job['resources']['threads'],
-                                        'cpu_measurement':'Unknown; native container rate capped, Docker daemon overhead unmetered'})
+                                        'cpu_measurement':'Inner container command CPU measured; Docker daemon/host overhead unmetered',
+                                        'container_commands':self.container_calls,'metered_commands':len(self.container_usage)})
             result['files']={str(p.relative_to(self.results)):sha(p) for p in self.results.rglob('*') if p.is_file()}
             (self.results/'physical_result.json').write_text(json.dumps(result,indent=2)+'\n')
         return result

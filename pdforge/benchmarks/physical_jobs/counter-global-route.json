@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "librelane",
+  "stage": "global_route",
+  "engine": {
+    "image": "ghcr.io/librelane/librelane@sha256:af2405f5d48d8fe14d406ecce913811177a95e365e3b625859677307cace2469",
+    "librelane": "3.1.0.dev4",
+    "openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+    "pdk": "89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+    "pdk_name": "ihp-sg13cmos5l",
+    "support_tools": "0922544e6c7f6126047c3fba720b0437fa32a1b8"
+  },
+  "resources": {
+    "wall_s": 1200,
+    "cpu_s": 1200,
+    "disk_bytes": 9000000000,
+    "memory_bytes": 6000000000,
+    "threads": 1
+  },
+  "files": {
+    "checkpoint_counter.v": {
+      "source": "pdforge/benchmarks/inputs/checkpoint_counter.v",
+      "sha256": "4d1f29e375a653d20153fbc13112beaab909c97f7a2b552a97a650981b9d5fc9"
+    }
+  },
+  "config": {
+    "DESIGN_NAME": "trw_pdforge_checkpoint_counter",
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 20,
+    "DIE_AREA": "0 0 200 200",
+    "FP_CORE_UTIL": 50,
+    "PL_TARGET_DENSITY_PCT": 55,
+    "GRT_ADJUSTMENT": 0.16,
+    "RT_MAX_LAYER": "Metal4"
+  },
+  "qualify_resume": true,
+  "archive": null
+}

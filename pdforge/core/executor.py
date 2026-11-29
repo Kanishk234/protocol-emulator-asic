@@ -10,7 +10,7 @@ import time
 import resource
 
 
-def supervise(argv, cwd, wall_s, cpu_s, max_log_bytes=65536, environment=None, file_limit_bytes=None, disk_limit_bytes=None):
+def supervise(argv, cwd, wall_s, cpu_s, max_log_bytes=65536, environment=None, file_limit_bytes=None, disk_limit_bytes=None, memory_limit_bytes=None):
     if not isinstance(argv,list) or not argv or not all(isinstance(a,str) for a in argv):
         raise ValueError('Argument array required')
     if min(wall_s,cpu_s,max_log_bytes)<=0: raise ValueError('Positive limits required')
@@ -18,6 +18,8 @@ def supervise(argv, cwd, wall_s, cpu_s, max_log_bytes=65536, environment=None, f
         resource.setrlimit(resource.RLIMIT_CPU,(max(1,int(cpu_s)),max(1,int(cpu_s))))
         resource.setrlimit(resource.RLIMIT_FSIZE,(file_limit_bytes or max_log_bytes,file_limit_bytes or max_log_bytes))
         resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+        if memory_limit_bytes is not None:
+            resource.setrlimit(resource.RLIMIT_AS,(memory_limit_bytes,memory_limit_bytes))
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     start = time.monotonic()
     p = subprocess.Popen(argv,cwd=cwd,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,

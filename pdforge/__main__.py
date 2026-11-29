@@ -42,7 +42,7 @@ def main():
     p.add_argument('--branch',default='autonomous-pd');p.add_argument('--revision')
     p.add_argument('--authorize-remote',action='store_true');p.add_argument('--artifact-dir')
     p=sub.add_parser('init',help='Create a campaign with immutable user-configured resource caps')
-    p.add_argument('--db',default='pdforge/.local/campaign.sqlite');p.add_argument('--caps')
+    p.add_argument('--db',default='pdforge/.local/campaign.sqlite');p.add_argument('--caps');p.add_argument('--disk-accounting',choices=['cumulative','concurrent-retained'])
     p=sub.add_parser('triage',help='Generate evidence-backed hypotheses across all PD categories');p.add_argument('metrics_json');p.add_argument('--limits')
     p=sub.add_parser('stagnation',help='Inspect measured cross-objective failure history');p.add_argument('history_json')
     p=sub.add_parser('predict',help='Fit same-path empirical loss envelopes with candidate-family holdouts');p.add_argument('samples_json')
@@ -129,7 +129,7 @@ def main():
                 ledger.event(args.experiment_id,'artifact-download',downloaded)
                 result['directory']=str(destination)
         elif args.command=='init':
-            ledger=Ledger(args.db);ledger.configure(load(args.caps) if args.caps else None)
+            ledger=Ledger(args.db);ledger.configure(load(args.caps) if args.caps else None,disk_mode=args.disk_accounting)
             result={'configured':True,'db':args.db}
         elif args.command=='triage':
             from .core.reasoning import triage

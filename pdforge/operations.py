@@ -5,7 +5,7 @@ from pdforge.core.evidence import ROOT, load, sha, workspace
 from pdforge.core.ledger import Ledger
 from pdforge.adapters.backends import extract_zip
 from pdforge.adapters.github import download_artifact, resume
-from pdforge.adapters.physical import GitHubPhysical, archive_probe_job, validate_job, proposal, dispatch, accept_result
+from pdforge.adapters.physical import GitHubPhysical, archive_probe_job, validate_job, proposal, dispatch, accept_result, validate_sources
 
 
 def physical_action(args):
@@ -23,6 +23,7 @@ def physical_action(args):
                 ledger.configure()
             job = load(args.target)
             validate_job(job)
+            validate_sources(job)
             eid = ledger.reserve(proposal(job, args.seed), 'github', expensive=args.allow_expensive)
             return {'experiment_id': eid, 'submitted': False, 'job_identity': validate_job(job)}
         if args.action == 'dispatch':

@@ -28,3 +28,27 @@ These concern infrastructure only. No TRIPWIRE hardware bug was repaired.
 An initial hand-entered incorrect full Git revision was rejected before remote
 submission. This was an operator input error, not bypassed; the failed attempt
 and corrected dispatch remain in the campaign ledger.
+
+## Native flow invocation / native state JSON (2026-11-29)
+
+Run46234341665 failed before synthesis: pinned LibreLane --force-run-dir requires
+an existing directory. Match existing official screen invoke(): create fresh clean
+and resumed directories first. Regression: test_pinned_flow_requires_existing_force_run_directory.
+Run46234614103 actually completed counter global routing, then postprocessing
+rejected native Infinity metrics. Keep strict proposal JSON, but a native-state
+adapter maps non-finite and STA1e30 sentinel margins to explicit unknowns with
+raw-file hashes; never count them as passes. Cumulative metrics may retain old
+corner values, so add fresh repeated per-corner STA before engineering decisions.
+Actual corrected run46290628280 passed native flow, checkpoint equality and all
+fresh timing/electrical gates. Both failed attempts remain charged and preserved.
+
+- Clean integration first-use: three agent tests failed because the results parent
+  existed only in the long-running development checkout. Create the parent in
+  the adapter; each agent test now patches an empty temporary workspace.128
+  tests pass in the independent current-main integration checkout.
+- Actual IHP Liberty quotes pin direction values; the refinement parser initially
+  rejected valid buffer models. Accept quoted/unquoted direction tokens, with a
+  regression and actual three-corner structural proof.
+- First native-refinement driver raised on missing inner CPU before saving its
+  receipt and emitted zero usage. Persist receipts first, leave unknown CPU
+  absent, retain reservations; retrospective correction recorded for79bbcebf.

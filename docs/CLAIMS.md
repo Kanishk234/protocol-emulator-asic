@@ -313,3 +313,13 @@ Thirteen-category synthetic anti-loop/interaction cases qualify controller polic
 behavior only. No physical PPA gain, autonomous closure rate, qualified candidate,
 real hardware or completed production Level 3 system is claimed.
 [Evidence and limitations](../pdforge/EVIDENCE.md), [remaining gates](../pdforge/STATUS.md).
+
+## PDForge native checkpoint evidence (2026-11-29)
+
+Native cloud run46290628280 at a255cdd5 completed an isolated counter through
+global routing and reproduced identical DEF/netlist/SDC after native checkpoint
+continuation, with matching checked metrics and fresh repeated three-corner
+timing/electrical checks. This validates that small-design stage/dependency key,
+not arbitrary checkpoint reuse, TRIPWIRE closure or official signoff. The selected
+historical agent candidate has unit correspondence/four-state evidence; its
+physical benefit and multi-category autonomous closure remain unestablished.

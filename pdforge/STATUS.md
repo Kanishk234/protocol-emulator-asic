@@ -1,21 +1,39 @@
-# Milestone evidence and remaining gates
+# PDForge implementation and evidence
 
-Updated 2026-11-28. No TRIPWIRE phase gate changed. This release does not satisfy
-all production Level 3 gates; implemented capabilities and missing validation are
-listed separately rather than marking the entire roadmap complete.
+Updated 2026-11-29. Production Level 3 completion is **not claimed**.
 
-| Milestone | Implemented and exercised | Outstanding gate / limitation |
+| Capability | Measured evidence | Remaining limitation |
 |---|---|---|
-| M0 | Authorized branch/revision/dirty inventory; physical-input hashes; pins/tools/RAM/disk; actual SE0 archive and paired pre-route replay; existing audits reused read-only | Local pinned EDA engine unavailable; optional backend, not a blocker to offline/remote development. Full official input-map equivalence not independently reconstructed. |
-| M1 | OpenSTA ns/ps/us schema, rise/fall and setup/hold/corner separation, provenance, endpoint deduplication, same-path comparison, shared data launch/net clustering and increment ranking; typed multi-category metrics and triage | Real SE0 worst slack/endpoints/negative sum/152 transitions and 4.072649 ns degradation reproduced. Geometry, SPEF attribution, physical proximity and reliable RTL mapping unsupported. |
-| M2 | Seven pinned public documents/license records; bounded hash-checked fetch; SQLite FTS retrieval with file/line/version citations; six packaged skills pass bundled validator | Skill discovery/installation not qualified. ChatEDA full text unavailable. No native pinned OpenROAD command-help verification or semantic-index benefit claim. |
-| M3 | SQLite transactions, unique identities, immutable budgets including experiment count/spend; two-attempt mechanism and three-failure family limits; explicit reviewed resets; process groups/timeouts/CPU/disk/log limits; copies and safe artifacts; actor-scoped remote ownership | Remote aggregate CPU/disk/billing enforcement remains provider-dependent. OS-specific process supervisor is not a general arbitrary-command sandbox. |
-| M4 | Mock/GitHub/cloud/native contracts; real asynchronous GitHub validation/monitor/download; exact run/source/token/attempt receipts; stage ladder, isolated single-change preparation and dependency-bound checkpoint equality | Three real cloud validations passed, including all 61 tests at final source freeze. Native toy Yosys synthesis passed. Generic physical GitHub/cloud execution and actual native clean/resumed checkpoint reuse remain unqualified. |
-| M5 | Strict independent role contexts and typed five-role roundtable; evidence-bound skeptical review; integrated async controller; bounded real Codex diagnostic invocation; mock/manual and CLI campaigns | Diagnosis adapter is real-tested on synthetic public evidence only. No-chip-upload policy blocks hosted chip-report agents. Full independent model proposal/review pipeline and autonomous patch engineering remain unvalidated. |
-| M6 | Anti-loop/recovery and typed failure classification across 13 PD categories; collateral rejection, oscillation, family holdouts; known-label real archive replay | No held-out native closure dataset, ordinary-Codex comparison, causal accuracy score or measured first-attempt/cost improvement. Synthetic cases do not establish real closure. |
-| M7 | JSON/help CLI, ready-to-run offline campaign, remote operating commands, caps example, persistent worklog/evidence and migration plan | Handoff records must retain these limits; no autonomous promotion or official qualification claim. |
+| Native cloud execution | Run 46290628280 completed counter RTL through synthesis, placement, CTS and global routing using exact pinned LibreLane/OpenROAD/PDK | General small-design path validated; archived full-chip candidate in progress |
+| Native checkpoint continuation | Same run restarted from STAPrePNR through global routing: identical DEF, netlist and SDC hashes, identical checked metrics | Qualified for this dependency key and stage; not arbitrary checkpoint reuse or full-chip continuation |
+| Current-stage multi-corner checks | Six fresh STA commands (three corners, repeated twice) passed setup, hold, slew, cap and fanout on the counter; physical views unchanged | Timing/electrical screen only; no detailed-route/extracted/DRC/LVS signoff |
+| Actual engineering agents | Independent RTL/physical/alternative proposals plus separate reviewer selected one isolated historical pin-I/O candidate | Diagnostic role exhausted its allocation; round explicitly incomplete, no superiority claim |
+| Candidate correctness | Binary output/next-state correspondence for four visible state bits; 221,184 finite four-state cases / 442,368 observations passed | Unit scope, not chip-wide or exhaustive four-state proof |
+| Geometry/parasitics | Real SE0 DEF/SPEF/path joins, macro context, RC first moments and native inventory comparison; CLI available | First moments exclude driver/slew/aggressor effects; uncertain synthesis mappings remain unknown |
+| Knowledge/skills | 32 hash-pinned public documents/command sources/licenses, exact-revision retrieval, 17 native command-help receipts, ten specialized skills | No measured knowledge-benefit comparison yet; fresh Codex discovered project skill; successful operation blocked by tool-runtime failure |
+| Persistent campaigns | SQLite admission, asynchronous ownership-bound remote execution/artifacts, immutable budgets, duplicate/stagnation checks, explicit retained-disk accounting | GitHub/provider billing and daemon CPU overhead remain unknown; generic third-party cloud adapter unconfigured |
+| Recovery | Two real native adapter failures retained and charged, diagnosed before changed mechanism; successful native retry | Actual native placement collateral rejection/site recovery and PDN disconnection/regeneration validated; historical fanout repair/antenna collateral recovery passed a three-corner global-route check and restricted structural proof; full signoff and general feedback autonomy remain open |
+| Comparison | Controlled benchmark contracts require model/conditions/budget identity; previous unpinned-model round excluded from rigorous equivalence claims | No valid ordinary-Codex versus PDForge effectiveness result yet |
+| Adoption/integration | Offline wheel installation in separate worktree passed; isolated experimental candidate lives on pdforge/se0-case-decoder-a255 | Automatic fresh-session discovery observed; installed CLI/offline resume passed on a clean current-main worktree; fresh Codex execution and final integration review remain pending |
 
-Current local suite: **61 tests passed**. Earlier exact-source cloud evidence:
-46185303133 (30 tests), 46207753425 (53 tests), 46209094438 (61 tests). Final
-source conformance and artifact verification passed; later documentation-only
-commits preserve the tested executable/config/fixture identity.
+128 local tests pass after native recovery/boundary and stale-corner guards. Source-scoped compile checks pass; ignored native caches are excluded. Synthetic policy cases are separate from real engineering
+outcomes. Native run 46290628280 result SHA-256:
+`e6bc8bc06d3843141db23c07b8329975db0d84662b0578babcd7d0572d01364a`.
+Its qualified checkpoint dependency key:
+`6290066419d3820a2ebe1f9d3a11395e74c3001824483479880e10edc3957d90`.
+
+Historical TRIPWIRE agent candidate: experimental branch
+`pdforge/se0-case-decoder-a255`, source `38a255eb436ce4c8cad82c3ce724532c070e759c`.
+Only that branch contains the experimental replacement RTL. The autonomous-pd
+branch contains reusable infrastructure and a small counter fixture. No official
+qualification requirement or production hardware was changed.
+
+Historical fanout recovery now has measured final evidence in
+`reports/historical-fanout-recovery.json`: fanout 1→0, intermediate antenna 0→1
+rejected, then diode recovery restores antenna 0 with all three corners clear of
+electrical violations. Functional setup and hold remain positive. Structural
+refinement checked all 43,190 original cells, 221,376 pins and 45 ports, admitting
+only one identity buffer and one passive diode. Standard-cell area rises
+14.5152 µm²; native estimated power rises about 0.0015–0.0018%. This is a
+root-directed native engineering benchmark with programmatic triage, not a
+completed general autonomous LLM campaign or official qualification.

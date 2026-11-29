@@ -647,3 +647,12 @@ isolation and disk-limit regression checks now cover these cases; a corrected
 bounded synthetic invocation passed. Transient route-iteration DRC must also be
 kept separate from final failure classification. Full symptoms, causes, checks
 and evidence are in [the PDForge bug ledger](../pdforge/BUGS.md). No hardware fix.
+
+## PDForge native adapter corrections (2026-11-29)
+
+Two owned infrastructure runs exposed the pinned CLI's existing-directory
+requirement and native non-standard Infinity/STA sentinel metrics. Fixes preserve
+failed evidence and charges, map unbounded margins to unknown, and use fresh
+repeated all-corner STA to avoid stale cumulative metrics. Corrected native run
+46290628280 passes clean/resumed counter global-route comparison and stage
+setup/hold/electrical checks. See pdforge/BUGS.md; no production hardware change.

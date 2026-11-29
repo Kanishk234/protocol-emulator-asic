@@ -97,3 +97,111 @@ provider execution, geometry/SPEF/name mapping, actual native checkpoint reuse,
 full independent model proposal engineering under a suitable data policy, and a
 family-held-out real closure benchmark. This is infrastructure evidence, not a
 claim that the entire production Level 3 roadmap has been achieved.
+
+## 2026-11-29 — Native cloud execution and independent engineering evidence
+
+Pinned OpenROAD GitHub Actions run 46231368701 read the historical 101,579-instance
+SE0 database and produced identical clean/resumed DEF hashes. This qualifies only
+database roundtrip, not native flow continuation or closure. Real DEF/SPEF joins
+and independent public-evidence proposer/reviewer roles are implemented. Selected
+isolated pin-I/O case-decoder candidate passed two-state output/next-state
+correspondence (4 visible state bits) and a finite 221,184-case / 442,368-observation
+four-state matrix. Receipts remain in ignored autonomy-se0-live scratch. No physical
+benefit is claimed before measurement. Inner GNU time now meters sandboxed tool
+CPU rather than incorrectly measuring only the namespace launcher.
+
+93 local tests passed, including explicit concurrent-retained disk accounting:
+ephemeral executor disk is released only on verified terminal receipts, retained
+artifact sizes are remeasured, and compute/spend reservations are never refunded.
+Legacy campaign policies remain immutable. New campaigns must explicitly select
+this stock accounting; the old probe campaign is not silently enlarged. A small
+counter clean/resumed global-route job is prepared to validate the actual flow
+adapter before expensive chip candidates. User authorization supersedes bootstrap
+no-remote/no-commit restrictions on dedicated PDForge branches. Production inputs
+and official gates remain unchanged. Actual candidate physical outcomes, native
+flow continuation, multi-category closure, matched Codex comparison and fresh
+Codex discovery remain outstanding; this is not a completed Level 3 deliverable.
+
+## 2026-11-29 — Actual native flow continuation validated
+
+Run46290628280 at a255cdd5 completed clean RTL-to-global-route and a restart from
+STAPrePNR/Floorplan. DEF/netlist/SDC hashes and checked finite metrics matched.
+Checkpoint key6290066419d3820a2ebe1f9d3a11395e74c3001824483479880e10edc3957d90.
+Fresh three-corner STA repeated twice passed setup/hold/electrical; cumulative
+old-corner metrics were deliberately not used as current-stage proof. Runtime
+121.132s; measured inner-container CPU23.995s; image/scratch6,506,144,603bytes.
+Evidence e6bc8bc06d3843141db23c07b8329975db0d84662b0578babcd7d0572d01364a.
+Failures46234341665/46234614103 retained/charged; seeBUGS. No waiver/reset erased
+these failures; retry used a separately diagnosed compatibility mechanism.
+
+32 pinned references, ten specialized skills and17 actual native-help commands
+are packaged. 112 tests passed. Fresh-session discovery remains to be tested.
+Actual historical SE0 agent candidate published ONLY on dedicated branch
+pdforge/se0-case-decoder-a255 at38a255eb; main infrastructure branch excludes its
+replacementRTL. Candidate experiment19fe6b55-591b-4d63-b757-1e82ba230dcc reserved
+90min/2CPU/9GB/$2.25 in /tmp/pdforge-se0-case-decoder-a255/pdforge/.local/se0-campaign.sqlite.
+A paired exact baseline is prepared; no physical gain/closure claimed before
+actual artifacts. Other developers' workflows and production inputs untouched.
+
+## 2026-11-29 — Native placement/PDN recovery and adoption limits
+
+Exact OCI Nix payload now runs the pinned OpenROAD locally under bwrap, without
+Docker/system installation or network. Full OCI metadata overlay preparation
+failed three times (absolute paths, virtual root entry, read-only overwrite) and
+its family is blocked; no reset or budget enlargement. Read-only native payload
+version/operation probes independently succeed. This narrower support is explicit.
+Physical controls actually detected/repaired off-site placement and disconnected
+power rails. Broad detailed placement changed unrelated cell locations, failed
+collateral guards, and triggered a different geometry-derived site snap. Both
+minimal placement and native grid regeneration reproduced identical baseline DEF.
+Native campaign resume reuses prior verified commands. Original states/failures
+remain in native-recovery.sqlite; current one-thread campaign summary is
+.local/native-recovery-campaign-1thread.json. No historical closure/model-gain claim.
+
+A fresh installed-wheel Codex session automatically found the project skill,
+but its execution transport failed before successful use. The invocation reported
+142792input (131968cached) +715output tokens, beyond the32k reservation. Ledger
+records overrun and stops future calls; no silent fresh campaign for retries.
+Exact Codex0.172 source confirms weighted rollout accounting differs from our
+all-input token accounting. Local helper/sandbox probe with private project-local
+CODEX_HOME and runtime dirs works; do not blame a permanent external blocker yet.
+
+Real geometry CLI replay passed native inventory agreement for101579 instances,
+380 selected signal nets,432 failing-cone instances and all selected SPEF networks.
+Source inventory and wheel building now prune .local before traversal, avoiding
+175k-file native-cache scans. Compile checks exclude .local; broad compileall
+incorrectly visited third-party Nix sources once and is not a project test failure.
+117 local tests pass. Native controls and resource-boundary tests added; actual
+historical fanout artifact44801334512 downloaded/verified and native exact-library
+preflight reproduced _25615_/Y limit8 fanout9. A bounded electrical ECO is running;
+all-corner/routing/equivalence gates remain outstanding. Cloud SE0 candidate
+46290933336 remains active on dedicated experimental branch38a255eb.
+
+## 2026-11-29 — historical electrical/antenna recovery and clean integration
+
+Fresh native three-corner before/after audit passed for the final historical
+root-mode repair. Fanout1→0; intermediate antenna collateral0→1 rejected and
+recovered to0 using one passive diode. Slow functional setup0.917259→0.926589 ns;
+fast hold0.125274→0.128613 ns. All final slew/cap/fanout/antenna counts are0.
+Native structural refinement preserved43,190 original cells/221,376 pins/45 ports
+modulo one identity buffer and one passive diode, checked against all three
+Liberty models. Evidence0087620d92ae62f48d4065c182de07842fe675f238b13e4ba792bf799afde1ee;
+corner audit798ea6a5d9038630ebc07289aa65ad2084ad41779d96f43aa8c684a4506034e4.
+Summary: pdforge/reports/historical-fanout-recovery.json. Full exclusion-policy,
+repeated final screen, detailed-route/extracted/DRC/LVS qualification remain open;
+no autonomous model-superiority claim. A redundant audit was refused by the
+fingerprint guard before execution; no nonce/renaming override was used.
+
+Integration-only diff applies cleanly to main revision1e3dc667120bbbe54f521e7da0ca4a39bd607d0a
+in /tmp/pdforge-integration-1e3dc667 on dedicated pdforge/integration-1e3dc667.
+Offline wheel install and installed CLI doctor/mock-resume pass;128 tests pass
+after fixing first-use agent output-directory creation. The first clean test
+correctly exposed3 directory-dependent errors; fixes use an empty temporary
+workspace regression. Source and installed skill discovery require no local EDA.
+Native snapshot/proof CLI is reusable and caches verified terminal evidence.
+First snapshot attempt could not start namespaces in the default sandbox;
+CPU was unknown, corrected in the ledger, and no reservation was refunded.
+Authorized namespace execution passed. No production RTL, physical config,
+official gates, main, other developer branch, or phase checklist changed.
+Next: ingest the active full-chip candidate/baseline, enforce campaign budgets,
+and measure whether agent-selected changes improve real engineering outcomes.

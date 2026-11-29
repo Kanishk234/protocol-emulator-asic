@@ -1,39 +1,55 @@
-# Migration toward production Level 3 operation
+# Remaining production Level 3 gates
 
-The generic core is separated from `profiles/tripwire/profile.json`; a new design
-should supply its own immutable input list, stage/dependency policy, corners,
-metric units/limits, correctness receipts and qualification policy. Avoid copying
-TRIPWIRE's SRAM/Magic exception to another design.
+The core, tool adapters and TRIPWIRE profile are separate. Native generic designs
+currently use the pinned IHP engine; other technologies/providers require their
+own validated adapter/profile. Do not copy TRIPWIRE's SRAM or Magic exceptions.
 
-The current GitHub bridge is an actual token-correlated, asynchronous validation
-backend. It is deliberately limited to inexpensive PDForge infrastructure jobs.
-To enable general physical experiments, add a separately reviewed runner workflow
-on a PDForge branch with a typed stage/input manifest, immutable container/PDK,
-independent source bundle, timeout/resource limits and result schema. Use existing
-pinned screen/audit scripts for the TRIPWIRE profile. Do not rewrite official jobs
-or mutate their qualification settings. Preserve the submission-intent transaction
-and run-token correlation; never retry an uncertain POST.
+Actual GitHub physical execution is implemented and exercised, including clean
+and resumed native global routing on a small counter. Exact DEF/netlist/SDC and
+checked metrics match. Fresh per-corner STA avoids stale cumulative metrics. The
+archived-design adapter preserves reviewed historical RTL/config/macro/PDN/tile
+inputs and admits one isolated RTL replacement. The historical SE0 agent candidate
+is running on its dedicated experimental branch; measured candidate/baseline
+physics, extracted outcomes and full-chip checkpoint continuation remain gates.
+A generic third-party cloud adapter is still unconfigured and refuses execution.
 
-A cloud-provider adapter needs authenticated ownership, idempotency/reconciliation,
-immutable image/input identities, budgets, cancellation scoped to owned runs and
-bounded artifact transport. The placeholder cloud/native backend intentionally
-refuses generic execution. No unknown provider is represented as working.
+Actual independent proposal and skeptical-review calls produced a materialized
+candidate that passed unit correspondence and finite four-state checks. The
+initial diagnosis exhausted its allocation and remains failed. This demonstrates
+proposal/review engineering, not a fully qualified autonomous closure campaign.
+A complete real-case campaign must use measured failures to revise hypotheses,
+materialize/check alternatives and execute the stage ladder within fixed budgets.
 
-Before raising autonomy claims, validate full role orchestration and independent
-review on real held-out cases across physical categories. The tested Codex adapter
-currently performs diagnosis only. Proposal/review contracts and separate role
-contexts exist, with manual and mock coverage; they are not a validated independent
-multi-agent engineering team. No privileged shell is available to the diagnostic.
+Native placement and power-distribution fault controls execute actual OpenROAD
+checks and repairs. Measured collateral placement movement rejects a broad repair
+and selects a different geometry-derived mechanism; minimal recovery and PDN
+regeneration restore identical baseline DEF. These are deterministic native
+failure controls, separate from historical model-driven closure. Electrical
+fanout is reproduced from a historical database; all-corner ECO qualification,
+antenna/congestion/DRC/LVS/IR/area interactions and more held-out families remain.
 
-Obtain matching placement/CTS/global-route/extracted artifacts and netlist/ODB/DEF/
-SPEF provenance to implement causal geometry and parasitic analysis. Validate
-checkpoint reuse on actual clean/resumed native runs; byte-identity mock tests are
-not native reuse evidence. Fit stage loss only with enough independent candidate
-families and retain failures in the training/evaluation inventory.
+Real DEF/SPEF/LEF/STA/synthesis metadata analysis and native inventory comparison
+work. RC first moments exclude driver/slew/aggressor effects. Stage-loss estimates
+still require enough independent families; do not infer calibrated confidence
+from one historical matched path. Native checkpoint keys remain conservative.
 
-Build a frozen family-held-out benchmark comparing ordinary Codex, retrieval-only
-and the controller with equal tools/budgets. Current 13-category tests measure
-anti-loop policy, and SE0 measures a known-label parser regression. Neither
-establishes autonomous root-cause accuracy, first-attempt improvement, reduced
-full-flow cost, timing closure or qualified silicon. Final qualification remains
-an independent unchanged official flow on exact candidate hashes.
+32 pinned sources, ten stage skills and 17 native command-help receipts are
+packaged. Retrieval benefit has not been measured. Ordinary Codex versus PDForge
+requires the same configured model, tools, frozen inputs, feedback and resource
+budgets. The earlier unpinned-model role round is excluded from a rigorous matched
+comparison. Controlled single-shot contracts do not represent unrestricted Codex.
+
+Clean offline installation in a separate venv works and a fresh Codex session
+found the project-local skill. Successful fresh-session operation remains
+unvalidated after its tool runtime failed. Its reported aggregate token overrun
+stopped the campaign. CLI weighted rollout accounting differs from the ledger's
+all-input/cached accounting; neither a CLI flag nor a missing usage report proves
+an absolute aggregate token cap. No new call may evade a stopped campaign.
+Private project-local helper/sandbox startup works without inference; causal
+runtime diagnosis and a later appropriately budgeted demonstration are needed.
+
+Integration into main must contain reusable source, skills, tests, reviewed
+workflows and concise evidence only. Experimental replacement RTL stays on
+pdforge/* branches; raw archives, Nix payloads, checkpoints, model transcripts,
+SQLite state and generated exports stay ignored. Preserve the official flow and
+all qualification gates. No automatic merge, signoff or main modification.

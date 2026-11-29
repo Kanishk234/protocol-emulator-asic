@@ -47,8 +47,10 @@ Triage covers placement, congestion, routing, CTS, setup/hold, electrical, anten
 DRC/LVS, PDN, area and utilization. Constraints without a universal threshold
 require caller-reviewed limits. Missing metrics remain unknown. Transient route
 iteration errors are kept separate from final checks. Every improvement must pass
-collateral objectives; oscillation triggers re-diagnosis. Geometry/SPEF causal
-attribution and reliable RTL-name mapping remain unsupported.
+collateral objectives; oscillation triggers re-diagnosis. DEF/SPEF joins, physical
+proximity, RC-tree first moments and exact synthesis-name attribution are
+implemented. Driver/slew/aggressor causality and ambiguous RTL mappings remain
+unknown rather than guessed.
 
 ## Knowledge and roles
 
@@ -154,3 +156,76 @@ independent families; mock checkpoint equality is not native reuse evidence.
 
 See [EVIDENCE.md](EVIDENCE.md), [STATUS.md](STATUS.md), [WORKLOG.md](WORKLOG.md) and
 [MIGRATION.md](MIGRATION.md) for measured evidence and the remaining roadmap.
+
+## Native physical execution and developer discovery
+
+The native GitHub path now executes actual pinned tools, including a validated
+clean/resumed global-route counter flow. Run46290628280 proves that checkpoint
+key only; it does not qualify arbitrary checkpoints or production TRIPWIRE.
+
+```sh
+source .venv/bin/activate
+python -m pip install --no-deps --no-index --no-build-isolation ./pdforge
+pdforge install-skill
+pdforge init --db pdforge/.local/my-native.sqlite --disk-accounting concurrent-retained
+pdforge physical prepare pdforge/benchmarks/physical_jobs/counter-global-route.json
+pdforge physical reserve pdforge/benchmarks/physical_jobs/counter-global-route.json --db pdforge/.local/my-native.sqlite
+# Dispatch only a published, exact source revision on an authorized branch:
+pdforge physical dispatch EXPERIMENT_UUID --db pdforge/.local/my-native.sqlite --manifest pdforge/benchmarks/physical_jobs/counter-global-route.json --branch autonomous-pd --revision FULL_COMMIT --authorize-remote
+pdforge physical poll EXPERIMENT_UUID --db pdforge/.local/my-native.sqlite
+pdforge physical download EXPERIMENT_UUID --db pdforge/.local/my-native.sqlite
+pdforge physical validate EXPERIMENT_UUID --db pdforge/.local/my-native.sqlite --artifact-dir pdforge/.local/physical-artifact-RUN_ID
+```
+
+`install-skill` writes only this project's `.agents/skills/pdforge/SKILL.md`; it
+preserves a differing existing skill. A fresh Codex session automatically found
+it in the clean-worktree test. Successful fresh-session use remains unvalidated:
+that test's tool runtime failed, and its campaign stopped on a reported aggregate
+token overrun. CLI rollout accounting and all-input/cached token accounting differ;
+reported overruns stop later admissions rather than being silently refunded.
+
+`concurrent-retained` is an explicit new-campaign disk policy. Verified terminal
+runs release ephemeral executor disk while retained artifacts are remeasured.
+Compute/spend charges remain reserved after failures. Legacy cumulative policies
+cannot be silently changed. Source/config/actor/run/token/attempt identities and
+artifact hashes must match before acceptance. Real failures remain diagnosable.
+
+Offline geometry/parasitics analysis has its own CLI:
+
+```sh
+python -m pdforge.physical_analysis --help
+python -m pdforge.physical_analysis join REPORT.rpt --def LAYOUT.def --spef EXTRACTED.spef --stage extracted --corner CORNER --sta-unit ns
+```
+
+With an already provisioned exact OCI Nix payload, local native failure controls
+can be run without Docker. The current payload/version/command path is exercised;
+a complete automatic rootless-image installer is not qualified. The named control
+fixture is the actual downloaded counter run, not an arbitrary production chip:
+
+```sh
+python -m pdforge.benchmarks.native_recovery campaign pdforge/.local/physical-artifact-46290628280 --authorize-native
+```
+
+This detects real placement and PDN faults, rejects broad placement repair for
+collateral movement, selects a minimal site repair, and resumes from hash-checked
+results without repeating native commands. It is a deterministic failure-control
+benchmark; historical autonomous closure, model superiority and full signoff are
+separate outstanding gates.
+
+A budgeted buffer/antenna ECO proof can export native OpenDB topology and check
+all original cell/pin/port connections against supplied Liberty models:
+
+```sh
+python -m pdforge.benchmarks.native_refinement \
+  pdforge/.local/before.odb pdforge/.local/after.odb \
+  --liberty pdforge/.local/cells-fast.lib \
+  --liberty pdforge/.local/cells-slow.lib \
+  --liberty pdforge/.local/cells-typ.lib \
+  --db pdforge/.local/refinement.sqlite --authorize-native
+```
+
+This optional command requires the pinned native payload, uses the campaign
+budget, preserves failures and refuses duplicate execution. It proves only
+two-state zero-delay structural buffer/passive-load refinement. It does not
+replace independent timing, physical or signoff checks. See
+[the measured historical recovery](reports/historical-fanout-recovery.json).

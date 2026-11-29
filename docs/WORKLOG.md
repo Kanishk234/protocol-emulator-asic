@@ -692,3 +692,59 @@ See pdforge/EVIDENCE.md, pdforge/STATUS.md and pdforge/WORKLOG.md. Next engineer
 work is the explicitly unqualified generic physical provider/geometry/checkpoint
 and real closure benchmark work in pdforge/MIGRATION.md; production Level 3
 autonomy is not claimed by this infrastructure release.
+
+## 2026-11-29 — PDForge native execution progress (isolated branch only)
+
+Native pinned OpenROAD run 46231368701 successfully inspected the archived SE0
+101,579-instance database and roundtripped identical DEF output. This is database
+restoration evidence, not physical closure or general flow continuation. Actual
+independent proposal/review agents produced an isolated benchmark RTL candidate;
+it passed unit output/next-state correspondence and 442,368 finite four-state
+observations. Physical benefit remains unmeasured. Local PDForge suite passes 93
+tests. Resource leases retain compute/spend charges and release ephemeral disk
+only with terminal evidence. Next validate clean/resumed native global-route on a
+small isolated counter, then measure candidate/baseline and recovery. No production
+RTL/config/spec/macro, official gates, main, or other developer branch changed.
+
+## 2026-11-29 — PDForge measured native physical recovery
+
+Run46290628280 validates clean/resumed native counter global routing with identical
+DEF/netlist/SDC and fresh repeated three-corner timing/electrical checks. Exact
+pinned local OpenROAD now executes from a read-only OCI Nix payload in an isolated
+namespace. Real native placement and power-grid fault controls passed recovery;
+broad legalization was rejected for unrelated placement movement and a different
+minimal site strategy restored identical DEF. These are named native controls,
+not historical closure/model-superiority evidence. The real SE0 agent candidate
+is running as46290933336 only on pdforge/se0-case-decoder-a255; no production RTL
+or official gate changed. Fresh Codex found the installed project skill but could
+not use its execution service; that adoption campaign stopped after its reported
+token overrun. All failures/limits retained. No phase box was changed.
+
+## 2026-11-29 — historical electrical/antenna recovery and clean integration
+
+Fresh native three-corner before/after audit passed for the final historical
+root-mode repair. Fanout1→0; intermediate antenna collateral0→1 rejected and
+recovered to0 using one passive diode. Slow functional setup0.917259→0.926589 ns;
+fast hold0.125274→0.128613 ns. All final slew/cap/fanout/antenna counts are0.
+Native structural refinement preserved43,190 original cells/221,376 pins/45 ports
+modulo one identity buffer and one passive diode, checked against all three
+Liberty models. Evidence0087620d92ae62f48d4065c182de07842fe675f238b13e4ba792bf799afde1ee;
+corner audit798ea6a5d9038630ebc07289aa65ad2084ad41779d96f43aa8c684a4506034e4.
+Summary: pdforge/reports/historical-fanout-recovery.json. Full exclusion-policy,
+repeated final screen, detailed-route/extracted/DRC/LVS qualification remain open;
+no autonomous model-superiority claim. A redundant audit was refused by the
+fingerprint guard before execution; no nonce/renaming override was used.
+
+Integration-only diff applies cleanly to main revision1e3dc667120bbbe54f521e7da0ca4a39bd607d0a
+in /tmp/pdforge-integration-1e3dc667 on dedicated pdforge/integration-1e3dc667.
+Offline wheel install and installed CLI doctor/mock-resume pass;128 tests pass
+after fixing first-use agent output-directory creation. The first clean test
+correctly exposed3 directory-dependent errors; fixes use an empty temporary
+workspace regression. Source and installed skill discovery require no local EDA.
+Native snapshot/proof CLI is reusable and caches verified terminal evidence.
+First snapshot attempt could not start namespaces in the default sandbox;
+CPU was unknown, corrected in the ledger, and no reservation was refunded.
+Authorized namespace execution passed. No production RTL, physical config,
+official gates, main, other developer branch, or phase checklist changed.
+Next: ingest the active full-chip candidate/baseline, enforce campaign budgets,
+and measure whether agent-selected changes improve real engineering outcomes.

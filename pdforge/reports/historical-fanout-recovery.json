@@ -1,0 +1,136 @@
+{
+  "case": "historical TRIPWIRE root-mode fanout failure",
+  "source_run": 44801334512,
+  "source_revision": "474272a2e4e10135135e33f8cba5c240347c4ad7",
+  "artifact_sha256": "075f2bf92e61f4915d11c53a20e44c1435ae584064dff3e0a8cfbf34b9714f76",
+  "stage": "global_route",
+  "native_openroad": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+  "original_sdc_sha256": "0ad3a7c3ea161ef7049b24f8c171a77ad2304f2860c48681fab2a55a16c2ceba",
+  "chronology": [
+    {
+      "strategy": "broad long-wire repair",
+      "decision": "rejected",
+      "reason": "constraints had not been loaded; 1003 buffers inserted"
+    },
+    {
+      "strategy": "constraint-verified targeted electrical repair and congestion-prohibited routing",
+      "decision": "rejected for collateral",
+      "fanout_before": 1,
+      "fanout_after": 0,
+      "antenna_before": 0,
+      "antenna_after": 1
+    },
+    {
+      "strategy": "pinned diode-only antenna repair",
+      "decision": "global-route checks passed with stated limitations",
+      "new_buffers": 1,
+      "new_diodes": 1
+    }
+  ],
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "functional_setup_ns": {
+        "before": 11.835752,
+        "after": 11.845534
+      },
+      "hold_ns": {
+        "before": 0.125274,
+        "after": 0.128613
+      },
+      "fanout_violations": {
+        "before": 1,
+        "after": 0
+      },
+      "final_slew_violations": 0,
+      "final_cap_violations": 0,
+      "antenna_nets": {
+        "before": 0,
+        "after": 0
+      },
+      "reported_power_w": {
+        "before": 0.0138103,
+        "after": 0.0138105
+      },
+      "before_evidence": "743fe8a931b095a267e01a014beab7b1b4d4e61677d23225695623afd4cb13e8",
+      "after_evidence": "06fa3cdb266f02edd4c93a0892a10706430934efd90cdd75df6b416fc2bebe1f"
+    },
+    "nom_slow_1p08V_125C": {
+      "functional_setup_ns": {
+        "before": 0.917259,
+        "after": 0.926589
+      },
+      "hold_ns": {
+        "before": 0.65725,
+        "after": 0.665986
+      },
+      "fanout_violations": {
+        "before": 1,
+        "after": 0
+      },
+      "final_slew_violations": 0,
+      "final_cap_violations": 0,
+      "antenna_nets": {
+        "before": 0,
+        "after": 0
+      },
+      "reported_power_w": {
+        "before": 0.00887078,
+        "after": 0.00887092
+      },
+      "before_evidence": "a6d7e97e064862ea1f03b056cdf549822392bc40ca3f6516ab462be5986dcb8c",
+      "after_evidence": "afcec6b8ceced3042a50f1c907614a0fcb70986fa1d04832b17982552d034818"
+    },
+    "nom_typ_1p20V_25C": {
+      "functional_setup_ns": {
+        "before": 7.856652,
+        "after": 7.866437
+      },
+      "hold_ns": {
+        "before": 0.31903,
+        "after": 0.321302
+      },
+      "fanout_violations": {
+        "before": 1,
+        "after": 0
+      },
+      "final_slew_violations": 0,
+      "final_cap_violations": 0,
+      "antenna_nets": {
+        "before": 0,
+        "after": 0
+      },
+      "reported_power_w": {
+        "before": 0.0111638,
+        "after": 0.011164
+      },
+      "before_evidence": "31f3b1d22278513f1acc687c24170a38340788038671bf1c6d94080c7b31f50d",
+      "after_evidence": "c99a100af450e805dc4a0189998014d90f52fc922123c1d154a5f9cd9f85bfd2"
+    }
+  },
+  "original_cells": 43190,
+  "final_cells": 43192,
+  "standard_cell_area_um2": {
+    "before": 646243.92,
+    "after": 646258.4352,
+    "source": "Sum of exact typical-corner Liberty areas over native topology; unchanged SRAM excluded"
+  },
+  "placement": "native check passed",
+  "power_grid_connectivity": "VPWR/VGND native checks passed; IR/EM not evaluated",
+  "structural_property": "All original cell/pin/port topology preserved modulo Liberty-proven identity buffers and passive antenna loads",
+  "structural_evidence": "0087620d92ae62f48d4065c182de07842fe675f238b13e4ba792bf799afde1ee",
+  "pins_checked": 221376,
+  "ports_checked": 45,
+  "corner_audit_evidence": "798ea6a5d9038630ebc07289aa65ad2084ad41779d96f43aa8c684a4506034e4",
+  "native_recovery_evidence": "c66c99b9b1c48ce1079847f170f5a813dec5687208b6f7d522bf63d69adf9e72",
+  "physical_qualified": false,
+  "official_signoff": false,
+  "limitations": [
+    "Final corner audit performed once per corner; original repeated screen requirement not yet established",
+    "Global-route stage only: no detailed route, extracted timing, signoff DRC or LVS",
+    "Structural property is two-state zero-delay buffer/passive-load refinement only",
+    "Original explicit banned cells retained; complete PDK exclusion policy not independently qualified",
+    "Power is native reported estimate, not measured silicon power",
+    "Root-directed engineering recovery used programmatic triage; not a completed general LLM feedback campaign",
+    "No matched ordinary Codex comparison or claimed agent superiority"
+  ]
+}

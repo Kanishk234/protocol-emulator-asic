@@ -12,7 +12,7 @@ from pdforge.core.diagnostics import INTERACTIONS
 class ClosureBenchmarkTests(unittest.TestCase):
     def case(self,family='se0',case_id='c'):
         return FrozenCase(case_id,family,'setup',{'evidence':{'e':{'text':'observed failure'}},'allowed_sources':{'source.v':'a'*64}},
-                          {'source.v':'a'*64},'pinned-engine',1,{'setup':dict(direction='min',limit=0,unit='ns')},'extracted','historical')
+                          {'source.v':'a'*64},'pinned-engine',1,{'setup':dict(direction='min',limit=0,unit='ns')},'extracted','historical',agent_model='fixture-model')
     def proposal(self,role,ctx):
         return dict(decision='propose',defer_reason='',category='setup',family=role,mechanism='cone',expected_effect='reduce delay',falsifier='no improvement',
                     evidence_ids=['e'],unknowns=['RC'],collateral_checks=INTERACTIONS['setup'],correctness_checks=['equivalence'],

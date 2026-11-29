@@ -791,7 +791,7 @@ def compare_native_inventory(geometry, instances_path, nets_path, receipt_path):
         if set(reader.fieldnames or []) != {"instance", "master", "x_dbu", "y_dbu", "orientation", "status"}:
             raise ValueError("Unsupported native instance inventory columns")
         for line, row in enumerate(reader, 2):
-            name = row["instance"]
+            name = _name(row["instance"])
             if name in native_instances:
                 raise ValueError("Duplicate native instance")
             native_instances.add(name)
@@ -804,8 +804,9 @@ def compare_native_inventory(geometry, instances_path, nets_path, receipt_path):
                 xy = None
             expected = {"master": component["master"], "location_um": component["location_um"],
                         "orientation": component["orientation"], "status": component["status"]}
-            actual = {"master": row["master"], "location_um": xy,
-                      "orientation": orientation.get(row["orientation"]), "status": status.get(row["status"])}
+            actual_status = status.get(row["status"])
+            actual = {"master": _name(row["master"]), "location_um": None if actual_status == "UNPLACED" else xy,
+                      "orientation": None if actual_status == "UNPLACED" else orientation.get(row["orientation"]), "status": actual_status}
             if expected != actual:
                 mismatches.append({"instance": name, "expected_def": expected, "actual_native": actual,
                                    "evidence": _evidence(instances_path, line, instance_hash)})
@@ -816,7 +817,7 @@ def compare_native_inventory(geometry, instances_path, nets_path, receipt_path):
         if set(reader.fieldnames or []) != {"net", "instance_pins", "boundary_pins", "signal_type"}:
             raise ValueError("Unsupported native net inventory columns")
         for line, row in enumerate(reader, 2):
-            name = row["net"]
+            name = _name(row["net"])
             if name in native_nets:
                 raise ValueError("Duplicate native net")
             native_nets.add(name)

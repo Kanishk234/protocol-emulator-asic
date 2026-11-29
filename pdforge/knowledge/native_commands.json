@@ -1,0 +1,385 @@
+{
+  "schema": 1,
+  "engine_revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+  "opensta_revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+  "librelane_version": "3.1.0.dev4",
+  "librelane_revision": "dcea37e640e792186684004142e51a81a0a554de",
+  "native_source": {
+    "run_id": 46231368701,
+    "revision": "e7ffd22c16817d634fc482c2d03886ccba46bc50",
+    "attempt": "1",
+    "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46231368701",
+    "capability_file_sha256": "0b0d598deca3bf77334fd284c211902f9cf0bb5a3f1b72d4971241cacb59265e",
+    "physical_result_sha256": "c051263057fc8a93a6b3f89a9fc76164c5ea6ecfb7e274ebfa43727d94bdb04a"
+  },
+  "commands": {
+    "repair_timing": {
+      "available": true,
+      "options": [
+        "-allow_setup_violations",
+        "-hold",
+        "-hold_margin",
+        "-libraries",
+        "-match_cell_footprint",
+        "-max_buffer_percent",
+        "-max_iterations",
+        "-max_passes",
+        "-max_repairs_per_pass",
+        "-max_utilization",
+        "-recover_power",
+        "-repair_tns",
+        "-sequence",
+        "-setup",
+        "-setup_margin",
+        "-skip_buffer_removal",
+        "-skip_buffering",
+        "-skip_crit_vt_swap",
+        "-skip_gate_cloning",
+        "-skip_last_gasp",
+        "-skip_pin_swap",
+        "-skip_size_down",
+        "-skip_vt_swap",
+        "-slack_margin",
+        "-verbose"
+      ],
+      "native_help_sha256": "57ee0914f3f50bf42e1213b7eb8565b83f74360b94dd51f71ebfaef649927aa2",
+      "source": {
+        "path": "pdforge/.local/references/resizer.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "b7861360bdc1917757ef25ee4782585ce7e9cb39bf1f8994e735931b2035c40b",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/rsz/README.md",
+        "license": "BSD-3-Clause",
+        "line": 204,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "repair_design": {
+      "available": true,
+      "options": [
+        "-buffer_gain",
+        "-cap_margin",
+        "-match_cell_footprint",
+        "-max_utilization",
+        "-max_wire_length",
+        "-pre_placement",
+        "-slew_margin",
+        "-verbose"
+      ],
+      "native_help_sha256": "04410c35e73d463c68ebcf4da52413aa6d26ded9843c352e544d636a6d3189be",
+      "source": {
+        "path": "pdforge/.local/references/resizer.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "b7861360bdc1917757ef25ee4782585ce7e9cb39bf1f8994e735931b2035c40b",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/rsz/README.md",
+        "license": "BSD-3-Clause",
+        "line": 113,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "global_route": {
+      "available": true,
+      "options": [
+        "-allow_congestion",
+        "-congestion_iterations",
+        "-congestion_report_file",
+        "-congestion_report_iter_step",
+        "-critical_nets_percentage",
+        "-end_incremental",
+        "-grid_origin",
+        "-guide_file",
+        "-resistance_aware",
+        "-skip_large_fanout_nets",
+        "-start_incremental",
+        "-use_cugr",
+        "-verbose"
+      ],
+      "native_help_sha256": "3a4622496fcb24d1117f295c4bb78778c6d652a0ce178205d6bd13479e37b601",
+      "source": {
+        "path": "pdforge/.local/references/global-routing.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "024a28ab6f14b0ad80d0cd6c09e9a3a44aa4a0bc060f4f9fa8fd420456c25431",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/grt/README.md",
+        "license": "BSD-3-Clause",
+        "line": 20,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "detailed_placement": {
+      "available": true,
+      "options": [
+        "-disallow_one_site_gaps",
+        "-max_displacement",
+        "-report_file_name"
+      ],
+      "native_help_sha256": "913b2cbffd33c1f3a49ac5aa1d2cd24d4347f380052253e10f7646ee0858606f",
+      "source": {
+        "path": "pdforge/.local/references/detailed-placement.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "e2aa20a4e05ab9eede60c5756876f4dae5db49704766520c1bde823c4aacc963",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/dpl/README.md",
+        "license": "BSD-3-Clause",
+        "line": 18,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "estimate_parasitics": {
+      "available": true,
+      "options": [
+        "-global_routing",
+        "-placement",
+        "-spef_file"
+      ],
+      "native_help_sha256": "f14b3cc05f0b4417bb11cacb5f4556b76f5c660b669dc40212037b2e18f47061",
+      "source": {
+        "path": "pdforge/.local/references/parasitics.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "cc8821279a9bbfbe882d572269b11c4d7e496994d0f26acfba1d94fe0db47ffe",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/est/README.md",
+        "license": "BSD-3-Clause",
+        "line": 130,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "read_db": {
+      "available": true,
+      "options": [
+        "-hier"
+      ],
+      "native_help_sha256": "331ffe750f6e50ab1a809bcbe2b29ce96c2296bbbfa369d8424845af1bed53e9",
+      "source": {
+        "path": "pdforge/.local/references/opendb.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "a6b9b356d21a891290a7f0ec1885dcf060d7154ee5494331109419c01a203a03",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/README.md",
+        "license": "BSD-3-Clause",
+        "line": 1,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "write_db": {
+      "available": true,
+      "options": [],
+      "native_help_sha256": "bd3822b6240668b57a78a868365600354f68bdcaa678d452a03ab46f08360e30",
+      "source": {
+        "path": "pdforge/.local/references/opendb.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "a6b9b356d21a891290a7f0ec1885dcf060d7154ee5494331109419c01a203a03",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/README.md",
+        "license": "BSD-3-Clause",
+        "line": 1,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "read_spef": {
+      "available": true,
+      "options": [
+        "-corner",
+        "-coupling_reduction_factor",
+        "-delete_after_reduce",
+        "-keep_capacitive_coupling",
+        "-max",
+        "-min",
+        "-path",
+        "-pin_cap_included",
+        "-reduce"
+      ],
+      "native_help_sha256": "9c12fd47d5a35b10f6eb751d0b00031726cfd6e405f58279bdcbe07ae7f4f7ab",
+      "source": {
+        "path": "pdforge/.local/references/opensta-parasitics.tcl",
+        "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+        "sha256": "954ea72d7ad5b227a4ff2afd0b35ec1999fce0ff81010271e8d75f77b0fa5fe6",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/parasitics/Parasitics.tcl",
+        "license": "GPL-3.0-or-later",
+        "line": 27,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "report_checks": {
+      "available": true,
+      "options": [
+        "-corner",
+        "-digits",
+        "-endpoint_path_count",
+        "-fall_from",
+        "-fall_through",
+        "-fall_to",
+        "-fields",
+        "-format",
+        "-from",
+        "-group_path_count",
+        "-no_line_splits",
+        "-path_delay",
+        "-path_group",
+        "-rise_from",
+        "-rise_through",
+        "-rise_to",
+        "-slack_max",
+        "-slack_min",
+        "-sort_by_slack",
+        "-through",
+        "-to",
+        "-unconstrained",
+        "-unique_paths_to_endpoint"
+      ],
+      "native_help_sha256": "408deb02f407d0b34993e979048b0866fe450ee8e5a730ee378681c82b8d8efb",
+      "source": {
+        "path": "pdforge/.local/references/opensta-timing.tcl",
+        "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+        "sha256": "d4304a4b6b71a407b055145487df8276a565b82810dad59833e86602127c2bc7",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/search/Search.tcl",
+        "license": "GPL-3.0-or-later",
+        "line": 414,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "pdngen": {
+      "available": true,
+      "options": [
+        "-check_only",
+        "-dont_add_pins",
+        "-failed_via_report",
+        "-report_only",
+        "-reset",
+        "-ripup",
+        "-skip_trim",
+        "-verbose"
+      ],
+      "native_help_sha256": "9c8ee20f7d2515fb9c7cf3af100dc6eb4b48aecc97ba0ed8b7d7e28b48cb95b2",
+      "source": {
+        "path": "pdforge/.local/references/pdn.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "51672921e8a51cc8bba7436973f4fff900d73bfb7b9d8ed1a4d03eba8f9db928",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/pdn/README.md",
+        "license": "BSD-3-Clause",
+        "line": 23,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "check_power_grid": {
+      "available": true,
+      "options": [
+        "-dont_require_terminals",
+        "-error_file",
+        "-floorplanning",
+        "-net"
+      ],
+      "native_help_sha256": "e7c16476bc119ecd5d785994e693221e335f1e17455a6efa1b894321fae54139",
+      "source": {
+        "path": "pdforge/.local/references/power-grid-analysis.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "ecd0fb6a7dd5854767f0819099c187ea902c12f750de2012721a1ca8c0c42265",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/psm/README.md",
+        "license": "BSD-3-Clause",
+        "line": 59,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "check_antennas": {
+      "available": true,
+      "options": [
+        "-net",
+        "-report_file",
+        "-report_violating_nets",
+        "-verbose"
+      ],
+      "native_help_sha256": "8d4d433bd9c7c30cbe22c2202299398a93e766cf45de57fdd49297aeaafe771d",
+      "source": {
+        "path": "pdforge/.local/references/antenna.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "c9d3af798f6e43f9e54daa93ac2fe12b70a5d0b3ed7a68ab387a35e5d2b9af3b",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/ant/README.md",
+        "license": "BSD-3-Clause",
+        "line": 32,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "check_placement": {
+      "available": true,
+      "options": [
+        "-disallow_one_site_gaps",
+        "-report_file_name",
+        "-verbose"
+      ],
+      "native_help_sha256": "9f9bb7ea8ba3ea4ac52db29a1dfb6cf60400be9176ac1e491bf9cfca7533cb43",
+      "source": {
+        "path": "pdforge/.local/references/detailed-placement.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "e2aa20a4e05ab9eede60c5756876f4dae5db49704766520c1bde823c4aacc963",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/dpl/README.md",
+        "license": "BSD-3-Clause",
+        "line": 104,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "read_liberty": {
+      "available": true,
+      "options": [
+        "-corner",
+        "-infer_latches",
+        "-max",
+        "-min"
+      ],
+      "native_help_sha256": "4177486cf89a80fa9eac4dafc491c080d333ce82b2a5290fdb25961082fe71aa",
+      "source": {
+        "path": "pdforge/.local/references/opensta-liberty.tcl",
+        "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+        "sha256": "0d9d366170a72aed9a0fcda3a5a7873e463fb35caa1e5281b52d11768bb8ea46",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/liberty/Liberty.tcl",
+        "license": "GPL-3.0-or-later",
+        "line": 29,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "read_sdc": {
+      "available": true,
+      "options": [
+        "-echo"
+      ],
+      "native_help_sha256": "4eea7298f8a9b11b1ee87869212aa8de613e8610142022ee821687f34fd1ed4c",
+      "source": {
+        "path": "pdforge/.local/references/opensta-sdc.tcl",
+        "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+        "sha256": "c7d0e8f56a9953a48d05ac0c5bd559b6711fd0d5314836f38414641015af616a",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/sdc/Sdc.tcl",
+        "license": "GPL-3.0-or-later",
+        "line": 37,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "read_verilog": {
+      "available": true,
+      "options": [],
+      "native_help_sha256": "8af21d8026caf7c9ff829b9ba53e0a4e05d854757b1ca06992a7e51581458f7f",
+      "source": {
+        "path": "pdforge/.local/references/opensta-verilog.tcl",
+        "revision": "857316ff001b2a8dbbdc5996944d08a6d38c87ab",
+        "sha256": "8b45d1a0f249fa52beb62ea7eebeb07d8619766090840e0dea68f43750bf5d8e",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenSTA/857316ff001b2a8dbbdc5996944d08a6d38c87ab/verilog/Verilog.tcl",
+        "license": "GPL-3.0-or-later",
+        "line": 28,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    },
+    "write_def": {
+      "available": true,
+      "options": [
+        "-version"
+      ],
+      "native_help_sha256": "bb73e6e3372de81f6ab7bc3f5d94ae581cc72b4ef0e40d8cf9a2e8b81323a5f1",
+      "source": {
+        "path": "pdforge/.local/references/opendb.md",
+        "revision": "dcf36133a369abc8f3c5e5738cd4d82e4903c0e0",
+        "sha256": "a6b9b356d21a891290a7f0ec1885dcf060d7154ee5494331109419c01a203a03",
+        "url": "https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD/dcf36133a369abc8f3c5e5738cd4d82e4903c0e0/src/odb/README.md",
+        "license": "BSD-3-Clause",
+        "line": 1,
+        "scope": "Exact native help plus pinned manual/source; first source occurrence may be introductory"
+      }
+    }
+  },
+  "limits": [
+    "Availability/help syntax was exercised; repair/signoff semantics were not qualified by help alone",
+    "No capability is inferred for another tool revision",
+    "Detailed-route/DRC/LVS algorithms need their own native execution evidence"
+  ]
+}

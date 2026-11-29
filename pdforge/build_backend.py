@@ -54,7 +54,7 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
         if any(part in ('.local', '__pycache__', '.git', 'build', 'dist')
                for part in relative.parts):
             continue
-        if source.suffix not in ('.py', '.md', '.json', '.toml'):
+        if source.suffix not in ('.py', '.md', '.json', '.toml', '.v'):
             continue
         members['pdforge/' + relative.as_posix()] = source.read_bytes()
     for filename, content in _metadata().items():

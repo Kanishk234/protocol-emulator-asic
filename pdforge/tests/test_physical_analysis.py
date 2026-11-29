@@ -5,8 +5,9 @@ import unittest
 
 from pdforge.core.physical_analysis import (
     parse_def, parse_spef, rc_path, parse_congestion, parse_lef, macro_context,
-    analyze_paths,
+    analyze_paths, map_yosys_origins, compare_native_inventory,
 )
+from pdforge.core.evidence import sha
 
 
 DEF = """VERSION 5.8 ;
@@ -179,6 +180,39 @@ Total 100 90 90.00% 0 / 0 / 0
         self.assertEqual(result['paths'][0]['physical_nets'][0]['route_length_um'], 35)
         self.assertFalse(result['physical_qualified'])
         self.assertEqual(result['paths'][0]['physical_nets'][0]['wire_rc_analysis']['status'], 'ambiguous_or_missing_connection')
+
+    def test_source_attribution_is_exact_and_positioned(self):
+        data = dict(creator='fixture', modules={'top':dict(cells={}, ports={'a':{}}, netnames={
+            'a':dict(bits=[2], attributes=dict(src='file.v:10.2-11.8', hdlname='hier a'))})})
+        text = json.dumps(data, indent=2)
+        path = self.file('netlist.json', text)
+        result = map_yosys_origins(path, ['a', 'repair_created'], module='top')
+        row = result['nets']['a']
+        self.assertEqual(row['references'][0]['start_line'], 10)
+        self.assertEqual(row['evidence']['json_pointer'], '/modules/top/netnames/a')
+        self.assertEqual(text.splitlines()[row['evidence']['line']-1].strip(), '"a": {')
+        self.assertEqual(result['nets']['repair_created']['status'], 'no_exact_synthesis_net')
+
+    def test_native_inventory_escaped_names_and_unplaced_status(self):
+        geometry = parse_def(self.file('design.def', DEF.replace('- wire ', '- wire\\[0\\] ')), 'extracted')
+        instances = self.file('instances.tsv', 'instance\tmaster\tx_dbu\ty_dbu\torientation\tstatus\n'
+            'a\tBUF\t10000\t20000\tR0\tPLACED\n'
+            'b\tSRAM\t30000\t40000\tMX\tFIRM\n'
+            'c\tBUF\t0\t0\tR0\tNONE\n')
+        # The normal signal net is checked; wildcard-expanded power degree is
+        # intentionally not mistaken for a literal DEF connection count.
+        nets = self.file('nets.tsv', 'net\tinstance_pins\tboundary_pins\tsignal_type\n'
+            'wire\\[0\\]\t2\t0\tSIGNAL\nVDD\t100\t1\tPOWER\n')
+        receipt = self.file('receipt.json', json.dumps(dict(execution_status='completed', source={'source_stage':'extracted'},
+            geometry={'dbu':1000}, files={'clean.def':geometry['evidence']['sha256'], 'instances.tsv':sha(instances),'nets.tsv':sha(nets)},
+            actual_openroad_version='fixture', run_id='fixture')))
+        result = compare_native_inventory(geometry, instances, nets, receipt)
+        self.assertTrue(result['agreement'])
+        self.assertEqual(result['selected_instances_matched'], 3)
+        self.assertEqual(result['selected_nets_matched'], 1)
+        instances.write_text(instances.read_text().replace('10000', '11000'))
+        with self.assertRaises(ValueError):
+            compare_native_inventory(geometry, instances, nets, receipt)
 
 
 if __name__ == '__main__':

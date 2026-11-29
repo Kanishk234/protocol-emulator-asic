@@ -159,10 +159,13 @@ def validate_role(role, value, evidence_ids, sources=None, proposal_ids=()):
 class CodexPublicProvider:
     """Actual CLI provider; no tools, fresh contexts, durable budget for every role."""
     def __init__(self, ledger, *, public_disclosure_authorized=False, resource_authorized=False,
-                 wall_s=90, role_budgets=None, runner=supervise):
+                 wall_s=90, role_budgets=None, runner=supervise, model=None):
         if not public_disclosure_authorized or not resource_authorized:
             raise PermissionError('Public disclosure and agent resource authorization required')
         self.ledger, self.wall_s, self.runner = ledger, wall_s, runner
+        if model is not None and (not isinstance(model,str) or not re.fullmatch(r'[A-Za-z0-9_.:/-]+',model)):
+            raise ValueError('Invalid explicit model identifier')
+        self.model=model
         self.budgets = role_budgets or {**ROLE_BUDGETS,'ordinary_codex':100000,'knowledge_only':100000}
         self.cap = capabilities()
         if not self.cap['available']:
@@ -174,7 +177,7 @@ class CodexPublicProvider:
             raise ValueError('Role or context size unsupported')
         if context.get('data_policy') != 'manifest-verified-public-reference':
             raise ValueError('Hosted context lacks verified public-source policy')
-        policy = {'limits':{'tokens':self.budgets[role],'wall_s':self.wall_s},'no_shell': True, 'no_apps': True, 'no_plugins': True, 'no_search': True,
+        policy = {'requested_model':self.model,'limits':{'tokens':self.budgets[role],'wall_s':self.wall_s},'no_shell': True, 'no_apps': True, 'no_plugins': True, 'no_search': True,
                   'schema': SCHEMAS[role], 'role': role}
         proposal = dict(family='independent-public-agents', mechanism=role,
                         expected_effect='Return source-cited independent ' + role,
@@ -216,6 +219,7 @@ class CodexPublicProvider:
         args = [self.cap['path'], 'exec', '--ignore-user-config', '--ephemeral', '--sandbox', 'read-only',
                 '--skip-git-repo-check', '-C', str(model_cwd), '--json', '--output-schema', str(model_cwd/'schema.json'),
                 '-o', str(final)]
+        if self.model:args+=['--model',self.model]
         for flag in ('shell_tool', 'apps', 'plugins', 'remote_plugin', 'skill_search', 'multi_agent', 'multi_agent_v2'):
             args += ['--disable', flag]
         args += ['-c', 'web_search="disabled"', '-c', 'features.rollout_budget.enabled=true',
@@ -253,7 +257,7 @@ class CodexPublicProvider:
             value=json.loads(final.read_text()); _shape(value, SCHEMAS[role])
             receipt={'role':role,'experiment_id':eid,'request_sha256':digest(context),'output_sha256':digest(value),
                      'transcript_sha256':sha(scratch/'transcript.json'),'usage':usages[0],
-                     'tool_identity':digest(self.cap),'scratch':str(scratch),'model_cwd':str(model_cwd),'independent_context':True}
+                     'tool_identity':digest(self.cap),'requested_model':self.model,'resolved_model':None,'scratch':str(scratch),'model_cwd':str(model_cwd),'independent_context':True}
             self.ledger.transition(eid,'completed',result={'status':'pass','evidence':digest(receipt),'receipt':receipt})
             self.receipts.append(receipt)
             return value
@@ -362,3 +366,123 @@ def validate_candidate_policy(root, implementation, *, allowed_config_keys=()):
         raise ValueError('Implementation path type is not an approved RTL/config input')
     return {'changed_config_keys':[], 'immutable_policy_preserved':None,
             'remaining':['Exact-candidate equivalence','Unchanged interface/cycle behavior','Physical all-corner checks']}
+
+
+class RecoveryGate:
+    """Use verified native outcomes, not execution exit status, to stop PD loops.
+
+    Physical-run acceptance already authenticates provider/run/source/artifact.
+    This gate binds those accepted artifacts to engineering hypotheses and reads
+    measured metrics directly. Its local-chip feedback is never automatically
+    sent to a hosted model; public disclosure must be separately manifested.
+    """
+    def __init__(self, ledger):
+        self.ledger=ledger
+        ledger.db.executescript('''
+        CREATE TABLE IF NOT EXISTS autonomy_bindings(
+          experiment TEXT PRIMARY KEY,case_id TEXT,family TEXT,mechanism TEXT,job_identity TEXT);
+        CREATE TABLE IF NOT EXISTS autonomy_observations(
+          experiment TEXT PRIMARY KEY,data TEXT,at REAL);
+        CREATE TABLE IF NOT EXISTS autonomy_recovery_resets(
+          family TEXT PRIMARY KEY,evidence TEXT,reviewer TEXT,at REAL);
+        ''')
+
+    def bind(self,eid,case_id,family,mechanism,job_identity):
+        if not all(isinstance(x,str) and x for x in (case_id,family,mechanism,job_identity)):
+            raise ValueError('Case, hypothesis and job identities required')
+        row=next(r for r in self.ledger.rows() if r['id']==eid)
+        proposal=json.loads(row['proposal'])
+        if proposal['patch_hash']!=job_identity or row['backend'] not in ('github','cloud','native'):
+            raise ValueError('Hypothesis does not bind this actual physical job')
+        existing=self.ledger.db.execute('SELECT * FROM autonomy_bindings WHERE experiment=?',(eid,)).fetchone()
+        expected=(eid,case_id,family,mechanism,job_identity)
+        if existing:
+            if tuple(existing)!=expected:raise ValueError('Hypothesis binding immutable')
+            return
+        with self.ledger.transaction():
+            self.ledger.db.execute('INSERT INTO autonomy_bindings VALUES(?,?,?,?,?)',expected)
+            self.ledger.event(eid,'engineering-hypothesis-binding',dict(case_id=case_id,family=family,mechanism=mechanism,job_identity=job_identity))
+
+    def observe(self,eid,directory,limits):
+        from .diagnostics import objectives
+        from .reasoning import stagnation
+        import time
+        binding=self.ledger.db.execute('SELECT * FROM autonomy_bindings WHERE experiment=?',(eid,)).fetchone()
+        if not binding:raise ValueError('Physical hypothesis not bound')
+        row=next(r for r in self.ledger.rows() if r['id']==eid)
+        accepted=json.loads(row['result']) if row['result'] else {}
+        root=Path(directory).resolve();path=root/'physical_result.json'
+        accepted_hash=accepted.get('evidence')
+        if row['state']=='failed' and accepted_hash!=sha(path):
+            verified=self.ledger.db.execute("SELECT data FROM events WHERE experiment=? AND kind='physical-failure-evidence' ORDER BY seq DESC LIMIT 1",(eid,)).fetchone()
+            accepted_hash=json.loads(verified[0]).get('evidence') if verified else None
+        if row['state'] not in ('completed','failed') or accepted_hash!=sha(path):
+            raise ValueError('Result has not passed actual physical artifact acceptance')
+        native=json.loads(path.read_text())
+        if native.get('job_identity')!=binding['job_identity'] or native.get('official_signoff') is not False:
+            raise ValueError('Wrong job or qualification scope')
+        for name,expected in native.get('files',{}).items():
+            if sha(inside(root,name))!=expected:raise ValueError('Native evidence changed after acceptance')
+        old=self.ledger.db.execute('SELECT data FROM autonomy_observations WHERE experiment=?',(eid,)).fetchone()
+        if old:
+            data=json.loads(old[0])
+            if data['result_sha256']!=sha(path) or data['limits_sha256']!=digest(limits):
+                raise ValueError('Observed engineering result/constraints immutable')
+            return data
+        metrics_path=root/'native_metrics.json'
+        observations={}
+        if metrics_path.is_file():
+            if native.get('files',{}).get('native_metrics.json')!=sha(metrics_path):
+                raise ValueError('Metrics were not included in verified native manifest')
+            raw=json.loads(metrics_path.read_text());text=metrics_path.read_text()
+            for key,rule in limits.items():
+                if key not in raw or raw[key] is None:continue
+                finite(raw[key])
+                observations[key]={'value':raw[key],'unit':rule['unit'],
+                    'evidence':{'path':str(metrics_path),'sha256':sha(metrics_path),
+                                'line':next((i for i,l in enumerate(text.splitlines(),1) if json.dumps(key) in l),1)}}
+        gates=objectives(observations,limits)
+        if native.get('execution_status')!='completed':kind='native_command_failure'
+        elif not gates['gates'] or any(v=='unknown' for v in gates['gates'].values()):kind='incomplete_physical_evidence'
+        elif gates['feasible']:kind='measured_objectives_pass'
+        else:kind='measured_objectives_fail'
+        data={'experiment_id':eid,'case_id':binding['case_id'],'family':binding['family'],'mechanism':binding['mechanism'],
+              'job_identity':binding['job_identity'],'kind':kind,'gates':gates['gates'],'observations':observations,
+              'result_sha256':sha(path),'limits_sha256':digest(limits),'stage':native.get('stage'),
+              'execution_failure':native.get('failure'),'classification':'local_chip_analysis',
+              'physical_qualified':False}
+        with self.ledger.transaction():
+            self.ledger.db.execute('INSERT INTO autonomy_observations VALUES(?,?,?)',(eid,json.dumps(data),time.time()))
+            self.ledger.event(eid,'engineering-measured-observation',data)
+        return data
+
+    def decision(self,case_id,family,mechanism):
+        from .reasoning import stagnation
+        reset=self.ledger.db.execute('SELECT at FROM autonomy_recovery_resets WHERE family=?',(family,)).fetchone()
+        rows=[json.loads(r['data']) for r in self.ledger.db.execute('SELECT * FROM autonomy_observations ORDER BY at')
+              if not reset or r['at']>reset[0]]
+        case_rows=[r for r in rows if r['case_id']==case_id]
+        failures=[r for r in rows if r['family']==family and r['kind'] in ('measured_objectives_fail','native_command_failure')]
+        if len(failures)>=3:return {'action':'family_blocked','reason':'Three verified failures; independent new evidence and explicit reset required'}
+        if sum(r['mechanism']==mechanism for r in failures)>=2:
+            return {'action':'rediagnose','reason':'Two verified failures of the same mechanism; do not relaunch it'}
+        if not case_rows:return {'action':'collect_baseline_evidence'}
+        latest=case_rows[-1]
+        if latest['kind']=='native_command_failure':return {'action':'diagnose_infrastructure','evidence':latest['result_sha256']}
+        if latest['kind']=='incomplete_physical_evidence':return {'action':'collect_missing_evidence','gates':latest['gates']}
+        result=stagnation([{'gates':r['gates']} for r in case_rows if r['kind'] in ('measured_objectives_pass','measured_objectives_fail')])
+        result['dispatch_authorized']=False
+        return result
+
+    def reset_family(self,family,new_evidence,independent_review_sha256):
+        import time
+        if not new_evidence or not re.fullmatch('[0-9a-f]{64}',independent_review_sha256):
+            raise ValueError('Independent review and new evidence required')
+        prior={json.loads(r[0])['result_sha256'] for r in self.ledger.db.execute('SELECT data FROM autonomy_observations')
+               if json.loads(r[0])['family']==family}
+        if not all(re.fullmatch('[0-9a-f]{64}',e) for e in new_evidence) or set(new_evidence).issubset(prior):
+            raise ValueError('Family reset requires independently reviewed evidence beyond prior failures')
+        with self.ledger.transaction():
+            self.ledger.db.execute('INSERT OR REPLACE INTO autonomy_recovery_resets VALUES(?,?,?,?)',
+                (family,json.dumps(new_evidence),independent_review_sha256,time.time()))
+            self.ledger.event(None,'engineering-family-reset',{'family':family,'new_evidence':new_evidence,'review':independent_review_sha256})

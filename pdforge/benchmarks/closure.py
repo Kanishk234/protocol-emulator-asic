@@ -32,12 +32,13 @@ class FrozenCase:
     limits: dict
     expected_stage: str
     origin: str
+    agent_model: str | None = None
     evaluator_path: str | None = None
 
     def starting_conditions(self):
         return {'case_id':self.case_id,'family':self.family,'category':self.category,
                 'visible_sha256':digest(self.visible),'baseline_inputs':self.baseline_inputs,
-                'tool_identity':self.tool_identity,'physical_seed':self.physical_seed,
+                'tool_identity':self.tool_identity,'physical_seed':self.physical_seed,'agent_model':self.agent_model,
                 'limits':self.limits,'expected_stage':self.expected_stage,'origin':self.origin,
                 'interaction_protocol':'Controlled single-shot candidate proposal; zero outcome feedback for all arms'}
 
@@ -50,7 +51,7 @@ def load_case(path):
     path=Path(path)
     data=json.loads(path.read_text())
     required={'case_id','family','category','visible','baseline_inputs','tool_identity',
-              'physical_seed','limits','expected_stage','origin','evaluator'}
+              'physical_seed','limits','expected_stage','origin','agent_model','evaluator'}
     if set(data)!=required or not isinstance(data['baseline_inputs'],dict) or not data['baseline_inputs']:
         raise ValueError('Incomplete frozen-case manifest')
     if data['origin'] not in ('historical','native_failure_injection','synthetic'):
@@ -97,6 +98,7 @@ def conditions(case,budget=None):
 
 def plan_arm(case,arm,provider,*,knowledge=None,budget=None):
     if arm not in ARMS:raise ValueError('Unknown comparison arm')
+    if hasattr(provider,'model') and provider.model!=case.agent_model:raise ValueError('Provider model differs from frozen comparison case')
     common=conditions(case,budget)
     visible=case.agent_context()
     if set(visible) != {'evidence','allowed_sources'}:
@@ -131,8 +133,10 @@ def attach_materialization(plan, receipt):
     return result
 
 
-def comparable(plans):
+def comparable(plans, *, require_model_pin=True):
     if len(plans)<2 or len({p['arm'] for p in plans})!=len(plans):raise ValueError('Distinct comparison arms required')
+    if require_model_pin and any(not p['conditions'].get('agent_model') for p in plans):
+        raise ValueError('Model identity unpinned; cannot claim equivalent-model comparison')
     if len({p['conditions_sha256'] for p in plans})!=1:
         raise ValueError('Comparison has unequal baseline/tools/physical seeds/budgets')
     return True
@@ -196,7 +200,7 @@ def summarize(attempts):
                            'No official qualification or causal accuracy inferred from a passing physical proxy']}
 
 
-def historical_public_records(cache_root, *, case='se0', fetch=False):
+def historical_public_records(cache_root, *, case='se0', fetch=False, archive=None, artifact_metadata=None):
     """Prepare pinned public source/evidence records, excluding subsequent fixes.
 
     Only public GitHub reference files are fetched. Candidate source must match the
@@ -210,6 +214,13 @@ def historical_public_records(cache_root, *, case='se0', fetch=False):
     cache.mkdir(parents=True,exist_ok=True)
     report_rev='5676299a48adb2a1e4848ff7568a991e79bfb82f'
     source_rev='bd023fc8b12024238193f3baae18bc97beb0da0d'
+    expected_inputs=None
+    if case=='fanout':
+        archive=archive or ROOT/'pdforge/.local/fanout-44801334512/archive.zip'
+        artifact_metadata=artifact_metadata or ROOT/'pdforge/.local/fanout-44801334512/artifact-metadata.json'
+        native=historical_input_manifest(archive,artifact_metadata,expected_run=44801334512)
+        source_rev=native['source_revision'];expected_inputs=native['candidate_inputs']
+        if source_rev!='474272a2e4e10135135e33f8cba5c240347c4ad7':raise ValueError('Unexpected historical fanout revision')
     if case not in ('se0','fanout'):raise ValueError('Unsupported historical public case')
     sources=[('failure-evidence',report_rev,'docs/reports/PHASE3_STATUS_MERGE_OFFICIAL_GDS.md',121 if case=='se0' else 29,157 if case=='se0' else 37),
              ('pin-io-source',source_rev,'src/trw_pin_io.v',1,None),
@@ -228,7 +239,31 @@ def historical_public_records(cache_root, *, case='se0', fetch=False):
             target.write_bytes(data)
         # Git objects provide a second independently available content reference for
         # the published report; historical candidate files need the remote blob.
+        if expected_inputs is not None and name.startswith('src/') and sha(target)!=expected_inputs.get(name):
+            raise ValueError('Published source differs from actual archived candidate input: '+name)
         lines=target.read_text().splitlines()
         records.append(dict(id=eid,path=str(target),url=url,revision=rev,sha256=sha(target),
                             license='Apache-2.0 (repository LICENSE)',start_line=a,end_line=b or len(lines),classification='public_reference'))
     return records
+
+
+def historical_input_manifest(archive,metadata,*,expected_run):
+    import zipfile
+    meta=json.loads(Path(metadata).read_text()) if not isinstance(metadata,dict) else metadata
+    if meta.get('workflow_run',{}).get('id')!=expected_run or meta.get('expired') is True:
+        raise ValueError('Wrong/expired historical artifact')
+    actual=sha(archive)
+    if meta.get('digest')!='sha256:'+actual:raise ValueError('Historical archive hash differs from provider metadata')
+    with zipfile.ZipFile(archive) as z:
+        info=z.getinfo('trial_inputs.json')
+        if info.file_size>1000000:raise ValueError('Historical input manifest exceeds byte budget')
+        raw=z.read(info);trial=json.loads(raw)
+    if trial.get('source_revision')!=meta['workflow_run']['head_sha'] or not trial.get('candidate_inputs'):
+        raise ValueError('Native input manifest does not bind source revision')
+    for name,value in trial['candidate_inputs'].items():
+        if Path(name).is_absolute() or '..' in Path(name).parts or not isinstance(value,str) or len(value)!=64:
+            raise ValueError('Unsafe historical input identity')
+    return {'source_run':expected_run,'source_revision':trial['source_revision'],'variant':trial.get('variant'),
+            'candidate_inputs':trial['candidate_inputs'],'archive_sha256':actual,
+            'trial_inputs_sha256':__import__('hashlib').sha256(raw).hexdigest(),
+            'scope':'Original archived candidate; public model disclosure still restricted to explicitly verified source records'}

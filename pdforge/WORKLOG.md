@@ -70,3 +70,30 @@ conformance and existing qualified-input/promotion audits passed. Root physical
 inputs/spec/macro/official GDS remain unchanged. Final source conformance and
 scoped root worklog/evidence publication are next; no milestone/phase was falsely
 ticked. See MIGRATION for the remaining production autonomy work.
+
+## 2026-11-28 — Final source conformance and handoff
+
+Source freeze 044ef08f5ecb1e28a501c264a36cccb99f878584 passed GitHub Actions run
+46209094438 with all 61 tests. Controller downloaded and verified the archive,
+source/config/fixture manifest, actor/run/attempt/token identities and result hashes,
+then marked the experiment completed with physical_qualified=false. Receipt hash:
+5d4a991df78db77ee4725de392bff779f5c4f5a7071830adc5e67ecadee3065e.
+Executable/config/fixture identity:
+8768eb98743726185ea599887230e36a18948cf3a1fde1bdc7ae47870dd00e5d.
+
+Rechecked all initial physical-input hashes: unchanged. Reused qualified-input and
+promotion audits again: passed, no new official signoff asserted. No original
+worktree, main, other developer branch, production RTL/config/spec/macro or official
+GDS job was changed. Only the dedicated branch and the existing non-template
+repo-audit workflow's token-specific validation mode were published. All three
+remote experiments were inexpensive infrastructure checks; no full physical run
+was launched, no other run was cancelled, and no TRIPWIRE phase box was ticked.
+
+Persistent operation: source .venv/bin/activate; python -m pdforge run-mock
+pdforge/examples/mock-campaign.json. Read README for all JSON CLI/remote commands;
+export/status/resume use ignored local SQLite records. Remaining implementation
+and validation are explicitly listed in STATUS and MIGRATION: general physical
+provider execution, geometry/SPEF/name mapping, actual native checkpoint reuse,
+full independent model proposal engineering under a suitable data policy, and a
+family-held-out real closure benchmark. This is infrastructure evidence, not a
+claim that the entire production Level 3 roadmap has been achieved.

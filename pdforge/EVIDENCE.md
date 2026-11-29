@@ -8,7 +8,8 @@ candidate was changed, hardened, promoted or declared qualified.
 | Local suite | 61 tests passed: `source .venv/bin/activate; python -m unittest discover -s pdforge/tests -v` |
 | First cloud validation | [46185303133](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46185303133), success, 30 tests at 5c11d107f166398226596fcdbd620bb6a0c5048f |
 | Expanded cloud validation | [46207753425](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46207753425), success, 53 tests at f9a52e90bd6b247aca7a6521df943d48732602a2 |
-| Remote result integrity | Both artifacts downloaded, matched GitHub digest and source/run/attempt/token, and accepted by the persistent ledger. Second receipt includes source hashes/runtime metadata. |
+| Final source conformance | [46209094438](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46209094438), success, 61 tests at 044ef08f5ecb1e28a501c264a36cccb99f878584; complete executable/config/fixture identity 8768eb98743726185ea599887230e36a18948cf3a1fde1bdc7ae47870dd00e5d |
+| Remote result integrity | All three artifacts downloaded, matched GitHub digest and source/run/attempt/token, and accepted by the persistent ledger. Final validation additionally binds authenticated actor and the complete executable/config/fixture source manifest. |
 | Remote cost evidence | First workflow elapsed 23 seconds; PDForge job 20 seconds. GitHub timing API returned zero billable milliseconds; this is recorded as provider output, not an invoice or price claim. |
 | Synthetic anti-loop/recovery | 13/13 categories exercise mechanism stop, family block and reviewed reset; typed failure classification 13/13 with explicit fixture limits |
 | Cross-objective behavior | Setup improvement with hold regression rejected; alternation triggers re-diagnosis; missing metrics/correctness/constraints cannot pass |
@@ -17,8 +18,8 @@ candidate was changed, hardened, promoted or declared qualified.
 | Knowledge | Seven pinned reference records; fresh bounded fetch conformance and citation/tamper tests passed; six skills passed bundled quick validator |
 | Existing infrastructure | `verify_integrated_candidate.py` and `audit_promotion_inputs.py` passed read-only; no new signoff asserted |
 
-Final source conformance is pending at this checkpoint and will be recorded below
-only after artifact validation. The initial incorrect-revision dispatch and two
+Final source conformance passed with receipt SHA-256
+`5d4a991df78db77ee4725de392bff779f5c4f5a7071830adc5e67ecadee3065e`. The initial incorrect-revision dispatch and two
 failed CLI probes remain failed in the ledgers; no failed probe is counted as a
 successful run.
 

@@ -635,3 +635,15 @@ lane routines use SRAM, and it passed on the scratch halted-write guard.
 No audited production loader depended on live SRAM writes. This audit
 covers the checked-in loader and named tests, with arbitrary external SPI
 clients still outside the evidence.
+
+
+## PDForge infrastructure runner corrections (2026-11-28)
+
+Separate infrastructure only: real CLI smoke exposed a stdout/file-limit coupling
+that caused SIGXFSZ; split log retention, file limits and scratch disk limits, and
+isolated CLI credentials/state. A second bounded probe exhausted its token
+reservation and was correctly rejected despite producing text. Nonzero-output,
+isolation and disk-limit regression checks now cover these cases; a corrected
+bounded synthetic invocation passed. Transient route-iteration DRC must also be
+kept separate from final failure classification. Full symptoms, causes, checks
+and evidence are in [the PDForge bug ledger](../pdforge/BUGS.md). No hardware fix.

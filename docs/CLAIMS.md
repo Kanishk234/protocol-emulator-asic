@@ -301,3 +301,15 @@ path through forward branches and early RETs. Counts describe that
 path, while the no-alias premise is retained if any encoded path
 contains a store. Taken, fall-through and early-return model traces
 met the bound at all four SRAM rotation offsets.
+
+
+## PDForge infrastructure evidence (2026-11-28)
+
+PDForge passed 61 local tests and 61 infrastructure-only cloud tests in run
+46209094438 at 044ef08f5ecb1e28a501c264a36cccb99f878584, with downloaded result
+and source/run/attempt/token hashes verified. Its known-label SE0 parser replay
+reproduces the archived failing endpoint count and matched-path degradation.
+Thirteen-category synthetic anti-loop/interaction cases qualify controller policy
+behavior only. No physical PPA gain, autonomous closure rate, qualified candidate,
+real hardware or completed production Level 3 system is claimed.
+[Evidence and limitations](../pdforge/EVIDENCE.md), [remaining gates](../pdforge/STATUS.md).

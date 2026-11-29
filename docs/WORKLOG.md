@@ -668,3 +668,27 @@ User approved the shared-write halt policy. Staged D-193 and the guarded RTL/mod
 Extended conditional SRAM service analysis to forward in-routine branches using conservative all-word access accounting. Corrected routine fixture syntax before running the final 275-test compiler suite, which passed. Both branch paths met the bound at all four rotation offsets. Hash-verified a local host-guard overlay with trw_host.v as the sole physical change over the exact A-pad candidate. Official GDS 46173741326 was still in Build GDS; host physical qualification remains separate. No exit gate changed.
 
 Refined forward-branch SRAM service to charge the longest weighted access path through a forward-only routine and allow early RET. Both paths met the envelope at every rotation offset, and the store premise remained even when the selected longest path had no store. All 330 compiler and CI helper tests passed. Exact A-pad plus host guard mapped to 31,791 generic cells versus 31,807 for A-pad alone with source order matched. The separate full RTL protocol run with sigrok started on the combined candidate. Official GDS 46173741326 was still running on tripwire/d192-a-index-official at 250589c. No phase gate changed.
+
+
+## 2026-11-28 — PDForge infrastructure in isolated autonomous-pd worktree
+
+Implemented the separate PDForge harness under pdforge/: durable budgeted
+controller, multi-objective diagnostics/recovery, backend contracts, token/actor/
+source-bound GitHub validation, offline archive replay, knowledge retrieval,
+role contracts and operating CLI. User explicitly authorized PDForge branch
+commits/pushes and owned experiments, superseding the earlier no-commit rule.
+Only autonomous-pd was published; no main/other developer branch was modified.
+
+61 tests passed locally and in infrastructure-only cloud run 46209094438 at
+044ef08f5ecb1e28a501c264a36cccb99f878584; artifact digest and source/run/attempt/token
+verification passed. Prior infrastructure runs 46185303133 and 46207753425 also
+passed. Known-label SE0 replay reproduced 52 failing endpoints and the matched
+4.072649 ns screen-to-extraction loss; 13-category synthetic policy tests do not
+establish real closure. Existing input audits pass and all initial physical-input
+hashes are unchanged. No full PD run, production RTL/config/spec/macro change,
+official GDS modification, cancellation of another run or phase-box change.
+
+See pdforge/EVIDENCE.md, pdforge/STATUS.md and pdforge/WORKLOG.md. Next engineering
+work is the explicitly unqualified generic physical provider/geometry/checkpoint
+and real closure benchmark work in pdforge/MIGRATION.md; production Level 3
+autonomy is not claimed by this infrastructure release.

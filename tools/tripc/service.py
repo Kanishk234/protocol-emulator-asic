@@ -12,6 +12,7 @@ from .response import compiled_image_hash
 ASSUMPTIONS = [
     'CALL has just been selected on a running lane with an initially idle routine pipeline.',
     'The lane owns one SRAM slot in every four clocks; no host/configuration writes occur.',
+    'The lane evaluates every clock, as in the native scheduler configuration.',
     'No reflex action is selected until RET completes; the routine is not halted or stepped.',
     'Data writes do not alias the entry table or executed routine words; encoded instructions remain unchanged.',
     'This is a service envelope, not a proof of queue freedom, arrival spacing or protocol deadlines.',

@@ -313,6 +313,8 @@ connect L0.I1 <- HOST_IN tap
         result = analyze_compiled_channel(image, dict(
             consumers=consumers, arrival_period=arrivals, arrival_phase=offset, arrival_tags=tags,
         ))
+        accepted = {port: [] for port in consumers}
+        delivered = {port: [] for port in consumers}
         fabric = Fabric()
         producer = fabric.producer('HOST_IN')
         for port, source, mode, accept in image['connect']:
@@ -325,18 +327,26 @@ connect L0.I1 <- HOST_IN tap
             + lcm(arrivals * len(tags), first[0], second[0])
         )
         observed = None
-        for clock in range(stop):
-            if clock % arrivals == offset:
+        drain = max(first[0], second[0]) if expected is None else 0
+        for clock in range(stop + drain):
+            if clock < stop and clock % arrivals == offset:
                 if not producer.free():
                     observed = clock
                     break
-                producer.load(tags[clock // arrivals % len(tags)], clock)
+                tag = tags[clock // arrivals % len(tags)]
+                producer.load(tag, clock)
+                for port in consumers:
+                    if fabric.ports[port].accept & (1 << tag):
+                        accepted[port].append((tag, clock))
             for port, config in consumers.items():
                 sink = fabric.ports[port]
                 if clock % config['service_period'] == config['service_phase'] and sink.avail():
+                    delivered[port].append(sink.head())
                     sink.take()
             fabric.commit()
         assert observed == expected, (arrivals, offset, consumers, result)
+        if expected is None:
+            assert delivered == accepted, (arrivals, offset, consumers)
 
 
 def test_multicast_requires_service_for_entire_blocking_set():

@@ -1,8 +1,11 @@
 """Encoded service envelope checked against the independent SRAM/lane model."""
+import random
+
 import pytest
 import tripc
 import tripwire_spec as S
 from kernels import PROGRAMS
+from tripc.periodic_channel import analyze_compiled_pipeline
 from tripc.service import routine_service
 from tripsim import Chip, isa
 
@@ -154,12 +157,117 @@ def test_unconditional_branch_excludes_skipped_sram_accesses():
         assert branch_trace(image, phase, 0, 15) <= 15
 
 
+def test_randomized_simultaneous_routine_bounds():
+    rng = random.Random(0x154A)
+    for case in range(128):
+        source = [f'program contention_{case}']
+        for lane in range(2):
+            source.extend([
+                f'lane L{lane}:', '    states A B',
+                f'    slot: when A do CALL worker{lane} then B',
+            ])
+        for lane in range(2):
+            source.append(f'routine worker{lane}:')
+            for _ in range(rng.randint(1, 8)):
+                source.append(rng.choice(('    ld r2, r3', '    add r1, r1, 1')))
+            source.extend(['    ld r2, r3', '    ret'])
+        image, _ = tripc.compile_text('\n'.join(source) + '\n')
+        results = [routine_service(image, f'worker{lane}') for lane in range(2)]
+        assert all(result['status'] == 'conditional_bound' for result in results)
+        limits = [result['bound_clocks'] for result in results]
+        for phase in range(4):
+            chip = Chip()
+            tripc.load(chip, image)
+            chip.cycle = phase
+            for index, lane in enumerate(chip.lanes):
+                lane.regs[3] = 500 + index
+                chip.sram.mem[500 + index] = 0x1234 + index
+            chip.step()
+            assert all(lane.rb for lane in chip.lanes)
+            for elapsed in range(1, max(limits) + 1):
+                for index, lane in enumerate(chip.lanes):
+                    if elapsed >= limits[index]:
+                        assert not lane.rb, (case, phase, index, limits[index])
+                if all(not lane.rb for lane in chip.lanes):
+                    break
+                chip.step()
+            assert [lane.regs[2] for lane in chip.lanes] == [0x1234, 0x1235]
+
+
 def test_report_uses_access_envelope_not_old_step_only_estimate():
     image, report = tripc.compile_file(PROGRAMS / 'i2c_target_eeprom_guard.trw')
     assert '| store_byte | 9 | 10 | ≤ 51 clocks |' in report
     assert 'no selected reflex actions' in report
     assert '≤ 48 clocks' not in report
     assert routine_service(image, 'store_byte')['bound_clocks'] == 51
+
+
+@pytest.mark.parametrize('period', [1, 16])
+@pytest.mark.parametrize('cadence', [1, 2])
+def test_filtered_host_backpressure_during_sram_service(period, cadence):
+    image, _ = tripc.compile_text("""program mixed
+connect L1.I0 <- HOST_IN accept=DATA
+connect HOST_OUT <- L1.O0
+lane L0:
+    states A B
+    slot: when A do CALL worker then B
+lane L1:
+    slot urgent: do MOV O0 <- I0, deq
+routine worker:
+    ld r2, r3
+    ld r2, r3
+    ld r2, r3
+    ret
+""")
+    schedule = {'lane': 'L1', 'arrival_period': period, 'service_period': 7,
+                'service_phase': 6, 'fire_period': cadence}
+    with pytest.raises(ValueError, match='explicit arrival_tags'):
+        analyze_compiled_pipeline(image, schedule)
+    bound = routine_service(image, 'worker')
+    assert bound['status'] == 'conditional_bound'
+    result = analyze_compiled_pipeline(image, {
+        **schedule, 'arrival_tags': [S.TAGS['DATA'], S.TAGS['EVENT']],
+    })
+    for phase in range(4):
+        chip = Chip(fire_period=cadence)
+        tripc.load(chip, image)
+        chip.cycle = phase
+        lane = chip.lanes[0]
+        lane.regs[3] = 500
+        chip.sram.mem[500] = 0x1234
+        producer = chip.fabric.producers['HOST_IN']
+        accepted = []
+        delivered = []
+        overrun = None
+        started = None
+        deadline = None
+        for clock in range(160):
+            if clock < 128 and clock % period == 0 and overrun is None:
+                index = clock // period
+                tag = S.TAGS['DATA'] if index % 2 == 0 else S.TAGS['EVENT']
+                if producer.free():
+                    producer.load(tag, index)
+                    if tag == S.TAGS['DATA']:
+                        accepted.append((tag, index))
+                else:
+                    overrun = clock
+            chip.host_fifo_depth = 1 if clock % 7 == 6 else 0
+            before = chip.cycle
+            chip.step()
+            delivered.extend(chip.host_out)
+            chip.host_out.clear()
+            if started is None and lane.rb:
+                started = before
+                deadline = started + bound['bound_clocks']
+            # The compiler's SRAM service envelope uses native EVAL cadence.
+            if cadence == 1 and deadline is not None and chip.cycle >= deadline:
+                assert not lane.rb, (period, cadence, phase)
+        assert started is not None and lane.regs[2] == 0x1234
+        assert overrun == (1 if period == 1 else None)
+        assert result['status'] == ('overrun' if period == 1 else 'no_overrun')
+        assert result.get('clock') == overrun
+        assert not lane.rb
+        assert delivered == accepted
 
 
 def test_report_does_not_turn_an_output_step_bound_into_a_service_bound():

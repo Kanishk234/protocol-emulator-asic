@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import sqlite3
 import subprocess
-from .core.evidence import inventory, load, ROOT
+from .core.evidence import inventory, load, ROOT,workspace
 from .core.diagnostics import parse_sta, diagnose, compare
 from .core.knowledge import Index
 from .core.ledger import Ledger, validate
@@ -18,6 +18,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
     sub.add_parser('doctor',help='Read-only workspace and physical-input inventory')
+    sub.add_parser('install-skill',help='Install project-local Codex discovery; no global config changes')
     for name in ('ingest','diagnose'):
         p=sub.add_parser(name,help='Parse explicit-stage OpenSTA evidence or LibreLane metrics')
         p.add_argument('path');p.add_argument('--stage',required=True);p.add_argument('--corner',default='unknown')
@@ -70,12 +71,18 @@ def main():
     p.add_argument('--artifact-dir')
     args=parser.parse_args()
     try:
+        # Enforce the worktree boundary before any state-directory creation.
+        if any(hasattr(args,name) for name in ('db','index')) or args.command in ('unpack','fetch-references','install-skill'):
+            workspace()
         for name in ('db','index'):
             if hasattr(args,name):
                 path=Path(getattr(args,name)).resolve()
                 if not path.is_relative_to(ROOT/'pdforge/.local'):raise ValueError('State must remain under pdforge/.local')
                 path.parent.mkdir(parents=True,exist_ok=True)
-        if args.command=='physical':
+        if args.command=='install-skill':
+            from .developer import install_skill
+            result=install_skill()
+        elif args.command=='physical':
             from .operations import physical_action
             result=physical_action(args)
         elif args.command=='doctor': result=inventory()

@@ -4,9 +4,18 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from pdforge.adapters.physical import archive_probe_job,engine,proposal,validate_job,GitHubPhysical
-from pdforge.adapters.physical_runner import NativeRunner
+from pdforge.adapters.physical_runner import NativeRunner,native_state
 
 class PhysicalBackendTests(unittest.TestCase):
+    def test_native_nonfinite_metrics_are_explicit_unknown_not_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'state.json'
+            p.write_text('{"metrics":{"ws":Infinity,"other":NaN,"valid":1}}')
+            state,unknown=native_state(p)
+            self.assertEqual(state['metrics'],{'ws':None,'other':None,'valid':1})
+            self.assertEqual({v['key'] for v in unknown},{'ws','other'})
+            p.write_text('{"odb":Infinity,"metrics":{}}')
+            with self.assertRaises(ValueError):native_state(p)
     def test_historical_manifest_pinned_and_bounded(self):
         job=archive_probe_job()
         self.assertEqual(job['engine'],engine())

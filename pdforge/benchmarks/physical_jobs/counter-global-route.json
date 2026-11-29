@@ -34,5 +34,14 @@
     "RT_MAX_LAYER": "Metal4"
   },
   "qualify_resume": true,
-  "archive": null
+  "archive": null,
+  "hypothesis": {
+    "case_id": "checkpoint-counter-global-route",
+    "family": "physical-librelane",
+    "mechanism": "version-specific native-state compatibility and explicit thread configuration",
+    "evidence": [
+      "0dd5dde1d42e5e799a9ecf96556923122aa314aaf92adb94b6cd4ec9b1205042",
+      "e37088196fb2058baf30c14214aaefdbbf0948289b914dbf86875de0e8417df9"
+    ]
+  }
 }

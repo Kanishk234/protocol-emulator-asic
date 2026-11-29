@@ -42,9 +42,17 @@ def valid_hash(value):
 
 def validate_job(job):
     required = {'schema', 'kind', 'stage', 'engine', 'resources', 'files', 'config', 'archive', 'qualify_resume'}
-    if not isinstance(job, dict) or set(job) != required or job['schema'] != SCHEMA_VERSION:
+    if not isinstance(job, dict) or set(job)-{'hypothesis'} != required or job['schema'] != SCHEMA_VERSION:
         raise ValueError('Physical manifest schema mismatch')
-    if job['kind'] not in ('archive_probe', 'librelane') or job['engine'] != engine():
+    if 'hypothesis' in job:
+        h=job['hypothesis']
+        if not isinstance(h,dict) or set(h)!={'case_id','family','mechanism','evidence'}:
+            raise ValueError('Explicit physical hypothesis identity required')
+        if any(not isinstance(h[k],str) or not h[k].strip() or len(h[k])>512 for k in ('case_id','family','mechanism')):
+            raise ValueError('Invalid physical hypothesis')
+        if not isinstance(h['evidence'],list) or not h['evidence'] or not all(valid_hash(v) for v in h['evidence']):
+            raise ValueError('Physical hypothesis must cite content evidence')
+    if job['kind'] not in ('archive_probe', 'librelane', 'archive_flow') or job['engine'] != engine():
         raise ValueError('Unsupported job or unpinned physical engine')
     if type(job['qualify_resume']) is not bool:
         raise ValueError('Explicit checkpoint qualification flag required')
@@ -53,7 +61,8 @@ def validate_job(job):
     r = job['resources']
     if any(type(v) is not int or v <= 0 for v in r.values()):
         raise ValueError('Physical resource bounds must be positive integers')
-    if not 60 <= r['wall_s'] <= 1200 or not 1 <= r['threads'] <= 2:
+    maximum=5400 if job['kind']=='archive_flow' else 1200
+    if not 60 <= r['wall_s'] <= maximum or not 1 <= r['threads'] <= 2:
         raise ValueError('Physical job exceeds reviewed runtime/concurrency envelope')
     if r['cpu_s'] < r['wall_s'] * r['threads'] or r['disk_bytes'] > 12_000_000_000 or not 512_000_000 <= r['memory_bytes'] <= 8_000_000_000:
         raise ValueError('Physical resource reservation is insufficient or unsupported')
@@ -77,6 +86,15 @@ def validate_job(job):
         inside(ROOT / 'pdforge/.local/archive-boundary', a['member'])
         if not a['member'].endswith('.odb') or a['source_stage'] not in STOPS or type(a['source_run']) is not int:
             raise ValueError('Unsupported archived database')
+    elif job['kind']=='archive_flow':
+        registry=load(ROOT/'pdforge/profiles/tripwire/archives.json')
+        a=job['archive']
+        if not isinstance(a,dict) or a!=registry.get(a.get('profile')):
+            raise ValueError('Archive flow requires an exact reviewed source/config/template registry entry')
+        if job['config'] or job['stage'] not in STOPS:
+            raise ValueError('Archive constraints are immutable; only the stopping stage may change')
+        if len(job['files'])>1 or any(target not in a['baseline_inputs'] or not target.startswith('src/') for target in job['files']):
+            raise ValueError('Archive flow admits at most one isolated RTL replacement')
     else:
         if job['stage'] not in STOPS or job['archive'] is not None or not job['files']:
             raise ValueError('Staged physical flow needs explicit isolated inputs')
@@ -119,8 +137,10 @@ def archive_probe_job():
 
 def proposal(job, seed=0):
     identity = validate_job(job)
+    if seed!=0:raise ValueError('Native seed override unsupported; zero denotes tool defaults, not a controlled seed')
     r = job['resources']
-    return {'family': 'physical-' + job['kind'], 'mechanism': 'native pinned ' + job['kind'],
+    h=job.get('hypothesis',{})
+    return {'family': h.get('family','physical-' + job['kind']), 'mechanism': h.get('mechanism','native pinned ' + job['kind']),
             'expected_effect': 'Execute real native physical tools with exact archived or isolated inputs',
             'falsifier': 'Engine/source mismatch, failed native command, collateral regression or checkpoint difference',
             'baseline': code_identity(), 'patch_hash': identity, 'config_hash': digest(job['config']),
@@ -128,8 +148,8 @@ def proposal(job, seed=0):
             'checks': ['native tool provenance', 'source hashes', 'stage metrics', 'no production mutation'],
             'cost': {'wall_s': r['wall_s'], 'cpu_s': r['cpu_s'], 'disk_bytes': r['disk_bytes'],
                      'remote_minutes': (r['wall_s'] + 59) // 60, 'agent_tokens': 0,
-                     'spend_usd': 0.50, 'full_flows': int(job['stage'] in ('detailed_route','extracted'))},
-            'rollback': 'Discard isolated native outputs; retain failure evidence', 'evidence': [identity], 'seed': seed}
+                     'spend_usd': round(0.50*r['wall_s']/1200,2), 'full_flows': int(job['stage'] in ('detailed_route','extracted'))},
+            'rollback': 'Discard isolated native outputs; retain failure evidence', 'evidence': [identity,*h.get('evidence',[])], 'seed': seed}
 
 
 class GitHubPhysical(GitHubValidation):
@@ -140,7 +160,7 @@ class GitHubPhysical(GitHubValidation):
             raise ValueError('Job manifest must be published under pdforge/')
         inside(ROOT, job_path)
         plan.update(workflow=WORKFLOW, job_path=job_path, job_sha256=job_sha,
-                    job_timeout_minutes=20, scope='native physical experiment; no official signoff')
+                    job_timeout_minutes=100, scope='native physical experiment; no official signoff')
         return plan
 
     def dispatch(self, plan):

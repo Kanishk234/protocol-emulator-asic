@@ -33,6 +33,31 @@ json.dump({"cpu_s":after.ru_utime+after.ru_stime-before.ru_utime-before.ru_stime
 sys.exit(child.returncode)
 '''
 
+def native_state(path):
+    """Decode pinned LibreLane's non-standard metric sentinels as unknown.
+
+    Proposal/receipt JSON remains strict. This adapter alone accepts native
+    Infinity/NaN metric literals, never treating an unbounded margin as a pass.
+    Non-finite values outside metrics are rejected, retaining the raw file hash.
+    """
+    sentinels=[]
+    def constant(value):
+        marker={'__pdforge_nonfinite__':value};sentinels.append(marker);return marker
+    data=json.loads(Path(path).read_text(),parse_constant=constant)
+    missing=[]
+    def visit(value,keys=()):
+        if isinstance(value,dict) and set(value)=={'__pdforge_nonfinite__'}:
+            if len(keys)!=2 or keys[0]!='metrics':raise ValueError('Non-finite native state outside metrics')
+            missing.append({'key':keys[1],'native_literal':value['__pdforge_nonfinite__']})
+            return None
+        if isinstance(value,dict):return {k:visit(v,keys+(k,)) for k,v in value.items()}
+        if isinstance(value,list):return [visit(v,keys+(str(i),)) for i,v in enumerate(value)]
+        if len(keys)==2 and keys[0]=='metrics' and keys[1].startswith('timing__') and type(value) in (int,float) and abs(value)>=1e29:
+            missing.append({'key':keys[1],'native_literal':str(value),'reason':'STA unbounded sentinel'})
+            return None
+        return value
+    return visit(data),missing
+
 def bytes_used(root):
     return sum(p.lstat().st_size for p in Path(root).rglob('*') if p.is_file() and not p.is_symlink())
 
@@ -126,7 +151,7 @@ class NativeRunner:
         version_script = 'import importlib.util; print(__import__("librelane").__version__ if importlib.util.find_spec("librelane") else "UNAVAILABLE")'
         ll = self.docker(['python3','-c',version_script],'librelane-version').strip()
         self.actual_librelane_version=ll
-        if self.job['kind']=='librelane' and ll != self.job['engine']['librelane']:
+        if self.job['kind'] in ('librelane','archive_flow') and ll != self.job['engine']['librelane']:
             raise ValueError('Actual native LibreLane differs from pinned engine')
 
     def archive_input(self):
@@ -257,30 +282,48 @@ open("/work/pdk.json","w").write(json.dumps({"root":str(version.get_dir("/pdk"))
         return p['root']
 
     def librelane(self):
-        design=self.root/'design';design.mkdir()
         source_before={}
-        for target,item in self.job['files'].items():
-            source=inside(ROOT,item['source'])
-            if sha(source)!=item['sha256']:raise ValueError('Published source changed before copy')
-            source_before[item['source']]=item['sha256']
-            destination=inside(design,target);destination.parent.mkdir(parents=True,exist_ok=True)
-            destination.write_bytes(source.read_bytes())
-            if sha(destination)!=item['sha256']:raise ValueError('Independent source copy differs')
-        config={**self.job['config'],'VERILOG_FILES':['dir::'+name for name in self.job['files']],
-                'FP_SIZING':'absolute','GRT_ALLOW_CONGESTION':False}
-        (design/'config.json').write_text(json.dumps(config,indent=2)+'\n')
-        pdk=self.provision_pdk()
+        if self.job['kind']=='archive_flow':
+            from .archive_flow import prepare
+            design,provenance=prepare(self)
+            config_file=design/'src/config_merged.json'
+            config=load(config_file)
+            source_before={item['source']:item['sha256'] for item in self.job['files'].values()}
+            # Same physical settings and relative-path base, separate runtime
+            # copy: thread controls are bound to the executor reservation.
+            config_file=design/'src/config_pdforge_runtime.json'
+            config={**config,'OPENROAD_THREADS':self.job['resources']['threads'],
+                    'STA_THREADS':self.job['resources']['threads']}
+            config_file.write_text(json.dumps(config,indent=2)+'\n')
+        else:
+            design=self.root/'design';design.mkdir()
+            for target,item in self.job['files'].items():
+                source=inside(ROOT,item['source'])
+                if sha(source)!=item['sha256']:raise ValueError('Published source changed before copy')
+                source_before[item['source']]=item['sha256']
+                destination=inside(design,target);destination.parent.mkdir(parents=True,exist_ok=True)
+                destination.write_bytes(source.read_bytes())
+                if sha(destination)!=item['sha256']:raise ValueError('Independent source copy differs')
+            config={**self.job['config'],'VERILOG_FILES':['dir::'+name for name in self.job['files']],
+                    'FP_SIZING':'absolute','GRT_ALLOW_CONGESTION':False,
+                    'OPENROAD_THREADS':self.job['resources']['threads'],'STA_THREADS':self.job['resources']['threads']}
+            config_file=design/'config.json'
+            config_file.write_text(json.dumps(config,indent=2)+'\n')
+        config_argument='/work/'+str(config_file.relative_to(self.root))
+        pdk=self.provision_pdk();self.pdk_root=pdk
         common=['python3','-m','librelane','--manual-pdk','--pdk-root',pdk,'--pdk','ihp-sg13cmos5l',
                 '--hide-progress-bar','--to',STOPS[self.job['stage']]]
         # The pinned Click option requires an existing directory. Match the
         # repository's native screen invoke() contract rather than latest docs.
         (self.results/'clean').mkdir()
-        self.docker(common+['--run-tag','clean','--force-run-dir','/work/results/clean','/work/design/config.json'],
+        self.docker(common+['--run-tag','clean','--force-run-dir','/work/results/clean',config_argument],
                     'clean-native-flow',pdk=True,cwd='/work/design')
         clean_states=sorted((self.results/'clean').glob('*/state_out.json'),key=lambda p:int(p.parent.name.split('-')[0]))
         if not clean_states:raise ValueError('Native clean flow produced no stage state')
-        clean=load(clean_states[-1]);metrics=clean.get('metrics',{})
+        clean,unknown_metrics=native_state(clean_states[-1]);metrics=clean.get('metrics',{})
         (self.results/'native_metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')
+        (self.results/'native_metric_unknowns.json').write_text(json.dumps({'unknowns':unknown_metrics,
+            'source_state_sha256':sha(clean_states[-1]),'policy':'Native non-finite metrics are unknown, never qualification passes'},indent=2)+'\n')
         checkpoint={'kind':'native_flow','performed':False,'qualified':False,'reason':'Not requested or unavailable for synthesis stop'}
         if self.job['qualify_resume'] and self.job['stage']!='synthesis':
             candidates=list((self.results/'clean').glob('*-openroad-staprepnr/state_out.json'))
@@ -288,29 +331,36 @@ open("/work/pdk.json","w").write(json.dumps({"root":str(version.get_dir("/pdk"))
             source=candidates[0];initial='/work/'+str(source.relative_to(self.root))
             (self.results/'resumed').mkdir()
             self.docker(common+['--from','OpenROAD.Floorplan','--with-initial-state',initial,
-                               '--run-tag','resumed','--force-run-dir','/work/results/resumed','/work/design/config.json'],
+                               '--run-tag','resumed','--force-run-dir','/work/results/resumed',config_argument],
                         'resumed-native-flow',pdk=True,cwd='/work/design')
             resumed_states=sorted((self.results/'resumed').glob('*/state_out.json'),key=lambda p:int(p.parent.name.split('-')[0]))
             if not resumed_states:raise ValueError('Resumed native flow produced no state')
-            resumed=load(resumed_states[-1]);views={}
+            resumed,resumed_unknowns=native_state(resumed_states[-1]);views={}
             def host(path):
                 if not isinstance(path,str) or not path.startswith('/work/'):raise ValueError('Native output path outside isolated mount')
                 return inside(self.root,path[len('/work/'):])
             for key in ('def','nl','sdc'):
                 if not clean.get(key) or not resumed.get(key):raise ValueError('Missing native comparison view: '+key)
                 views[key]={'clean':sha(host(clean[key])),'resumed':sha(host(resumed[key]))}
-            timing={k:v for k,v in metrics.items() if k.startswith(('timing__','design__max_','route__'))}
+            timing={k:v for k,v in metrics.items() if v is not None and k.startswith(('timing__','design__max_','route__'))}
             matching_metrics=all(resumed.get('metrics',{}).get(k)==v for k,v in timing.items())
             checkpoint={'kind':'native_flow','performed':True,
-                        'qualified':all(v['clean']==v['resumed'] for v in views.values()) and matching_metrics,
+                        'qualified':bool(timing) and all(v['clean']==v['resumed'] for v in views.values()) and matching_metrics,
                         'views':views,'matching_checked_metrics':matching_metrics,
-                        'checked_metrics':list(timing),'source_state_sha256':sha(source),
+                        'checked_metrics':list(timing),'unknown_metrics':unknown_metrics,'resumed_unknown_metrics':resumed_unknowns,'source_state_sha256':sha(source),
                         'dependency_key':digest({'inputs':source_before,'config':config,'engine':self.job['engine'],
                                                  'checkpoint':sha(source),'stage':self.job['stage'],'threads':self.job['resources']['threads']})}
         if any(sha(inside(ROOT,name))!=expected for name,expected in source_before.items()):
             raise ValueError('Source checkout changed during native experiment')
+        if self.job['kind']=='archive_flow' and any(sha(inside(design,name))!=expected for name,expected in provenance['candidate_inputs'].items()):
+            raise ValueError('Native flow mutated isolated benchmark inputs')
+        audit_result=None
+        if self.job['stage'] in ('placement','cts','global_route'):
+            from .stage_audit import audit
+            audit_result=audit(self,config,config_file,clean_states[-1],clean)
         return {'checkpoint':checkpoint,'physical_feasible':None,'metrics_count':len(metrics),
-                'inputs':source_before,'config_sha256':sha(design/'config.json'),
+                'inputs':source_before,'config_sha256':sha(config_file),
+                'stage_timing_electrical_feasible':audit_result['timing_electrical_feasible'] if audit_result else None,
                 'scope':'Native staged physical experiment; required correctness/signoff remain independent gates'}
 
     def execute(self):

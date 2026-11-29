@@ -306,3 +306,148 @@ The routine-service analysis now uses only the taken edge for an
 unconditional forward branch. Its conditional bound excludes the
 skipped fetches and data accesses. A model regression met the tightened
 bound at every SRAM rotation offset.
+
+### Phase 3 formal gate audit
+
+| Required checks | Evidence and remaining obligation |
+|---|---|
+| F-CHAN-1–3 | Native unbounded PDR for delivery safety, ordering and tap isolation under the recorded premises. Progress requires consumer readiness. The covers are bounded. |
+| F-CHAN-4 | Native unbounded RX producer preservation and overrun evidence. Full BITSYNC integration has scoped unbounded evidence on the isolated D-192 candidate. Integration on the adopted hardware is still open. |
+| F-SCHED-1–2 | Native unbounded PDR for priority, routine arbitration and the pending-flag interlock in the checked lane harness. Rerun on the adopted lane if arbitration changes. |
+| F-ROT-1 | Native unbounded rotation and grant proof for the two-lane SRAM configuration. |
+| F-OWN-1 | Native unbounded pad ownership and open-drain proofs, including both pin-unit variants for open drain. |
+| F-PIN-1 | Unbounded checks cover selected queue and execution safety properties. Exact action deadlines have bounded evidence and separate combinational arithmetic checks. The integrated unbounded deadline obligation remains open. |
+| F-HOST-1 | Combinational slot-write guard proof on main. Shared SRAM and config write guards have separate candidate evidence under D-193 and need adoption and recheck. |
+| F-DEC-1 | Combinational SAT over all slot and routine words for the 52 checked field-slice assertions. |
+
+The compiled periodic forwarding campaign at seed `0x73b1` matched the
+independent model across 10,000 one- or two-lane schedules. All 4,826
+safe schedules delivered the accepted payload sequence in order through
+a bounded drain under continued periodic host service. All 5,174
+unsafe schedules matched the first-overrun clock. This evidence covers
+unconditional forwarding under declared periodic traffic and service.
+
+The periodic multicast cross-check also verifies each blocking subscriber's
+ordered delivery for every safe case in the 4,000-schedule matrix. A separate
+seeded model regression ran 128 compiled two-lane programs at all four
+SRAM rotation start offsets. Both lanes launched together, independently
+read distinct SRAM words and finished within their reported conditional
+bounds. These cases cover straight-line ADD/LD/RET routines under the stated
+service premises.
+
+The native TX pending-clock check proves by induction, for full and lean
+units after initial reset with a stable prescaler, that a queued action
+retains a valid negative cursor until due and advances by exactly one
+clock while pending. The action is due at quotient −1 and the final
+prescale remainder. A frozen-quotient mutation produced a counterexample
+in both configurations. This is a countdown proof for an already queued
+action, with reset/restart allowed to cancel it. The complete F-PIN-1
+admission-to-effect proof remains open.
+
+The mixed compiler/model regression combines filtered input, periodic
+host-output backpressure and SRAM routine service. It rejects whole-graph
+certification outside the pipeline analyzer's scope, checks accepted
+payload delivery and an overloaded schedule, and verifies the routine
+bound at every rotation offset under the native cadence. The alternate
+two-clock EVAL cadence is checked for completion and delivery only.
+
+### Phase 3 compiler gate evidence
+
+For declared fixed-rate traffic, the compiler checks channel occupancy,
+including multicast with separately serviced blocking subscribers, and
+host-to-host forwarding chains with optional input tag filtering.
+Bindings must establish an exclusive blocking chain. An independent
+lane can use SRAM alongside that chain. The schedule result only covers
+the named chain. The graph report flags blocking cycles, accepted tags
+without a reachable drain, and unclassified service. The compiler gives
+conditional bounds for eligible reactions and supported SRAM routines.
+
+L6-FUZZ used `scripts/fuzz_tripc_schedules.py --programs 10000 --seed 0x73b2`.
+All 6,481 safe schedules delivered their projected payload sequence in
+order. All 3,519 overruns matched the independent chip model's first
+failed load. The separate 10,000 mixed-tag pipeline campaign checked
+eligible EVAL bounds in both scheduling modes. The 4,000 multicast
+schedules and the simultaneous and mixed SRAM service regressions
+cover the stated additional premises. The final suite passed all 307
+compiler and timing-helper tests.
+
+The TX proof now also checks the cursor loaded at enqueue against a
+separate tick/remainder calculation and checks immediate versus queued
+admission and LATE classification against signed reference arithmetic.
+The updated full TX suite passed for both pin-unit configurations.
+The checked TX source matches official A-pad candidate 250589c
+byte for byte. Completion of each action and burst under its protocol
+mode remains a separate obligation.
+
+Separate unbounded TX effect checks now cover timed SHIFT bit order,
+timer recurrence and driven level, PULSE phase timing and level,
+CLKGEN half-period timing and stretch entry/hold, and the full cached
+carrier countdown and level mask. SHIFT and CLKGEN passed in full and
+lean configurations. PULSE and carrier passed in full. All six
+mode/configuration fault controls produced counterexamples. The base
+waveform checks constrain the mode, hold idle stable, and disable the
+carrier. The carrier check verifies the separate mask and timer from
+the selected logical drive. These checks validate local transitions
+and their effects. The aggregate F-PIN-1 claim still requires a
+composed admission-to-output argument across supported modes and
+configuration premises.
+
+The exact D-193 branch host and SPI sources passed unbounded induction
+for shared pin configuration and SRAM write strobes when any lane is
+running, and for discarding a pending SRAM write observed while a lane
+runs. The included Verilog headers match the candidate branch. This
+specific candidate evidence still awaits hardware adoption.
+
+The isolated A-pad RX timer follow-up passed the RX producer and
+qualified full-unit integration proofs, both unbounded PDR, with
+depth-20 and depth-16 cover runs respectively. The RX source SHA-256
+was `64dc8cfa63541a3d2b002ef816d7990bfd7d8c9422afa5b930bc665f489ac5a6`.
+The separately staged SRAM arbitration follow-up passed the fabric
+and lane scheduler safety proofs and their depth-8 and depth-12
+covers. Its lane source SHA-256 was
+`12e7b34aaafc12adc930f58e0477ec716809e5f89a0a113f3dbaaa92611dd608`.
+Both are isolated RTL evidence under the respective harness premises.
+
+In LEVEL mode with stable idle and carrier disabled, an additional
+inductive monitor checks the visible `lvl` and `oe` two edges after
+the cursor marks the action due. It handles both queued and immediate
+commands, including same-type replacement priority. Full and lean
+passed. Suppressing the OE update produced counterexamples in both
+configurations.
+
+The TX composition now maintains a separate pending record from command
+admission, tracking deadline coordinates, action kind and payload.
+Unbounded induction checks that this record drives immediate/late
+classification, RXSET/SAMPLE dispatch and burst initialization.
+The same reference deadline drives the visible LEVEL/OE, timed SHIFT,
+PULSE and CLKGEN checks under their stated mode assumptions with a
+stable prescaler. The composed mode monitors also include the carrier
+timer and output mask. Frozen and early timers, suppressed LATE and lost queued SAMPLE
+all produced counterexamples. This evidence is at the TX module
+boundary, with accepted input transfers and explicit configuration
+assumptions.
+
+The exact isolated RX timer source also passed the full standalone RX
+mutation suite. All five faults produced counterexamples in addition
+to the existing unbounded safety and bounded reachability results.
+
+The exact D-193 host/SPI candidate passed a combined induction
+check for lane-local slot writes, shared pin writes, SRAM issue and
+queued-write discard in both the qualified two-lane/four-unit and
+default three-lane/six-unit configurations. Each of four single-guard
+removals was rejected in both configurations.
+The complete shared-host policy still depends on adoption of that RTL.
+
+Exact-candidate standalone RX and host guard checks have direct CLI
+entry points. With the project venv active and the staged RTL available:
+
+```bash
+python scripts/formal_pin_rx.py --rtl-dir build/a-index-timing-regression-rx/src --output build/formal_rx_candidate_cli
+python scripts/formal_host_write_guards.py --rtl-dir build/host-halt-candidate/a-index-overlay/src --output build/formal_host_candidate_cli
+```
+
+The RX runner also retains its default main-source check. Both RX
+runs passed safety and cover with five detected faults each. The host
+runner recorded the exact host, SPI and header hashes. Its native 2×4
+and 3×6 instances both passed induction with all four guard removals
+detected in each. These are local receipts.

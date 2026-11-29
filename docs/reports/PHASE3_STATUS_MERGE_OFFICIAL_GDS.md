@@ -259,3 +259,104 @@ the existing nonfatal policy. Precheck, GL, and viewer were skipped.
 
 The other three failing endpoints are bits 19, 22, and 23 of the same
 U1 RX timer. Both path groups need attention before another run.
+
+## Follow-up screen comparison
+
+Compare the RX and routine variants separately against screen 46046756683.
+Record slack for RX bits 19, 21, 22, and 23 and L0 reservation bit 0 at
+the same slow corner, with the same path group and timing constraints.
+If synthesis renames an endpoint, establish its logical correspondence
+before quoting a delta. Compare fast hold, electrical violations, antenna,
+overflow and standard-cell count for each variant, including paths outside
+the intended change.
+
+The baseline screen-to-extraction slack losses were 2.288269 ns for RX
+bit 21 and 3.027821 ns for L0 reservation bit 0. These are observations
+from one design, useful as a scale for the improvements to look for.
+Only stock detailed route and extracted signoff can establish closure
+for a new candidate. The D-193 host policy still needs separate physical
+qualification.
+
+### RX timer screen result
+
+[Screen 46207119577](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46207119577)
+passed. All 35 physical inputs matched their hashes. Only
+`src/trw_pin_rx.v` differed from A-pad screen 46046756683.
+
+| Screen measurement | A-pad | RX timer |
+| --- | ---: | ---: |
+| Worst reported slow functional setup reserve | +1.432584 ns | +0.965201 ns |
+| Fast hold slack | +0.107614 ns | +0.126395 ns |
+| Standard cells after antenna repair | 42,492 | 43,975 |
+| Standard-cell area after antenna repair | 641,327 µm² | 656,365 µm² |
+| Electrical, antenna, and preceding full-route overflow | 0 | 0 |
+
+All five previously failing extracted endpoints fell outside the RX
+variant's five-path functional frontier. The fifth reported path was
++2.069489 ns. The new worst path was U0 `bitsync_active` to channel 3
+`last_seq`. Channels 8 and 1 also appeared in the top five from the same
+launch signal. The timer rewrite changed the critical path and incurred
+1,483 cells and 15,038 µm². The artifact does not report exact slack at
+the five original endpoints for this variant. The screen establishes
+positive estimated setup, with 0.467383 ns less overall reserve than
+A-pad. Detailed routing and extraction were outside this run. Compare
+the SRAM variant before choosing the next official candidate.
+
+Exact-screen Verilator L3 passed all 22 cases with sigrok available
+and enabled, with zero failures or skips. The 35 input hashes still
+matched after replay. Protocol XML SHA-256:
+`c291e642c627fd77a9fe3de086910c9b2f2568bd54f91a85fc996f33fbb17d2d`.
+
+### Fractional RX timer prototype
+
+When SHIFT_RX samples, the timer being reloaded has zero whole clocks
+remaining. The prototype computes the fractional sum, selects the
+appropriate whole-clock reload using its carry, and retains the late
+start/tracking select. The integer-only parameter setting keeps a
+separate legal implementation. Sequential equivalence against A-pad
+passed at FRAC 0, 1, 4 and 8, with 258 proven points at FRAC 8.
+The exact prototype UART RX framing test passed on Icarus with sigrok.
+
+| Generic full-design mapping | A-pad | First RX rewrite | Fractional prototype |
+| --- | ---: | ---: | ---: |
+| Mapped cells | 31,807 | 32,716 | 32,247 |
+| U0 BITSYNC mode to U1 RX timer maximum logic levels | 60 | 57 | 25 |
+| U0 BITSYNC mode to fabric channels 1, 3 and 8 `last_seq` | 47 | 48 | 47 |
+| U0 BITSYNC mode to UO5 logic levels | 10 | 8 | 9 |
+
+Logic depth and generic cell count are synthesis proxies. The
+`root-mode-b-edge-period-se0-a-index-rx-split-fraction` diagnostic option
+is prepared locally. Its input test verifies that only
+`src/trw_pin_rx.v` differs from A-pad. Confirm setup, fast hold, area
+and electrical/antenna/overflow checks on the physical screen before
+using this variant in stock GDS.
+
+### SRAM arbitration screen result
+
+[Screen 46207121736](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46207121736)
+passed. All 35 physical input hashes matched and only `src/trw_lane.v`
+differed from A-pad. Worst reported slow functional setup reserve
+fell from +1.432584 ns to +0.708999 ns. Fast hold rose from +0.107614 ns
+to +0.120479 ns.
+Electrical, antenna and prior full-route overflow were zero.
+The design used 43,266 standard cells after antenna repair, up 774.
+
+The new worst path is U0 `bitsync_active` to U0 RX timer bit 20.
+Four of the five reported paths end at that timer. The old SRAM
+reservation endpoint is absent from the five-path report, so its exact
+slack change is unknown. The setup reserve regression gives insufficient
+evidence to promote this variant on its own. The prepared fractional RX
+timer is the next isolated candidate to screen against A-pad.
+
+The staged fractional candidate passed unbounded ABC PDR and depth-16
+cover for both qualified pin-unit variants, including the full
+BITSYNC queue oracle. Reproduce this exact-source check with
+`python scripts/formal_status_candidate_integration.py --rtl-dir build/fractional-rx-expanded-frontier/src --output build/formal-fractional-rx-receipt`
+in the project venv after staging the diagnostic. The runner records
+source and instrumented harness hashes. The default candidate proof
+and cover also passed after adding the staged-source option.
+
+The exact fractional candidate passed 22/22 Verilator L3 protocol
+tests with sigrok enabled and zero failures or skips. The 35 physical
+input hashes matched after replay. Protocol XML SHA-256:
+`ec93fa01f725a54f9295cfbef37d3b8de8df8052c70d05dac4144e81536e12ba`.

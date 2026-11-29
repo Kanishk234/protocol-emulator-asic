@@ -73,7 +73,7 @@ def cell_function(master,libraries):
             raise ValueError('New sequential cell is not a buffer refinement')
         signals={}
         for match in re.finditer(r'\bpin\s*\(\s*"?([A-Za-z_][\w]*)"?\s*\)\s*\{',body):
-            pin=_block(body,match.end());direction=re.findall(r'\bdirection\s*:\s*(input|output|inout)\s*;',pin)
+            pin=_block(body,match.end());direction=re.findall(r'\bdirection\s*:\s*"?(input|output|inout)"?\s*;',pin)
             if len(direction)!=1:raise ValueError('Missing/ambiguous Liberty pin direction')
             if re.search(r'\b(?:three_state|state_function)\s*:',pin):raise ValueError('Tristate/stateful refinement unsupported')
             functions=re.findall(r'\bfunction\s*:\s*"([^"]*)"\s*;',pin)

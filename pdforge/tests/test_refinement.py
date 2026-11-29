@@ -12,6 +12,9 @@ class BufferRefinementTests(unittest.TestCase):
   self.before.write_text(self.base);self.after.write_text(self.changed)
  def test_identity_buffer_preserves_all_original_topology(self):
   self.assertEqual(prove(self.before,self.after,[self.lib])['status'],'pass')
+ def test_actual_liberty_quoted_directions_are_supported(self):
+  self.lib.write_text(self.lib.read_text().replace('direction: input','direction: "input"').replace('direction: output','direction: "output"'))
+  self.assertEqual(prove(self.before,self.after,[self.lib])['status'],'pass')
  def test_inverter_or_wrong_function_is_rejected(self):
   self.lib.write_text(self.lib.read_text().replace('"A"','"!A"'))
   with self.assertRaises(ValueError):prove(self.before,self.after,[self.lib])

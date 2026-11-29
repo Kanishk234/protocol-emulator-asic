@@ -11,6 +11,8 @@ from pdforge.core.ledger import Ledger
 class AgentTests(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.root=Path(self.t.name)
+        root_patch=patch('pdforge.adapters.agents.ROOT',self.root)
+        root_patch.start();self.addCleanup(root_patch.stop)
         self.l=Ledger(self.root/'l.sqlite');self.l.configure();self.addCleanup(self.l.db.close)
         self.evidence={'e':{'case':'synthetic'}}
         self.cap=dict(available=True,path='/fixture/codex',version='fixture',help_sha256='a'*64)

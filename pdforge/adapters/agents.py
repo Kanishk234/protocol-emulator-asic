@@ -98,6 +98,7 @@ def diagnose(ledger,eid,evidence,*,authorized=False,wall_s=45):
         shutil.rmtree(auth_home,ignore_errors=True)
     ledger.record_usage(eid,{'wall_s':result['wall_s'],'cpu_s':result['cpu_s']})
     output=ROOT/'pdforge/.local'/('agent-'+eid+'.json')
+    output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(result,indent=2)+'\n')
     try:
         if result['status']!='completed' or not final.is_file():raise ValueError('Agent failed, timed out, or returned no structured result')

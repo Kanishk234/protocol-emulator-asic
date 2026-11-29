@@ -301,3 +301,8 @@ path through forward branches and early RETs. Counts describe that
 path, while the no-alias premise is retained if any encoded path
 contains a store. Taken, fall-through and early-return model traces
 met the bound at all four SRAM rotation offsets.
+
+The routine-service analysis now uses only the taken edge for an
+unconditional forward branch. Its conditional bound excludes the
+skipped fetches and data accesses. A model regression met the tightened
+bound at every SRAM rotation offset.

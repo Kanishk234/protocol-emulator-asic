@@ -232,3 +232,30 @@ passed unbounded ABC PDR, and its bounded covers were reached. The
 integration uses the existing static configuration, legal period,
 monotonic LIVE, and stable pending-TX premises. This evidence applies
 to the isolated candidate. It does not close the formal gate on main.
+
+The separately staged A-pad plus D-193 host guard overlay passed all
+22 whole-chip L3 Verilator tests with sigrok enabled, with no failures
+or skips. All physical input hashes matched the A-pad screen manifest
+apart from the exact host source in e8ecf0a. Protocol XML SHA-256:
+`10d996e916655caf2c033b7ce4bc54f6b6ff07a7b8b0f7c0cee4d90acb01e82b`.
+The overlay has local functional evidence and awaits physical
+qualification.
+
+## A-pad extracted timing result
+
+[Official run 46173741326](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/46173741326)
+completed detailed routing on 250589c and failed slow setup.
+WNS was −0.855685 ns and TNS was −2.738053 ns across five endpoints.
+Compared with SE0, WNS improved by approximately 0.582 ns and the
+failing endpoint count fell from 52 to five. Fast hold was +0.157383 ns.
+Final electrical, antenna, routing DRC, and KLayout DRC counts were
+zero and LVS was clear. Magic reported the same ten overlap count under
+the existing nonfatal policy. Precheck, GL, and viewer were skipped.
+
+| Path | Screen setup reserve | Extracted setup slack |
+| --- | ---: | ---: |
+| U0 mode to U1 RX timer bit 21 | +1.432584 ns | −0.855685 ns |
+| SRAM read to L0 output reservation | +2.296321 ns | −0.731500 ns |
+
+The other three failing endpoints are bits 19, 22, and 23 of the same
+U1 RX timer. Both path groups need attention before another run.

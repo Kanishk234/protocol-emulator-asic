@@ -1,0 +1,14 @@
+--- a/src/trw_host.v
++++ b/src/trw_host.v
+@@ -112 +112 @@
+-    wire w_pc   = wr && (o_pc < `TRW_HA_PIN_CFG_N) && (o_pc[7:5] < NU);
++    wire w_pc   = wr && !(|run) && (o_pc < `TRW_HA_PIN_CFG_N) && (o_pc[7:5] < NU);
+@@ -116 +116 @@
+-    wire w_sr   = wr && (o_sr < `TRW_HA_SRAM_N);
++    wire w_sr   = wr && !(|run) && (o_sr < `TRW_HA_SRAM_N);
+@@ -186 +186 @@
+-    assign mem_en    = host_slot && hp_v;
++    assign mem_en    = host_slot && hp_v && (!hp_we || !(|run));
+@@ -202 +202 @@
+-            end else if (mem_en) begin
++            end else if (mem_en || (hp_v && hp_we && (|run))) begin

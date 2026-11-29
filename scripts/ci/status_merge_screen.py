@@ -31,6 +31,7 @@ CORNERS = ('nom_fast_1p32V_m40C', 'nom_slow_1p08V_125C', 'nom_typ_1p20V_25C')
 DEFAULT_DESIGN = ROOT / 'build/status_merge_screen/design'
 SYNTH_VARIANTS = ('root-mode-synth', 'root-mode-b-edge-synth')
 A_INDEX = 'root-mode-b-edge-period-se0-a-index'
+FRACTIONAL_HOST = A_INDEX + '-rx-split-fraction-host'
 A_INDEX_FOLLOWUPS = {
     A_INDEX + '-rx': (
         'rx_late_select/timer.patch', '11a1ed0e0ef4af98182d8f54ebc14b1aa88a0c049efc3a9fc0cf5b3914ef9241',
@@ -47,7 +48,7 @@ A_INDEX_FOLLOWUPS = {
 }
 VARIANTS = ('status-merge', 'root-mode', 'root-mode-fanout7', 'root-mode-b-edge',
             'root-mode-b-edge-period', 'root-mode-b-edge-period-se0',
-            A_INDEX, *A_INDEX_FOLLOWUPS, *SYNTH_VARIANTS)
+            A_INDEX, *A_INDEX_FOLLOWUPS, FRACTIONAL_HOST, *SYNTH_VARIANTS)
 
 
 def sha(path):
@@ -160,8 +161,16 @@ def prepare(design, *, variant="status-merge"):
         subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(index_patch)],
                        cwd=design, check=True)
         expected['src/trw_pin_io.v'] = '9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145'
-    if variant in A_INDEX_FOLLOWUPS:
-        patch_file, patch_hash, source_file, source_hash = A_INDEX_FOLLOWUPS[variant]
+    followups = []
+    parent = A_INDEX + '-rx-split-fraction' if variant == FRACTIONAL_HOST else variant
+    if parent in A_INDEX_FOLLOWUPS:
+        followups.append(A_INDEX_FOLLOWUPS[parent])
+    if variant == FRACTIONAL_HOST:
+        followups.append((
+            'host_guard/write.patch', '32afcea546a5a90c67ae873fb8e498331ef247d9a375ede256b1b8839faa9399',
+            'src/trw_host.v', '261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb',
+        ))
+    for patch_file, patch_hash, source_file, source_hash in followups:
         followup = patch.parent / patch_file
         if sha(followup) != patch_hash:
             raise ValueError('A-index follow-up patch differs from the tested candidate')

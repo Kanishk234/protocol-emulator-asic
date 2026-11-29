@@ -8,6 +8,9 @@ from pdforge.adapters.agents import validate_diagnosis
 from pdforge.adapters.metrics import ingest_metrics
 
 class ReasoningTests(unittest.TestCase):
+    def test_typed_failure_classification_all_categories(self):
+        from pdforge.benchmarks.category_fixtures import evaluate
+        r=evaluate();self.assertEqual(r['classified'],13)
     def test_oscillation(self):
         h=[{'gates':{'setup':'pass' if i%2 else 'fail','hold':'fail' if i%2 else 'pass'}} for i in range(4)]
         self.assertEqual(stagnation(h)['reason'],'Cross-objective oscillation')

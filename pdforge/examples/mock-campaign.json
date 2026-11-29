@@ -1,0 +1,161 @@
+{
+  "evidence_ids": [
+    "fixture-setup"
+  ],
+  "limits": {
+    "setup": {
+      "unit": "ns",
+      "direction": "min",
+      "limit": 0
+    },
+    "hold": {
+      "unit": "ns",
+      "direction": "min",
+      "limit": 0.05
+    }
+  },
+  "experiments": [
+    {
+      "proposal": {
+        "family": "setup",
+        "mechanism": "synthetic repair 0",
+        "expected_effect": "Reduce setup",
+        "falsifier": "Primary violation unchanged or collateral regression",
+        "baseline": "0000000000000000000000000000000000000000000000000000000000000000",
+        "patch_hash": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "checks": [
+          "correctness",
+          "setup",
+          "hold",
+          "electrical",
+          "congestion",
+          "area"
+        ],
+        "cost": {
+          "wall_s": 1,
+          "cpu_s": 1,
+          "disk_bytes": 1,
+          "remote_minutes": 0,
+          "agent_tokens": 0,
+          "full_flows": 0,
+          "spend_usd": 0
+        },
+        "stage": "global_route",
+        "rollback": "Discard isolated experiment",
+        "evidence": [
+          "fixture-setup"
+        ],
+        "seed": 0,
+        "config_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tool_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "category": "setup",
+      "review": {
+        "reviewer": "synthetic-independent-review",
+        "independent": true,
+        "proposal_fingerprint": "76faed38d6f631b59256e9930bc3dc4a456fee25da302544fa6ed683c7ed47f5",
+        "evidence": [
+          "fixture-setup"
+        ],
+        "correctness": true,
+        "physical_plausibility": true,
+        "cost_justified": true,
+        "collateral_checks": [
+          "hold",
+          "electrical",
+          "congestion",
+          "area"
+        ]
+      },
+      "result": {
+        "status": "completed",
+        "evidence": "synthetic-result-0",
+        "correctness": true,
+        "immutable_constraints": true,
+        "observations": {
+          "setup": {
+            "unit": "ns",
+            "value": 0.5,
+            "evidence": "synthetic"
+          },
+          "hold": {
+            "unit": "ns",
+            "value": -0.1,
+            "evidence": "synthetic"
+          }
+        }
+      }
+    },
+    {
+      "proposal": {
+        "family": "setup",
+        "mechanism": "synthetic repair 1",
+        "expected_effect": "Reduce setup",
+        "falsifier": "Primary violation unchanged or collateral regression",
+        "baseline": "0000000000000000000000000000000000000000000000000000000000000000",
+        "patch_hash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "checks": [
+          "correctness",
+          "setup",
+          "hold",
+          "electrical",
+          "congestion",
+          "area"
+        ],
+        "cost": {
+          "wall_s": 1,
+          "cpu_s": 1,
+          "disk_bytes": 1,
+          "remote_minutes": 0,
+          "agent_tokens": 0,
+          "full_flows": 0,
+          "spend_usd": 0
+        },
+        "stage": "global_route",
+        "rollback": "Discard isolated experiment",
+        "evidence": [
+          "fixture-setup"
+        ],
+        "seed": 1,
+        "config_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tool_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "category": "setup",
+      "review": {
+        "reviewer": "synthetic-independent-review",
+        "independent": true,
+        "proposal_fingerprint": "9198308dbfec745ff267bbe481ce45910d911e4a7b54b6ec5451b44486164aa1",
+        "evidence": [
+          "fixture-setup"
+        ],
+        "correctness": true,
+        "physical_plausibility": true,
+        "cost_justified": true,
+        "collateral_checks": [
+          "hold",
+          "electrical",
+          "congestion",
+          "area"
+        ]
+      },
+      "result": {
+        "status": "completed",
+        "evidence": "synthetic-result-1",
+        "correctness": true,
+        "immutable_constraints": true,
+        "observations": {
+          "setup": {
+            "unit": "ns",
+            "value": 0.5,
+            "evidence": "synthetic"
+          },
+          "hold": {
+            "unit": "ns",
+            "value": 0.1,
+            "evidence": "synthetic"
+          }
+        }
+      }
+    }
+  ]
+}

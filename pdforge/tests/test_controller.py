@@ -37,6 +37,16 @@ class ControllerTests(unittest.TestCase):
         eid=self.enqueue();r=self.c.tick(eid)
         self.b.receipts[r['remote_id']]=dict(status='completed',evidence='fixture',correctness=True,immutable_constraints=True)
         self.assertEqual(self.c.tick(eid)['result']['status'],'fail')
+    def test_offline_driver_resumes_without_duplicate_runs(self):
+        import json
+        from pdforge.core.evidence import ROOT
+        from pdforge.benchmarks.mock_campaign import run
+        case=json.loads((ROOT/'pdforge/examples/mock-campaign.json').read_text())
+        db=Path(self.t.name)/'driver.sqlite'
+        first=run(case,db);second=run(case,db)
+        self.assertEqual(len(first['experiments']),2);self.assertEqual(second['steps'],0)
+        self.assertEqual([r['state'] for r in first['experiments']],['failed','completed'])
+        self.assertFalse(first['physical_qualified'])
     def test_missing_review_never_dispatches(self):
         with self.assertRaises(ValueError):self.c.enqueue(proposal(),'setup',{})
         self.assertEqual(self.l.rows(),[])

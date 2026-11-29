@@ -31,10 +31,16 @@ class GitHubValidation:
         return {'repository':REPOSITORY,'workflow':WORKFLOW,'branch':branch,'revision':revision,
                 'token':token,'run_name':'PDForge '+token,'full_flows':0,
                 'job_timeout_minutes':5,'concurrency':1,'official_signoff':False}
+    def identity(self):
+        owner=self.transport('GET','user')
+        if type(owner.get('id')) is not int or not owner.get('login'):raise ValueError('Authenticated actor identity unavailable')
+        return owner
+    def source_identity(self,revision):return code_identity(revision)
     def dispatch(self, plan):
         # Bind branch head just before submission. Discover by SHA again after submission.
         head=self.transport('GET',f'repos/{REPOSITORY}/commits/{plan["branch"]}')
         if head['sha']!=plan['revision']:raise ValueError('Published branch moved')
+        if self.source_identity(plan['revision'])!=plan['expected_code_identity']:raise ValueError('Published executable sources differ from proposal')
         for name,expected in plan.get('expected_sources',{}).items():
             source=self.transport('GET',f'repos/{REPOSITORY}/contents/{name}?ref={plan["revision"]}')
             if source.get('encoding')!='base64':raise ValueError('Unverifiable source encoding')
@@ -44,7 +50,7 @@ class GitHubValidation:
                        {'ref':plan['branch'],'inputs':{'pdforge_token':plan['token']}})
     def discover(self, plan):
         response=self.transport('GET',f'repos/{REPOSITORY}/actions/workflows/{WORKFLOW}/runs?branch={plan["branch"]}&event=workflow_dispatch&per_page=100')
-        runs=[r for r in response['workflow_runs'] if r['display_title']==plan['run_name'] and r['head_sha']==plan['revision']]
+        runs=[r for r in response['workflow_runs'] if r['display_title']==plan['run_name'] and r['head_sha']==plan['revision'] and (not plan.get('actor_id') or r.get('actor',{}).get('id')==plan['actor_id'])]
         if len(runs)>1:raise ValueError('Ambiguous token; never dispatch again')
         return runs[0] if runs else None
     def poll(self, run_id, plan):
@@ -52,6 +58,7 @@ class GitHubValidation:
         r=self.transport('GET',f'repos/{REPOSITORY}/actions/runs/{run_id}')
         if r['head_branch']!=plan['branch'] or r['head_sha']!=plan['revision'] or r['display_title']!=plan['run_name']:
             raise ValueError('Remote ownership mismatch')
+        if plan.get('actor_id') and r.get('actor',{}).get('id')!=plan['actor_id']:raise ValueError('Remote actor mismatch')
         if r.get('path') != '.github/workflows/'+WORKFLOW:raise ValueError('Workflow mismatch')
         return r
     def artifacts(self, run_id):
@@ -59,6 +66,7 @@ class GitHubValidation:
         return self.transport('GET',f'repos/{REPOSITORY}/actions/runs/{run_id}/artifacts')['artifacts']
     def cancel(self, run_id, plan):
         self.poll(run_id,plan) # Fail closed unless exact owned run.
+        if not plan.get('actor_id'):raise PermissionError('Cancellation requires a durable actor ownership receipt')
         self.transport('POST',f'repos/{REPOSITORY}/actions/runs/{run_id}/cancel')
 
 
@@ -70,6 +78,8 @@ def dispatch(ledger, eid, branch, revision, *, authorized=False, bridge=None):
     if p['stage']!='static' or p['cost']['remote_minutes']<5 or p['cost']['wall_s']<300 or p['cost']['spend_usd']<.1 or p['cost']['full_flows']:
         raise ValueError('Only budgeted inexpensive validation is enabled')
     bridge=bridge or GitHubValidation();plan=bridge.plan(branch,revision,row['fingerprint'])
+    plan['actor_id']=bridge.identity()['id']
+    plan['expected_code_identity']=p['baseline']
     plan['expected_sources']={'.github/workflows/repo-audit.yaml':p['config_hash'],
                               'pdforge/benchmarks/remote_smoke.py':p['patch_hash']}
     # Intent committed BEFORE POST. An uncertain response stays submitting forever until reconciled.
@@ -117,6 +127,8 @@ def validate_result(ledger,eid,directory):
         raise ValueError('Test evidence incomplete')
     if receipt.get('physical_qualified') is not False:raise ValueError('Validation cannot claim physical qualification')
     if set(receipt.get('files',{}))!={'tests.txt','benchmark.json'}:raise ValueError('Missing evidence files')
+    if plan.get('expected_code_identity') and digest({n:h for n,h in receipt.get('source_files',{}).items() if identity_member(n)})!=plan['expected_code_identity']:
+        raise ValueError('Executable source tree differs from proposal')
     for name,h in plan.get('expected_sources',{}).items():
         if receipt.get('source_files',{}).get(name)!=h:raise ValueError('Artifact source provenance differs from proposal')
     for name,h in receipt['files'].items():
@@ -153,3 +165,32 @@ def download_artifact(metadata, destination, max_bytes=500_000_000):
     if p.returncode:raise OSError(err.decode(errors='replace'))
     if sha(dest)!=expected.split(':',1)[1]:raise ValueError('Artifact digest mismatch')
     return {'path':str(dest),'sha256':sha(dest),'metadata':metadata}
+
+def identity_member(name):
+    return name.startswith('pdforge/') and name.endswith(('.py','.json')) and name!='pdforge/examples/validation.json' and '/.local/' not in name
+
+def code_identity(revision=None):
+    """Content identity of executable sources and static JSON fixtures/config; excludes the self-referencing proposal."""
+    from pdforge.core.evidence import ROOT
+    if revision is None:
+        files={str(p.relative_to(ROOT)):sha(p) for p in (ROOT/'pdforge').rglob('*') if p.is_file()
+               if identity_member(str(p.relative_to(ROOT)))}
+    else:
+        if not re.fullmatch('[0-9a-f]{40}',revision):raise ValueError('Invalid source revision')
+        names=subprocess.check_output(['git','ls-tree','-r','--name-only',revision,'pdforge'],cwd=ROOT,text=True).splitlines()
+        files={name:hashlib.sha256(subprocess.check_output(['git','show',revision+':'+name],cwd=ROOT)).hexdigest()
+               for name in names if identity_member(name)}
+    if not files:raise ValueError('No executable source manifest')
+    return digest(files)
+
+def prepare_validation(seed=0):
+    from pdforge.core.evidence import ROOT
+    identity=code_identity()
+    return dict(family='pdforge-infrastructure',mechanism='cloud regression validation',
+        expected_effect='Validate all PDForge tests and resource/provenance contracts on a cloud runner',
+        falsifier='Any regression, missing evidence or source/run/token mismatch',baseline=identity,
+        patch_hash=sha(ROOT/'pdforge/benchmarks/remote_smoke.py'),config_hash=sha(ROOT/'.github/workflows/repo-audit.yaml'),
+        tool_hash=digest({'runner':'ubuntu-24.04','python':'3.11','scope':'infrastructure; exact runtime captured in receipt'}),
+        checks=['all tests','source correlation','budget and recovery invariants'],
+        cost=dict(wall_s=300,cpu_s=600,disk_bytes=100000000,remote_minutes=5,agent_tokens=0,spend_usd=.1,full_flows=0),
+        stage='static',rollback='Retain failed evidence and discard isolated run',evidence=['code:'+identity],seed=seed)

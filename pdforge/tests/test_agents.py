@@ -27,6 +27,10 @@ class AgentTests(unittest.TestCase):
             p=prepare(self.evidence);eid=self.l.reserve(p,'mock')
             with patch('pdforge.adapters.agents.supervise',side_effect=mock_supervise):
                 return eid,diagnose(self.l,eid,self.evidence,authorized=True)
+    def test_chip_data_cannot_reach_network_agent(self):
+        with patch('pdforge.adapters.agents.capabilities') as capability:
+            with self.assertRaisesRegex(ValueError,'registered public synthetic'):prepare({'private-report':{'path':'design.odb'}})
+            capability.assert_not_called()
     def test_structured_result_and_isolation(self):
         eid,r=self.invoke();self.assertEqual(r['category'],'electrical');self.assertEqual(self.l.rows()[0]['state'],'completed')
     def test_nonzero_exit_never_accepted_even_with_output(self):

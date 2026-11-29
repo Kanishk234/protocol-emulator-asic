@@ -15,6 +15,7 @@ def proposal(category='setup', index=0, mechanism='repair'):
                 seed=index,config_hash='1'*64,tool_hash='2'*64)
 
 def benchmark():
+    from pdforge.benchmarks.category_fixtures import evaluate
     outcomes = []
     for category in CATEGORIES:
         with tempfile.TemporaryDirectory() as d:
@@ -46,5 +47,5 @@ def benchmark():
     return {'kind':'synthetic controller policy benchmark','cases':outcomes,'denominator':len(CATEGORIES),
             'passed':sum(all(r[k] for k in ('mechanism_blocked','family_blocked','reviewed_reset_admitted')) for r in outcomes),
             'collateral_regression_rejected':not cross['feasible'],
-            'real_closure_cases':0,'first_attempt_success':None,'ordinary_codex_comparison':None,
+            'category_classification':evaluate(),'real_closure_cases':0,'first_attempt_success':None,'ordinary_codex_comparison':None,
             'limitations':['No held-out native closure dataset','No causal accuracy ground truth','No physical performance claim']}

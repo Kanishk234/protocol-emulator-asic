@@ -1,15 +1,16 @@
 {
   "family": "pdforge-infrastructure",
   "mechanism": "cloud regression validation",
-  "expected_effect": "Validate PDForge infrastructure on a cloud runner",
-  "falsifier": "Tests fail or evidence identity does not match source/run/token",
-  "baseline": "ba12aecd340e6a48442a081b5302f906da74edd0a9c7c80c24934cabcb6bcf7c",
+  "expected_effect": "Validate all PDForge tests and resource/provenance contracts on a cloud runner",
+  "falsifier": "Any regression, missing evidence or source/run/token mismatch",
+  "baseline": "8768eb98743726185ea599887230e36a18948cf3a1fde1bdc7ae47870dd00e5d",
   "patch_hash": "757ea1dcd3ef6ad7a8a8bfb3dc9e1cb0f4826f8f79aca554bfb0178f73cefc92",
+  "config_hash": "f04d3191e858a675ef4b01b15db2d39ef15ed150ada2c262383b916506993a3f",
+  "tool_hash": "c43278254ebc21921a313eb78b2930d5e6626a46f21afd115563b57557d3256b",
   "checks": [
-    "controller",
-    "parser",
-    "resource limits",
-    "artifact provenance"
+    "all tests",
+    "source correlation",
+    "budget and recovery invariants"
   ],
   "cost": {
     "wall_s": 300,
@@ -17,15 +18,13 @@
     "disk_bytes": 100000000,
     "remote_minutes": 5,
     "agent_tokens": 0,
-    "full_flows": 0,
-    "spend_usd": 0.1
+    "spend_usd": 0.1,
+    "full_flows": 0
   },
   "stage": "static",
-  "rollback": "Discard isolated experiment",
+  "rollback": "Retain failed evidence and discard isolated run",
   "evidence": [
-    "source:757ea1dcd3ef6ad7a8a8bfb3dc9e1cb0f4826f8f79aca554bfb0178f73cefc92"
+    "code:8768eb98743726185ea599887230e36a18948cf3a1fde1bdc7ae47870dd00e5d"
   ],
-  "seed": 0,
-  "config_hash": "f04d3191e858a675ef4b01b15db2d39ef15ed150ada2c262383b916506993a3f",
-  "tool_hash": "ecfd5d2af0742f1e1779378e4df6a44838f9ea1ddb9dac6b14a42fb1d791af63"
+  "seed": 0
 }

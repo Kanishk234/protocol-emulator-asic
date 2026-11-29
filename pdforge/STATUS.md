@@ -1,18 +1,20 @@
-# Milestone evidence and continuation
+# Milestone evidence and remaining gates
 
-Updated 2026-11-28. No TRIPWIRE phase gate changed.
+Updated 2026-11-28. No TRIPWIRE phase gate changed. This release does not satisfy
+all production Level 3 gates; implemented capabilities and missing validation are
+listed separately rather than marking the entire roadmap complete.
 
-| Milestone | Implemented | Validation / remaining gate |
+| Milestone | Implemented and exercised | Outstanding gate / limitation |
 |---|---|---|
-| M0 | Branch/revision/dirty inventory, physical-input hashes, pinned engine extraction, tools/RAM/disk inventory | Local inventory executed. Historical SE0 artifact retrieval underway. No supplied controller existed in bootstrap. |
-| M1 | OpenSTA parser, setup/hold/corner separation, transitions, provenance, same-path matching, shared launch diagnosis, explicit metrics mapping | Synthetic parser tests pass. Real report replay pending. Geometry/SPEF/netlist mapping and comprehensive multi-stage causal models unsupported. |
-| M2 | SQLite FTS5 index with pinned hash/version/license citations | Citation and tamper tests pass. Public reference manifest/research and narrow skill recipes in progress; no global/project skill installation. |
-| M3 | SQLite admission, budget/spend reservations, unique fingerprints, atomic remote intent, anti-loop thresholds, reviewed reset, process supervisor, copies, safe artifact unpack | 30 local tests pass, including concurrency/crash/timeout/malicious inputs. Declared disk/CPU reservations are admission controls; remote CPU/disk runtime enforcement is backend-specific and not yet qualified. |
-| M4 | Mock/GitHub/cloud/native contracts, GitHub asynchronous validation, artifact digest and source receipts, upstream checkpoint identity | Native EDA optional; real remote validation pending. Cloud/native execution and checkpoint reuse intentionally fail closed. Existing screen's pinned candidate/audit infrastructure reused as provenance contract. |
-| M5 | Separate typed role contexts, strict manual proposals, evidence-bound independent reviewer, collateral checks, CLI integration | Mock/manual tests pass. No automated Codex proposal invocation yet. Generic LLM-driven campaigns remain unqualified. |
-| M6 | Synthetic anti-loop/recovery suite across 13 categories, collateral gate rejection | 13/13 synthetic category cases pass. Real closure benchmark and ordinary-Codex comparison absent; no first-attempt improvement claim. |
-| M7 | JSON CLI, operating commands, persistent worklog, roadmap status | In progress. Production-grade Level 3 autonomy is NOT established by this release. |
+| M0 | Authorized branch/revision/dirty inventory; physical-input hashes; pins/tools/RAM/disk; actual SE0 archive and paired pre-route replay; existing audits reused read-only | Local pinned EDA engine unavailable; optional backend, not a blocker to offline/remote development. Full official input-map equivalence not independently reconstructed. |
+| M1 | OpenSTA ns/ps/us schema, rise/fall and setup/hold/corner separation, provenance, endpoint deduplication, same-path comparison, shared data launch/net clustering and increment ranking; typed multi-category metrics and triage | Real SE0 worst slack/endpoints/negative sum/152 transitions and 4.072649 ns degradation reproduced. Geometry, SPEF attribution, physical proximity and reliable RTL mapping unsupported. |
+| M2 | Seven pinned public documents/license records; bounded hash-checked fetch; SQLite FTS retrieval with file/line/version citations; six packaged skills pass bundled validator | Skill discovery/installation not qualified. ChatEDA full text unavailable. No native pinned OpenROAD command-help verification or semantic-index benefit claim. |
+| M3 | SQLite transactions, unique identities, immutable budgets including experiment count/spend; two-attempt mechanism and three-failure family limits; explicit reviewed resets; process groups/timeouts/CPU/disk/log limits; copies and safe artifacts; actor-scoped remote ownership | Remote aggregate CPU/disk/billing enforcement remains provider-dependent. OS-specific process supervisor is not a general arbitrary-command sandbox. |
+| M4 | Mock/GitHub/cloud/native contracts; real asynchronous GitHub validation/monitor/download; exact run/source/token/attempt receipts; stage ladder, isolated single-change preparation and dependency-bound checkpoint equality | Two real cloud validations passed before final source freeze. Native toy Yosys synthesis passed. Generic physical GitHub/cloud execution and actual native clean/resumed checkpoint reuse remain unqualified. |
+| M5 | Strict independent role contexts and typed five-role roundtable; evidence-bound skeptical review; integrated async controller; bounded real Codex diagnostic invocation; mock/manual and CLI campaigns | Diagnosis adapter is real-tested on synthetic public evidence only. No-chip-upload policy blocks hosted chip-report agents. Full independent model proposal/review pipeline and autonomous patch engineering remain unvalidated. |
+| M6 | Anti-loop/recovery and typed failure classification across 13 PD categories; collateral rejection, oscillation, family holdouts; known-label real archive replay | No held-out native closure dataset, ordinary-Codex comparison, causal accuracy score or measured first-attempt/cost improvement. Synthetic cases do not establish real closure. |
+| M7 | JSON/help CLI, ready-to-run offline campaign, remote operating commands, caps example, persistent worklog/evidence and migration plan | Handoff records must retain these limits; no autonomous promotion or official qualification claim. |
 
-Resume with the current local tests, inspect `pdforge/.local/`, read WORKLOG, then
-finish artifact replay and real remote validation. Implement measured broader
-causal diagnosis and safe provider execution before advancing autonomy claims.
+Current local suite: **61 tests passed**. Earlier exact-source cloud evidence:
+46185303133 (30 tests), 46207753425 (53 tests). Final source conformance is pending
+at this checkpoint; EVIDENCE and WORKLOG record the eventual run independently.

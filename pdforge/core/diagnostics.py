@@ -75,7 +75,7 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
                 numbers = re.findall(NUM, prefix)
                 values = list(map(float, numbers))
                 pin=transition[2]
-                if phase=='launch_clock' and (pin==launch or pin.startswith(launch+'/')):phase='data'
+                if phase=='launch_clock' and (pin==launch or (pin.startswith(launch+'/') and pin.rsplit('/',1)[-1] not in ('CLK','CK','CLOCK','GCLK','GATE'))):phase='data'
                 same_cell=previous_pin is not None and '/' in pin and '/' in previous_pin and pin.rsplit('/',1)[0]==previous_pin.rsplit('/',1)[0]
                 arc_kind='cell' if same_cell else 'net_or_port'
                 transitions.append({'phase':phase,'arc_kind':arc_kind,'pin': transition[2], 'edge': transition[1],
@@ -89,7 +89,7 @@ def parse_sta(path, stage, corner, unit=None, complete=False):
                 previous_pin=pin
             net = re.search(r'(\S+)\s+\(net\)', s)
             if net:
-                nets.append({'name': net[1], 'line': a+i+1})
+                nets.append({'name': net[1], 'phase':phase,'line': a+i+1})
         def timing(label):
             found = [float(m[1])*factor for s in block
                      if (m := re.search(r'(' + NUM + r')\s+' + label + r'\s*$', s))]
@@ -119,8 +119,15 @@ def diagnose(report):
     paths = report['paths']
     launches = Counter(p['start'] for p in paths if p['slack_ns'] < 0)
     shared = Counter(t['pin'] for p in paths if p['slack_ns'] < 0
-                     for t in {x['pin']: x for x in p['transitions']}.values())
-    return {'evidence_id': report['evidence_id'], 'shared_launches': launches.most_common(),
+                     for t in {x['pin']: x for x in p['transitions'] if x.get('phase')=='data'}.values())
+    shared_nets=Counter(n['name'] for p in paths if p['slack_ns']<0 for n in {n['name']:n for n in p['nets'] if n.get('phase')=='data'}.values())
+    contributions=defaultdict(list)
+    for p in paths:
+        if p['slack_ns']<0:
+            for t in p['transitions']:
+                if t.get('phase')=='data' and t.get('delay_ns') is not None:contributions[t['pin']].append(t['delay_ns'])
+    ranked=sorted(({'pin':pin,'coverage':len(values),'mean_reported_increment_ns':sum(values)/len(values),'summed_reported_increment_ns':sum(values)} for pin,values in contributions.items()),key=lambda x:x['summed_reported_increment_ns'],reverse=True)
+    return {'evidence_id': report['evidence_id'], 'shared_nets':shared_nets.most_common(20),'ranked_reported_increments':ranked[:20], 'shared_launches': launches.most_common(),
             'shared_pins': shared.most_common(20), 'unknowns': ['geometry', 'SPEF attribution', 'RTL mapping', 'unreported endpoints'],
             'hypotheses': [{'mechanism': 'shared upstream cone', 'evidence': report['evidence_id'],
                             'falsifier': 'Compare matching ordered paths and net/cell delay across stages; shared membership alone is not causation'}]
@@ -139,6 +146,15 @@ def compare(a, b):
         state = 'matched' if len(x) == len(y) == 1 else 'ambiguous' if len(x)>1 or len(y)>1 else 'changed_or_missing'
         row = {'start': k[2], 'end': k[3], 'corner': k[0], 'check': k[1], 'status': state}
         if state == 'matched':
+            for field in ('arrival_ns','required_ns'):
+                row[field.replace('_ns','_delta_ns')]=y[0][field]-x[0][field] if x[0][field] is not None and y[0][field] is not None else None
+            increments=[]
+            for u,v in zip(x[0]['transitions'],y[0]['transitions']):
+                if u.get('delay_ns') is not None and v.get('delay_ns') is not None:
+                    increments.append({'pin':u['pin'],'edge':u['edge'],'phase':u.get('phase'),'arc_kind':u.get('arc_kind'),
+                        'reported_increment_delta_ns':v['delay_ns']-u['delay_ns'],
+                        'lines':[u['line'],v['line']]})
+            row['largest_reported_increment_changes']=sorted(increments,key=lambda z:abs(z['reported_increment_delta_ns']),reverse=True)[:20]
             row.update(slack_delta_ns=y[0]['slack_ns']-x[0]['slack_ns'],
                        stages=[x[0]['stage'], y[0]['stage']],
                        evidence=[x[0]['evidence'], y[0]['evidence']])

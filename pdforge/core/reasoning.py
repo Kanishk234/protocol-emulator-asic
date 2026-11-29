@@ -25,6 +25,7 @@ def triage(metrics, limits=None):
     evidence={digest(o['evidence']):o for o in observations if o.get('evidence')}
     grouped=defaultdict(list)
     for eid,o in evidence.items():grouped[o['category']].append((eid,o))
+    custom=objectives({o['key']:o for o in observations},limits or {}) if limits else {'gates':{},'feasible':False}
     results=[]
     for category,(cause,falsifier,required) in RECIPES.items():
         rows=grouped.get(category,[])
@@ -35,13 +36,13 @@ def triage(metrics, limits=None):
             # Only defined violation-count metrics and negative slack have generic limits.
             violation=(category in ('setup','hold') and value<0 and o['unit']=='ns') or (
                 o['unit']=='count' and value>0 and any(x in o['key'] for x in ('violation','errors','error__count','unplaced','overflow','disconnected')))
-            if violation:violations.append(eid)
+            if violation or custom['gates'].get(o['key'])=='fail':violations.append(eid)
         results.append({'category':category,'status':'observed_failure' if violations else 'observed_no_generic_failure' if rows else 'unknown',
                         'hypothesis':cause if violations else None,'evidence_ids':violations,
                         'falsifier':falsifier,'required_evidence':required,
                         'collateral_checks':INTERACTIONS[category],
                         'unknowns':['Metric absence is not a pass','Causal diagnosis needs path/net/location evidence']})
-    return {'categories':results,'evidence':evidence,'official_signoff':False}
+    return {'categories':results,'evidence':evidence,'configured_gates':custom['gates'],'official_signoff':False}
 
 def stagnation(history):
     """History contains only measured objective gate results, ordered by experiment."""

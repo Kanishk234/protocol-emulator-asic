@@ -26,9 +26,17 @@ def capabilities():
             'help_sha256':digest(help_text)}
 
 
+PUBLIC_FIXTURES=[{'public-synthetic-case':{'stage':'global_route','setup_slack_ns':.4,'hold_slack_ns':.08,'fanout_violations':2,'repair_increased_area_percent':4,'detail':'Synthetic data; no real chip information'}},
+                 {'e':{'case':'synthetic'}}]
+
+def public_fixture(evidence):
+    if digest(evidence) not in {digest(case) for case in PUBLIC_FIXTURES}:
+        raise ValueError('Network agent accepts registered public synthetic fixtures only; chip reports remain local')
+
 POLICY={'shell':False,'apps':False,'plugins':False,'web_search':False,'sandbox':'read-only','separate_context':True}
 
 def prepare(evidence,seed=0,tokens=32000):
+    public_fixture(evidence)
     cap=capabilities()
     if not cap['available']:raise ValueError(cap['reason'])
     if not evidence or not isinstance(evidence,dict):raise ValueError('Evidence map required')
@@ -53,6 +61,7 @@ def validate_diagnosis(value,evidence_ids):
 
 def diagnose(ledger,eid,evidence,*,authorized=False,wall_s=45):
     if not authorized:raise PermissionError('Agent resource authorization required')
+    public_fixture(evidence)
     row=next(r for r in ledger.rows() if r['id']==eid)
     p=json.loads(row['proposal'])
     if row['backend']!='mock' or row['state']!='queued' or p['cost']['agent_tokens']<2048 or p['cost']['wall_s']<wall_s or p['cost']['disk_bytes']<10_000_000:
@@ -86,7 +95,7 @@ def diagnose(ledger,eid,evidence,*,authorized=False,wall_s=45):
     env['CODEX_HOME']=str(auth_home)
     try:result=supervise(args,scratch,wall_s,p['cost']['cpu_s'],environment=env,file_limit_bytes=10_000_000,disk_limit_bytes=p['cost']['disk_bytes'])
     finally:
-        if (auth_home/'auth.json').exists():(auth_home/'auth.json').unlink()
+        shutil.rmtree(auth_home,ignore_errors=True)
     ledger.record_usage(eid,{'wall_s':result['wall_s'],'cpu_s':result['cpu_s']})
     output=ROOT/'pdforge/.local'/('agent-'+eid+'.json')
     output.write_text(json.dumps(result,indent=2)+'\n')

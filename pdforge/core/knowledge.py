@@ -28,3 +28,41 @@ class Index:
         for row in result:
             if sha(row['path']) != row['sha256']:raise ValueError('Indexed source changed; re-ingest pinned evidence')
         return result
+
+def fetch(manifest,authorized=False,max_total_bytes=20_000_000):
+    """Fetch only reviewed immutable public text; no upload, commands or host fallback."""
+    import hashlib
+    import os
+    import tempfile
+    import urllib.parse
+    import urllib.request
+    from .evidence import ROOT,inside
+    result=[];total=0
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kwargs):raise ValueError('Reference redirects forbidden')
+    opener=urllib.request.build_opener(NoRedirect)
+    for item in manifest:
+        if set(item)!={'path','revision','sha256','url','license'}:raise ValueError('Invalid reference manifest')
+        url=urllib.parse.urlsplit(item['url'])
+        if url.scheme!='https' or url.netloc!='raw.githubusercontent.com' or url.query or url.fragment or not re.fullmatch('[0-9a-f]{40}',item['revision']) or '/'+item['revision']+'/' not in url.path:
+            raise ValueError('Only immutable reviewed GitHub public references are supported')
+        target=inside(ROOT,item['path'])
+        if not target.is_relative_to(ROOT/'pdforge/.local/references'):raise ValueError('Reference destination outside scratch')
+        if target.exists():
+            if sha(target)!=item['sha256']:raise ValueError('Existing reference differs; preserve it and investigate')
+            result.append({'path':str(target),'cached':True});continue
+        if not authorized:raise PermissionError('Reference download requires network opt-in')
+        remaining=min(5_000_000,max_total_bytes-total)
+        if remaining<=0:raise ValueError('Reference download budget exhausted')
+        with opener.open(item['url'],timeout=20) as response:data=response.read(remaining+1)
+        total+=len(data)
+        if len(data)>remaining:raise ValueError('Reference exceeds download byte budget')
+        if hashlib.sha256(data).hexdigest()!=item['sha256']:raise ValueError('Public source hash mismatch')
+        target.parent.mkdir(parents=True,exist_ok=True)
+        fd,temp=tempfile.mkstemp(prefix='.reference-',dir=target.parent)
+        try:
+            with os.fdopen(fd,'wb') as output:output.write(data)
+            os.link(temp,target) # Exclusive publication; never overwrite an existing user file.
+        finally:os.unlink(temp)
+        result.append({'path':str(target),'cached':False})
+    return {'references':result,'downloaded_bytes':total}

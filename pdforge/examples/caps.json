@@ -1,0 +1,11 @@
+{
+  "wall_s": 43200,
+  "cpu_s": 43200,
+  "disk_bytes": 10000000000,
+  "remote_minutes": 720,
+  "agent_tokens": 100000,
+  "full_flows": 2,
+  "spend_usd": 5,
+  "concurrency": 1,
+  "experiments": 20
+}

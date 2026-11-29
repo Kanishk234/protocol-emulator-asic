@@ -3,6 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import sqlite3
+import subprocess
 from .core.evidence import inventory, load, ROOT
 from .core.diagnostics import parse_sta, diagnose, compare
 from .core.knowledge import Index
@@ -28,7 +30,7 @@ def main():
     p.add_argument('proposal');p.add_argument('--db',default='pdforge/.local/campaign.sqlite')
     p.add_argument('--backend',choices=['mock','github','cloud','native'],default='mock')
     p.add_argument('--repository',default='Kanishk234/protocol-emulator-asic')
-    p.add_argument('--dry-run',action='store_true');p.add_argument('--reserve',action='store_true')
+    p.add_argument('--dry-run',action='store_true');p.add_argument('--reserve',action='store_true');p.add_argument('--allow-expensive',action='store_true')
     for name in ('status','resume','export'):
         p=sub.add_parser(name,help='Inspect durable state without resubmitting remote jobs')
         p.add_argument('--db',default='pdforge/.local/campaign.sqlite')
@@ -41,7 +43,7 @@ def main():
     p.add_argument('--authorize-remote',action='store_true');p.add_argument('--artifact-dir')
     p=sub.add_parser('init',help='Create a campaign with immutable user-configured resource caps')
     p.add_argument('--db',default='pdforge/.local/campaign.sqlite');p.add_argument('--caps')
-    p=sub.add_parser('triage',help='Generate evidence-backed hypotheses across all PD categories');p.add_argument('metrics_json')
+    p=sub.add_parser('triage',help='Generate evidence-backed hypotheses across all PD categories');p.add_argument('metrics_json');p.add_argument('--limits')
     p=sub.add_parser('stagnation',help='Inspect measured cross-objective failure history');p.add_argument('history_json')
     p=sub.add_parser('predict',help='Fit same-path empirical loss envelopes with candidate-family holdouts');p.add_argument('samples_json')
     p=sub.add_parser('native-smoke',help='Explicitly run fixed optional toy synthesis without chip inputs')
@@ -51,6 +53,14 @@ def main():
     p.add_argument('--authorize-agent',action='store_true')
     p=sub.add_parser('prepare-agent',help='Create an exact-evidence/tool-bound diagnostic proposal')
     p.add_argument('evidence_json');p.add_argument('--seed',type=int,default=0);p.add_argument('--tokens',type=int,default=32000)
+    p=sub.add_parser('fetch-references',help='Fetch hash-pinned public knowledge sources; no network without opt-in')
+    p.add_argument('--manifest',default='pdforge/knowledge/manifest.json');p.add_argument('--authorize-network',action='store_true')
+    p=sub.add_parser('prepare-validation',help='Create a source-tree-bound cloud validation proposal')
+    p.add_argument('--seed',type=int,default=0)
+    p=sub.add_parser('run-mock',help='Execute a bounded offline controller campaign from explicit synthetic fixtures')
+    p.add_argument('scenario');p.add_argument('--db',default='pdforge/.local/mock-campaign.sqlite');p.add_argument('--max-steps',type=int,default=20)
+    p=sub.add_parser('roundtable',help='Validate a complete manual five-role hypothesis round, without execution')
+    p.add_argument('case_json')
     args=parser.parse_args()
     try:
         for name in ('db','index'):
@@ -77,7 +87,7 @@ def main():
                 if args.dry_run: raise ValueError('--dry-run and --reserve are mutually exclusive')
                 ledger=Ledger(args.db)
                 if not ledger.db.execute('SELECT id FROM policy').fetchone():ledger.configure()
-                result['experiment_id']=ledger.reserve(proposal,args.backend)
+                result['experiment_id']=ledger.reserve(proposal,args.backend,expensive=args.allow_expensive)
         elif args.command in ('status','resume','export'):
             if not Path(args.db).is_file(): raise ValueError('Campaign does not exist')
             ledger=Ledger(args.db)
@@ -113,7 +123,7 @@ def main():
             result={'configured':True,'db':args.db}
         elif args.command=='triage':
             from .core.reasoning import triage
-            result=triage(load(args.metrics_json))
+            result=triage(load(args.metrics_json),load(args.limits) if args.limits else None)
         elif args.command=='stagnation':
             from .core.reasoning import stagnation
             result=stagnation(load(args.history_json))
@@ -125,6 +135,19 @@ def main():
             ledger=Ledger(args.db)
             if not ledger.db.execute('SELECT id FROM policy').fetchone():ledger.configure()
             result=smoke(ledger,args.authorize_local)
+        elif args.command=='run-mock':
+            from .benchmarks.mock_campaign import run
+            result=run(load(args.scenario),args.db,args.max_steps)
+        elif args.command=='roundtable':
+            from .core.roles import roundtable
+            case=load(args.case_json)
+            result=roundtable(case['evidence'],lambda role,ctx:case['responses'][role])
+        elif args.command=='prepare-validation':
+            from .adapters.github import prepare_validation
+            result=prepare_validation(args.seed)
+        elif args.command=='fetch-references':
+            from .core.knowledge import fetch
+            result=fetch(load(args.manifest),args.authorize_network)
         elif args.command=='prepare-agent':
             from .adapters.agents import prepare
             result=prepare(load(args.evidence_json),args.seed,args.tokens)
@@ -137,7 +160,7 @@ def main():
                 raise ValueError('Artifact destination must be pdforge/.local')
             result=extract_zip(args.archive,args.destination)
         print(json.dumps(result,indent=2,allow_nan=False))
-    except (ValueError,OSError,KeyError,TypeError) as e:
+    except (ValueError,OSError,KeyError,TypeError,StopIteration,sqlite3.Error,subprocess.SubprocessError) as e:
         print(json.dumps({'error':str(e)}));return 2
     return 0
 

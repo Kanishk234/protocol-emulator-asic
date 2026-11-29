@@ -57,9 +57,9 @@ class Ledger:
             raise
     def configure(self, caps=None):
         caps = caps or dict(wall_s=43200, cpu_s=43200, disk_bytes=10_000_000_000,
-                            remote_minutes=720, agent_tokens=100000, full_flows=2, spend_usd=5, concurrency=1)
-        expected = {'wall_s','cpu_s','disk_bytes','remote_minutes','agent_tokens','full_flows','spend_usd','concurrency'}
-        if set(caps) != expected or any(finite(v) < 0 for v in caps.values()) or caps['wall_s']<=0 or type(caps['concurrency']) is not int or caps['concurrency']<1:
+                            remote_minutes=720, agent_tokens=100000, full_flows=2, spend_usd=5, concurrency=1, experiments=20)
+        expected = {'wall_s','cpu_s','disk_bytes','remote_minutes','agent_tokens','full_flows','spend_usd','concurrency','experiments'}
+        if set(caps) != expected or any(finite(v) < 0 for v in caps.values()) or caps['wall_s']<=0 or type(caps['concurrency']) is not int or caps['concurrency']<1 or any(type(caps[k]) is not int for k in ('experiments','agent_tokens','full_flows','disk_bytes')):
             raise ValueError('Invalid caps')
         with self.transaction():
             self.db.execute('INSERT OR IGNORE INTO policy VALUES(1,?,?)', (json.dumps(caps),time.time()))
@@ -84,6 +84,7 @@ class Ledger:
                 raise ValueError('Campaign elapsed budget exhausted')
             rows = self.rows()
             if any(r['fingerprint']==fingerprint for r in rows): raise ValueError('Duplicate fingerprint')
+            if len(rows)>=caps.get('experiments',20):raise ValueError('Experiment count budget exhausted')
             if sum(r['state'] in ('queued','submitting','running') for r in rows) >= caps['concurrency']:
                 raise ValueError('Concurrency exhausted')
             failures = []

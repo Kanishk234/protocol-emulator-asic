@@ -1,0 +1,10 @@
+{
+  "public-synthetic-case": {
+    "stage": "global_route",
+    "setup_slack_ns": 0.4,
+    "hold_slack_ns": 0.08,
+    "fanout_violations": 2,
+    "repair_increased_area_percent": 4,
+    "detail": "Synthetic data; no real chip information"
+  }
+}

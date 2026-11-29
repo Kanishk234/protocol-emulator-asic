@@ -109,11 +109,11 @@ module trw_host #(
     wire w_sl   = wr && (o_sl < `TRW_HA_SLOTS_N) && (o_sl[3:2] == 2'd0);
     wire w_pt   = wr && (o_pt < NC);
     wire w_dr   = wr && (o_dr < NC);
-    wire w_pc   = wr && (o_pc < `TRW_HA_PIN_CFG_N) && (o_pc[7:5] < NU);
+    wire w_pc   = wr && !(|run) && (o_pc < `TRW_HA_PIN_CFG_N) && (o_pc[7:5] < NU);
     wire w_ow   = wr && (o_ow < `TRW_HA_OWNERS_N);
     wire w_ln   = wr && (o_ln < NL * `TRW_HA_LANE_STRIDE) && (o_ln[4:0] <= `TRW_HL_STATE);
     wire w_hi   = wr && (o_hi < `TRW_HA_HOST_IN_N);
-    wire w_sr   = wr && (o_sr < `TRW_HA_SRAM_N);
+    wire w_sr   = wr && !(|run) && (o_sr < `TRW_HA_SRAM_N);
 
     genvar g;
     generate
@@ -183,7 +183,7 @@ module trw_host #(
     reg         hp_v, hp_we, h_await;
     reg  [8:0]  hp_addr;
     reg  [15:0] hp_wd, h_rq;
-    assign mem_en    = host_slot && hp_v;
+    assign mem_en    = host_slot && hp_v && (!hp_we || !(|run));
     assign mem_we    = hp_we;
     assign mem_addr  = hp_addr;
     assign mem_wdata = hp_wd;
@@ -199,7 +199,7 @@ module trw_host #(
                 hp_we   <= w_sr;
                 hp_addr <= w_sr ? o_sr[8:0] : r_sr[8:0];
                 hp_wd   <= wd;
-            end else if (mem_en) begin
+            end else if (mem_en || (hp_v && hp_we && (|run))) begin
                 hp_v <= 1'b0;
             end
         end

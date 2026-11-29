@@ -36,7 +36,9 @@ jobs:
   physical:
     if: github.ref_name == 'autonomous-pd' || startsWith(github.ref_name, 'pdforge/')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Executor admission limits simple probes to 20 min and reviewed archived
+    # chip screens to 90 min; allow final evidence upload within the outer cap.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

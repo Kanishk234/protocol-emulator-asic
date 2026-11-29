@@ -197,3 +197,14 @@ def test_a_index_followup_changes_one_physical_input(tmp_path, suffix, source):
     after = screen.check_inputs(trial)['candidate_inputs']
     assert before.keys() == after.keys()
     assert {name for name in before if before[name] != after[name]} == {source}
+
+
+def test_active_gating_changes_only_bitsync_engine(tmp_path):
+    base = tmp_path / 'combined'
+    trial = tmp_path / 'gating'
+    screen.prepare(base, variant=screen.FRACTIONAL_HOST)
+    screen.prepare(trial, variant=screen.ACTIVE_GATING)
+    before = screen.check_inputs(base)['candidate_inputs']
+    after = screen.check_inputs(trial)['candidate_inputs']
+    assert before.keys() == after.keys()
+    assert {name for name in before if before[name] != after[name]} == {'src/trw_pin_bs.v'}

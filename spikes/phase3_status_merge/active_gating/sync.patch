@@ -1,0 +1,52 @@
+--- a/src/trw_pin_bs.v
++++ b/src/trw_pin_bs.v
+@@ -119,2 +119,2 @@
+-    wire f_start = active && bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
+-    wire hsync   = f_start;                                     // it hard-syncs the bit clock
++    wire f_start_ungated = bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
++    wire hsync_ungated   = f_start_ungated;                                     // it hard-syncs the bit clock
+@@ -123 +123 @@
+-    wire rs_edge = active && !f_start && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
++    wire rs_edge_ungated = !f_start_ungated && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
+@@ -126,2 +126,2 @@
+-    // only; the edge terms (hsync, rs_do) just select among the results. Without a hard sync the bit start
+-    // is as registered (tb, smp_done); with one it is the start of this clock (tb1 = PERIOD, no resync, the
++    // only; the edge terms (hsync_ungated, rs_do_ungated) just select among the results. Without a hard sync the bit start
++    // is as registered (tb, smp_done); with one it is the start of this clock (tb1_ungated = PERIOD, no resync, the
+@@ -132 +132 @@
+-    wire        done = !hsync && smp_done;
++    wire        done_ungated = !hsync_ungated && smp_done;
+@@ -135 +135 @@
+-    wire        rs_do = rs_edge && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
++    wire        rs_do_ungated = rs_edge_ungated && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
+@@ -150 +150 @@
+-    wire [24:0] tb1  = hsync ? per : rs_do ? tb_r : tb;
++    wire [24:0] tb1_ungated  = hsync_ungated ? per : rs_do_ungated ? tb_r : tb;
+@@ -152,2 +152,2 @@
+-    assign bnd = active && (hsync ? (per < 25'd256) : rs_do ? (tb_r < 25'd256) : (tb < 25'd256));
+-    assign smp = active && (hsync ? s_h : (!smp_done && (rs_do ? s_r : s_n)));
++    assign bnd = active && (hsync_ungated ? (per < 25'd256) : rs_do_ungated ? (tb_r < 25'd256) : (tb < 25'd256));
++    assign smp = active && (hsync_ungated ? s_h : (!smp_done && (rs_do_ungated ? s_r : s_n)));
+@@ -311 +311 @@
+-    wire        jn       = f_start && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
++    wire        jn_ungated       = active && f_start_ungated && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
+@@ -313 +313 @@
+-    wire        deq      = go || jn;                            // a bit of ours starts on this edge
++    wire        deq      = go || jn_ungated;                            // a bit of ours starts on this edge
+@@ -318 +318 @@
+-    wire        new_run  = o_start || jn;
++    wire        new_run  = o_start || jn_ungated;
+@@ -387 +387 @@
+-    wire        sync_ev  = (o_start && sync_p) || jn;           // EVENT 0x9001: our SYNC frame started
++    wire        sync_ev  = (o_start && sync_p) || jn_ungated;           // EVENT 0x9001: our SYNC frame started
+@@ -436,2 +436,2 @@
+-            tb       <= (bnd ? tb1 + per : tb1) - 25'd256;
+-            smp_done <= bnd ? 1'b0 : (done || smp);
++            tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;
++            smp_done <= bnd ? 1'b0 : (done_ungated || smp);
+@@ -440 +440 @@
+-            else if (rs_do)
++            else if (rs_do_ungated)
+@@ -570 +570 @@
+-            if (f_start || o_start) begin                      // P21: a frame opens; its first bit follows
++            if (f_start_ungated || o_start) begin                      // P21: a frame opens; its first bit follows

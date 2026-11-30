@@ -451,3 +451,16 @@ runs passed safety and cover with five detected faults each. The host
 runner recorded the exact host, SPI and header hashes. Its native 2×4
 and 3×6 instances both passed induction with all four guard removals
 detected in each. These are local receipts.
+
+#### Proof scope for fractional RX screen 46232198301
+
+| Evidence | Verified RTL scope | Local receipt SHA-256 |
+|---|---|---|
+| Full and lean pin-unit PDR and covers | All seven proof RTL/header inputs match the staged fractional RX candidate of workflow revision 1c5d63c. | `3b9513458dde95a17a8c7df969f3aa4c991aa032ad16023944d407d86e813212` |
+| Standalone RX PDR, cover and five fault controls | All four proof RTL/header inputs match the same staged candidate. | `7dccbe7a390f24990276fd68635d9f237eb16ab7fda4f640213edfb2f7051374` |
+| Shared host-write guard and fault controls | Host, SPI and encoding header match isolated D-193 revision `e8ecf0a`. | `74dc7feae00cc75a62bb749c19d471bb77557ff858b5dbb28b29d31e08df682c` |
+
+The fractional candidate uses the same TX RTL as main at 1c5d63c
+(SHA-256 `bf3716de0cf6f3a6956d6af8a7ed34f60c342f95cba5937c41b51ecfc404ef95`).
+The host guard remains separate candidate evidence. Final formal
+acceptance needs proofs tied to the adopted physical revision.

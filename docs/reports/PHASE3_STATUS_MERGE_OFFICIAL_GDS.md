@@ -360,3 +360,102 @@ The exact fractional candidate passed 22/22 Verilator L3 protocol
 tests with sigrok enabled and zero failures or skips. The 35 physical
 input hashes matched after replay. Protocol XML SHA-256:
 `ec93fa01f725a54f9295cfbef37d3b8de8df8052c70d05dac4144e81536e12ba`.
+
+### Combined fractional RX and host guard
+
+Host screen 46292294462 stages the fractional RX candidate with the
+exact D-193 host source from e8ecf0a. All 35 physical inputs were
+compared against official fractional candidate 2d38880 plus that host
+file. The combined candidate passed 22 Verilator protocol cases and
+the SRAM rotation case with sigrok enabled, zero failures or skips.
+All physical input hashes still matched after replay. XML SHA-256:
+`750c25ef6d9deb38e0edb4cb5102f422a38613e680b6da7a3d6a1ded0f344046`.
+
+Promotion also needs D-193's policy-aware host tests, independent model
+SRAM write guard and its semantics checks. Those files are already
+reviewed on the isolated host-policy branch. The legacy main host test
+expects a pin-config write during RUN to succeed; the policy version
+checks rejection before halt and success afterward. All seven host
+cases and the direct SPI policy probe passed on the combined candidate.
+Both 2×4 and 3×6 host formal configurations passed, with all four
+guard-removal controls detected in each. Physical qualification remains
+open pending the combined screen and stock official hardening.
+
+Combined host screen 46292294462 passed with +2.174902 ns slow
+functional setup reserve and +0.127861 ns fast hold. Electrical,
+antenna and prior full-route overflow counts were zero. The design
+used 43,292 standard cells and 650,083 µm² after antenna repair.
+The new worst endpoint is fabric channel 8 last_seq. This improves
+worst setup reserve by 0.099037 ns over fractional RX alone.
+
+Published official combined revision 456ae2f on
+tripwire/d193-fractional-host-official. All 35 physical inputs match
+the screen artifact. Only trw_host.v differs physically from 2d38880.
+The branch also carries the policy-aware host tests and independent
+model changes. Official GDS run 46298734200 started with the template
+jobs intact. Extracted timing and downstream signoff remain open.
+
+### Combined extracted result
+
+Official combined run 46298734200 failed slow setup with WNS
+−2.065741 ns, TNS −25.100717 ns and 51 failing endpoints.
+Fast hold was +0.096518 ns. Electrical, antenna, route and KLayout DRC
+counts were zero, LVS was clear and the existing ten Magic overlaps
+remained. Precheck, GL and viewer could not proceed.
+
+Of the 51 failing endpoints, 49 launched at U0 bitsync_active and two
+at L1 output token bit 35. Worst was bitsync_active to HOST_OUT channel
+8 last_seq. The worst reported RX-only and combined paths each contain
+approximately 6.9 ns of buffer cell-arc delay, plus 2.13 and 1.93 ns
+respectively in hold-cell arcs. These sums exclude interconnect
+increments and cover different worst paths. The repeated launch cone
+and similar worst slack point to the shared mode-control/fabric path
+as the next repair target. Host policy correctness remains required.
+
+### Synchronization activity-gating candidate
+
+The corrected BITSYNC rewrite passed sequential equivalence at default
+and qualified cache settings, full/lean integration proofs and covers,
+and all 23 Verilator protocol/rotation cases with sigrok enabled.
+XML SHA-256:
+`7f11c5cc0553acdda814bb8f69cc69c04a53036d32b050e8413dc0ea482ffdd5`.
+
+Screen 46320393715 passed with +1.827821 ns worst slow setup reserve,
++0.111564 ns fast hold, and zero electrical, antenna and prior routing
+overflow. Post-antenna count was 43,088 cells and area 647,744 µm².
+Worst path moved to U2 TX timer; U0 mode to HOST_OUT last_seq reported
++2.619181 ns. Overall reserve is lower than the previous combined screen.
+Only extracted official results can resolve the effect on routed timing.
+
+Published exact candidate c11d369 on tripwire/d193-active-gating-official
+and started official GDS 46339588913. All 35 physical inputs matched the
+screen and replay. The only physical change from 456ae2f is trw_pin_bs.v.
+
+Official gating run 46339588913 failed extracted slow setup with
+WNS −1.308344 ns, TNS −11.087270 ns and 26 failing endpoints.
+This improves WNS by 0.757398 ns over the combined baseline and
+reduces failures from 51 to 26. All 26 launch from U0 bitsync_active;
+worst endpoint remains HOST_OUT last_seq. Fast hold is +0.179476 ns.
+Electrical, antenna, routed and KLayout DRC counts are zero. Existing
+Magic overlap count remains ten under the reviewed policy.
+
+The additional 12 RTL Phase 3 cases passed with no skips, including
+memory/recovery, ACK bounds, programmed scaling and permutation.
+The improvement supports the direction of shortening the mode-to-fabric
+cone, but 1.308344 ns of extracted setup deficit remains.
+
+### Pad selector alternatives
+
+Two independently mapped selector rewrites were checked against active
+gating at c11d369. A uses eight-pad banks in one prototype and four-pad
+banks in the other. Both passed all 53 module equivalence points.
+Neither improved the measured full-design mode-to-HOST_OUT/CRC cones.
+
+| Generic mapping | Cells | HOST_OUT levels | CRC levels |
+|---|---:|---:|---:|
+| Current active gating | 32,233 | 46 | 39 |
+| Eight-pad banks | 32,359 | 49 | 42 |
+| Four-pad banks | 32,263 | 47 | 40 |
+
+Both alternatives remain ignored scratch diagnostics. Neither is being
+promoted to a physical experiment on this evidence.

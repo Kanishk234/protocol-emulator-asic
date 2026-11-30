@@ -19,6 +19,7 @@ on:
           - root-mode-b-edge-period-se0-a-index-rx-split-fraction
           - root-mode-b-edge-period-se0-a-index-rx-split-fraction-host
           - root-mode-b-edge-period-se0-a-index-rx-split-fraction-host-active-gating
+          - root-mode-b-edge-period-se0-a-index-rx-split-fraction-host-active-gating-setup1500
           - root-mode-b-edge-period-se0-a-index-routine
           - root-mode-synth
           - root-mode-b-edge-synth

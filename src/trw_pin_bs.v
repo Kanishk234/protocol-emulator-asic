@@ -116,23 +116,23 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     reg         rs_done;       // one resync per bit (P22)
     reg  [4:0]  icnt;          // consecutive recessive samples
 
-    wire f_start = active && bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
-    wire hsync   = f_start;                                     // it hard-syncs the bit clock
+    wire f_start_ungated = bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
+    wire hsync_ungated   = f_start_ungated;                                     // it hard-syncs the bit clock
     // P22/D-025: never resync on an edge to the level this unit is driving itself
     wire own_lvl = drv && (a_in == tlv);
-    wire rs_edge = active && !f_start && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
+    wire rs_edge_ungated = !f_start_ungated && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
 
     // Timing: the sensed pin can come straight from a uo pad (P7), so every sum below uses registered state
-    // only; the edge terms (hsync, rs_do) just select among the results. Without a hard sync the bit start
-    // is as registered (tb, smp_done); with one it is the start of this clock (tb1 = PERIOD, no resync, the
+    // only; the edge terms (hsync_ungated, rs_do_ungated) just select among the results. Without a hard sync the bit start
+    // is as registered (tb, smp_done); with one it is the start of this clock (tb1_ungated = PERIOD, no resync, the
     // sample not yet taken: the sample time is SAMPLEOFS).
     wire [24:0] per  = {1'b0, period};
     wire [24:0] sof  = {1'b0, sampleofs};
     wire [24:0] sj   = {1'b0, sjw};
-    wire        done = !hsync && smp_done;
+    wire        done_ungated = !hsync_ungated && smp_done;
     // P22: e = time since the bit start; before the sample move later by min(e, SJW), after it end earlier
     wire [24:0] e    = per - tb;
-    wire        rs_do = rs_edge && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
+    wire        rs_do_ungated = rs_edge_ungated && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
     // Fold the min-and-add/subtract into the boundary value directly. Before the sample,
     // tb + min(per - tb, sjw) is either per or tb + sjw. After it,
     // tb - min(tb, sjw) is either zero or tb - sjw. This removes one 25-bit
@@ -147,10 +147,10 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        s_n  = x_n[24] || (x_n < 25'd256);              // at or before the end of this clock
     wire        s_r  = x_r[24] || (x_r < 25'd256);
     wire        s_h  = sof < 25'd256;
-    wire [24:0] tb1  = hsync ? per : rs_do ? tb_r : tb;
+    wire [24:0] tb1_ungated  = hsync_ungated ? per : rs_do_ungated ? tb_r : tb;
 
-    assign bnd = active && (hsync ? (per < 25'd256) : rs_do ? (tb_r < 25'd256) : (tb < 25'd256));
-    assign smp = active && (hsync ? s_h : (!smp_done && (rs_do ? s_r : s_n)));
+    assign bnd = active && (hsync_ungated ? (per < 25'd256) : rs_do_ungated ? (tb_r < 25'd256) : (tb < 25'd256));
+    assign smp = active && (hsync_ungated ? s_h : (!smp_done && (rs_do_ungated ? s_r : s_n)));
 
     // ------------------------------------------------------------------ tokens (P25, P28)
     wire [3:0]  op      = tx_data[15:12];
@@ -308,14 +308,14 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        nd       = ts_p ? !trl : q_out;
     wire        nl       = nrzi ? (nd ? cur : !cur) : nd;
     // P21: another node's frame starts while ours waits for idle and our first bit is dominant: join it
-    wire        jn       = f_start && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
+    wire        jn_ungated       = active && f_start_ungated && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
     wire        go       = bnd && !j_bit && (ts_p || (q_any && (!sync_p || bus_idle)));
-    wire        deq      = go || jn;                            // a bit of ours starts on this edge
+    wire        deq      = go || jn_ungated;                            // a bit of ours starts on this edge
     wire        se_go    = bnd && !j_bit && !ts_p && !q_any && (sq != 5'd0);
     wire        jj_go    = bnd && !j_bit && !ts_p && !q_any && (sq == 5'd0) && jq;
     // P-G32: our frame opens at the bit start of a SYNC frame's first bit, or of a dominant bit sent at bus idle
     wire        o_start  = go && !ts_p && bus_idle && (sync_p || (nl != idle));
-    wire        new_run  = o_start || jn;
+    wire        new_run  = o_start || jn_ungated;
     wire        q_dbit   = deq && !ts_p;                        // a queued bit (data or CRC) leaves the queue
     wire [3:0]  trc1     = (new_run || (nd != trl)) ? 4'd1 : ((trc == 4'hf) ? trc : trc + 4'd1);
     wire        tlvl_ok  = !stuff_lvl[1] || (nd == stuff_lvl[0]);
@@ -384,7 +384,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                            `TRW_TAG_DATA;
     wire [15:0] fr_data  = err_tok ? {4'h1, 1'b0, lcnt} : ab_tok ? {4'h2, 1'b0, lcnt} :
                            v_tok ? (crc_ok ? {1'b0, own, 2'b00, vw} : {4'h0, vw}) : w1;
-    wire        sync_ev  = (o_start && sync_p) || jn;           // EVENT 0x9001: our SYNC frame started
+    wire        sync_ev  = (o_start && sync_p) || jn_ungated;           // EVENT 0x9001: our SYNC frame started
     wire        ref_ev   = k_sync && txoff;                     // EVENT 0xC001: refused (listen-only)
     wire        st_new   = live && (rb_ev || sync_ev || ref_ev);
     wire [15:0] st_nd    = rb_ev ? {1'b1, a_in, tmode != 2'd1, tmode == 2'd3, lcnt, 1'b0} :
@@ -433,11 +433,11 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             jp <= 1'b0;  jc <= 3'd0;  jb <= 4'd0;  jl <= 1'b0;  jdv <= 1'b0;
             av <= 1'b0;  an <= 4'd0;  al <= 1'b0;  af <= 1'b0;
         end else begin
-            tb       <= (bnd ? tb1 + per : tb1) - 25'd256;
-            smp_done <= bnd ? 1'b0 : (done || smp);
+            tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;
+            smp_done <= bnd ? 1'b0 : (done_ungated || smp);
             if (bnd)
                 rs_done <= 1'b0;
-            else if (rs_do)
+            else if (rs_do_ungated)
                 rs_done <= 1'b1;
             if (smp) begin
                 icnt <= icnt1;
@@ -567,7 +567,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             end
 
             // ---------------------------------------------------------- RX frame
-            if (f_start || o_start) begin                      // P21: a frame opens; its first bit follows
+            if (f_start_ungated || o_start) begin                      // P21: a frame opens; its first bit follows
                 bus_idle <= 1'b0;
                 in_frame <= 1'b1;
                 w <= 16'd0;  wn <= 5'd0;

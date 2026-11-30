@@ -2124,3 +2124,14 @@ D-192follow-up: [source-extracted queue and actual full-unit integration proofs]
 D-192validation update: the exact scratch patch also passes55/55whole-chip protocol/showcase/metamorphic checks under Verilator, with no failures/skips. This completes the current local functional/formal candidate checkpoint; physical screening and official requalification remain open. No source adoption.
 
 D-192physical trial preparation: isolate the one-file patch while preserving exact qualified src/config.json, info.yaml, SRAM and official job bytes. The manual status-merge-screen workflow uses reviewed current support-tools0922544 (15commits beyond9d13ff3; no CMOS5L hardening/template/requirements delta), the same LibreLane3.1.0.dev4/PDK89d42ee/container/OpenROAD identities, and the existing native Classic insertion. Stop at final pre-routing STA; repeat read-only corner audits with native PnR and stock signoff constraints. Require positive actual functional reserve, unchanged all-path timing gates including50psfast hold, zero electrical/antenna violations and qualified-scope overflow evidence. No physical result yet. This is a prepared trial, not a new physical recipe, source adoption or change to signoff policy. [Readiness and user-run commands](reports/PHASE3_STATUS_MERGE_SCREEN_READY.md).
+
+## D-194: Experiment with positive global-route setup repair reserve (2026-11-30)
+
+The active-gating official result has -1.308344 ns extracted setup WNS,
+while its stock global-route setup repair makes no moves because its
+estimated setup passes. A separate diagnostic requests 1.5 ns of setup
+repair margin through GRT_RESIZER_SETUP_SLACK_MARGIN. This changes only
+the physical repair target in project configuration. The 20 ns clock,
+hold targets, electrical limits and signoff acceptance remain fixed.
+The experiment must demonstrate improvement after extraction before
+adoption. Main production configuration remains at its qualified value.

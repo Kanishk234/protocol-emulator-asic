@@ -113,8 +113,21 @@ module tb_pin #(
         end
     end
 
+`ifdef TRIPWIRE_MERGED_LEVEL
+    // Predict the same post-write mode as trw_chip; exercise the production
+    // merged registers rather than leaving the new input unconnected.
+    wire bitsync_next = (FULL != 0) && ((we && waddr == 5'd0) ?
+        (rst_n && wdata[`TRW_PC_TXMODE_MSB:`TRW_PC_TXMODE_LSB] == `TRW_PCE_TXMODE_BITSYNC &&
+         wdata[`TRW_PC_RXMODE_MSB:`TRW_PC_RXMODE_LSB] == `TRW_PCE_RXMODE_BITSYNC) : bitsync_active);
+    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .USE_MERGED_LEVEL(1),
+                  .USE_LEVEL_CACHE(1), .USE_BITSYNC_ACTIVE(1), .USE_SAMPLE_DELTA(1)) u_unit (
+`else
     trw_pin_unit #(.FULL (FULL), .FRAC (FRAC)) u_unit (
+`endif
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live), .cfg (cfg), .pads (pads),
+`ifdef TRIPWIRE_MERGED_LEVEL
+        .bitsync_next(bitsync_next),
+`endif
 `ifdef TRIPWIRE_CACHED_CARRIER
         .carrier_active (carrier_active),
 `endif

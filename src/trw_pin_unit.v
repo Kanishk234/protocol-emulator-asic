@@ -23,6 +23,7 @@
 module trw_pin_unit #(
     parameter FULL = 0,
     parameter USE_LEVEL_CACHE = 0,
+    parameter USE_MERGED_LEVEL = 0,
     parameter USE_SAMPLE_DELTA = 0,
     parameter USE_BITSYNC_ACTIVE = 0,
     parameter FRAC = 8           // time fraction bits; 8 is the spec (16.8). FRAC < 8 is a measurement
@@ -37,6 +38,7 @@ module trw_pin_unit #(
     input  wire [24:0]             sample_delta,
     input  wire                    carrier_active,
     input  wire                    bitsync_active,
+    input  wire                    bitsync_next,
     input  wire [23:0]             pads,
     // consumer port head (TX half)
     input  wire                    tx_avail,
@@ -128,7 +130,7 @@ module trw_pin_unit #(
     wire b_fall = !b_in && b_prev;
 
     // ------------------------------------------------------------------ TX half
-    wire lvl_t, oe, echo_t, rxset, smp, late_t, take_t;
+    wire lvl_t, lvl_t_next, lvl_b_next, oe, echo_t, rxset, smp, late_t, take_t;
     wire [4:0] rxset_n;
     trw_pin_tx #(.FULL (FULL), .USE_LEVEL_CACHE(USE_LEVEL_CACHE), .FRAC (FRAC)) u_tx (
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live),
@@ -139,13 +141,27 @@ module trw_pin_unit #(
         .carrier_active (carrier_active),
         .a_in (a_in), .b_rise (b_rise), .b_fall (b_fall), .sel (sel), .sel_fall (sel_fall),
         .tx_avail (tx_avail && !bs_on), .tx_tag (tx_tag), .tx_data (tx_data), .tx_take (take_t),
-        .lvl (lvl_t), .oe (oe), .echo (echo_t),
+        .lvl (lvl_t), .lvl_next(lvl_t_next), .oe (oe), .echo (echo_t),
         .rxset (rxset), .rxset_n (rxset_n), .smp (smp), .late_set (late_t)
     );
 
     // In BITSYNC the engine drives pin A; the RX half's echo flag belongs to the other modes
-    wire lvl_b, se0_b, drv_b;
-    wire lvl  = bs_on ? lvl_b : lvl_t;
+    wire lvl_b, se0_b, drv_b, se0_b_next;
+    wire lvl;
+    generate if (USE_MERGED_LEVEL != 0) begin : g_merged_level
+        reg level_q;
+        always @(posedge clk)
+            level_q <= bitsync_next ? lvl_b_next : lvl_t_next;
+        reg n_level_q;
+        always @(posedge clk)
+            n_level_q <= !(bitsync_next ? lvl_b_next : lvl_t_next) &&
+                         !(bitsync_next && se0_b_next);
+        assign n_out = n_level_q;
+        assign lvl = level_q;
+    end else begin : g_separate_level
+        assign lvl = bs_on ? lvl_b : lvl_t;
+        assign n_out = !lvl && !se0;
+    end endgenerate
     wire echo = bs_on ? 1'b0 : echo_t;
 
     // ------------------------------------------------------------------ RX half
@@ -184,7 +200,7 @@ module trw_pin_unit #(
                 .tx_avail (tx_avail && bs_on), .tx_tag (tx_tag), .tx_data (tx_data), .tx_take (take_b),
                 .late_set (late_b),
                 .rx_free (rx_free && !load_h), .rx_load (load_b), .rx_tag (tag_b), .rx_data (data_b),
-                .ovr_set (ovr_b), .tx_lvl (lvl_b), .tx_se0 (se0_b), .tx_drv (drv_b),
+                .ovr_set (ovr_b), .tx_lvl (lvl_b), .tx_lvl_next(lvl_b_next), .tx_se0 (se0_b), .tx_se0_next(se0_b_next), .tx_drv (drv_b),
                 .bus_idle (bs_idle), .in_frame (bs_frame), .bnd (bs_bnd), .smp (bs_smp)
             );
         end else begin : g_nobs
@@ -192,6 +208,8 @@ module trw_pin_unit #(
             assign bs_idle = 1'b0;  assign bs_frame = 1'b0;  assign bs_bnd = 1'b0;  assign bs_smp = 1'b0;
             assign take_b = 1'b0;  assign late_b = 1'b0;  assign lvl_b = 1'b0;
             assign se0_b = 1'b0;  assign drv_b = 1'b0;
+            assign lvl_b_next = 1'b0;
+            assign se0_b_next = 1'b0;
             wire _unused_bs = &{1'b0, sjw, idle_bits, resync, stuff_n, stuff_lvl, crc_width, crc_skip,
                                 crc_poly, crc_init, crc_res, crc_xor, nrzi, oe_auto, delim};
         end
@@ -214,7 +232,6 @@ module trw_pin_unit #(
     wire en  = ((bs_on && oe_auto) ? drv_b : oe) && (!c_oe || sel_q);
     assign a_out = od ? 1'b0 : lvl;
     assign a_oe  = od ? (en && !lvl) : en;
-    assign n_out = !lvl && !se0;
     assign n_oe  = en;
 
 `ifdef TRW_ASSERT_ON

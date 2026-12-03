@@ -92,7 +92,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     output wire        ovr_set,
     // pin A (and pin N during SE0, P29)
     output wire        tx_lvl,
+    output wire        tx_lvl_next,
     output wire        tx_se0,
+    output wire        tx_se0_next,
     output wire        tx_drv,       // a bit of ours is on the line (OE_AUTO)
     // state, for debug
     output reg         bus_idle,
@@ -333,6 +335,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire [15:0] ld_q     = k_crc ? ((crc_src ^ crc_xor) & cmask) : pay;
 
     generate if (USE_LEVEL_CACHE != 0) begin : g_level_cache
+        assign tx_lvl_next = (!rst_n || restart || !active || jm_off) ? idle_next :
+            j_bit ? j_lvl : deq ? nl : se_go ? 1'b0 : jj_go ? idle :
+            bnd ? idle_next : drv ? tlv : idle_next;
         reg lvl_q;
         always @(posedge clk) begin
             if (!rst_n || restart || !active || jm_off)
@@ -352,8 +357,11 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
         end
         assign tx_lvl = lvl_q;
     end else begin : g_level_original
+        assign tx_lvl_next = cur;
         assign tx_lvl = cur;
     end endgenerate                                        // no bit: released (recessive)
+    assign tx_se0_next = (!rst_n || restart || !active || jm_off) ? 1'b0 :
+        (j_bit || deq) ? 1'b0 : se_go ? 1'b1 : (jj_go || bnd) ? 1'b0 : se0_r;
     assign tx_se0 = se0_r;
     assign tx_drv = drv;
 

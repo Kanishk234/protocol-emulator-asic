@@ -635,3 +635,14 @@ lane routines use SRAM, and it passed on the scratch halted-write guard.
 No audited production loader depended on live SRAM writes. This audit
 covers the checked-in loader and named tests, with arbitrary external SPI
 clients still outside the evidence.
+
+### December 3 follow-up on shared host-write enforcement
+
+D-193's all-lanes-halted shared-write policy was approved. The guard,
+matching independent model and policy-aware tests are staged on
+tripwire/host-halt-policy and included in the isolated combined
+physical candidates. Both formal parameter profiles, guard-removal
+controls, host SPI tests, protocol replay and SRAM rotation passed.
+The issue stays open on main until adoption and physical qualification.
+The original one-unit I2C STOP recovery limitation remains documented;
+the guarded firmware is the qualified recovery personality.

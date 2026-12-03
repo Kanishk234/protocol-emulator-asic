@@ -459,3 +459,38 @@ Neither improved the measured full-design mode-to-HOST_OUT/CRC cones.
 
 Both alternatives remain ignored scratch diagnostics. Neither is being
 promoted to a physical experiment on this evidence.
+
+### Pre-freeze hardware audit, December 3
+
+The newest merged-level/SE0 prototype changes exactly four RTL files
+from c11d369: trw_chip, trw_pin_unit, trw_pin_tx and trw_pin_bs.
+Its 35 protocol/rotation/memory/ACK/metamorphic cases passed without
+failures or skips. Full/lean output transformation proofs pass under
+the documented next-mode correspondence, which is separately proved
+against the mode-cache update. The source-extracted queue proof also
+passes on its exact BITSYNC source with the original failing baseline
+and all three semantic fault controls retained.
+
+The required host-write guard is already present in this prototype.
+The historical status-queue collision repair is also included. The
+original one-unit I2C late-byte STOP limitation remains documented;
+the guarded firmware personality has existing recovery evidence and
+uses the current hardware. C-pad strict-width cleanup remains an
+unadopted warning cleanup, separate from an observed functional bug.
+
+A Phase 3 green GDS run supplies physical qualification for its exact
+inputs. Final RTL freeze is a Phase 4 gate and additionally requires
+the program-specific proofs, coverage and lockstep obligations already
+listed there. Discovering a firmware, checker or proof-tool issue does
+not itself imply an RTL change; a demonstrated hardware-contract
+failure does. Physical changes after qualification require fresh
+hardening. Evidence for later software-only changes should remain
+bound to the qualified physical input hashes.
+
+Before adopting this prototype, reconcile the historical CI proof
+entry points with the final RTL, publish model/contract/tests alongside
+the required host policy, and run the full chip and peer checks on
+the selected revision. The exact-source queue CLI added on main
+preserves the historical source verification needed for the baseline
+control; final CI still needs an explicit immutable baseline fixture
+or equivalent binding when the new source replaces main.

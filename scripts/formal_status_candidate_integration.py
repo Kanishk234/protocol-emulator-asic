@@ -7,14 +7,17 @@ import shutil
 import subprocess
 from formal_channels import ROOT, run, sha
 from formal_pin_unit import prepare, proof_inputs
-from formal_status_queue import PATCH, verified_sources
+from formal_status_queue import BASELINE, PATCH, verified_sources
 
 
 def main(output, rtl_dir=None):
     scratch=output/'native'
+    baseline, historical_candidate = verified_sources(BASELINE)
+    if rtl_dir is None and (ROOT/'src/trw_pin_bs.v').read_bytes() != baseline:
+        rtl_dir = ROOT/'src'
     inputs=proof_inputs(rtl_dir)
     before={p:sha(path) for p,path in inputs.items()}
-    candidate = verified_sources(ROOT/'src/trw_pin_bs.v')[1] if rtl_dir is None else None
+    candidate = historical_candidate if rtl_dir is None else None
     cwd = prepare(scratch, bitsync_source=candidate, rtl_dir=rtl_dir)
     # The candidate can enqueue the second new status after directly loading the
     # first. Update the historical transition check; the independent list oracle

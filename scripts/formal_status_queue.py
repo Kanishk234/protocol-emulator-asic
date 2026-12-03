@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from formal_channels import ROOT, run, sha
 
 PATCH=ROOT/'spikes/phase3_status_merge/status_merge.patch'
+BASELINE=ROOT/'formal/fixtures/status_queue_baseline.v'
 PROPS=['formal/props/status_queue_reference.vh','formal/props/status_queue_harness.sv','formal/status_queue.sby']
 
 
@@ -71,7 +72,12 @@ def main(output, candidate_source=None):
     for rel in ['src/trw_pin_bs.v','src/trw_defs.vh',*PROPS]:
         target=scratch/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/rel,target)
     before=sha(ROOT/'src/trw_pin_bs.v')
-    baseline, candidate = verified_sources(ROOT/'src/trw_pin_bs.v')
+    # Keep the reproduced failing control immutable even when the checkout
+    # contains a later implementation. verified_sources still checks both
+    # fixture and patch against the original evidence before applying it.
+    baseline, historical_candidate = verified_sources(BASELINE)
+    native = ROOT/'src/trw_pin_bs.v'
+    candidate = historical_candidate if native.read_bytes() == baseline else native.read_bytes()
     exact_hash = sha(candidate_source) if candidate_source is not None else None
     if candidate_source is not None:
         candidate = candidate_source.read_bytes()
@@ -79,7 +85,7 @@ def main(output, candidate_source=None):
     source=(scratch/'src/trw_pin_bs.v').read_text();seam=scratch/'src/status_queue_native.v';seam.write_text(extract(source))
     report={'scope':'Source-extracted native candidate producer cone and status register, arbitrary boundary intents/data; not whole BITSYNC engine',
             'runner_sha256':sha(__file__),'shared_runner_sha256':sha(ROOT/'scripts/formal_channels.py'),'tool_versions':{t:subprocess.check_output(args,text=True).strip() for t,args in {'yosys':['yosys','-V'],'sby':['sby','--version'],'z3':['z3','--version']}.items()},'native_sha256':before,'candidate_sha256':sha(scratch/'src/trw_pin_bs.v'),
-            'patch_sha256':sha(PATCH),'exact_candidate_sha256':exact_hash,'extracted_sha256':sha(seam),'property_sha256':{p:sha(ROOT/p) for p in PROPS},'proofs':{},'mutation_controls':{}}
+            'patch_sha256':sha(PATCH),'baseline_fixture_sha256':sha(BASELINE),'exact_candidate_sha256':exact_hash,'extracted_sha256':sha(seam),'property_sha256':{p:sha(ROOT/p) for p in PROPS},'proofs':{},'mutation_controls':{}}
     for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
         report['proofs'][task]=run('status_queue.sby',scratch/'formal',task,output/task,'PASS',engine)
     seam.write_text(extract(baseline.decode()))

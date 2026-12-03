@@ -30,5 +30,6 @@ formal/*/
 !formal/fixtures/
 formal/fixtures/*
 !formal/fixtures/*.json
+!formal/fixtures/status_queue_baseline.v
 # L1 cocotb suites in test_internal/ name their results per variant
 test_internal/**/results*.xml

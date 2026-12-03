@@ -256,5 +256,6 @@ module trw_pin_unit #(
     /* verilator lint_off UNUSEDPARAM */
     localparam HAS_OPT = FULL;
     /* verilator lint_on UNUSEDPARAM */
-    wire _unused = &{1'b0, cfg, bs_idle, bs_frame, bs_bnd, bs_smp};
+    // Alternate output implementation remains available to parameterized proofs.
+    wire _unused = &{1'b0, cfg, bs_idle, bs_frame, bs_bnd, bs_smp, lvl_t, lvl_b, se0};
 endmodule

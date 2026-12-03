@@ -646,3 +646,15 @@ controls, host SPI tests, protocol replay and SRAM rotation passed.
 The issue stays open on main until adoption and physical qualification.
 The original one-unit I2C STOP recovery limitation remains documented;
 the guarded firmware is the qualified recovery personality.
+
+### December 3 — Merged-output candidate missed strict CI interface checks
+
+Symptom: lint47197304817 and both RTL jobs of unit47197304710 fail. Root cause: old cached levels are intentionally unused in merged-output mode; the pin testbench also omitted the new bitsync_next input. Exact-chip strict lint and the unit build caught these issues before any failing functional assertion. The candidate explicitly accounts for retained alternate-mode wires, and the compatibility harness detects the new interface, supplies the post-write mode and enables the production merged/cache parameters. Lean/full local Verilator suites each pass60/60, with zero failures/skips. Required CI rerun remains pending.
+
+### December 3 — Updated official engine rejects conservative SRAM LEF obstruction overlaps
+
+Symptom: official GDS47197304610 stops at GeneratePDN, with PSM-0069 VPWR and four PSM-0043 SRAM Metal4 overlap markers. Root cause: the dev4 screen and the now-dev8 official action use different physical engines/PDKs; the newer checker rejects the full-height stripes crossing conservative LEF OBS bands. Actual GDS geometry checks find those four apertures empty with0.21µm clearance. D-196 proposes a separately generated LEF, retaining vendor files and all checks. Local geometry/fault controls cover the proposed correction; actual current-engine PDN and full official signoff are still required.
+
+### December 3 — Historical status proof fixture was coupled to current production RTL
+
+Formal47197304687 failed at the original source-hash guard before reaching the candidate queue proof. The historical failing-control reconstruction incorrectly assumed the current checkout was one of two old source hashes. Keep the original source as a hash-checked immutable input fixture and prove the actual current queue separately. Original failing baseline and three semantic mutations remain required counterexamples. Exact candidate queue proof/cover and full/lean unit integration proof/cover pass locally; CI rerun pending. This is a runner binding defect, not a newly observed proof counterexample.

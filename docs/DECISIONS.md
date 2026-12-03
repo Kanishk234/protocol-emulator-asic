@@ -2156,3 +2156,11 @@ remain long. Physical benefit is unproven. The separate diagnostic stages
 this single output-register optimization across four source files over
 c11d369, retaining the required host guard and all physical acceptance
 settings. Main production RTL adoption awaits physical qualification.
+
+## D-196: Derive GDS-checked SRAM PDN apertures for the updated official engine (2026-12-03)
+
+Official run47197304610 uses LibreLane3.1.0.dev8, support-tools53ac72e47ea11d042505263ca35e0a7683d12a86 and PDK e73adb4045731ddec21634146d536380057f6a26. The earlier green screen47183695685 used dev4/PDK89d42ee. The new run fails at GeneratePDN with four PSM-0043 Metal4 overlaps and fatal PSM-0069 VPWR connectivity. They lie in the documented conservative LEF obstruction bands between VDD! and VDDARRAY!, which are intentionally tied to VPWR.
+
+General need: represent the real empty routing space accurately when the macro's reviewed same-net power stripes cross it. Preserve the original vendor LEF, GDS, timing and circuit models. Generate a separate src/sram_pdn.lef that replaces exactly four horizontal obstruction rectangles with two rectangles apiece, opening only each 2.1µm stripe intersection at local y39.085..45.205. Removed abstract area is51.408µm². All pin definitions and other obstruction lines remain byte-identical. Geometry generation pins the vendor hashes, checks the exact macro placement/stripe configuration, and verifies no real hierarchical GDS Metal4(50/0) within0.21µm of any removed rectangle. Fault controls reject actual metal and modified vendor inputs.
+
+The sole project-config delta selects that derived LEF. Power-grid checking, 20ns clock, timing/electrical/antenna/DRC/LVS gates and official workflow jobs remain unchanged. No logical hardware or silicon geometry is added. The user authorized necessary project configuration fixes on December3. This is an isolated physical experiment requiring fresh current-engine PDN validation and complete official qualification before adoption; the old screen does not establish current-engine closure. The historical qualified-input audit remains strict until new qualification evidence exists.

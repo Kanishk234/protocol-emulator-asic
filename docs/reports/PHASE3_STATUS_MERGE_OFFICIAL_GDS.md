@@ -494,3 +494,50 @@ the selected revision. The exact-source queue CLI added on main
 preserves the historical source verification needed for the baseline
 control; final CI still needs an explicit immutable baseline fixture
 or equivalent binding when the new source replaces main.
+
+### D-195 merged pad-output screen
+
+Screen 47183695685 passed at workflow revision 8e20a14. Compared with
+active gating, worst slow setup reserve improved from +1.827821 ns to
++2.924184 ns and fast hold from +0.111564 ns to +0.130740 ns.
+Electrical, antenna and prior full-route overflow counts were zero.
+Post-antenna cost was 43,167 cells and 649,049 µm², versus 43,088 cells
+and 647,744 µm² for active gating. Worst endpoint is now U0 TX er[7]
+from a configuration latch. The old mode-launched failures are absent
+from the top-25 report. Extracted closure remains unproven.
+
+Official candidate 704d243 on tripwire/d195-merged-pad-official matches
+all 35 screened physical input hashes. Official GDS 47197304610 started
+with unchanged template jobs. The four RTL changes implement the same
+single merged-output transformation over c11d369. The required host
+guard and its policy-aware tests/model remain included.
+
+### Current-engine failure and D-196 correction
+
+Official47197304610 failed before placement/routing at GeneratePDN:
+PSM-0069 VPWR, with four PSM-0043 SRAM Metal4 obstruction overlaps.
+It did not produce a new extracted setup result. The action now selects
+LibreLane3.1.0.dev8/PDK e73adb4045731ddec21634146d536380057f6a26 and
+support-tools53ac72e47ea11d042505263ca35e0a7683d12a86, whereas the
+screen above pinned dev4/PDK89d42ee. That screen is not current-engine
+qualification.
+
+D-196 preserves the vendor macro and generates a separate LEF with
+four stripe-width apertures in conservative Metal4 obstructions.
+The actual hierarchical GDS has no Metal4 within0.21µm of those
+apertures. The generated LEF SHA256 is
+0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d.
+The sole config delta selects this derived LEF. Actual power-grid
+checking and all final gates remain enabled; PDN validation and full
+current-engine hardening are pending.
+
+The candidate's strict whole-chip lint passes after explicitly
+accounting for retained alternate-mode signals. Updated pin harness
+supplies bitsync_next and tests production merged/cache parameters;
+Verilator lean/full each pass60/60 without failures/skips. Exact queue
+proof/cover, original failing baseline and three mutations pass; actual
+full/lean integration proof/cover also pass. Historical control source
+is now an immutable hash-checked fixture. Maintained helper tests pass
+66/66, including real-metal and vendor-corruption rejection controls.
+The historical qualified-input audit remains strict; this candidate
+cannot claim its baseline's physical qualification.

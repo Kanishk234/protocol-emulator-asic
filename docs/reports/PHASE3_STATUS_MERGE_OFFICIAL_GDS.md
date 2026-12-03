@@ -551,3 +551,28 @@ phase3_current_pdn_local_result.json. All120Icarus lean/full pin checks
 also pass, zero failures/skips. Candidate54ec314 triggered official
 GDS47200778860; lint47200779089 passes. The separate historical
 qualified-input guard still rejects the unqualified candidate as designed.
+
+### Official current-engine success: 47200778860
+
+The full official workflow is green at54ec314: GDS, precheck, gl_test
+and viewer all pass. GDS job duration2h44m53s. All36 committed physical
+inputs are hash-bound in phase3_official_green_47200778860.json; archived
+source files match the exact candidate revision. Template jobs are unchanged.
+
+Final setup/hold violations are0at all three corners. Fast/typical/slow
+hold slack is+0.146526906/+0.340438909/+0.696669187ns. Aggregate setup
+WS is0ns at each corner, not a positive reserve claim. All1000standard
+max paths per corner end at borrowing latches; they do not quantify
+functional flop/output reserve. A separate read-only extracted timing
+audit will measure that reserve with identical20ns/native constraints.
+
+Final electrical(slew/cap/fanout), antenna, power-grid, routingDRC,
+KLayoutDRC and LVS counts are all0. Raw Magic illegal overlap count is
+also0with the derived LEF; RUN_MAGIC_DRC remains disabled under D-185,
+so this is not a claim that all MagicDRC rules ran. Final standard-cell
+count43,930; area650,179µm²; reported non-fill utilization57.5653%.
+
+Official gate-level smoke coverage is3/3. Full22-protocol replay47230863512
+is launched against this exact successful official netlist with required
+independent decoding. Broader Phase3 replay/adoption and current-input
+qualification binding remain separate; main RTL is not replaced yet.

@@ -42,7 +42,7 @@ jobs:
       - name: Run unchanged native flow through power-grid generation
         run: |
           source .venv/bin/activate
-          python -m librelane --dockerized --docker-no-tty --pdk ihp-sg13cmos5l \
+          python -m librelane --docker-no-tty --dockerized --pdk ihp-sg13cmos5l \
             --run-tag current-pdn --force-run-dir "$PWD/runs/current-pdn" \
             --to OpenROAD.GeneratePDN src/config_merged.json
       - name: Upload inputs and PDN evidence

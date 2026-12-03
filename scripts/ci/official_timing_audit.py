@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 from functional_setup_frontier import parse_report
-from status_merge_screen import CORNERS, qualify_corner
+from status_merge_screen import CORNERS, invoke, qualify_corner
 from protocol_replay import validate_metadata
 
 
@@ -60,10 +60,9 @@ def main(candidate, pdk_root, output):
     config['meta'] = {'version':1,'flow':['OpenROAD.STAPostPNR']}
     config['STA_EXTRA_CORNER_TCL_FILE'] = str(root/'scripts/ci/functional_setup_frontier.tcl')
     cfg = output/'config.json';cfg.write_text(json.dumps(config,indent=2)+'\n')
-    subprocess.run(['python','-m','librelane','--dockerized','--docker-no-tty',
-                    '--manual-pdk','--pdk-root',str(pdk_root),'--pdk','ihp-sg13cmos5l',
-                    '--with-initial-state',str(bound),'--force-run-dir',str(output/'sta'),
-                    str(cfg)],check=True,cwd=root)
+    # Reuse the qualified invocation wrapper: eager Docker options (including
+    # no-TTY) must precede --dockerized in LibreLane's CLI.
+    invoke(root, cfg, output/'sta', pdk_root, source=bound)
     sta, = (output/'sta').glob('*-openroad-stapostpnr')
     metrics = json.loads((sta/'state_out.json').read_text())['metrics']
     official = json.loads((physical/'final/metrics.json').read_text())

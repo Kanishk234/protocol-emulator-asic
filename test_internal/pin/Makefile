@@ -10,6 +10,10 @@ CACHED_CARRIER ?= $(shell grep -Eq 'output[[:space:]]+wire.*carrier_active' $(SR
 CACHED_SAMPLE_DELTA ?= $(shell grep -Eq 'output[[:space:]]+wire.*sample_delta' $(SRC_DIR)/trw_pin_cfg.v && echo 1 || echo 0)
 CACHED_BITSYNC_ACTIVE ?= $(shell grep -Eq 'output[[:space:]]+wire.*bitsync_active' $(SRC_DIR)/trw_pin_cfg.v && echo 1 || echo 0)
 CACHED_IDLE_NEXT ?= $(shell grep -Eq 'input[[:space:]]+wire.*idle_next' $(SRC_DIR)/trw_pin_unit.v && echo 1 || echo 0)
+MERGED_LEVEL ?= $(shell grep -Eq 'input[[:space:]]+wire.*bitsync_next' $(SRC_DIR)/trw_pin_unit.v && echo 1 || echo 0)
+ifeq ($(MERGED_LEVEL),1)
+COMPILE_ARGS += -DTRIPWIRE_MERGED_LEVEL
+endif
 ifeq ($(CACHED_BITSYNC_ACTIVE),1)
 COMPILE_ARGS += -DTRIPWIRE_BITSYNC_ACTIVE
 endif

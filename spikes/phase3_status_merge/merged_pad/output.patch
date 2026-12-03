@@ -1,0 +1,74 @@
+--- a/src/trw_chip.v
++++ b/src/trw_chip.v
+@@ -190 +190,4 @@
+-            trw_pin_unit #(.FULL (FULL), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1)) u_unit (
++            wire bitsync_next = (FULL != 0) && ((pcfg_we[u] && pcfg_waddr == 5'd0) ?
++                (rst_n && hwd[`TRW_PC_TXMODE_MSB:`TRW_PC_TXMODE_LSB] == `TRW_PCE_TXMODE_BITSYNC &&
++                 hwd[`TRW_PC_RXMODE_MSB:`TRW_PC_RXMODE_LSB] == `TRW_PCE_RXMODE_BITSYNC) : bitsync_active);
++            trw_pin_unit #(.FULL (FULL), .USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1)) u_unit (
+@@ -192 +195 @@
+-                .carrier_active (carrier_active), .bitsync_active (bitsync_active), .sample_delta (sample_delta), .pads (pads),
++                .carrier_active (carrier_active), .bitsync_active (bitsync_active), .bitsync_next(bitsync_next), .sample_delta (sample_delta), .pads (pads),
+--- a/src/trw_pin_bs.v
++++ b/src/trw_pin_bs.v
+@@ -94,0 +95 @@
++    output wire        tx_lvl_next,
+@@ -95,0 +97 @@
++    output wire        tx_se0_next,
+@@ -335,0 +338,3 @@
++        assign tx_lvl_next = (!rst_n || restart || !active || jm_off) ? idle_next :
++            j_bit ? j_lvl : deq ? nl : se_go ? 1'b0 : jj_go ? idle :
++            bnd ? idle_next : drv ? tlv : idle_next;
+@@ -354,0 +360 @@
++        assign tx_lvl_next = cur;
+@@ -356,0 +363,2 @@
++    assign tx_se0_next = (!rst_n || restart || !active || jm_off) ? 1'b0 :
++        (j_bit || deq) ? 1'b0 : se_go ? 1'b1 : (jj_go || bnd) ? 1'b0 : se0_r;
+--- a/src/trw_pin_tx.v
++++ b/src/trw_pin_tx.v
+@@ -81,0 +82 @@
++    output wire        lvl_next,
+@@ -167,0 +169,2 @@
++        assign lvl_next = (!rst_n || restart) ? idle_next :
++            (nlvx[0] && !(car_on && cph_next)) ^ idle_next;
+@@ -176,0 +180 @@
++        assign lvl_next = lvl;
+--- a/src/trw_pin_unit.v
++++ b/src/trw_pin_unit.v
+@@ -25,0 +26 @@
++    parameter USE_MERGED_LEVEL = 0,
+@@ -39,0 +41 @@
++    input  wire                    bitsync_next,
+@@ -131 +133 @@
+-    wire lvl_t, oe, echo_t, rxset, smp, late_t, take_t;
++    wire lvl_t, lvl_t_next, lvl_b_next, oe, echo_t, rxset, smp, late_t, take_t;
+@@ -142 +144 @@
+-        .lvl (lvl_t), .oe (oe), .echo (echo_t),
++        .lvl (lvl_t), .lvl_next(lvl_t_next), .oe (oe), .echo (echo_t),
+@@ -147,2 +149,16 @@
+-    wire lvl_b, se0_b, drv_b;
+-    wire lvl  = bs_on ? lvl_b : lvl_t;
++    wire lvl_b, se0_b, drv_b, se0_b_next;
++    wire lvl;
++    generate if (USE_MERGED_LEVEL != 0) begin : g_merged_level
++        reg level_q;
++        always @(posedge clk)
++            level_q <= bitsync_next ? lvl_b_next : lvl_t_next;
++        reg n_level_q;
++        always @(posedge clk)
++            n_level_q <= !(bitsync_next ? lvl_b_next : lvl_t_next) &&
++                         !(bitsync_next && se0_b_next);
++        assign n_out = n_level_q;
++        assign lvl = level_q;
++    end else begin : g_separate_level
++        assign lvl = bs_on ? lvl_b : lvl_t;
++        assign n_out = !lvl && !se0;
++    end endgenerate
+@@ -187 +203 @@
+-                .ovr_set (ovr_b), .tx_lvl (lvl_b), .tx_se0 (se0_b), .tx_drv (drv_b),
++                .ovr_set (ovr_b), .tx_lvl (lvl_b), .tx_lvl_next(lvl_b_next), .tx_se0 (se0_b), .tx_se0_next(se0_b_next), .tx_drv (drv_b),
+@@ -194,0 +211,2 @@
++            assign lvl_b_next = 1'b0;
++            assign se0_b_next = 1'b0;
+@@ -217 +234,0 @@
+-    assign n_out = !lvl && !se0;

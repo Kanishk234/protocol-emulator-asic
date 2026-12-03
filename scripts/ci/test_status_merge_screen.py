@@ -208,3 +208,16 @@ def test_active_gating_changes_only_bitsync_engine(tmp_path):
     after = screen.check_inputs(trial)['candidate_inputs']
     assert before.keys() == after.keys()
     assert {name for name in before if before[name] != after[name]} == {'src/trw_pin_bs.v'}
+
+
+def test_merged_pad_trial_preserves_physical_configuration(tmp_path):
+    base = tmp_path / 'gating'
+    trial = tmp_path / 'merged'
+    screen.prepare(base, variant=screen.ACTIVE_GATING)
+    screen.prepare(trial, variant=screen.MERGED_PAD)
+    before = screen.check_inputs(base)['candidate_inputs']
+    after = screen.check_inputs(trial)['candidate_inputs']
+    assert before.keys() == after.keys()
+    assert {name for name in before if before[name] != after[name]} == {
+        'src/trw_chip.v', 'src/trw_pin_bs.v', 'src/trw_pin_tx.v', 'src/trw_pin_unit.v',
+    }

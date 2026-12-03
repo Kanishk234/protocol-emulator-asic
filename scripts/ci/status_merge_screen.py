@@ -34,6 +34,7 @@ A_INDEX = 'root-mode-b-edge-period-se0-a-index'
 FRACTIONAL_HOST = A_INDEX + '-rx-split-fraction-host'
 ACTIVE_GATING = FRACTIONAL_HOST + '-active-gating'
 SETUP_MARGIN = ACTIVE_GATING + '-setup1500'
+MERGED_PAD = ACTIVE_GATING + '-merged-pad'
 A_INDEX_FOLLOWUPS = {
     A_INDEX + '-rx': (
         'rx_late_select/timer.patch', '11a1ed0e0ef4af98182d8f54ebc14b1aa88a0c049efc3a9fc0cf5b3914ef9241',
@@ -50,7 +51,7 @@ A_INDEX_FOLLOWUPS = {
 }
 VARIANTS = ('status-merge', 'root-mode', 'root-mode-fanout7', 'root-mode-b-edge',
             'root-mode-b-edge-period', 'root-mode-b-edge-period-se0',
-            A_INDEX, *A_INDEX_FOLLOWUPS, FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN, *SYNTH_VARIANTS)
+            A_INDEX, *A_INDEX_FOLLOWUPS, FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN, MERGED_PAD, *SYNTH_VARIANTS)
 
 
 def sha(path):
@@ -164,15 +165,15 @@ def prepare(design, *, variant="status-merge"):
                        cwd=design, check=True)
         expected['src/trw_pin_io.v'] = '9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145'
     followups = []
-    parent = A_INDEX + '-rx-split-fraction' if variant in (FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN) else variant
+    parent = A_INDEX + '-rx-split-fraction' if variant in (FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN, MERGED_PAD) else variant
     if parent in A_INDEX_FOLLOWUPS:
         followups.append(A_INDEX_FOLLOWUPS[parent])
-    if variant in (FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN):
+    if variant in (FRACTIONAL_HOST, ACTIVE_GATING, SETUP_MARGIN, MERGED_PAD):
         followups.append((
             'host_guard/write.patch', '32afcea546a5a90c67ae873fb8e498331ef247d9a375ede256b1b8839faa9399',
             'src/trw_host.v', '261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb',
         ))
-    if variant in (ACTIVE_GATING, SETUP_MARGIN):
+    if variant in (ACTIVE_GATING, SETUP_MARGIN, MERGED_PAD):
         followups.append((
             'active_gating/sync.patch', 'ed338219ba1769b8da2b5d13ecd53b902f4fa3c04902268d3aea54055a2f23b6',
             'src/trw_pin_bs.v', '4ce915964ec6c8af6865768d3167c651139fb210e125bbba28829e8eba485d0b',
@@ -184,6 +185,18 @@ def prepare(design, *, variant="status-merge"):
         subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(followup)],
                        cwd=design, check=True)
         expected[source_file] = source_hash
+    if variant == MERGED_PAD:
+        merged_patch = patch.parent / 'merged_pad/output.patch'
+        if sha(merged_patch) != '969d6cf6e6d13859211d0ad61b941fdb9267b82421f3320fed2a1ddb82954f5c':
+            raise ValueError('Merged pad patch differs from tested prototype')
+        subprocess.run(['patch', '--batch', '--forward', '-p1', '-i', str(merged_patch)],
+                       cwd=design, check=True)
+        expected.update({
+            'src/trw_chip.v': '53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed',
+            'src/trw_pin_bs.v': '1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd',
+            'src/trw_pin_tx.v': 'b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377',
+            'src/trw_pin_unit.v': 'f80203eb702dcd66d880ed300b6f57c1031e7dabd52ded5b4ec72a6554fe9a1b',
+        })
     if variant == SETUP_MARGIN:
         trial_config = design / 'src/config.json'
         config = load(trial_config)

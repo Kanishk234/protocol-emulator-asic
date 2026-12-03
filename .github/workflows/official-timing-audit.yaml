@@ -1,0 +1,69 @@
+name: official-timing-audit
+on:
+  workflow_dispatch:
+    inputs:
+      official_run:
+        description: Successful official GDS run
+        required: true
+        default: '47200778860'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  timing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Bind exact official source revision
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.official_run }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          mkdir -p build
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > build/timing-source.json
+          jq -e '.status == "completed" and .conclusion == "success" and .path == ".github/workflows/gds.yaml"' build/timing-source.json
+          echo "sha=$(jq -r .head_sha build/timing-source.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          path: candidate
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.official_run }}
+      - name: Read original PDK identity
+        run: |
+          jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
+      - uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.official_run }}
+      - name: Measure extracted functional margin with unchanged constraints
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install librelane==3.1.0.dev8
+          python scripts/ci/official_timing_audit.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: official-functional-timing
+          path: |
+            build/official-timing-audit/
+            build/timing-source.json

@@ -23,9 +23,16 @@ MUTATIONS={
 }
 
 
-def prepare(path, *, bitsync_source=None):
-    for rel in FILES:
-        target=path/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/rel,target)
+def proof_inputs(rtl_dir=None):
+    return {
+        rel: rtl_dir / Path(rel).name if rtl_dir is not None and rel.startswith('src/') else ROOT / rel
+        for rel in FILES
+    }
+
+
+def prepare(path, *, bitsync_source=None, rtl_dir=None):
+    for rel, source in proof_inputs(rtl_dir).items():
+        target=path/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
     if bitsync_source is not None:
         (path/'src/trw_pin_bs.v').write_bytes(bitsync_source)
     for rel,include in INSERTIONS.items():

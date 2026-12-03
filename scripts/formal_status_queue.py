@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prove the candidate's source-extracted status cone, not the whole engine."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -64,18 +65,21 @@ endmodule
 '''
 
 
-def main():
-    output=ROOT/'build/formal_status_queue';scratch=output/'native'
+def main(output, candidate_source=None):
+    scratch=output/'native'
     (scratch/'src').mkdir(parents=True,exist_ok=True)
     for rel in ['src/trw_pin_bs.v','src/trw_defs.vh',*PROPS]:
         target=scratch/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/rel,target)
     before=sha(ROOT/'src/trw_pin_bs.v')
     baseline, candidate = verified_sources(ROOT/'src/trw_pin_bs.v')
+    exact_hash = sha(candidate_source) if candidate_source is not None else None
+    if candidate_source is not None:
+        candidate = candidate_source.read_bytes()
     (scratch/'src/trw_pin_bs.v').write_bytes(candidate)
     source=(scratch/'src/trw_pin_bs.v').read_text();seam=scratch/'src/status_queue_native.v';seam.write_text(extract(source))
     report={'scope':'Source-extracted native candidate producer cone and status register, arbitrary boundary intents/data; not whole BITSYNC engine',
             'runner_sha256':sha(__file__),'shared_runner_sha256':sha(ROOT/'scripts/formal_channels.py'),'tool_versions':{t:subprocess.check_output(args,text=True).strip() for t,args in {'yosys':['yosys','-V'],'sby':['sby','--version'],'z3':['z3','--version']}.items()},'native_sha256':before,'candidate_sha256':sha(scratch/'src/trw_pin_bs.v'),
-            'patch_sha256':sha(PATCH),'extracted_sha256':sha(seam),'property_sha256':{p:sha(ROOT/p) for p in PROPS},'proofs':{},'mutation_controls':{}}
+            'patch_sha256':sha(PATCH),'exact_candidate_sha256':exact_hash,'extracted_sha256':sha(seam),'property_sha256':{p:sha(ROOT/p) for p in PROPS},'proofs':{},'mutation_controls':{}}
     for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
         report['proofs'][task]=run('status_queue.sby',scratch/'formal',task,output/task,'PASS',engine)
     seam.write_text(extract(baseline.decode()))
@@ -89,9 +93,16 @@ def main():
         report['mutation_controls'][name]=run('status_queue.sby',scratch/'formal','safety',output/name,'FAIL','abc pdr')
     seam.write_text(extract(source))
     assert sha(ROOT/'src/trw_pin_bs.v')==before
+    if candidate_source is not None:
+        assert sha(candidate_source)==exact_hash, 'Candidate changed during proof'
     report['native_source_unchanged']=True
     (output/'result.json').write_text(json.dumps(report,indent=2)+'\n')
     print('Candidate queue unbounded proof, covers and three fault controls PASS')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT/'build/formal_status_queue')
+    parser.add_argument('--candidate-source', type=Path, help='Exact candidate BITSYNC RTL to extract')
+    args=parser.parse_args()
+    main(args.output.resolve(), args.candidate_source)

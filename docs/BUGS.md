@@ -658,3 +658,10 @@ Symptom: official GDS47197304610 stops at GeneratePDN, with PSM-0069 VPWR and fo
 ### December 3 — Historical status proof fixture was coupled to current production RTL
 
 Formal47197304687 failed at the original source-hash guard before reaching the candidate queue proof. The historical failing-control reconstruction incorrectly assumed the current checkout was one of two old source hashes. Keep the original source as a hash-checked immutable input fixture and prove the actual current queue separately. Original failing baseline and three semantic mutations remain required counterexamples. Exact candidate queue proof/cover and full/lean unit integration proof/cover pass locally; CI rerun pending. This is a runner binding defect, not a newly observed proof counterexample.
+
+Formal rerun47200778731 passed the queue proofs but exposed an omitted
+formal_pin_unit.proof_inputs helper during branch publication. Copied the
+matching maintained helper, added an import/interface packaging regression,
+and reran the branch's own integration CLI: full/lean proof and cover all
+pass. This was a publication dependency error; main helper and RTL are
+unchanged. Current maintained helper suite passes67/67.

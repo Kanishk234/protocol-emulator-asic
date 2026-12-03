@@ -1,0 +1,14 @@
+{
+  "scope": "Local OpenROAD package diagnostic replay on the exact failing official pre-PDN ODB; separate from official container signoff",
+  "original_control": "PSM-0069 with four SRAM Metal4 PSM-0043 regions",
+  "derived_control": "VPWR and VGND connected, LOCAL_PDN_PASS",
+  "input_artifact_run": 47197304610,
+  "derived_lef_sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+  "sha256": {
+    "build/reproduce-original-pdn.tcl": "34d15cde6a25ba4c3aa657df8fe390fbccb5e41aac3cdecb3d53c0b272485ca0",
+    "build/reproduce-derived-lef-pdn.tcl": "6d8dc0da9ffaee04369265bdfb3649739aa513446e25b3586cd6fdaa12fcc09c",
+    "build/reproduce-original-pdn.log": "658f82ac39ac7ef63fa9d2314d5b18011f22fb1500bcfe0c449663961b73294e",
+    "build/reproduce-derived-lef-pdn.log": "e19ec4b0469d52868ed060b924fade8b8f25e2f395165d1c4481bb212d3272b0",
+    "build/upstream-wheels/lln_openroad-26.4.post4-cp310-abi3-manylinux_2_27_x86_64.whl": "d1a33f589aba620af0b6418d1e674af14c02989d37a9e66c1f62de46976284aa"
+  }
+}

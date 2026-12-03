@@ -541,3 +541,13 @@ is now an immutable hash-checked fixture. Maintained helper tests pass
 66/66, including real-metal and vendor-corruption rejection controls.
 The historical qualified-input audit remains strict; this candidate
 cannot claim its baseline's physical qualification.
+
+Local native OpenROAD26Q4 replay on official47197304610's exact pre-PDN ODB
+reproduces the original four overlap failures. Loading the derived LEF into
+a separate library and swapping the SRAM master, with no other design
+change, makes VPWR and VGND connectivity pass. This is a diagnostic package
+replay, not the official container's signoff. The hash receipt is
+phase3_current_pdn_local_result.json. All120Icarus lean/full pin checks
+also pass, zero failures/skips. Candidate54ec314 triggered official
+GDS47200778860; lint47200779089 passes. The separate historical
+qualified-input guard still rejects the unqualified candidate as designed.

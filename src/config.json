@@ -38,7 +38,7 @@
         "dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds"
       ],
       "lef": [
-        "dir::../macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef"
+        "dir::sram_pdn.lef"
       ],
       "lib": {
         "*_typ_*": [

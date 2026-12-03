@@ -52,8 +52,11 @@ def main():
     verify(output, 'pending-lost-oe', source.replace(oe_update, 'oe <= oe;'),
            properties, '-seq 8', 'model found: FAIL!')
     carrier_mask = 'nlvx[0] && !(car_on && cph_next)'
-    if source.count(carrier_mask) != 1:
-        raise ValueError('Expected one cached carrier mask')
+    # The merged-output prototype exposes the same cached next level to
+    # its caller. Corrupt both copies for this fault control.
+    expected_masks = 2 if '    output wire        lvl_next,' in source else 1
+    if source.count(carrier_mask) != expected_masks:
+        raise ValueError('Unexpected cached carrier mask count')
     verify(output, 'pending-uncarried', source.replace(carrier_mask, 'nlvx[0]'),
            properties, '-seq 8', 'model found: FAIL!', configurations=(1,))
     carrier_properties = (ROOT / 'formal/props/tx_carrier_effect.vh').read_text()

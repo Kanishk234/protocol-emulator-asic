@@ -2135,3 +2135,24 @@ the physical repair target in project configuration. The 20 ns clock,
 hold targets, electrical limits and signoff acceptance remain fixed.
 The experiment must demonstrate improvement after extraction before
 adoption. Main production configuration remains at its qualified value.
+
+## D-195: Prototype merging pin-output mode selection before registers (2026-12-03)
+
+General need: shorten the programmable pad-feedback path while preserving
+the existing cycle-by-cycle output and configuration-write behavior.
+The prototype exposes the next output levels from the native TX and
+BITSYNC primitives, predicts the post-write mode from the existing
+configuration write, and registers the selected A level and complementary
+N level including SE0. The selected values become visible at the same
+edges as the existing cached outputs. No protocol-specific operation or
+instruction encoding is added.
+
+Qualified full/lean output-transform proofs, the separate post-write
+mode prediction proofs, a rejected SE0 fault and 35 chip cases passed
+locally. The transform proof assumes the next-mode correspondence that
+the separate mode proof establishes. Generic area is approximately
+unchanged. Mode-launched cones shorten, while new output-register paths
+remain long. Physical benefit is unproven. The separate diagnostic stages
+this single output-register optimization across four source files over
+c11d369, retaining the required host guard and all physical acceptance
+settings. Main production RTL adoption awaits physical qualification.

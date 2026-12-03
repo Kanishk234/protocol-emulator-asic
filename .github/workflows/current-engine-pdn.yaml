@@ -1,0 +1,57 @@
+name: current-engine-pdn
+run-name: Current official engine PDN check on ${{ inputs.target_ref }}
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: Exact candidate commit to check (not a qualification claim)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  pdn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install official prerequisites
+        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9
+        with:
+          packages: librsvg2-bin pngquant ghdl-llvm
+          version: tinytapeout_gds_action
+      - name: Check out the support-tools revision from failed official run
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 53ac72e47ea11d042505263ca35e0a7683d12a86
+          path: tt
+      - name: Install current official engine and validate derived abstract
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install -r tt/requirements.txt librelane==3.1.0.dev8
+          python scripts/ci/sram_pdn_abstract.py --output build/verified-sram-pdn.lef
+          cmp src/sram_pdn.lef build/verified-sram-pdn.lef
+          python tt/tt_tool.py --create-user-config --pdk ihp-sg13cmos5l
+      - name: Run unchanged native flow through power-grid generation
+        run: |
+          source .venv/bin/activate
+          python -m librelane --dockerized --docker-no-tty --pdk ihp-sg13cmos5l \
+            --run-tag current-pdn --force-run-dir "$PWD/runs/current-pdn" \
+            --to OpenROAD.GeneratePDN src/config_merged.json
+      - name: Upload inputs and PDN evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: current-engine-pdn
+          path: |
+            runs/current-pdn/
+            src/config_merged.json
+            src/sram_pdn.lef
+            build/verified-sram-pdn.lef

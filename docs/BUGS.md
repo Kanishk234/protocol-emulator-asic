@@ -665,3 +665,12 @@ matching maintained helper, added an import/interface packaging regression,
 and reran the branch's own integration CLI: full/lean proof and cover all
 pass. This was a publication dependency error; main helper and RTL are
 unchanged. Current maintained helper suite passes67/67.
+
+### December 3 — Read-only timing audit requested a Docker TTY in CI
+
+Audit47231546777 stopped before STA with `the input device is not a TTY`.
+LibreLane's eager --dockerized callback runs before later options, so putting
+--docker-no-tty after it does not disable terminal allocation. Reuse the
+existing screen invocation helper, which puts no-TTY first. Corrected the
+same ordering in the unused standalone PDN diagnostic. Official GDS and its
+signoff results are unaffected; no timing result came from this failed audit.

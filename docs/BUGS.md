@@ -572,3 +572,89 @@ Candidate-branch formal run 44871062203 stopped with an elaboration error in RX 
 ### NEC L3 capture probed the wrong pad bus
 
 The NEC repeat test drove ui0 and checked the resulting EVENT, but its unused capture probe read bit zero of the bidirectional pad bus. The test now records ui0 and checks the captured repeat with the installed sigrok NEC decoder. The EVENT check remains in place.
+
+### Host halted-write requirement and RTL disagree
+
+The F-HOST-1 review found that the host decoder gates slot writes with the
+target lane's RUN bit, but pin configuration strobes and host SRAM requests
+have no equivalent RUN check. A scratch Icarus SPI probe using the native
+host harness ran lane 0, confirmed its slot write was dropped, observed a
+pin configuration strobe, and read back a newly written SRAM word while
+lane 0 was still running. This reproduces the mismatch with Architecture
+§9. F-HOST-1 stays open. No fix has landed. Before changing hardware,
+identify the affected lanes for shared SRAM and pin units and audit any
+existing firmware that writes these resources while a lane is running.
+
+The follow-up audit found that `tools/host/host.py:load_sequence` halts all
+lanes before pin configuration and SRAM initialization, then starts the
+loaded lanes. The independent model accepts direct SRAM writes during
+RUN, consistent with the reproduced RTL behavior. The loader and direct
+register interface therefore exercise different policies. A global halt
+guard would enforce a conservative policy for shared writes, but it
+would affect direct SPI clients and needs a contract decision plus fresh
+hardware qualification.
+
+### Basys 3 reset reaches the BRAM enable asynchronously
+
+Vivado 2025.2 DRC REQP-1840 flagged that the async-assert reset synchronizer
+fed the block RAM enable through the SRAM wrapper. The board adapter
+follow-up adds a synchronous core reset stage and retains immediate pad
+disable in reset. The behavioral board smoke passed. A fresh routed
+Vivado run is pending to verify removal of the warning and retain timing.
+
+The routed reset follow-up completed with zero DRC findings and no
+REQP-1840. The 50 MHz timing report and bitstream hashes are recorded in
+the Basys 3 evidence report.
+
+A direct model probe distinguished the two cases. With lane 0 running,
+the model rejects a pin-configuration write while the native SPI RTL
+emits its write strobe. Both the model and RTL accept and return the
+new SRAM word. Pin configuration therefore already has a model/RTL
+mismatch. SRAM requires a shared-resource policy decision in addition
+to any RTL and model update.
+
+A scratch all-lanes-halted guard passed an Icarus SPI check for halted
+pin configuration and SRAM writes, rejection during RUN, live SRAM
+readback, and writes succeeding after halt. The same test fails on
+native RTL at the live pin-configuration strobe. The prototype also
+suppresses and discards a pending SRAM write if RUN is asserted before
+its rotation slot. The SPI check does not exercise that pending-write
+race. This is evidence for a possible policy, pending review of the
+shared-resource contract and physical qualification.
+
+A separate induction check abstracted decoded SPI commands and proved
+that the scratch guard suppresses live pin strobes and SRAM write commits.
+It also proved that a pending write observed during RUN is cleared by the
+next clock. Removing the discard branch produced a counterexample in the
+three-step check. This extends the scratch evidence while the policy is
+under review.
+
+The audited SRAM test writers initialize memory before RUN or after
+reset. The chip-level rotation test does depend on live host reads while
+lane routines use SRAM, and it passed on the scratch halted-write guard.
+No audited production loader depended on live SRAM writes. This audit
+covers the checked-in loader and named tests, with arbitrary external SPI
+clients still outside the evidence.
+
+### December 3 follow-up on shared host-write enforcement
+
+D-193's all-lanes-halted shared-write policy was approved. The guard,
+matching independent model and policy-aware tests are staged on
+tripwire/host-halt-policy and included in the isolated combined
+physical candidates. Both formal parameter profiles, guard-removal
+controls, host SPI tests, protocol replay and SRAM rotation passed.
+The issue stays open on main until adoption and physical qualification.
+The original one-unit I2C STOP recovery limitation remains documented;
+the guarded firmware is the qualified recovery personality.
+
+### December 3 — Merged-output candidate missed strict CI interface checks
+
+Symptom: lint47197304817 and both RTL jobs of unit47197304710 fail. Root cause: old cached levels are intentionally unused in merged-output mode; the pin testbench also omitted the new bitsync_next input. Exact-chip strict lint and the unit build caught these issues before any failing functional assertion. The candidate explicitly accounts for retained alternate-mode wires, and the compatibility harness detects the new interface, supplies the post-write mode and enables the production merged/cache parameters. Lean/full local Verilator suites each pass60/60, with zero failures/skips. Required CI rerun remains pending.
+
+### December 3 — Updated official engine rejects conservative SRAM LEF obstruction overlaps
+
+Symptom: official GDS47197304610 stops at GeneratePDN, with PSM-0069 VPWR and four PSM-0043 SRAM Metal4 overlap markers. Root cause: the dev4 screen and the now-dev8 official action use different physical engines/PDKs; the newer checker rejects the full-height stripes crossing conservative LEF OBS bands. Actual GDS geometry checks find those four apertures empty with0.21µm clearance. D-196 proposes a separately generated LEF, retaining vendor files and all checks. Local geometry/fault controls cover the proposed correction; actual current-engine PDN and full official signoff are still required.
+
+### December 3 — Historical status proof fixture was coupled to current production RTL
+
+Formal47197304687 failed at the original source-hash guard before reaching the candidate queue proof. The historical failing-control reconstruction incorrectly assumed the current checkout was one of two old source hashes. Keep the original source as a hash-checked immutable input fixture and prove the actual current queue separately. Original failing baseline and three semantic mutations remain required counterexamples. Exact candidate queue proof/cover and full/lean unit integration proof/cover pass locally; CI rerun pending. This is a runner binding defect, not a newly observed proof counterexample.

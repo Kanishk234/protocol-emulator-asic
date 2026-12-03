@@ -2124,3 +2124,43 @@ D-192follow-up: [source-extracted queue and actual full-unit integration proofs]
 D-192validation update: the exact scratch patch also passes55/55whole-chip protocol/showcase/metamorphic checks under Verilator, with no failures/skips. This completes the current local functional/formal candidate checkpoint; physical screening and official requalification remain open. No source adoption.
 
 D-192physical trial preparation: isolate the one-file patch while preserving exact qualified src/config.json, info.yaml, SRAM and official job bytes. The manual status-merge-screen workflow uses reviewed current support-tools0922544 (15commits beyond9d13ff3; no CMOS5L hardening/template/requirements delta), the same LibreLane3.1.0.dev4/PDK89d42ee/container/OpenROAD identities, and the existing native Classic insertion. Stop at final pre-routing STA; repeat read-only corner audits with native PnR and stock signoff constraints. Require positive actual functional reserve, unchanged all-path timing gates including50psfast hold, zero electrical/antenna violations and qualified-scope overflow evidence. No physical result yet. This is a prepared trial, not a new physical recipe, source adoption or change to signoff policy. [Readiness and user-run commands](reports/PHASE3_STATUS_MERGE_SCREEN_READY.md).
+
+## D-194: Experiment with positive global-route setup repair reserve (2026-11-30)
+
+The active-gating official result has -1.308344 ns extracted setup WNS,
+while its stock global-route setup repair makes no moves because its
+estimated setup passes. A separate diagnostic requests 1.5 ns of setup
+repair margin through GRT_RESIZER_SETUP_SLACK_MARGIN. This changes only
+the physical repair target in project configuration. The 20 ns clock,
+hold targets, electrical limits and signoff acceptance remain fixed.
+The experiment must demonstrate improvement after extraction before
+adoption. Main production configuration remains at its qualified value.
+
+## D-195: Prototype merging pin-output mode selection before registers (2026-12-03)
+
+General need: shorten the programmable pad-feedback path while preserving
+the existing cycle-by-cycle output and configuration-write behavior.
+The prototype exposes the next output levels from the native TX and
+BITSYNC primitives, predicts the post-write mode from the existing
+configuration write, and registers the selected A level and complementary
+N level including SE0. The selected values become visible at the same
+edges as the existing cached outputs. No protocol-specific operation or
+instruction encoding is added.
+
+Qualified full/lean output-transform proofs, the separate post-write
+mode prediction proofs, a rejected SE0 fault and 35 chip cases passed
+locally. The transform proof assumes the next-mode correspondence that
+the separate mode proof establishes. Generic area is approximately
+unchanged. Mode-launched cones shorten, while new output-register paths
+remain long. Physical benefit is unproven. The separate diagnostic stages
+this single output-register optimization across four source files over
+c11d369, retaining the required host guard and all physical acceptance
+settings. Main production RTL adoption awaits physical qualification.
+
+## D-196: Derive GDS-checked SRAM PDN apertures for the updated official engine (2026-12-03)
+
+Official run47197304610 uses LibreLane3.1.0.dev8, support-tools53ac72e47ea11d042505263ca35e0a7683d12a86 and PDK e73adb4045731ddec21634146d536380057f6a26. The earlier green screen47183695685 used dev4/PDK89d42ee. The new run fails at GeneratePDN with four PSM-0043 Metal4 overlaps and fatal PSM-0069 VPWR connectivity. They lie in the documented conservative LEF obstruction bands between VDD! and VDDARRAY!, which are intentionally tied to VPWR.
+
+General need: represent the real empty routing space accurately when the macro's reviewed same-net power stripes cross it. Preserve the original vendor LEF, GDS, timing and circuit models. Generate a separate src/sram_pdn.lef that replaces exactly four horizontal obstruction rectangles with two rectangles apiece, opening only each 2.1µm stripe intersection at local y39.085..45.205. Removed abstract area is51.408µm². All pin definitions and other obstruction lines remain byte-identical. Geometry generation pins the vendor hashes, checks the exact macro placement/stripe configuration, and verifies no real hierarchical GDS Metal4(50/0) within0.21µm of any removed rectangle. Fault controls reject actual metal and modified vendor inputs.
+
+The sole project-config delta selects that derived LEF. Power-grid checking, 20ns clock, timing/electrical/antenna/DRC/LVS gates and official workflow jobs remain unchanged. No logical hardware or silicon geometry is added. The user authorized necessary project configuration fixes on December3. This is an isolated physical experiment requiring fresh current-engine PDN validation and complete official qualification before adoption; the old screen does not establish current-engine closure. The historical qualified-input audit remains strict until new qualification evidence exists.

@@ -1,0 +1,100 @@
+name: phase3-netlist-replay
+run-name: Phase 3 showcases on official GDS ${{ inputs.official_run }}
+# Port-level showcases and independent peer on the exact successful official netlist.
+on:
+  workflow_dispatch:
+    inputs:
+      official_run:
+        description: Successful official GDS run ID
+        required: true
+        default: '47200778860'
+      expected_branch:
+        description: Exact source branch of the official run
+        required: true
+        default: tripwire/d195-merged-pad-official
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [memory, personalities, captures, metamorphic, peer]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select official source revision
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.official_run }}
+          EXPECTED_BRANCH: ${{ inputs.expected_branch }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          mkdir -p build/phase3-replay
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > build/phase3-replay/source-run.json
+          jq -e --arg branch "$EXPECTED_BRANCH" '.status == "completed" and .conclusion == "success" and .head_branch == $branch and .path == ".github/workflows/gds.yaml"' build/phase3-replay/source-run.json
+          echo "sha=$(jq -r .head_sha build/phase3-replay/source-run.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          path: candidate
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.official_run }}
+      - name: Read submission PDK
+        run: |
+          jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
+          echo "PDK=$(jq -r .PDK submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install simulation tools
+        run: |
+          pip install -r candidate/test/requirements.txt
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          curl --fail --location -o "$RUNNER_TEMP/iverilog.deb" https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          dpkg-deb -x "$RUNNER_TEMP/iverilog.deb" "$RUNNER_TEMP/iverilog-13"
+          echo "$RUNNER_TEMP/iverilog-13/usr/bin" >> "$GITHUB_PATH"
+      - name: Replay exact-source Phase 3 showcases
+        env:
+          GROUP: ${{ matrix.group }}
+          EXPECTED_BRANCH: ${{ inputs.expected_branch }}
+        run: |
+          export IVERILOG_VPI_MODULE_PATH="$RUNNER_TEMP/iverilog-13/usr/lib/ivl"
+          export COMPILE_ARGS="-B $IVERILOG_VPI_MODULE_PATH -DFUNCTIONAL -DGL_TEST -DSIM"
+          unset TRIPWIRE_SKIP_SIGROK TESTCASE COCOTB_TESTCASE COCOTB_RESOLVE_X
+          python candidate/tools/gen/gen.py --check
+          PYTHONPATH=candidate/tools python -m capture_replay --fetch
+          python scripts/ci/phase3_replay.py prepare --expected-branch "$EXPECTED_BRANCH"
+          python scripts/ci/phase3_replay.py run --group "$GROUP"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phase3-${{ matrix.group }}
+          path: build/phase3-replay/
+  aggregate:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: phase3-*
+          path: build/phase3-shards
+      - run: python3 scripts/ci/phase3_replay.py aggregate --output build/phase3-replay/full-suite
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phase3-showcase-suite
+          path: build/phase3-replay/full-suite/

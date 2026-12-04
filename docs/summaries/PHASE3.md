@@ -1,6 +1,6 @@
 # Phase 3: showcase firmware and deeper verification
 
-**Status: in progress.** Entry is qualified Phase 2 hardware plus green cleanup CI on 82fef00 (test 44261361247, unit 44261361115, lint 44261361015, docs 44261360970, repo-audit 44261361423; nightly 44346919822).
+**Status: final acceptance.** All 11 exit items have passing evidence, including official main GDS 47246278170, positive functional setup/hold audit 47268837447, formal and the complete Python/Icarus/Verilator unit workflow. Refreshed main-netlist replay workflows 47269784566 and 47269784558 are running because four compiler inputs differ from the earlier replay receipt. Phase 3 will close after they pass and all required main CI is green. The qualified physical design is unchanged; Phase 4 has not started.
 
 ## Goal
 
@@ -18,7 +18,7 @@ The memory is SRAM-backed and volatile, writes commit immediately, and EEPROM wr
 
 ## Next
 
-Continue actual RTL formal proofs and the remaining decoder/compiler/FPGA gates; finite L4coverage now passes under the approved D-191timing premises; three recorded UART/I2C/SPI replays now pass and the UART multicast showcase now passes on existing units. The PS/2 malformed-frame/raw-capture audit and WS2812/DShot evidence review now close the combined functional protocol checkpoint. Standard/overdrive 1-Wire and SPI memory now pass model/RTL/exact-netlist checks in their declared scopes. Continue the actual integrated SRAM-rotation proof: arbitration lives in trw_chip plus lane/host enable gating; trw_sram only wraps the macro. Prove those actual logic cones and their composition rather than a copied standalone arbiter. Other phase checklist items remain authoritative and unchecked until their full requirements pass.
+Collect the current-source 22-protocol and 28-showcase replay receipts, then complete the phase-end evidence publication and verify main CI. The official main netlist and routed ODB are byte-identical to the qualified candidate. GDS differs only in its timestamp records; SPEF differs only in DATE. The fresh extracted audit reproduces all corner slack and +0.359268 ns slow functional setup reserve. No new physical experiment is needed.
 
 **Takeaway:** the qualified chip can gain a memory-device personality through firmware; Phase 3 is adding software and evidence, not reopening physical closure by default.
 
@@ -134,3 +134,7 @@ hardware experiment is part of this integration.
 ## Main formal acceptance — December 4
 
 The qualified core is now on main. Its required scoped formal checks passed in run 47246278262, with exact source bindings and proof assumptions reviewed in the acceptance receipt. The formal exit box is checked; 10 of 11 exit boxes are now marked passed. This is not whole-chip formal verification. The first integrated unit run exposed an omitted policy-aware host test; restored checks pass 7/7 on both simulators and are pushed at 258f1f4. Final full unit CI and official GDS 47246278170 remain required. No new hardware change was made for that test correction.
+
+## Official main GDS acceptance — December 4
+
+All four jobs in official main run 47246278170 pass. Required violation counts are zero; all 10 prechecks and 3 gate-level smoke tests pass. Detailed routing took 1h22m15s. Read-only audit 47268837447 passes with +0.359268 ns slow functional setup reserve and +0.146527 ns fast hold. [The main receipt](../reports/phase3_main_official_green_47246278170.json) records source/artifact identity and the timestamp-only GDS/SPEF differences. Final current-compiler protocol/showcase replay receipts remain pending; no phase completion claim yet.

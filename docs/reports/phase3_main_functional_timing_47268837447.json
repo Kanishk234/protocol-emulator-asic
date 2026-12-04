@@ -1,0 +1,51 @@
+{
+  "official_run": 47246278170,
+  "source_sha": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
+  "input_sha256": {
+    "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/runs/wokwi/56-odb-cellfrequencytables/tt_um_tripwire.odb": "ae7ba339e3cf72de413d112a14f994226ceec4b27b9aa775e0528637528816a7",
+    "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/runs/wokwi/55-openroad-fillinsertion/tt_um_tripwire.nl.v": "84c8f0085091ffebe18b83969f9fd4520014740488f62a643ac0d240f5dded1b",
+    "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/runs/wokwi/57-openroad-rcx/nom/tt_um_tripwire.nom.spef": "0e3f8c4d72b0759040d17c521a0f3bc0bbf4e681751d07228b6f4446fdfcd727"
+  },
+  "functional_setup": {
+    "nom_fast_1p32V_m40C": {
+      "corner": "nom_fast_1p32V_m40C",
+      "worst_reported_setup_slack_ns": 11.726777,
+      "reported_paths": 25,
+      "endpoint_inventory": {
+        "FLOP_DATA_ENDPOINTS": 2435,
+        "OUTPUT_ENDPOINTS": 24
+      },
+      "scope": "Flop/output path reports only; ordinary all-endpoint checks still required",
+      "official_signoff": false,
+      "report_sha256": "603302c1f26fbd8c35c37a5c6b9349e6fbc3d167953d464d57fac1285b2b886f"
+    },
+    "nom_slow_1p08V_125C": {
+      "corner": "nom_slow_1p08V_125C",
+      "worst_reported_setup_slack_ns": 0.359268,
+      "reported_paths": 25,
+      "endpoint_inventory": {
+        "FLOP_DATA_ENDPOINTS": 2435,
+        "OUTPUT_ENDPOINTS": 24
+      },
+      "scope": "Flop/output path reports only; ordinary all-endpoint checks still required",
+      "official_signoff": false,
+      "report_sha256": "7cdd6e2e2f15b64a0f0fb6ab48ebe5d1d4db64ca534909fe36a3069b23ea2e16"
+    },
+    "nom_typ_1p20V_25C": {
+      "corner": "nom_typ_1p20V_25C",
+      "worst_reported_setup_slack_ns": 7.594975,
+      "reported_paths": 25,
+      "endpoint_inventory": {
+        "FLOP_DATA_ENDPOINTS": 2435,
+        "OUTPUT_ENDPOINTS": 24
+      },
+      "scope": "Flop/output path reports only; ordinary all-endpoint checks still required",
+      "official_signoff": false,
+      "report_sha256": "3a7363feb24525b35e0e9474e241844481e839293645b881766d59752844c223"
+    }
+  },
+  "failures": [],
+  "passed": true,
+  "read_only": true,
+  "official_workflow_changed": false
+}

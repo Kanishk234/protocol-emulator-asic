@@ -3,18 +3,17 @@
 The integrated core and project configuration match all 36 physical inputs of
 [official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
 qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official
-GDS, precheck, gate-level test and viewer jobs passed. The main-branch official
-[run47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) and the complete unit suite must still pass before Phase 3 closes. Main formal 47246278262 has passed; its required-property scope review is recorded in [the formal acceptance receipt](reports/phase3_main_formal_acceptance.json).
+GDS, precheck, gate-level test and viewer jobs passed. The [main official run 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) also passes all four jobs. [Its acceptance receipt](reports/phase3_main_official_green_47246278170.json) records zero required violations, routing 1h22m15s and successful read-only extracted timing audit 47268837447. Formal and the complete unit suite pass on main `0f4f57c`. Final protocol/showcase replay refreshes 47269784566/47269784558 remain in progress because four compiler source files differ from the old replay inputs; Phase 3 is not declared complete yet.
 
-| Measurement | Qualified candidate result |
+| Measurement | Qualified main result |
 |---|---:|
 | Slow functional setup reserve | +0.359268 ns |
 | Fast hold slack | +0.146526906 ns |
 | Aggregate setup worst slack | 0 ns; positive reserve is measured separately |
 | Timing, electrical, power-grid, routing/KLayout DRC, antenna and LVS violations | 0 |
 | Raw Magic abstract overlaps | 0; full Magic DRC remains excluded by D-185 |
-| Full protocol replay | 22/22 passed, no failures/skips |
-| Additional Phase 3 showcases | 28/28 passed, no selected failures/skips |
+| Full protocol replay | Earlier receipt: 22/22; current-source refresh running |
+| Additional Phase 3 showcases | Earlier receipt: 28/28; current-source refresh running |
 
 The [current input manifest](reports/phase3_integrated_physical_manifest.json)
 binds the exact source/configuration to official, extracted-timing and routed

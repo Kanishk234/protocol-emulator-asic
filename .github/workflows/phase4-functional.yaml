@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        block: [lane, chan]
+        block: [lane, chan, pin]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -30,6 +30,9 @@ jobs:
           D=${OSS_CAD_SUITE_TAG//-/}
           curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
           tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install system Icarus for Python ABI compatibility
+        if: matrix.simulator == 'icarus'
+        run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Prepare project venv
         run: scripts/setup_venv.sh
       - name: Collect executed native bins
@@ -42,7 +45,13 @@ jobs:
           mkdir -p build/phase4-functional
           export FUNCTIONAL_COVERAGE_JSON="$GITHUB_WORKSPACE/build/phase4-functional/coverage.json"
           export TRIPWIRE_FUNCTIONAL_RESULT="$FUNCTIONAL_COVERAGE_JSON"
-          make -C "test_internal/$BLOCK" "SIM=$SIMULATOR" \
+          export TRIPWIRE_PIN_FUNCTIONAL_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          trap 'tail -n 80 build/phase4-functional/run.log' ERR
+          if [ "$SIMULATOR" = icarus ]; then
+            test "$(command -v iverilog)" = /usr/bin/iverilog
+            test "$(command -v vvp)" = /usr/bin/vvp
+          fi
+          make -C "test_internal/$BLOCK" "SIM=$SIMULATOR" FULL=1 \
             COCOTB_TEST_MODULES=test_functional_coverage \
             "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
             "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \

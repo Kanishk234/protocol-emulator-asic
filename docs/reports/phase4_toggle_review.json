@@ -1,0 +1,1865 @@
+{
+  "scope": "Native toggle points per simulation run; hierarchy/parameter identity preserved. No cross-run bit pooling; initialization transitions are included. Quantitative review, not functional or toggle closure.",
+  "coverage_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "runs": {
+    "chip": {
+      "direction_points": 26312,
+      "direction_hits": 22512,
+      "bit_pairs": 13156,
+      "bidirectional_bits": 11224,
+      "per_file": {
+        "src/trw_alu.v": {
+          "total": 324,
+          "hit": 323,
+          "zero_examples": [
+            {
+              "line": 26,
+              "signal": "emask[0]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            }
+          ]
+        },
+        "src/trw_chan_port.v": {
+          "total": 1398,
+          "hit": 1256,
+          "zero_examples": [
+            {
+              "line": 115,
+              "signal": "drop_inc:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            },
+            {
+              "line": 115,
+              "signal": "drop_inc:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            },
+            {
+              "line": 115,
+              "signal": "drop_inc:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N7"
+            },
+            {
+              "line": 115,
+              "signal": "drop_inc:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N7"
+            },
+            {
+              "line": 119,
+              "signal": "count_base[0]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            },
+            {
+              "line": 119,
+              "signal": "count_base[0]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            },
+            {
+              "line": 119,
+              "signal": "count_base[1]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            },
+            {
+              "line": 119,
+              "signal": "count_base[1]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab.u_c*",
+              "page": "v_toggle/trw_chan_port__N5"
+            }
+          ]
+        },
+        "src/trw_chan_prod.v": {
+          "total": 88,
+          "hit": 88,
+          "zero_examples": []
+        },
+        "src/trw_chip.v": {
+          "total": 3184,
+          "hit": 2756,
+          "zero_examples": [
+            {
+              "line": 116,
+              "signal": "l_wd[10]:0->1",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[10]:1->0",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[11]:0->1",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[11]:1->0",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[15]:0->1",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[15]:1->0",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[8]:0->1",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            },
+            {
+              "line": 116,
+              "signal": "l_wd[8]:1->0",
+              "hierarchy": "tb_chip.u_chip",
+              "page": "v_toggle/trw_chip"
+            }
+          ]
+        },
+        "src/trw_fabric.v": {
+          "total": 1356,
+          "hit": 1170,
+          "zero_examples": [
+            {
+              "line": 21,
+              "signal": "p_tok[16]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 21,
+              "signal": "p_tok[16]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[0]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[0]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[1]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[1]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[2]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            },
+            {
+              "line": 31,
+              "signal": "clr_dropped[2]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_fab",
+              "page": "v_toggle/trw_fabric"
+            }
+          ]
+        },
+        "src/trw_host.v": {
+          "total": 2218,
+          "hit": 1778,
+          "zero_examples": [
+            {
+              "line": 101,
+              "signal": "o_ln[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[9]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[9]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 102,
+              "signal": "o_hi[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 102,
+              "signal": "o_hi[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            }
+          ]
+        },
+        "src/trw_lane.v": {
+          "total": 4346,
+          "hit": 3968,
+          "zero_examples": [
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[5]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[5]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[10].s[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[10].s[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[10].s[12]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[10].s[12]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_lane",
+              "page": "v_toggle/trw_lane"
+            }
+          ]
+        },
+        "src/trw_pin_bs.v": {
+          "total": 2328,
+          "hit": 1892,
+          "zero_examples": [
+            {
+              "line": 113,
+              "signal": "txoff:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 113,
+              "signal": "txoff:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[24]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[24]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 121,
+              "signal": "f_start_ungated:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 121,
+              "signal": "f_start_ungated:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 122,
+              "signal": "hsync_ungated:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 122,
+              "signal": "hsync_ungated:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            }
+          ]
+        },
+        "src/trw_pin_cfg.v": {
+          "total": 1714,
+          "hit": 1592,
+          "zero_examples": [
+            {
+              "line": 158,
+              "signal": "wdata_odd[14]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[14]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[15]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[15]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 204,
+              "signal": "g_word[0].g_stored.g_bit[11].g_latch.q:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 204,
+              "signal": "g_word[0].g_stored.g_bit[11].g_latch.q:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 204,
+              "signal": "g_word[0].g_stored.g_bit[12].g_latch.q:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 204,
+              "signal": "g_word[0].g_stored.g_bit[12].g_latch.q:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            }
+          ]
+        },
+        "src/trw_pin_io.v": {
+          "total": 136,
+          "hit": 126,
+          "zero_examples": [
+            {
+              "line": 17,
+              "signal": "pads[12]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[12]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[13]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[13]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[14]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[14]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[3]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[3]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            }
+          ]
+        },
+        "src/trw_pin_rx.v": {
+          "total": 1018,
+          "hit": 984,
+          "zero_examples": [
+            {
+              "line": 130,
+              "signal": "smp_lost:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 130,
+              "signal": "smp_lost:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 134,
+              "signal": "fw[15]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 134,
+              "signal": "fw[15]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 135,
+              "signal": "fc[4]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 135,
+              "signal": "fc[4]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 144,
+              "signal": "fw_b[15]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 144,
+              "signal": "fw_b[15]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            }
+          ]
+        },
+        "src/trw_pin_tx.v": {
+          "total": 3508,
+          "hit": 2803,
+          "zero_examples": [
+            {
+              "line": 100,
+              "signal": "c_oe:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 100,
+              "signal": "c_oe:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 110,
+              "signal": "h_setn:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 110,
+              "signal": "h_setn:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 110,
+              "signal": "h_setn:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 110,
+              "signal": "h_setn:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 121,
+              "signal": "er[6]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 121,
+              "signal": "er[6]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            }
+          ]
+        },
+        "src/trw_pin_unit.v": {
+          "total": 1972,
+          "hit": 1333,
+          "zero_examples": [
+            {
+              "line": 100,
+              "signal": "carrier[0]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[0]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[12]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[12]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_unit[*].u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1"
+            }
+          ]
+        },
+        "src/trw_pins.v": {
+          "total": 308,
+          "hit": 233,
+          "zero_examples": [
+            {
+              "line": 34,
+              "signal": "n_oe[2]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 34,
+              "signal": "n_oe[3]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[12]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[12]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            }
+          ]
+        },
+        "src/trw_slots.v": {
+          "total": 1922,
+          "hit": 1744,
+          "zero_examples": [
+            {
+              "line": 29,
+              "signal": "k[54]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[54]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[55]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[55]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[58]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[58]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[59]:0->1",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            },
+            {
+              "line": 29,
+              "signal": "k[59]:1->0",
+              "hierarchy": "tb_chip.u_chip.g_lane[*].u_slots",
+              "page": "v_toggle/trw_slots"
+            }
+          ]
+        },
+        "src/trw_spi.v": {
+          "total": 302,
+          "hit": 288,
+          "zero_examples": [
+            {
+              "line": 25,
+              "signal": "wr_addr[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[11]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[11]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[9]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[9]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 28,
+              "signal": "rd_addr[10]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 28,
+              "signal": "rd_addr[10]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            }
+          ]
+        },
+        "src/trw_sram.v": {
+          "total": 92,
+          "hit": 92,
+          "zero_examples": []
+        },
+        "src/trw_sync.v": {
+          "total": 98,
+          "hit": 86,
+          "zero_examples": [
+            {
+              "line": 11,
+              "signal": "d[3]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 11,
+              "signal": "d[3]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 11,
+              "signal": "d[7]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 11,
+              "signal": "d[7]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 12,
+              "signal": "q[3]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 12,
+              "signal": "q[3]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 12,
+              "signal": "q[7]:0->1",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            },
+            {
+              "line": 12,
+              "signal": "q[7]:1->0",
+              "hierarchy": "tb_chip.u_chip.u_sync",
+              "page": "v_toggle/trw_sync"
+            }
+          ]
+        }
+      }
+    },
+    "pin-full": {
+      "direction_points": 7426,
+      "direction_hits": 5953,
+      "bit_pairs": 3713,
+      "bidirectional_bits": 2943,
+      "per_file": {
+        "src/trw_pin_bs.v": {
+          "total": 2328,
+          "hit": 1879,
+          "zero_examples": [
+            {
+              "line": 116,
+              "signal": "tb[0]:0->1",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[0]:1->0",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[13]:0->1",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[13]:1->0",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[14]:0->1",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[14]:1->0",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[15]:0->1",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            },
+            {
+              "line": 116,
+              "signal": "tb[15]:1->0",
+              "hierarchy": "tb_pin.u_unit.g_bs.u_bs",
+              "page": "v_toggle/trw_pin_bs__U1_UB1"
+            }
+          ]
+        },
+        "src/trw_pin_cfg.v": {
+          "total": 1204,
+          "hit": 977,
+          "zero_examples": [
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[0]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[0]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[12]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[13]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[13]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[14]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[14]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            },
+            {
+              "line": 105,
+              "signal": "g_sample_delta.next_period[15]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg"
+            }
+          ]
+        },
+        "src/trw_pin_io.v": {
+          "total": 136,
+          "hit": 113,
+          "zero_examples": [
+            {
+              "line": 17,
+              "signal": "pads[10]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[11]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[12]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[13]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[14]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[15]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[18]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[19]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            }
+          ]
+        },
+        "src/trw_pin_rx.v": {
+          "total": 1018,
+          "hit": 844,
+          "zero_examples": [
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[13]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[13]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[5]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[5]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[6]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[6]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[7]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[7]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            }
+          ]
+        },
+        "src/trw_pin_tx.v": {
+          "total": 1754,
+          "hit": 1383,
+          "zero_examples": [
+            {
+              "line": 114,
+              "signal": "h_d[10]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[10]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[11]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[11]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[6]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[6]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[7]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[7]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__F1_U1"
+            }
+          ]
+        },
+        "src/trw_pin_unit.v": {
+          "total": 986,
+          "hit": 757,
+          "zero_examples": [
+            {
+              "line": 100,
+              "signal": "carrier[13]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[13]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[14]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[14]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[15]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[15]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[20]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[20]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__pi1"
+            }
+          ]
+        }
+      }
+    },
+    "pin-lean": {
+      "direction_points": 4404,
+      "direction_hits": 3009,
+      "bit_pairs": 2202,
+      "bidirectional_bits": 1478,
+      "per_file": {
+        "src/trw_pin_cfg.v": {
+          "total": 510,
+          "hit": 448,
+          "zero_examples": [
+            {
+              "line": 158,
+              "signal": "wdata_even[13]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_even[13]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_even[15]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_even[15]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[13]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[13]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[14]:0->1",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            },
+            {
+              "line": 158,
+              "signal": "wdata_odd[14]:1->0",
+              "hierarchy": "tb_pin.u_cfg",
+              "page": "v_toggle/trw_pin_cfg__F0"
+            }
+          ]
+        },
+        "src/trw_pin_io.v": {
+          "total": 136,
+          "hit": 112,
+          "zero_examples": [
+            {
+              "line": 17,
+              "signal": "pads[10]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[11]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[12]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[13]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[14]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[15]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[17]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            },
+            {
+              "line": 17,
+              "signal": "pads[18]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_io",
+              "page": "v_toggle/trw_pin_io"
+            }
+          ]
+        },
+        "src/trw_pin_rx.v": {
+          "total": 1018,
+          "hit": 852,
+          "zero_examples": [
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[13]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[13]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[5]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[5]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[6]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[6]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[7]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            },
+            {
+              "line": 111,
+              "signal": "g_fractional_rx_timer.per_hi[7]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_rx",
+              "page": "v_toggle/trw_pin_rx"
+            }
+          ]
+        },
+        "src/trw_pin_tx.v": {
+          "total": 1754,
+          "hit": 1154,
+          "zero_examples": [
+            {
+              "line": 114,
+              "signal": "h_d[10]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[10]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[11]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[11]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[5]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[5]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[6]:0->1",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            },
+            {
+              "line": 114,
+              "signal": "h_d[6]:1->0",
+              "hierarchy": "tb_pin.u_unit.u_tx",
+              "page": "v_toggle/trw_pin_tx__U1"
+            }
+          ]
+        },
+        "src/trw_pin_unit.v": {
+          "total": 986,
+          "hit": 443,
+          "zero_examples": [
+            {
+              "line": 100,
+              "signal": "carrier[0]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[0]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[10]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[10]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[11]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[11]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[12]:0->1",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            },
+            {
+              "line": 100,
+              "signal": "carrier[12]:1->0",
+              "hierarchy": "tb_pin.u_unit",
+              "page": "v_toggle/trw_pin_unit__UB1_U1_UD1_UC1"
+            }
+          ]
+        }
+      }
+    },
+    "host": {
+      "direction_points": 2936,
+      "direction_hits": 2242,
+      "bit_pairs": 1468,
+      "bidirectional_bits": 1070,
+      "per_file": {
+        "src/trw_chan_prod.v": {
+          "total": 88,
+          "hit": 76,
+          "zero_examples": [
+            {
+              "line": 25,
+              "signal": "tok[0]:0->1",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[0]:1->0",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[10]:0->1",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[10]:1->0",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[15]:0->1",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[15]:1->0",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[2]:0->1",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            },
+            {
+              "line": 25,
+              "signal": "tok[2]:1->0",
+              "hierarchy": "tb_host.u_hin",
+              "page": "v_toggle/trw_chan_prod"
+            }
+          ]
+        },
+        "src/trw_host.v": {
+          "total": 2218,
+          "hit": 1736,
+          "zero_examples": [
+            {
+              "line": 101,
+              "signal": "o_ln[10]:0->1",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[10]:1->0",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[11]:0->1",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[11]:1->0",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[9]:0->1",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 101,
+              "signal": "o_ln[9]:1->0",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 102,
+              "signal": "o_hi[10]:0->1",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            },
+            {
+              "line": 102,
+              "signal": "o_hi[10]:1->0",
+              "hierarchy": "tb_host.u_host",
+              "page": "v_toggle/trw_host__N2_NB4_NC9"
+            }
+          ]
+        },
+        "src/trw_pins.v": {
+          "total": 308,
+          "hit": 123,
+          "zero_examples": [
+            {
+              "line": 29,
+              "signal": "own_q[1]:1->0",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[0]:0->1",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[0]:1->0",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[1]:0->1",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[1]:1->0",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[2]:0->1",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[2]:1->0",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            },
+            {
+              "line": 31,
+              "signal": "a_out[3]:0->1",
+              "hierarchy": "tb_host.u_pins",
+              "page": "v_toggle/trw_pins__N4"
+            }
+          ]
+        },
+        "src/trw_spi.v": {
+          "total": 302,
+          "hit": 287,
+          "zero_examples": [
+            {
+              "line": 25,
+              "signal": "wr_addr[10]:0->1",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[10]:1->0",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[11]:0->1",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[11]:1->0",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[9]:0->1",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 25,
+              "signal": "wr_addr[9]:1->0",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 28,
+              "signal": "rd_addr[10]:0->1",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            },
+            {
+              "line": 28,
+              "signal": "rd_addr[10]:1->0",
+              "hierarchy": "tb_host.u_host.u_spi",
+              "page": "v_toggle/trw_spi"
+            }
+          ]
+        },
+        "src/trw_sync.v": {
+          "total": 20,
+          "hit": 20,
+          "zero_examples": []
+        }
+      }
+    },
+    "lane": {
+      "direction_points": 4670,
+      "direction_hits": 3993,
+      "bit_pairs": 2335,
+      "bidirectional_bits": 1991,
+      "per_file": {
+        "src/trw_alu.v": {
+          "total": 324,
+          "hit": 297,
+          "zero_examples": [
+            {
+              "line": 13,
+              "signal": "b[10]:0->1",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[10]:1->0",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[11]:0->1",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[11]:1->0",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[13]:0->1",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[13]:1->0",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[14]:0->1",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            },
+            {
+              "line": 13,
+              "signal": "b[14]:1->0",
+              "hierarchy": "tb_lane.u_lane.u_alu",
+              "page": "v_toggle/trw_alu"
+            }
+          ]
+        },
+        "src/trw_lane.v": {
+          "total": 4346,
+          "hit": 3696,
+          "zero_examples": [
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[36]:0->1",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[36]:1->0",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[37]:0->1",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[37]:1->0",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[38]:0->1",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[38]:1->0",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[39]:0->1",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            },
+            {
+              "line": 117,
+              "signal": "g_cond[0].s[39]:1->0",
+              "hierarchy": "tb_lane.u_lane",
+              "page": "v_toggle/trw_lane"
+            }
+          ]
+        }
+      }
+    },
+    "pins": {
+      "direction_points": 364,
+      "direction_hits": 347,
+      "bit_pairs": 182,
+      "bidirectional_bits": 170,
+      "per_file": {
+        "src/trw_pins.v": {
+          "total": 364,
+          "hit": 347,
+          "zero_examples": [
+            {
+              "line": 23,
+              "signal": "rst_n:1->0",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[3]:0->1",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[3]:1->0",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[6]:0->1",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 38,
+              "signal": "pad_out[6]:1->0",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 39,
+              "signal": "pad_oe[3]:0->1",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 39,
+              "signal": "pad_oe[3]:1->0",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            },
+            {
+              "line": 39,
+              "signal": "pad_oe[6]:0->1",
+              "hierarchy": "trw_pins",
+              "page": "v_toggle/trw_pins"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "collector_sha256": "5893b36433dd9db366b80ca9407436fab79a49b8f40316148bff6599459a201d",
+  "phase4_gate_complete": false
+}

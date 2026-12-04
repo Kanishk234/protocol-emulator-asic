@@ -1,0 +1,202 @@
+{
+  "scope": "Source-validated local execution of all four Phase 4 functional CI command variants; no remote CI pass claimed.",
+  "runs": {
+    "lane-icarus": {
+      "testcase": "test_runtime_lane_bins",
+      "summary": {
+        "scope": "Observed native lane EVAL selections and stalls; encoded slot cross includes reserved DST7/BSEL3 alias behavior. Not full functional closure.",
+        "samples": 10849,
+        "accepted_fires": 4131,
+        "groups": {
+          "slot_fields": {
+            "hit": 4096,
+            "total": 4096,
+            "missing": []
+          },
+          "tag_head_enable": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          },
+          "ready_count": {
+            "hit": 12,
+            "total": 12,
+            "missing": []
+          },
+          "priority_winner": {
+            "hit": 12,
+            "total": 12,
+            "missing": []
+          },
+          "urgent_waiting_routine": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          },
+          "implicit_block": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          }
+        },
+        "source_sha256": {
+          "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+          "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+          "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+          "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+          "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+          "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+          "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+          "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+          "test_internal/lane/test_functional_coverage.py": "47620a312065e3ead10fcf4c90e9fef56cb671741b6cbf435fb0f1e8dcf122af",
+          "scripts/ci/functional_coverage.py": "62e7b96bc4a726c6178fe98dea0d0a573ab9eaeae173e64a57463d06b5380554"
+        },
+        "unimplemented_groups": [
+          "channels",
+          "pin_units",
+          "rotation",
+          "protocols"
+        ],
+        "phase4_gate_complete": false
+      },
+      "artifact_sha256": {
+        "coverage.json": "d91eff41c6d273e88d4cc1bc8758b7d6a0ac95bb8e1e366efc7d730010b2b00d",
+        "results.xml": "bd26eed82e66ff55405c0f736f35508911e2c0d55da5f1d29dedb9c246e5f425",
+        "run.log": "23903343b1293c455a82b8f9a8196b16d4b6615765924100d5b7a7d672c3fd9f"
+      }
+    },
+    "lane-verilator": {
+      "testcase": "test_runtime_lane_bins",
+      "summary": {
+        "scope": "Observed native lane EVAL selections and stalls; encoded slot cross includes reserved DST7/BSEL3 alias behavior. Not full functional closure.",
+        "samples": 10849,
+        "accepted_fires": 4131,
+        "groups": {
+          "slot_fields": {
+            "hit": 4096,
+            "total": 4096,
+            "missing": []
+          },
+          "tag_head_enable": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          },
+          "ready_count": {
+            "hit": 12,
+            "total": 12,
+            "missing": []
+          },
+          "priority_winner": {
+            "hit": 12,
+            "total": 12,
+            "missing": []
+          },
+          "urgent_waiting_routine": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          },
+          "implicit_block": {
+            "hit": 4,
+            "total": 4,
+            "missing": []
+          }
+        },
+        "source_sha256": {
+          "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+          "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+          "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+          "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+          "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+          "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+          "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+          "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+          "test_internal/lane/test_functional_coverage.py": "47620a312065e3ead10fcf4c90e9fef56cb671741b6cbf435fb0f1e8dcf122af",
+          "scripts/ci/functional_coverage.py": "62e7b96bc4a726c6178fe98dea0d0a573ab9eaeae173e64a57463d06b5380554"
+        },
+        "unimplemented_groups": [
+          "channels",
+          "pin_units",
+          "rotation",
+          "protocols"
+        ],
+        "phase4_gate_complete": false
+      },
+      "artifact_sha256": {
+        "coverage.json": "d91eff41c6d273e88d4cc1bc8758b7d6a0ac95bb8e1e366efc7d730010b2b00d",
+        "results.xml": "f9540e29e76158e18b0221b9df671236199bc5d78473359eed16594b66207bf3",
+        "run.log": "f302548a4260fa22524e26b5b7fce60a825e577f064d6d600c0a046f1672dd15"
+      }
+    },
+    "chan-icarus": {
+      "testcase": "test_runtime_channel_bins",
+      "summary": {
+        "scope": "Native accepted HOST_IN loads across all 0-4 blocking / 0-2 tap topologies, actual producer stalls and tap counter increments. Harness checks all native channel outputs every clock. RX overrun is a separate pin-unit obligation.",
+        "source_sha256": {
+          "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+          "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+          "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+          "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+          "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+          "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+          "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+          "test_internal/chan/Makefile": "1f27ded71e5eb710e094e0bdd22abe93281dc888b15f71e4b7ed7e808c735eda",
+          "test_internal/chan/tb_chan.v": "536fa65c2ef371aa258091ac90bdf6e60abcb5692b980fe00cc40ca87611440f",
+          "test_internal/chan/test_chan.py": "fb96071911052763276557e2c08db3a44711861fe1fc9e1a59a83a933e9b209f",
+          "test_internal/chan/test_functional_coverage.py": "8d9dc6488b624b11635925ea51129ad5a909864e5caf1bbf93f781a78baa6c2e"
+        },
+        "topology": {
+          "hit": 15,
+          "total": 15,
+          "missing": []
+        },
+        "events": [
+          "producer_stall",
+          "tap_drop"
+        ],
+        "phase4_gate_complete": false
+      },
+      "artifact_sha256": {
+        "coverage.json": "93d21dad647cdc6f5dc1aa9d82928bb30b9936c958cca4426d52f1052d3f2a5d",
+        "results.xml": "1ac0c54c88094722989eeea41f3d35bc149377af6975d8f007221d9f34564687",
+        "run.log": "fa8e37b7918b200c3ec8373108e2092d517666c532b67d27bc2ae2a3edee6a27"
+      }
+    },
+    "chan-verilator": {
+      "testcase": "test_runtime_channel_bins",
+      "summary": {
+        "scope": "Native accepted HOST_IN loads across all 0-4 blocking / 0-2 tap topologies, actual producer stalls and tap counter increments. Harness checks all native channel outputs every clock. RX overrun is a separate pin-unit obligation.",
+        "source_sha256": {
+          "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+          "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+          "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+          "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+          "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+          "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+          "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+          "test_internal/chan/Makefile": "1f27ded71e5eb710e094e0bdd22abe93281dc888b15f71e4b7ed7e808c735eda",
+          "test_internal/chan/tb_chan.v": "536fa65c2ef371aa258091ac90bdf6e60abcb5692b980fe00cc40ca87611440f",
+          "test_internal/chan/test_chan.py": "fb96071911052763276557e2c08db3a44711861fe1fc9e1a59a83a933e9b209f",
+          "test_internal/chan/test_functional_coverage.py": "8d9dc6488b624b11635925ea51129ad5a909864e5caf1bbf93f781a78baa6c2e"
+        },
+        "topology": {
+          "hit": 15,
+          "total": 15,
+          "missing": []
+        },
+        "events": [
+          "producer_stall",
+          "tap_drop"
+        ],
+        "phase4_gate_complete": false
+      },
+      "artifact_sha256": {
+        "coverage.json": "93d21dad647cdc6f5dc1aa9d82928bb30b9936c958cca4426d52f1052d3f2a5d",
+        "results.xml": "20e8efcc29e4b28f0a4773245092d03c62a8791bc3a52aeccde606cb1f8b73ac",
+        "run.log": "c231c5f207800fbdfe189860e406ecbebeb328cdb12b01b618e6b2becef57bc5"
+      }
+    }
+  },
+  "phase4_gate_complete": false
+}

@@ -2196,3 +2196,25 @@ The sole project-config delta selects that derived LEF. Power-grid checking, 20n
 - **Approved property:** for each addressed ACK slot at the declared 400 kHz and 1 MHz profiles, the target must establish the expected ACK/NACK level for the declared setup interval before the corresponding SCL rising sampling edge, and retain it through the high phase. SDA transitions while SCL is high must match intentional START/STOP conditions; holding SDA low for ACK is permitted. State reset, clock, addressing and legal-peer assumptions explicitly.
 - **Scope:** align the Phase 4 plan and VERIFICATION wording with the already-tested ACK setup/hold behavior, then prove the shipped program under those premises. No RTL, physical configuration, frequency or signoff gate changes. No shorter setup allowance or dropped hold assertion.
 - **Status:** explicitly approved by the user on December 4 before implementation. Apply the wording to the Phase 4 plan and VERIFICATION; no hardware change is authorized or needed for this clarification.
+
+## D-199 (approved, 2026-12-04): Name the shared paths in lane isolation
+
+- **Problem:** F-ISO-1 names subscribed channels as its only exception, but the architecture also shares SRAM and allows a peer's blocking subscription to hold another lane's output. The current native fabric proof has concrete counterexamples for selected peer inputs and peer blocking. Fixed SRAM rotation isolates grants, not memory contents.
+- **Proposal:** prove native lane-state isolation when its explicit boundary inputs match: own program/configuration, subscribed channel heads, output-release/backpressure, SRAM read responses and time. Separately prove routing/release and fixed-rotation independence where no such shared path connects the lanes. Preserve counterexamples showing authorized shared-memory and blocking-channel interference; do not call them isolated.
+- **Cost and generality:** verification contract clarification only. No dedicated primitive, RTL change or resource cost. This exposes existing shared communication rather than hiding it behind an unconditional isolation claim.
+- **Status:** explicitly approved by the user. Applied to the architecture and verification wording; F-ISO-1 remains open until the stated proof scope and evidence pass review.
+
+## D-200 (approved, 2026-12-04): State the immediate-action reaction premises
+
+- **Problem:** the seven-clock claim mentions slot priority and a free output but does not name the immediate TX action and ready transmitter premises. A future scheduled LEVEL command is allowed to respond later by design.
+- **Proposal:** retain the seven-clock bound for the synchronized edge/EVENT path, a highest-priority ready reflex issuing an immediate LEVEL response, a free channel, and an idle, enabled, continuously selected transmitter with no conflicting scheduled action or reconfiguration. Name these premises in ARCHITECTURE section 5.5 and F-SCHED-3. Other RX modes and intentionally delayed commands retain their own timing contracts.
+- **Evidence:** the new native route harness includes the actual synchronizer, full fabric, lane, production-parameter pin units and ownership mux. It has 16-clock BMC, an unbounded PDR invariant and a completed cover. A scheduled-delay control is retained rather than reclassified as an immediate response.
+- **Cost and generality:** proof/wording only. No change to the bound, RTL, physical settings or signoff gates.
+- **Status:** explicitly approved by the user. Applied to the architecture and verification wording; no proof/gate completion is inferred from this clarification.
+
+## D-201 (approved, 2026-12-04): Defer the optional Hardcaml track under D-021
+
+- **Context:** D-021 already ranks L9 below L2/L3/L5 and allows it to be cut first if the schedule slips. Phase 4 started after the original entry date. The local OCaml/opam/dune tools are absent, and no completed H0 result was found. H2 additionally requires an author who has read neither RTL nor tripsim; the current author cannot meet that independence requirement.
+- **Proposal:** defer H0/H1/H2 for this freeze and explicitly remove the conditional H2 freeze requirement. Retain the Python model, both RTL simulators, native formal proofs, source-bound long lockstep and independent protocol oracles. Claim no Hardcaml or three-model verification.
+- **Cost:** loses a third-language cross-check and its independent author, while preserving work on required verification. This is a scope decision, not a passing L9 result.
+- **Status:** explicitly approved by the user. L9 is deferred for this freeze and removed from the conditional Phase 4 summary requirement; no H0/H1/H2 pass is claimed.

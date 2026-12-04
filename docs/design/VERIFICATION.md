@@ -218,9 +218,9 @@ Clock mismatch (±ppm), jitter, glitches shorter than one sample, and slow open-
 | F-CHAN-4 | Pin RX overrun keeps the old token and sets OVERRUN; nothing is silently reordered | Pin RX + channel |
 | F-SCHED-1 | If slot *s* is ready and no lower-index slot is ready, *s* fires this clock | One lane; unbounded |
 | F-SCHED-2 | A dynamic-flag write delays dependent slots by exactly one clock, no more | One lane |
-| F-SCHED-3 | Pin-edge → pad-response ≤ 7 clocks when the reacting slot is the highest-priority ready slot and its output is free | Lane + pin unit + channel; BMC depth ≥ 16 plus induction |
+| F-SCHED-3 | Immediate edge/EVENT → LEVEL pad response ≤ 7 clocks with a highest-priority ready reflex, free output and idle/selected/enabled TX; no conflicting scheduled action or reconfiguration (D-200) | Native lane + pin units + channel/owner route; BMC depth ≥ 16 plus induction |
 | F-ROT-1 | Each SRAM requester is granted exactly on its rotation slot, independent of all other activity | Rotation arbiter; unbounded |
-| F-ISO-1 | Lane isolation: the behaviour of lane *i* (its registers and outputs) is independent of lane *j*'s program, except through channels *i* subscribes to | Two copies with different j-programs (non-interference); bounded, depth stated |
+| F-ISO-1 | Native lane state has no hidden peer dependency when its own program/configuration, subscribed channel inputs, output release/backpressure, SRAM responses and time match; shared-path interference is retained explicitly (D-199) | Two-copy native state miter plus routing/release and rotation checks; peer behavior may be abstracted at explicit boundaries; bounded, depth stated |
 | F-OWN-1 | A pad is driven only by its owner unit; open-drain pads never drive high | Pin mux; unbounded |
 | F-PIN-1 | TX cursor: an action scheduled at cursor + d happens at that exact clock, or immediately with LATE set if already past | Pin TX; unbounded |
 | F-HOST-1 | Slot/lane-register writes require their target lane halted; direct shared SRAM/pin-config writes require all lanes halted, including pending-write discard (D-193) | Host controller |
@@ -251,6 +251,9 @@ Each result must match the compiler's V1 report. Any mismatch is a bug in one of
 - **L8-XPROP:** at gate level, every flop and every output is known (not X) within a stated number of clocks after reset, and stays known. BUGS #1 was an all-X gate-level failure.
 
 ### L9: Hardcaml (second language, D-021)
+**Deferred for this freeze by approved D-201.** The plan below is retained as
+future work, with no H0/H1/H2 result claimed. It is not a Phase 4 freeze gate.
+
 Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DECISIONS entry.
 - **H0 (spike, phase 2):**
   - import one RTL block (the channel producer/consumer) into Hardcaml with `hardcaml_of_verilog`;
@@ -333,7 +336,7 @@ The template's own jobs are never edited, apart from the `gds` trigger paths. Ou
 | P1 (spec + model) | YAML + generator in place; `tripsim` runs UART/SPI/I2C programs; compiler emits V1 reports; sigrok pipeline works on model waveforms |
 | P2 (RTL core) | L0 (incl. L0-ASRT), L1 green under both simulators; L2 lockstep ≥ 10⁶ clocks clean; L3 UART/SPI/I2C-controller green in RTL and gate level; L9 H0 decided (go or no-go, logged) |
 | P3 (showcase) | L3 targets, 1-Wire, PS/2, pulse; L3b peers + dumps; L4 metamorphic; F-CHAN, F-SCHED, F-ROT, F-OWN proven; L8-EQY and L8-XPROP running; L9 H1 contracts (if H0 = go) |
-| P4 (freeze) | L5b for shipped programs; coverage goals met; L2 ≥ 10⁸ clocks clean; L9 H2 three-way lockstep clean (unless cut by a DECISIONS entry); all CI workflows green on the freeze commit |
+| P4 (freeze) | L5b for shipped programs; coverage goals met; L2 ≥ 10⁸ clocks clean; all CI workflows green on the freeze commit. Optional L9 is deferred by D-201, with no three-model claim |
 | P5 (evidence) | L7 mutation table; L4-IMP envelopes; VERIFICATION_REPORT and CLAIMS complete |
 
 ---

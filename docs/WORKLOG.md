@@ -839,3 +839,195 @@ Cleanup commit e357898 has green test47279779371, repo-audit47279779458, lint472
 Phase 4 implementation progress: added optional seeded 8N1 payload stimulus while preserving the old default stream; added a source-bound shard runner/aggregate and separate manual workflow for20×5million compared clocks (max4parallel). Native seeded smoke and the wrapper smoke each pass2048clocks; the dirty local wrapper receipt is deliberately ineligible for campaign acceptance. Fourteen new stimulus/accounting controls pass; maintained helper suite now117PASS. Existing L2 baseline/fault-control run and the coverage-instrumented55-case chip suite are running locally. User explicitly approved D-198; updated I2C setup-before-rise/hold-through-high wording in phase/verification docs without RTL changes. The preflight report separates existing evidence, missing functional collectors, program-environment assumptions, partial reaction/isolation proofs and unresolved conditional L9 from passing gates. Only CAN decision1/9is ticked.
 
 Pre-publication Phase4checks: native final-seed smoke passes2048comparedclocks; both legacy clean baselines pass, priority fault detected at99 and cursor fault at326. Seed tests also reject adjacent seeds that merely shift one common payload stream. Campaign receipt validation rejects short/missing/duplicate/dirty/wrong-seed/divergent shards, changed source identity, skipped XML, NaN time and mismatched actual logs; all117maintainedhelperspass. Prepared current compiler images/reports and exact53-bit slot words for UART/SPI-target/guarded-I2C proof inputs; no L5bpass claimed. Coverage suite is still running with no observed failure. Publishing separate test/tool/CI/docs groups and launching only the separate long lockstep workflow; no hardware/GDSchange.
+
+Phase 4 follow-up: published campaign preparation at3cf2871 and launched47367321046;
+four shards are running, with the remaining16queued behind max-parallel4.
+Latest main test/lint/docs/repo-audit/formal are green; unit remains in progress.
+D-198 approval is applied to the I2C proof wording. Added the actual compiled UART
+lane service lemma: native unbounded PDR PASS, depth16cover PASS, scratch
+missing-dequeue mutant FAIL at step10with a concrete SMT trace. The first mutant
+run hit an ABC witness-converter ERROR; logged the tool issue and retained the
+strict status/witness requirement. Added the runner to our separate formal
+workflow and recorded local source-bound evidence. Full UART wire-level L5b
+remains open; no exit checkbox was ticked. Coverage suite is still on case12/55
+with earlier cases passing. Next: finish campaign/coverage collection and compose
+pin/fabric/program proofs under explicit legal environment assumptions. RTL,
+qualified physical inputs and all four official workflows remain unchanged.
+
+Follow-up validation: repository audit and diff whitespace checks pass. Maintained
+helper suite passes117/117using its required immutable historical checkout at
+fc1e7a1. The first local invocation omitted TRIPWIRE_HISTORICAL_ROOT and correctly
+rejected12historical staging checks against today's changed baseline; reran with
+the same historical-source setup as CI, without weakening those checks.
+Campaign47367321046still has4running,0completed and0failedshards at the final
+status check. The new UART runner, our formal workflow update and its evidence
+are local changes; no publication or CI execution of that new step is claimed.
+
+Progress check: local coverage has advanced to case22/55(SMBus), with the first
+21passing and no observed failure. Campaign47367321046still has four active
+shards and sixteen queued; no completed shard is credited yet. Main3cf2871
+formal/test/lint/repo-audit/docs are green; unit47367297215and scheduled
+nightly47369969876are running. No additional Phase4gate closed in this check.
+
+Later progress check: nightly47369969876is now green. Local coverage has passed
+26/55cases and is running case27(NEC infrared), with no observed failure.
+Campaign47367321046continues four active shards and sixteen queued, with no
+completed or failed shards. Main unit47367297215remains in progress. Coverage
+percentage and the long-campaign gate remain pending; no new exit item ticked.
+
+Progress check: campaign47367321046has three successful five-million-clock jobs
+(shards2,1,3), four running and thirteen queued, with no failures. The successful
+jobs took approximately34,40and41minutes including setup. Final receipt aggregate
+is still pending. All six main push workflows plus nightly are now green at
+3cf2871. Local instrumented coverage has passed28/55cases and is running the
+I2C memory case29; no coverage percentage or additional gate completion claimed.
+
+Next progress check: first four campaign shards0–3allpass, representing20million
+compared clocks before final aggregate validation; shards4–7run and12remain
+queued, with no failures. Local coverage has passed31/55cases, including I2C
+memory/recovery/guard, and is executing the RTL ACK-entry monitor(case32).
+All six main push workflows and nightly remain green. No additional Phase4
+exit gate is credited; coverage data is written when the simulation completes.
+
+Parallel Phase4formal work: replaced the UART service harness's abstract mailbox
+with the native producer and blocking consumer. Expanded symbolic raw words to
+cover both good framing(DATA byte)and malformed framing(raw ERR), keeping the
+six-clock service and nine-clock arrival premises. Native PDR passes; both
+second-delivery covers reach step17at depth24, and missing-dequeue fails at10.
+Added native115200-baud receiver cadence proof with arbitrary synchronized input,
+including no completion during initialization; PDR passes and publish-every-clock
+fault is rejected with a concrete SMT trace. Refreshed the general native RX
+contract/cover on current sources rather than using a mismatched old local receipt.
+
+The source-bound composition runner reruns all prerequisites, verifies matching
+U1images and hashes, and records the assume/guarantee no-overrun derivation.
+Final local run: service safety5.869s, two covers7.368s, dequeue control6.130s;
+cadence safety0.964s, cadence control0.765s; RXcontract safety3.566s and covers1.087s.
+Two monolithic combined attempts hit180swithout pass or counterexample; retained
+under ignored build output and not credited. The maintained formal workflow now
+runs the composition, with all artifacts retained, and the new Phase4summary and
+reports record scope/limits. UART L5bacceptance and every other open gate remain
+unticked. Repo audit and diff whitespace checks pass: physical inputs and all
+four official workflows unchanged. Coverage reached45/55passed, case46running.
+Next: fixed-config wire-frame evidence/review, then the remaining I2C/SPI proofs
+and coverage gaps; long campaign and local coverage still run independently.
+
+Final parallel-work checks: helper suite117/117PASS with the required historical
+checkout. Added fail-closed checks for the exact compiled UART connections/tag
+masks and U1receiver declaration, then reran the complete proof chain: all native
+safety/cover tasks pass and both fault controls produce the required FAIL/traces.
+Refreshed both local receipts and independently checked every composition source
+hash. Repository audit and diff checks still pass. Coverage has passed47/55and
+is on I2C LOOP/IDLE(case48). Latest campaign refresh attempts encountered GitHub
+API connectivity errors, so no newer remote status is inferred. Prepared changes
+remain local; no new formal CI result or Phase4gate completion is claimed.
+
+Continued parallel work: native compiled-config I2C linked TX now passes
+unbounded ACK/NACK setup/hold for Fast(30/65clocks, setup5)and Fast-mode
+Plus(13/25, setup3), including native SCLsynchronization. Both levels have
+completed covers. Scratch suppressed-ACK and high-phase-release faults fail
+with concrete traces at steps42and46. Required timing profiles and the
+no-carrier/no-preload/no-stretch premises are checked, with unchanged hardware
+and official workflows. The separate formal workflow includes this conditional
+lemma; program/RX/guard/memory delivery remains open, not an I2Cgate pass.
+
+Local instrumented chip suite finished55/55PASS,0fail/skip, in7164.91s. First
+unfiltered LCOV summary94.23%was mislabeled line coverage; audit found combined
+toggle/expression counters in DArows. Logged the reporting bug and filtered by
+native counter type before native LCOVconversion, retaining every line/branch
+basic-block span and every zero-hit project line. Correct chip result915/987
+(92.71%). Launched existing FULL1/FULL0pin,host,lane,pad component suites with
+coverage in parallel:60+60+7+9+1allpass,0fail/skip. Source-checked combined
+coverage984/987(99.70%),192totalcases. Explained two cached-BITSYNC fallback
+lines and one assertion-failure diagnostic without removing them. Pad component
+uses its existing generic NU6; host and chip use generated2lane/4unit counts.
+New collector rejects missing/duplicate/failed/skipped tests and verifies every
+literal parameterized variant; rawdatabases/logs remain ignored build artifacts.
+
+Prepared coverage/I2C receipts and reports, updated Phase4summary and recorded
+the numeric line-target result under the task list. Functional coverage remains
+open and no complete exit checkbox was ticked. Latest live remote read, outside
+the network-restricted sandbox: campaign47367321046has8successful shards
+(40millionclocks),4running,8queued,0failed. Final aggregate remains pending.
+
+End-of-session validation: all 132 maintained CI-helper tests pass, including
+15 new coverage accounting/rejection checks. The final repository audit and
+diff whitespace checks pass. Coverage receipts retain every original source
+hash and identify all six passing simulation runs; I2C proof receipts match
+the final local runner. No physical input or official workflow changed. All
+new tools, our separate formal workflow changes and reports remain local.
+Next: functional covergroup collection, UART acceptance/integration review,
+I2C program-delivery composition and SPI program proof, alongside the remote
+lockstep campaign. Numeric line coverage is complete; the combined coverage
+gate and L5b gate remain open.
+
+### December 4 — Phase 4 long campaign accepted; conditional proofs and runtime bins
+
+Applied the user's explicit approvals of D-199 (shared-boundary isolation),
+D-200 (immediate-action reaction premises) and D-201 (defer optional Hardcaml).
+The bound, hardware, qualified physical inputs and official workflows are fixed.
+No H0/H1/H2 pass is claimed.
+
+Campaign47367321046 finished all20distinct seeded5-million-clock shards and
+its aggregate successfully. Downloaded every XML/log/receipt and reproduced
+aggregation locally:100,000,000compared clocks,zero divergences. The local
+aggregate exactly matches the published summary, and every bound campaign
+input still matches the current file. Recorded phase4_lockstep_100m.json and
+ticked that exit item. Phase4now has2/9exit items complete. This is twenty
+seeded RX-priority workloads, not arbitrary-program or whole-chip proof.
+
+Expanded native reaction proof to both external edge polarities and all12
+symbolic highest-priority reflex positions. Each polarity passes16-step BMC,
+unbounded PDR and first/last-slot covers; deliberately scheduled100-clock
+responses fail with actual witnesses. Native lane isolation passes unbounded
+SMT induction with full-state equality and asserted pipeline invariants; the
+16-step check uses that independently proved invariant. Input, backpressure
+and SRAM entry-response controls each fail the observation assertion with
+concrete traces. Reports name all matching-input premises. Combined reaction/
+isolation exit item remains open for the complete evidence/CI review.
+
+UART composition now uses the full native fabric and registered HOST_OUT
+consumer. Host reads may stall between replies; the previous reply must be
+consumed before the next arrival. The compiled selectors come from legal-source
+tables. Native service PDR and covers pass; a scratch DATA-only subscription
+rejecting ERR fails with a real SMT trace. Cadence proof, cadence mutation and
+native RX contract/covers all pass in a fresh source-bound composition run.
+The earlier isolated ideal-sink lemma remains separate evidence. UART L5b
+acceptance still needs fixed-config wire/acceptance review; no physical host
+SPI service guarantee is inferred.
+
+Corrected an off-by-one I2C harness phase counter and added four exact SCL
+witness-checker tests. Native proofs pass at exact low/high65/30and25/13clocks,
+with symbolic command delivery0..8clocks into preceding high and latest-delivery
+ACK/NACK covers. Suppressed ACK and early-release controls fail at steps40/44.
+Logged the harness bug; no native RTL fault was observed. Compiled I2C address/
+write and SPI payload-service lemmas pass native PDR/covers. Native SPI sample
+proof checks all8bits at rising edges and rejects a wrong-bit scratch mutation.
+Program/RX/guard/memory composition obligations are explicitly retained.
+
+New runtime lane collector observes all4,096encoded field crosses,4tag/head
+combinations,12ready counts,12priority positions,4urgent/routine combinations,
+and4implicit block causes. New native channel monitor observes all15blocking/
+tap topologies on accepted loads, actual producer stalls and tap drops. All
+four lane/channel × Icarus/Verilator cases pass,0fail/skips, including replay
+of the exact prepared CI shell commands. Compact source-bound receipts retain
+artifact hashes, not raw logs. Pin-unit, rotation and protocol functional
+accounting remain open. Native toggle review preserves per-run hierarchy and
+parameter identities and does not pool missing directions across instances;
+remaining zero-hit classification stays open.
+
+Prepared a separate Phase4job in our formal workflow and a new phase4-functional
+workflow, keeping every official template job unchanged. Local YAML parsing
+caught and corrected missing steps keys; command replay caught/confirmed each
+module's required output environment. All146CI-helper tests pass. Repository
+audit confirms qualified inputs, official workflows, source lists, generated
+files, documentation links and vendored packages match. Diff whitespace checks
+pass. Every change remains local under the current user-supplied Git rule;
+no commit, push or new remote CI success is claimed. Raw proof/simulation data
+remain ignored under build/.
+
+Next: complete pin/rotation/protocol functional groups and zero-toggle review;
+finish the native I2C/SPI composition and UART wire-level acceptance obligations;
+review reaction/isolation together with existing fabric/rotation evidence.
+Then publish verification changes through the user's Git process and require
+CI on the eventual freeze revision before final physical qualification/tagging.

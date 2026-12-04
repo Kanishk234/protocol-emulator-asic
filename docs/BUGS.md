@@ -705,3 +705,41 @@ The introductory guide claimed a universal seven-clock wire response; the physic
 ### December 4 — Main replay inventory count copied from candidate prose
 
 The repository review found recent prose reporting 180 software inputs for main replay47269784558. Its actual source-bound receipt contains185entries;180belonged to the older candidate replay. The validation iterated the entire actual dictionary, so this was a reporting error rather than skipped input checks. Current prose now uses the receipt count, and the cleanup validation receipt derives its counts from the dictionary. No stored replay receipt was rewritten and no new test run is claimed.
+
+### December 4 — UART fault-control witness conversion crashed
+
+The new UART program-service check rejected a deliberate missing-dequeue mutation,
+but ABC's subsequent `yosys-witness aiw2yw` conversion raised an AssertionError.
+The runner correctly rejected the resulting ERROR instead of crediting a fault
+detection without a trace. The installed tool's witness conversion was the
+failure; no native RTL failure was observed. The native unbounded PDR proof is
+retained, while this bounded negative control now uses SMT BMC at depth 16.
+The rerun returns FAIL with a VCD at step 10. The runner requires both the
+expected status and an actual counterexample; see the
+[service lemma report](reports/PHASE4_UART_SERVICE_LEMMA.md).
+
+### December 4 — Mixed Verilator counters mislabeled as line coverage
+
+The first local coverage summary called unfiltered LCOV DA coverage line coverage
+and reported94.23%. Inspection found uncovered signal declarations: the native
+combined export included toggle/expression counters in its DA rows. This was a
+reporting error, not a design failure or gate pass. The collector now filters by
+native counter type before conversion, retaining all line/branch basic-block
+source spans and zero-hit points. Correct chip baseline is915/987(92.71%);
+passing component runs raise the combined result to984/987(99.70%). Tests ensure
+toggle/expression hits cannot cover an unexecuted block, repeated instances do
+not inflate the denominator, unknown formats are rejected, and failed/skipped
+or missing parameter variants cannot count. See the
+[coverage baseline](reports/PHASE4_COVERAGE_BASELINE.md).
+
+### December 4 — I2C formal driver added one clock to phase minima
+
+Review of the new ACK proof found that its phase counter changed level at
+`age >= minimum`, producing minimum+1 clocks. This was a harness error, not
+an observed RTL failure. The driver now uses `minimum-1`; a VCD checker measures
+actual external SCL edges and rejects mismatched durations. Both native profile
+proofs pass at exact declared minima (65/30 and 25/13 clocks for low/high).
+Covers require the latest allowed command delivery, eight clocks into the
+preceding high. Suppressed ACK and early-release controls still fail with
+concrete traces, now at steps 40 and 44. Four checker tests include altered
+phase-duration rejection. See the [I2C report](reports/PHASE4_I2C_ACK_HOLD.md).

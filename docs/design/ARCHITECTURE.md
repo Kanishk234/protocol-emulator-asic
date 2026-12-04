@@ -19,10 +19,10 @@ Companion documents: `OVERVIEW_TRIPWIRE.md` (the overview and schedule) and `VER
 
 | # | Feature | Status in the field | Why it matters |
 |---|---|---|---|
-| A1 | **Triggered execution.** Each lane has 12 *reflex* slots of the form "when condition, do one action". All conditions are evaluated by hardware every clock, and the highest-priority true slot fires. There is no program counter and no instruction fetch on the fast path. | New to the competition. Prior art: *Triggered Instructions*, Parashar et al., ISCA 2013 (spatial accelerators). | Fixed ~7-clock (~140 ns) pin-to-pin reaction, always the same, provable |
+| A1 | **Triggered execution.** Each lane has 12 *reflex* slots of the form "when condition, do one action". All conditions are evaluated by hardware every clock, and the highest-priority true slot fires. There is no program counter and no instruction fetch on the fast path. | New to the competition. Prior art: *Triggered Instructions*, Parashar et al., ISCA 2013 (spatial accelerators). | Seven-clock immediate pin reaction under the section 5.5 premises (D-200) |
 | A2 | **Multicast channel fabric.** All blocks exchange tokens over a small on-chip network. A producer can feed several consumers at once, each either *blocking* or *tap*. | New to the competition | One stream drives the protocol logic, CRC and capture at once, with zero instructions spent copying |
 | A3 | **Reflexes + routines**, a two-tier program store. Urgent logic lives in latch-array slots; everything else runs as bounded routines from the SRAM, and urgent reflexes can interrupt them. | Our design | Fixed reaction time *and* hundreds of instructions of program space |
-| A4 | **Determinism by construction.** Single clock domain. The SRAM is shared by a fixed rotation. Pin ownership is a per-pin register, so two drivers are impossible. Pin receivers never stall and have defined overrun behaviour. | Our design choices | Isolation between lanes is a structural fact that can be proven, not a programming convention |
+| A4 | **Determinism by construction.** Single clock domain. The SRAM is shared by a fixed rotation. Pin ownership is a per-pin register, so two drivers are impossible. Pin receivers never stall and have defined overrun behaviour. | Our design choices | Grant/ownership independence and conditional lane-state isolation; shared SRAM and blocking subscriptions are explicit interference paths (D-199) |
 | A5 | **Timed smart pin units** with drift-free relative scheduling and a LATE flag | Building block. Timed I/O exists in TEMPO, Loom, XMOS, FlexPRET. | Wire timing is independent of lane activity |
 | A6 | **Helper units on the fabric**: CRC, pattern match, memory (device emulation), capture | Light, reconfigurable version of a systolic stage | Common protocol work without lane instructions |
 
@@ -181,7 +181,19 @@ clock n+1 EXEC : read s's action fields → ALU → write r[d] / load O0|O1 / wr
 | TX half updates the pad output register | 1 |
 | **Total** | **7 clocks = 140 ns at 50 MHz** |
 
-This holds when the reacting slot is the highest-priority ready slot in its lane and its output is free. Both conditions can be checked statically per program and proved formally.
+This immediate-action bound (D-200) applies when an input edge completes an
+EVENT token, the reacting reflex is ready and highest priority as that token
+becomes available, and its output channel is free. The reflex must issue an
+immediate LEVEL response to an idle, enabled, continuously selected transmitter,
+with no conflicting queued/scheduled action or reconfiguration. Intentionally
+delayed commands, word-completion RX modes and blocked resources have their own
+timing contracts; they do not acquire this bound merely from slot priority.
+
+Lane-state isolation (D-199) holds with matching own program/configuration,
+subscribed channel inputs, output release/backpressure, SRAM read responses and
+time. A peer's blocking subscription can delay a producer, and a peer can change
+shared SRAM contents. Fixed rotation isolates access grants, not memory data;
+neither shared path is a hidden exception to an unconditional isolation claim.
 
 ---
 

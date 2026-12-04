@@ -1,0 +1,111 @@
+{
+  "source_sha256": {
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "formal/props/pin_reaction.sv": "a42d39d8d08739c58e384a214194f108ffc3648a5686452abebf6e7033b8b44b",
+    "scripts/formal_pin_reaction.py": "8e98e02fcf1d386a971360dfe8b87f27a7da95b0c33f0bd4050d9b38290a5beb",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97"
+  },
+  "results": {
+    "rising": {
+      "bounded": {
+        "status": "PASS",
+        "seconds": 11.599,
+        "log_sha256": "994666dad12d241b2c0f58b0fecf4d819be9c7722c8074050e79a930b6f8517f",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "inductive": {
+        "status": "PASS",
+        "seconds": 10.166,
+        "log_sha256": "7b3881a3e287b84a2be71b40a191f632e27aaf56656f8491e6364fc3686ae86e",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 13.85,
+        "log_sha256": "fe366703fcccafe8c1fab645939f7a0ae0e1ac5d8d05ccb2f911b6e726bef571",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          12,
+          12
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "175cdbf8d01216c5f70487e4aafb7361a0c6c5b2fc311e02d1a21d55eee943de",
+          "engine_0/trace1.vcd": "c5d5dc449d64bc79c50e66573eb48baf43f00089ea5da9fad5f7aa6d9641bef2"
+        }
+      },
+      "scheduled_delay": {
+        "status": "FAIL",
+        "seconds": 12.806,
+        "log_sha256": "94b88590e07027a620ac1f8ed01d11c7e44afa11309bd055726aba467c4dddd3",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "f85b0b624a216c6f5df9660c223f476f41b3fa509febae7209660299d67b62c8"
+        }
+      }
+    },
+    "falling": {
+      "bounded": {
+        "status": "PASS",
+        "seconds": 11.648,
+        "log_sha256": "9920c313d11ad1350de9c21cd43d2a846831cb78a8a49ea6fe6bc7e0567a8a15",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "inductive": {
+        "status": "PASS",
+        "seconds": 10.163,
+        "log_sha256": "407f2cc8b7ef2ffcfae2b1c5147e9fae18069ef7ce84f59fba762b47637c1e04",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 13.89,
+        "log_sha256": "cb60c43db9ba4c45672cef073a23e50f78fdf880d7aaa9ba73d95e9aaa94bdb5",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          12,
+          12
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "963dcc467bd5848f54bb6e0bea712d80d7f06291d76319070446390bbedc4aa4",
+          "engine_0/trace1.vcd": "b20fe9fb45662580b98028a716fb2b16289b7559404e445f870031e881e35d81"
+        }
+      },
+      "scheduled_delay": {
+        "status": "FAIL",
+        "seconds": 12.475,
+        "log_sha256": "df93e1895913a833cc09f24e76669ec96809bf6472d4cc16e00f56a557820d8e",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "437885aa84f4fe9e3567bef81508e0a73fd0b8362ea17cd03b618cb02cae241c"
+        }
+      }
+    }
+  },
+  "scope": "Both edge polarities, all 12 highest-priority EVENT reflex positions, immediate LEVEL command, idle selected TX, native full fabric/units/owner mux; no universal program claim",
+  "phase4_gate_complete": false
+}

@@ -4,6 +4,12 @@ Entry revision: `e357898`, with all six push workflows green. Phase 3's official
 main GDS and source-bound formal, replay and FPGA evidence remain the baseline.
 No RTL, physical configuration or official workflow is changed by this work.
 
+The infrastructure table below records the entry findings. Subsequent local
+results are in the [coverage report](PHASE4_COVERAGE_BASELINE.md),
+[UART proof chain](PHASE4_UART_SERVICE_LEMMA.md) and
+[I2C hold lemma](PHASE4_I2C_ACK_HOLD.md). They do not close the remaining
+functional-coverage or full L5b requirements.
+
 ## Scope decisions
 
 D-197 applies the existing November 30 cutoff: defer the expanded CAN node and
@@ -52,6 +58,18 @@ legacy stimulus compatibility, legal framing, seed variation and campaign
 rejection controls. Both clean baseline scenarios pass, with priority-flip detected at compared clock 99 and cursor-off-by-one detected at directed clock 326. A repeat smoke on the final seed mixer also passes. Coverage collection remains in progress. Compiler images/reports and 53-bit slot words for UART, SPI target and guarded I2C memory are materialized locally as proof inputs, not credited as proofs.
 
 ## Program-proof environment
+
+The first [UART service lemma](PHASE4_UART_SERVICE_LEMMA.md) passes locally on
+the actual compiled lane image and native channel producer/blocking consumer:
+unbounded service/data safety, valid/error-frame reuse covers at depth 24
+and a detected missing-dequeue fault with a concrete trace. It abstracts the
+pin receiver and full fabric network, so L5b remains open.
+
+The later source-bound UART composition also reruns native receiver cadence and
+the native RX contract, connecting completion spacing to the lane acceptance
+bound. Its local receipt records the conditional no-overrun derivation and the
+remaining review/fixed-config wire-frame evidence. Direct combined proofs timed
+out and are not credited. See the service report for the complete premises.
 
 UART RX needs an explicit host-output service assumption: finite buffering
 cannot promise no overrun under an indefinitely blocked host. SPI target data

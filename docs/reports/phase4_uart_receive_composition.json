@@ -1,0 +1,165 @@
+{
+  "method": "Composition of unbounded native-RTL lemmas; not a monolithic proof",
+  "property": "Receive-only UART at the shipped 115200-baud configuration has no blocked completion/OVERRUN when the host consumes each reply before the next frame arrives.",
+  "premises": [
+    "Initial reset and normal compiled L0 register/constant initialization.",
+    "U1 continuously selected with fixed compiled configuration; no restart, TX commands, echo or simultaneous sample commands.",
+    "No HOST_IN traffic or SRAM routine; lane runs continuously, host consumes the previous reply before the next RX arrival, with exactly the compiled blocking subscriptions and registered HOST_OUT take.",
+    "Digital synchronized inputs; no analog/metastability guarantee."
+  ],
+  "derivation": [
+    "Free-reference native RX defines completion intent. The cadence proof establishes spacing >= nine clocks, no intent during lane initialization and no non-blocking overrun causes.",
+    "Native full fabric, registered HOST_OUT consumer and compiled L0 accept every arbitrary raw frame with that spacing: producer free at arrival, service before age six and correct DATA/ERR transformation.",
+    "General native RX contract: actual load = intent AND free; overrun = free-reference overrun OR blocked intent. Hence no intent is blocked and no overrun is raised."
+  ],
+  "source_sha256": {
+    "formal/pin_rx.sby": "80da1b7dee88d3c8fb12a5f603a3d191d02508a80153871f35bf88585379f576",
+    "formal/props/pin_rx_overrun.sv": "4eb634dbd040040a25c92f23bf220297c256b0796ce779748da19d4efcd42866",
+    "programs/uart.trw": "5524ad1498318ffa795de8c6d5780d0fdcb1c15722e9c12a1d6accdad40a2e00",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_pin_rx.py": "06f2eca2b0e4d26058bdb21a637b11605fffe80863182902727cedc0ce50a2dc",
+    "scripts/formal_uart_fabric_service.py": "03c4b094cd5e4464751d3fbfad4851d238a0605d6b4c70073bef333f9cbaff73",
+    "scripts/formal_uart_program_service.py": "ca8fce873aacd97376641339d34be34daac8074afdec13dfbbe35f76dfe037c7",
+    "scripts/formal_uart_rx_cadence.py": "d76c268bb476fc4cd9f23cead3f41bf5abb50033514d049b12f2dc7c14dfb1b2",
+    "scripts/formal_uart_rx_program.py": "60a436b67c95a10955f2a7b96590c4f3a4671784cfd3cd1d8f586d71c2a7b3d7",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+  },
+  "prerequisites": {
+    "service": {
+      "receipt_sha256": "958cfa56cbdc52344f3b33f20d0a4dd96bcca1b4261e215acd0b8f94d803ba27",
+      "results": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 7.042,
+          "log_sha256": "dc29ba45e55594e016fff17cb56f1d9380ee629a84ac6e4ef0c10b7f08373e4a",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 10.268,
+          "log_sha256": "f5874ed335c0a22103bf598e998d421c091fb10f489bf9a959c592fea81d5611",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            18,
+            18,
+            19
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "25dc9693a4219a3be4e5ba0d35cdfb123acc53511b262b8340c8bb5dae370bac",
+            "engine_0/trace1.vcd": "ad872def8c419729d18ee1fb397e499d4f070a34489798031eaa186432433c67",
+            "engine_0/trace2.vcd": "1a1c13299bc2995e17a450aed1841f5efcef85d6651e7f35f809967ad78a3b7d"
+          }
+        },
+        "wrong_accept_mask": {
+          "status": "FAIL",
+          "seconds": 7.027,
+          "log_sha256": "04ee8ab3a26041149b65c3974dc810136779e735bb5430d44f6d2d02dba9e50f",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "7284f1a9edec734ce75c0241a7b143e584c6ff101d7bd4c598df26ac27a231d1"
+          }
+        }
+      }
+    },
+    "cadence": {
+      "receipt_sha256": "d335cc962864063259afdc2a2093be9b3c41e370c3825050b1e36941a2144c5f",
+      "result": {
+        "status": "PASS",
+        "seconds": 0.82,
+        "log_sha256": "bbbf040f7dcddfcdee85504da1523bcb73e3a75c18d19bab26f0a426d4518853",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "mutation_control": {
+        "status": "FAIL",
+        "seconds": 0.697,
+        "log_sha256": "741415fe2b61c6ff909c04bb5bd7733fe4c8d6ea46b07716cfb1f1d546e50f37",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "6dab10279f7f873f90e754ce1edb9f6fafb7f89e4756b960e5d8e406f4b02dc6"
+        }
+      }
+    },
+    "rx_contract": {
+      "safety": {
+        "status": "PASS",
+        "seconds": 3.583,
+        "log_sha256": "861cc964e586d1b250cc7c0fcde327351e505104498485b0438ff81f7a97cd6c",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 1.175,
+        "log_sha256": "ad4165ff19d389eba801d487542a13f7de443a02085e8d849b536e6b2a1c1bf0",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          3,
+          3,
+          5
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "743188c329a9b9d15d66b98fd0c68344b880645504b5c80e43827477d187da3c",
+          "engine_0/trace1.vcd": "996f818284b9b1049e2f68acb250fd784ec9d8dcffa281d5b3c125b8400c7e2a",
+          "engine_0/trace2.vcd": "9477a664f05022e4b38aa13e80c056c932b37df31c0a719cdae7cbf20685a1c2"
+        }
+      }
+    }
+  },
+  "compiler_reconciliation": "The report leaves L0 service unclassified and does not promise a finite bound. The formal six-clock service bound adds no-HOST_IN/host-drain-before-next-frame premises; it does not contradict or promote the compiler report to an unconditional bound.",
+  "remaining": "Fixed-config wire-frame reachability/sampling evidence and review of this composition before UART L5b acceptance; I2C and SPI proofs remain separate. No complete Phase 4 gate claim.",
+  "phase4_gate_complete": false
+}

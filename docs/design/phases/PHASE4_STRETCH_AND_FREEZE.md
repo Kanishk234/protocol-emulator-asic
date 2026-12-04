@@ -39,6 +39,7 @@
 ### 2.3 Coverage closure
 8. Run the functional covergroups from `VERIFICATION.md` §7 and fill the holes with directed or random tests.
 9. Verilator line/toggle coverage ≥ 95% line; explain every gap in the report.
+   - December 4 baseline: 55/55 full-chip cases pass, with 92.71% basic-block line coverage. With 137 passing component cases, combined coverage is 984/987 (99.70%), with all three remaining lines explained. Evidence: [coverage report](../../reports/PHASE4_COVERAGE_BASELINE.md). Functional covergroups and toggle review remain open; the exit item below is not ticked.
 10. Long L2 lockstep: ≥ 10⁸ compared clocks, zero divergences (nightly workflow).
 
 ### 2.4 RTL freeze (owner: physical/CI)
@@ -59,7 +60,7 @@
 - [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
 - [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.
 - [ ] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained.
-- [ ] L2 lockstep ≥ 10⁸ clocks with zero divergences.
+- [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and current campaign inputs.
 - [ ] F-SCHED-3 and F-ISO-1 completed (bounded is acceptable; depth recorded).
 - [ ] **Freeze commit:** `test`, `docs`, `gds` (gds, precheck, gl_test, viewer), `lint`, `unit` and `formal` all green on the same commit, and the Basys 3 build (D-022) passes on it. The template's iCE40 `fpga` workflow is informational only.
 - [ ] `gds` on the freeze commit completed within the 6 h limit; final AREA row recorded.

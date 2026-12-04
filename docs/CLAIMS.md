@@ -515,3 +515,47 @@ The [lane host-write slice receipt](reports/phase3_final_lane_host_formal.json) 
 #### Phase 3 exit accepted
 
 All 11 Phase 3 exit items are accepted on December 4 against validated main `6f9c4aa`: latest unit 47270260626 passes Python/Icarus/Verilator, with test, lint, formal, docs and repo-audit also green on that revision. Official main GDS, fresh extracted timing and both current-source routed replay suites pass as recorded above. [The closing receipt](reports/phase3_main_official_green_47246278170.json) and [phase summary](summaries/PHASE3.md) retain the scope limits. Closing publication is documentation/evidence only, followed by its normal CI. No additional hardware, protocol-conformance, silicon or whole-chip-formal claim is introduced.
+
+#### Phase 4 UART token-service lemma (partial)
+
+The shipped UART L0 image on native lane/ALU RTL and native producer/blocking
+consumer passes unbounded PDR for correct DATA or raw ERR delivery and service
+before token age reaches six clocks, with arbitrary DATA-tagged raw words at
+least nine clocks apart, no HOST_IN traffic and always-ready HOST_OUT. Two
+depth-24 covers reach second deliveries at step 17, for valid and malformed
+frames; a missing-dequeue image fails at step 10 with a concrete trace.
+This local result excludes the pin receiver, full fabric network and
+simultaneous TX traffic. It does not establish
+wire-level no-OVERRUN or complete L5b. See the
+[report and source-bound receipt](reports/PHASE4_UART_SERVICE_LEMMA.md).
+
+The subsequent local [composition receipt](reports/phase4_uart_receive_composition.json)
+binds three unbounded lemmas to the same sources/configuration: receiver
+completion spacing, channel/program acceptance and the native RX blocked-token
+contract. Together they establish receive-only no-overrun at the shipped
+115200-baud configuration under the stated initialization, selection and
+always-ready-host premises. This is an assume/guarantee derivation, not a
+monolithic whole-chip proof. Fixed-config wire-frame reachability/sampling
+evidence and acceptance review remain open. Two direct proof attempts timed
+out; neither is credited as a pass. The Phase 4 L5b gate remains unchecked.
+
+#### Phase 4 local code coverage
+
+The source-bound 55-case chip regression and 137 component cases all pass, with no
+failures/skips. Instrumented executable basic-block source-line coverage is
+915/987 (92.71%) for the chip alone and 984/987 (99.70%) combined. Toggle/expression
+counters do not supply line coverage credit, and no uncovered line is excluded.
+The remaining three lines and the generic NU=6 pad component's broader scope
+are explained in the [coverage report](reports/PHASE4_COVERAGE_BASELINE.md).
+This meets the numeric line target only; functional covergroups/toggle review
+and the combined coverage gate remain open. No new CI pass is inferred.
+
+#### Phase 4 I2C transmitter setup and hold (partial)
+
+Native linked TX with compiled guarded-program U0 configuration passes
+unbounded ACK/NACK setup/hold checks at the declared Fast and Fast-mode Plus
+edge profiles. Both levels are reachable. Suppressed ACK and release during
+SCL-high controls are rejected with concrete traces. This assumes a ready
+one-bit command in the preceding high phase and continuous selection. It does
+not prove program delivery, guard/memory service, pad timing or complete I2C
+L5b. See the [report](reports/PHASE4_I2C_ACK_HOLD.md).

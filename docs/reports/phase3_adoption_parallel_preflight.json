@@ -1,0 +1,33 @@
+{
+  "official_run": 47200778860,
+  "netlist_sha256": "84c8f0085091ffebe18b83969f9fd4520014740488f62a643ac0d240f5dded1b",
+  "startup_check": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "monitored_resettable_flops": 2435,
+    "scope": "Pads and sg13cmos5l_dfrbpq_1 outputs after firmware load; not every state element or power-on state",
+    "xml_sha256": "13c7c7a8c5809dfa8fb8bd8d346400b5fc04fadfe3bd69364683e10536cc1ece",
+    "harness_sha256": "f814e0e55ff553d1dc74efcd5cd5dc801092eb06cc002ec1463b5a4d97bf3be8",
+    "runner_sha256": "0f80584999b256bc4115f9406b800ad5de95fff76325e4d6c6f62394aa36e2fb",
+    "test_sha256": "9b33f667a6ff15ca0894c683df26efdb5343eb553d86bc6f2c44f64956501f3a"
+  },
+  "default_program_image_and_load_comparison": {
+    "compiled": 27,
+    "rejected": 0,
+    "differences": 0,
+    "scope": "Default-parameter committed program images and complete host load sequences; not every parameter combination"
+  },
+  "staged_host_policy_model_semantics": {
+    "passed": 74,
+    "failed": 0,
+    "adopted": false,
+    "model_sha256": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "test_sha256": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7"
+  },
+  "maintained_helper_tests": {
+    "passed": 81,
+    "failed": 0
+  },
+  "new_rtl_change": false
+}

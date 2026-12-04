@@ -1,0 +1,58 @@
+name: phase4-functional
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  observed-bins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [lane, chan]
+        simulator: [icarus, verilator]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Collect executed native bins
+        env:
+          BLOCK: ${{ matrix.block }}
+          SIMULATOR: ${{ matrix.simulator }}
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/phase4-functional
+          export FUNCTIONAL_COVERAGE_JSON="$GITHUB_WORKSPACE/build/phase4-functional/coverage.json"
+          export TRIPWIRE_FUNCTIONAL_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          make -C "test_internal/$BLOCK" "SIM=$SIMULATOR" \
+            COCOTB_TEST_MODULES=test_functional_coverage \
+            "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
+            "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \
+            > build/phase4-functional/run.log 2>&1
+      - name: Upload observed bins and simulation result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase4-functional-${{ matrix.block }}-${{ matrix.simulator }}
+          path: |
+            build/phase4-functional/coverage.json
+            build/phase4-functional/results.xml
+            build/phase4-functional/run.log

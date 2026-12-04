@@ -46,9 +46,16 @@ These are expected failures of stronger isolation claims, not chip failures.
 The proof does not promise memory protection or independence from real shared
 SRAM/backpressure changes.
 
-The existing native fabric subscription and SRAM rotation proofs remain separate
-obligations. The combined F-SCHED-3/F-ISO-1 phase item stays open pending review
-of those results together and publication/CI; these local receipts do not tick it.
+The combined F-SCHED-3/F-ISO-1 phase item is accepted under D-199/D-200.
+Formal run [47422478258](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47422478258)
+passes both the new Phase 4 proofs and the native fabric/rotation steps.
+Downloaded reaction/isolation receipts match current source hashes, and every
+reported log and witness hash matches a downloaded artifact. The
+[review receipt](phase4_reaction_isolation_acceptance.json) records the evidence.
+The independent fabric-boundary proof and retained shared-path counterexamples
+also match current sources. This closes the specified conditional gate; it
+does not establish unconditional latency, memory protection or whole-chip
+noninterference. Freeze-revision CI remains a separate exit item.
 
 ## Reproduce
 

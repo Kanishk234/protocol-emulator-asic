@@ -743,3 +743,16 @@ Covers require the latest allowed command delivery, eight clocks into the
 preceding high. Suppressed ACK and early-release controls still fail with
 concrete traces, now at steps 40 and 44. Four checker tests include altered
 phase-duration rejection. See the [I2C report](reports/PHASE4_I2C_ACK_HOLD.md).
+
+### December 4 — New functional CI selected an incompatible bundled Icarus runtime
+
+The new phase4-functional run47422478327 passed both Verilator jobs but both
+Icarus jobs exited before simulation. The artifact logs show OSS CAD Suite's
+bundled libm lacks GLIBC_2.38 required by hosted Python3.11.18. System Icarus was
+present locally but not installed in the new Ubuntu job, so identical PATH
+ordering selected different runtimes. No RTL test failure occurred. The workflow
+now installs system Icarus and asserts /usr/bin/iverilog and /usr/bin/vvp are
+selected, matching the existing unit CI environment. Failed logs are printed on
+step failure as well as uploaded. Local system-Icarus and Verilator lane/channel
+and full-pin checks pass; follow-up remote CI is required. Official workflows
+and hardware are unchanged.

@@ -16,14 +16,18 @@ Every reported simulation also runs the existing native-output reference checks.
 | Implicit dependency blocks | Input, output, pending flag and CALL-busy observed |
 | Blocking × tap topology | All 15 combinations of 0–4 blocking and 0–2 tap consumers |
 | Channel pressure | Native producer stall and tap drop observed |
+| RX overrun | Native sticky overrun observed during the retained-token oracle |
+| Pin TX commands | All 11 CTRL opcodes taken in meaningful modes; ignored-mode takes excluded |
+| Pin RX modes | Off active; shift, linked and BITSYNC word loads observed |
+| Pin timing | LATE, native stretch wait, autorearm back-to-back and both linked edges observed |
 
-Both Icarus and Verilator pass the lane and channel collectors. The
-[compact receipt](phase4_functional_bins.json) binds the four test results,
+Both Icarus and Verilator pass the lane, channel and full-pin collectors. The
+[compact receipt](phase4_functional_bins.json) binds the six simulation results,
 source inputs and raw artifact hashes. Reserved DST7
 and BSEL3 encodings remain in the encoded cross and exercise their defined
 alias behavior. This is coverage of the specified field cross, not every
 possible instruction sequence. Channel checks use HOST_IN; producer stall
-is not credited as RX overrun. Pin-unit, SRAM rotation and protocol-specific
+is not credited as RX overrun. SRAM rotation and protocol-specific
 functional group accounting still needs completion. No combined coverage gate
 completion is claimed.
 
@@ -51,5 +55,18 @@ declare this review complete. The separate source-line target is met at
 
 Run the collectors by selecting `COCOTB_TEST_MODULES=test_functional_coverage`
 in `test_internal/lane` or `test_internal/chan`. The separate
-`phase4-functional` workflow prepares all four block/simulator combinations;
-its publication and CI execution are still pending.
+`phase4-functional` workflow now prepares six block/simulator combinations.
+At `6d07380`, both Verilator jobs passed; both Icarus jobs failed before
+simulation because the CAD Suite bundled library could not load hosted Python.
+The correction installs and explicitly selects system Icarus, matching the
+existing unit CI setup. The six-job follow-up CI result remains required.
+
+
+The pin collector replays all 60 existing full-unit oracle cases and adds a
+final runtime-bin acceptance test: 61/61 pass under each simulator. It adds a
+read-only monitor through a driver subclass; original source tests and drivers
+are unchanged. Per-test cocotb cleanup keeps clock and monitor tasks isolated.
+An incomplete, skipped, unexpectedly failing or changed oracle inventory is
+rejected. Commands merely taken and ignored in the wrong mode earn no TX bin.
+The coverage records are observations of these passing tests, not independent
+protocol correctness proofs or extra unique line-coverage testcases.

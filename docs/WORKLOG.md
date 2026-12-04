@@ -1031,3 +1031,55 @@ finish the native I2C/SPI composition and UART wire-level acceptance obligations
 review reaction/isolation together with existing fabric/rotation evidence.
 Then publish verification changes through the user's Git process and require
 CI on the eventual freeze revision before final physical qualification/tagging.
+
+### December 4 — Publish verification; accept reaction/isolation and add pin bins
+
+User explicitly approved pushes again, overriding the supplied AGENTS Git rule
+for this work. Made four concise group commits077404f,11c55b6,7a22ce1,6d07380
+and pushed them to remote main. No src/info/macro change was pending; checked
+remote main before publication. Seven expected push workflows started.
+
+Formal47422478258 passes both jobs at6d07380, including native reaction,
+isolation, fabric and SRAM rotation checks. Downloaded Phase4artifact and checked
+current source hashes plus every reaction/isolation proof-log and witness hash.
+Reviewed the matching local fabric-boundary receipt and the native rotation
+runner/properties against the same committed sources. Recorded combined
+acceptance receipt and ticked F-SCHED-3/F-ISO-1 under D-199/D-200. Phase4now3/9.
+Unconditional latency and shared-memory protection remain unclaimed.
+
+Phase4-functional47422478327 passed both Verilator jobs but failed both Icarus
+jobs before simulation: bundled OSS CAD Suite libm cannot satisfy GLIBC_2.38
+needed by hosted Python3.11.18. Downloaded both actual failed logs to pinpoint
+the environment mismatch. Corrected our separate workflow to install and assert
+system Icarus/vvp selection, matching existing unit CI. Added failure-log tails.
+No official workflow, acceptance gate or hardware was edited.
+
+Added read-only native pin coverage over the existing60full-unit oracles, with
+an additional final bin gate. Both Icarus and Verilator pass61/61,0fail/skips.
+All11TX CTRL operations are taken in meaningful modes, all4RXmodes covered,
+both linked edges, native LATE/stretch wait/OVERRUN and consecutive autorearmed
+words observed. Ignored commands in inappropriate modes earn no bin. Existing
+source tests/drivers are unchanged. The wrapper rejects incomplete or changed
+oracle inventories and verifies source hashes before accepting the report.
+
+Expanded our functional workflow to six block/simulator variants. Replayed its
+exact corrected shell commands locally: lane1+channel1+pin61 per simulator,
+126testcase executions,allpass,0fail/skip. Compact receipt binds final command
+results and workflow hash. These are replays of existing pin oracles with new
+coverage, not122extra unique line-coverage cases. Rotation/protocol accounting
+and zero-toggle classification still remain open.
+
+Added real wrong-response controls to all three compiled SPI/I2C service lemmas.
+Native PDR and covers pass again; changing one SPI length-constant bit or the
+relevant I2C ACK immediate in scratch images produces a concrete SMT FAIL for
+each case. Updated the receipt/report. XFER entry state now derives from the
+compiler image instead of a duplicated numeric state encoding. This does not
+close wire-level L5b composition obligations.
+
+Final local checks: all146maintained CI-helper tests pass; repository audit and
+whitespace checks pass. Qualified physical inputs and official workflows remain
+unchanged. Prepared the pin-test, formal-control, CI-environment and evidence
+follow-up in separate publication groups. Next: inspect follow-up functional
+CI, complete rotation/protocol functional accounting and native protocol proof
+composition. Final freeze CI/GDS/tagging remains later, with no new physical
+qualification claimed by verification-only changes.

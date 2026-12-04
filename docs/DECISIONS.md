@@ -2202,7 +2202,7 @@ The sole project-config delta selects that derived LEF. Power-grid checking, 20n
 - **Problem:** F-ISO-1 names subscribed channels as its only exception, but the architecture also shares SRAM and allows a peer's blocking subscription to hold another lane's output. The current native fabric proof has concrete counterexamples for selected peer inputs and peer blocking. Fixed SRAM rotation isolates grants, not memory contents.
 - **Proposal:** prove native lane-state isolation when its explicit boundary inputs match: own program/configuration, subscribed channel heads, output-release/backpressure, SRAM read responses and time. Separately prove routing/release and fixed-rotation independence where no such shared path connects the lanes. Preserve counterexamples showing authorized shared-memory and blocking-channel interference; do not call them isolated.
 - **Cost and generality:** verification contract clarification only. No dedicated primitive, RTL change or resource cost. This exposes existing shared communication rather than hiding it behind an unconditional isolation claim.
-- **Status:** explicitly approved by the user. Applied to the architecture and verification wording; F-ISO-1 remains open until the stated proof scope and evidence pass review.
+- **Status:** explicitly approved by the user. Applied to the architecture and verification wording; F-ISO-1 accepted after the native lane/fabric/rotation evidence review and formal CI47422478258; see reports/PHASE4_REACTION_AND_ISOLATION.md.
 
 ## D-200 (approved, 2026-12-04): State the immediate-action reaction premises
 

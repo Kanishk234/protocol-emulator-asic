@@ -35,3 +35,13 @@ export PATH="$PATH:$HOME/oss-cad-suite/bin"
 python scripts/formal_protocol_service.py
 python scripts/formal_spi_sample.py
 ```
+
+
+All three compiled-service harnesses now also reject a deliberately wrong
+response image with a concrete SMT trace. SPI clears one length-field bit in
+its scratch constant image; I2C changes only the relevant ACK instruction's
+immediate to one in a scratch slot image. Native images remain unchanged.
+Positive PDR and reachable covers pass again before each control runs. The
+write prefix state is taken from the compiled XFER state, not a duplicated
+numeric state encoding. These controls check the output-value assertions;
+they do not discharge the remaining wire-level composition obligations.

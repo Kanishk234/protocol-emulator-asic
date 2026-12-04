@@ -651,3 +651,15 @@ current source. For local helper reproduction, create a detached worktree
 at that revision and set `TRIPWIRE_HISTORICAL_ROOT` to its absolute path
 when running `PYTHONPATH=scripts/ci python -m pytest -q scripts/ci`.
 The old dev4 screen remains historical evidence, not current qualification.
+
+## Main adoption and remaining acceptance — December 4
+
+The qualified physical inputs are adopted on main at `aa4a243`. Official main run [47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) is running. The required scoped formal checks passed on that revision in [47246278262](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278262); the [formal acceptance receipt](phase3_main_formal_acceptance.json) records the source bindings and per-property limits. Unit CI exposed an omitted policy-aware host test, corrected by test/docs-only follow-up `258f1f4`; local host suites pass 7/7 on each simulator. The full corrected unit workflow is [47247559767](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47247559767). The follow-up leaves the running GDS and all physical inputs unchanged.
+
+After the official run completes:
+
+1. Require all four official jobs to succeed, inspect final violation counts and actual detailed-routing duration, and bind its physical source inventory to the qualified manifest.
+2. Retrieve the final netlist, ODB and extracted SPEF. Compare their hashes, constraints and PDK/model identity with the already qualified official artifacts. Source equality alone does not establish artifact equality.
+3. Use the existing read-only timing audit against run `47246278170` to measure functional setup reserve and reproduce its corner slack. Keep the ordinary latch-limited setup result separate from the functional reserve. No repair or constraint change is permitted.
+4. Determine replay reuse from exact netlist, cell-model and test/program identity. If those inputs differ, run the maintained 22-case protocol and 28-case Phase 3 workflows with `official_run=47246278170` and `expected_branch=main`. If they are byte-identical, record the identity transfer to the existing successful receipts; do not claim a new replay ran. No equivalence or pass is assumed before inspecting the artifacts.
+5. Require corrected unit CI and the other main checks to pass before closing the final exit gate and completing the phase summary.

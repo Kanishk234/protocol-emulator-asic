@@ -1,5 +1,7 @@
 # Native channel composition: first formal milestone
 
+Current status (2026-12-04): the required scoped formal gate passes on adopted main RTL in [run47246278262](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278262); see the [acceptance receipt](phase3_main_formal_acceptance.json). The historical investigation below retains its original results and limits. Final GDS/unit acceptance remains separate.
+
 On 2026-11-19, three unbounded ABC PDR proofs and two bounded reachability tasks passed against the actual producer, consumer-port and full fabric RTL. Five deliberate scratch RTL mutations each produced a semantic FAIL with a VCD counterexample. The [receipt](phase3_formal_channels_result.json) records source/tool versions, statuses and evidence hashes. Raw outputs remain in ignored build artifacts.
 
 Run from the repository root, with the project venv active and OSS CAD Suite appended to PATH:

@@ -309,16 +309,18 @@ bound at every SRAM rotation offset.
 
 ### Phase 3 formal gate audit
 
-| Required checks | Evidence and remaining obligation |
+Main formal [47246278262](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278262) passed at adopted `aa4a243`. [The acceptance receipt](reports/phase3_main_formal_acceptance.json) binds the native source inputs, proof receipts and expected outcomes. This supersedes historical open-gate descriptions below for these required checks; it does not close final GDS/unit acceptance.
+
+| Required checks | Accepted evidence and practical limits |
 |---|---|
-| F-CHAN-1–3 | Native unbounded PDR for delivery safety, ordering and tap isolation under the recorded premises. Progress requires consumer readiness. The covers are bounded. |
-| F-CHAN-4 | Native unbounded RX producer preservation and overrun evidence. Full BITSYNC integration has scoped unbounded evidence on the isolated D-192 candidate. Integration on the adopted hardware is still open. |
-| F-SCHED-1–2 | Native unbounded PDR for priority, routine arbitration and the pending-flag interlock in the checked lane harness. Rerun on the adopted lane if arbitration changes. |
-| F-ROT-1 | Native unbounded rotation and grant proof for the two-lane SRAM configuration. |
-| F-OWN-1 | Native unbounded pad ownership and open-drain proofs, including both pin-unit variants for open drain. |
-| F-PIN-1 | Unbounded checks cover selected queue and execution safety properties. Exact action deadlines have bounded evidence and separate combinational arithmetic checks. The integrated unbounded deadline obligation remains open. |
-| F-HOST-1 | Combinational slot-write guard proof on main. Shared SRAM and config write guards have separate candidate evidence under D-193 and need adoption and recheck. |
-| F-DEC-1 | Combinational SAT over all slot and routine words for the 52 checked field-slice assertions. |
+| F-CHAN-1–3 | Native unbounded PDR for delivery safety, common generation order and tap isolation under recorded static route premises. Progress requires readiness. Covers are bounded. |
+| F-CHAN-4 | Native RX preservation/overrun plus full/lean production queue integration, unbounded PDR; bounded covers. Initial reset, static legal configuration/cache, monotonic live and stable pending TX premises. Dynamic reconfiguration is outside this composition. |
+| F-SCHED-1–2 | Native unbounded priority/routine arbitration and pending-flag interlock; separate native fabric proof establishes the release-stability premise. Covers depth 8/12. |
+| F-ROT-1 | Native unbounded two-lane SRAM slot routing with symbolic SRAM data; depth-8 cover. Not SRAM bit-cell correctness or requester progress before eligibility. |
+| F-OWN-1 | Native unbounded pad ownership and full/lean open-drain composition, depth-8 covers. Digital drive controls only. |
+| F-PIN-1 | Unbounded command/deadline cursor monitor composed with LEVEL/OE, SHIFT, PULSE, CLKGEN and carrier effects under accepted-transfer, stable-prescaler and stated mode/idle premises. Reset/restart may cancel. Finite depth 28/29 scenarios remain separate. Not dynamic reconfiguration or analog edge timing. |
+| F-HOST-1 | Native shared/slot guard induction at 2×4 / 3×6, slot address SAT and source-extracted final lane-register write-effect SAT. Guard-removal controls rejected. Not a complete SPI transport proof. |
+| F-DEC-1 | Combinational SAT over arbitrary words for 52 YAML-derived field-slice assertions, with corrupt-tag control. Not arbitrary firmware correctness. |
 
 The compiled periodic forwarding campaign at seed `0x73b1` matched the
 independent model across 10,000 one- or two-lane schedules. All 4,826

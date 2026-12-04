@@ -1,0 +1,704 @@
+{
+  "run_id": 47246278262,
+  "run_url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278262",
+  "source_revision": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
+  "workflow_conclusion": "success",
+  "acceptance": "Required Phase3 formal properties have passing scoped evidence on adopted main RTL; bounded covers and deliberate fault counterexamples are not represented as unbounded safety proofs.",
+  "physical_inputs": {
+    "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds": "478b0e29801c2c3d285c42b668a2e51f3326efc31c67793b77a5ee7c4ea11bf6",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib": "4cb993f5108050e09de3bd01a5bf0ad433d25380f5dd873e9903f415e1d4c1e2",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib": "cacb40bf9fd25a5fdde0493415455353c40160e25ef8aa17bcb67b29eee02df5",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9"
+  },
+  "required_properties": {
+    "F-CHAN-1..3": "Native producer/consumer composition: static accept-all configuration, one producer and four blocking consumers; conditional ready-consumer progress, common generation order, tap isolation. PDR unbounded; covers depth40.",
+    "F-CHAN-4": "Native RX producer preservation plus full/lean production pin-unit and queue composition. Initial reset; static legal configuration/cache, stable pending TX, monotonic live. PDR unbounded; covers depth16/20. Dynamic reconfiguration outside these compositions.",
+    "F-SCHED-1..2": "Actual lane priority/routine arbitration and pending-flag interlock, assuming a released token remains released until sequence changes. Separate actual fabric proof establishes this release premise. PDR unbounded, depth8/12 covers.",
+    "F-ROT-1": "Actual two-lane chip slot routing with symbolic SRAM read data. PDR unbounded, depth8 cover. Not SRAM bit-cell correctness or requester progress before an eligible request.",
+    "F-OWN-1": "Actual pin mux ownership and full/lean open-drain composition. PDR unbounded, depth8 covers. Digital drive controls only.",
+    "F-PIN-1": "TX accepted-command deadline/cursor monitor and composed LEVEL/OE, SHIFT, PULSE, CLKGEN and carrier effects. Unbounded induction under stable prescaler and the stated per-mode/idle premises, with reset/restart cancellation. Finite scenario cross-checks depth28/29 remain distinguished. Not dynamic reconfiguration or analog edge timing.",
+    "F-HOST-1": "Native shared SRAM/config and slot guards: induction for 2x4 and 3x6; slot address/decode SAT; source-extracted final lane-register write-effect SAT. Four shared-guard removals per profile plus lane/slot controls rejected. Not full SPI transport proof.",
+    "F-DEC-1": "52 YAML-derived field-slice assertions over arbitrary slot/routine words, combinational SAT. Corrupt-tag control rejected. Not arbitrary firmware correctness."
+  },
+  "receipts": {
+    "formal_channels": {
+      "sha256": "8036bce118e73f49dfbfe2b3f9b44993dc777618ff9b264b4efcd0fcbbaa3611",
+      "native_tasks": {
+        "blocking": "PASS",
+        "blocking_tx": "PASS",
+        "filtered_tx": "PASS",
+        "ready": "PASS",
+        "taps": "PASS",
+        "blocking_cover": "PASS",
+        "blocking_tx_cover": "PASS",
+        "filtered_tx_cover": "PASS",
+        "tap_cover": "PASS"
+      }
+    },
+    "formal_pin_rx": {
+      "sha256": "ed5afec71df6834fdb22b39dda467a9b213840deba077b3561f85cd2eb1b95bc",
+      "native_tasks": {
+        "safety": "PASS",
+        "reachable": "PASS"
+      }
+    },
+    "formal_pin_unit": {
+      "sha256": "cbd612e750572c5893374c9a90b2992eb096480820de088e6864cea208beb129",
+      "native_tasks": {
+        "lean": "PASS",
+        "lean_qualified": "PASS",
+        "lean_cover": "PASS",
+        "lean_qualified_cover": "PASS"
+      }
+    },
+    "formal_status_candidate_integration": {
+      "sha256": "d817be0739f1f4e7ef3c5f46645f8ba192f7d1f285c6a6c968c4149dc58bce51",
+      "native_tasks": {
+        "qualified": "PASS",
+        "qualified_cover": "PASS",
+        "lean_qualified": "PASS",
+        "lean_qualified_cover": "PASS"
+      }
+    },
+    "formal_merged_pin_output": {
+      "sha256": "826069e32c9da184b244e1594c151b6a491e97f3f320e89599eb06b4920510c2",
+      "native_tasks": {
+        "full": "PASS",
+        "lean": "PASS",
+        "mode_full": "PASS",
+        "mode_lean": "PASS"
+      }
+    },
+    "formal_host_write_guards": {
+      "sha256": "9a371be0103ba5f44968bb3dddae63442fe23aaf27af241a1e319bb651a41b9b"
+    },
+    "formal_lane_host_guard": {
+      "sha256": "bf82aeeb47a92889e4401de8a731f799dcf1b2a81cdc7b2a63221f8f480dd4d1"
+    }
+  },
+  "status_inventory": {
+    "formal-fabric-isolation_peer_blocking/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "b08b34feb2d3b8f85cce49f3f799562ab3899d05338c270ebe5563de2922afee"
+    },
+    "formal-fabric-isolation_peer_selected/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "b8866820b0203effafacb33d7971ea053b7137eeec68959f2c09b44d60fa7e99"
+    },
+    "formal-fabric-isolation_reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "d7d1549faaf3937a26886965037ff339b1e8b51d0ad558739060cfaa87cf48ae"
+    },
+    "formal-fabric-isolation_safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "4a3d85c161e472f258eb524f3259378b9f435a075338b7ef2d916c80c88af7cd"
+    },
+    "formal-pad-open-drain_full/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "13a0b117456271ffa7dd034ad965929c7b58c19fb234ffb9346bb0d5e90206c3"
+    },
+    "formal-pad-open-drain_full_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "99d9b5e5259cf0e67a7d2b0874aa3ea0193d3a36cf26d3022ff1ad970ef7d2cc"
+    },
+    "formal-pad-open-drain_lean/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "455a94c4dc7a943a88402ad093a1fce33416817fa3836096aa2984ae681ca99c"
+    },
+    "formal-pad-open-drain_lean_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "67c0492c3bfdd53e3cad50ce488e2c35aa1a380fd7f402765bf594a9bc7d0c1c"
+    },
+    "formal-pad-ownership_reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "305816b9fd557c0777632c4d5b9f70227e8b370dd65039e9ad576a0777bd505a"
+    },
+    "formal-pad-ownership_safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "2d78b715831f5e3824597def52829b619a26852da7c7fd09b99cea9ba12b5f6e"
+    },
+    "formal_channels/blocking/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "7f0a464186e0b912e33aa5255446acdf5d2b5a7fdb99124f03096d77662d5e3b"
+    },
+    "formal_channels/blocking_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "159a0542ca474e4fb7cb6b2bbb723bd33765abab32ab190235d895bd3dfa6208"
+    },
+    "formal_channels/blocking_tx/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "288628be7ca6d7ece8f52cf43788bae7078a14892e44ac5d12d0101c356502e6"
+    },
+    "formal_channels/blocking_tx_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "4df0c12cde3ba62a6e1af8ba6565310b7d4b67fd4108c3420cadc504009e3956"
+    },
+    "formal_channels/filtered_tx/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "a31685b316c05f710800b0bdd47569a4f7695b6f4da7a9700ea599d3be06e355"
+    },
+    "formal_channels/filtered_tx_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "afac4d57ad2ee2d9571b6e713f603c90937cb3431607e300d3ea6a63ae2292b0"
+    },
+    "formal_channels/mutation_consume_without_take/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "a6becc532987b8d00eb63c387b12dad31ce7ae7568f823175e8f4b73b01c3d9d"
+    },
+    "formal_channels/mutation_corrupt_token/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "9ba90b65e33fb11c63e5c223a30d754bda2532d0794837e50d9240f49b987aca"
+    },
+    "formal_channels/mutation_ignore_one_blocking_subscriber/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "0cde4a9401619579557822ee21821bc96e8b9aeea710f4815beed50456e9e7b3"
+    },
+    "formal_channels/mutation_overwrite_full_producer/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "a8f676eb11ee90602d45755dc710d2fe1c75b1566c7accc62efb49b70e13af94"
+    },
+    "formal_channels/mutation_tap_blocks_release/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "f4bb69b151f7ddb3d9f9a7115a649666457775910fdf8cabfde7d0d6f8dfdd42"
+    },
+    "formal_channels/ready/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "a47b84b74cd34c874855a65193250929e82bf9b38e2c5d41c3feb44665b44db1"
+    },
+    "formal_channels/tap_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "1891b5c4af4ba242769eedc6fed61d2c681d903a4f41260929e23f5cd922f0ae"
+    },
+    "formal_channels/taps/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "8fd575b5a5e9bccc7e0f707f0583938db3150bb7e228084047b65a779e7244d5"
+    },
+    "formal_merged_pin_output/full/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "7c4468a5c7afd9823326c4b06d211200cc0f7685a6aabcfb5fd42e06ea84b27b"
+    },
+    "formal_merged_pin_output/lean/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "9fcf20f2335ac8a24425b791e684973085cdf9f42c951fbe79f9702c5d2fea5f"
+    },
+    "formal_merged_pin_output/missing_mode_write/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "2844a053fa2c581afd12d9c9bb394777e4a23170fb4ecf1d8c2457e1a995f17c"
+    },
+    "formal_merged_pin_output/missing_se0/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "a8f509c549f6127844a435cbcf15b3457cc337e15486b5a0636684ba8a9c8028"
+    },
+    "formal_merged_pin_output/mode_full/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "9f7e905a3c5e6743d4dc97a8ee3f535bf398ed84f52de292b8af0890399a24f7"
+    },
+    "formal_merged_pin_output/mode_lean/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "1de5561214603dc9879e6c8010bfa5ec45754fbc231777ca8a2e08604244638a"
+    },
+    "formal_merged_pin_output/wrong_level/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "baa4a903c003387a3d609a73bdc1ad06e046255d7389500a9881ec78c4f3a168"
+    },
+    "formal_pin_rx/mutation_corrupt_accepted_token/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "108c9eb649dc0166eb47a53cd6b7abd1ed8ee04a7979437c6e4b84a88d6bc8d2"
+    },
+    "formal_pin_rx/mutation_erase_blocked_token/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "e5372aa4cb01dc87927acf3fdf054c937bc82428f812885af711cddc8a75d7ef"
+    },
+    "formal_pin_rx/mutation_lose_event_completion/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "72a0346e33d1903837abae2013c0b276a83cbc34f9b3b6226626433ff8514610"
+    },
+    "formal_pin_rx/mutation_rx_requests_while_full/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "8c4128f5c3e0f82d5cb48aa48087356ecd12933727dd35e6da045e8cbd401cf8"
+    },
+    "formal_pin_rx/mutation_suppress_overrun/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "b53366c255c3972e219055f5d1f54f9198aa65b32829e7e49bc727c595a76e5b"
+    },
+    "formal_pin_rx/reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "ea667ba4bf43bb53b36972766175397b1741728591da7016eda3c4ac26bc4b06"
+    },
+    "formal_pin_rx/safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "3cd8a34a12b85f96f67175f7c503a9f9639d7c00c71982e19ea5a09533f030ff"
+    },
+    "formal_pin_unit/lean/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "b0e6c734165244bed32153e8846448cc09d379df628113dab2216ab7457faaee"
+    },
+    "formal_pin_unit/lean_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "2116e6cb0a4d47da61fdf57e02af5a294c3eb0c371230d38e047f1bd32d77969"
+    },
+    "formal_pin_unit/lean_qualified/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "3d5f0775a1e8c1535a11935c33543966624d19cb361a1982aa7e8116d06c8918"
+    },
+    "formal_pin_unit/lean_qualified_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "6b46423b157c9bfce8a7194839306d4fdfdc66b0ab9069f5756e8a2ebaeca961"
+    },
+    "formal_pin_unit/mutation_clear_beats_set/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "492f388552b53f5c2f91c9a4c2e152cfb0dc3b587820c2fa1d03f19e5e8276a9"
+    },
+    "formal_pin_unit/mutation_corrupt_rx_merge/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "3f99b451f705787f5427a98bc181addd1449935a9a5cd2155951fc1ebe571d7b"
+    },
+    "formal_pin_unit/mutation_forget_sticky_overrun/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "9cda95c15036a70c17657add2109465bab9d094cbf271d5fe82e2a99f57e3188"
+    },
+    "formal_pin_unit/mutation_ignore_overrun_clear/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "218d982a3b1d934500b5fd05185491fe301972fc71a8a8205c595ec5d708bf5d"
+    },
+    "formal_pin_unit/mutation_ignore_restart/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "e92d105a3dce9b31ec5cef2a8fee6bd9f586ffc753d340a8d54415b20226ffec"
+    },
+    "formal_scheduler/trw_fabric/reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "1dc9a1b25577d20d4b98d53d333f04f560b813f49627158cff41c7e3657d0e04"
+    },
+    "formal_scheduler/trw_fabric/safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "76c59808c1ea4d36a50710e5dc8b327b34d42a05b7fe9eb62c1e57d778274d5d"
+    },
+    "formal_scheduler/trw_lane/reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "2fc637a9e8ae7f197ac908e7e49c903ead6709880dd1b8f0df65a7d298a80b8a"
+    },
+    "formal_scheduler/trw_lane/safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "4469deca08c9cb035706e070c760604b47ad17dc1fd2ccc104bbcf9016ae8bcf"
+    },
+    "formal_status_candidate_integration/lean_qualified/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "977fee9a53382045eae43af39943b68c23c5c27a7284cd34d2605d8e1fb567ae"
+    },
+    "formal_status_candidate_integration/lean_qualified_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "103070c7ef236b03af90d9b5f63fd81141d9d0269dff9cdecf7bfa59a37a84e9"
+    },
+    "formal_status_candidate_integration/qualified/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "744c1b68b7e605ab88a24fa57a15ba7138340c6b61668046350c56a404cd976c"
+    },
+    "formal_status_candidate_integration/qualified_cover/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "05fdfd454448e9345f0ccfd61a61a35a9ae4eddeeb4abceb78d05b3be180f790"
+    },
+    "formal_status_queue/baseline_control/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "81871c361475334cd2653a173da6ea21cb05da635f18c859455796beeac2f908"
+    },
+    "formal_status_queue/ignore_old_pending/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "edad4312d2cab33c3abc089d178873aa8ad984c44ae3c2327975f6bfdaabbd26"
+    },
+    "formal_status_queue/lose_second_pending/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "3a42d7cac21aeebc458aea1b553d4eb11721c77f161854103fcf9aec6e31e887"
+    },
+    "formal_status_queue/reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "8e9335093c965f58aaa95fd06a08a6f0b395500a9169b1159bb6688601fc2242"
+    },
+    "formal_status_queue/safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "2b3527d57b88f9473524e552f92ccc2d0339014021ea8f140234b74fa871ddbf"
+    },
+    "formal_status_queue/suppress_loss/status": {
+      "actual": "FAIL",
+      "expected": "FAIL",
+      "log_sha256": "fe37b63be7d2670ec9be01953815b9389e30b145844d52156fccefd73892ae97"
+    },
+    "trw-rotation/reachable/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "789ef464ead5d8a76631d5718e82f2791ddc3946f8e654d76162a63a5aabb844"
+    },
+    "trw-rotation/safety/status": {
+      "actual": "PASS",
+      "expected": "PASS",
+      "log_sha256": "d767e10ad1cf0083349e9fa3cdefd28efa9cf3e7beea50f319052b2a718dff78"
+    }
+  },
+  "tx_checks": {
+    "bounded-actual-0-cache0.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "7e3d73937edeec1ffa183840187be3db672042aad0f2da831ab5d19cee55fa6e"
+    },
+    "bounded-actual-0-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "5c80b8a57dc265401505c7732df68ac9e98e4ef700d92eb3ef564b0d4dd5a4a5"
+    },
+    "bounded-actual-1-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "df2a4f6df731a3dfe4eb48e2c63d29fefec75408014cb8196c797472d286cec8"
+    },
+    "bounded-late_oracle-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "8a562399091afb6da85dde9d6a8a73ce1a3b051b8259244aeb9de6d00bb108cf"
+    },
+    "bounded-late_oracle-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "cace23924c26818f4aa8cca4cdc856d190c23d14e3a8da542ce5ab3496479e7f"
+    },
+    "bounded-late_oracle-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "1a4d74fd109f7f2a3e44fb0a855635b66cb8ce6651ac592f87af23ca94a655f9"
+    },
+    "carrier-effect-mutated-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "7339ca311e6e24b4e2090cc9be8bddccb6b17551526c43e63cf99cffbe46919d"
+    },
+    "carrier-effect-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "9f9d990417051162ff6c9015053e7862eb6b6e8adda1f0be664d523b0087de18"
+    },
+    "clkgen-effect-mutated-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "8b108825568d4485e19c33115f5bb007f46aa6151d53fe1bf3fcfef036925658"
+    },
+    "clkgen-effect-mutated-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "b9d31c8d54df3afaac66c746cf56d239a3de11c261b4087c6390bdbe834d1374"
+    },
+    "clkgen-effect-mutated-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "d7aa396f0c25cf10515a9af0cc5c02bc970fe7a04c611365967c12782a7ad19b"
+    },
+    "clkgen-effect-native-0-cache0.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "e217212cb4555b5876ea24b342c705ea542f14ea0627f0bb472da585d390a434"
+    },
+    "clkgen-effect-native-0-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "863148c51c8e141cb1e6841cc483a964b6f023e804f8df4bd77bedd9fac51c3f"
+    },
+    "clkgen-effect-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "b88ef10e05e71a47bf5bac7781ed3e943d2a4677258f3aeafe77af29f0faaa7a"
+    },
+    "level-effect-mutated-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "b426a387852f79fdabb87ede3e0077b7ce164c0a816cba7afda4104d7c6b4514"
+    },
+    "level-effect-mutated-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "e49bbfe476525d58da1ebb66fe52aba08584dfc3bf4aa13db6ab02ac479daebb"
+    },
+    "level-effect-mutated-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "08fee23c477eef66dce1e954207480a690c38df33a4042584e834f79b72941c6"
+    },
+    "level-effect-native-0-cache0.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "15cc094bf967bc254e3c04202514fee70aa999364e3296a3ed2fe165757ef24b"
+    },
+    "level-effect-native-0-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "737f20ddd9f0ddb7fcf86d82d99383c22655e7370aec5d058616194907298b5e"
+    },
+    "level-effect-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "356871e2e73726a8bab647a796eb31b160a6446dae578579897bc1662673bb9f"
+    },
+    "pending-clock-0-cache0.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "76a695fcf3c5ba3269ba0122498ad8a5e69f0808f7c07d23dc1bb1cf5c478b4c"
+    },
+    "pending-clock-0-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "3dd139b08149c96ae566c847ca402592c4d1e7acd86dd8a9516406fba95b09d4"
+    },
+    "pending-clock-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "768696d9f1ff4387788f58a7f08aaf00dac5853727150bb94b7ed1b8152c1970"
+    },
+    "pending-clock-early-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "34632de01fcf21856629adf367934e39a6d4da8405cd3e92cf86cabaecc046af"
+    },
+    "pending-clock-early-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "e75d1647770de32f814dc566f9195974a1f655bb8fe374e134979e66334d55e9"
+    },
+    "pending-clock-early-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "4d6f19499def575dbefb917ed301deee951eaf73460031a9f831c481586e2bf3"
+    },
+    "pending-clock-frozen-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "28c061e12f179681b48277d50a7e2d63a4d0bece9b502bbade3da3c4cc3691e3"
+    },
+    "pending-clock-frozen-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "232e7db50dcbcaf7f6d256eed8f1fbefc65e2b6f82b5cefb81611d99ec08d6f1"
+    },
+    "pending-clock-frozen-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "e5b11643c67f969eb8fc946af9a750879554ae89b8d1beb8a9394bd4c1f35fd4"
+    },
+    "pending-clock-missing-late-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "38caff543a1922a76ee137985513bad04eb0dfb2c7c8c209c2706ef336286a3f"
+    },
+    "pending-clock-missing-late-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "81272b99d29ebb856978779e14413d80ccc84c590b3aa35c0d640dcab2a83fb2"
+    },
+    "pending-clock-missing-late-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "4b0df94446b88e54121cfc4f7ec64b0918f6a85a4eeab7bbc69a2b25c90b9c61"
+    },
+    "pending-lost-oe-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "8efc452043cc5b503dc89b975c3986f4bf276258fd71d506dd23c6b5d8e3418d"
+    },
+    "pending-lost-oe-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "85a7f7048adbfb130ff901f27c76a0015b8740a5e3b7ac4063161582d7805fdf"
+    },
+    "pending-lost-oe-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "ac8917757357daff264747a0f33f79f588ca94478a2ef54dfa2a99c08ea5e4a5"
+    },
+    "pending-lost-sample-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "b5e608ef4b9cc850d1e4f86a5db0708efcb8a6beb53a1caddfd7afac1dabd390"
+    },
+    "pending-lost-sample-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "a77717c05bdaa2c095fc1ef720d536bd4f7637afadf95c14d34c946c3485a2a3"
+    },
+    "pending-lost-sample-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "447a24f2eaaef5b8f4e66e3f25e46a63cc75d8131d261f3d6b43bb5d9cb95c62"
+    },
+    "pending-lost-start-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "4783a4642b57cba4c6885c429c62d8870b02c6bd6cb46044185ebd8f61fe54fc"
+    },
+    "pending-lost-start-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "31d64b475f21fbdd2aa9995c03319d6533c7f7c6229ccac6b8f4358a82a1fd5c"
+    },
+    "pending-lost-start-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "d236ba73377d2643b27c3a4e13bcf759be1fb3a96c6bc633b260be2e47abf704"
+    },
+    "pending-native-0-cache0.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "bd717cea5618c4fcc24cbb7cbabfaf7d70a7639b7b956e4d5d59727e8a6fda61"
+    },
+    "pending-native-0-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "b6cf6216e4dfdc5269b07b5530bc9ae5f18d752d6e0069691374d9b87c3f93ff"
+    },
+    "pending-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "3f27e56009014432bcdc50ddedcc4f3782f39356d9b0a9c8a606cb1b20b881ca"
+    },
+    "pending-uncarried-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "efa34f886bdb7dbf4524b1c3eb58b632c735aa09309ca0a55d1491cf0cc6ac5f"
+    },
+    "pending-unguarded-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "a73915656f396197efcd7386e6d5c69fa7d1a7746079e09eebdf96767a82868c"
+    },
+    "pending-unguarded-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "d12e87352f75dacad593aece4e9d0a6e0d524e3fa9faa7b4f8a2cf5669a4c4ca"
+    },
+    "pending-unguarded-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "757db4334c847ac074682c33a6319a3124ece83d44c8f525807ef7daf0100560"
+    },
+    "pulse-effect-mutated-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "c5983d8baeaa192f7a58cc2d0e279712086d6b78197bfb60933a754082357252"
+    },
+    "pulse-effect-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "584aa077eb54212a89a15fe64397d48f13950979a66c06f626477d55c1b4ccda"
+    },
+    "queued-actual-0-cache0.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "73f015927be8f11e23527521a0bee20383e43292dd76312cc432f33b754285d0"
+    },
+    "queued-actual-0-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "a9df5f2bbfa3bd1c0265ec0a0dcbb6263e4c054fd319e69b4626e695fe24e308"
+    },
+    "queued-actual-1-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "5ae503836fad7a98f8e3505a9f3011b92cc505b46fc6b46dc9320a54868d6450"
+    },
+    "queued-late_oracle-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "18fc208349951ad487bedb0a690b54eca17e70570ae1dd37e71a2c4f880008b9"
+    },
+    "queued-late_oracle-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "0d1b1d69f1169d229049ce27f10f8c2498e4cb6fc7520c8153bf069745d6c071"
+    },
+    "queued-late_oracle-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "8ffd966088caf35586e19982c48cc70ba24a020f5c10ae31ba9e5e0b2bf3e9bd"
+    },
+    "shift-effect-mutated-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "03822ae13cf71ec84b7d8361e0e78e11df5753f9d2f0dcff932b706556ea0799"
+    },
+    "shift-effect-mutated-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "c8ba29c80afdacf4a26154c0b4ac27e1ef2a4bdc781ff1ccfb98da50afbb3fae"
+    },
+    "shift-effect-mutated-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "a9bb5a1740e183d00e3f196c8878dc8021ae755ca94201c048e86b83f92ff507"
+    },
+    "shift-effect-native-0-cache0.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "8dc442586a5f4946e3bf4402bd0e5c8cdf7757b6ad42369a643a5068701b2e0f"
+    },
+    "shift-effect-native-0-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "07ba1044cb8b3ff93a9195cbf71d43175e7adfe5bde1574d8a3ca3f82e34a636"
+    },
+    "shift-effect-native-1-cache1.log": {
+      "expected_outcome": "Induction step proven: SUCCESS!",
+      "log_sha256": "c790477258e520f2f7dd7a7b93a96a0bcc17801585744053927d664a00410b53"
+    },
+    "sync_gap-actual-0-cache0.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "2df39cd9970f63d99a913ecba5b43f7324164578e7461735e373227810e59c51"
+    },
+    "sync_gap-actual-0-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "39ded60ed5b3b1061e89dc8bbbc50ef293d8ef675acb95c86eafb927082ac90d"
+    },
+    "sync_gap-actual-1-cache1.log": {
+      "expected_outcome": "no model found: SUCCESS!",
+      "log_sha256": "655777ae0577243f7a3b505e953e06e1fd57887b2866f6421c9d09d87ae0e0ae"
+    },
+    "sync_gap-late_oracle-0-cache0.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "32ecac15a66b6ab69fc85f462ab6734cadb7b775e1f27370ed0db568c4329e99"
+    },
+    "sync_gap-late_oracle-0-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "9764de16df6b6a3ebbcd3b2e2715f4b49e1b5efb77b0a543952c4eb7d86bef4b"
+    },
+    "sync_gap-late_oracle-1-cache1.log": {
+      "expected_outcome": "model found: FAIL!",
+      "log_sha256": "e65de31bd5d89075deadd41db7cac7fa77c3eb15e8c8ee8606f04294dce94ad7"
+    }
+  },
+  "whole_chip_formal_claim": false,
+  "phase3_complete": false
+}

@@ -130,3 +130,7 @@ use a pinned old-source checkout, preserving their tests and records.
 Phase 3 remains open until the final adopted revision's main CI and official
 GDS workflow pass and the formal claim matrix is reconciled. No further
 hardware experiment is part of this integration.
+
+## Main formal acceptance — December 4
+
+The qualified core is now on main. Its required scoped formal checks passed in run 47246278262, with exact source bindings and proof assumptions reviewed in the acceptance receipt. The formal exit box is checked; 10 of 11 exit boxes are now marked passed. This is not whole-chip formal verification. The first integrated unit run exposed an omitted policy-aware host test; restored checks pass 7/7 on both simulators and are pushed at 258f1f4. Final full unit CI and official GDS 47246278170 remain required. No new hardware change was made for that test correction.

@@ -4,7 +4,7 @@ The integrated core and project configuration match all 36 physical inputs of
 [official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
 qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official
 GDS, precheck, gate-level test and viewer jobs passed. The main-branch official
-run and current main CI must still pass before Phase 3 closes.
+[run47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) and the complete unit suite must still pass before Phase 3 closes. Main formal 47246278262 has passed; its required-property scope review is recorded in [the formal acceptance receipt](reports/phase3_main_formal_acceptance.json).
 
 | Measurement | Qualified candidate result |
 |---|---:|

@@ -1,0 +1,71 @@
+name: phase4-lockstep
+run-name: Phase 4 seeded RTL/model campaign (100 million clocks)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lockstep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Five million compared clocks
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/phase4_lockstep.py run --require-clean --shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phase4-lockstep-${{ matrix.shard }}
+          path: |
+            build/phase4-lockstep/shard-${{ matrix.shard }}/receipt.json
+            build/phase4-lockstep/shard-${{ matrix.shard }}/results.xml
+            build/phase4-lockstep/shard-${{ matrix.shard }}/run.log
+  aggregate:
+    needs: lockstep
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: phase4-lockstep-*
+          path: build/phase4-results
+      - name: Require all twenty source-bound shards
+        run: |
+          source .venv/bin/activate
+          python scripts/ci/phase4_lockstep.py aggregate
+      - uses: actions/upload-artifact@v7
+        with:
+          name: phase4-lockstep-summary
+          path: build/phase4-lockstep/summary.json

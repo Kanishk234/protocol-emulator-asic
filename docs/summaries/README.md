@@ -11,7 +11,7 @@ reports and receipts.
 | 2: RTL core and physical qualification | [PHASE2.md](PHASE2.md) | Complete |
 | 3: showcase firmware and verification | [PHASE3.md](PHASE3.md) | Complete December 4, 2026 |
 
-Phase 4 is next. Its [checklist](../design/phases/PHASE4_STRETCH_AND_FREEZE.md)
+Phase 4 is in progress. Its [checklist](../design/phases/PHASE4_STRETCH_AND_FREEZE.md)
 contains the program-specific proof, coverage and freeze requirements; no Phase
 4 completion is implied here.
 

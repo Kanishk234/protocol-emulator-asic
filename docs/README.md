@@ -2,7 +2,7 @@
 
 Read [How TRIPWIRE works](HOW_IT_WORKS.md) for the design, then choose the path
 that matches what you want to do. Phase 3 is complete; Phase 4 verification and
-freeze are next. The [phase summary](summaries/PHASE3.md) records the outcome.
+freeze are in progress. The [phase summary](summaries/PHASE3.md) records the outcome.
 
 ## Start here
 

@@ -230,7 +230,7 @@ Current acceptance: main formal [47246278262](https://github.com/Kanishk234/prot
 
 ### L5b: program-specific formal (V4)
 The formal harness loads a shipped program (slot images via `$readmemh` into the slot arrays, bypassing the host) and constrains the pins to a legal protocol environment written as assumptions. It then proves:
-- **I2C target:** the ACK is driven before the next SCL fall at the configured speed; no drive on SDA while SCL is high except the intended START/STOP.
+- **I2C target (D-198):** establish ACK/NACK for the declared setup interval before the corresponding SCL rising sampling edge, then hold the level through SCL-high at the declared 400 kHz and 1 MHz profiles. SDA transitions during high must match intentional START/STOP conditions; holding SDA low for ACK is permitted. State legal-peer, addressing, reset and clock premises.
 - **UART RX:** no OVERRUN at the configured baud rate with back-to-back frames.
 - **SPI target:** MISO bit *n* is valid at the SCK edge where the controller samples it.
 

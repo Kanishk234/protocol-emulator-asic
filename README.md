@@ -28,7 +28,7 @@ reserve. The [support matrix](docs/PROTOCOL_SUPPORT.md) describes tested
 scenarios. These results do not establish universal protocol conformance,
 external pad timing or measured silicon behavior. No board has been tested.
 
-Phase 4 is next: program-specific verification, coverage and a controlled
+Phase 4 is in progress: program-specific verification, coverage and a controlled
 freeze. See the [Phase 3 outcome](docs/summaries/PHASE3.md) and
 [Phase 4 checklist](docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md).
 

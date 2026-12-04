@@ -57,6 +57,10 @@ that is different from a native property failing. Consult
 [the accepted property scopes](../docs/CLAIMS.md#phase-3-formal-gate-audit), not
 just a script's exit status. These are not whole-chip proofs.
 
+## Phase 4 campaigns
+
+`ci/phase4_lockstep.py` runs source-bound seeded RTL/model shards and validates the complete 100-million-clock aggregate. The separate manual `phase4-lockstep` workflow runs twenty five-million-clock shards with at most four jobs active. Short smoke receipts cannot satisfy that gate. Its scope and pending verification work are recorded in [the Phase 4 preflight](../docs/reports/PHASE4_VERIFICATION_PREFLIGHT.md).
+
 ## FPGA and extended campaigns
 
 `check_basys3_synthesis.py`, `build_basys3.py` and `check_fpga_sram.sh` support

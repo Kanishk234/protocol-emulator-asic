@@ -1,9 +1,11 @@
 # Phase 4: stretch goals and RTL freeze
 
+**Started December 4, 2026.** Phase 3 is complete and cleanup CI is green at `e357898`. D-197 applies the existing late-entry rule: expanded CAN is deferred, with the existing tested scenario preserved. Work begins with verification and coverage on the qualified core; optional RTL additions remain held. The original December 6 freeze date is a planning target, not permission to waive an exit requirement.
+
 | | |
 |---|---|
 | **Dates** | Nov 30 → Dec 6, 2026 (freeze Dec 6, before finals week) |
-| **Goal** | Add CAN only if everything before it is green. Close coverage. Prove the per-program properties. Freeze the RTL on a commit where every workflow is green. |
+| **Goal** | Expanded CAN is deferred by D-197. Close coverage. Prove the per-program properties. Freeze the RTL on a commit where every workflow is green. |
 | **Devices needed** | None |
 | **References** | `../VERIFICATION.md` §6 (L5b), §7, §11; `../PHYSICAL_DESIGN_AND_CI.md` §9 |
 
@@ -14,7 +16,7 @@
 
 ## 2. Tasks
 
-### 2.1 CAN stretch goal (conditional)
+### 2.1 CAN stretch goal (deferred by D-197)
 1. `can_node.trw` across 2 lanes:
    - **bit lane:** sampling, destuffing, arbitration readback;
    - **frame lane:** fields, ACK slot, error handling;
@@ -29,7 +31,7 @@
 ### 2.2 Program-specific formal (L5b)
 5. Formal harness: load the slot images via `$readmemh`, with the pins constrained by protocol assumptions.
 6. Prove, for the shipped programs:
-   - I2C target ACK before the next SCL fall (400 kHz and 1 MHz settings); no SDA drive while SCL is high except intended START/STOP;
+   - I2C target ACK/NACK setup before the corresponding SCL rising sampling edge (400 kHz and 1 MHz profiles), with the level held through SCL-high; SDA transitions during high must match intended START/STOP conditions (D-198);
    - UART RX: no OVERRUN at the configured baud with back-to-back frames;
    - SPI target: MISO bit valid at the controller's sample edge.
 7. Compare each against the `tripc` report. Log any mismatch in `BUGS.md` and fix it.
@@ -54,7 +56,7 @@
 ---
 
 ## 4. Phase exit checklist (all must pass)
-- [ ] **Decision logged:** CAN included (with its L3-CAN results), or deferred with the reason.
+- [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
 - [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.
 - [ ] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained.
 - [ ] L2 lockstep ≥ 10⁸ clocks with zero divergences.

@@ -12,7 +12,7 @@ The [plain-language introduction](../HOW_IT_WORKS.md) explains these parts. The 
 
 ## Current status and limits
 
-- Phase 3 is complete at validated main `6f9c4aa`; see the [phase summary](../summaries/PHASE3.md). Phase 4 verification and freeze are next.
+- Phase 3 is complete at validated main `6f9c4aa`; see the [phase summary](../summaries/PHASE3.md). Phase 4 verification and freeze are in progress.
 - The unchanged official flow passed on the full design. D-185 explicitly waives unsupported SRAM Magic checks while requiring zero full-GDS KLayout DRC violations.
 - The official main netlist passed 22 protocol scenarios and 28 additional showcase cases. [The support matrix](../PROTOCOL_SUPPORT.md) distinguishes exercised scenarios from full protocol conformance.
 - No fabricated-chip or board testing is available. Model feasibility work is not USB/Ethernet hardware support.
@@ -26,7 +26,7 @@ The [plain-language introduction](../HOW_IT_WORKS.md) explains these parts. The 
 | 1 | Contract, independent model and risk exploration | Complete |
 | 2 | RTL core and physical qualification | Complete; evidence in the phase checklist |
 | 3 | Showcase firmware, independent verification and FPGA build | Complete December 4; all 11 exit items pass |
-| 4 | Program-specific verification, coverage and freeze | Next; optional RTL enhancements held |
+| 4 | Program-specific verification, coverage and freeze | In progress; optional RTL enhancements held |
 | 5 | Evidence and submission documentation | Planned |
 | 6 | Submission | Planned |
 | 7 | Optional hardware validation | Off the critical path |

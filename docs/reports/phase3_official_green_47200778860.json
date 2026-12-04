@@ -71,14 +71,18 @@
     "nom_slow_1p08V_125C": 0.6966691865029295
   },
   "aggregate_zero_not_positive_margin": true,
-  "functional_setup_reserve": "Pending read-only extracted STA",
+  "functional_setup_reserve": {
+    "nom_fast_1p32V_m40C": 11.726777,
+    "nom_slow_1p08V_125C": 0.359268,
+    "nom_typ_1p20V_25C": 7.594975
+  },
   "official_gl_tests": {
     "passed": 3,
     "failed": 0,
     "skipped": 0
   },
   "full_protocol_replay_run": 47230863512,
-  "full_protocol_replay": "pending",
+  "full_protocol_replay": "passed",
   "main_adoption": false,
   "official_workflow_sha256": "b0f8ddf2e0f5a4fdaf824f662afdfc6ce84da791d127c299884481d099b1aa4e",
   "artifact_hashes": {
@@ -87,5 +91,11 @@
     "final/odb/tt_um_tripwire.odb": "ae7ba339e3cf72de413d112a14f994226ceec4b27b9aa775e0528637528816a7",
     "final/gds/tt_um_tripwire.gds": "828dff183eec527f8fe5aed2401b050fba64bae5ae8d738f97f5b2baccb7672e",
     "final/spef/nom/tt_um_tripwire.nom.spef": "6662ee3b31ab3d65414d21944632e9a9b6ebd6f12408b1e62126cb4b3e192689"
+  },
+  "functional_timing_audit_run": 47232256501,
+  "full_protocol_counts": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
   }
 }

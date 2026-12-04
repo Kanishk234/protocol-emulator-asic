@@ -576,3 +576,22 @@ Official gate-level smoke coverage is3/3. Full22-protocol replay47230863512
 is launched against this exact successful official netlist with required
 independent decoding. Broader Phase3 replay/adoption and current-input
 qualification binding remain separate; main RTL is not replaced yet.
+
+### Extracted reserve and full replay both pass
+
+Read-only audit47232256501 passes with actual functional setup reserve
+fast+11.726777ns, typical+7.594975ns, slow+0.359268ns. Each report
+sorts the worst25paths to2,435flop-data endpoints and24outputs.
+The sourceODB, final netlist and extracted SPEF hashes match the exact
+official artifact. Fresh ordinary setup/hold slacks reproduce official
+values to1fs tolerance; no repair or constraint change is used. Ordinary
+all-path setupWS remains0ns because latch borrowing endpoints remain
+covered. Positive functional reserve does not replace those checks.
+
+Full routed protocol replay47230863512 passes22/22 with no failures/skips,
+on exact netlist84c8f0085091ffebe18b83969f9fd4520014740488f62a643ac0d240f5dded1b,
+Tiny Tapeout Icarus13and required sigrok. It is functional gate-level
+simulation, not SDF-annotated timing simulation or real hardware evidence.
+Compact receipts: phase3_official_functional_timing_47232256501.json and
+phase3_official_full_replay_47230863512.json. Qualification/adoption into
+main and its complete CI remain the next integration step.

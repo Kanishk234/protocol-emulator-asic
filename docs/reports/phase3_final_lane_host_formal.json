@@ -1,0 +1,16 @@
+{
+  "scope": "Combinational proof of the source-extracted final host-write block with arbitrary incoming register/state values. Running lanes ignore the host effect; halted writes update the selected target. Normal execution, transport and lane-register readback are outside this slice.",
+  "source_sha256": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+  "runner_sha256": "226bf4d027f36dda8e9179c78365f1ee36460af21c1249e00496ab031bcc81db",
+  "source_slice": "            if (host_we && !run) begin\n                if (host_sel[2])\n                    state <= host_wdata[3:0];\n                else\n                    regs[16*host_sel[1:0] +: 16] <= host_wdata;\n            end",
+  "results": {
+    "native": {
+      "outcome": "no model found: SUCCESS!",
+      "log_sha256": "72ed7f9f8a6cbd1ad98e331b26b6ddc70b6cd21f5344e899e4013b30828cf7c5"
+    },
+    "unguarded": {
+      "outcome": "model found: FAIL!",
+      "log_sha256": "d46eadc76dc525320d9f8371653430f3e9162fb5a59b8db758d54cd818eceb7b"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "qualification_source": "54ec314f8b08c7b85f0653ef452b070ef75a6fa3",
+  "scope": "Native two-lane SRAM slot routing; lane arbitration/flag interlock under the stated release premise, separate fabric release check; combinational instruction field slices. Not a whole-chip proof or aggregate formal acceptance.",
+  "physical_inputs": {
+    "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds": "478b0e29801c2c3d285c42b668a2e51f3326efc31c67793b77a5ee7c4ea11bf6",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib": "4cb993f5108050e09de3bd01a5bf0ad433d25380f5dd873e9903f415e1d4c1e2",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib": "cacb40bf9fd25a5fdde0493415455353c40160e25ef8aa17bcb67b29eee02df5",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9"
+  },
+  "proofs": {
+    "sram_rotation": {
+      "safety": {
+        "status": "PASS",
+        "engine": "abc pdr",
+        "bound": null,
+        "log_sha256": "767c301b24d878f8424315ce1619425cf4e69dc7c5fb76bbe37bf17f3e2c27a1"
+      },
+      "reachable": {
+        "status": "PASS",
+        "engine": "smtbmc z3",
+        "bound": 8,
+        "log_sha256": "e0ede12f4e3b498d727131817958608491720ff59d7f53844426697a4540e8bc"
+      }
+    },
+    "scheduler_fabric": {
+      "safety": {
+        "status": "PASS",
+        "engine": "abc pdr",
+        "bound": null,
+        "log_sha256": "11a284656fc03a746e27852531bba5d21aac235d326612e081ae6171ad5bc607"
+      },
+      "reachable": {
+        "status": "PASS",
+        "engine": "smtbmc z3",
+        "bound": 8,
+        "log_sha256": "1c8b2f995ff4ee88c42c977e33e51ce63cd3f7ca5fb17fa1feaceaed869cd164"
+      }
+    },
+    "scheduler_lane": {
+      "safety": {
+        "status": "PASS",
+        "engine": "abc pdr",
+        "bound": null,
+        "log_sha256": "f9549f0da370dec8b8787b1f2e793cbcf1d88905009a04b87c1a5f800bc28970"
+      },
+      "reachable": {
+        "status": "PASS",
+        "engine": "smtbmc z3",
+        "bound": 12,
+        "log_sha256": "209642b81375ff79de1d2074dc327fc77bec31e99fb587b2a522525d67726990"
+      }
+    }
+  },
+  "decode": {
+    "checks": 52,
+    "corrupt_tag_rejected": true,
+    "log_sha256": "e40b67da134a13e4b55663052f4d892aa4fc9978a564c48d191d613dd8137757"
+  },
+  "runner_and_property_sha256": {
+    "formal/props/scheduler_fabric.vh": "bc9b2ce8b10906bb1fa63424cbb523d9c217dc959305602d5fc7babc6b08438a",
+    "formal/props/scheduler_lane.vh": "bb0ea7355749ff2cb3b7f5b39019eef2fa2869e400975519d14b9f732bffb18d",
+    "formal/props/scheduler_slot.vh": "d587dec60fc8476afb914725a1bd4a9c39ecc182f753cbe6bbc1c45d321b00d9",
+    "formal/props/sram_rotation.vh": "400786ba2622f4d9d8d8f857f5ca4d510af25937b3b4196508b74619b83c04b1",
+    "scripts/formal_decode.py": "84e2319128c5e4661307d4e46b230392bb4a3d8d8df6a890f876889613f9a38e",
+    "scripts/formal_scheduler.py": "de69edcc71f0b8cf8e2e674f27b76d66400995d2880ac3c72a1baa2b0d04a5bc",
+    "scripts/formal_sram_rotation.py": "e9c63f60d66fb483d4e32359b0340f2af3a52f2093bacff3a487101318d33b0f"
+  }
+}

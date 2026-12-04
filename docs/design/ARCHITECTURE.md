@@ -368,7 +368,7 @@ IRQ status bits: units [0], host_out [8], host_in [9], dropped [10]. Chip ID 0x7
 
 **Debug:**
 - Any lane can be halted, single-stepped (exactly one EVAL/EXEC) and inspected: registers, state, flags, routine state and channels. Slots, K and the pin configuration are write-only (D-039).
-- Slots, SRAM and configuration are writable only while the affected lane is halted.
+- Slot and lane-register writes require their target lane to be halted. Direct SPI writes to SRAM and pin configuration require all lanes to be halted. The host drops a pending SRAM write if a lane starts before its SRAM slot. SRAM reads remain available during RUN (D-193).
 - **IRQ** = OR of enabled status bits.
 
 ---

@@ -98,3 +98,18 @@ bitstream generation succeeded. Local run: `build/basys3-vivado-m0q1g8ok`.
 | Board adapter RTL | `251ac5eb7ea20ac8b8854c7a2cfd7a5fe6370161ce604cc4e35f5e3df57e83f5` |
 | Bitstream | `b4b1b215a7160cb2f6bd7730795d1ec97c03fee301bcc5a1f82cb260a915e23f` |
 | Timing report | `5b2adc87ac2228c7b3a20250429d994b1442ac1478b2fe63703141ad38856256` |
+
+
+## Final qualified core refresh
+
+Vivado 2025.2 built the core from official source
+`54ec314f8b08c7b85f0653ef452b070ef75a6fa3` with the maintained board adapter
+and existing FPGA register/BRAM substitutions. Internal 50 MHz setup slack
+is +3.157 ns and hold slack +0.037 ns, with zero failing endpoints. All
+12,031 routable nets are fully routed; routing errors and DRC findings are
+zero. Bitstream generation succeeded. No board was programmed.
+
+[The final-core receipt](phase3_final_basys3_result.json) binds the unchanged
+source inputs, adapter and output artifacts. The local output directory is
+`build/final-basys3-candidate/build/basys3-vivado-ixqgkm77`. This result is
+separate from ASIC signoff and does not qualify external Pmod timing.

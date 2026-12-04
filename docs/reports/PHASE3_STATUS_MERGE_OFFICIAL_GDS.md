@@ -627,3 +627,27 @@ SE0and ignored mode-write controls fail as required. These are scoped
 properties, not whole-chip proofs. Receipts bind every RTL input to the
 green official source; see phase3_final_production_integration_formal.json
 and phase3_final_merged_output_formal.json. No physical input changed.
+
+
+### Integration qualification
+
+Showcase workflow 47237528033 passes all five groups and its aggregate:
+28 selected cases, zero failures/skips, exact official netlist and required
+sigrok. The final-core FPGA build also passes internal 50 MHz timing:
++3.157 ns setup, +0.037 ns hold, zero routing errors and DRC findings.
+
+The integration preserves all 36 qualified physical input hashes and the
+four official workflow files. Only the approved D-185/D-196 config policy
+is admitted; current evidence includes successful official jobs, positive
+functional reserve, unchanged hold limits and both complete routed replays.
+Twenty new qualification tests reject bad metrics, missing corners,
+insufficient hold, mismatched identities and unauthorized config changes,
+even when receipt hashes are updated. All 103 helper tests pass.
+
+Historical screen staging tests now use an immutable checkout of
+`fc1e7a15bc669505062754cd57a57c519b94d02e`, rather than applying old patches
+to the new production RTL. The current repository audit still checks the
+current source. For local helper reproduction, create a detached worktree
+at that revision and set `TRIPWIRE_HISTORICAL_ROOT` to its absolute path
+when running `PYTHONPATH=scripts/ci python -m pytest -q scripts/ci`.
+The old dev4 screen remains historical evidence, not current qualification.

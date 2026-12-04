@@ -493,3 +493,13 @@ and a measured 1 MHz profile. These are finite simulation/compiler checks,
 not real hardware, every parameter combination, all-state initialization or
 whole-chip formal claims. The additional 28-case CI showcase replay
 47237528033 is pending and is not yet claimed as passing.
+
+#### Final qualified-core lockstep refresh
+
+[The L2 receipt](reports/phase3_final_l2_result.json) records 1,000,000 compared clocks with zero divergences on the isolated integration of the exact 36 physical inputs qualified by official run 47200778860, using the matching independent model. One selected deterministic campaign passed without failures or skips. This is finite simulation evidence, not an exhaustive proof or the Phase 4 campaign. Main integration and final main CI remain pending.
+
+#### Final integration formal refresh (local, not final main acceptance)
+
+The exact staged qualified core now has refreshed native [channel](reports/phase3_final_channels_formal.json), [RX](reports/phase3_final_rx_formal.json), [scheduler/rotation/decode](reports/phase3_final_scheduler_rotation_decode.json), [pad](reports/phase3_final_pad_formal.json), [TX](reports/phase3_final_tx_formal.json) and [shared host guard](reports/phase3_final_host_formal.json) receipts. Native proofs and bounded covers pass; the deliberately faulty versions produce the required counterexamples. The receipts distinguish combinational, inductive/PDR and bounded evidence, and retain the respective interface/configuration premises. Together with the production merged-output/full-unit receipts above, these refresh source bindings for the integration review. This paragraph supersedes historical pending-run descriptions only for the named local checks. It does not mark the aggregate formal gate or final main CI complete; review against every required property remains necessary.
+
+The [lane host-write slice receipt](reports/phase3_final_lane_host_formal.json) fills the lane-register part of the F-HOST-1 review. It extracts the actual final host-update block from `trw_lane.v`, rejects unexpected additional uses of `host_we`, and proves its effect for arbitrary incoming register/state values: running lanes ignore it; halted writes affect only the selected register or state. Removing the RUN guard gives a counterexample. This is a combinational source-slice proof, not a whole-lane sequential proof. The separate host induction receipt covers shared SRAM/configuration and slot guards; slot address decode has its own combinational proof. The maintained formal workflow now runs the lane slice proof too.

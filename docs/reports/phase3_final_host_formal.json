@@ -1,0 +1,26 @@
+{
+  "source_sha256": {
+    "trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848"
+  },
+  "properties_sha256": "d1e4a355d8eb756b0c43928ac0db17f82c0557d07aa47f7c3b1775caef979e46",
+  "runner_sha256": "8c953af1481757f1c2529972b5872f02dd48236671e4bdbef3febd215ec5c734",
+  "yosys_version": "Yosys 0.69+24 (git sha1 d0e71cfb7-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+  "results": {
+    "2x4": {
+      "native": "proved",
+      "no-slot-guard": "counterexample",
+      "no-pin-guard": "counterexample",
+      "no-sram-issue-guard": "counterexample",
+      "no-sram-discard": "counterexample"
+    },
+    "3x6": {
+      "native": "proved",
+      "no-slot-guard": "counterexample",
+      "no-pin-guard": "counterexample",
+      "no-sram-issue-guard": "counterexample",
+      "no-sram-discard": "counterexample"
+    }
+  }
+}

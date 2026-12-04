@@ -1,0 +1,177 @@
+{
+  "scope": "Actual native fabric+producer, one HOST_IN producer, four blocking consumers, static accept-all config; channel safety/order and conditional progress; tap noninterference",
+  "hardware_changed": false,
+  "source_sha256": {
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "formal/props/channel_composition.sv": "af66f6992404578035aac1c2cf72c6684788daef165c68bdbbf907e7fc6bc018",
+    "formal/channel.sby": "3e13d1cdc9e51d8efce0ed6e4a07ba3c56121081873a2a52c8b30afe42760332"
+  },
+  "proofs": {
+    "blocking": {
+      "status": "PASS",
+      "seconds": 1.2,
+      "log_sha256": "4c7267d3cc8bef3f2c290d36de7d5404c6ad8030eb792fe0642308ff7e82bafa",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "blocking_tx": {
+      "status": "PASS",
+      "seconds": 0.944,
+      "log_sha256": "3ee242a96647a71982e4581f2f22787473166a2049283fb26d0ef7d6cf395ac6",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "filtered_tx": {
+      "status": "PASS",
+      "seconds": 0.702,
+      "log_sha256": "4e32a459621c69a7aa208dc186487868ad072e00f2b06b98f030b9b298a529ed",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "ready": {
+      "status": "PASS",
+      "seconds": 0.827,
+      "log_sha256": "452d173ef206d7cd47dd7db6d9246b0fbfaf2255cc8e3b31d54b65823bf5f586",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "taps": {
+      "status": "PASS",
+      "seconds": 1.248,
+      "log_sha256": "d3c4b98d22b65aae05fe07f131327bd2aabe1762e39a9258af5fd201f272504d",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "blocking_cover": {
+      "status": "PASS",
+      "seconds": 0.891,
+      "log_sha256": "63642ea5a0142decee912d7f9ca6b38f17d7addb473f3b68f2b0fe270ea6142a",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        15,
+        16
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "5937a87fe72148420f74e672d5495b984af8b1904acf8828b96eadff5462d6a7",
+        "engine_0/trace1.vcd": "7fc4b8317a2742f9c320d75c67feb1156edb125260a1bd361aa8b2cdebc66c51"
+      }
+    },
+    "blocking_tx_cover": {
+      "status": "PASS",
+      "seconds": 0.967,
+      "log_sha256": "482c901074448e83d2b1390c7a548246df861b132a511180acd90fd47df82539",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        15,
+        16
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "735aff4a17f35dae4bcc35d950e07cd5e5b77509e9e45a1fa5b808e8d7b3ae58",
+        "engine_0/trace1.vcd": "78d8bf92197822055601d32c5dd2016e342db86c5a96408ff571e445a8704be9"
+      }
+    },
+    "filtered_tx_cover": {
+      "status": "PASS",
+      "seconds": 0.783,
+      "log_sha256": "58f5db66c91cb08d684dbbf8478082e3836ad6c73ee63f5e2e7d1a7c73a98d4e",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "68fc747ad373c7c865b53480a755325e2c442aa079a39ace68e2023bf7826c09"
+      }
+    },
+    "tap_cover": {
+      "status": "PASS",
+      "seconds": 1.106,
+      "log_sha256": "d0fa26177e14947a49f9b32c9a738bba3b32730e0889398ade895830918bbff3",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        14
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "1ef6ae974464236e22b20a8d48594bcabb1ba581813d6ddab2ff0ac33c842984"
+      }
+    }
+  },
+  "mutation_controls": {
+    "consume_without_take": {
+      "status": "FAIL",
+      "seconds": 1.113,
+      "log_sha256": "312b609956a313211f721670067cf170d69f8e6eb6927eb76545de123409037f",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "e51be97c93d39c84acebe5b9d26c91bb55a4e6f6240f2e498084ef180cd78d5e"
+      },
+      "changed_file": "src/trw_chan_port.v",
+      "mutated_source_sha256": "7ee45764b09004bfaec34fdc5d7ba100cbf45d351bea4b6e77611d85af4c74b1"
+    },
+    "overwrite_full_producer": {
+      "status": "FAIL",
+      "seconds": 1.04,
+      "log_sha256": "32320978ae95d2265ea6dc74fa2f4b6e1507a2c97c66d619119032647434b239",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "8ee10c93bb65cc27c3b09e31a5cf00835d0d6e15721730f4216993182d3db949"
+      },
+      "changed_file": "src/trw_chan_prod.v",
+      "mutated_source_sha256": "303710401f33c82394653e53a8a07c50735792604a77acc0fa6699db81dfd5a9"
+    },
+    "ignore_one_blocking_subscriber": {
+      "status": "FAIL",
+      "seconds": 1.099,
+      "log_sha256": "384375f03c90508e016643f191fd43d3b38b81416753a3e4ea890519322187f1",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "7ca1274c1eb841974045c1d831c211d3ab786599fe5341c122058c8ddd27ada0"
+      },
+      "changed_file": "src/trw_fabric.v",
+      "mutated_source_sha256": "06eee162c911e3d82d800d6df54d81bd098737f9e98e7c368e73ea38bfc636e1"
+    },
+    "corrupt_token": {
+      "status": "FAIL",
+      "seconds": 0.837,
+      "log_sha256": "670761d00dc7dacb65fb038066b0c687e1f733497e9b04c46ffa96a3e79bb652",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "a07121610eb1052e75d7475ae467c95ab63c1f1b9ef91f41f8b5a285bb299593"
+      },
+      "changed_file": "src/trw_chan_prod.v",
+      "mutated_source_sha256": "40ad448a0446b239cafe7a48713a594d1b0e0762f3047923eaffb0956ffeffc3"
+    },
+    "tap_blocks_release": {
+      "status": "FAIL",
+      "seconds": 1.373,
+      "log_sha256": "7392c998a3795718b604710de7e01b97734ba99dbdb8b5ff4c207cd396e52b33",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "78f24aa915508f5ca328f7b775f3f7e2a647e9df746ac77ec8acd4a646214758"
+      },
+      "changed_file": "src/trw_chan_port.v",
+      "mutated_source_sha256": "27188e021263994757f872d0a60a0fb1ba23e76af1ac74472f07a43cfc376fe8"
+    }
+  },
+  "tool_versions": {
+    "yosys": "Yosys 0.69+24 (git sha1 d0e71cfb7-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "sby": "SBY v0.69",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "native_sources_unchanged": true
+}

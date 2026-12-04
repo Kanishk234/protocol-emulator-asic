@@ -1,4 +1,41 @@
-# Qualified Phase 2 baseline
+# Physical baseline and integration status
+
+The integrated core and project configuration match all 36 physical inputs of
+[official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
+qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official
+GDS, precheck, gate-level test and viewer jobs passed. The main-branch official
+run and current main CI must still pass before Phase 3 closes.
+
+| Measurement | Qualified candidate result |
+|---|---:|
+| Slow functional setup reserve | +0.359268 ns |
+| Fast hold slack | +0.146526906 ns |
+| Aggregate setup worst slack | 0 ns; positive reserve is measured separately |
+| Timing, electrical, power-grid, routing/KLayout DRC, antenna and LVS violations | 0 |
+| Raw Magic abstract overlaps | 0; full Magic DRC remains excluded by D-185 |
+| Full protocol replay | 22/22 passed, no failures/skips |
+| Additional Phase 3 showcases | 28/28 passed, no selected failures/skips |
+
+The [current input manifest](reports/phase3_integrated_physical_manifest.json)
+binds the exact source/configuration to official, extracted-timing and routed
+replay evidence. D-196 changes only the SRAM LEF selection, using four
+GDS-checked empty obstruction apertures; vendor GDS and all final gates remain
+unchanged. Historical qualification records below are preserved.
+
+Toolchain: LibreLane 3.1.0.dev8, CMOS5L PDK
+`e73adb4045731ddec21634146d536380057f6a26`, support-tools
+`53ac72e47ea11d042505263ca35e0a7683d12a86`, official action
+`c3bc88b5690120c76e1dbd802544452cd36fa40c`. These upstream references were
+rechecked before integration. They are evidence for the completed run, not a
+guarantee that external references will never change.
+
+The corresponding Basys 3 implementation passes internal 50 MHz timing with
++3.157 ns setup and +0.037 ns hold, zero routing errors and zero DRC findings.
+[FPGA receipt](reports/phase3_final_basys3_result.json). FPGA storage
+substitutions, external Pmod timing and the absence of real-board testing
+remain explicit.
+
+# Historical Phase 2 baseline
 
 Phase 2 completed on the full design: **8×4 CMOS5L tiles, two reflex lanes, four timed pin units, 512×16 SRAM, 20 ns clock period**.
 

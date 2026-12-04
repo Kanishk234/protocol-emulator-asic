@@ -1,0 +1,53 @@
+{
+  "asic_source": "54ec314f8b08c7b85f0653ef452b070ef75a6fa3",
+  "official_run": 47200778860,
+  "tool": "Windows Vivado 2025.2 via WSL",
+  "clock_period_ns": 20,
+  "setup_slack_ns": 3.157,
+  "hold_slack_ns": 0.037,
+  "routing_errors": 0,
+  "drc_violations": 0,
+  "bitstream_written": true,
+  "inputs_unchanged": true,
+  "core_source_sha256": {
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572"
+  },
+  "fpga_source_sha256": {
+    "fpga/basys3/build.tcl": "3dfb89916762b7bbb145082026d8235af5b61b4ab79a040b28fccbddc66144d9",
+    "fpga/basys3/trw_sram.v": "0207ec0c4c1df90c603f2b941bcdc01af518bf3a77c1e87b59239e176e9771c2",
+    "fpga/basys3/tripwire_basys3.xdc": "6be44e7fcd862d9515cc54a4267bf5a96c6b925dc6de8364aacd8abfd6b1a9ca",
+    "fpga/basys3/tripwire_basys3.v": "251ac5eb7ea20ac8b8854c7a2cfd7a5fe6370161ce604cc4e35f5e3df57e83f5"
+  },
+  "artifacts": {
+    "tripwire_basys3.bit": "a4459346c22b112e25a1582ca6c6e34d97ac1f006727b2876258fd08c6c36140",
+    "tripwire_basys3_routed.dcp": "534e44143be201b6fc3cee7004b7ac56d27bddd4473e74fef052ec57c314545a",
+    "timing.rpt": "68975f8615ec6f42337a63619bacc2ca18247a97208c9fcbb82607ca9f49e164",
+    "route_status.rpt": "5c16414e64b81f603aa2bfca530dda3eaf0b8571562ac52daaf4878a0a546ee7",
+    "drc.rpt": "fbb4eef1ee0274ef08b426c44daae784cb6304556ddaa48f6280ecdc350fe8b3"
+  },
+  "scope": "Full board implementation with FPGA register/BRAM substitutions; internal 50 MHz timing only, no board programming or external Pmod timing claim"
+}

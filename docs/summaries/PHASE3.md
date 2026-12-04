@@ -111,3 +111,22 @@ The [D-192candidate queue and full-unit proofs](../reports/PHASE3_STATUS_MERGE_F
 The exact D-192candidate also passes55/55whole-chip protocol/showcase/metamorphic scenarios under Verilator with no failures/skips. Current local candidate verification is complete; physical evaluation and official requalification are next before adoption.
 
 On November 26, the qualified routed netlist passed the added DShot, HDLC and NEC checks with sigrok enabled. Combined with the prior routed replay, this closes the protocol-level independent decoder gate. The BITSYNC replacement still needs physical qualification, and the formal, compiler, Basys 3 and final CI gates remain open. [Decoder evidence](../reports/PHASE3_L3_DECODER_COVERAGE.md)
+
+
+## Qualified candidate integrated; final main checks pending
+
+The D-192 status-loss repair and approved D-193 shared-write guard are now
+integrated together with the exact timing optimizations and D-196 SRAM LEF
+that passed official GDS 47200778860. The 22-protocol replay and 28 additional
+showcases pass on that exact netlist. Slow functional setup reserve is
++0.359268 ns, fast hold is +0.146527 ns, and final required violation counts
+are zero. The matching model and contract retain live SRAM reads while
+requiring all lanes halted for direct shared writes.
+
+Production merged-output proofs, mode-cache correspondence, source-bound
+formal receipts and the refreshed Basys 3 bitstream are recorded. Audit
+checks bind current inputs to the new evidence; historical staging tests
+use a pinned old-source checkout, preserving their tests and records.
+Phase 3 remains open until the final adopted revision's main CI and official
+GDS workflow pass and the formal claim matrix is reconciled. No further
+hardware experiment is part of this integration.

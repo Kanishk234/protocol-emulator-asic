@@ -1,0 +1,108 @@
+{
+  "scope": "Native pin RX + producer; symbolic configuration, synchronized pins, TX commands and release; initial reset then deasserted; overrun output not sticky unit flag",
+  "hardware_changed": false,
+  "source_sha256": {
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "formal/props/pin_rx_overrun.sv": "4eb634dbd040040a25c92f23bf220297c256b0796ce779748da19d4efcd42866",
+    "formal/pin_rx.sby": "80da1b7dee88d3c8fb12a5f603a3d191d02508a80153871f35bf88585379f576"
+  },
+  "runner_sha256": "06f2eca2b0e4d26058bdb21a637b11605fffe80863182902727cedc0ce50a2dc",
+  "shared_runner_sha256": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 2.024,
+      "log_sha256": "e7875bf6c5179432c31b9e4a256ad9c40a2f163a4eb944c11bacbe053dad8e35",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 0.772,
+      "log_sha256": "d137d1ab45b3bac9aa480566b12c30267001416569ae09e52982b13cb280f662",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        3,
+        3,
+        5
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "743188c329a9b9d15d66b98fd0c68344b880645504b5c80e43827477d187da3c",
+        "engine_0/trace1.vcd": "996f818284b9b1049e2f68acb250fd784ec9d8dcffa281d5b3c125b8400c7e2a",
+        "engine_0/trace2.vcd": "9477a664f05022e4b38aa13e80c056c932b37df31c0a719cdae7cbf20685a1c2"
+      }
+    }
+  },
+  "mutation_controls": {
+    "suppress_overrun": {
+      "status": "FAIL",
+      "seconds": 0.875,
+      "log_sha256": "d6c29ce9a92886ff18f86b2d10a17cd52291cf9b23f01683f61b104708efd015",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "52912aae4f4969afb04cc87d6c6194b164ca8a7c86f0bcaf3dd6de41afe6fc0d"
+      },
+      "changed_file": "src/trw_pin_rx.v",
+      "mutated_source_sha256": "ba838d1b3ba56db669866d2d714365aefc878ecdf5b32e442b8ee92ecf23a943"
+    },
+    "rx_requests_while_full": {
+      "status": "FAIL",
+      "seconds": 0.975,
+      "log_sha256": "0819e810ae3867c7a39ed191c1042db5aba7654cf91af85e25d01518d58febf1",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "50d3ea5ec1cc8f7cba496dbb66c1407fd18cbec1f9b22be3ea3c8929fe6305e7"
+      },
+      "changed_file": "src/trw_pin_rx.v",
+      "mutated_source_sha256": "ac8b76f7597240364d43a084c1c6aae2a18b2d27863e70e19e538c661c79cc8b"
+    },
+    "erase_blocked_token": {
+      "status": "FAIL",
+      "seconds": 0.879,
+      "log_sha256": "a16739bb1dc04b08e958b048881aa74615a477766ef88e0fc787f67cf824281a",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "2af1e93969aad9d1871ca21cc4200e34d9e9b4ad525e36667cf402c5ea75a482"
+      },
+      "changed_file": "src/trw_chan_prod.v",
+      "mutated_source_sha256": "a91289e0cef9c8cbefd62e0b028fa06b949892c5dac96e43f3a655ed09f9403a"
+    },
+    "lose_event_completion": {
+      "status": "FAIL",
+      "seconds": 0.826,
+      "log_sha256": "53a95931a87640c0142fb22ed7068929246d66a9223f59995e99b371140c16ad",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "bff89620d905af1805e2f9d6b5a939363899c627411748f9216474dbd50928db"
+      },
+      "changed_file": "src/trw_pin_rx.v",
+      "mutated_source_sha256": "114970ed1886e9c3762315fb281d720be100bb975334592314b6bd4153f4fe8b"
+    },
+    "corrupt_accepted_token": {
+      "status": "FAIL",
+      "seconds": 0.875,
+      "log_sha256": "f7c8fef5971e3100855d2e5a46ae5f6b099e4c3c75d33508744ae939aa1b304e",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "670be947e54fc0dd9d0365dd65d2c1d9614895e9316eabc096c82fc3509fcef7"
+      },
+      "changed_file": "src/trw_chan_prod.v",
+      "mutated_source_sha256": "40ad448a0446b239cafe7a48713a594d1b0e0762f3047923eaffb0956ffeffc3"
+    }
+  },
+  "tool_versions": {
+    "yosys": "Yosys 0.69+24 (git sha1 d0e71cfb7-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "sby": "SBY v0.69",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "native_sources_unchanged": true
+}

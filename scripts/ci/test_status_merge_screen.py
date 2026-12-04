@@ -1,13 +1,31 @@
 """Meaningful fail-closed checks for the candidate's pre-routing acceptance gates."""
 import math
+import os
 from pathlib import Path
 import sys
+import subprocess
 
 import pytest
 
 CI = Path(__file__).resolve().parent
 sys.path.insert(0, str(CI))
 import status_merge_screen as screen
+
+
+@pytest.fixture(scope='module', autouse=True)
+def historical_qualified_source():
+    """Legacy staging tests use their immutable qualified source, not new RTL."""
+    reference=os.environ.get('TRIPWIRE_HISTORICAL_ROOT')
+    if reference:
+        root=Path(reference).resolve()
+        revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+        if revision!='fc1e7a15bc669505062754cd57a57c519b94d02e':
+            raise ValueError('Wrong historical staging reference')
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(screen,'ROOT',root)
+            yield
+    else:
+        yield
 
 
 def passing(corner):

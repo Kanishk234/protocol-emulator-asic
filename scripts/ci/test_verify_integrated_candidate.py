@@ -2,15 +2,17 @@ import json
 from pathlib import Path
 import shutil
 import pytest
-from verify_integrated_candidate import verify,MANIFEST
+from verify_integrated_candidate import verify,MANIFEST,manifest_path
 
 ROOT=Path(__file__).resolve().parents[2]
 
 
 def package(tmp_path):
-    manifest=json.loads((ROOT/MANIFEST).read_text())
+    selected=manifest_path(ROOT)
+    manifest=json.loads((ROOT/selected).read_text())
     extra=[manifest['signoff_policy']['reference_config']] if manifest.get('signoff_policy') else []
-    for name in [*extra,MANIFEST,*manifest['physical_inputs'],'tools/tripwire_spec.py','.github/workflows/gds.yaml','spec/tripwire.yaml']:
+    extra += [row['path'] for row in manifest.get('evidence',{}).values()]
+    for name in [*extra,MANIFEST,selected,*manifest['physical_inputs'],'tools/tripwire_spec.py','.github/workflows/gds.yaml','spec/tripwire.yaml']:
         target=tmp_path/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(ROOT/name,target)
     return tmp_path
 
@@ -33,13 +35,13 @@ def test_unreviewed_physical_knob_in_policy_config_rejected(tmp_path):
     config.write_text(json.dumps(value))
     # Even updating the approved byte hash must not admit a physical change.
     import hashlib
-    manifest=root/MANIFEST;row=json.loads(manifest.read_text())
+    manifest=root/manifest_path(root);row=json.loads(manifest.read_text())
     row['signoff_policy']['approved_config_sha256']=hashlib.sha256(config.read_bytes()).hexdigest()
     manifest.write_text(json.dumps(row))
     with pytest.raises(ValueError,match='Physical recipe differs'):verify(root)
 
 
 def test_changed_reference_config_rejected(tmp_path):
-    root=package(tmp_path);row=json.loads((root/MANIFEST).read_text())
+    root=package(tmp_path);row=json.loads((root/manifest_path(root)).read_text())
     reference=root/row['signoff_policy']['reference_config'];reference.write_bytes(reference.read_bytes()+b'\n')
     with pytest.raises(ValueError,match='Changed qualified reference'):verify(root)

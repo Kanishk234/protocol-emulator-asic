@@ -1,4 +1,4 @@
-"""Phase 2 L2 deterministic RTL/tripsim lockstep and RTL mutation checks."""
+"""Native RTL/model lockstep, seeded payload campaigns and mutation checks."""
 
 from __future__ import annotations
 
@@ -20,9 +20,14 @@ from tripsim import pinregs  # noqa: E402
 from tripsim.lockstep import first_difference  # noqa: E402
 from host import frame_write, slot_words  # noqa: E402
 from adapter import CandidateMap, model_snapshot, rtl_snapshot  # noqa: E402
+from stimulus import rx_bit  # noqa: E402
 
 RTL_DIR = pathlib.Path(os.environ.get("RTL_DIR", str(ROOT / "src")))
 RTL_REV = os.environ.get("RTL_REV", "unknown")
+L2_STIMULUS_SEED = (
+    int(os.environ["L2_STIMULUS_SEED"], 0)
+    if "L2_STIMULUS_SEED" in os.environ else None
+)
 CSN, SCK, MOSI, MISO = 4, 5, 6, 3
 
 
@@ -118,16 +123,8 @@ def _bits(handle):
 
 
 def _drive_rx_bit(cycle: int) -> int:
-    """Deterministic repeated 8N1 stream; holds idle high outside each 10-bit frame."""
-    period, frame_bits = 8, 10
-    phase = (cycle // period) % frame_bits
-    frame_no = (cycle // (period * frame_bits)) & 3
-    byte = (0xA6, 0x5A, 0x00, 0xFF)[frame_no]
-    if phase == 0:
-        return 0
-    if 1 <= phase <= 8:
-        return (byte >> (phase - 1)) & 1
-    return 1
+    """Shared legal pin input for RTL/model; default retains the old pattern."""
+    return rx_bit(cycle, L2_STIMULUS_SEED)
 
 
 async def _boot(dut, chip: Chip, cmap: CandidateMap):
@@ -327,6 +324,9 @@ async def _run_cursor_scenario(dut, cmap):
 @cocotb.test()
 async def test_l2_lockstep(dut):
     """L2-RAND: deterministic legal pin stimulus and program compared on every clock."""
+    if L2_STIMULUS_SEED is not None:
+        assert 0 <= L2_STIMULUS_SEED < 2**32
+        dut._log.info("L2 stimulus seed=%d", L2_STIMULUS_SEED)
     cmap = CandidateMap(RTL_DIR)
     assert len(cmap.producers) == 9 and len(cmap.consumers) == 9, (cmap.producers, cmap.consumers)
     assert cmap.producers == ("U0.rx", "U1.rx", "U2.rx", "U3.rx", "L0.O0", "L0.O1", "L1.O0", "L1.O1", "HOST_IN")

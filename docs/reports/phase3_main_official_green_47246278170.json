@@ -134,8 +134,44 @@
   },
   "official_workflow_sha256": "b0f8ddf2e0f5a4fdaf824f662afdfc6ce84da791d127c299884481d099b1aa4e",
   "signoff_policy": "D-185/D-196; full Magic DRC excluded; all required gates retained.",
-  "phase3_complete": false,
-  "remaining": "Refresh exact-source/software protocol and showcase replay receipts; four compiler files differ from prior replay.",
+  "phase3_complete": true,
   "full_protocol_replay_run": 47269784566,
-  "phase3_showcase_replay_run": 47269784558
+  "phase3_showcase_replay_run": 47269784558,
+  "full_protocol_counts": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "showcase_counts": {
+    "passed": 28,
+    "failed": 0,
+    "selected_skips": 0
+  },
+  "closure_validation_revision": "6f9c4aa0f347293c349ee6122459d767949eba1b",
+  "main_ci": {
+    "lint": {
+      "run_id": 47270260766,
+      "conclusion": "success"
+    },
+    "repo-audit": {
+      "run_id": 47270260665,
+      "conclusion": "success"
+    },
+    "docs": {
+      "run_id": 47270260616,
+      "conclusion": "success"
+    },
+    "test": {
+      "run_id": 47270260586,
+      "conclusion": "success"
+    },
+    "formal": {
+      "run_id": 47270260680,
+      "conclusion": "success"
+    },
+    "unit": {
+      "run_id": 47270260626,
+      "conclusion": "success"
+    }
+  }
 }

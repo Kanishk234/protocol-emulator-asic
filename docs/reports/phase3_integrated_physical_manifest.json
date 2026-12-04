@@ -1,7 +1,7 @@
 {
   "screen_run": 47183695685,
-  "route_extraction_run": 47200778860,
-  "full_protocol_run": 47230863512,
+  "route_extraction_run": 47246278170,
+  "full_protocol_run": 47269784566,
   "physical_inputs": {
     "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -70,27 +70,27 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "54ec314f8b08c7b85f0653ef452b070ef75a6fa3",
-  "qualification_source_official_run": 47200778860,
-  "showcase_replay_run": 47237528033,
+  "source_revision": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
+  "qualification_source_official_run": 47246278170,
+  "showcase_replay_run": 47269784558,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "Exact physical inputs qualified by the isolated official run; main official CI must pass separately.",
+  "qualification_note": "Exact physical inputs qualified by successful official main GDS, fresh read-only extracted STA and both current-source/software routed replay suites. Phase3 exit accepted at main6f9c4aa with all required CI green. The input audit itself is not a replacement for official signoff.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_official_green_47200778860.json",
-      "sha256": "780654c566b6d0446b5e5f67ce246e2d88e7d718e4b8986f58c41b3b56c7d392"
+      "path": "docs/reports/phase3_main_official_green_47246278170.json",
+      "sha256": "7a78092519d33364b706803dc621781205be97d6a65ca25510996ef2b0857dce"
     },
     "timing": {
-      "path": "docs/reports/phase3_official_functional_timing_47232256501.json",
-      "sha256": "9f5359837e35b49e3b79b85fc2f695fb302132ad29162dbb4e41d8430e399979"
+      "path": "docs/reports/phase3_main_functional_timing_47268837447.json",
+      "sha256": "ab2fc59e228206df85fa87084e1da4deb39ddb23333512c24d96d005633e508b"
     },
     "protocols": {
-      "path": "docs/reports/phase3_official_full_replay_47230863512.json",
-      "sha256": "5c3c4cb3fc8ed8f1a1d0fa747303991be7390baf6a918e41f89d59d2ecace7c5"
+      "path": "docs/reports/phase3_main_protocol_replay_47269784566.json",
+      "sha256": "28f27cbc6a79fb7bbe32604f9ddd312da55bd835399ed1ff7eb7265d197060ba"
     },
     "showcases": {
-      "path": "docs/reports/phase3_final_showcase_result.json",
-      "sha256": "80bf8105e3e7cc179f1130a08c2600a8a3e372c4bc08596f1ecf945726f30117"
+      "path": "docs/reports/phase3_main_showcase_replay_47269784558.json",
+      "sha256": "d8dd76ee0ced3422994a151ac72e2b5b3409a10f455bf42c30af72ff39b34242"
     }
   }
 }

@@ -3,7 +3,7 @@
 The integrated core and project configuration match all 36 physical inputs of
 [official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
 qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official
-GDS, precheck, gate-level test and viewer jobs passed. The [main official run 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) also passes all four jobs. [Its acceptance receipt](reports/phase3_main_official_green_47246278170.json) records zero required violations, routing 1h22m15s and successful read-only extracted timing audit 47268837447. Formal and the complete unit suite pass on main `0f4f57c`. Final protocol/showcase replay refreshes 47269784566/47269784558 remain in progress because four compiler source files differ from the old replay inputs; Phase 3 is not declared complete yet.
+GDS, precheck, gate-level test and viewer jobs passed. The [main official run 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) also passes all four jobs. [Its acceptance receipt](reports/phase3_main_official_green_47246278170.json) records zero required violations, routing 1h22m15s and successful read-only extracted timing audit 47268837447. Current-source protocol/showcase replays 47269784566/47269784558 now pass 22/22 and 28/28 with zero selected failures/skips. Exact software/model/netlist input hashes are verified. The complete unit run 47270260626 now passes Python, Icarus and Verilator. All required CI is green at validated main `6f9c4aa`; Phase 3 closes on that evidence. The closing documentation publication leaves physical inputs unchanged.
 
 | Measurement | Qualified main result |
 |---|---:|
@@ -12,8 +12,8 @@ GDS, precheck, gate-level test and viewer jobs passed. The [main official run 47
 | Aggregate setup worst slack | 0 ns; positive reserve is measured separately |
 | Timing, electrical, power-grid, routing/KLayout DRC, antenna and LVS violations | 0 |
 | Raw Magic abstract overlaps | 0; full Magic DRC remains excluded by D-185 |
-| Full protocol replay | Earlier receipt: 22/22; current-source refresh running |
-| Additional Phase 3 showcases | Earlier receipt: 28/28; current-source refresh running |
+| Full protocol replay | Main source: 22/22 passed, no failures/skips |
+| Additional Phase 3 showcases | Main source: 28/28 passed, no selected failures/skips |
 
 The [current input manifest](reports/phase3_integrated_physical_manifest.json)
 binds the exact source/configuration to official, extracted-timing and routed

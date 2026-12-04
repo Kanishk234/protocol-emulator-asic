@@ -12,9 +12,9 @@ The [plain-language introduction](../HOW_IT_WORKS.md) explains these parts. The 
 
 ## Current status and limits
 
-- Phase 2 is complete; cleanup prepares the repository for Phase 3.
+- Phase 3 is complete at validated main `6f9c4aa`; see the [phase summary](../summaries/PHASE3.md). Phase 4 verification and freeze are next.
 - The unchanged official flow passed on the full design. D-185 explicitly waives unsupported SRAM Magic checks while requiring zero full-GDS KLayout DRC violations.
-- The exact final netlist passed 22 protocol scenarios. [The support matrix](../PROTOCOL_SUPPORT.md) distinguishes exercised scenarios from full protocol conformance.
+- The official main netlist passed 22 protocol scenarios and 28 additional showcase cases. [The support matrix](../PROTOCOL_SUPPORT.md) distinguishes exercised scenarios from full protocol conformance.
 - No fabricated-chip or board testing is available. Model feasibility work is not USB/Ethernet hardware support.
 - Helper units such as MEM and CAPTURE remain deferred. Existing routines and general primitives are the first choice for showcase firmware.
 
@@ -25,13 +25,13 @@ The [plain-language introduction](../HOW_IT_WORKS.md) explains these parts. The 
 | 0 | Environment and flow setup | Complete |
 | 1 | Contract, independent model and risk exploration | Complete |
 | 2 | RTL core and physical qualification | Complete; evidence in the phase checklist |
-| 3 | Showcase firmware, independent verification and FPGA build | Next; no cleanup task counts as implementation |
-| 4 | Stretch work and freeze | Planned |
+| 3 | Showcase firmware, independent verification and FPGA build | Complete December 4; all 11 exit items pass |
+| 4 | Program-specific verification, coverage and freeze | Next; optional RTL enhancements held |
 | 5 | Evidence and submission documentation | Planned |
 | 6 | Submission | Planned |
 | 7 | Optional hardware validation | Off the critical path |
 
-Each phase checklist in `docs/design/phases/` is its completion gate. The [Phase 3 plan](phases/PHASE3_SHOWCASE_PROTOCOLS.md) needs a fresh schedule review following the November 18 closure of Phase 2. Preserve the qualified hardware while extending firmware and evidence; any necessary hardware change needs a reviewed decision and fresh physical qualification.
+Each phase checklist in `docs/design/phases/` is its completion gate. The [Phase 3 checklist](phases/PHASE3_SHOWCASE_PROTOCOLS.md) records the completed verification and qualification evidence. The Phase 4 schedule needs review after the December 4 closure. Preserve the qualified hardware while extending firmware and evidence; any necessary hardware change needs a reviewed decision and fresh physical qualification.
 
 ## Historical planning
 

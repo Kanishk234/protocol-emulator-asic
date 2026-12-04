@@ -671,3 +671,11 @@ Official main run 47246278170 passed GDS, precheck, gl_test and viewer. All requ
 Final netlist and routed ODB match the qualified candidate byte for byte. Parsing both GDS streams and zeroing only BGNLIB/BGNSTR timestamps produces identical bytes; removing only SPEF DATE records also produces identical content. Thus the GDS hash difference represents timestamps, not changed geometry. All 36 source physical inputs match; 25 are also embedded in the GDS logs and match independently. Remaining inputs are bound to the official source commit rather than falsely described as embedded files.
 
 Four replay software files differ: tools/tripc/__main__.py, compiler.py, service.py and tests/test_service.py. The old replay cannot be reused as an unchanged complete software-input receipt. Full protocol 47269784566 and showcase 47269784558 now run against the successful main GDS with expected_branch=main. Both are progressing without a reported failed job. These are functional netlist checks, not new hardening.
+
+## Current-source replay refresh complete
+
+Protocol 47269784566 and showcase 47269784558 both completed successfully. Aggregates record 22/22 and 28/28 with no selected failures/skips. Independent checks verify all protocol XML names, every showcase group/case inventory, exact official main source/netlist/PDK identity and 180 current software inputs. The active manifest is updated to these successful main receipts, with the original historical candidate records preserved. Repository audit and all 103 helper tests pass. Final evidence-commit unit 47270260626 still has Icarus running after Python/Verilator success; no additional hardware or GDS run is required.
+
+## Phase 3 exit accepted
+
+Latest unit 47270260626 completed successfully across Python, Icarus and Verilator. All six push workflows are green on validated main6f9c4aa. The final 22/28-case replay receipts and current-main qualification manifest are verified, with all103helpertests passing. All11exititems have evidence; Phase3is closed against that validated revision. This closing publication changes only documentation/evidence; its ordinary CI is checked before Phase4implementation. No further physical change or GDS run was introduced for closure.

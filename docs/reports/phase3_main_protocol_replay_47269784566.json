@@ -1,0 +1,29 @@
+{
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "identity": {
+    "official_run": 47246278170,
+    "source_sha": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
+    "netlist_sha256": "84c8f0085091ffebe18b83969f9fd4520014740488f62a643ac0d240f5dded1b",
+    "pdk": {
+      "FLOW_NAME": "LibreLane",
+      "FLOW_VERSION": "3.1.0.dev8",
+      "PDK": "ihp-sg13cmos5l",
+      "PDK_SOURCE": "IHP-Open-PDK",
+      "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+    },
+    "model_hashes": {
+      "sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+      "RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01"
+    },
+    "suite_sha256": "bd74813354d57c16303d734ba494b4dea7a7a1e54f1840be421ebb2d884dc80f",
+    "software_tables_sha256": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "simulator": "Tiny Tapeout Icarus 13",
+    "sigrok_required": true,
+    "sdf_annotated": false
+  },
+  "functional_gate_level_only": true
+}

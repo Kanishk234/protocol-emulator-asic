@@ -16,7 +16,7 @@ The verification combines our independent model, Icarus and Verilator RTL simula
 |---|---|
 | Official main GDS, precheck, gate-level smoke and viewer | [47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170), all four jobs pass; 10 prechecks and 3 smoke tests pass |
 | Full routed protocol suite | [47269784566](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784566), 22/22 cases, no failures/skips |
-| Additional routed showcases | [47269784558](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784558), 28/28 selected cases, no failures/skips; 180 software inputs bound |
+| Additional routed showcases | [47269784558](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784558), 28/28 selected cases, no failures/skips; 185 software inputs bound |
 | Required scoped formal properties | [Acceptance receipt](../reports/phase3_main_formal_acceptance.json); unbounded proofs, bounded covers and fault controls distinguished; latest main formal [47270260680](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47270260680) passes |
 | Compiler analysis | [Compiler evidence](../CLAIMS.md#phase-3-compiler-gate-evidence), including at least 10,000 random programs in the declared traffic/graph scope |
 | Full-design Basys 3 build | [Receipt](../reports/phase3_final_basys3_result.json): internal 50 MHz, +3.157 ns setup, +0.037 ns hold, zero routing/DRC findings |

@@ -2,46 +2,86 @@
 
 [![gds](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/gds.yaml) [![test](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/test.yaml) [![lint](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/lint.yaml) [![unit](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/unit.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/unit.yaml) [![docs](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/docs.yaml) [![nightly](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/nightly.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/nightly.yaml) [![repo-audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/repo-audit.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/repo-audit.yaml) [![protocol-replay](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/protocol-replay.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/protocol-replay.yaml) [![fpga](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/fpga.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/fpga.yaml)
 
-A firmware-programmable protocol emulator for the Jane Street ASIC competition. Two reflex lanes, four timed pin units and a 512×16 SRAM fit in **8×4 IHP CMOS5L tiles** at a 20 ns clock period.
+TRIPWIRE emulates digital devices and protocols by loading firmware. Triggered
+instructions react to events, timed pin units handle signal timing, and a
+multicast channel fabric connects them. Longer tasks use routines in SRAM.
+Protocol logic stays in firmware rather than dedicated UART, SPI or I2C blocks.
 
-**Official GDS is green.** The current full design passed the unchanged Tiny Tapeout GDS, precheck, gate-level smoke tests and viewer in [main run 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170). Its exact netlist passed 22 protocol cases and 28 additional showcase cases. See the [qualified baseline and explicit SRAM signoff policy](docs/BASELINE.md) for evidence and limitations.
+The qualified ASIC uses two lanes, four pin units and 512×16 SRAM in **8×4 IHP
+CMOS5L tiles at 50 MHz**. U0 has the full PULSE/carrier/BITSYNC feature set;
+U1–U3 provide the lean pin primitives.
 
-Phase 3 is complete: firmware showcases, independent verification and the FPGA build pass on the requalified hardware. See the [phase summary](docs/summaries/PHASE3.md). Phase 4 covers program-specific verification, coverage and the final freeze.
+## Current result
+
+**Official main GDS is green and Phase 3 is complete.**
+
+| Check | Accepted result |
+|---|---|
+| [Official GDS 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) | GDS, precheck, gate-level smoke tests and viewer pass |
+| Routed functional simulation | 22 protocol cases and 28 additional showcase cases pass |
+| Slow functional setup reserve / fast hold | +0.359268 ns / +0.146527 ns |
+| Required timing, electrical, antenna, power-grid, route DRC, KLayout DRC and LVS violations | 0 |
+
+The [baseline](docs/BASELINE.md) explains exact inputs, SRAM signoff policy and
+why ordinary latch-limited setup slack is reported separately from functional
+reserve. The [support matrix](docs/PROTOCOL_SUPPORT.md) describes tested
+scenarios. These results do not establish universal protocol conformance,
+external pad timing or measured silicon behavior. No board has been tested.
+
+Phase 4 is next: program-specific verification, coverage and a controlled
+freeze. See the [Phase 3 outcome](docs/summaries/PHASE3.md) and
+[Phase 4 checklist](docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md).
 
 ## Start here
 
 - [How the chip works](docs/HOW_IT_WORKS.md)
-- [Documentation map](docs/README.md)
-- [Architecture contract](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md)
-- [Protocol evidence](docs/PROTOCOL_SUPPORT.md)
-- [Layout viewer](https://kanishk234.github.io/protocol-emulator-asic/)
+- [Development guide](docs/DEVELOPMENT.md): compile firmware and run checks
+- [Documentation guide](docs/README.md)
+- [Architecture](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md)
+- [Evidence index](docs/reports/README.md) and [layout viewer](https://kanishk234.github.io/protocol-emulator-asic/)
 
-## Develop and test
+## Compile an example
+
+Install the [development prerequisites](docs/DEVELOPMENT.md#environment), then:
 
 ```sh
 scripts/setup_venv.sh
 source .venv/bin/activate
-python tools/gen/gen.py --check
-python -m pytest -q -n auto -m 'not slow'
-make -C test_internal
+mkdir -p build
+PYTHONPATH=tools python -m tripc programs/uart.trw \
+  -o build/uart.json -r build/uart-report.md
 ```
 
-`scripts/check_all.sh` runs the local lint, synthesis sanity, model, top-level and white-box simulation checks. It needs Icarus, Verilator, Yosys and sigrok-cli. The million-cycle lockstep test is separate: `make -C test_internal l2`. Always use the project venv for Python and cocotb.
+This produces an image and report; it does not program a board. Check generated
+files with `python tools/gen/gen.py --check`. The ordinary Python regression is
+`python -m pytest -q -n auto -m 'not slow'`.
 
-For local gate-level checks, `scripts/gl_local.sh path/to/official/netlist.v` uses the qualified CMOS5L models and Tiny Tapeout Icarus 13. With no argument it makes a synthesis-only smoke netlist; this does not replace official hardening or timing signoff.
+`scripts/check_all.sh` runs local lint, synthesis sanity and the complete
+simulation checks. It needs Icarus, Verilator, Yosys and sigrok-cli and can take
+a long time. Internal RTL suites and long lockstep campaigns are explained in
+the development guide. Use the project venv for Python and cocotb.
 
-## Repository layout
+For gate-level simulation, select the PDK belonging to the supplied netlist.
+The [local instructions](docs/DEVELOPMENT.md#gate-level-simulation) explain the
+helper's older default, current PDK override and synthesis-only smoke mode.
+
+## Repository map
 
 | Directory | Contents |
 |---|---|
-| `src/`, `macro/` | Qualified RTL, physical configuration and licensed SRAM views |
-| `spec/`, `tools/` | Encoding source, generator, compiler, simulator and protocol models |
-| `programs/` | Firmware examples |
-| `test/`, `test_internal/`, `formal/` | Top-level tests, internal suites and scoped proofs |
-| `scripts/`, `.github/workflows/` | Maintained development and CI entry points |
-| `docs/` | Contract, phase gates, evidence and navigation |
-| `spikes/phase2_stock_flow/cache_final_antenna/` | Retained qualification receipts referenced by baseline guards |
+| `src/`, `macro/` | Qualified RTL, physical config and licensed SRAM views |
+| `spec/` | Encoding source; generated files derive from `tripwire.yaml` |
+| `tools/` | Compiler, independent chip model, protocol peers and host library |
+| `programs/` | Firmware examples and conditional analysis inputs |
+| `test/` | Top-port tests shared by official RTL and gate-level jobs |
+| `test_internal/`, `formal/` | Internal simulation suites and scoped proof harnesses |
+| `scripts/` | [Maintained entry points and retained diagnostics](scripts/README.md) |
+| `docs/` | Contract, current results, phase gates and historical ledgers |
+| `spikes/` | Retained qualification fixtures referenced by tests and receipts |
 
-Hundreds of superseded timing experiments are preserved on the [Phase 2 archive branch](docs/archive/README.md), rather than presented as active workflows on main.
+The [archive guide](docs/archive/README.md) locates retired timing experiments.
+Historical files are kept distinct from current build instructions. Logs,
+waveforms and build products stay in ignored local directories or CI artifacts.
 
-Contributors: Kanishk and Krithik. No real-hardware validation is claimed. See [LICENSE](LICENSE) and the SRAM's provenance/license files for third-party terms.
+Contributors: Kanishk and Krithik. See [LICENSE](LICENSE) and the macro/vendor
+provenance files for third-party terms.

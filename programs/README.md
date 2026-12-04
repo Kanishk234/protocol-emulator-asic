@@ -1,6 +1,6 @@
-# programs
+# Firmware examples
 
-For current implementation-level evidence, see the [22 routed scenarios](../docs/PROTOCOL_SUPPORT.md). The table below describes model coverage; its speed/mode entries are not broader ASIC conformance claims.
+For current implementation-level evidence, see the [protocol and showcase matrix](../docs/PROTOCOL_SUPPORT.md): 22 routed protocol cases and 28 additional showcase cases. The catalog below describes model/example coverage; its speed and mode entries are not broader ASIC conformance claims. [Development instructions](../docs/DEVELOPMENT.md) show how to compile an example.
 
 TRIPWIRE firmware in the `.trw` language, compiled by `tools/tripc`. The language is documented at the top of `tools/tripc/compiler.py`.
 

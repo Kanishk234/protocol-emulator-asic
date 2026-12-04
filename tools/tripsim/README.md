@@ -1,23 +1,43 @@
 # tripsim
 
-The TRIPWIRE token-level, cycle-accurate model. In phase 1 it is the **architecture model**: parameterized, used to measure the questions in `docs/design/ISA.md` §9 (DECISIONS D-008). After the spec freeze it becomes the **golden model** for RTL lockstep.
+`tripsim` is the independent Python model of TRIPWIRE. It is used for firmware
+simulation, compiler checks and clock-by-clock comparison with RTL. It is a
+library; there is no `python -m tripsim` command.
 
-**Independence rule:** written from `docs/design/ARCHITECTURE.md` (including the §14 cycle semantics) and `docs/design/ISA.md` only. Never read `src/` while working on this package.
+Implement it from the architecture and ISA contract, without reading `src/`.
+Tests may compare both implementations. See the root [development guide](../../docs/DEVELOPMENT.md)
+for environment setup and the [claims ledger](../../docs/CLAIMS.md) for the
+scope of model/RTL agreement.
 
-| File | Contents |
+| File | Responsibility |
 |---|---|
-| `isa.py` | Slot and routine encodings, the shared operation table (hand-written until `tools/gen` exists) |
-| `asm.py` | Minimal assembler: `reflex(...)` slot builder, `Routine` builder, `link_routines` |
-| `lane.py` | Reflex slots, EVAL/EXEC pipeline, routine sequencer |
-| `pinunit.py` | Pin units: TX (LEVEL/OE/GAP/SYNC/SETN/WAIT, timed or linked SHIFT with preload, CLKGEN with STRETCH, PULSE symbols, length-in-token), RX (SHIFT_RX or LINKED_RX with two-phase framing and echo suppression; qualified edge-event generator), pin C select/frame |
-| `fabric.py` | Producer registers, consumer ports with tag filters (blocking, tap) |
-| `chip.py` | Top level: pads, synchronisers, ownership, SRAM rotation, host FIFOs |
-| `vcd.py` | Pad activity to VCD for sigrok |
+| `isa.py` | Operation meanings and encodings imported from generated `tripwire_spec` |
+| `asm.py` | Slot/routine builders and routine linking |
+| `lane.py` | Reflex arbitration, execution and routine sequencing |
+| `pinunit.py`, `bitsync.py`, `pinregs.py` | Configured pin behavior, timing, framing and status |
+| `fabric.py` | Producers, blocking/tap consumers and tag filtering |
+| `chip.py` | Composition, pad model, SRAM rotation and register-level host access |
+| `lockstep.py` | Model/RTL comparison support |
+| `vcd.py` | Digital traces for independent decoding |
 
-**Parameters** (`Chip(...)`): `lanes`, `slots`, `pin_units`, `sram_words`, `fire_period` (2 = the R1 "every other clock" fallback), `host_fifo_depth`.
+Encoding positions come from `spec/tripwire.yaml` through `tools/gen/gen.py`.
+The hand-written operation semantics remain independent of RTL.
 
-Related: `tools/kernels/` (exploration firmware, e.g. the I2C target) and `tools/protomodels/` (reference protocol models written from the protocol specs, e.g. the I2C controller). Results go to `docs/reports/ARCH_EXPLORATION.md`.
+`Chip` defaults derive lane/unit counts from the generated tables, matching
+the qualified two-lane/four-unit shape. It also exposes model parameters for
+exploration. A nondefault model configuration is not a qualified ASIC variant.
+The host is modeled through register-level accesses rather than the serial SPI
+transport; RTL tests exercise that transport separately. Digital simulation is
+not a model of analog pads or arbitrary external-device behavior.
 
-**Not modelled yet:** the helper units CRC, MATCH, MEM and CAPTURE; the host SPI transport (the host is modelled as direct register access); the legal-source table.
+From the repository root, with `.venv` active:
 
-**Run the tests:** `source .venv/bin/activate && python -m pytest -q` (also part of `scripts/check_all.sh`).
+```sh
+python -m pytest -q tools/tripsim/tests
+```
+
+`tools/kernels` supplies firmware simulations and `tools/protomodels` supplies
+independent protocol peers. The [current protocol matrix](../../docs/PROTOCOL_SUPPORT.md)
+distinguishes model examples from named routed scenarios. Historical feasibility
+results remain in their dated reports; USB/Ethernet model work is not an ASIC
+support claim.

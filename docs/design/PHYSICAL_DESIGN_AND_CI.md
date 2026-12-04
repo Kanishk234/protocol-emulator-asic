@@ -1,167 +1,170 @@
-# TRIPWIRE: physical design and CI
+# Physical design and CI
 
-A reference for everything between "the RTL simulates" and "every workflow is green and the GDS is submittable":
-- the Tiny Tapeout flow on IHP CMOS5L
-- the SRAM macro
-- latch arrays
-- routing-time limits
-- each CI workflow
-- the FPGA build
-- the freeze procedure
-
-Phase docs link here instead of repeating it.
-
-Companions: `OVERVIEW_TRIPWIRE.md`, `ARCHITECTURE.md`, `VERIFICATION.md`.
-
----
+This document describes the qualified flow and maintained build entry points.
+The [baseline](../BASELINE.md) records exact inputs and measurements; the
+[evidence index](../reports/README.md) separates those results from experiments.
 
 ## 1. Platform facts
 
-| Item | Value | Notes |
-|---|---|---|
-| Template | `TinyTapeout/ttihp-verilog-template`, branch **main** | November9 upstream reference update; D-169 |
-| Build action | `TinyTapeout/tt-gds-action@ttihp27a`, `pdk: ihp-sg13cmos5l` | Jobs match upstream template4b1204a; no custom job behavior |
-| Tile size | **8x4** (1724.16 × 710.64 µm die) | Final allocation confirmed November9; D-170. Main info.yaml selects8x4. Historical and explicit diagnostic6x4 controls remain frozen; full protocol core is qualified by official run 44189196098 (see ../BASELINE.md) |
-| Routing layers | Metal1–Metal4 for the project (TopMetal1 belongs to the Tiny Tapeout top level) | One fewer layer than SG13G2, so congestion matters more |
-| Clock | `CLOCK_PERIOD` 20 ns (50 MHz); `CLOCK_PORT` `clk` | Three-corner extracted checks; positive slow functional reserve reported separately from aggregate WS |
-| Pads | CMOS5L has no characterized pad timing numbers yet | Organizer email supplied2026-10-09; Tiny Tapeout is investigating comparable SG13G2 data. Do not assert a66MHz pad specification or measured pin timing |
-| Top module | `tt_um_tripwire` with the template's ports | All outputs assigned; unused inputs in a `_unused` wire; `ena` ignored |
-| Qualified full-design runtime | GDS job 2h58m43s; workflow 3h07m50s | Run 44189196098; GitHub job limit 6h |
-
----
-
-## 2. `src/config.json` rules
-
-The qualified configuration is frozen by D-184 and D-185. The original three-field whitelist was superseded by those reviewed physical-integration decisions. Preserve the exact clock, pin, latch, macro and repair settings unless a new decision and fresh hardening justify a change.
-
-D-185 disables unsupported SRAM Magic DRC and abstract-overlap fatality; full-GDS CMOS5L KLayout DRC remains mandatory and fatal. Ten reviewed abstract markers remain. Never describe this as raw Magic zero. [The baseline](../BASELINE.md) records the accepted policy and hashes.
-
----
-
-## 3. SRAM macro integration
-
-The chosen macro is the IHP `RM_IHPSG13_1P_512x16_c2_bm_bist` (1024x16 is optional). The recipe below follows two public, working examples:
-- the Tiny Tapeout SRAM test project (`tt_um_urish_sram_test`, SG13G2);
-- the cmos5l integration published by the Loom entry (Apache-2.0).
-
-Credit both in `macro/README.md`.
-
-**Integration recipe reference (already qualified; the Phase 2 checklist records completion):**
-- [ ] Vendor the macro views into `macro/<name>/`: GDS, LEF, three `.lib` corners, CDL, behavioural Verilog. Record the IHP-Open-PDK commit.
-- [ ] A port-only blackbox Verilog in `src/` for the `MACROS` `nl` entry. The behavioural model is used only in simulation.
-- [ ] `MACROS` block in `config.json` keyed by the macro name:
-  - `instances` keyed by the **flattened instance path** Yosys produces;
-  - `location` and `orientation`;
-  - `gds`, `lef`, `lib` per corner, `nl`, `spice`.
-- [ ] `PDN_MACRO_CONNECTIONS` hooks VDD!/VDDARRAY!/VSS! to VPWR/VGND.
-- [ ] A custom `PDN_CFG` so that the Metal4 power stripes line up with the macro's Metal4 power pins, with stripe pitch and offset derived from the macro LEF. On cmos5l the default macro grid (Metal4↔TopMetal1) is empty.
-- [ ] `MAGIC_EXT_ABSTRACT_CELLS` for the macro, because the IHP macros are not LVS-clean internally. Magic DRC errors inside the macro are not fatal; the precheck's KLayout DRC is the real gate.
-- [ ] Orientation keeps the signal pins facing the logic and the power columns vertical.
-- [ ] First try it in a **2x2 smoke project** (phase 1), then integrate into the full 8x4 design.
-- [ ] Ask Jane Street / Tiny Tapeout whether macros are accepted on the target shuttle. Record the answer.
-
-**Fallback if the macro fails precheck:** a flop or latch store behind the same `trw_sram` wrapper interface (`addr`, `rdata` one cycle later, `we`/`wdata`). It holds fewer routine words (e.g. 128x16).
-
----
-
-## 4. Latch arrays (reflex slots)
-- Use them only inside `trw_slots.v`, generated from one template, one integrated clock gate per word (Ibex-style).
-- Slots are written only while the lane is halted. Treat the write path as a normal synchronous register write into a clock-gated latch word, with the data held stable around the gate pulse.
-- Add lint waivers only for intentional latches in that file, each with a comment.
-- STA must see latch timing. Check the hold and setup reports for the slot array in the first hardening.
-- **Fallback:** flop slots (8 per lane).
-
----
-
-## 5. Routing time is the binding constraint
-
-**What the 6 h limit applies to:** GitHub-hosted runners stop any single **job** at 6 h. A whole workflow can run longer. For example, other entrants report `gds` workflows of ~6.5 h in total, made up of a ~5 h `gds` job followed by `precheck` and `gl_test` as separate jobs. For us the binding job is `gds` (the LibreLane hardening). Measured on the phase 0 counter (run 35821375890): `gds` 30.3 min, `precheck` 13.5 min, `gl_test` 0.8 min, `viewer` 0.3 min. Record both the `gds` job time and the total workflow time in `docs/reports/AREA.md`.
-
-- Detailed routing time grows faster than linearly with congestion. In a comparable public 6x4 design, +2% cells in one corner tripled Metal3 overflow and pushed the run past 6 h.
-- **Judge every RTL change by global-routing overflow** (in the gds logs), not by cell count. Record it in `docs/reports/AREA.md`.
-- **One hardware change per hardening run** after the first full hardening.
-- **Targets:**
-  - Metal3 overflow well below the level where previous runs blew up; set the concrete number after the first two runs;
-  - detailed routing < 4 h;
-  - utilisation ≈ 50–58%.
-- **Knobs, in order:**
-  1. shrink the change;
-  2. restrict fabric connectivity;
-  3. `PL_TARGET_DENSITY_PCT`;
-  4. drop to 2 lanes or 8 slots.
-- Optional: run LibreLane locally (the iic-osic-tools Docker image) up to global routing to pre-check congestion without waiting for CI.
-
----
-
-## 6. CI workflows
-
-| Workflow | Source | Trigger | Green when |
-|---|---|---|---|
-| `test` | Template (unchanged) | Every push | Pin-level cocotb suite passes under Icarus (`! grep failure results.xml`) |
-| `gds` → `gds` | Template jobs; trigger block ours | Push touching `src/**`, `info.yaml`, `macro/**`, the workflow itself; manual dispatch | LibreLane completes; DRC/LVS/antenna clean; all-corner timing/electrical gates met under D-185 |
-| `gds` → `precheck` | Template | After `gds` | Tiny Tapeout precheck passes |
-| `gds` → `gl_test` | Template | After `gds` | Pin-level suite passes on the netlist |
-| `gds` → `viewer` | Template | After `gds` | 3D viewer deployed to GitHub Pages |
-| `docs` | Template | Every push | `info.yaml` valid, `docs/info.md` builds |
-| `fpga` | Template (manual; `branches: none`) | Manual dispatch | iCE40UP5K bitstream builds. Informational only; does not gate phases (D-022) |
-| `fpga_basys3` (or local Vivado script) | Ours (phase 3, D-022) | Manual / see §8 | Full-design Artix-7 bitstream builds with timing met (§8) |
-| `lint`, `unit`, `nightly` | Ours | Push / nightly schedule | Lint, model and RTL checks pass |
-| `repo-audit` | Ours | Push / manual | Baseline, navigation, generation and CI helper checks pass |
-| `protocol-replay` | Ours | Manual | All 22 existing cases pass on a selected official submission with exact coverage receipts |
-| `formal`, `hardcaml` | Planned Phase 3 | Not yet active | Do not count planned jobs as evidence |
-
-**Rules:**
-- **Never edit the template's jobs.** Only `gds.yaml`'s trigger block is ours:
-  - a `paths` filter so docs/tools/test-only pushes don't reharden;
-  - `concurrency` with cancel-in-progress.
-- A push touching `src/`, `info.yaml` or `macro/` **cancels a hardening in progress**. Before pushing during a run, check `git log origin/main..main -- src info.yaml macro` is empty.
-- **GitHub Pages:** repository Settings → Pages → Source = **GitHub Actions**. The `viewer` job needs `pages: write` and `id-token: write`, which the template already sets.
-- Keep `info.yaml` `source_files` and `test/Makefile` `PROJECT_SOURCES` in sync. The flow fails otherwise.
-
----
-
-## 7. Gate-level test rules (`gl_test`)
-- `gl_test` runs `test/` against the netlist. Tests there may only use **top-level ports**: host SPI plus protocol pins.
-- No `initial` blocks in synthesisable code. Every register that matters is reset (synchronous, active-low `rst_n`), so there are no X's after reset.
-- No dependence on simulation-only delays.
-- If a test passes in RTL but fails at gate level, treat it as an RTL bug until proven otherwise, and log it in `BUGS.md`.
-
----
-
-## 8. FPGA build (`fpga` workflow)
-- **Target: Digilent Basys 3** (Artix-7 XC7A35T: 20,800 LUT6, 41,600 flops, 1,800 Kbit block RAM, 100 MHz oscillator, 4 Pmod ports), running the **full** design (DECISIONS D-022).
-- The template's action builds for an iCE40UP5K (~5.3K LUT4s), which the full design will very likely not fit. That workflow is left untouched but no longer gates any phase. The earlier reduced iCE40 build (1 lane, 8 slots, 2 pin units) is dropped: it could not run I2C.
-- **FPGA-only differences**, behind one synthesis define (the ASIC build is unchanged):
-  - slot latches (`trw_slots.v`) become flops;
-  - the `trw_sram` wrapper maps to block RAM;
-  - 50 MHz comes from the 100 MHz oscillator through an MMCM.
-- **Plan (phase 3):**
-  1. Add the FPGA define and a Basys 3 constraints file (clock, Pmod pin map).
-  2. Build path: our own `fpga_basys3` workflow (openXC7, open source) if it handles the design; otherwise a local Vivado script, with its utilisation and timing report committed to `docs/reports/`. Record the choice in D-022.
-  3. Goal: a full-design bitstream builds with timing met at 50 MHz.
-- The board itself is used in the optional hardware phase (7A).
-
----
-
-## 9. Freeze procedure (phase 4)
-1. Announce the freeze commit. After this, RTL changes are only for bugs found by verification, each logged and each re-hardened.
-2. Run `gds` by hand on the exact freeze commit. It must finish all four jobs (`gds`, `precheck`, `gl_test`, `viewer`) inside the time limit.
-3. Record area, timing (typ/slow/fast), overflow, power and run times in `docs/reports/AREA.md`.
-4. Tag `freeze-rtl`. Archive the gds artefacts as a release asset.
-5. Firmware, tests, tools and docs may continue; they do not trigger hardening.
-
----
-
-## 10. Measurement log (`docs/reports/AREA.md`)
-
-One row per hardening:
-
-| Column | What goes in it |
+| Item | Qualified design |
 |---|---|
-| Date, commit, config | |
-| Cells, flops, latch bits | |
-| Utilisation | |
-| Timing | WNS at typ/slow/fast |
-| Routing | Metal3/total overflow; detailed routing time; total gds time |
-| Checks | DRC/LVS/antenna; precheck; gl_test |
-| Notes | |
+| Process and template | IHP CMOS5L; Tiny Tapeout IHP Verilog template main |
+| Allocation | 8×4 tiles |
+| Internal clock | 20 ns / 50 MHz |
+| Core | Two lanes, four pin units, one 512×16 SRAM; U0 has the full feature set |
+| Official action | `TinyTapeout/tt-gds-action@ttihp27a`, `pdk: ihp-sg13cmos5l` |
+| Accepted main run | 47246278170: GDS, precheck, gl_test and viewer pass |
+| Build runtime | GDS job 2h48m41s; detailed routing 1h22m15s |
+
+The accepted run used LibreLane 3.1.0.dev8 and PDK revision
+`e73adb4045731ddec21634146d536380057f6a26`. Receipts also bind the action and
+support-tool commits. The workflow references can move upstream; inspect each
+run's resolved versions rather than assuming the same YAML means the same tools.
+
+Internal timing closure does not characterize external pads, board wiring or
+analog bus behavior. No measured TRIPWIRE silicon or board result is claimed.
+
+## 2. Physical configuration
+
+The project configuration in `src/config.json` is frozen by D-184, D-185 and
+D-196. Its clock, pins, latches, macro views, repair settings and flow-step
+substitutions are part of the qualified recipe. The original three-field
+whitelist is historical, not the present rule.
+
+A physical/configuration change needs a recorded decision and fresh
+qualification. Preserve every acceptance gate. The current-input audit checks
+exact file hashes and permits only the reviewed SRAM signoff policy and derived
+abstract selection; changing a density, margin or clock is not a cleanup.
+
+D-185 disables unsupported SRAM Magic DRC and abstract-overlap fatality while
+requiring full-GDS CMOS5L KLayout DRC to pass. The current run reports zero raw
+Magic overlaps, but full Magic DRC was not run. LVS, setup/hold, electrical,
+antenna, power-grid and routing checks remain required. Ordinary all-endpoint
+setup worst slack is 0 ns because of latch endpoints; the separate read-only
+extracted audit measures positive functional setup reserve.
+
+## 3. SRAM integration
+
+The macro is `RM_IHPSG13_1P_512x16_c2_bm_bist`, instantiated at
+`u_chip.u_sram.sram`. Its licensed GDS, LEF, timing corners, CDL and behavioral
+models remain in `macro/`; provenance records the source and hashes. The
+port-only `src/` view is for synthesis, not simulation.
+
+The qualified config selects `src/sram_pdn.lef`, derived from the vendor LEF.
+D-196 changes only four obstruction apertures where actual macro GDS geometry
+has been checked for clearance. Vendor GDS and power-pin geometry are preserved.
+This is not permission to move LEF pins or erase real obstructions. The
+`scripts/ci/sram_pdn_abstract.py` helper generates/checks the abstract against its
+reviewed geometry; its tests reject incompatible edits.
+
+`src/pdn_cfg.tcl` and `PDN_MACRO_CONNECTIONS` implement the reviewed Metal4
+power connections for VDD!, VDDARRAY! and VSS!. Official power-grid/LVS checks
+are required evidence; a successful LEF edit alone does not establish that the
+macro is powered.
+
+## 4. Latch arrays
+
+Intentional ASIC latches are confined to `trw_slots.v` and `trw_pin_cfg.v`
+under D-038 and the later qualified configuration. Their clock-gated write
+paths are part of timing analysis. Slot writes require the target lane halted;
+shared pin configuration requires all lanes halted under D-193. Do not alter
+these structures or suppress their timing checks during cleanup.
+
+The FPGA build uses explicit storage substitutions. An FPGA result is not proof
+that ASIC latch timing or macro integration is correct.
+
+## 5. Routing and runtime
+
+A GitHub-hosted job has a six-hour limit. The GDS job is the critical one;
+precheck, gate-level tests and viewer run as separate jobs, so total workflow
+time can be longer. The project's detailed-routing target is under four hours.
+
+Record global-routing overflow, extracted timing, final violations and actual
+routing runtime when comparing hardware changes. Cell count or placement-stage
+slack alone is insufficient. Make one hardware change per hardening so a result
+can be attributed to its inputs. Preserve the last qualified source as fallback.
+
+The current design has zero required final violations, +0.359268 ns slow
+functional setup reserve and +0.146527 ns fast hold. These measurements belong
+to the recorded source, configuration and tools, not arbitrary later changes.
+
+## 6. Workflows
+
+| Workflow | Role |
+|---|---|
+| `test` | Official top-port RTL smoke tests on pushes |
+| `gds` | Official hardening, precheck, top-port GL tests and Pages viewer |
+| `docs` | Official datasheet build from `info.yaml` and `docs/info.md` |
+| `fpga` | Unchanged manual iCE40 build; informational, not the Basys 3 gate |
+| `lint`, `unit`, `repo-audit`, `formal` | Project push/manual checks: lint, model/RTL regression, repository qualification and scoped proofs |
+| `nightly` | Complete Python suite including slow tests, plus the alternate lane firing-period campaign |
+| `protocol-replay` | Manual 22-case functional replay of a successful official submission |
+| `phase3-netlist-replay` | Manual 28-case showcase replay in five groups |
+| `official-timing-audit` | Manual read-only functional setup audit of official extracted inputs |
+| `status-merge-screen`, `current-engine-pdn` | Retained manual diagnostics; not current qualification gates |
+
+Official workflow job definitions are unchanged. Only the GDS trigger block is
+ours: hardware paths and concurrency control when hardening starts. Add other
+automation as separate workflows.
+
+A hardware-path push can cancel running hardening. Before publishing during a
+run, inspect `git log origin/main..main -- src info.yaml macro`. Documentation,
+tools and test changes do not trigger GDS under the current filter. They still
+trigger ordinary CI.
+
+Keep `info.yaml` source files and `test/Makefile` sources synchronized. Pages
+uses GitHub Actions deployment through the official viewer job. A green older
+run is not evidence for changed physical inputs; compare run/source/artifact
+identities explicitly.
+
+## 7. Gate-level tests
+
+`test/` uses only top-level ports, allowing the same tests to run against RTL
+and the official netlist. White-box tests belong in `test_internal/`. The
+three official GL smoke tests and the larger manual replay suites have distinct
+scope. Required sigrok decoding is supplied by the replay workflows, not the
+unchanged official smoke job.
+
+Use explicit reset and firmware/data loading; SRAM is not assumed to start at
+zero. Tiny Tapeout Icarus 13 and matching cell models are required for our
+qualified GL path. [Development instructions](../DEVELOPMENT.md) explain the
+local helper and PDK override. These are functional simulations without SDF;
+extracted STA supplies timing evidence.
+
+## 8. FPGA build
+
+The maintained full-design build targets Basys 3 / Artix-7 at 50 MHz. Files are
+in `fpga/basys3/`; `scripts/check_basys3_synthesis.py` checks mapping and
+`scripts/build_basys3.py` drives the Vivado build, including Windows/WSL path
+handling. Board storage substitutions replace the ASIC-specific structures.
+
+[The qualified receipt](../reports/phase3_final_basys3_result.json) records
++3.157 ns setup, +0.037 ns hold and zero routing/DRC findings. This covers the
+internal clock and stated FPGA substitutions, not external Pmod timing or
+physical board operation. No board has been tested. The template's iCE40
+workflow is separate and informational.
+
+## 9. Freeze procedure (Phase 4)
+
+1. Finish the Phase 4 verification requirements and choose the freeze commit.
+2. Run the official GDS workflow manually on that exact commit. Require all
+   four jobs, the routing/runtime limits, the other required CI and the Basys 3
+   build specified by the phase checklist.
+3. Record the final area, corner timing, overflow, violations and runtimes in
+   `docs/reports/AREA.md`, with source and artifact identities.
+4. Tag `freeze-rtl` and archive the accepted GDS artifacts as release assets.
+5. Further RTL fixes require a logged bug and fresh physical qualification.
+   Firmware, tests, tools and documentation may continue under their own checks.
+
+This remains the existing freeze requirement. The repository cleanup does not
+waive or complete it.
+
+## 10. Measurement records
+
+Use [AREA.md](../reports/AREA.md) for the historical measurement ledger and
+[BASELINE.md](../BASELINE.md) for the accepted current result. Include source,
+config/tool identities, area/utilization, corner timing, global-route overflow,
+final violation counts, detailed-routing time, GDS job time and downstream job
+results. Preserve raw output as artifacts and commit compact receipts with
+clear scope. Screens, model-only estimates and failed candidates remain
+historical evidence rather than replacement signoff.

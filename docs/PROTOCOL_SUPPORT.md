@@ -1,35 +1,69 @@
 # Protocol verification evidence
 
-All 22 cases below passed on the exact official final gate netlist in run [44123392388](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/44123392388). Source: `test_internal/chip/test_l3.py`. These are the named scenarios tested, not blanket conformance claims for every mode, speed or fault. The official template GL suite separately passed 3/3 cases.
+The current official main netlist from GDS run
+[47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170)
+passes the 22-case protocol suite in
+[47269784566](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784566)
+and 28 additional showcase cases in
+[47269784558](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784558).
+Both require independent sigrok decoding, exact input identities and zero
+selected failures/skips. [Protocol receipt](reports/phase3_main_protocol_replay_47269784566.json),
+[showcase receipt](reports/phase3_main_showcase_replay_47269784558.json).
 
-The maintained manual `protocol-replay` workflow replays this existing suite against a successful official main GDS artifact, using matching software, PDK models, Tiny Tapeout Icarus 13 and independent sigrok decoding. It rejects missing, skipped or failed selected cases. It is functional gate-level simulation without SDF annotation; extracted STA provides timing signoff.
+These are selected digital simulations, not a claim of complete support for
+every variant, mode, rate or recovery sequence. The official top-port GL smoke
+suite separately passes three cases. Routed functional replays have no SDF
+annotation; [extracted STA](BASELINE.md) supplies internal timing evidence.
+No measured silicon, board, USB or Ethernet hardware support is claimed.
 
-| Existing routed scenario | Evidence |
+## The 22 routed protocol cases
+
+The identifiers below omit the common `test_l3_` prefix in
+`test_internal/chip/test_l3.py`. Use the source and detailed reports for rates,
+mode choices and stimulus, rather than treating these labels as complete specs.
+
+| Demonstrated behavior | Case identifier |
 |---|---|
-| `uart_tx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `uart_rx_framing` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `midi_tx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `dmx_tx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `ws2812_tx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `dshot_tx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `servo_pwm` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `i2s` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `spi_controller` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `i2c_controller` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `spi_target` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `i2c_target` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `ps2_device_to_host` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `ps2_host_to_device` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `onewire_read_rom` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `jtag_idcode` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `smbus_word_pec` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `swd_dpidr_read_with_wait_retry` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `hdlc_tx_loopback` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `lin_commander_publish_response` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `can_standard_frame_and_ack` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
-| `ir_nec_repeat_rx` | Passed in 22/22 replay; exact scenario in `test_l3.py` |
+| UART transmission | `uart_tx` |
+| UART reception and framing errors | `uart_rx_framing` |
+| MIDI transmission | `midi_tx` |
+| DMX transmission | `dmx_tx` |
+| WS2812 transmission | `ws2812_tx` |
+| DShot transmission | `dshot_tx` |
+| Servo pulse generation | `servo_pwm` |
+| I2S transfer | `i2s` |
+| SPI controller | `spi_controller` |
+| I2C controller | `i2c_controller` |
+| SPI target | `spi_target` |
+| I2C target | `i2c_target` |
+| PS/2 device-to-host | `ps2_device_to_host` |
+| PS/2 host-to-device | `ps2_host_to_device` |
+| 1-Wire ROM read | `onewire_read_rom` |
+| JTAG IDCODE | `jtag_idcode` |
+| SMBus word transfer with PEC | `smbus_word_pec` |
+| SWD identification read with WAIT/retry | `swd_dpidr_read_with_wait_retry` |
+| HDLC transmit loopback | `hdlc_tx_loopback` |
+| LIN commander publish/response | `lin_commander_publish_response` |
+| CAN standard frame and ACK | `can_standard_frame_and_ack` |
+| NEC infrared repeat reception | `ir_nec_repeat_rx` |
 
-No real-hardware testing is claimed. USB/Ethernet model work is not an ASIC support claim. Formal results apply only to the named properties and bounds in the verification documents. The retained stock FPGA workflow is not evidence of a Basys 3 build. Phase 3 expands independent peers, robustness and showcase evidence using the qualified general primitives.
+A scenario passing here does not promote every model-only feature or example
+program to routed ASIC support. The [old September roadmap](reports/PROTOCOL_SUPPORT.md)
+retains those exploration claims separately.
+
+## The 28 additional cases
+
+| Group | Cases | Scope |
+|---|---:|---|
+| Memory | 4 | Volatile I2C memory, guarded recovery and port-level ACK timing |
+| Personalities | 6 | SPI memory subset, UART bridge, 1-Wire overdrive and PS/2 framing |
+| Recordings | 3 | Third-party UART, I2C and SPI captures replayed digitally |
+| Metamorphic relations | 13 | UART/SPI/I2C LOOP, IDLE, TAP, PERM and SCALE under D-191 premises |
+| Independent peer | 2 | I2C memory target driven by the pinned third-party controller |
+
+RTL-internal monitors are not relabeled as routed tests. The port-level ACK
+case is included; the ACK-entry monitor and SRAM rotation internals retain their
+separate RTL/formal evidence. The receipt lists the exact selected cases.
 
 ## Additional Phase 3 showcase
 
@@ -54,7 +88,7 @@ decoder recovery warning has a reproduced timestamp-bookkeeping cause and
 explicit edge evidence; analog bus behavior and other device functions remain
 outside the claim.
 
-PS/2 now has [explicit framing-fault and raw-capture evidence](reports/PHASE3_PS2_FRAMING.md): 144 model scenarios plus three focused tests passing on both RTL simulators and the exact official netlist. The recorder-only clock workaround is removed; an unmodified pinned upstream sigrok decoder checks actual captures. The raw-clock oracle covers malformed starts separately. Retained WS2812 evidence applies to the classic WS2812B table, and DShot to the named rates/checker tolerances; neither establishes universal device compatibility. The separate all-L3-sigrok gate remains open.
+PS/2 now has [explicit framing-fault and raw-capture evidence](reports/PHASE3_PS2_FRAMING.md): 144 model scenarios plus three focused tests passing on both RTL simulators and the exact official netlist. The recorder-only clock workaround is removed; an unmodified pinned upstream sigrok decoder checks actual captures. The raw-clock oracle covers malformed starts separately. Retained WS2812 evidence applies to the classic WS2812B table, and DShot to the named rates/checker tolerances; neither establishes universal device compatibility. The all-L3-sigrok checkpoint is complete for its declared coverage; see the [decoder coverage report](reports/PHASE3_L3_DECODER_COVERAGE.md).
 
 The [UART multicast showcase](reports/PHASE3_UART_MULTICAST.md) passes both 115200/460800 profiles on both RTL simulators and the exact official netlist: validated bytes and raw framing-error tokens go to the host, while a second lane echoes only valid bytes. Host capture is blocking and needs servicing; it is not an SRAM recorder or unbounded buffering. Six output captures independently decode.
 

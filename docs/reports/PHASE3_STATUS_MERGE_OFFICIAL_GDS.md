@@ -1,5 +1,7 @@
 # D-192 official GDS result
 
+**Historical investigation diary.** This report begins with failed candidates and preserves their original next steps. The accepted outcome is [official main GDS 47246278170](phase3_main_official_green_47246278170.json), with passing extracted timing and both routed replay suites. Use [the baseline](../BASELINE.md) and [evidence index](README.md) for current results. Early screens and recipes below are not current build instructions.
+
 The [official GDS run on 76d8c82](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/44672634790) failed at extracted slow-corner setup. The [pre-routing screen](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/44633793811) passed. The routed artifact was reviewed from `GDS_logs` under `runs/wokwi`.
 
 | Extracted check | Result |
@@ -674,7 +676,7 @@ Four replay software files differ: tools/tripc/__main__.py, compiler.py, service
 
 ## Current-source replay refresh complete
 
-Protocol 47269784566 and showcase 47269784558 both completed successfully. Aggregates record 22/22 and 28/28 with no selected failures/skips. Independent checks verify all protocol XML names, every showcase group/case inventory, exact official main source/netlist/PDK identity and 180 current software inputs. The active manifest is updated to these successful main receipts, with the original historical candidate records preserved. Repository audit and all 103 helper tests pass. Final evidence-commit unit 47270260626 still has Icarus running after Python/Verilator success; no additional hardware or GDS run is required.
+Protocol 47269784566 and showcase 47269784558 both completed successfully. Aggregates record 22/22 and 28/28 with no selected failures/skips. Independent checks verify all protocol XML names, every showcase group/case inventory, exact official main source/netlist/PDK identity and all 185 source-bound software inputs. The active manifest is updated to these successful main receipts, with the original historical candidate records preserved. Repository audit and all 103 helper tests pass. Final evidence-commit unit 47270260626 still has Icarus running after Python/Verilator success; no additional hardware or GDS run is required.
 
 ## Phase 3 exit accepted
 

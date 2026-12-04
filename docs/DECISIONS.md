@@ -1,6 +1,6 @@
 # TRIPWIRE decisions
 
-Current qualified settings are D-170 (8×4 allocation), D-184 (full 2-lane/4-unit integration), and D-185 (explicit SRAM signoff policy). See [the baseline](BASELINE.md). Earlier decisions and experiment outcomes below retain their dated context.
+Current qualification combines D-170 (8×4), D-184 (two lanes/four units), D-185 (SRAM signoff policy), D-192/D-193 (status preservation and shared host writes), D-195 (merged outputs) and D-196 (derived SRAM abstract). See [the baseline](BASELINE.md) and [evidence index](reports/README.md). Entries below preserve the original proposals, failures and decisions. Early estimates and intended guarantees are not current measurements; the architecture and accepted claims describe the present contract and evidence.
 
 Newest at the bottom. Each entry: date, decision, reason, alternatives, status.
 A spec change is proposed here first and implemented only after the team agrees.

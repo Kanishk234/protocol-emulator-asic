@@ -1,16 +1,22 @@
 # Phase summaries
 
-Plain-language accounts of what happened in each phase, written for someone who wasn't there: what we did, why it mattered, what we found, and what's left.
+Each summary explains the phase goal, work, results and remaining limits for
+someone who did not follow development. Detailed evidence stays in the linked
+reports and receipts.
 
-| Phase | Summary | Status |
+| Phase | Outcome | Status |
 |---|---|---|
 | 0: setup | [PHASE0.md](PHASE0.md) | Complete |
-| 1: spec, model and risks | [PHASE1.md](PHASE1.md) | Complete |
-| 2: RTL core | [PHASE2.md](PHASE2.md) | In progress |
+| 1: specification, model and risks | [PHASE1.md](PHASE1.md) | Complete |
+| 2: RTL core and physical qualification | [PHASE2.md](PHASE2.md) | Complete |
+| 3: showcase firmware and verification | [PHASE3.md](PHASE3.md) | Complete December 4, 2026 |
 
-**How these relate to the other docs:**
-- `docs/design/phases/` holds the **plans**: tasks and exit checklists, written before each phase starts.
-- These summaries are the **outcome**: the story, in plain words, with pointers to the evidence.
-- `docs/WORKLOG.md` is the detailed session-by-session log. `docs/DECISIONS.md` and `docs/BUGS.md` hold every decision and bug. `docs/reports/` holds the measured numbers.
+Phase 4 is next. Its [checklist](../design/phases/PHASE4_STRETCH_AND_FREEZE.md)
+contains the program-specific proof, coverage and freeze requirements; no Phase
+4 completion is implied here.
 
-A summary is written (or finished) when its phase ends. Technical detail stays in the linked documents; a summary should make sense on its own.
+The [phase plans](../design/phases/PHASE0_SETUP.md) define acceptance requirements.
+[WORKLOG.md](../WORKLOG.md) preserves session history; decisions, bugs and measured
+results have their own ledgers. A historical summary describes that phase's
+hardware and evidence, not necessarily today's physical inputs. Use the
+[current baseline](../BASELINE.md) for those.

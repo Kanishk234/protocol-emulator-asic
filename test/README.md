@@ -18,6 +18,6 @@ For gate-level simulation, copy the official final netlist to `test/gate_level_n
 make GATES=yes
 ```
 
-The official action performs these setup steps. Tests always compare with protocol reference models. Sigrok decoding also runs when `sigrok-cli` is installed; the official template jobs do not install it. Required-sigrok coverage for all22cases is recorded separately by routed replay44123392388 and the unit workflow. These are functional simulations, not SDF-annotated timing simulations.
+The official action performs these setup steps. Tests always compare with protocol reference models. Sigrok decoding also runs when `sigrok-cli` is installed; the official template jobs do not install it. Required-sigrok coverage for all 22 cases is recorded separately by current routed replay 47269784566; showcase replay 47269784558 covers 28 additional cases. These are functional simulations, not SDF-annotated timing simulations.
 
 The harness supports pad loopback but does not dump the full SRAM/gate hierarchy by default. Results are written to `results.xml`; protocol traces are ignored local VCD files.

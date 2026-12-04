@@ -1,5 +1,7 @@
 # TRIPWIRE bug ledger
 
+This is a historical ledger, including old failed candidates and early rows whose fix column was written as pending. Read the [current baseline](BASELINE.md) and [phase summary](summaries/PHASE3.md) for accepted status. The documented one-unit I2C STOP-recovery limitation remains outside the guarded personality's tested scope; current status/host fixes are adopted and requalified. Do not infer that an old failure is still present solely from its original wording.
+
 Every bug found by any layer, newest at the bottom. Nothing is fixed silently.
 
 | # | Date | Block | Symptom | Root cause | Caught by (check ID) | Now covered by | Fix commit |
@@ -695,3 +697,11 @@ Unit47246278322 failed both Icarus and Verilator at test_host.test_write_decode:
 ### December 4 — Current status of adopted physical fixes
 
 D-192 status preservation, D-193 shared-write enforcement and D-195 merged outputs are adopted on main at aa4a243, with D-196 derived SRAM abstract/config. The exact physical inputs passed official 47200778860 and both routed replay suites before adoption. Main formal 47246278262 and source-bound acceptance review now pass. Main official 47246278170 is still running; full unit acceptance requires the policy-aware test follow-up 258f1f4. Historical candidate/pending statements above describe their earlier checkpoints, not a new unresolved RTL counterexample. The documented one-unit I2C STOP-recovery limitation remains outside the guarded showcase scope.
+
+### December 4 — Reader documentation overstated response timing and hid current status
+
+The introductory guide claimed a universal seven-clock wire response; the physical guide and navigation also retained old qualification, PDK and FPGA-plan descriptions. These were explanatory documents that had accumulated Phase 1/2 statements without the later conditions and results. The pre-Phase 4 review caught the mismatch against the architecture, current receipts and check IDs. The introduction now states scheduling/output premises, the GL instructions select matching PDK models, and current evidence is separated from historical reports. The [review](reports/REPOSITORY_REVIEW_20261204.md) records the changes and link/source validation. No new RTL fault is inferred and no timing or acceptance gate was changed; wording was checked against the contract rather than treating a prose edit as a hardware test.
+
+### December 4 — Main replay inventory count copied from candidate prose
+
+The repository review found recent prose reporting 180 software inputs for main replay47269784558. Its actual source-bound receipt contains185entries;180belonged to the older candidate replay. The validation iterated the entire actual dictionary, so this was a reporting error rather than skipped input checks. Current prose now uses the receipt count, and the cleanup validation receipt derives its counts from the dictionary. No stored replay receipt was rewritten and no new test run is claimed.

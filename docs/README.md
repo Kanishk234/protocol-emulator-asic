@@ -1,20 +1,46 @@
-# Documentation map
+# Documentation guide
 
-Start with [How it works](HOW_IT_WORKS.md), then the [qualified baseline](BASELINE.md).
+Read [How TRIPWIRE works](HOW_IT_WORKS.md) for the design, then choose the path
+that matches what you want to do. Phase 3 is complete; Phase 4 verification and
+freeze are next. The [phase summary](summaries/PHASE3.md) records the outcome.
 
-| Purpose | Source |
+## Start here
+
+| You want to… | Read |
 |---|---|
-| Hardware contract | [Architecture](design/ARCHITECTURE.md) |
-| Instructions and encodings | [ISA](design/ISA.md), `spec/tripwire.yaml` |
-| Verification layers | [Verification](design/VERIFICATION.md) |
-| Build and physical flow | [Physical design and CI](design/PHYSICAL_DESIGN_AND_CI.md) |
-| Current evidence | [Phase 2 result](reports/PHASE2_OFFICIAL_GREEN_44189196098.md), [warnings](reports/PHASE2_WARNING_REVIEW_44189196098.md) |
-| Protocol evidence and limits | [Support matrix](PROTOCOL_SUPPORT.md) |
-| Phase 3 progress | [Summary](summaries/PHASE3.md), [I2C memory milestone](reports/PHASE3_I2C_MEMORY.md), [independent peer](reports/PHASE3_I2C_PEER.md), [firmware recovery guard](reports/PHASE3_I2C_GUARD.md) |
-| Upcoming work | [Phase 3 plan](design/phases/PHASE3_SHOWCASE_PROTOCOLS.md) |
-| Compiler reaction analysis | [Local selection guarantees](reports/PHASE3_REACTION_SELECTION.md), [conditional ACK token bounds and limits](reports/PHASE3_ACK_TOKEN_BOUND.md) |
-| Decisions and bugs | [Decisions](DECISIONS.md), [bugs](BUGS.md) |
-| Recent sessions | [Worklog](WORKLOG.md) |
-| Old timing experiments | [Frozen archive](archive/README.md) |
+| Understand the chip | [Plain-language introduction](HOW_IT_WORKS.md), [project overview](design/OVERVIEW_TRIPWIRE.md) |
+| Compile firmware or run tests | [Development guide](DEVELOPMENT.md), [firmware examples](../programs/README.md) |
+| See what passed and what did not | [Qualified baseline](BASELINE.md), [protocol scenarios](PROTOCOL_SUPPORT.md), [evidence index](reports/README.md) |
+| Review the hardware contract | [Architecture](design/ARCHITECTURE.md), [ISA](design/ISA.md), [encoding source](../spec/tripwire.yaml) |
+| Understand verification | [Verification plan and check IDs](design/VERIFICATION.md), [claims and limits](CLAIMS.md) |
+| Build the physical design or FPGA | [Physical flow and CI](design/PHYSICAL_DESIGN_AND_CI.md), [script map](../scripts/README.md) |
+| Find the next work | [Phase 4 checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) |
 
-The architecture and YAML define the current contract. Historical estimates, experiment results and dated decision discussions do not override it. The phase checklists are the completion gates; no Phase 3 task is marked complete by repository cleanup.
+## Which document is authoritative?
+
+- **Architecture and ISA:** the hardware contract. RTL and the independent model
+  must follow it. `spec/tripwire.yaml` is the encoding source.
+- **Phase checklists:** acceptance requirements. A plan is not proof that a task
+  happened. [Summaries](summaries/README.md) explain completed outcomes.
+- **Baseline, claims and receipts:** accepted results, exact inputs and limits.
+  Follow the current [evidence index](reports/README.md) before older reports.
+- **Decisions and bugs:** [DECISIONS.md](DECISIONS.md) records choices and
+  approvals; [BUGS.md](BUGS.md) records failures and their checks.
+- **Worklog:** [WORKLOG.md](WORKLOG.md) is chronological session history. Old
+  pending tasks and failed experiments are not current project status.
+
+Older reports retain earlier resource counts, candidate failures and estimates.
+Those are useful history, but do not override the contract or current baseline.
+The [archive guide](archive/README.md) locates retired experiments without
+mixing them into build instructions.
+
+## Current evidence in one place
+
+Official main GDS 47246278170 passes all four jobs. Read-only audit 47268837447
+measures +0.359268 ns slow functional setup reserve and +0.146527 ns fast hold.
+Protocol replay 47269784566 passes 22 cases; showcase replay 47269784558 passes
+28. The [baseline](BASELINE.md) explains the ordinary latch-limited setup result,
+SRAM exceptions and absence of silicon measurements.
+
+For a quick datasheet and pin connection guide, use [docs/info.md](info.md).
+It is also the page built by the official documentation workflow.

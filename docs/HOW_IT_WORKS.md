@@ -1,138 +1,105 @@
-# How TRIPWIRE works (the intuitive version)
+# How TRIPWIRE works
 
-This is the plain-language introduction to the chip. Read it first, before `docs/design/OVERVIEW_TRIPWIRE.md` and `docs/design/ARCHITECTURE.md`, which say the same things with the real names, numbers and exact rules. It introduces the phase-1 architecture with the adopted phase-2 resource counts (DECISIONS D-184).
+TRIPWIRE is a chip whose firmware controls how it responds to digital signals.
+The same hardware can act as a serial transmitter, a bus controller or a small
+emulated device by loading a different program.
 
----
+It has two decision engines called **lanes**, four **pin units** that handle
+signal timing, a **channel fabric** that carries messages between them, and
+512 words of 16-bit SRAM for routines and data. The qualified design runs at
+50 MHz, one internal clock every 20 ns, in 8×4 Tiny Tapeout CMOS5L tiles.
 
-## The job
+## The parts
 
-The outside world (other chips) talks to us through wires. Every protocol (UART, I2C, SPI…) is like a different language, with strict rules about *timing*: when to speak, when to listen, how fast. TRIPWIRE is one chip that can be programmed to speak many of these languages.
-
-## The kitchen analogy
-
-Think of the chip as a **restaurant kitchen**.
-
-| Chip part | Kitchen version | What it really does |
-|---|---|---|
-| **Pins** | The serving windows to the dining room | The physical wires connected to the outside world |
-| **Pin units** | **Waiters** at the windows | Handle the *timing* of talking on the wires: "say these 8 things, one every 2 seconds", "listen and write down what the customer says" |
-| **Tokens** | **Order tickets** | A small note carrying one piece of info, like "received the letter A" or "please send 8 bits" |
-| **Channel fabric** | The **ticket rail** between waiters and cooks | The wiring that carries tickets from whoever writes them to whoever needs them |
-| **Lanes** | **Cooks** | Make the *decisions*: "a ticket says the customer asked for X, so we do Y" |
-| **Rules (reflex slots)** | Each cook's **list of 12 reflexes**, taped to the wall | "*If* a ticket says 'address 42' *then* shout back 'yes, that's me'" |
-| **Routines / SRAM** | The **recipe book** on the shelf | Longer, slower tasks (like adding up a checksum) that don't fit in 12 reflexes |
-| **Host** | The **manager** who comes in before opening | Another computer that loads everyone's instructions, starts and stops the kitchen, and checks for problems |
-
-## Why split it this way?
-
-Each part does **one kind of job**:
-- **Waiters (pin units) are good at timing and bad at thinking.** They hit exact moments on the wire, down to 20 ns, but they don't decide anything.
-- **Cooks (lanes) are good at deciding and don't worry about timing.** They just react to tickets.
-- **Tickets on a rail (tokens on the fabric)** keep them separate. Waiters and cooks never need to know how the other works.
-
-So a new protocol needs no new hardware. You give the waiters new timing settings and the cooks new reflex lists. That's the "firmware-programmable" part the competition asks for. It is also why we never build a protocol-specific block (an "I2C block", an "SPI block"): every part stays general (DECISIONS D-012).
-
-## What makes our cooks special
-
-A normal processor is like a cook reading a recipe **line by line**: step 1, step 2, step 3… If something urgent happens, it has to finish its current line before noticing.
-
-Our cooks don't read line by line. They glance at **all 12 reflexes at once, every instant**, and whichever one matches, they do it immediately. Think of a goalkeeper, not someone reading a manual. So the reaction time is always the same: **7 clocks = 140 billionths of a second**, from a wire changing to our answer on a wire.
-
-The recipe book (routines) is for jobs that aren't urgent. A cook works on a recipe between reflexes, and drops it instantly if a reflex fires.
-
-## One example, start to finish (a UART echo)
-
-1. A byte arrives on a wire. The **waiter** (pin unit) listens at the right speed and writes the byte on a **ticket** (token).
-2. The ticket goes along the **rail** (fabric) to a **cook** (lane).
-3. The cook's reflex says "if a ticket arrives, pass it to the waiter at the other window". It writes a new ticket.
-4. The rail carries it to the second waiter, who sends the byte out on another wire at exactly the right speed.
-
-## Our kitchen's size
-
-- **4 waiters** (pin units), who share **19 serving windows** (pins). One is an all-rounder; the other three do the common jobs, which is all most protocols need (DECISIONS D-040)
-- **2 cooks** (lanes), each with **12 reflexes**
-- **1 recipe book** (512 lines of SRAM), which the cooks take turns reading
-- **1 manager** (host), who talks to the chip over SPI from the Tiny Tapeout demo board
-
----
-
-## The same thing, a level closer to the real chip
-
-Once the kitchen picture makes sense, these are the details that matter.
-
-**1. Pin units are *set up* by firmware and *told what to do* by lanes. They don't run firmware themselves.**
-- Before the chip starts, the host loads each pin unit's **settings**: which pins it uses, what speed, and which mode (plain serial, clocked like SPI or I2C, pulses like WS2812, and so on).
-- While running, lanes send it **commands** as tokens, for example "send these 8 bits" or "drive the pin low in 30 ticks".
-
-So the protocol definition is split in two:
-- the **timing** part lives in the pin unit settings;
-- the **logic** part lives in the lanes' rules (and routines).
-
-Together, those are "the firmware".
-
-**2. A token is smaller than a packet.** A token is one small word: 16 bits of data plus a 2-bit label saying what kind it is.
-
-| Label | Meaning | Example |
-|---|---|---|
-| DATA | a piece of data | a received byte |
-| CTRL | a command | "send 8 bits" |
-| EVENT | something happened | "I2C START just happened" |
-| ERR | an error | "framing error" |
-
-A whole protocol packet, like a CAN frame, is **many tokens**.
-
-**3. The fabric connects everything, not just pin units to lanes.** Tokens can go:
-- pin unit → lane (a received byte);
-- lane → pin unit (data or a command);
-- lane → lane (two cooks working together, as CAN does);
-- host ↔ anything (the host can send and receive tokens too).
-
-The connections are chosen by the host before starting and stay fixed while running. One token can also go to **several places at once**.
-
-**4. Rules react to more than just the token.** A rule's "when" can check:
-- whether a token is waiting, and what's in it;
-- the lane's current **state** (e.g. "I'm waiting for the address byte");
-- its **flags** (e.g. "the last compare matched").
-
-Each rule does **one small action**, like a compare, an add, or sending one token. Anything longer, like computing a checksum, goes to a **routine** in the SRAM, which runs in the background.
-
-**5. The output often goes back to the *same* pin unit.** In the I2C example, the unit that received the address byte on SDA is also the one that sends the ACK on SDA. A "different pin unit" is common too (UART echo, SPI). Both work.
-
-## The whole flow in one paragraph
-
-> The host loads **settings** into the pin units, **rules** into the lanes, and **routines** into the SRAM, and wires up the fabric. Then it presses run.
-> A pin unit hears something on its wires and turns it into a **token** (a small labelled word).
-> The **fabric** carries the token to whoever is subscribed, usually a lane.
-> In the lane, the first rule whose condition matches (token + state + flags) fires, doing one small action, or starting a longer routine.
-> If it needs to respond, it sends a token (data or a command) through the fabric to a pin unit, **often the same one**, which drives the wires at exactly the right time.
-
----
-
-## Will it survive being built? (the hardware assumptions)
-
-Our software copy of the chip shows the *design* works. But it assumes the real silicon can do certain things. In phase 1 we checked the three riskiest ones with the real chip-building tools:
-- **R1:** can a cook really glance at all 12 reflexes in one instant (20 ns)? **Yes, it takes about 6 ns** on a slow chip (D-030).
-- **R2:** can we write the reflex lists on cheap, compact "sticky notes" (latches) instead of bulky "whiteboards" (flip-flops), and still build the kitchen? **Yes**, and after the real wiring was laid out, there were still 6.94 ns to spare (D-032, D-034).
-- **R3:** does the recipe book (the SRAM block) fit into the kitchen's construction process? **Yes**, so we keep it (D-031).
-
-Still open:
-- **The kitchen fits in 8×4 tiles.** Phase 2 qualified the full two-lane, four-unit design in the official flow; see [the baseline](BASELINE.md) for measured timing and physical results.
-- **Everything so far is simulation.** We have no real hardware yet, so every result is from simulation with ideal wires (see `docs/CLAIMS.md`).
-
-## Word list
-
-| Word | Meaning |
+| Part | Job |
 |---|---|
-| **Pin** | One wire between the chip and the outside world |
-| **Pin unit** (U0–U5) | A timing engine attached to up to two pins; sends and receives bits at exact times |
-| **Token** | One 16-bit word plus a 2-bit label (DATA, CTRL, EVENT, ERR), passed between blocks |
-| **Channel fabric** | The on-chip wiring that delivers tokens from producers to consumers |
-| **Lane** (L0–L1) | A decision engine that holds 12 rules, 4 registers, a state and flags |
-| **Rule / reflex slot** | "When this condition holds, do this one action"; all 12 are checked every clock |
-| **State** | Where the lane is in the protocol (e.g. "waiting for the address byte"), 16 possible values |
-| **Flag** | A yes/no remembered by a lane (e.g. "the address matched") |
-| **Routine** | A longer program in the SRAM, run in the background between rule firings |
-| **SRAM** | The chip's memory block (512 words) for routines and data |
-| **Host** | The outside computer (the demo board's RP2350) that loads, starts, stops and inspects the chip |
-| **Firmware** | Everything the host loads: pin unit settings, rules, routines and fabric connections |
-| **Clock** | The chip's heartbeat: 50 million beats per second, one every 20 ns |
+| Pin unit | Sample inputs, generate events and schedule output changes |
+| Token | Carry 16 bits of data and a 2-bit kind: DATA, CTRL, EVENT or ERR |
+| Channel fabric | Deliver tokens to the consumers configured to receive them |
+| Lane | Test conditions and execute the selected action |
+| Reflex slot | Hold one condition/action instruction; each lane has 12 slots |
+| SRAM routine | Run a longer instruction sequence on a lane |
+| Host | Load firmware and configuration, start/stop lanes, and inspect state over SPI |
+
+The pin units do not run firmware themselves. Firmware configures their timing
+and modes, then lanes send commands such as a data word or a scheduled level
+change. U0 includes PULSE, carrier and BITSYNC capabilities. U1–U3 retain the
+lean serial, clock and event primitives. There is no dedicated UART, SPI or I2C
+hardware block.
+
+## A UART echo
+
+1. A pin unit samples the incoming serial signal. Once it has received a byte,
+   it makes a DATA token available.
+2. A lane subscribed to that producer sees the token. A ready reflex instruction
+   forwards the byte to an output channel.
+3. A transmitting pin unit takes the token and generates the configured serial
+   waveform.
+
+Receiving an entire byte takes the time required by that UART framing and baud
+rate. Processing a received token and transmitting the reply add their own
+latencies. These are separate quantities.
+
+## How a lane chooses work
+
+A lane checks its reflex conditions together each clock. Conditions can inspect
+available input tokens, lane state and flags. Priority and readiness determine
+which instruction fires. This path does not fetch instructions from memory.
+
+A reflex performs one small action, such as comparing a value, updating a
+register or sending a token. Longer work uses a routine in SRAM. Routine
+execution shares the lane with reflex work; urgent reflexes can take priority
+under the documented arbitration rules. The two lanes and host receive fixed
+SRAM access slots.
+
+This gives firmware a way to handle urgent events alongside longer tasks. It
+does not make every response a fixed number of clocks: input detection,
+competing instructions, output availability, routines and memory access all
+matter. The seven-clock reaction target has specific scheduling and free-output
+premises. Program-specific timing is checked separately; it is not a universal
+wire-to-wire guarantee. See the [verification contract](design/VERIFICATION.md)
+and [compiler evidence](CLAIMS.md#phase-3-compiler-gate-evidence).
+
+## Why use a channel fabric?
+
+A consumer selects a producer and accepts the token kinds it needs. Several
+consumers can subscribe to the same producer, which is the multicast feature.
+For example, a received token can be used by a forwarding lane and observed by
+another consumer.
+
+A blocking subscriber holds the producer until it has consumed the token. A tap
+observes without blocking, but can miss tokens; those drops are reported. A
+host-capture path is not automatically an unlimited or nonblocking recorder.
+Firmware must account for service rate, storage and backpressure.
+
+## Loading a program
+
+After reset, the host loads reflex slots, routine words, pin settings and
+channel bindings, then starts the lanes. Shared SRAM and pin-configuration
+writes require all lanes halted. Slot and lane-register writes require their
+target lane halted. These write-admission rules are part of the hardware contract.
+Programs must be reloaded after the design loses power, including deselection
+on the demo board.
+
+The host uses three input pins and two output pins, leaving 19 digital protocol
+pads assigned through owner registers. The board still needs the external
+components required by each bus, such as I2C pull-ups or suitable transceivers.
+
+## What has actually been checked?
+
+The full design passes the official main GDS flow, precheck and gate-level
+smoke tests. Larger routed suites pass 22 protocol cases and 28 showcase cases.
+The [baseline](BASELINE.md) gives exact runs, timing, artifact identities and
+SRAM signoff policy; the [protocol matrix](PROTOCOL_SUPPORT.md) gives the
+scenario limits.
+
+These results are simulations and physical-design checks. We have no measured
+TRIPWIRE silicon or board results. Internal 20 ns clocks are not a claim about
+external pad delays or universal protocol compatibility.
+
+## Read next
+
+- [Development guide](DEVELOPMENT.md): compile an example and run checks.
+- [Architecture](design/ARCHITECTURE.md): exact state, channel and timing rules.
+- [ISA](design/ISA.md): instruction encodings and execution semantics.
+- [Evidence index](reports/README.md): accepted results and investigation history.

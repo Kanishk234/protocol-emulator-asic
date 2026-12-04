@@ -1,5 +1,7 @@
 # TRIPWIRE claims and evidence
 
+For current results, start with [the baseline](BASELINE.md), [main qualification receipt](reports/phase3_main_official_green_47246278170.json), [formal acceptance table](#phase-3-formal-gate-audit) and [compiler gate evidence](#phase-3-compiler-gate-evidence). Earlier rows retain their named experiment/model scope and do not become whole-chip or silicon claims. This ledger keeps details; the [evidence index](reports/README.md) is the reading guide.
+
 **Current qualification:** claim 28 and [the baseline](BASELINE.md) supersede the pending official-integration status of earlier experimental claims. Earlier rows describe the artifact and date named in each row, not additional present-day blockers.
 
 Every claim made in the README or the submission, with its evidence and blind spot.
@@ -508,7 +510,7 @@ The [lane host-write slice receipt](reports/phase3_final_lane_host_formal.json) 
 
 #### Official main current-source functional acceptance
 
-[Protocol run 47269784566](reports/phase3_main_protocol_replay_47269784566.json) passes 22/22 and [showcase run 47269784558](reports/phase3_main_showcase_replay_47269784558.json) passes 28/28 with zero selected failures/skips on official main GDS 47246278170. Required sigrok, Tiny Tapeout Icarus 13, exact netlist and all four cell/macro model hashes agree across receipts. All 180 tracked showcase software inputs match current files, including the four compiler files that differed from the earlier candidate replay. Protocol XML coverage and every showcase group/case inventory were independently checked before recording acceptance. Finite functional gate-level simulation without SDF; not universal conformance, analog/pad timing, silicon testing or whole-chip formal verification. The active qualified-input manifest now binds these main receipts rather than the old isolated candidate receipts; historical records remain unchanged. Final main CI/phase closure is separate.
+[Protocol run 47269784566](reports/phase3_main_protocol_replay_47269784566.json) passes 22/22 and [showcase run 47269784558](reports/phase3_main_showcase_replay_47269784558.json) passes 28/28 with zero selected failures/skips on official main GDS 47246278170. Required sigrok, Tiny Tapeout Icarus 13, exact netlist and all four cell/macro model hashes agree across receipts. All 185 tracked showcase inputs matched the qualified source at acceptance, including the newer compiler files. The candidate inventory had 180 entries; the earlier prose count was carried forward incorrectly. The subsequent [repository review](reports/REPOSITORY_REVIEW_20261204.md) changes two README entries only, with all executable replay inputs preserved. Protocol XML coverage and every showcase group/case inventory were independently checked before recording acceptance. Finite functional gate-level simulation without SDF; not universal conformance, analog/pad timing, silicon testing or whole-chip formal verification. The active qualified-input manifest now binds these main receipts rather than the old isolated candidate receipts; historical records remain unchanged. Final main CI/phase closure is separate.
 
 #### Phase 3 exit accepted
 

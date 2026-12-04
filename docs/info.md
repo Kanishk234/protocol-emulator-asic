@@ -1,26 +1,52 @@
 ## How it works
 
-TRIPWIRE is a firmware-programmable protocol emulator for the Jane Street Protocol Emulator ASIC Competition. Two lanes of triggered reflex instructions exchange tokens through a multicast channel fabric. Four timed pin units drive and sample the protocol pads; U0 also provides PULSE, carrier and BITSYNC features. A 512x16 SRAM holds routines and data. Programs and configuration are loaded over the host SPI port.
+TRIPWIRE is a firmware-programmable protocol emulator. Two lanes execute
+triggered instructions and longer SRAM routines. Four timed pin units drive
+and sample signals; a multicast channel fabric connects the blocks. U0 adds
+PULSE, carrier and BITSYNC features. Programs and configuration load through an
+SPI host port. The same general hardware implements the demonstrated protocols
+by changing firmware.
 
-The integrated design targets 50 MHz on 8x4 IHP CMOS5L tiles. UART, SPI and I2C are exercised with firmware and reference models. The candidate also has a passing 22-case routed protocol replay; this describes tested cases, not complete implementation of every protocol variant. No fabricated-chip measurements are available. Official full-design GDS, precheck, gate-level tests and viewer pass in run44189196098, under the explicit SRAM signoff policy below.
+The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz internal
+clock. Official main GDS run 47246278170 passes GDS, precheck, gate-level smoke
+tests and viewer. Its routed netlist passes 22 protocol cases and 28 additional
+showcase cases. These are tested scenarios, not complete protocol conformance.
+No fabricated-chip or board measurements are available.
 
 ## How to test
 
-1. Assert synchronous active-low `rst_n` for several clock cycles, then release it with the host inactive (`ui[4]` high).
-2. Connect the host: `ui[4]` is CS_n, `ui[5]` SCK, `ui[6]` MOSI and `uo[3]` MISO. `uo[6]` is IRQ. The other 19 pads are assigned by firmware through owner registers.
-3. Use the compiler in `tools/tripc/` and host-loading API in `tools/host/` to compile and load a program from `programs/`, initialize its pin configuration and start its lanes. Reload after power loss or deselection.
-4. `test/` exercises UART TX, SPI controller and I2C controller through the Tiny Tapeout ports. Run it from the project virtual environment; see `test/README.md`. The wider suite is in `test_internal/chip/test_l3.py`.
+1. Apply the clock and hold synchronous active-low `rst_n` low for several clock
+   cycles. Release reset with host CS_n inactive/high.
+2. Connect host CS_n to `ui[4]`, SCK to `ui[5]`, MOSI to `ui[6]` and MISO to
+   `uo[3]`. `uo[6]` is IRQ. Firmware assigns the other 19 digital pads through
+   owner registers.
+3. While the lanes are halted, load the compiled firmware, SRAM data, pin
+   configuration and channel bindings; then start the selected lanes. Reload
+   after power loss or design deselection. Shared SRAM/config writes require
+   all lanes halted.
+4. Connect protocol pins according to the chosen program. The required components
+   and signal roles depend on that program.
 
-See `docs/design/ARCHITECTURE.md` for the register map, host framing, timing and reset contract, and `docs/CLAIMS.md` for evidence and limitations.
+The repository's development guide explains how to compile examples and run the
+simulations. The host library constructs load sequences; a board host supplies
+SPI transport. The `test/` directory checks UART TX, SPI controller and I2C
+controller through top-level ports in both RTL and official gate-level jobs.
+The wider suite and exact scope are listed in `docs/PROTOCOL_SUPPORT.md`.
 
 ## External hardware
 
-A digital host is required to load programs, normally the demo-board microcontroller. Protocol connections depend on the program. Open-drain buses such as I2C require external pull-ups. Use appropriate external transceivers or level shifting for the attached device and board; the chip supplies digital I/O only.
-
+A digital host is required to load programs, normally the demo-board
+microcontroller. I2C needs external pull-ups. Other buses may need transceivers
+or voltage translation suitable for the board and attached device. The chip
+provides digital I/O; internal timing closure does not characterize external
+pad, board or analog bus behavior.
 
 ## Physical verification policy
 
-The SRAM uses the supported CMOS5L KLayout deck on the complete merged GDS,
-with zero KLayout DRC violations required. D-185 documents the unsupported Magic
-SRAM DRC and abstract-overlap checks being waived; this does not claim zero raw
-Magic markers. LVS, timing, electrical, antenna and routing checks remain required.
+The qualified SRAM integration uses the complete merged GDS for CMOS5L KLayout
+DRC, with zero violations required. D-185 excludes unsupported SRAM Magic DRC
+and abstract-overlap fatality. D-196 supplies the geometry-checked derived SRAM
+abstract used by the current flow. Vendor GDS and power-pin locations are
+preserved. LVS, timing, electrical, antenna and routing checks remain required.
+The current run reports zero raw overlaps, which does not mean full Magic DRC
+was run. See `docs/BASELINE.md` for measured results and source-bound receipts.

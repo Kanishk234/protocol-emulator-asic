@@ -1,0 +1,45 @@
+{
+  "cleanup_baseline_revision": "49c6f11f74b136138942dc7a11105bdd7353d99e",
+  "physical_inputs_unchanged": 36,
+  "official_workflows_unchanged": 4,
+  "replay_inventory_entries": 185,
+  "replay_inventory_unchanged_entries": 183,
+  "documentation_only_replay_inventory_changes": {
+    "programs/README.md": {
+      "before_sha256": "93ebb7a5039f129983d1786ea1517fc529a469a4418a156889b2c3a2c41d9397",
+      "after_sha256": "78f776df1f12738af4f6a6f634e32441f29f1300f0c9539b1fc69b9b825b828f"
+    },
+    "tools/tripsim/README.md": {
+      "before_sha256": "821390090b3854cc2440f363fb0da7053b223ee11c6a21c82c74a2300d981ce1",
+      "after_sha256": "88a43a03496dc28171fc3d1e4dc7121912830b767e5a25db3a5044fd25d88d74"
+    }
+  },
+  "executable_replay_sources_changed": false,
+  "audit_helpers": {
+    "verify_integrated_candidate.py": {
+      "before_sha256": "b5ac3a4566e1a290aab372f3606faaa1ad55df9b89826b14679a3977c3d52ea5",
+      "after_sha256": "8e63691300f91384b5821f614be41f9892c4430852a768ef6d3030f2f7abf02e",
+      "ast_sha256": "d9c30060aba27cfe9dc0a174f794161a2406288323553c318b11734e74d172a5",
+      "ast_identical": true
+    },
+    "repo_audit.py": {
+      "before_sha256": "95992a3625e27e7eff0e8bc8bed2ceeb7a2b40389577171ed744dc1cc8d8d25b",
+      "after_sha256": "e35a330d2199a6ff5136f4ff729e32c027560ec0bd2ba93654a1789dd94f7e08",
+      "ast_sha256": "e2840ff9d8515f48a663a166b713544fb8ef3cb9fa886380ffce79c78de184f7",
+      "ast_identical": true
+    }
+  },
+  "markdown_files_checked": 84,
+  "local_file_links_checked": 330,
+  "changed_document_heading_links_checked": 8,
+  "broken_local_links": 0,
+  "helper_tests": {
+    "passed": 103,
+    "failed": 0
+  },
+  "readme_workflow_badges_preserved": true,
+  "uart_compile_example": "passed",
+  "dependency_changes": false,
+  "hardware_changes": false,
+  "official_workflow_changes": false
+}

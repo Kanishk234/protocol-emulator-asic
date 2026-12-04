@@ -1,0 +1,59 @@
+# Evidence index
+
+Start here for accepted results. Files in this directory also preserve older
+investigations; an old report's "next step" is not the project's current status.
+
+## Current qualification
+
+| Question | Evidence |
+|---|---|
+| What hardware is qualified? | [Baseline](../BASELINE.md), [active input manifest](phase3_integrated_physical_manifest.json) |
+| Did the official main flow pass? | [Main GDS receipt](phase3_main_official_green_47246278170.json), run 47246278170 |
+| What is the extracted functional timing reserve? | [Read-only audit](phase3_main_functional_timing_47268837447.json), run 47268837447 |
+| Which routed protocol cases passed? | [22-case receipt](phase3_main_protocol_replay_47269784566.json), [readable support matrix](../PROTOCOL_SUPPORT.md) |
+| Did the additional showcases pass? | [28-case receipt](phase3_main_showcase_replay_47269784558.json) |
+| What formal properties passed, and under what assumptions? | [Acceptance receipt](phase3_main_formal_acceptance.json), [claims table](../CLAIMS.md#phase-3-formal-gate-audit) |
+| Does the full FPGA build meet its internal clock? | [Basys 3 receipt](phase3_final_basys3_result.json), [build scope](PHASE3_BASYS3_PREFLIGHT.md) |
+| Did RTL and the independent model agree? | [Million-clock refresh](phase3_final_l2_result.json) |
+
+Machine-readable receipts record hashes, counts and run identities. Explanatory
+reports supply the premises, negative controls and limits. Neither a green
+workflow badge nor a single favorable timing number describes the full scope.
+
+## Firmware and verification reports
+
+| Topic | Readable report |
+|---|---|
+| I2C memory, deadline and recovery | [Memory](PHASE3_I2C_MEMORY.md), [deadline evidence](PHASE3_I2C_DEADLINE_EVIDENCE.md), [guarded recovery](PHASE3_I2C_GUARD.md) |
+| Independent I2C controller | [Peer verification](PHASE3_I2C_PEER.md) |
+| SPI memory | [Command subset and tested rates](PHASE3_SPI_MEMORY.md) |
+| 1-Wire | [Standard/overdrive profiles](PHASE3_ONEWIRE_OVERDRIVE.md) |
+| PS/2 | [Framing and capture checks](PHASE3_PS2_FRAMING.md) |
+| UART multicast | [Echo and host capture](PHASE3_UART_MULTICAST.md) |
+| Real-device recordings | [UART/I2C/SPI replay](PHASE3_RECORDED_CAPTURES.md) |
+| Independent decoders | [L3 coverage and exclusions](PHASE3_L3_DECODER_COVERAGE.md) |
+| Metamorphic relations | [LOOP/IDLE](PHASE3_METAMORPHIC_LOOP_IDLE.md), [TAP](PHASE3_METAMORPHIC_TAP.md), [PERM](PHASE3_METAMORPHIC_PERM.md), [SCALE](PHASE3_METAMORPHIC_SCALE_PHASE.md) |
+| Conditional compiler bounds | [Selection](PHASE3_REACTION_SELECTION.md), [ACK tokens](PHASE3_ACK_TOKEN_BOUND.md), [pin-path composition](PHASE3_ACK_EDGE_BUDGET.md); final campaign scope in [CLAIMS](../CLAIMS.md#phase-3-compiler-gate-evidence) |
+
+## Investigation history
+
+The [status-merge/GDS investigation](PHASE3_STATUS_MERGE_OFFICIAL_GDS.md)
+is a chronological laboratory record. It includes failed candidates and old
+instructions. Its final main qualification is summarized by the current
+receipts above. Do not use an early screen's area or slack as current signoff.
+
+Reports beginning `PHASE2_`, the September [protocol roadmap](PROTOCOL_SUPPORT.md),
+`ARCH_EXPLORATION.md`, `AREA_ESTIMATE.md` and the earlier lane/pin-unit studies
+retain their original scope and dates. `AREA.md` is a measurement ledger,
+not the active hardware specification. The [archive guide](../archive/README.md)
+locates retired files and immutable history.
+
+The reports stay at their existing paths because tests, decisions and receipts
+reference them. New readers should follow this index instead of reading all
+experiments in filename order.
+
+## Repository maintenance
+
+[The December 4 review](REPOSITORY_REVIEW_20261204.md) records the documentation
+overhaul, stale claims corrected, unchanged qualified inputs and validation.
+It adds no physical or protocol-support claim.

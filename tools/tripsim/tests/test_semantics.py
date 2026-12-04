@@ -942,3 +942,20 @@ def test_p44_same_edge_order_in_linked_mode(pending, winner):
         u.actions = [(chip.cycle, "level", 0)]
     chip.step()
     assert u.level == winner                                 # LEVEL beats the return; a bit beats LEVEL
+
+
+@pytest.mark.parametrize("lane", range(len(Chip().lanes)))
+def test_shared_host_writes_require_all_lanes_halted(lane):
+    chip = Chip()
+    address = S.HOST_MAP["sram"][0] + 511
+    pin_config = S.HOST_MAP["pin_cfg"][0]
+    assert chip.host_write(address, 0x1234)
+    chip.run([lane])
+    assert not chip.host_write(address, 0x3456)
+    assert not chip.host_write(pin_config, 0)
+    assert chip.host_read(address) == 0x1234
+    assert chip.host_write(S.HOST_MAP["run"][0], 0)
+    assert chip.host_read(address) == 0x1234
+    assert chip.host_write(address, 0x5678)
+    assert chip.host_read(address) == 0x5678
+    assert chip.host_write(pin_config, 0)

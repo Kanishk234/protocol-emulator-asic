@@ -39,6 +39,8 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_decode.py
           python scripts/formal_host_slots.py
+          python scripts/formal_host_write_guards.py --rtl-dir src
+          python scripts/formal_lane_host_guard.py
           python scripts/formal_scheduler.py
           python scripts/formal_sram_rotation.py
           python scripts/formal_tx_arithmetic.py
@@ -79,6 +81,8 @@ jobs:
             build/formal_pin_unit/
             build/formal_decode/
             build/formal_host_slots/
+            build/formal_host_write_guards/
+            build/formal_lane_host_guard/
             build/formal_scheduler/
             build/trw-rotation/
             build/formal_tx_arithmetic/

@@ -13,5 +13,12 @@ jobs:
       - run: pip install pyyaml==6.0.3 pytest==8.4.2 gdstk==0.9.60 numpy==1.26.4
       - name: Repository and qualified-input audit
         run: python scripts/ci/repo_audit.py
+      - name: Check out immutable source for historical staging helper tests
+        uses: actions/checkout@v6
+        with:
+          ref: fc1e7a15bc669505062754cd57a57c519b94d02e
+          path: build/historical-qualified-reference
       - name: Maintained CI helper tests
+        env:
+          TRIPWIRE_HISTORICAL_ROOT: ${{ github.workspace }}/build/historical-qualified-reference
         run: PYTHONPATH=scripts/ci python -m pytest -q scripts/ci

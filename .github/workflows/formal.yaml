@@ -59,6 +59,15 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_status_queue.py
           python scripts/formal_status_candidate_integration.py
+      - name: Production merged-output and mode-cache correspondence
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          if grep -q 'parameter USE_MERGED_LEVEL' src/trw_pin_unit.v; then
+            python scripts/formal_merged_pin_output.py --rtl-dir src
+          else
+            echo 'Merged-output transform is absent from this RTL; no transform proof claimed.'
+          fi
       - name: Upload proof logs and counterexamples
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,3 +88,4 @@ jobs:
             build/formal-pad-open-drain_*/
             build/formal_status_queue/
             build/formal_status_candidate_integration/
+            build/formal_merged_pin_output/

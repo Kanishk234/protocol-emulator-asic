@@ -687,3 +687,7 @@ exact official source54ec314. Separate native mode correspondence and
 output transformation proofs pass for full/lean, and all three semantic
 fault controls produce counterexamples. No hardware bug, RTL change or
 physical rerun is implied; this corrects verification coverage and scope.
+
+### December 4 — Main integration omitted policy-aware host tests
+
+Unit47246278322 failed both Icarus and Verilator at test_host.test_write_decode: the test ran lane0 and expected a pin-config strobe, which the approved D-193 all-halted policy correctly blocks. The matching model/RTL were adopted but the already-tested host-halt-policy branch changes to this older L1 suite were omitted. Restored the negative running-write check and positive halted-write check for pin configuration, and the SRAM refusal/readback/no-deferred-write/halted-write checks. All7host cases pass on both simulators with no skips; [receipt](reports/phase3_host_policy_ci_regression.json). No hardware, configuration, official workflow or acceptance gate changed. The new unit CI run remains required.

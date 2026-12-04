@@ -1,0 +1,22 @@
+{
+  "source_revision": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
+  "test_source_sha256": "86f96ef4d7dd89abae90c78a10bacbd38bcc374bc5272769e86d9850ccd76706",
+  "host_source_sha256": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+  "failed_ci_run": 47246278322,
+  "root_cause": "Historical host test expected a shared pin-config write while lane 0 was running, contrary to approved D-193. Policy-aware host tests were omitted from integration.",
+  "change": "Restore D-193 negative/positive pin-config and SRAM write cases; no RTL, config, official workflow or gate change.",
+  "results": {
+    "icarus": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "xml_sha256": "fb185ad643640bc00d1c98e4bcf61a7c1a80a1c9b4267b9ea327f18ecc465c97"
+    },
+    "verilator": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "xml_sha256": "239e932eb9ecdf21da4049349a4575cdaf8a75ca70dd654f4d205f7f2add5ae1"
+    }
+  }
+}

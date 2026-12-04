@@ -122,7 +122,7 @@ def main():
             BOUND='3' if spi else '2' if write else '4',
             EXPECTED="(16'h7000 | {8'd0,value})" if spi else "16'd0",
             TARGET="clock>=20" if write else "1'b1",
-            ENTRY="if (clock==20) begin assert(state==3'd4);assert(flags[1]);end" if write else '',
+            ENTRY=f"if (clock==20) begin assert(state==4'd{lane['states']['XFER']});assert(flags[1]);end" if write else '',
             COVERS="cover(observed && competition);cover(observed && !competition);" if spi else
                 "cover(tracking && !want && clock>=15);" if not write else '')
         words=[int(w,0) for w in lane['slots']]+[0]*(12-len(lane['slots']))
@@ -156,6 +156,34 @@ setundef -anyseq
         row=dict(compiler_report=report,initial_state=cfg['STATE'],bound_clocks=int(cfg['BOUND']))
         for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
             row[task]=run('proof.sby',folder,task,out/(case+'-'+task),'PASS',engine)
+        fault=out/(case+'-wrong-response');fault.mkdir(exist_ok=True)
+        for name in rtl+['service.sv','slots.hex','regs.hex','k.hex']:
+            shutil.copyfile(folder/name,fault/name)
+        if spi:
+            changed=list(lane['k'])
+            if changed[0]!=0x7000:raise ValueError('Review changed SPI length constant')
+            changed[0]^=0x1000
+            (fault/'k.hex').write_text(''.join(f'{v:04x}\n' for v in changed))
+            changed_file='k.hex'
+        else:
+            def field(word,name):
+                bit,width=S.SLOT_FIELDS[name]
+                return word >> bit & ((1<<width)-1)
+            state=lane['states']['XFER' if write else 'ACKQ']
+            indices=[i for i,w in enumerate(words) if field(w,'SE') and
+                     field(w,'SV')==state and field(w,'DST')==S.DST['O0'] and
+                     field(w,'BSEL')==S.BSEL['imm'] and field(w,'IMM')==0]
+            if len(indices)!=1:raise ValueError('Review changed I2C ACK instruction')
+            changed=list(words);changed[indices[0]]|=1 << S.SLOT_FIELDS['IMM'][0]
+            (fault/'slots.hex').write_text(''.join(f'{w:014x}\n' for w in changed))
+            changed_file='slots.hex'
+        control=('[tasks]\nsafety\n[options]\nmode bmc\ndepth 48\n'
+                 '[engines]\nsmtbmc z3\n[script]'+config.split('[script]',1)[1])
+        (fault/'proof.sby').write_text(control)
+        row['wrong_response']=run('proof.sby',fault,'safety',
+                                  out/(case+'-control'),'FAIL','smtbmc z3')
+        row['wrong_response']['changed_image']=changed_file
+        row['wrong_response']['image_sha256']=sha(fault/changed_file)
         results[case]=row
     if before!={p:sha(ROOT/p) for p in inputs}:raise ValueError('Program service inputs changed')
     (out/'result.json').write_text(json.dumps(dict(source_sha256=before,results=results,

@@ -79,6 +79,7 @@ module trw_pin_tx #(
     output reg         rxset,
     output reg  [4:0]  rxset_n,
     output reg         smp,
+    output wire        lvl_next,
     output wire        late_set
 );
     // ------------------------------------------------------------------ modes and the head token
@@ -165,6 +166,8 @@ module trw_pin_tx #(
         // idle_next is the configuration bit visible immediately after this edge.
         wire cph_next = (!car_on || !nlvx[0] || !lvx) ? 1'b0
                       : (ct[24:9] == 16'd0) ? !cph : cph;
+        assign lvl_next = (!rst_n || restart) ? idle_next :
+            (nlvx[0] && !(car_on && cph_next)) ^ idle_next;
         reg lvl_q;
         always @(posedge clk) begin
             if (!rst_n || restart)
@@ -174,6 +177,7 @@ module trw_pin_tx #(
         end
         assign lvl = lvl_q;
     end else begin : g_level_original
+        assign lvl_next = lvl;
         assign lvl = (lvx && !(car_out_on && cph)) ^ idle;
     end endgenerate
 

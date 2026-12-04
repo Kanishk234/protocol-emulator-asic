@@ -92,7 +92,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     output wire        ovr_set,
     // pin A (and pin N during SE0, P29)
     output wire        tx_lvl,
+    output wire        tx_lvl_next,
     output wire        tx_se0,
+    output wire        tx_se0_next,
     output wire        tx_drv,       // a bit of ours is on the line (OE_AUTO)
     // state, for debug
     output reg         bus_idle,
@@ -116,23 +118,23 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     reg         rs_done;       // one resync per bit (P22)
     reg  [4:0]  icnt;          // consecutive recessive samples
 
-    wire f_start = active && bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
-    wire hsync   = f_start;                                     // it hard-syncs the bit clock
+    wire f_start_ungated = bus_idle && dom_edge;              // P21 (at idle: another node's first bit)
+    wire hsync_ungated   = f_start_ungated;                                     // it hard-syncs the bit clock
     // P22/D-025: never resync on an edge to the level this unit is driving itself
     wire own_lvl = drv && (a_in == tlv);
-    wire rs_edge = active && !f_start && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
+    wire rs_edge_ungated = !f_start_ungated && !rs_done && !own_lvl && (resync_both ? any_edge : dom_edge);
 
     // Timing: the sensed pin can come straight from a uo pad (P7), so every sum below uses registered state
-    // only; the edge terms (hsync, rs_do) just select among the results. Without a hard sync the bit start
-    // is as registered (tb, smp_done); with one it is the start of this clock (tb1 = PERIOD, no resync, the
+    // only; the edge terms (hsync_ungated, rs_do_ungated) just select among the results. Without a hard sync the bit start
+    // is as registered (tb, smp_done); with one it is the start of this clock (tb1_ungated = PERIOD, no resync, the
     // sample not yet taken: the sample time is SAMPLEOFS).
     wire [24:0] per  = {1'b0, period};
     wire [24:0] sof  = {1'b0, sampleofs};
     wire [24:0] sj   = {1'b0, sjw};
-    wire        done = !hsync && smp_done;
+    wire        done_ungated = !hsync_ungated && smp_done;
     // P22: e = time since the bit start; before the sample move later by min(e, SJW), after it end earlier
     wire [24:0] e    = per - tb;
-    wire        rs_do = rs_edge && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
+    wire        rs_do_ungated = rs_edge_ungated && (sj != 25'd0) && (smp_done ? (tb != 25'd0) : (per != tb));
     // Fold the min-and-add/subtract into the boundary value directly. Before the sample,
     // tb + min(per - tb, sjw) is either per or tb + sjw. After it,
     // tb - min(tb, sjw) is either zero or tb - sjw. This removes one 25-bit
@@ -147,10 +149,10 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        s_n  = x_n[24] || (x_n < 25'd256);              // at or before the end of this clock
     wire        s_r  = x_r[24] || (x_r < 25'd256);
     wire        s_h  = sof < 25'd256;
-    wire [24:0] tb1  = hsync ? per : rs_do ? tb_r : tb;
+    wire [24:0] tb1_ungated  = hsync_ungated ? per : rs_do_ungated ? tb_r : tb;
 
-    assign bnd = active && (hsync ? (per < 25'd256) : rs_do ? (tb_r < 25'd256) : (tb < 25'd256));
-    assign smp = active && (hsync ? s_h : (!smp_done && (rs_do ? s_r : s_n)));
+    assign bnd = active && (hsync_ungated ? (per < 25'd256) : rs_do_ungated ? (tb_r < 25'd256) : (tb < 25'd256));
+    assign smp = active && (hsync_ungated ? s_h : (!smp_done && (rs_do_ungated ? s_r : s_n)));
 
     // ------------------------------------------------------------------ tokens (P25, P28)
     wire [3:0]  op      = tx_data[15:12];
@@ -308,14 +310,14 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        nd       = ts_p ? !trl : q_out;
     wire        nl       = nrzi ? (nd ? cur : !cur) : nd;
     // P21: another node's frame starts while ours waits for idle and our first bit is dominant: join it
-    wire        jn       = f_start && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
+    wire        jn_ungated       = active && f_start_ungated && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
     wire        go       = bnd && !j_bit && (ts_p || (q_any && (!sync_p || bus_idle)));
-    wire        deq      = go || jn;                            // a bit of ours starts on this edge
+    wire        deq      = go || jn_ungated;                            // a bit of ours starts on this edge
     wire        se_go    = bnd && !j_bit && !ts_p && !q_any && (sq != 5'd0);
     wire        jj_go    = bnd && !j_bit && !ts_p && !q_any && (sq == 5'd0) && jq;
     // P-G32: our frame opens at the bit start of a SYNC frame's first bit, or of a dominant bit sent at bus idle
     wire        o_start  = go && !ts_p && bus_idle && (sync_p || (nl != idle));
-    wire        new_run  = o_start || jn;
+    wire        new_run  = o_start || jn_ungated;
     wire        q_dbit   = deq && !ts_p;                        // a queued bit (data or CRC) leaves the queue
     wire [3:0]  trc1     = (new_run || (nd != trl)) ? 4'd1 : ((trc == 4'hf) ? trc : trc + 4'd1);
     wire        tlvl_ok  = !stuff_lvl[1] || (nd == stuff_lvl[0]);
@@ -333,6 +335,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire [15:0] ld_q     = k_crc ? ((crc_src ^ crc_xor) & cmask) : pay;
 
     generate if (USE_LEVEL_CACHE != 0) begin : g_level_cache
+        assign tx_lvl_next = (!rst_n || restart || !active || jm_off) ? idle_next :
+            j_bit ? j_lvl : deq ? nl : se_go ? 1'b0 : jj_go ? idle :
+            bnd ? idle_next : drv ? tlv : idle_next;
         reg lvl_q;
         always @(posedge clk) begin
             if (!rst_n || restart || !active || jm_off)
@@ -352,9 +357,12 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
         end
         assign tx_lvl = lvl_q;
     end else begin : g_level_original
+        assign tx_lvl_next = cur;
         assign tx_lvl = cur;
     end endgenerate                                        // no bit: released (recessive)
-    assign tx_se0 = drv && se0_r;
+    assign tx_se0_next = (!rst_n || restart || !active || jm_off) ? 1'b0 :
+        (j_bit || deq) ? 1'b0 : se_go ? 1'b1 : (jj_go || bnd) ? 1'b0 : se0_r;
+    assign tx_se0 = se0_r;
     assign tx_drv = drv;
 
     // ------------------------------------------------------------------ readback and errors (P26)
@@ -384,7 +392,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                            `TRW_TAG_DATA;
     wire [15:0] fr_data  = err_tok ? {4'h1, 1'b0, lcnt} : ab_tok ? {4'h2, 1'b0, lcnt} :
                            v_tok ? (crc_ok ? {1'b0, own, 2'b00, vw} : {4'h0, vw}) : w1;
-    wire        sync_ev  = (o_start && sync_p) || jn;           // EVENT 0x9001: our SYNC frame started
+    wire        sync_ev  = (o_start && sync_p) || jn_ungated;           // EVENT 0x9001: our SYNC frame started
     wire        ref_ev   = k_sync && txoff;                     // EVENT 0xC001: refused (listen-only)
     wire        st_new   = live && (rb_ev || sync_ev || ref_ev);
     wire [15:0] st_nd    = rb_ev ? {1'b1, a_in, tmode != 2'd1, tmode == 2'd3, lcnt, 1'b0} :
@@ -395,11 +403,18 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        ld_sth   = !fr_want && st_v && rx_free;
     wire        ld_stn   = !fr_want && !st_v && st_new && rx_free;
     wire        st_keep  = st_v && !ld_sth;
-    wire        st_hold  = st_new && !ld_stn;
+    // Existing status entry plus this clock's output are the only two slots.
+    // Count independent status intents before the priority encoder merges them.
+    wire        st_second = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
+    wire        st_third  = rb_ev && sync_ev && ref_ev;
+    wire [15:0] st_second_data = (rb_ev && sync_ev) ? 16'h9001 : 16'hc001;
+    wire        st_hold  = st_new && (!ld_stn || st_second);
+    wire [15:0] st_wait_data = ld_stn ? st_second_data : st_nd;
+    wire        st_overflow = st_new && (st_keep || (st_second && !ld_stn) || st_third);
     assign rx_load = ld_fr || ld_sth || ld_stn;
     assign rx_tag  = fr_want ? fr_tag : `TRW_TAG_EVENT;
     assign rx_data = fr_want ? fr_data : st_v ? st_d : st_nd;
-    assign ovr_set = (fr_want && !rx_free) || (st_hold && st_keep);
+    assign ovr_set = (fr_want && !rx_free) || st_overflow;
 
     // FRAME without [11] is LATE with no frame in progress, word framing stopped, or the count at/after n
     wire f_now   = tx_take && c_frame && !arg[11];
@@ -408,7 +423,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
 `ifdef TRW_ASSERT_ON
     wire st_clash = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
     wire q_clash  = (k_data || k_crc) && q_dbit;
-    `TRW_ASSERT(!st_clash, "BITSYNC: two status EVENTs in one clock")
+    `TRW_ASSERT(!(st_new && st_clash) || ld_stn || ovr_set, "BITSYNC: status collision neither queued nor reported")
     `TRW_ASSERT(!q_clash, "BITSYNC: a load of the TX queue while a queued bit leaves it")
 `endif
 
@@ -426,11 +441,11 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             jp <= 1'b0;  jc <= 3'd0;  jb <= 4'd0;  jl <= 1'b0;  jdv <= 1'b0;
             av <= 1'b0;  an <= 4'd0;  al <= 1'b0;  af <= 1'b0;
         end else begin
-            tb       <= (bnd ? tb1 + per : tb1) - 25'd256;
-            smp_done <= bnd ? 1'b0 : (done || smp);
+            tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;
+            smp_done <= bnd ? 1'b0 : (done_ungated || smp);
             if (bnd)
                 rs_done <= 1'b0;
-            else if (rs_do)
+            else if (rs_do_ungated)
                 rs_done <= 1'b1;
             if (smp) begin
                 icnt <= icnt1;
@@ -554,13 +569,13 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             // ---------------------------------------------------------- status EVENT register
             if (st_hold && !st_keep) begin
                 st_v <= 1'b1;
-                st_d <= st_nd;
+                st_d <= st_wait_data;
             end else if (ld_sth) begin
                 st_v <= 1'b0;
             end
 
             // ---------------------------------------------------------- RX frame
-            if (f_start || o_start) begin                      // P21: a frame opens; its first bit follows
+            if (f_start_ungated || o_start) begin                      // P21: a frame opens; its first bit follows
                 bus_idle <= 1'b0;
                 in_frame <= 1'b1;
                 w <= 16'd0;  wn <= 5'd0;

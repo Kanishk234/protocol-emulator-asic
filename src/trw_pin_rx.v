@@ -44,7 +44,8 @@ module trw_pin_rx #(
     input  wire        a_in,
     input  wire        a_prev,
     input  wire        b_in,
-    input  wire        b_prev,
+    input  wire        b_rise,
+    input  wire        b_fall,
     input  wire        c_in,
     input  wire        c_prev,
     input  wire        sel,
@@ -87,7 +88,7 @@ module trw_pin_rx #(
     wire edge_ok = (((ev_edge == `TRW_PCE_EV_EDGE_RISE) || (ev_edge == `TRW_PCE_EV_EDGE_BOTH)) && rise)
                 || (((ev_edge == `TRW_PCE_EV_EDGE_FALL) || (ev_edge == `TRW_PCE_EV_EDGE_BOTH)) && fall);
     wire qlv = (ev_qual == `TRW_PCE_EV_QUAL_1);
-    wire qual_ok = !((ev_qual == `TRW_PCE_EV_QUAL_0) || qlv) || ((b_in == qlv) && (b_prev == qlv));
+    wire qual_ok = !((ev_qual == `TRW_PCE_EV_QUAL_0) || qlv) || ((b_in == qlv) && !(b_rise || b_fall));
     wire ev = edge_ok && qual_ok;
 
     // ------------------------------------------------------------------ SHIFT_RX (P5, P15)
@@ -99,12 +100,31 @@ module trw_pin_rx #(
     reg [RW-1:0] rt;                            // 16.FRAC clocks from this clock to the next sample
     wire       srx_on  = m_srx && sel;
     wire       start   = srx_on && (sst == S_START) && (a_in != idle);
-    wire [RW-1:0] rt_cur = start ? sofs : rt;
-    wire       srx_smp = srx_on && (start || (sst == S_SAMP)) && (rt_cur[RW-1:FRAC] == 16'd0);
-    wire [RW:0] rt_add = {1'b0, rt_cur} + (srx_smp ? {1'b0, per} : {(RW+1){1'b0}});
+    wire start_due = sofs[RW-1:FRAC] == 16'd0;
+    wire track_due = srx_on && sst == S_SAMP && rt[RW-1:FRAC] == 16'd0;
+    wire srx_smp = start ? start_due : track_due;
+    wire [RW-1:0] rt_start_next, rt_track_next;
+    generate if (FRAC != 0) begin : g_fractional_rx_timer
+        // A due timer has zero integer clocks. Only the fractions need adding.
+        wire [FRAC:0] start_frac = {1'b0, sofs[FRAC-1:0]} + {1'b0, per[FRAC-1:0]};
+        wire [FRAC:0] track_frac = {1'b0, rt[FRAC-1:0]} + {1'b0, per[FRAC-1:0]};
+        wire [15:0] per_hi = per[RW-1:FRAC];
+        wire [15:0] per_minus_one = per_hi - 16'd1;
+        wire [15:0] start_decr = sofs[RW-1:FRAC] - 16'd1;
+        wire [15:0] track_decr = rt[RW-1:FRAC] - 16'd1;
+        wire [RW-1:0] start_reload =
+            {start_frac[FRAC] ? per_hi : per_minus_one, start_frac[FRAC-1:0]};
+        wire [RW-1:0] track_reload =
+            {track_frac[FRAC] ? per_hi : per_minus_one, track_frac[FRAC-1:0]};
+        assign rt_start_next = start_due ? start_reload : {start_decr, sofs[FRAC-1:0]};
+        assign rt_track_next = track_due ? track_reload : {track_decr, rt[FRAC-1:0]};
+    end else begin : g_integer_rx_timer
+        assign rt_start_next = sofs + (start_due ? per : {RW{1'b0}}) - 16'd1;
+        assign rt_track_next = rt + (track_due ? per : {RW{1'b0}}) - 16'd1;
+    end endgenerate
 
     // ------------------------------------------------------------------ LINKED_RX, SAMPLE
-    wire lrx_smp = m_lrx && sel && (rx_edge ? (b_prev && !b_in) : (!b_prev && b_in));
+    wire lrx_smp = m_lrx && sel && (rx_edge ? b_fall : b_rise);
     wire ms      = srx_smp || lrx_smp;         // the RX mode's sample
     wire smp_ok  = smp && sel;                  // SAMPLE bits are discarded while deselected (P15)
     wire smp_lost = ms && smp_ok;               // P-G11: two bits in one clock: the SAMPLE bit is lost
@@ -168,7 +188,7 @@ module trw_pin_rx #(
             end
 
             // SHIFT_RX state
-            rt <= rt_add[RW-1:0] - (1 << FRAC);
+            rt <= start ? rt_start_next : rt_track_next;
             if (!srx_on)
                 sst <= S_IDLE;
             else case (sst)
@@ -187,5 +207,5 @@ module trw_pin_rx #(
     assign rx_data = ev ? {es, tick} : fw_add;
     assign ovr_set = live && ((want && !rx_free) || (ev && emit) || smp_lost);
 
-    wire _unused = &{1'b0, rt_add[RW], period, sampleofs};
+    wire _unused = &{1'b0,  period, sampleofs};
 endmodule

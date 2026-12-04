@@ -464,3 +464,32 @@ The fractional candidate uses the same TX RTL as main at 1c5d63c
 (SHA-256 `bf3716de0cf6f3a6956d6af8a7ed34f60c342f95cba5937c41b51ecfc404ef95`).
 The host guard remains separate candidate evidence. Final formal
 acceptance needs proofs tied to the adopted physical revision.
+
+#### Final merged-output candidate: exact-source refresh
+
+The core qualified by official GDS run 47200778860 has source-bound evidence in
+[the production integration receipt](reports/phase3_final_production_integration_formal.json)
+and [the output transformation receipt](reports/phase3_final_merged_output_formal.json).
+Full and lean safety proofs use unbounded ABC PDR with production
+`USE_MERGED_LEVEL=1`. Both safety proofs and both depth-16 cover tasks pass.
+Existing static configuration, cache, legal-period, monotonic-live and
+stable-pending-token premises remain. The static next-mode input is explicitly
+matched to the active cache. This proves a pin-unit/queue composition under
+those premises; it does not prove dynamic whole-chip configuration behavior.
+
+Separate full and lean output transformation proofs pass unbounded under
+next-mode correspondence. Two proofs using the actual native latch-mode cache
+block and chip predictor establish that correspondence. Flop-based FPGA
+configuration is outside that mode-cache proof. Wrong level selection,
+suppressed SE0 and ignored mode writes are all rejected with counterexamples.
+Main adoption and the aggregate Phase 3 formal gate remain separate.
+
+[The parallel preflight receipt](reports/phase3_adoption_parallel_preflight.json)
+records 3/3 routed startup checks for known pads and 2,435 monitored flop
+outputs after loading; identical default images and complete host load
+sequences for all 27 committed programs; 74 matching staged-model semantics
+tests; and 2/2 exact-netlist independent-controller cases, with required sigrok
+and a measured 1 MHz profile. These are finite simulation/compiler checks,
+not real hardware, every parameter combination, all-state initialization or
+whole-chip formal claims. The additional 28-case CI showcase replay
+47237528033 is pending and is not yet claimed as passing.

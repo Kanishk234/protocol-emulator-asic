@@ -26,8 +26,26 @@
     "test_sha256": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7"
   },
   "maintained_helper_tests": {
-    "passed": 81,
+    "passed": 83,
     "failed": 0
   },
-  "new_rtl_change": false
+  "new_rtl_change": false,
+  "peer_gl_local": {
+    "passed": 2,
+    "failed": 0,
+    "selected_skips": 0,
+    "receipt": "phase3_final_peer_local_result.json"
+  },
+  "formal_production_parameters": {
+    "full_and_lean_safety": "PASS",
+    "full_and_lean_covers": "PASS",
+    "merged_output_enabled": true,
+    "receipt": "phase3_final_production_integration_formal.json"
+  },
+  "formal_output_transformation": {
+    "unbounded_proofs": 4,
+    "rejected_faults": 3,
+    "receipt": "phase3_final_merged_output_formal.json"
+  },
+  "phase3_replay_workflow": 47237528033
 }

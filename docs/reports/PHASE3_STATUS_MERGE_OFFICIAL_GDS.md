@@ -595,3 +595,35 @@ simulation, not SDF-annotated timing simulation or real hardware evidence.
 Compact receipts: phase3_official_functional_timing_47232256501.json and
 phase3_official_full_replay_47230863512.json. Qualification/adoption into
 main and its complete CI remain the next integration step.
+
+### Parallel final-candidate verification
+
+Five-group Phase3netlist replay47237528033 targets28additional port-level
+cases on the exact successful submission: memory/ACK4, personalities6,
+recorded captures3, metamorphic13 and independent peer2. The RTL-only
+ACK entry monitor and SRAM rotation monitor are explicitly outside GL;
+their existing RTL/formal evidence is retained rather than relabeled.
+
+Local routed startup checks pass3/3 on UART/SPI/I2C firmware, checking
+pad resolution and2,435resettable flop outputs after loading. Default
+compiled images and full host load sequences match for all27programs
+between current compiler and official source. The staged matching
+D-193model passes74semantics tests; main is not yet changed.
+
+Exact official-netlist peer preflight passes2/2, including measured
+1MHzclocking,14read bytes per profile and required sigrok. The initial
+sandbox-only attempt produced an empty decode after libusb initialization
+was blocked; the same recorded trace decodes outside that sandbox and
+the complete rerun passes. No waveform or checker relaxation was used.
+
+The status integration proof now explicitly enables production merged
+outputs for full/lean qualified tasks. Both unbounded safety proofs and
+both depth16cover tasks pass, retaining all existing assertions and
+adding the explicit static next-mode/cache premise. A separate maintained
+proof checks full/lean output equivalence under next-mode correspondence
+and derives that correspondence from actual native configuration and
+chip expressions. All four unbounded proofs pass; wrong level, suppressed
+SE0and ignored mode-write controls fail as required. These are scoped
+properties, not whole-chip proofs. Receipts bind every RTL input to the
+green official source; see phase3_final_production_integration_formal.json
+and phase3_final_merged_output_formal.json. No physical input changed.

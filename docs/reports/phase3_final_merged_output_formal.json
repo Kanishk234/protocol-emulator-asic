@@ -1,0 +1,111 @@
+{
+  "scope": "Full/lean output transformation under next-mode correspondence plus separate source-extracted native latch-mode/cache correspondence; not whole chip",
+  "source_sha256": {
+    "trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+  },
+  "runner_sha256": "0d46dc7750297b812fc39577737139dd11fec1df19594f160cb6a66db8098487",
+  "property_sha256": "26cbf28ef25b845b1b1ef97e3b58f97c2588fc3b6246d6b2f5c57a942c518f13",
+  "tool_versions": {
+    "yosys": "Yosys 0.69+24 (git sha1 d0e71cfb7-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "sby": "SBY v0.69"
+  },
+  "source_unchanged": true,
+  "proofs": {
+    "full": {
+      "status": "PASS",
+      "seconds": 3.683,
+      "log_sha256": "ae130aa7654091c4dff7cb9041e7a02d1ecfb360cc3129d59246d7671f09d39f",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "lean": {
+      "status": "PASS",
+      "seconds": 1.562,
+      "log_sha256": "c3e9308322f638ec0a9204e272e886539b5330fd4f9a376a33f592f71278171b",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "mode_full": {
+      "status": "PASS",
+      "seconds": 0.476,
+      "log_sha256": "74976723614fc27398970591d5db682ecd8af11c24e11e6ef052af0ec09a4abb",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "mode_lean": {
+      "status": "PASS",
+      "seconds": 0.464,
+      "log_sha256": "c61be92fbd97bc33343d25a80f6c60cc1d54d192036ed52ea22dcbfdf3d459a9",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    }
+  },
+  "fault_controls": {
+    "wrong_level": {
+      "status": "FAIL",
+      "seconds": 8.311,
+      "log_sha256": "0dc0fb473d0bf4e6793429160d1489461c7335d132ed8e5657da7327fa96284c",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "4ab6cb35bdd14539966eab642a173ce81bd359c1ee442730bc6b4aff8c636b7e"
+      }
+    },
+    "missing_se0": {
+      "status": "FAIL",
+      "seconds": 7.898,
+      "log_sha256": "3b45de43fd5ef8bcade851cbeaee61bdd46293df1f7101cc33a4d72703eef5eb",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "68fc7d39078053dfa2167dc6a849c446f1da3f892b2384f9c3bf07602244da7c"
+      }
+    },
+    "missing_mode_write": {
+      "status": "FAIL",
+      "seconds": 0.725,
+      "log_sha256": "9da63d9cbd0ac6843105cd576c6464de0446dc46b84bc3f24d800122cd7af95c",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "8634f546b82e4791ca5f4d832e9fb20772d9f189daaa4812676f05fc601f5be5"
+      }
+    }
+  },
+  "generated_inputs_sha256": {
+    "mode_check.v": "4cd13a7241a294a8cea7f12547e59d63fb1fcb0f48bcf4fa768de8e892c17193",
+    "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "wrong_level.sby": "26cc6e59f985b75fb0f1a91facc44b35ef38bf808bd9bdc62316d38f92fe4e03",
+    "mode_lean.sby": "25b563c1cbd4b58708990b272f7a98e17aaff9d9eb495b39b9be33e887d3e747",
+    "merged_pin_output.vh": "26cbf28ef25b845b1b1ef97e3b58f97c2588fc3b6246d6b2f5c57a942c518f13",
+    "trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "full.sby": "bce028f6d0bd4524c9256ea1305dfef8b3ae5b35989b27e1b40fe19dc7e0c5ec",
+    "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "unit_bad_se0.v": "7396e5a6efc5cd605f214ed39c48533ee5aac660fb4200a800a787013ea9a483",
+    "missing_mode_write.sby": "2f573ad9c9fdca7f46001cc2b084eec0735803b1f91c3f6c707763998660a046",
+    "unit_bad_level.v": "55b46f94313f5a9c0dbc73688808fc84a83b851f1c3fcdade5bbc4147ad862a7",
+    "lean.sby": "d3755fe5559b932e5c364738e70f358280ae58698cf8469e66475aab050b4b53",
+    "trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "missing_se0.sby": "db2e5f156520e7468903fe9441aa2ba51bc5e8aeaf6cbc5f63495db5d10e56cc",
+    "mode_full.sby": "cb818c00360b58f9902e9b0cc9c34f85af48bc0f2b9f5f0d1ddc1f540b167601",
+    "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "mode_bad.v": "732df97cc45f748543e1730c1fb255cd3b909ace673d5fd5d4035ad0698484b4",
+    "unit_check.v": "649df93d8dcc8fb0120526eaa27c3df874d6deef9c0683a87bc97f76b8c7f969",
+    "trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83"
+  }
+}

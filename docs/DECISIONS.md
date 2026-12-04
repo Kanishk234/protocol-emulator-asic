@@ -2125,6 +2125,24 @@ D-192validation update: the exact scratch patch also passes55/55whole-chip proto
 
 D-192physical trial preparation: isolate the one-file patch while preserving exact qualified src/config.json, info.yaml, SRAM and official job bytes. The manual status-merge-screen workflow uses reviewed current support-tools0922544 (15commits beyond9d13ff3; no CMOS5L hardening/template/requirements delta), the same LibreLane3.1.0.dev4/PDK89d42ee/container/OpenROAD identities, and the existing native Classic insertion. Stop at final pre-routing STA; repeat read-only corner audits with native PnR and stock signoff constraints. Require positive actual functional reserve, unchanged all-path timing gates including50psfast hold, zero electrical/antenna violations and qualified-scope overflow evidence. No physical result yet. This is a prepared trial, not a new physical recipe, source adoption or change to signoff policy. [Readiness and user-run commands](reports/PHASE3_STATUS_MERGE_SCREEN_READY.md).
 
+## D-193: Halt all lanes for direct shared-resource writes (2026-11-28)
+
+The user approved requiring all lanes to be halted for direct SPI writes
+to the shared SRAM and pin configuration. The SRAM has no per-lane
+ownership map, and pin units can be used by multiple lanes. A rejected
+write is ignored. If a lane starts before a pending SRAM write's slot,
+the host discards that write. SRAM reads remain available during RUN, as
+do lane routine accesses on their own slots. Slot and register writes
+retain their per-lane policy.
+
+The standard loader already halts all lanes before shared writes. No
+audited in-repo client relies on live SRAM writes. Direct SPI clients
+must halt all lanes before shared writes. The host guard adds
+combinational gating and no new state. This is a separately staged
+hardware change. Physical cost and fresh qualification remain open.
+
+December4status: the approved guard is present in candidate54ec314, which passes officialGDS47200778860. Main RTL/model/contract integration remains pending. This restores the existing November28approval record; it does not approve a new policy or change main hardware.
+
 ## D-194: Experiment with positive global-route setup repair reserve (2026-11-30)
 
 The active-gating official result has -1.308344 ns extracted setup WNS,

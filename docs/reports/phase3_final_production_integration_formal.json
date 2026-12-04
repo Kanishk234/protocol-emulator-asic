@@ -1,0 +1,99 @@
+{
+  "scope": "Actual candidate full pin unit with qualified cache parameters and explicit static interface premises; all native assertions and independent queue oracle enabled",
+  "runner_sha256": "8ce7f5c5876240646e92b5e516e003a0f1b4ee69379096e18f6627a258868d80",
+  "source_sha256": {
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "formal/pin_unit.sby": "ad21b29c78479319fa7c624031a099dde021fb08d5173683a292d6419f9767a7",
+    "formal/props/pin_unit_flags.vh": "2d694a9a5174ec76d8a04ee594e055f5f9c613107ca300d8e55586ab2dc02418",
+    "formal/props/pin_bs_overrun.vh": "5a7a188abd3a57e1cbad72d31680020603196e7ac185b40317f808954fc07c50"
+  },
+  "helper_sha256": {
+    "scripts/formal_pin_unit.py": "32e68a0cbb7a2021a6299ca3d7aa929e38021325d8ad3f2faa23ee76f9956efe",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_status_queue.py": "bad18bf772de099658c8aeabbcd24e6b301f9d87b21e0f6b9a509d0564c35616"
+  },
+  "tool_versions": {
+    "yosys": "Yosys 0.69+24 (git sha1 d0e71cfb7-dirty, Release, Clang /usr/bin/clang++ 21.1.8)",
+    "sby": "SBY v0.69",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "patch_sha256": null,
+  "queue_oracle_sha256": "07a0ce3227f813641f0646c60328dea41d46c2ab3f4feac5fc337c08cc11dc95",
+  "artifact_source_sha256": {
+    "formal/pin_unit.sby": "fbbb86431dbf9eb9a02874fb1fcb558824c6507b756d1e7d9e7db83fb3225e7b",
+    "formal/props/pin_bs_overrun.vh": "5e233b3fe9594a1377e84785fe8b377af83c49ce24d87751faba173d13668d7e",
+    "formal/props/pin_unit_flags.vh": "432b46bd5b9cc20b387dfdfa0a2c5d5a5402f569704d748e96288af1f79d587f",
+    "formal/props/status_queue_reference.vh": "07a0ce3227f813641f0646c60328dea41d46c2ab3f4feac5fc337c08cc11dc95",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_pin_bs.v": "d1e3f8f1df8e449659bc6e083cb08d2648934d5ce7c50df49a05f16925f5558d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_unit.v": "430d9b589e1950b58b6f0ff2077902a0ed148ff67adfb2bcbd0f9b521c9b77f4"
+  },
+  "production_merged_outputs_enabled": true,
+  "merged_mode_premise": "bitsync_next equals bitsync_active after initial reset under static configuration",
+  "proofs": {
+    "qualified": {
+      "status": "PASS",
+      "seconds": 5.059,
+      "log_sha256": "b9d0589ebab82f71d31f620d12349629ca5e3665c962b7c58ed4499b3038eeaa",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "qualified_cover": {
+      "status": "PASS",
+      "seconds": 19.948,
+      "log_sha256": "64914ac3737dd5802b923f546eb764a66572b78089d9f0c6fb58c79eca41eb7b",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        3,
+        4,
+        4,
+        5,
+        7
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "1ea1cec281beea5723dca6f1e5177c1d88c07d9e8c7d915b8fa8b316f079c8b0",
+        "engine_0/trace1.vcd": "4ff63609deb31864e5d13c3462ad87d4f4452182520d4a95191c18b25a7b2565",
+        "engine_0/trace2.vcd": "f65a28155af52877efdc0da9b49b39378007c5f31237ee9958cf88ea30814e08",
+        "engine_0/trace3.vcd": "0cef274f9f7117b546c2477ba610c0a5d2d02e09f6fb9f102474922dcba0bdc1",
+        "engine_0/trace4.vcd": "fd5a74ac48d4fa9a299b9b7ad3737ef393bdd13a15725421edea63ae167155d1",
+        "engine_0/trace5.vcd": "15306557c3cef78328767358f6ae9f3b9ee5c7476b5c302d34a273404760a7e5"
+      }
+    },
+    "lean_qualified": {
+      "status": "PASS",
+      "seconds": 1.75,
+      "log_sha256": "92c360935ed0ad18f8409b1eafabbaf0455336012893ed0a3338fedb73a1ee42",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "lean_qualified_cover": {
+      "status": "PASS",
+      "seconds": 2.52,
+      "log_sha256": "07cf5aafa18e9b99d2601441833f83491e30885f5da290decbff0c513db2f82d",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        3,
+        4
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "adbf1008d0cac7223795a5ffc313eb5cc6b92211b80450a8aa71a2c81f987db1",
+        "engine_0/trace1.vcd": "9f1a1ae2fdd30616b651a1aee5d371c5447e9ac9d17578a54b54bc0427b3055a"
+      }
+    }
+  },
+  "adopted": false,
+  "all_pass": true,
+  "native_sources_unchanged": true
+}

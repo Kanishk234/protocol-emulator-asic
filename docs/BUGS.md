@@ -674,3 +674,16 @@ LibreLane's eager --dockerized callback runs before later options, so putting
 existing screen invocation helper, which puts no-TTY first. Corrected the
 same ordering in the unused standalone PDN diagnostic. Official GDS and its
 signoff results are unaffected; no timing result came from this failed audit.
+
+### December 4 — Integration proof did not select the candidate's merged-output parameter
+
+Review found the historical qualified pin-unit task list enabled three
+cache parameters but left new USE_MERGED_LEVEL at0. The previous proofs
+therefore covered queue/sticky behavior in the retained separate-output
+configuration. The maintained runner now selects merged outputs for all
+four qualified full/lean proof/cover tasks when that RTL interface exists,
+with an explicit static next-mode/cache premise. All four pass locally on
+exact official source54ec314. Separate native mode correspondence and
+output transformation proofs pass for full/lean, and all three semantic
+fault controls produce counterexamples. No hardware bug, RTL change or
+physical rerun is implied; this corrects verification coverage and scope.

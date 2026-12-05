@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from phase4_compiler_premises import reconcile_query, reconcile_wire_rx, window_coverage
+from phase4_compiler_premises import reconcile_ack_rx, reconcile_query, reconcile_wire_rx, window_coverage
 
 
 def test_original_eight_clock_window_is_insufficient():
@@ -78,3 +78,34 @@ def test_incomplete_wire_evidence_cannot_supply_publication_bound(defect):
     if defect == 'not_proved': receipt['proofs']['safety']['status'] = 'UNKNOWN'
     with pytest.raises(ValueError):
         reconcile_wire_rx(receipt, 3, safety, cover)
+
+
+def ack_rx_fixture():
+    receipt, safety, cover = wire_fixture()
+    receipt.update(command_window_clocks=[3, 9], unbounded_induction_pass=True,
+                   native_functional_text_unchanged=True)
+    receipt['proofs']['safety']['engine'] = 'smtbmc z3'
+    receipt['mutation_controls'] = {name: dict(status='FAIL', witnesses_sha256={'trace.vcd': 'c'})
+                                    for name in ['publish_own_ack', 'suppress_ack']}
+    return receipt, safety, cover
+
+
+def test_combined_ack_rx_window_keeps_delivery_premise():
+    receipt, safety, cover = ack_rx_fixture()
+    row = reconcile_ack_rx(receipt, 9, safety, cover)
+    assert row['native_tx_rx_interaction_proved']
+    assert 'delivery remain separate' in row['caveat']
+
+
+@pytest.mark.parametrize('defect', ['short_window', 'not_inductive', 'changed_logic',
+                                 'restricted_safety', 'missing_cover', 'no_counterexample'])
+def test_unqualified_combined_ack_rx_cannot_close_delivery_premise(defect):
+    receipt, safety, cover = ack_rx_fixture()
+    if defect == 'short_window': receipt['command_window_clocks'] = [3, 8]
+    if defect == 'not_inductive': receipt['unbounded_induction_pass'] = False
+    if defect == 'changed_logic': receipt['native_functional_text_unchanged'] = False
+    if defect == 'restricted_safety': safety += '\n-DTRW_RX_FIXED_WITNESS'
+    if defect == 'missing_cover': receipt['proofs']['reachable']['witnesses_sha256'].pop('trace1.vcd')
+    if defect == 'no_counterexample': receipt['mutation_controls']['publish_own_ack']['witnesses_sha256'] = {}
+    with pytest.raises(ValueError):
+        reconcile_ack_rx(receipt, 9, safety, cover)

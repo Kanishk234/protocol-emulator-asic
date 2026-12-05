@@ -2227,3 +2227,17 @@ The sole project-config delta selects that derived LEF. Power-grid checking, 20n
 - **Evidence:** model and both RTL simulators pass; the exact qualified official main netlist passes 17 SPI checks and 9 UART checks with independent decoding and exact model provenance. See reports/PHASE4_FIRMWARE_MATRIX.md and its source-bound receipts. Default-image and legacy RX endpoint witnesses have separate evidence.
 - **Limits:** tested SPI matrix settings are modes 0–3, 8/16 bits, periods 20/50; finite UART TX/RX cases cover four baud settings and parity/stop faults. These are not maximum-rate, sustainable host-throughput, analog or silicon claims. The 8N1 L5b theorem does not automatically cover the new 8E1 image.
 - **Status:** implementation under the existing Phase 4 verification matrix, not a specification exception or permission to remove a requirement. Original firmware is retained. I2C arbitration handling and remaining L5b/coverage/freeze requirements stay open; official workflows and qualified hardware remain fixed.
+
+## D-203 — Exercise write-side arbitration with existing primitives
+
+**December 4, 2026 — implementation record; no contract or hardware change.**
+The general need is to compare an intended released level against a sampled bus,
+stop issuing work on a mismatch, and wait for an external delimiter before retry.
+The separate I2C write-side prototype uses LEVEL/WAIT/SAMPLE and ordinary lane
+comparisons. Cost: one lane, 12 reflex slots, two existing units and 135 SRAM
+words including the entry table; no added cells. Both RTL simulators and the
+model pass the loss/release/recovery matrix. Qualified gate replay is pending.
+The original controller is retained. Reads, repeated START and arbitrary
+multi-controller clock synchronization are outside the prototype's scope;
+no requirement is removed and the wider coverage gate stays open. Evidence:
+[arbitration report](reports/PHASE4_I2C_ARBITRATION.md).

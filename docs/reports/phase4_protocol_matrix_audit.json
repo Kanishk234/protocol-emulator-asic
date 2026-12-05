@@ -282,12 +282,13 @@
     "test_metamorphic_timing.test_native_routine_permutation_with_matched_phase"
   ],
   "documented_gaps": [
-    "I2C controller arbitration loss"
+    "Qualified-netlist replay and full matrix review of separate I2C write-arbitration prototype"
   ],
   "phase4_gate_complete": false,
   "additional_qualified_firmware_receipts": {
     "phase4_spi_modes_qualification.json": "2b8976c7abb739f14ea927bf3a89b629a812c89f2644556836f3320ada28ebd5",
     "phase4_uart_parity_qualification.json": "eca74178a471ab6d8bdfb48b7b916b9bc580a9a275472f9ae4afb425016e2d7b",
-    "phase4_default_and_uart_rate_qualification.json": "67f84fec1c9b2841bafd5c9b1be2e4b3ba2ef94b635ac05dba2f7f06506cd8c5"
+    "phase4_default_and_uart_rate_qualification.json": "67f84fec1c9b2841bafd5c9b1be2e4b3ba2ef94b635ac05dba2f7f06506cd8c5",
+    "phase4_i2c_arbitration_progress.json": "f0cfbcf6120dfd1547d988cf25225079938143cee4b903381f034d737c56b898"
   }
 }

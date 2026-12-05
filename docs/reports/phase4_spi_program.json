@@ -12,7 +12,7 @@
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
     "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
     "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
-    "scripts/formal_spi_program.py": "9dcbe9ba22782943378ca9c752a466065f57f50f04e5417eafdac2817bbfdc32",
+    "scripts/formal_spi_program.py": "2e3f688306af8df672cc781860230453a243767cca59da659c8501e17e8dfa89",
     "scripts/formal_protocol_service.py": "b49c9ebdf4eca9c13d9bd82773b6d9ae380de5f7f283b8d9fbf816d9f358102e",
     "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
     "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
@@ -57,16 +57,16 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 30.468,
-      "log_sha256": "9913f3cbb41ade8f936e20a45921b87104c238f501084e8b68a46cdaa8c3a75c",
+      "seconds": 59.85,
+      "log_sha256": "cc316b6fc485426127c6ebbebf354222f6fbb8b178d1c0fb7d2667513229fa9f",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 24.654,
-      "log_sha256": "a903da5bdfe79988492a8e8a2f6ab75fc51c37913467f4b578fd21efced152b5",
+      "seconds": 56.667,
+      "log_sha256": "a798ba0e271e6103c1e963ea3fafa1fb7ce4f6073af11cbd26bab220cb6485ee",
       "engine": "smtbmc z3",
       "cover_steps": [
         13,
@@ -74,22 +74,23 @@
         48
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "f09933d19da59a27d1689ff082af7fc1cf51abb6ddc46f9ca088bdac721faae2",
-        "engine_0/trace1.vcd": "7c2946e377490fe276c138abef2bf59a70fd0aacef2b84139dfab5c4423c5437",
-        "engine_0/trace2.vcd": "712a41e6983d85f541ca31f16b45d877a1a272bf8da5042416ba14961b8e6e73"
+        "engine_0/trace0.vcd": "c9e707d2c45ffa161eca391908bb1c5bb0513b9a54cd7b819da17c7b6ef2f053",
+        "engine_0/trace1.vcd": "b44b631875f9ff1e2ff34ff53a5b038adb30503a81f819b536df577ddede0cc7",
+        "engine_0/trace2.vcd": "382629597db2c9bcaf48a547f2fc791ba61ee12b871a88f35bb9431adc59152a"
       }
     },
     "wrong_bit": {
       "status": "FAIL",
-      "seconds": 8.318,
-      "log_sha256": "f1e49fe8881e2f23685d9af36814850e117933d1ac135b0b7f828a713f0e0f05",
+      "seconds": 12.639,
+      "log_sha256": "cb5e43c7c6716b1aab89753b06a0dc1c2387630a2e4f2aa02dfcef05d87190bd",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "84bf311b39de1d81b327ba10c0570dd0f1b09b4f60a8b5d3a107ca82897fe5ee"
+        "engine_0/trace.vcd": "4d610026eb52438c953a3ef2d029a3a4ea6bdfe0eabd1c226b73da8fe79a7cb2"
       }
     }
   },
+  "words": 1,
   "compiler_report": "# tripc report: spi_target\n\nSpec 1.2 (frozen). Parameters: MISO_EDGE = rise.\n\n## Lanes\n\n| Lane | Slots | Urgent | States | K used |\n|---|---|---|---|---|\n| L0 | 3 / 12 | 0 | 0 | 1 |\n\n## Pins\n\n| Unit | Settings |\n|---|---|\n| U0 | pin_a=0, pin_b=1, pin_c=2, c_active=0, order=msb, rxmode=linked_rx, rx_edge=rise, rx_nbits=8, ev_pin=c, ev_edge=both |\n| U1 | pin_a=16, pin_b=1, pin_c=2, c_active=0, order=msb, txmode=shift, tx_edge=rise, tx_preload=True, tx_lentok=True, c_oe=True, idle=1 |\n\n## Reaction\n\nLocal selection at one eligible EVAL, from encoded readiness predicates (ISA \u00a74.2\u20134.3). With no issuable routine, all earlier ready slots compete, including non-urgent slots. With an issuable routine, an urgent slot competes only with earlier urgent slots.\n\nA next-EVAL guarantee applies only IF the slot is ready, including input availability, pending flags and a free output. Possible competitors give unknown delay, not a finite clock bound. Unreachable program states may be included conservatively. No end-to-end pin response, channel-progress or deadlock bound is established here; the conditional 7-clock hardware path in ARCHITECTURE.md \u00a75.5 is not a program bound.\n\n| Urgent slot | Possible earlier slots: no routine | With issuable routine | Selection if ready |\n|---|---|---|---|\n\n## Channel graph\n\nTopology diagnostics only. Queue progress and overrun depend on token arrivals, consumer service and executing code. This analysis provides no deadlock or rate certificate.\n- No blocking feedback found in the configured actor graph.\n- Service is unclassified for lanes with conditional, multiple or non-forwarding slots: L0.\n- L0.I0 blocks its producer if it receives an accepted CTRL token. No compiled slot can dequeue it with the loaded configuration.\n- L0.I0 blocks its producer if it receives an accepted ERR token. No compiled slot can dequeue it with the loaded configuration.\n",
   "pin_registers": [
     "0fa1",

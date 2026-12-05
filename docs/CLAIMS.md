@@ -582,3 +582,12 @@ The same assistant authored these additions; they are not independent human
 reviews or a third independently authored chip model. Existing RTL and tripsim
 implementations were not edited during this work. Fault controls and detected
 firmware/test-reporting issues are recorded in BUGS.
+
+### Phase 4 write-side arbitration prototype
+
+The separate controller prototype passes all eight loss positions under two
+timing settings in the model and both RTL simulators. It releases the outputs
+while a rival finishes, waits through STOP/tBUF, and retries without reload.
+Qualified-netlist replay remains pending. It supports write-side arbitration
+with one outstanding byte; it does not claim reads, repeated START or arbitrary
+multi-controller clock synchronization. See the [exact scope and receipt](reports/PHASE4_I2C_ARBITRATION.md).

@@ -53,3 +53,20 @@ routine is busy or an output is blocked. Covers reach both delimiter values and
 busy/backpressured states. Clearing the compiled dequeue bit in a scratch image
 produces a concrete failure. This establishes a local consumption property; it
 does not establish SRAM contents, full-fabric delivery or a wire ACK deadline.
+
+## Manual extensions and runtime limits
+
+A two-byte SPI scratch experiment passed unbounded safety, all 16 sample-bit
+checks, both completion covers and a wrong-bit control. The maintained runner now exposes `--words 2`,
+with generator checks for the 16-bit input/sample count and 100-step cover
+window. Its prepared safety AIG matches the successful scratch model exactly,
+but repeated complete wrapper runs hit the 180-second limit. The default
+one-byte proof, covers and control pass again. Two-byte execution stays manual
+and does not count as a completed maintained CI gate.
+
+An I2C arbitrary-gap scratch experiment with extra proved waiting-state
+invariants passed safety, covers and its missing-guard control. Maintained
+reruns exceeded the tool budget, including one longer diagnostic. The proposed
+wait-state extension remains in ignored local build output; the maintained
+fixed-prefix runner and accepted receipt are retained unchanged. No new full
+wire-level I2C or arbitrary-transaction claim follows from this experiment.

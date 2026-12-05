@@ -1139,3 +1139,54 @@ commits and no attribution trailer. Phase 4 remains 3/9: no compound exit box
 was ticked from partial evidence. Next: inspect the expanded CI, implement/test
 I2C controller arbitration loss, finish program-proof composition and classify
 toggle gaps before the final freeze qualification, tag and release.
+
+### December 4 — Advance arbitration, coverage review and freeze readiness in parallel
+
+Reviewed the seven b7e2746 push workflows. Expanded formal 47462612109 and all
+16 functional jobs in 47462612158 pass. Downloaded the formal artifact and
+checked proof source manifests, native SPI/delimiter logs, covers and deliberate
+fault witnesses, plus conditional UART acceptance. Unit's Python and Verilator
+jobs pass; its Icarus job is still finishing at this checkpoint.
+
+Added a separate write-side I2C arbitration prototype using existing
+LEVEL/WAIT/SAMPLE commands. Cost: one lane, 12 reflex slots, two existing units,
+135 SRAM words including entries, no hardware change. All 16 model cases and
+17/17 cases under each RTL simulator pass. Each loss bit is exercised at two
+timing settings; tests verify ERR, released outputs through the winning byte,
+STOP-to-START bus-free time, queued retry and independent target/sigrok recovery
+without reset or reload. Qualified-netlist replay is running against the exact
+official netlist and matching four models; it is not accepted yet. Host use is
+one outstanding byte, writes only; no reads, repeated START or arbitrary
+multi-controller clock synchronization claim. D-203 and the arbitration report
+record that scope; no protocol requirement or exit gate was waived.
+
+The draft's stale-cursor/incorrect-SYNC recovery wait failed the tBUF oracle.
+Fixed the firmware using a re-anchored timed release and completion handshakes.
+The rival now finishes its remaining byte/ACK clocks before STOP. Retained the
+strict waveform and decoder assertions. BUGS.md records the firmware issue.
+
+Classified only exact structural/invariant zero-toggle identities, preserving
+all original counters and unresolved points. Chip has 125 classified and 3,675
+unresolved zero directions; analogous per-run counts are reported separately.
+A directed live-owner reset test passes both simulators and records both reset
+directions in its additional Verilator dataset. Original coverage is not erased
+or pooled across unrelated native groups. Added five classifier tests.
+
+Two-byte SPI and arbitrary-gap I2C scratch proof experiments each passed safety,
+covers and a real fault control, but maintained reruns hit tool budgets. Kept
+I2C wait-state changes in ignored build prototypes and retained the accepted
+fixed-prefix runner unchanged. Added optional two-byte generation to the SPI
+runner, kept it out of required CI, and reran the default one-byte proof/covers/
+control successfully. Generator tests caught a word-count shadowing mistake in
+the draft; corrected names and checked both generated proof problems. No expanded
+L5b acceptance is claimed from the intermittent experiments.
+
+Expanded our separate functional matrix with arbitration and pad-reset jobs.
+Prepared a freeze-readiness report identifying every remaining exit obligation.
+Local final checks: 208 helper/model tests pass, workflow shell syntax passes,
+repository audit and whitespace checks pass. Physical inputs and official
+workflows match the qualified baseline; no unpushed hardware changes. Publishing
+verified groups uses the user's standing commit/push approval. Phase 4 stays
+3/9, with no newly ticked compound item. Next: collect the arbitration qualified
+replay and fresh CI, then finish remaining toggle/program-proof composition
+before selecting the freeze revision and running official GDS/Basys 3 on it.

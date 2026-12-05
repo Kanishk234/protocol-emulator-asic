@@ -1,0 +1,48 @@
+{
+  "verilator": {
+    "passed": 1,
+    "xml_sha256": "20b17a9dd1a1dbc7c0c43ad071b36c297a10f69a5b02acddde285819f0c245a3",
+    "log_sha256": "dd461089966835f61ad12ada63555c7ae16cadda5f7f669d5491ab8595d792ca"
+  },
+  "icarus": {
+    "passed": 1,
+    "xml_sha256": "72d98ec54fb6dbe951e8f850bd5dfe9496b2838ea51381a2a8126686a0ff0127",
+    "log_sha256": "95f12f78b5007b4ddd760b6606d5ae95f75b40c892d4a4b6ecbe2ec1240d5cdf"
+  },
+  "reset_toggle_directions": [
+    {
+      "metadata": {
+        "f": "/home/younix/protocol-emulator-asic/test_internal/pins/../../src/trw_pins.v",
+        "l": "23",
+        "n": "26",
+        "t": "toggle",
+        "page": "v_toggle/trw_pins",
+        "o": "rst_n:0->1",
+        "h": "trw_pins"
+      },
+      "hits": 2
+    },
+    {
+      "metadata": {
+        "f": "/home/younix/protocol-emulator-asic/test_internal/pins/../../src/trw_pins.v",
+        "l": "23",
+        "n": "26",
+        "t": "toggle",
+        "page": "v_toggle/trw_pins",
+        "o": "rst_n:1->0",
+        "h": "trw_pins"
+      },
+      "hits": 1
+    }
+  ],
+  "coverage_sha256": "861e74872260896f1f77576c85e65269b633cfc9570e17086dae83d820cd9dfb",
+  "source_sha256": {
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "test_internal/pins/Makefile": "83a6ab02343a5eba15d76fb2324325225e18f7954bc34d286cb1220c3022d0a6",
+    "test_internal/pins/test_reset_recovery.py": "22eb7a8009fb927817011c84ba40304d26f9ab7d341a3befe8ffc1f8cb99e0a2"
+  },
+  "scope": "Directed live-owner reset/release on both RTL simulators; both reset toggle directions in the additional Verilator run. Baseline counters are not merged or removed.",
+  "phase4_gate_complete": false
+}

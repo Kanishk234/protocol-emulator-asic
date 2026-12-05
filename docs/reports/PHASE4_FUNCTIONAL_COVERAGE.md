@@ -64,7 +64,10 @@ At `6d07380`, both Verilator jobs passed; both Icarus jobs failed before
 simulation because the CAD Suite bundled library could not load hosted Python.
 The correction installs and explicitly selects system Icarus, matching the
 existing unit CI setup. The six-job follow-up [47424011141](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47424011141)
-passed at `c92e59d`. New checks need their own CI result after publication.
+passed at `c92e59d`. The expanded sixteen-job follow-up
+[47462612158](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47462612158)
+passed at `b7e2746`, including both simulators for all new SPI/UART matrices.
+The subsequent arbitration and pad-reset additions need their own CI result.
 
 
 The pin collector replays all 60 existing full-unit oracle cases and adds a
@@ -85,3 +88,28 @@ installed Verilator runtime's `combineHier` and coverage writer explicitly
 combine counts unless `forcePerInstance` is enabled. The existing data did not
 enable it. Collector tests preserve distinct native groups and expose collapsed
 hierarchy rather than inferring unrecorded instance activity.
+
+## Structural zero-counter classification
+
+A [source-bound classifier](phase4_toggle_gap_classification.json) now accounts
+for every zero direction counter, retaining all unresolved points. Exact rules
+identify the ALU extraction mask's always-one bit, six constant padding bits in
+each host port-status word, reserved host-pad outputs/owners, and the pad-owner
+invariant. No zero counter is changed to a hit or removed from the denominator.
+
+| Run | Zero directions | Classified structural/invariant points | Still unresolved |
+|---|---:|---:|---:|
+| chip | 3,800 | 125 | 3,675 |
+| pin-full | 1,473 | 0 | 1,473 |
+| pin-lean | 1,395 | 0 | 1,395 |
+| host | 694 | 124 | 570 |
+| lane | 677 | 1 | 676 |
+| pins | 17 | 16 | 1 |
+
+The remaining baseline `pins` point is reset reassertion. A separate
+[live-owner reset witness](phase4_pad_reset_witness.json) passes under Icarus
+and Verilator, and its additional coverage records both reset directions.
+It checks that reset releases an actively driven pad and restores owner `none`.
+The original dataset stays intact; this targeted result does not close the
+remaining chip, pin-unit, host or lane toggle gaps. Disabled-feature signals
+are not automatically excluded merely because the lean unit was tested.

@@ -23,7 +23,9 @@ words, UART 8E1 TX/RX at four baud settings, the actual default images and
 legacy 8N1 RX endpoint bursts pass both RTL simulators and the qualified
 netlist. These additions do not alter the original 55-case baseline inventory.
 
-I2C controller arbitration-loss handling remains unimplemented. D-048's proposed
+A separate [write-side arbitration prototype](PHASE4_I2C_ARBITRATION.md) now
+passes model and both RTL simulators. Its qualified-netlist replay and review
+against the full controller matrix remain pending. D-048's proposed
 scope change is not treated as an approved removal of that requirement. The
 wider functional matrix and combined coverage gate remain open. New UART 8E1
 simulation results do not extend the default 8N1 formal theorem. No RTL change

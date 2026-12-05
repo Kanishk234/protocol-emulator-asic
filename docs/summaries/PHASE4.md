@@ -36,7 +36,9 @@ not complete arbitrary-transaction SPI/I2C proofs.
 ## What remains
 
 The wider [protocol matrix audit](../reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md)
-retains I2C controller arbitration-loss handling as an unimplemented item.
+now links a separate write-side arbitration prototype with passing model and
+both RTL simulators; its qualified-netlist replay and full matrix review remain
+pending.
 Finish that coverage and the remaining toggle-gap review. Exported chip toggle
 counts include merged hierarchy groups; they are not per-instance closure.
 
@@ -48,7 +50,8 @@ remain open until their complete stated scopes pass.
 Then choose the freeze commit, require all applicable CI plus official GDS and
 Basys 3 on it, record the final physical results, and publish the freeze tag,
 release artifacts and viewer. New verification CI must pass after publication;
-the prior main revision c92e59d has all seven push workflows green.
+expanded formal and all sixteen functional jobs pass at b7e2746; its unit
+workflow is still finishing. Further additions need fresh CI.
 
 **Takeaway:** substantial verification and firmware coverage now pass on the
 same qualified hardware; the remaining program-proof and coverage obligations

@@ -809,3 +809,26 @@ A new preflight rejects mismatched physical inputs, netlists or any model before
 acceptance; five tests include the older-cache failure. Correct-model replays
 use separate output paths, preserving the rejected diagnostics. No signoff
 setting, hardware source or official workflow changed.
+
+### December 4 — Arbitration draft did not enforce STOP-to-START bus-free time
+
+A queued retry could lower SDA too soon after the winner's STOP. The first draft
+advanced a stale pin cursor with GAP; a later SYNC then re-anchored immediately,
+cancelling the intended wait. Pin-level capture assertions caught the short
+interval. Recovery now re-anchors before a timed released level and waits for
+its completion through output handshakes. All eight loss positions at both
+settings pass model and both RTL simulators, with measured tBUF and independent
+recovery decoding. Qualified gate replay remains pending. This affects only the
+new firmware draft, not the qualified RTL or original controller image.
+
+### December 4 — Multiword proof draft shadowed its word-count parameter
+
+The SPI runner extension reused `words` for compiled slot/constant values. The
+native two-byte harness was generated, but the later cover-depth branch saw a
+list instead of the requested count. Generator review caught the retained
+single-byte cover depth before publication. Separate `slot_words`/`word_values`
+names preserve the requested count. Two tests build the real one/two-byte
+problems without launching a solver and check sample counts, input shape and
+cover depth. The existing one-byte proof, covers and wrong-bit control pass
+again. The optional two-byte maintained rerun is still timing out and is not a
+new required CI gate or a completed L5b claim.

@@ -5,6 +5,7 @@ One host byte, at most one competing receive EVENT, continuously selected target
 This closes the service-to-TX boundary; arbitrary transactions remain separate.
 """
 import json
+import argparse
 from pathlib import Path
 import shutil
 import sys
@@ -62,8 +63,8 @@ DRIVER='''
 '''
 
 
-def main():
-    out=ROOT/'build/formal_spi_program';out.mkdir(parents=True,exist_ok=True)
+def main(words=1):
+    out=ROOT/('build/formal_spi_program_burst' if words==2 else 'build/formal_spi_program');out.mkdir(parents=True,exist_ok=True)
     rtl=['trw_lane.v','trw_alu.v','trw_chan_prod.v','trw_chan_port.v',
          'trw_pin_tx.v','trw_sync.v','trw_defs.vh','trw_assert.vh']
     inputs=['src/'+p for p in rtl]+['programs/spi_target.trw','tools/tripwire_spec.py',
@@ -97,23 +98,55 @@ def main():
         if tx.count(old)!=1:raise ValueError('Changed TX composition anchor: '+old)
         tx=tx.replace(old,new)
     source=HARNESS.replace('module protocol_service','module spi_program')
+    if words==2:
+        source=source.replace('reg [7:0] value;', 'reg [15:0] value;')
+        source=source[:source.index('    reg tracking=0')]+"""
+    reg [1:0] delivered=0;
+    reg previous_seq=0;
+    always @(posedge clk) if(running) begin
+        assert(!mem_en);
+        if(publish!=0) assert((producer_free & publish)==publish);
+        previous_seq<=seq[0];
+        if(valid[0] && seq[0]!=previous_seq) begin
+            assert(delivered<2);
+            assert(tokens[17:0]=={`TRW_TAG_DATA,4'h7,4'd0,
+                (delivered==0 ? value[15:8] : value[7:0])});
+            delivered<=delivered+1'b1;
+        end
+    end
+endmodule
+"""
+
     values=dict(PUBLISH='{clock==2,competition && clock==2}',
         TOKENS="{{`TRW_TAG_DATA,8'd0,value},{`TRW_TAG_EVENT,16'd0}}",STATE="16'd0",
         WANT="1'b1",START='available[1]',BOUND='3',
         EXPECTED="(16'h7000 | {8'd0,value})",TARGET="1'b1",ENTRY='',COVERS='')
+
+    if words==2:
+        values['PUBLISH']="{(clock==2 || clock==12),competition && clock==2}"
+        values['TOKENS']="{{`TRW_TAG_DATA,8'd0,(clock==2 ? value[15:8] : value[7:0])},{`TRW_TAG_EVENT,16'd0}}"
     for key,value in values.items():source=source.replace('@'+key+'@',value)
     anchor=".out_all_taken(2'b11)"
     if source.count(anchor)!=1:raise ValueError('Changed native output boundary')
     source=source.replace(anchor,".out_all_taken({1'b1,tx_last==seq[0]})")
     driver=DRIVER.replace('@CFG@',f"352'h{cfg:088x}").replace('@TX@',tx)
+    if words==2:
+        driver=(driver.replace('reg [3:0] samples=0;', 'reg [4:0] samples=0;')
+            .replace('samples<8','samples<16').replace('samples==8','samples==16')
+            .replace('value[7-samples]','value[15-samples]')
+            .replace("value==8'hA5", "value==16'hA55A")
+            .replace("value==8'h5A", "value==16'h5AA5")
+            .replace('reg [7:0] sample_age=0;', 'reg [3:0] sample_age=0;')
+            .replace('sample_age!=255','sample_age!=15'))
+
     if source.count('endmodule')!=1:raise ValueError('Changed compiled-lane harness boundary')
     source=source.replace('endmodule',driver+'\nendmodule')
     native=out/'native';native.mkdir(exist_ok=True)
     for name in rtl:shutil.copyfile(ROOT/'src'/name,native/name)
     (native/'program.sv').write_text(source)
-    words=[int(w,0) for w in lane['slots']]+[0]*(12-len(lane['slots']))
-    for file,words,width in [('slots',words,14),('regs',lane['regs'],4),('k',lane['k'],4)]:
-        (native/(file+'.hex')).write_text(''.join(f'{w:0{width}x}\n' for w in words))
+    slot_words=[int(w,0) for w in lane['slots']]+[0]*(12-len(lane['slots']))
+    for file,word_values,width in [('slots',slot_words,14),('regs',lane['regs'],4),('k',lane['k'],4)]:
+        (native/(file+'.hex')).write_text(''.join(f'{w:0{width}x}\n' for w in word_values))
     config='''[tasks]
 safety proof
 reachable cover
@@ -132,6 +165,7 @@ opt -fast
 setundef -anyseq
 [files]
 '''+ '\n'.join(rtl)+'\nprogram.sv\nslots.hex\nregs.hex\nk.hex\n'
+    if words==2:config=config.replace('cover: depth 64','cover: depth 100')
     (native/'proof.sby').write_text(config)
     results={}
     for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
@@ -147,14 +181,25 @@ setundef -anyseq
     (fault/'proof.sby').write_text(control)
     results['wrong_bit']=run('proof.sby',fault,'safety',out/'control','FAIL','smtbmc z3')
     if before!={p:sha(ROOT/p) for p in inputs}:raise ValueError('SPI composition source changed')
-    (out/'result.json').write_text(json.dumps(dict(source_sha256=before,results=results,
-        compiler_report=report,pin_registers=image['pin_regs']['U1'],scope='Compiled SPI L0 '
+    scope_override=('Two host bytes publish at running clocks 2 and 12, with at most one '
+        'competing RX EVENT at clock 2. Native compiled lane/input/output/TX/SCK '
+        'composition checks all 16 external MISO sample bits. Continuously selected, '
+        'HOST_OUT ready; first sample >=8 clocks after first HOST_IN publication, '
+        'high/low phases >=2 clocks. No arbitrary-length/CS/owner/analog claim.'
+        if words==2 else None)
+    result=dict(source_sha256=before,results=results,
+        words=words,compiler_report=report,pin_registers=image['pin_regs']['U1'],scope='Compiled SPI L0 '
         'plus native input producers/ports, native output consumer and native U1 TX/SCK '
         'synchronizer. One host byte, at most one competing RX EVENT, ready HOST_OUT, '
         'continuously selected target. First external sample >=8 clocks after HOST_IN '
         'publishes, SCK high/low >=2 clocks. Arbitrary transactions, physical host SPI, '
         'full routing/select/owner logic and analog pad timing remain separate.',
-        phase4_gate_complete=False),indent=2)+'\n')
+        phase4_gate_complete=False)
+    if scope_override:result['scope']=scope_override
+    (out/'result.json').write_text(json.dumps(result,indent=2)+'\n')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--words',type=int,choices=[1,2],default=1)
+    main(parser.parse_args().words)

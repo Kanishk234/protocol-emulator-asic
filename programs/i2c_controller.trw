@@ -3,7 +3,7 @@
 #     EVENT data[15]=0  START (repeated if the bus is ours)    EVENT data[15]=1  STOP
 #     DATA byte         write it; the ACK bit comes back       CTRL data[0]=n    read a byte, answer ACK (0) / NACK (1)
 program i2c_controller
-param PERIOD = 124                      # SCL period in clocks (124 ~ 400 kHz at 50 MHz)
+param PERIOD = 130                      # 65-clock low phase meets Fast-mode tLOW; <=400 kHz at 50 MHz
 const LEVEL0 = 0x1000
 const LEVEL1 = 0x1800
 const LEN8 = 0x7000                     # DATA: 8-bit length tag

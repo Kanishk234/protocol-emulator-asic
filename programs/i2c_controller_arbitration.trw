@@ -11,7 +11,7 @@ const WAIT_RISE = 0x7001
 const SAMPLE = 0x8000
 const GAP = 0x4000
 pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 txmode=level rxmode=off rx_nbits=1 ev_edge=both ev_qual=1
-pin U1: pin_a=uio1 pin_b=uio0 od=true idle=1 txmode=level
+pin U1: pin_a=uio1 pin_b=uio1 od=true idle=1 txmode=level
 own uio0 U0
 own uio1 U1
 connect L0.I0 <- HOST_IN
@@ -34,10 +34,16 @@ lane L0:
     slot: when NEXT, f0 == 1, rb == 0 do CALL ack <- zero then ACK
     slot: when ACK, I1 is DATA do MOV O1 <- I1, deq then BUSY
 routine start:
-    load16 r3, WAIT_FALL
-    out O1, r3, CTRL
     load16 r3, LEVEL0
     out O0, r3, CTRL
+    # Let a scheduled SDA fall finish before starting SCL's hold-time timer.
+    ldi r3, 0
+    out O0, r3, DATA
+    out O0, r3, DATA
+    load16 r3, 0x5000
+    out O1, r3, CTRL
+    load16 r3, GAP | PERIOD // 2
+    out O1, r3, CTRL
     ret
 routine first:
     ldi r2, 8
@@ -54,6 +60,8 @@ routine first:
     load16 r3, SAMPLE | PERIOD // 4
     out O0, r3, CTRL
     load16 r3, LEVEL1 | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, WAIT_RISE
     out O1, r3, CTRL
     load16 r3, GAP | PERIOD // 2
     out O1, r3, CTRL
@@ -73,6 +81,8 @@ routine bit:
     out O0, r3, CTRL
     load16 r3, LEVEL1 | PERIOD // 2
     out O1, r3, CTRL
+    load16 r3, WAIT_RISE
+    out O1, r3, CTRL
     load16 r3, GAP | PERIOD // 2
     out O1, r3, CTRL
     ret
@@ -89,6 +99,8 @@ routine ack:
     out O0, r3, CTRL
     load16 r3, LEVEL1 | PERIOD // 2
     out O1, r3, CTRL
+    load16 r3, WAIT_RISE
+    out O1, r3, CTRL
     load16 r3, GAP | PERIOD // 2
     out O1, r3, CTRL
     ret
@@ -104,6 +116,9 @@ routine stop:
     load16 r3, LEVEL1 | PERIOD // 2
     out O1, r3, CTRL
     load16 r3, LEVEL1 | PERIOD // 2
+    out O0, r3, CTRL
+    # Keep a queued START behind STOP and a full bus-free interval.
+    load16 r3, GAP | PERIOD
     out O0, r3, CTRL
     ret
 

@@ -1,0 +1,35 @@
+# UART 8E1 using existing general instructions and pin units.
+# TX=uo0, RX=ui0; L0 builds frames and L1 checks framing/even parity.
+# Host input is a byte; host output is DATA byte or ERR raw 11-bit frame.
+program uart_even_parity
+param BAUD = 115200
+const PERIOD = 50000000 / BAUD
+const STOP = 0x400
+
+pin U0: pin_a=uo0 txmode=shift nbits=11 period=PERIOD idle=1
+pin U1: pin_a=ui0 rxmode=shift_rx nbits=11 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+connect L1.I0 <- U1.rx
+connect HOST_OUT <- L1.O1
+
+lane L0:
+    K0 = STOP
+    K1 = STOP | 0x200
+    states TX BUILD SEND
+    slot: when TX, I0 is DATA     do PAR none <- I0 -> f0          then BUILD
+    slot: when BUILD, f0 == 0     do MOVB r1 <- zero, K0           then SEND
+    slot: when BUILD, f0 == 1     do MOVB r1 <- zero, K1           then SEND
+    slot: when SEND, I0 is DATA   do SHOR O0 <- I0, f=0x11, deq    then TX
+
+lane L1:
+    K0 = 0x401
+    K1 = 0x400
+    states RX FRAME PARITY
+    slot: when RX, I0 is DATA          do CMPM none <- I0, mask K0 val K1 -> f0    then FRAME
+    slot: when FRAME, f0 == 0          do MOV O1 <- I0, tag ERR, deq                then RX
+    # With start=0 and stop=1 checked, correct 8E1 has odd total frame parity.
+    slot: when FRAME, f0 == 1          do PAR none <- I0 -> f0                  then PARITY
+    slot: when PARITY, f0 == 0         do MOV O1 <- I0, tag ERR, deq                then RX
+    slot: when PARITY, f0 == 1         do EXT O1 <- I0, f=0x71, deq                  then RX

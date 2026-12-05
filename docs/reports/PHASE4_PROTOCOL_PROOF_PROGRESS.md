@@ -45,3 +45,12 @@ Positive PDR and reachable covers pass again before each control runs. The
 write prefix state is taken from the compiled XFER state, not a duplicated
 numeric state encoding. These controls check the output-value assertions;
 they do not discharge the remaining wire-level composition obligations.
+
+
+Further [native composition work](PHASE4_PROTOCOL_COMPOSITION.md) now connects
+SPI lane output to the real TX consumer, and I2C START processing to the real
+multicast guard and both lanes for a fixed prefix. A separate native L1 lemma
+proves immediate delimiter consumption despite routine activity/backpressure.
+The [UART conditional subproperty](PHASE4_UART_ACCEPTANCE.md) is accepted under
+its stated premises. These results leave the remaining SPI/I2C transaction
+composition obligations explicit.

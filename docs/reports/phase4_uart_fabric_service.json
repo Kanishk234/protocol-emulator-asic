@@ -12,7 +12,7 @@
     "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
     "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
     "scripts/formal_uart_program_service.py": "ca8fce873aacd97376641339d34be34daac8074afdec13dfbbe35f76dfe037c7",
-    "scripts/formal_uart_fabric_service.py": "03c4b094cd5e4464751d3fbfad4851d238a0605d6b4c70073bef333f9cbaff73",
+    "scripts/formal_uart_fabric_service.py": "2a060adbeb4971430d318c727e67a9d2184c22c17e12efb3794e8cbd50d89134",
     "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
     "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
     "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
@@ -55,16 +55,16 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 7.042,
-      "log_sha256": "dc29ba45e55594e016fff17cb56f1d9380ee629a84ac6e4ef0c10b7f08373e4a",
+      "seconds": 7.141,
+      "log_sha256": "6e6f94fd7e412c9dcab3fb79c4a6645e70b0e2d312c4baaf57edf344fa020bd2",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 10.268,
-      "log_sha256": "f5874ed335c0a22103bf598e998d421c091fb10f489bf9a959c592fea81d5611",
+      "seconds": 10.111,
+      "log_sha256": "c4f44105c393a65967a6e2116de865bd7baaccefa286a45faa74a710b65a68df",
       "engine": "smtbmc z3",
       "cover_steps": [
         18,
@@ -72,19 +72,19 @@
         19
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "25dc9693a4219a3be4e5ba0d35cdfb123acc53511b262b8340c8bb5dae370bac",
-        "engine_0/trace1.vcd": "ad872def8c419729d18ee1fb397e499d4f070a34489798031eaa186432433c67",
-        "engine_0/trace2.vcd": "1a1c13299bc2995e17a450aed1841f5efcef85d6651e7f35f809967ad78a3b7d"
+        "engine_0/trace0.vcd": "cea2bc85ad74d48c4bf0c6acbcbca4d0e6ff37d09af0647ff7b879b05fe4a93d",
+        "engine_0/trace1.vcd": "94acd127562804834e2bcc6db1d429e27ae6acf9c56cfdce019b5d2e27ad4d3d",
+        "engine_0/trace2.vcd": "711a98f5f4447427bb72223bb0594ac7b377feb72d853dfe3924fbc8862fc7f7"
       }
     },
     "wrong_accept_mask": {
       "status": "FAIL",
-      "seconds": 7.027,
-      "log_sha256": "04ee8ab3a26041149b65c3974dc810136779e735bb5430d44f6d2d02dba9e50f",
+      "seconds": 6.565,
+      "log_sha256": "602a0dca874d6fc759f61f1aefa06f0ef88978fd8668fae94633a01e6346d0ac",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "7284f1a9edec734ce75c0241a7b143e584c6ff101d7bd4c598df26ac27a231d1"
+        "engine_0/trace.vcd": "4a12566e986681df07cd5297dafa39ce2d99edf02c2d67fdbcc7bbfe41585219"
       }
     }
   },
@@ -122,6 +122,7 @@
     "0000",
     "0000"
   ],
+  "minimum_boot_for_arrival": 3,
   "scope": "Compiled receive-only UART L0 with native full fabric, U1 RX producer and HOST_OUT consumer. Arbitrary raw frames >=9 clocks apart; previous reply consumed before next arrival. Registered host-read pulses may stall arbitrarily between replies. No always-ready host assumption. RX timing and physical host SPI remain separate obligations.",
   "phase4_gate_complete": false
 }

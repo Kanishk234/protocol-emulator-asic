@@ -11,7 +11,7 @@ Never claim: zero latency, sub-ns timing, USB/Ethernet support, real-hardware te
 
 | # | Claim | Evidence (check ID, run, file) | Status | Blind spot |
 |---|---|---|---|---|
-| 1 | The chip RTL runs `programs/uart.trw`, `spi_controller.trw` and `i2c_controller.trw` loaded through its SPI host link: UART TX at 9600, 115200 and 1 Mbaud, UART RX at 115200 and 460800 baud with framing errors reported, SPI controller mode 0 at 1, 5 and 8.3 MHz, I2C controller at 100 kHz, ~400 kHz and 1 MHz with clock stretching (up to longer than an SCL period), NACK and repeated START | L3 on `trw_chip` through the pins (`test_internal/chip/test_l3.py`), each against a reference model (`tools/protomodels`) **and** sigrok's decoder; RTL and the Yosys gate-level netlist (TT Icarus 13), 2026-09-27, local runs (WORKLOG) | simulated only | Matching R4 hardened netlist passed the required four cases in run 36952644578 and expanded 22-case suite in run 37144286224 (GDS 36799356107, candidate 3393eea); no hardware or slow-corner timing closure. Main TT top is not switched (D-047). Not covered (the shipped programs do not implement them, D-048): UART parity, SPI modes 1–3 and 16-bit, I2C arbitration loss. Continuous UART RX above ~460 kbaud overruns (see Known limits) |
+| 1 | The chip RTL runs `programs/uart.trw`, `spi_controller.trw` and `i2c_controller.trw` loaded through its SPI host link: UART TX at 9600, 115200 and 1 Mbaud, UART RX at 115200 and 460800 baud with framing errors reported, SPI controller mode 0 at 1, 5 and 8.3 MHz, I2C controller at 100 kHz, ~400 kHz and 1 MHz with clock stretching (up to longer than an SCL period), NACK and repeated START | L3 on `trw_chip` through the pins (`test_internal/chip/test_l3.py`), each against a reference model (`tools/protomodels`) **and** sigrok's decoder; RTL and the Yosys gate-level netlist (TT Icarus 13), 2026-09-27, local runs (WORKLOG) | simulated only | Matching R4 hardened netlist passed the required four cases in run 36952644578 and expanded 22-case suite in run 37144286224 (GDS 36799356107, candidate 3393eea); no hardware or slow-corner timing closure. Main TT top is not switched (D-047). These legacy programs omit UART parity, SPI modes 1–3/16-bit and I2C arbitration loss (D-048). Separate Phase 4 firmware has its own evidence below; it does not change this historical result. Continuous UART RX above ~460 kbaud overruns (see Known limits) |
 
 | 2 | The expanded22-case L3 protocol suite passes on the SRAM-buffer trial's final routed netlist | [Run37499559483](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/37499559483); downloaded JUnit22cases/0failures/0errors/0skips; scenarios in `test_internal/chip/test_l3.py` | simulated only | Specific scenarios, not exhaustive conformance or simultaneous operation; no SDF, silicon or timing-closure claim |
 | 3 | The SRAM-buffer2/4 trial has extracted slow setup WS−1.385050335848ns and positive hold WS at all three measured corners | [Extracted diagnostic37499559422](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/37499559422), after route37490897034; PHASE2_INDEPENDENT_TIMING_SCREENS.md | tested | Still fails setup; split diagnostic is not official complete GDS signoff; applies to this exact2/4 physical trial, not frozen3/6 |
@@ -559,3 +559,26 @@ SCL-high controls are rejected with concrete traces. This assumes a ready
 one-bit command in the preceding high phase and continuous selection. It does
 not prove program delivery, guard/memory service, pad timing or complete I2C
 L5b. See the [report](reports/PHASE4_I2C_ACK_HOLD.md).
+
+
+## Phase 4 additional firmware and proof scope
+
+The [new firmware matrix](reports/PHASE4_FIRMWARE_MATRIX.md) is simulated on the
+unchanged core: SPI controller modes 0–3 with 8/16-bit words at the tested clock
+settings, and UART 8E1 TX/RX at four baud settings. Both RTL simulators and the
+exact qualified official netlist pass with independent decoding. These are
+finite tests without SDF or lab hardware; no maximum-rate or sustainable
+1 Mbaud host-throughput claim is made. I2C arbitration handling remains open.
+
+The [default 8N1 UART no-overrun subproperty](reports/PHASE4_UART_ACCEPTANCE.md)
+is accepted under its explicit receive-only and host-drain premises. It does
+not cover the separate 8E1 image. SPI/I2C composition results remain scoped
+lemmas; the combined Phase 4 L5b gate is open.
+
+AI assistance: Codex drafted the new firmware, protocol edge/parity test oracles,
+formal harnesses and evidence helpers. The protocol oracles follow the framing
+and CPOL/CPHA definitions and are checked against external sigrok decoders.
+The same assistant authored these additions; they are not independent human
+reviews or a third independently authored chip model. Existing RTL and tripsim
+implementations were not edited during this work. Fault controls and detected
+firmware/test-reporting issues are recorded in BUGS.

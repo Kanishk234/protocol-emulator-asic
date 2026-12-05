@@ -66,15 +66,16 @@ The formal bound uses the stronger no-HOST_IN/host-drain-before-next-frame premi
 does not contradict that conservative result. It must not be presented as an
 unconditional compiler guarantee.
 
-## Remaining UART obligation
+## Conditional UART acceptance
 
-The source-bound proof chain still needs acceptance review and fixed-config
-wire-frame reachability/sampling evidence before crediting UART L5b. The native
-receiver is included in the cadence lemma; the pad synchronizer and physical host implementation are abstracted at their
-documented interfaces. The native full fabric and registered HOST_OUT consumer
-are included in the service lemma. Nine-clock token spacing is not a measured baud limit. Simultaneous
-TX traffic and a host that misses the drain deadline are outside the proven environment. I2C and SPI
-program proofs remain separate; the Phase 4 L5b exit item stays unchecked.
+The source-bound chain and fixed-config full-chip wire witness now pass the
+[conditional acceptance review](PHASE4_UART_ACCEPTANCE.md). The startup lemma
+explicitly proves three quiet clocks to cover full-fabric initialization.
+The native receiver is included in cadence; the full fabric and registered
+HOST_OUT consumer are included in service. Nine-clock spacing is not a measured
+baud limit. Simultaneous TX, missed host-drain deadlines and analog effects are
+outside the theorem. The new 8E1 firmware is not covered by this 8N1 proof.
+I2C/SPI program obligations remain open, so the combined L5b exit stays unticked.
 
 ## Reproduce
 

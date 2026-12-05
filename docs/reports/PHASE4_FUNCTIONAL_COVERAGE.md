@@ -27,18 +27,21 @@ source inputs and raw artifact hashes. Reserved DST7
 and BSEL3 encodings remain in the encoded cross and exercise their defined
 alias behavior. This is coverage of the specified field cross, not every
 possible instruction sequence. Channel checks use HOST_IN; producer stall
-is not credited as RX overrun. SRAM rotation and protocol-specific
-functional group accounting still needs completion. No combined coverage gate
+is not credited as RX overrun. The [rotation collector](PHASE4_ROTATION_COVERAGE.md)
+now observes all eight native requester combinations under both simulators.
+The wider protocol matrix and remaining toggle review still need completion. No combined coverage gate
 completion is claimed.
 
 ## Native toggle review
 
-This table keeps each run and hierarchical/parameterized bit identity separate.
-A transition in one instance cannot supply a missing direction in another.
+This table preserves each native hierarchy/parameter group and each run.
+Verilator already collapses some physical instances into wildcard hierarchy
+groups. Both directions in a collapsed group can come from different instances;
+these totals must not be called per-instance toggle closure.
 Initialization transitions are included; these counts alone do not establish
 functional exercise or closure.
 
-| Simulation | Direction points hit / total | Bits with both directions / total |
+| Simulation | Direction points hit / total | Native groups with both directions / total |
 |---|---|---|
 | chip | 22512 / 26312 | 11224 / 13156 |
 | pin-full | 5953 / 7426 | 2943 / 3713 |
@@ -55,11 +58,13 @@ declare this review complete. The separate source-line target is met at
 
 Run the collectors by selecting `COCOTB_TEST_MODULES=test_functional_coverage`
 in `test_internal/lane` or `test_internal/chan`. The separate
-`phase4-functional` workflow now prepares six block/simulator combinations.
+`phase4-functional` workflow is being expanded with rotation and the new firmware
+matrices under both simulators.
 At `6d07380`, both Verilator jobs passed; both Icarus jobs failed before
 simulation because the CAD Suite bundled library could not load hosted Python.
 The correction installs and explicitly selects system Icarus, matching the
-existing unit CI setup. The six-job follow-up CI result remains required.
+existing unit CI setup. The six-job follow-up [47424011141](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47424011141)
+passed at `c92e59d`. New checks need their own CI result after publication.
 
 
 The pin collector replays all 60 existing full-unit oracle cases and adds a
@@ -70,3 +75,13 @@ An incomplete, skipped, unexpectedly failing or changed oracle inventory is
 rejected. Commands merely taken and ignored in the wrong mode earn no TX bin.
 The coverage records are observations of these passing tests, not independent
 protocol correctness proofs or extra unique line-coverage testcases.
+
+
+The chip dataset contains 12,482 direction points with wildcard hierarchy names.
+Its counts are aggregate groups, not resolved physical-instance counts. The five
+component datasets have no wildcard hierarchy points. Reclassification preserves
+all raw counters and zero-hit points; no missing direction is removed. The
+installed Verilator runtime's `combineHier` and coverage writer explicitly
+combine counts unless `forcePerInstance` is enabled. The existing data did not
+enable it. Collector tests preserve distinct native groups and expose collapsed
+hierarchy rather than inferring unrecorded instance activity.

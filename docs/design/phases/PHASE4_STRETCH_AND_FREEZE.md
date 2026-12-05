@@ -34,10 +34,12 @@
    - I2C target ACK/NACK setup before the corresponding SCL rising sampling edge (400 kHz and 1 MHz profiles), with the level held through SCL-high; SDA transitions during high must match intended START/STOP conditions (D-198);
    - UART RX: no OVERRUN at the configured baud with back-to-back frames;
    - SPI target: MISO bit valid at the controller's sample edge.
+   - Default 115200-baud 8N1 UART subproperty accepted locally under explicit receive-only/host-drain premises; [source-bound acceptance](../../reports/PHASE4_UART_ACCEPTANCE.md). The separate new 8E1 image is outside that theorem. SPI/I2C [composition prerequisites](../../reports/PHASE4_PROTOCOL_COMPOSITION.md) pass within their stated scopes; the combined exit item stays open.
 7. Compare each against the `tripc` report. Log any mismatch in `BUGS.md` and fix it.
 
 ### 2.3 Coverage closure
 8. Run the functional covergroups from `VERIFICATION.md` §7 and fill the holes with directed or random tests.
+   - Lane/scheduler, channels, pins and all eight native SRAM requester combinations now meet their targets; [functional report](../../reports/PHASE4_FUNCTIONAL_COVERAGE.md), [rotation receipt](../../reports/phase4_rotation_coverage.json). Separate SPI mode/word-size and UART parity firmware pass the [extended matrix](../../reports/PHASE4_FIRMWARE_MATRIX.md) on unchanged RTL and the qualified netlist. The wider protocol matrix, including I2C arbitration, and remaining toggle review are still open.
 9. Verilator line/toggle coverage ≥ 95% line; explain every gap in the report.
    - December 4 baseline: 55/55 full-chip cases pass, with 92.71% basic-block line coverage. With 137 passing component cases, combined coverage is 984/987 (99.70%), with all three remaining lines explained. Evidence: [coverage report](../../reports/PHASE4_COVERAGE_BASELINE.md). Functional covergroups and toggle review remain open; the exit item below is not ticked.
 10. Long L2 lockstep: ≥ 10⁸ compared clocks, zero divergences (nightly workflow).

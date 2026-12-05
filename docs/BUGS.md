@@ -756,3 +756,56 @@ selected, matching the existing unit CI environment. Failed logs are printed on
 step failure as well as uploaded. Local system-Icarus and Verilator lane/channel
 and full-pin checks pass; follow-up remote CI is required. Official workflows
 and hardware are unchanged.
+
+### December 4 — UART composition startup premise needed an explicit third quiet clock
+
+The full-fabric UART service fixture initializes through boot 3, while the
+receiver cadence lemma explicitly guaranteed only two quiet startup clocks.
+Review caught this missing premise link; no native receiver failure was observed.
+The receiver actually needs much longer to complete its configured frame. Its
+lemma now explicitly proves three quiet clocks, and both composition and the new
+acceptance checker reject a weaker startup guarantee. The complete native proof
+chain, negative controls and full-chip 256-frame witness pass again. See
+[UART acceptance](reports/PHASE4_UART_ACCEPTANCE.md).
+
+### December 4 — Native Verilator toggle export had already merged instances
+
+The initial toggle review preserved exported hierarchy keys but described them
+as physical-instance identities. The raw chip data contains wildcard names such
+as `g_unit[*]`. Inspection of the installed runtime's coverage writer and
+`combineHier` shows that it merges counts across instances unless per-instance
+export is forced. Counts were correct; the scope description was too strong.
+The report now calls these native groups, records 12,482 wildcard direction
+points in the chip dataset, and makes no per-instance closure claim. Component
+datasets have no wildcard points. Tests reject cross-group direction pooling
+and explicitly identify collapsed groups. No counter or gap was removed; line
+coverage is unaffected.
+
+### December 4 — SPI firmware draft needed a completion barrier and RX selection
+
+The new multi-mode/word-size firmware draft passed its payload checks but a
+prequeued CS change could run before the final clock edge in CPHA=0 modes. A
+model assertion caught the non-idle clock at CS rise. A SYNC token on the shared
+output now waits behind the native clock burst before the next word/CS command;
+removing that barrier in a scratch image reproduces the assertion failure.
+
+Native simulation then caught a mode-3-only receive shift: RX counted the
+startup transition to idle-high before CS asserted. The model's direct image
+load did not expose that native live/ownership sequence. RX is now qualified by
+CS, and all mode/word-size cases pass on both RTL simulators. Qualified-netlist
+replay is tracked separately. The independent edge oracle and expected payloads
+were retained. These are new firmware initialization/ordering fixes; baseline
+RTL and the original controller program are unchanged.
+
+### December 4 — First local gate replay selected an older cell-model cache
+
+The new SPI matrix passed with the correct official netlist but an older local
+standard-cell Verilog cache. Post-run hash comparison found the model differed
+from the qualified replay; that result was not accepted. Stopped only the
+follow-up UART GL process using the same mismatched cache. Downloaded the exact
+PDK revision recorded by the qualified replay and checked both standard-cell
+and UDP hashes, plus both SRAM behavioral models and the official netlist.
+A new preflight rejects mismatched physical inputs, netlists or any model before
+acceptance; five tests include the older-cache failure. Correct-model replays
+use separate output paths, preserving the rejected diagnostics. No signoff
+setting, hardware source or official workflow changed.

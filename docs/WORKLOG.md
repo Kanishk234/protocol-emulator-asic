@@ -1083,3 +1083,59 @@ follow-up in separate publication groups. Next: inspect follow-up functional
 CI, complete rotation/protocol functional accounting and native protocol proof
 composition. Final freeze CI/GDS/tagging remains later, with no new physical
 qualification claimed by verification-only changes.
+
+### December 4 — Expand firmware coverage on the qualified hardware
+
+Added separate SPI controller mode/word-size and UART even-parity firmware.
+The original examples, RTL, physical configuration and official template
+workflows remain unchanged. SPI uses five reflex slots, two constants and four
+existing pin units. UART 8E1 uses four TX slots and five RX slots across the two
+existing lanes; neither image adds a routine or hardware.
+
+SPI modes 0–3, 8/16-bit words and periods 20/50 pass 18 model checks and 17/17
+checks on each of Icarus RTL, Verilator RTL and the exact qualified netlist.
+UART 8E1 TX/RX at 9600, 115200, 460800 and 1 Mbaud pass four model cases and
+9/9 checks on each native simulator and the qualified netlist. Independent
+edge/frame peers and sigrok check the captures. All 24 matrix captures match
+across the three native replays at 20 ns sampling resolution. Additional actual
+default-image and legacy 8N1 RX endpoint witnesses pass 7/7 per simulator/netlist,
+including bad-stop recovery. Finite 1 Mbaud bursts do not establish sustainable
+host throughput. Receipts and limits are in PHASE4_FIRMWARE_MATRIX.md.
+
+The SPI draft needed a native completion barrier and CS-qualified receive clock
+handling; retained the failing-barrier control and independent expected data.
+An initial gate replay selected an older cached cell model. Hash validation
+rejected that result; stopped its UART follow-up, fetched the exact qualified
+PDK revision and reran both matrices successfully. The maintained preflight now
+checks the netlist, physical inputs and all four cell/SRAM model hashes before
+acceptance. Only the correct-model replays count. Both issues are in BUGS.md.
+
+Completed native coverage for all eight SRAM requester combinations under both
+RTL simulators. Corrected toggle reporting to describe Verilator's merged
+hierarchy groups; no new toggle-closure claim. Accepted the conditional default
+8N1 receive-only no-overrun composition with a 256-frame full-chip wire witness,
+including four bad stops, host-drain checks and independent decoding. Corrected
+the formal startup premise to require three quiet clocks consistently. The new
+8E1 image is explicitly outside that accepted theorem.
+
+Added native compiled SPI lane-to-transmitter one-byte composition, an I2C
+START/guard/first-ACK prefix lemma, and an I2C memory-lane delimiter-consumption
+lemma. Native proofs and covers pass; real corrupted-image/subscription controls
+produce counterexamples. Arbitrary-gap I2C timed out and is not accepted. These
+scoped results do not close the full SPI/I2C target proof obligations.
+
+Expanded our separate functional workflow to eight blocks on two simulators,
+with explicit model tests, completeness receipts and decoder artifacts. Added
+SPI composition, delimiter and default UART wire acceptance to our separate
+formal workflow. The fixed-gap I2C diagnostic remains local evidence. All seven
+push workflows on prior main c92e59d are green, including formal 47424011030 and
+functional 47424011141; this expanded package still needs fresh CI.
+
+Final local validation: 185 helper/model checks pass, workflow shell syntax and
+Python compilation pass, source-bound receipt hashes match, repository audit
+and whitespace checks pass. No physical-input or official-workflow differences.
+Publication uses the user's standing explicit commit/push approval, with scoped
+commits and no attribution trailer. Phase 4 remains 3/9: no compound exit box
+was ticked from partial evidence. Next: inspect the expanded CI, implement/test
+I2C controller arbitration loss, finish program-proof composition and classify
+toggle gaps before the final freeze qualification, tag and release.

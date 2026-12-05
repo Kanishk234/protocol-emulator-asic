@@ -1,12 +1,13 @@
 {
-  "scope": "Native toggle points per simulation run; hierarchy/parameter identity preserved. No cross-run bit pooling; initialization transitions are included. Quantitative review, not functional or toggle closure.",
+  "scope": "Native toggle groups per simulation run. Verilator may already collapse instances into wildcard hierarchy groups; both directions in such a group need not come from the same physical instance. Distinct native groups/runs are not pooled. Initialization transitions are included. No per-instance toggle or functional closure claim.",
   "coverage_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
   "runs": {
     "chip": {
       "direction_points": 26312,
       "direction_hits": 22512,
-      "bit_pairs": 13156,
-      "bidirectional_bits": 11224,
+      "native_bit_groups": 13156,
+      "native_bidirectional_groups": 11224,
+      "collapsed_hierarchy_direction_points": 12482,
       "per_file": {
         "src/trw_alu.v": {
           "total": 324,
@@ -845,8 +846,9 @@
     "pin-full": {
       "direction_points": 7426,
       "direction_hits": 5953,
-      "bit_pairs": 3713,
-      "bidirectional_bits": 2943,
+      "native_bit_groups": 3713,
+      "native_bidirectional_groups": 2943,
+      "collapsed_hierarchy_direction_points": 0,
       "per_file": {
         "src/trw_pin_bs.v": {
           "total": 2328,
@@ -1177,8 +1179,9 @@
     "pin-lean": {
       "direction_points": 4404,
       "direction_hits": 3009,
-      "bit_pairs": 2202,
-      "bidirectional_bits": 1478,
+      "native_bit_groups": 2202,
+      "native_bidirectional_groups": 1478,
+      "collapsed_hierarchy_direction_points": 0,
       "per_file": {
         "src/trw_pin_cfg.v": {
           "total": 510,
@@ -1455,8 +1458,9 @@
     "host": {
       "direction_points": 2936,
       "direction_hits": 2242,
-      "bit_pairs": 1468,
-      "bidirectional_bits": 1070,
+      "native_bit_groups": 1468,
+      "native_bidirectional_groups": 1070,
+      "collapsed_hierarchy_direction_points": 0,
       "per_file": {
         "src/trw_chan_prod.v": {
           "total": 88,
@@ -1684,8 +1688,9 @@
     "lane": {
       "direction_points": 4670,
       "direction_hits": 3993,
-      "bit_pairs": 2335,
-      "bidirectional_bits": 1991,
+      "native_bit_groups": 2335,
+      "native_bidirectional_groups": 1991,
+      "collapsed_hierarchy_direction_points": 0,
       "per_file": {
         "src/trw_alu.v": {
           "total": 324,
@@ -1800,8 +1805,9 @@
     "pins": {
       "direction_points": 364,
       "direction_hits": 347,
-      "bit_pairs": 182,
-      "bidirectional_bits": 170,
+      "native_bit_groups": 182,
+      "native_bidirectional_groups": 170,
+      "collapsed_hierarchy_direction_points": 0,
       "per_file": {
         "src/trw_pins.v": {
           "total": 364,
@@ -1860,6 +1866,6 @@
       }
     }
   },
-  "collector_sha256": "5893b36433dd9db366b80ca9407436fab79a49b8f40316148bff6599459a201d",
+  "collector_sha256": "a2cacc5bbac8faff3447aa31131ed93af15f2ec1afc491c948dcc432a8b1cadd",
   "phase4_gate_complete": false
 }

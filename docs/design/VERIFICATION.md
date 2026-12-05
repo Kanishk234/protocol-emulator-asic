@@ -321,7 +321,8 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
 | `fpga_basys3` or local Vivado script (ours, D-022) | Full-design Artix-7 bitstream, timing met | Manual / phase 3 |
 | `lint` (ours) | L0 checks, generated-file freshness | Every push |
 | `unit` (ours) | L1 + L2 short seeds + L4 + L6 under Verilator; the same suites under Icarus (L-XSIM); `SIM_ASSERT` on | Every push |
-| `formal` (ours) | Scoped native channel L5 proofs, reachability and mutation controls; other L5/L5b/L8-EQY tasks remain planned | Push or manual |
+| `formal` (ours) | Native L5 proofs, covers and fault controls; conditional default UART acceptance and scoped protocol composition; full L5b gate remains open | Push or manual |
+| `phase4-functional` (ours) | Runtime lane/channel/pin/rotation bins and additional firmware matrices under both RTL simulators; model and independent decoder checks where required | Push or manual |
 | `hardcaml` (ours) | L9: Hardcaml expect tests and the OCaml-model lockstep | Push to `src/`, `spec/` or `hardcaml/` |
 | `nightly` (ours) | Long L2 lockstep, L4-IMP sweeps, L7 mutation | Scheduled |
 

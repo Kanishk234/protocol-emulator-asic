@@ -35,6 +35,20 @@ workflow badge nor a single favorable timing number describes the full scope.
 | Metamorphic relations | [LOOP/IDLE](PHASE3_METAMORPHIC_LOOP_IDLE.md), [TAP](PHASE3_METAMORPHIC_TAP.md), [PERM](PHASE3_METAMORPHIC_PERM.md), [SCALE](PHASE3_METAMORPHIC_SCALE_PHASE.md) |
 | Conditional compiler bounds | [Selection](PHASE3_REACTION_SELECTION.md), [ACK tokens](PHASE3_ACK_TOKEN_BOUND.md), [pin-path composition](PHASE3_ACK_EDGE_BUDGET.md); final campaign scope in [CLAIMS](../CLAIMS.md#phase-3-compiler-gate-evidence) |
 
+## Phase 4 progress
+
+Phase 4 is in progress. See [its current summary](../summaries/PHASE4.md) for
+completed gates and remaining obligations.
+
+| Evidence | Scope |
+|---|---|
+| [Additional firmware matrix](PHASE4_FIRMWARE_MATRIX.md) | SPI modes/word sizes, UART parity, defaults and RX endpoint bursts on model, RTL and qualified netlist |
+| [UART acceptance](PHASE4_UART_ACCEPTANCE.md) | Conditional default 8N1 receive composition and 256-frame wire witness |
+| [Protocol composition](PHASE4_PROTOCOL_COMPOSITION.md) | Native SPI one-byte and I2C prefix/delimiter lemmas, with explicit limits |
+| [Rotation coverage](PHASE4_ROTATION_COVERAGE.md) | All eight native SRAM requester combinations |
+| [Functional coverage](PHASE4_FUNCTIONAL_COVERAGE.md) | Observed bins and remaining toggle review |
+| [Protocol matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) | Baseline inventory, added firmware evidence and remaining arbitration gap |
+
 ## Investigation history
 
 The [status-merge/GDS investigation](PHASE3_STATUS_MERGE_OFFICIAL_GDS.md)

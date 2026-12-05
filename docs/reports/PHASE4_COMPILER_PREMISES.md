@@ -22,7 +22,14 @@ covers nine and retains the original setup/hold gates for both declared profiles
 The audit rejects mismatched profiles, missing fault witnesses and optimistic
 promotion of lane bounds into whole-protocol claims.
 
-The remaining tasks are to prove the native wire-RX publication/framing premise,
-connect U0 selection and subsequent queued commands, and handle later read/write
-and recovery behavior. No WNS, analog pad timing or full transaction guarantee
-is inferred from these digital clock counts.
+The [native receive-side lemma](PHASE4_I2C_WIRE_RX.md) now proves the three-clock
+observer number and 8/1 framing under continuous selection, no TX commands and
+immediate producer drain. The audit requires unbounded safety, both complete
+transfer covers and all three actual fault counterexamples. It checks that the
+fixed witness schedule is absent from the safety configuration.
+
+This does not establish the lemma's premises for the full target. Remaining
+tasks are to connect guard/U0 selection, producer release, TX echo/framing and
+subsequent queued commands, then handle later read/write and recovery behavior.
+No WNS, analog pad timing or full transaction guarantee follows from matching
+these digital clock counts; `native_wire_rx_composed` remains false.

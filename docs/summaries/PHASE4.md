@@ -47,8 +47,10 @@ counts include merged hierarchy groups; they are not per-instance closure.
 Complete the SPI/I2C target proof composition. Native CTRL-only memory and
 guard-prefix lemmas now compose without relying on the earlier monolithic
 experiment. A nine-clock ACK command-window proof covers the conservative
-delivery budget with unchanged setup/hold gates. Native wire RX and subsequent
-transaction/memory behavior remain open. The separate 8E1 image is not covered by the
+delivery budget with unchanged setup/hold gates. A receive-only native wire lemma
+now proves the three-clock publication number and 8/1 framing. Connecting its
+selection, drain and TX-interaction premises, and subsequent transaction/memory
+behavior, remains open. The separate 8E1 image is not covered by the
 accepted default 8N1 UART theorem. The combined L5b and coverage exit items
 remain open until their complete stated scopes pass.
 

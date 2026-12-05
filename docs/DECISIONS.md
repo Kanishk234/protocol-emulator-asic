@@ -2268,3 +2268,11 @@ A new native transmitter proof covers nine with unchanged setup/hold limits.
 The wire-RX premise, later memory operations and recovery remain unproved in
 this composition. L5b stays open; see the protocol-composition and compiler-
 premise reports. This record does not approve a specification or gate change.
+
+**December 5 follow-up:** a native receive-side lemma now covers synchronization,
+pin selection, full U0 and producer publication from raw sampled pads. It uses
+the current top-level unit parameters and the compiled target configuration.
+Safety allows arbitrary pauses; covers and fault controls use a fixed allowed
+schedule. It proves the compiler's three-clock observer number under selection,
+no-TX and immediate-drain premises. No full-target composition is claimed; the
+next obligation is to establish those premises with guard, fabric and TX active.

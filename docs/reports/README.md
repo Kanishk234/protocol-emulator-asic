@@ -71,6 +71,9 @@ experiments in filename order.
 
 ## Repository maintenance
 
+[The sampled-pad I2C receive lemma](PHASE4_I2C_WIRE_RX.md) records the native
+three-clock observer/framing proof, witnesses and remaining composition premises.
+
 [The December 4 review](REPOSITORY_REVIEW_20261204.md) records the documentation
 overhaul, stale claims corrected, unchanged qualified inputs and validation.
 It adds no physical or protocol-support claim.

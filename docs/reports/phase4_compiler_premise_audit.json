@@ -141,6 +141,15 @@
   },
   "native_wire_rx_composed": false,
   "later_transaction_memory_composed": false,
+  "wire_rx_receive_only_lemma": {
+    "observer_publication_clocks": 3,
+    "compiler_publication_number_matches": true,
+    "caveat": "Receive-only, selected, immediately drained, no TX commands/restart. Does not establish guard selection, TX-controlled framing/echo or later memory composition."
+  },
+  "wire_rx_config_sha256": {
+    "safety": "d8877f149afb6f346b89145b8e35e7030386bd458c96bd109700edcd744065ef",
+    "reachable": "6ce0f2f83080f9c24299f9406cc512362b82b739202abdf077866baf1039d8d4"
+  },
   "source_sha256": {
     "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
     "programs/uart.trw": "5524ad1498318ffa795de8c6d5780d0fdcb1c15722e9c12a1d6accdad40a2e00",
@@ -150,7 +159,7 @@
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
     "programs/analysis/i2c_memory_response.json": "6186c6f450078d422fe0069471b04ef488cb84e58a3c45c70f380cb62f92f450",
     "programs/analysis/i2c_memory_linked_budget.json": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
-    "scripts/ci/phase4_compiler_premises.py": "3b52f769528e3f36bdc511a1af76d991131dc959a7540d59ea389b426a9f7406",
+    "scripts/ci/phase4_compiler_premises.py": "8063b07be23241010548a6fb77fe278f9a2765f8f7f6bb37a9a8e2f2be1f13ae",
     "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
     "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
     "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
@@ -193,7 +202,8 @@
   "prerequisite_sha256": {
     "isolated": "7fe3cce697916c3f03215db7e5fbb77151a6aa7b082a506ff848395993f0a0d1",
     "prefix": "2248b24acd33ac069a865ecbefddc60a5fa8bd96c34ac6de283427667005676b",
-    "ack": "0b34a87ed29270a145843640dcb2ed053064e5b3ba79ede56a11814e58aaa1fe"
+    "ack": "0b34a87ed29270a145843640dcb2ed053064e5b3ba79ede56a11814e58aaa1fe",
+    "wire_rx": "48fb5155e9380f73238ea54e9fd21f7d85fafb2f3aba4b4884ccd3ca4ef84c3d"
   },
   "native_snapshot_sha256": "bd4bca000c71e5f6469cbc00e900b47db6b4bbc6cfdcce5ffba080d12e5a44b2",
   "phase4_gate_complete": false

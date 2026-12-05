@@ -868,3 +868,15 @@ proved publication-timer refinement and additional asserted monitor invariants.
 The two-byte native proof, covers and wrong-bit control pass; an undersized
 timer also has an actual counterexample. This supersedes the timeout status
 above without extending the theorem to arbitrary host timing or CS changes.
+
+### December 5 — RX cover search spent its budget on paused schedules
+
+The first receive-side proof passed unbounded safety, but its unconstrained
+pause schedule made incremental SMT reachability exceed the 180-second budget
+before completing the two-word witness. The maintained runner keeps arbitrary
+pauses in safety and uses a fixed admissible fastest schedule only for covers
+and fault traces. Both covers now finish at step 170; three fault controls each
+have an actual counterexample. The premise audit rejects a fixed-witness define
+in the safety task, missing covers or absent fault witnesses; seven additional
+tests exercise those checks. This is a verification-runtime issue, not an RTL
+failure or a weakened program/physical acceptance gate.

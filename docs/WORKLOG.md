@@ -1256,3 +1256,34 @@ prove native wire-RX publication/framing and connect selection/queued responses
 to the existing I2C prefix/ACK lemmas; finish wider composition and toggle
 review before choosing the freeze revision. Keep the qualified hardware fixed.
 This documentation-only checkpoint needs its own CI after publication.
+
+## December 5, 2026 — Prove native sampled-pad RX before further composition
+
+Continued L5b work on unchanged hardware. Added formal_i2c_wire_rx.py and a
+native synchronizer/pin-I/O/full-U0/producer harness using the target's compiled
+configuration and current top-level unit parameters. An independent raw-pad
+monitor checks START/STOP polarity, DATA, exact token publication at the
+three-clock observer boundary and 8/1 framing across two arbitrary bytes and
+ACK samples. Continuous selection, no TX/restart and immediate producer drain
+remain explicit premises; EVENT timestamps and analog behavior are unclaimed.
+
+Final unbounded safety passes in 97.732 seconds; both complete transfer covers
+pass at step 170 in 5.911 seconds. Wrong order, lost framing alternation and
+corrupted publication each fail with an actual counterexample. Preserved the
+initial paused-cover timeout under ignored build history; BUGS.md explains the
+fixed-witness optimization, which does not restrict safety.
+
+The compiler-premise audit now checks this receive-only bound, both covers,
+three controls and separate safety/cover configurations. Seven additional
+negative/acceptance tests pass; the complete helper/model regression is 248/248.
+Repository audit, formal workflow shell syntax and whitespace checks pass.
+Only our separate formal workflow gains the new proof and artifact directory.
+Source-bound receipts and PHASE4_I2C_WIRE_RX.md record the accepted local scope.
+
+At the latest observation, main 4885822 has formal, test, docs, lint and
+repo-audit green; unit is running and phase4-functional queued. New source/CI
+commits need their own fresh CI. Updated HANDOFF.md and reports before publishing
+small scoped groups under the user's standing approval. Phase 4 remains 3/9;
+no exit box was newly ticked. Next: connect guard selection, actual fabric
+release and TX echo/framing to this RX lemma and the first-ACK/hold proofs,
+then finish later memory/recovery and remaining SPI/coverage obligations.

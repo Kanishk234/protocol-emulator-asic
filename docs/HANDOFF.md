@@ -13,8 +13,10 @@ workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 
 Revision `7defd5d` has all seven push workflows green, plus nightly. Formal
 47474187970 and phase4-functional 47474188013 reproduce the expanded checks;
-nightly is 47541352963. The documentation-only acceptance checkpoint containing
-this update needs its own CI results. Check current remote state:
+nightly is 47541352963. Later checkpoint `4885822` has formal, test, docs, lint
+and repo-audit green at the latest observation; unit is running and the functional
+matrix is queued. The new receive-proof and audit changes need fresh CI after
+publication. Check current remote state:
 
 ```sh
 gh run list --branch main --limit 15
@@ -47,6 +49,11 @@ commit, eight successful conclusions and direct workflow links.
   rather than the old transmitter lemma's eight. A new native proof covers
   nine with the original setup/hold gates. The premise audit preserves the
   remaining native wire-RX and later-memory obligations.
+- Native sampled-pad RX now has an unbounded receive-side proof with the current
+  top-level unit parameters: three-clock observer publication, correct DATA and
+  EVENT polarity, and 8/1 framing. Two complete transfer covers and three actual
+  fault counterexamples pass. Selection, drain and TX interaction remain premises;
+  see [the scoped report](reports/PHASE4_I2C_WIRE_RX.md).
 - Directed host checks pass on both simulators and exercise 255 previously-zero
   native direction points. The original 694 zeros remain recorded; 439 are
   still zero in both runs. This is component coverage, not whole-chip closure.
@@ -58,7 +65,7 @@ commit, eight successful conclusions and direct workflow links.
   35/35 on the exact qualified official netlist**, with zero failures/skips.
   There are 32 functional cases and three completeness checks. The gate replay
   completed in 1,640.99 seconds; exact inputs were rechecked after completion.
-- CI-helper/model validation: **241 tests pass**; assembler/compiler regression:
+- CI-helper/model validation: **248 tests pass**; assembler/compiler regression:
   **36 pass**. Host boundary test: **1/1 on Icarus and Verilator**.
 - New SPI burst, I2C prefix and nine-clock ACK proofs: native safety and covers
   pass; every deliberate fault has an actual counterexample. Accepted scope is
@@ -96,6 +103,7 @@ python scripts/formal_spi_program.py
 python scripts/formal_spi_program.py --words 2
 python scripts/formal_i2c_prefix_composition.py
 python scripts/formal_i2c_ack_command_window.py
+python scripts/formal_i2c_wire_rx.py
 python scripts/ci/phase4_compiler_premises.py
 python scripts/ci/repo_audit.py
 ```
@@ -119,9 +127,10 @@ all four expected model hashes are in the preflight helper and receipts.
 1. Check fresh CI for this documentation checkpoint. Final qualified GL is
    accepted; do not repeat it unless its bound inputs change. Continue the
    remaining composition work below on the unchanged hardware.
-2. Finish SPI/I2C L5b composition. Native wire RX/framing and its three-clock
-   publication premise, U0 selection/queued-response composition, later memory
-   reads/writes and recovery remain open. Two-byte continuously-selected SPI
+2. Finish SPI/I2C L5b composition. The receive-only wire RX/framing lemma now
+   passes. Connect its selection, producer-drain and TX-interaction premises to
+   the guard/first-ACK proof; then cover queued responses, later memory
+   reads/writes and recovery. Two-byte continuously-selected SPI
    does not prove arbitrary transactions or CS changes. New UART 8E1 remains
    outside the accepted default 8N1 theorem.
 3. Finish functional/toggle review. The line target is already 99.70% on the

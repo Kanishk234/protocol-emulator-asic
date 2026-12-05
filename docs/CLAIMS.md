@@ -594,3 +594,14 @@ synchronization. The existing controller retains its fuller feature set and
 now defaults to a Fast-mode-safe low phase. The [report](reports/PHASE4_I2C_ARBITRATION.md)
 separates final evidence from earlier loss-only qualification. Analog pad timing
 and silicon interoperability remain unclaimed.
+
+### Phase 4 receive-side I2C lemma
+
+Native synchronization, pin selection, full U0 and its producer satisfy a
+three-clock sampled-pad-to-observer bound with correct DATA and EVENT polarity
+and 8/1 framing for the checked two-word schedule family. Safety permits arbitrary
+pauses; two fixed-schedule complete-transfer covers and three deliberate-fault
+counterexamples pass. Continuous selection, no TX/restart and immediate drain
+are explicit premises. This does not prove their composition with the guard,
+TX echo/framing, memory service or full transactions. See the [scope and bound
+receipt](reports/PHASE4_I2C_WIRE_RX.md). No hardware or physical timing change.

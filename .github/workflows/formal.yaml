@@ -96,7 +96,7 @@ jobs:
 
   phase4:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -124,10 +124,25 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_uart_rx_program.py
           python scripts/formal_i2c_ack_hold.py
+          python scripts/formal_i2c_delimiter_service.py
           python scripts/formal_protocol_service.py
           python scripts/formal_spi_sample.py
+          python scripts/formal_spi_program.py
           python scripts/formal_pin_reaction.py
           python scripts/formal_lane_isolation.py
+      - name: Install independent UART decoder
+        run: sudo apt-get update && sudo apt-get install -y sigrok-cli
+      - name: Default UART wire witness and composition acceptance
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          export TRIPWIRE_UART_ACCEPTANCE_RESULT="$GITHUB_WORKSPACE/build/phase4-uart-acceptance.json"
+          trap 'tail -n 80 build/phase4-uart-acceptance.log' ERR
+          make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_uart_acceptance \
+            "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-uart-wire-sim" \
+            "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-uart-acceptance.xml" \
+            > build/phase4-uart-acceptance.log 2>&1
+          python scripts/ci/phase4_uart_acceptance.py
       - name: Upload Phase 4 proofs and expected counterexamples
         if: always()
         uses: actions/upload-artifact@v7
@@ -138,7 +153,11 @@ jobs:
             build/formal_uart_rx_cadence/
             build/formal_uart_rx_program/
             build/formal_i2c_ack_hold/
+            build/formal_i2c_delimiter_service/
             build/formal_protocol_service/
             build/formal_spi_sample/
+            build/formal_spi_program/
+            build/phase4-uart-acceptance.*
+            build/phase4-uart-accepted.json
             build/formal_pin_reaction/
             build/formal_lane_isolation/

@@ -71,6 +71,10 @@ experiments in filename order.
 
 ## Repository maintenance
 
+[Host and pad-owner coverage follow-up](PHASE4_COMPONENT_COVERAGE_REVIEW.md)
+records the directed SPI checks and exact zero-counter review for those two
+component datasets, with all original counters and remaining whole-chip scope.
+
 [The sampled-pad I2C receive lemma](PHASE4_I2C_WIRE_RX.md) records the native
 three-clock observer/framing proof, witnesses and remaining composition premises.
 [The ACK TX/RX lemma](PHASE4_I2C_ACK_RX.md) adds supplied single-bit responses

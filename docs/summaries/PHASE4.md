@@ -43,6 +43,10 @@ both RTL simulators and the exact qualified netlist. Wider matrix review remains
 open.
 Finish that coverage and the remaining toggle-gap review. Exported chip toggle
 counts include merged hierarchy groups; they are not per-instance closure.
+Host and pad-owner baseline zeros now have a complete scoped review: each is
+observed in directed tests or has a checked explanation. The host suite passes
+2/2 on both simulators. Chip, full/lean pin-unit and lane review remain open;
+see the [component follow-up](../reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md).
 
 Complete the SPI/I2C target proof composition. Native CTRL-only memory and
 guard-prefix lemmas now compose without relying on the earlier monolithic

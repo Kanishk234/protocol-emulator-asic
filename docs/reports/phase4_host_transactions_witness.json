@@ -1,0 +1,65 @@
+{
+  "evidence_kind": "Local component simulation on both RTL simulators; not CI or full-chip acceptance",
+  "runs": {
+    "icarus": {
+      "passed": 2,
+      "xml_sha256": "09f1c1ba3c68e0c566c0bb7cde84eb1d6f142e5efe3a8ed7ec20e6ba20832740",
+      "log_sha256": "d99bd666694544f1bda1b613c87607b161fd0afd2cf2a53275b2a41faee1b0bb",
+      "collector_sha256": {
+        "extremes": "8520b9bd7d292e81f32dd1714babe4ae421ed3e07e27a0721c099053e9e6c59c",
+        "transactions": "d57cea3a7d8e0886c479d7738b98707eb29a556fbfaa0784e72cd182035944fa"
+      }
+    },
+    "verilator": {
+      "passed": 2,
+      "xml_sha256": "41a1dc81e3f06cdc6d5d6801f5ba9cf7772b2a946e3868f8aabfd277de5b1046",
+      "log_sha256": "b86a519e2b0af7dccb92ca189de68d479d32f7558054bf2acdb862f18581a57c",
+      "collector_sha256": {
+        "extremes": "8520b9bd7d292e81f32dd1714babe4ae421ed3e07e27a0721c099053e9e6c59c",
+        "transactions": "d57cea3a7d8e0886c479d7738b98707eb29a556fbfaa0784e72cd182035944fa"
+      }
+    }
+  },
+  "source_sha256": {
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "test_internal/host/Makefile": "d98200cb3903da06e729d277f0a8cc61d4c819430832e193eabfa2d2f9ff46b9",
+    "test_internal/host/tb_host.v": "096bc26a4ada8e71b3c89600ef077ccfc356891158bd187129206c4b83dc6fb3",
+    "test_internal/host/test_host.py": "86f96ef4d7dd89abae90c78a10bacbd38bcc374bc5272769e86d9850ccd76706",
+    "test_internal/host/test_readback_extremes.py": "dc3e5bc6629c30f1a0d18d0b91127dd040879a85bb2995c684ac972cb855c4e0",
+    "test_internal/host/test_transactions.py": "4b07b8abd78e313bd7b6f9d6a98da7069a2cab5508c78694210a5e7d2576b743"
+  },
+  "owner_checks": 80,
+  "irq_masks": 14,
+  "host_in_tokens": 15,
+  "blocked_push_checked": true,
+  "lane_masks": [
+    1,
+    2
+  ],
+  "sram_sentinels": [
+    [
+      511,
+      23205
+    ],
+    [
+      0,
+      42330
+    ]
+  ],
+  "unmapped_addresses": [
+    512,
+    1024,
+    2048,
+    65535
+  ],
+  "scope": "Native SPI host transactions: all owner registers and legal owners, protected host pads, IRQ enable/status masks, all HOST_IN payload/tag bits and backpressure, RUN/live, SRAM endpoints and four unmapped addresses. Peripheral status inputs are test-driven; no full-chip reachability claim.",
+  "phase4_gate_complete": false
+}

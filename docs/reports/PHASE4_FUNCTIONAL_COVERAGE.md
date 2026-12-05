@@ -128,3 +128,18 @@ denominator remain intact. Identity includes hierarchy, source location, page
 and direction; another instance cannot fill a gap. The unchanged host-specific
 RTL/test dependencies are checked rather than unrelated firmware in the combined
 baseline manifest. Remaining structural classifications and gaps still apply.
+
+## Completed host and pad-owner baseline review
+
+The later [component review](PHASE4_COMPONENT_COVERAGE_REVIEW.md) supersedes the
+host/pad-owner outstanding counts for these recorded datasets. The two-test
+directed host suite passes on both simulators and records 422 previously-zero
+directions, including the earlier 255. Its 272 still-zero directions retain
+separate explanations: 124 structural/invariant, 128 harness constants, eight
+parameter-dependent IRQ zeros and twelve guarded padding directions.
+
+The pad-owner component's live reset records its one missing direction; the
+other sixteen remain structural/invariant zeros. Both components now have no
+unresolved baseline zero counters. All original counters remain; this does not
+close chip, full/lean pin-unit or lane review or transfer hits across instances.
+The wider protocol matrix and combined coverage exit gate remain open.

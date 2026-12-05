@@ -42,6 +42,7 @@
    - Lane/scheduler, channels, pins and all eight native SRAM requester combinations now meet their targets; [functional report](../../reports/PHASE4_FUNCTIONAL_COVERAGE.md), [rotation receipt](../../reports/phase4_rotation_coverage.json). Separate SPI mode/word-size and UART parity firmware pass the [extended matrix](../../reports/PHASE4_FIRMWARE_MATRIX.md) on unchanged RTL and the qualified netlist. I2C arbitration, long stretching and sampled Standard/Fast timing now pass the expanded native matrix; the corrected firmware also passes 35/35 on the qualified netlist. Wider matrix and remaining toggle review are still open. [Handoff](../../HANDOFF.md).
 9. Verilator line/toggle coverage ≥ 95% line; explain every gap in the report.
    - December 4 baseline: 55/55 full-chip cases pass, with 92.71% basic-block line coverage. With 137 passing component cases, combined coverage is 984/987 (99.70%), with all three remaining lines explained. Evidence: [coverage report](../../reports/PHASE4_COVERAGE_BASELINE.md). Functional covergroups and toggle review remain open; the exit item below is not ticked.
+   - December 5: [host and pad-owner baseline zero review](../../reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md) is complete within those component scopes. Directed host suite passes 2/2 on both simulators; original counters remain. Chip, full/lean pin-unit and lane review still need completion.
 10. Long L2 lockstep: ≥ 10⁸ compared clocks, zero divergences (nightly workflow).
 
 ### 2.4 RTL freeze (owner: physical/CI)

@@ -1324,3 +1324,38 @@ under the user's standing approval, preserving a clean handoff. Phase 4 stays
 release and lane/fabric command delivery for the combined lemmas, then finish
 read-data/later-memory/recovery, SPI composition and coverage review. Fresh CI
 on the new checkpoint is required; no local proof or watcher remains running.
+
+## December 5, 2026 — Complete host and pad-owner baseline zero review
+
+Continued independent coverage work while CI runs. Added real SPI host
+transactions for every owner register/legal owner, protected pads, IRQ masks,
+all HOST_IN payload/tag bits, refusal while blocked, RUN/live, both SRAM
+endpoints, four unmapped addresses and each lane's slot/register/STEP strobe.
+The combined old-extremes/new-transactions suite passes 2/2 on Icarus and
+Verilator. The new test performs 80 owner readback checks, 14 IRQ masks,
+15 accepted tokens, one blocked push and both lane masks. No RTL changed.
+
+The exact counter reviewer accounts for all 694 host baseline zero directions:
+422 observed in directed runs, 124 structural/invariant, 128 constant host
+fixture directions, eight parameter-dependent IRQ zeros and twelve guarded
+padding directions. Raw 272 zeros remain; none is relabelled a hit or removed.
+The standalone pad-owner component similarly accounts for 17 baseline zeros:
+one reset direction observed, sixteen structural/invariant. These two component
+reviews are complete, not full-chip or per-physical-instance toggle closure.
+
+The reviewer binds actual native identities and source/parameter/harness
+dependencies, rejects collapsed or changed inventories, and preserves historical
+firmware hashes. Its baseline annotation check caught the documented local-only
+label difference; only that exact annotation is permitted. Fifteen new tests
+cover false-acceptance cases; the full helper/model regression passes 270/270.
+Repository audit, workflow YAML/shell syntax, source hashes and whitespace pass.
+Our separate functional workflow runs both host cases and retains raw Verilator
+coverage for future review. No official workflow or physical input changed.
+
+All seven push workflows now pass at 71a7200, recorded in the checkpoint receipt.
+At 61755ee, six pass including formal/functional; unit remains running at the
+last observation. Updated HANDOFF.md with evidence retention and remaining work;
+publishing small scoped groups under the standing approval. Phase 4 stays 3/9,
+no exit box ticked. Next: finish chip, full/lean pin-unit and lane review and
+the wider protocol matrix, plus remaining I2C/SPI composition. New coverage/CI
+changes need fresh CI. No local simulation or monitor remains running.

@@ -897,3 +897,13 @@ induction. Both complete-transfer covers and reset-reachable self-echo/ACK-drive
 fault controls pass their expected outcomes. The audit rejects missing induction,
 changed functional text, narrowed delivery windows or incomplete witnesses.
 No RTL, contract, signoff gate or physical configuration changed.
+
+### December 5 — Coverage baseline copy has a local-evidence annotation
+
+The new component reviewer initially required byte-identical local and committed
+baseline receipts. The committed copy includes an explicit `evidence_kind` label
+stating that it is local Verilator evidence, not CI; the underlying source,
+artifact and result data are identical. The reviewer now allows only that exact
+documented annotation and rejects any other difference. A negative test mutates
+source hashes, artifact hashes, counts and the evidence label. Historical raw
+data stay unchanged, and no current-firmware equivalence is inferred from them.

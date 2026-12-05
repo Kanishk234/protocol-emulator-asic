@@ -1,0 +1,64 @@
+{
+  "source_commit": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+  "scope": "All seven push workflows pass at the receive-proof checkpoint. Does not qualify subsequent coverage changes or final freeze GDS/Basys.",
+  "all_listed_success": true,
+  "phase4_gate_complete": false,
+  "runs": [
+    {
+      "conclusion": "success",
+      "databaseId": 47548138636,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138636",
+      "workflowName": "repo-audit"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138593,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138593",
+      "workflowName": "docs"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138597,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138597",
+      "workflowName": "lint"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138559,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138559",
+      "workflowName": "test"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138591,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138591",
+      "workflowName": "formal"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138574,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138574",
+      "workflowName": "phase4-functional"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47548138552,
+      "headSha": "71a7200d2d4d0c8582a18aca567fef78230573f7",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47548138552",
+      "workflowName": "unit"
+    }
+  ]
+}

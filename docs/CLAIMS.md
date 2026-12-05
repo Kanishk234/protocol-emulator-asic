@@ -616,3 +616,15 @@ two complete-transfer covers and two actual fault counterexamples pass. State
 observation ports change no native functional text and exist only in proof
 copies. Guard/fabric/memory delivery, read-data transmission, analog timing and
 full transactions remain outside this result. [Exact scope and evidence](reports/PHASE4_I2C_ACK_RX.md).
+
+### Phase 4 host and pad-owner baseline coverage review
+
+The directed host suite passes 2/2 checks on Icarus and Verilator, covering real
+SPI transactions for owner registers, IRQ masks, HOST_IN tags/payloads and
+backpressure, lane write/STEP strobes, SRAM endpoints and four unmapped addresses.
+Exact native-counter comparison records 422 previously-zero host directions.
+The remaining 272 zeros have checked structural, harness, parameter or guarded-
+padding explanations. The pad-owner component similarly accounts for all 17
+baseline zeros using its retained reset witness and structural/invariant review.
+Counters and denominators are unchanged; raw initialization transitions remain
+included. No chip or physical-instance coverage is inferred. [Scope and receipts](reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md).

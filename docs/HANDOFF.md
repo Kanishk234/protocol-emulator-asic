@@ -11,20 +11,19 @@ setup reserve is +0.359268 ns; fast hold is +0.146526905867 ns under the documen
 SRAM signoff policy. RTL, physical configuration, macros, info.yaml and official
 workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 
-Revision `7defd5d` has all seven push workflows green, plus nightly. Formal
-47474187970 and phase4-functional 47474188013 reproduce the expanded checks;
-nightly is 47541352963. Later checkpoint `71a7200` has formal, functional matrix,
-test, docs, lint and repo-audit green at the latest observation. Unit's Python
-and Verilator jobs pass; its Icarus chip/protocol suite is still running.
-The new combined ACK/RX proof and audit changes need fresh CI after publication.
-Check current remote state:
+Revision `71a7200` now has all seven push workflows green, including unit
+47548138552, formal 47548138591 and functional matrix 47548138574. The earlier
+nightly 47541352963 passes at `7defd5d` on unchanged campaign inputs. At later
+checkpoint `61755ee`, formal 47552090219 and the functional matrix 47552089993
+also pass; only unit is still running. The new host coverage changes need their
+own fresh CI after publication. Check current remote state:
 
 ```sh
 gh run list --branch main --limit 15
 ```
 
-The [saved run list](reports/phase4_checkpoint_7defd5d.json) records the exact
-commit, eight successful conclusions and direct workflow links.
+The [latest complete push run list](reports/phase4_checkpoint_71a7200.json)
+records the exact commit, seven successful conclusions and workflow links.
 
 ## What changed
 
@@ -64,6 +63,11 @@ commit, eight successful conclusions and direct workflow links.
 - Directed host checks pass on both simulators and exercise 255 previously-zero
   native direction points. The original 694 zeros remain recorded; 439 are
   still zero in both runs. This is component coverage, not whole-chip closure.
+- The later two-test host suite adds owner, IRQ, token, lane-strobe and address
+  boundary transactions. It passes 2/2 on both simulators. Its exact review now
+  accounts for all 694 original host zero counters: 422 are observed and 272
+  retain checked explanations. The pad-owner component's 17 baseline zeros are
+  likewise accounted for. [Current component review](reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md).
 
 ## Verified locally
 
@@ -72,7 +76,7 @@ commit, eight successful conclusions and direct workflow links.
   35/35 on the exact qualified official netlist**, with zero failures/skips.
   There are 32 functional cases and three completeness checks. The gate replay
   completed in 1,640.99 seconds; exact inputs were rechecked after completion.
-- CI-helper/model validation: **255 tests pass**; assembler/compiler regression:
+- CI-helper/model validation: **270 tests pass**; assembler/compiler regression:
   **36 pass**. Host boundary test: **1/1 on Icarus and Verilator**.
 - New SPI burst, I2C prefix and nine-clock ACK proofs: native safety and covers
   pass; every deliberate fault has an actual counterexample. Accepted scope is
@@ -91,6 +95,14 @@ functional netlist simulation without SDF; it does not replace physical signoff.
 Native output directories are `build/phase4-i2c-final-icarus` and
 `build/phase4-i2c-final-verilator`. Older 17/30-case passes do not qualify the
 final firmware; the a7a58a9 loss-only receipt is retained as history.
+
+New host outputs are `build/phase4-host-directed-{icarus,verilator}.xml` and
+`.log`, their extremes/transactions JSON collectors and
+`build/phase4-host-directed/coverage.dat`. The component reviewer needs retained
+historical `build/phase4-coverage/{combined-report.json,host.dat,pins.dat}` plus
+`build/phase4-pins-reset/coverage.dat`. These raw baselines are local, not in Git;
+do not assume they are available as GitHub artifacts. The report documents
+source-root options for retained raw data from a different workspace.
 
 Build outputs are ignored and local to this workstation. Another clone must
 reproduce runs or download corresponding CI/official artifacts. Raw logs,
@@ -113,6 +125,7 @@ python scripts/formal_i2c_ack_command_window.py
 python scripts/formal_i2c_wire_rx.py
 python scripts/formal_i2c_ack_rx.py
 python scripts/ci/phase4_compiler_premises.py
+python scripts/ci/phase4_component_coverage_review.py
 python scripts/ci/repo_audit.py
 ```
 
@@ -142,9 +155,11 @@ all four expected model hashes are in the preflight helper and receipts.
    reads/writes and recovery. Two-byte continuously-selected SPI
    does not prove arbitrary transactions or CS changes. New UART 8E1 remains
    outside the accepted default 8N1 theorem.
-3. Finish functional/toggle review. The line target is already 99.70% on the
-   unchanged RTL; remaining zero-toggle points still need honest classification
-   or directed exercise. Do not infer per-instance coverage from wildcard groups.
+3. Finish functional/toggle review. Host and pad-owner recorded zero-counter
+   review is complete within those component scopes. Chip, full/lean pin-unit
+   and lane review remain open, along with the wider protocol matrix audit.
+   The line target is already 99.70%. Do not infer per-instance coverage from
+   wildcard groups or transfer these component hits into chip counts.
 4. Once verification closes, choose the freeze commit; require all listed CI,
    unchanged official GDS jobs and Basys 3 on that revision. Record area/job time,
    then publish freeze-rtl, matching release assets and viewer. These gates

@@ -1,0 +1,46 @@
+{
+  "native_direction_points": 2936,
+  "baseline_zero_directions": 694,
+  "previously_zero_now_observed": 255,
+  "still_zero_in_both": 439,
+  "observed_by_file": {
+    "src/trw_host.v": 255
+  },
+  "scope": "Exact native identity comparison, including hierarchy, page, source location and bit direction. Component boundary stimulus only. Baseline counters are retained; unrelated points are never pooled.",
+  "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "baseline_dat_sha256": "8f22c5a6ff96f2bab48f07ee4ef4e1ac18042b350a53a857332e42b464635c31",
+  "directed_dat_sha256": "e92764223ea60ed3ad2bf197be4699213eb3110081e195a6f88b7f50c38ad63b",
+  "directed_receipt_sha256": "8520b9bd7d292e81f32dd1714babe4ae421ed3e07e27a0721c099053e9e6c59c",
+  "directed_xml_sha256": "8bec5279f4a1cfdb2a40b897d0e8aee8ba634f9af8d5dbef1584f5ea9e3bebef",
+  "source_sha256": {
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "test_internal/host/Makefile": "d98200cb3903da06e729d277f0a8cc61d4c819430832e193eabfa2d2f9ff46b9",
+    "test_internal/host/tb_host.v": "096bc26a4ada8e71b3c89600ef077ccfc356891158bd187129206c4b83dc6fb3",
+    "test_internal/host/test_host.py": "86f96ef4d7dd89abae90c78a10bacbd38bcc374bc5272769e86d9850ccd76706",
+    "test_internal/host/test_readback_extremes.py": "dc3e5bc6629c30f1a0d18d0b91127dd040879a85bb2995c684ac972cb855c4e0"
+  },
+  "baseline_host_dependencies": {
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "test_internal/host/Makefile": "d98200cb3903da06e729d277f0a8cc61d4c819430832e193eabfa2d2f9ff46b9",
+    "test_internal/host/tb_host.v": "096bc26a4ada8e71b3c89600ef077ccfc356891158bd187129206c4b83dc6fb3",
+    "test_internal/host/test_host.py": "86f96ef4d7dd89abae90c78a10bacbd38bcc374bc5272769e86d9850ccd76706"
+  },
+  "reviewer_sha256": "681dd795f92553f9e79c4ed2d2c361766f11448e2f670d5506f024a259ab8aee",
+  "phase4_gate_complete": false
+}

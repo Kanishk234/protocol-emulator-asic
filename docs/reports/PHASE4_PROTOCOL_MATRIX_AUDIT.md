@@ -31,7 +31,7 @@ wider functional matrix and combined coverage gate remain open. New UART 8E1
 simulation results do not extend the default 8N1 formal theorem. No RTL change
 is inferred by these firmware/test gaps.
 
-The exact passing baseline inventory, XML/log hashes and unchanged software
+The exact passing baseline inventory, XML/log hashes and historical software
 bindings are in [the matrix receipt](phase4_protocol_matrix_audit.json) and
 [the source-line coverage receipt](phase4_chip_coverage.json). Rows can contain
 loops over several speeds inside one testcase; their listed settings come from

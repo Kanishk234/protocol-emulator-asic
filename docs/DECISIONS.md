@@ -2241,3 +2241,30 @@ The original controller is retained. Reads, repeated START and arbitrary
 multi-controller clock synchronization are outside the prototype's scope;
 no requirement is removed and the wider coverage gate stays open. Evidence:
 [arbitration report](reports/PHASE4_I2C_ARBITRATION.md).
+
+**December 4 follow-up:** the final image uses 153 SRAM words. Directed normal
+traffic exposed shortened SCL-high time after stretching and insufficient
+ordering between queued STOP/START and SCL commands. Existing WAIT_RISE and
+completion handshakes now preserve those intervals; no new primitive is needed.
+The original controller's default PERIOD is 130 rather than 124, giving a
+65-clock low phase at 50 MHz for the Fast-mode recipe. Explicit PERIOD=124 tests
+remain functional stress cases, not Fast-mode timing evidence. Final model and
+both RTL simulator matrices pass; the final qualified-netlist replay is pending.
+
+## D-204 — Decompose native protocol proofs at proved interfaces
+
+**December 4, 2026 — verification implementation; no contract change.**
+The general need is to control proof complexity without inventing favorable
+boundary behavior. The two-byte SPI harness uses a smaller publication timer
+whose equivalence is proved separately. The I2C first-address proof uses a
+native memory-lane lemma establishing CTRL consumption without output or SRAM
+activity, and asserts that its environment supplies only those CTRL tokens.
+Both decompositions retain completion covers and deliberate fault controls.
+
+Cost: additional proof scripts, source-bound receipts and explicit composition
+obligations; no hardware resources. Conservative first-ACK delivery requires a
+nine-clock command window after including the assumed three-clock wire RX path.
+A new native transmitter proof covers nine with unchanged setup/hold limits.
+The wire-RX premise, later memory operations and recovery remain unproved in
+this composition. L5b stays open; see the protocol-composition and compiler-
+premise reports. This record does not approve a specification or gate change.

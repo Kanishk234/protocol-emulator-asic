@@ -1,0 +1,161 @@
+{
+  "source_sha256": {
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "programs/analysis/i2c_memory_linked_budget.json": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_i2c_ack_command_window.py": "5e1f9d28dae9ae730e0131206b8d39b2aa833cc92900cfcdba2814dffc270801",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61"
+  },
+  "pin_registers": [
+    "05f1",
+    "1230",
+    "0fef",
+    "07df",
+    "0100",
+    "0000",
+    "0080",
+    "0700",
+    "0028",
+    "1001",
+    "0001",
+    "1001",
+    "0001",
+    "0000",
+    "0000",
+    "0000",
+    "0100",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000"
+  ],
+  "max_command_availability_clocks": 9,
+  "results": {
+    "fast_at_20ns": {
+      "profile": {
+        "response_edge_min": 30,
+        "sample_edge_min": 65,
+        "required_setup": 5
+      },
+      "safety": {
+        "status": "PASS",
+        "seconds": 1.394,
+        "log_sha256": "1a36b7a9bf652dd32bbdec9d198545526205b86772ffb9cd127a6f5e76164062",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 10.557,
+        "log_sha256": "ba5626629ae0e13ba413b0d9b4e8784ea836e42e6278a749aa4e408947bfb7d4",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          133,
+          133
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "80f07dff97a7c357cdae006912138f5ee57c32498ee19031bafcdaf4214f8501",
+          "engine_0/trace1.vcd": "e6a4434aadd11eb3462bcc2e048ac81a9f603fd15b58a71f74589b5eaa8899fa"
+        }
+      }
+    },
+    "fast_plus_at_20ns": {
+      "profile": {
+        "response_edge_min": 13,
+        "sample_edge_min": 25,
+        "required_setup": 3
+      },
+      "safety": {
+        "status": "PASS",
+        "seconds": 1.268,
+        "log_sha256": "74f5daf748a4937aae7f776c6fb7e303b75a8317bbd85a60cefa874b564821a5",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 1.399,
+        "log_sha256": "d837ac96b6f414be8fe7e8c9798a0796838265b9ad91208071323f65a1d68609",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          59,
+          59
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "7138a90846147beeb48d5231fc1979b9b32bda81d8a56665230dae6298f1d796",
+          "engine_0/trace1.vcd": "0e3c4f3470dfdc84b107c53487af94a290be7742fd9b5a8c04bfb8e511ec5597"
+        }
+      }
+    }
+  },
+  "suppress_ack": {
+    "status": "FAIL",
+    "seconds": 0.981,
+    "log_sha256": "213b307d7fededd7dcc36b11c02f56efae480e67c18d620789ff6906b5c6541e",
+    "engine": "smtbmc z3",
+    "cover_steps": [],
+    "witnesses_sha256": {
+      "engine_0/trace.vcd": "665484a1df3801e21bf4f5a6ead095fe33e032fd0de9d9efe710ddae97f7a8f2"
+    }
+  },
+  "scope": "Original declared 400 kHz/1 MHz digital ACK/NACK setup and hold gates, with command availability up to nine clocks into the initial high phase. Native transmitter and synchronizer; initially idle, continuously selected, one response. Wider command premise only; no native wire RX or full transaction claim.",
+  "phase4_gate_complete": false
+}

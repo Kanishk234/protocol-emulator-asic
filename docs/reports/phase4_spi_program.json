@@ -12,7 +12,7 @@
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
     "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
     "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
-    "scripts/formal_spi_program.py": "2e3f688306af8df672cc781860230453a243767cca59da659c8501e17e8dfa89",
+    "scripts/formal_spi_program.py": "4a8c7b5162865fe3e05d0d4733f4e8eab93e0df2cf805aac9e3f7cb5ef94a032",
     "scripts/formal_protocol_service.py": "b49c9ebdf4eca9c13d9bd82773b6d9ae380de5f7f283b8d9fbf816d9f358102e",
     "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
     "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
@@ -57,16 +57,16 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 59.85,
-      "log_sha256": "cc316b6fc485426127c6ebbebf354222f6fbb8b178d1c0fb7d2667513229fa9f",
+      "seconds": 27.996,
+      "log_sha256": "6ccc167eb2a89e0713412207fed52e5fabafa5886051704f65c76dfc64dbe1c7",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 56.667,
-      "log_sha256": "a798ba0e271e6103c1e963ea3fafa1fb7ce4f6073af11cbd26bab220cb6485ee",
+      "seconds": 16.799,
+      "log_sha256": "96ed0615db9de9842155e75a1e4593163d043bcced32a8190920c87b7cb710e8",
       "engine": "smtbmc z3",
       "cover_steps": [
         13,
@@ -74,19 +74,19 @@
         48
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "c9e707d2c45ffa161eca391908bb1c5bb0513b9a54cd7b819da17c7b6ef2f053",
-        "engine_0/trace1.vcd": "b44b631875f9ff1e2ff34ff53a5b038adb30503a81f819b536df577ddede0cc7",
-        "engine_0/trace2.vcd": "382629597db2c9bcaf48a547f2fc791ba61ee12b871a88f35bb9431adc59152a"
+        "engine_0/trace0.vcd": "f889c56d25385968c087a3323c464863b029635f1ab8f9e6ce7f0f8435fd15e7",
+        "engine_0/trace1.vcd": "56aa2b707770aae3f4299a2724d1ae70473292aa23cf8d133e477b6ad6bd9c59",
+        "engine_0/trace2.vcd": "f956d3b17c054a6fe6daa07fcfcb7e5fa8219506151fe11435908c64e97f98eb"
       }
     },
     "wrong_bit": {
       "status": "FAIL",
-      "seconds": 12.639,
-      "log_sha256": "cb5e43c7c6716b1aab89753b06a0dc1c2387630a2e4f2aa02dfcef05d87190bd",
+      "seconds": 5.797,
+      "log_sha256": "5414c23731f421f3ca4233536f430ae2e833b5455fe7d57bee4d3e9d5f1a1fb8",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "4d610026eb52438c953a3ef2d029a3a4ea6bdfe0eabd1c226b73da8fe79a7cb2"
+        "engine_0/trace.vcd": "424909d2725031fba7bc5cacda5d77bd2f4dc6a17cd0e5383e0098a2bec57a01"
       }
     }
   },

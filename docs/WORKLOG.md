@@ -1190,3 +1190,44 @@ verified groups uses the user's standing commit/push approval. Phase 4 stays
 3/9, with no newly ticked compound item. Next: collect the arbitration qualified
 replay and fresh CI, then finish remaining toggle/program-proof composition
 before selecting the freeze revision and running official GDS/Basys 3 on it.
+
+## December 4, 2026 — Parallel verification and clean handoff
+
+Phase 4 remains **3/9**; no exit box was newly ticked. The qualified hardware,
+physical inputs and official workflows remain unchanged. All seven push
+workflows at the previous revision a7a58a9 pass; the changes below need fresh CI.
+
+Fixed firmware timing found by stronger independent I2C edge checks: observed
+SCL-rise anchoring after stretching, queued START completion before SCL timing,
+and STOP-to-START spacing. The write-side arbitration image now costs 153 SRAM
+words, one lane, 12 slots and two existing units. Changed the original
+controller default PERIOD from 124 to 130 for Fast-mode tLOW. BUGS.md records
+the findings; D-203 records the cost and limited write-side scope. Final model
+matrix passes 36 checks, including fault controls; both RTL simulators pass
+35/35 native checks with independent decoding. Logs and receipts are under
+build/phase4-i2c-final-{icarus,verilator}. Qualified gate replay of the final
+image is still running under build/phase4-i2c-final-qualified-gl. Historical
+17/30-case passes are not qualification of the final firmware.
+
+Added a stable native two-byte SPI proof using a separately proved publication-
+timer refinement. Added native memory-lane CTRL-only and full-fabric/guard
+first-ACK composition. Their safety, covers and deliberate-fault counterexamples
+pass. A premise audit exposed a conservative nine-clock ACK command window;
+the new native transmitter proof covers it with unchanged setup/hold gates.
+The wire RX premise, later memory transactions and recovery remain open.
+Source-bound receipts and exact scope are in the protocol-composition and
+compiler-premise reports. D-204 records the decomposition; no spec was changed.
+
+Directed host readback checks pass on both simulators. Exact native counter
+comparison exercises 255 of the previous 694 zero directions, leaving 439
+unobserved in both datasets. Original counters and unresolved obligations stay
+visible. Added six comparison tests. Final helper/model regression passes
+241 tests; compiler regression passes 36. Expanded only our separate formal
+and phase4-functional workflows to reproduce the new checks.
+
+Prepared docs/HANDOFF.md with baseline hashes, local output locations,
+reproduction commands and remaining gates. The user's request is a clean,
+committed and pushed handoff, using the standing publication approval. Next:
+collect the final qualified replay and fresh CI, then complete remaining L5b
+composition and coverage review before selecting a freeze revision. No Phase 5
+work, hardware improvement or automatic monitor/launcher was started.

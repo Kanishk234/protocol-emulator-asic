@@ -38,15 +38,16 @@ workflow badge nor a single favorable timing number describes the full scope.
 ## Phase 4 progress
 
 Phase 4 is in progress. See [its current summary](../summaries/PHASE4.md) for
-completed gates and remaining obligations. The [freeze readiness review](PHASE4_FREEZE_READINESS.md)
+completed gates and remaining obligations. Start with [the current handoff](../HANDOFF.md). The [freeze readiness review](PHASE4_FREEZE_READINESS.md)
 lists the evidence still needed before tagging and release.
 
 | Evidence | Scope |
 |---|---|
 | [Additional firmware matrix](PHASE4_FIRMWARE_MATRIX.md) | SPI modes/word sizes, UART parity, defaults and RX endpoint bursts on model, RTL and qualified netlist |
 | [UART acceptance](PHASE4_UART_ACCEPTANCE.md) | Conditional default 8N1 receive composition and 256-frame wire witness |
-| [Protocol composition](PHASE4_PROTOCOL_COMPOSITION.md) | Native SPI one-byte and I2C prefix/delimiter lemmas, with explicit limits |
-| [Write-side arbitration](PHASE4_I2C_ARBITRATION.md) | Model/RTL loss, release and retry matrix; qualified gate replay pending |
+| [Protocol composition](PHASE4_PROTOCOL_COMPOSITION.md) | Native SPI one/two-byte composition, I2C prefix and ACK-window lemmas, with explicit limits |
+| [Compiler/native premises](PHASE4_COMPILER_PREMISES.md) | Matched lane bounds and conservative command-delivery window |
+| [Write-side arbitration](PHASE4_I2C_ARBITRATION.md) | Loss, stretching and full sampled timing; final qualified replay pending |
 | [Rotation coverage](PHASE4_ROTATION_COVERAGE.md) | All eight native SRAM requester combinations |
 | [Functional coverage](PHASE4_FUNCTIONAL_COVERAGE.md) | Observed bins and remaining toggle review |
 | [Protocol matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) | Baseline inventory, added firmware evidence and remaining arbitration gap |

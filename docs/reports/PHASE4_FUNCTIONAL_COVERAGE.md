@@ -113,3 +113,18 @@ It checks that reset releases an actively driven pad and restores owner `none`.
 The original dataset stays intact; this targeted result does not close the
 remaining chip, pin-unit, host or lane toggle gaps. Disabled-feature signals
 are not automatically excluded merely because the lean unit was tested.
+
+## Directed host boundary follow-up
+
+The [host witness](phase4_host_extremes_witness.json) passes on both simulators.
+It drives zero/all-one/zero lane and peripheral boundary values, checks decoded
+readback, and verifies every port/unit write-select strobe. These are component
+boundary inputs, not a claim that all concurrent states occur in the full chip.
+
+The [exact native-counter comparison](phase4_host_coverage_delta.json) finds
+255 previously-zero host direction points observed by the new test. Of the old
+694 zero directions, 439 remain zero in both runs. The original dataset and
+denominator remain intact. Identity includes hierarchy, source location, page
+and direction; another instance cannot fill a gap. The unchanged host-specific
+RTL/test dependencies are checked rather than unrelated firmware in the combined
+baseline manifest. Remaining structural classifications and gaps still apply.

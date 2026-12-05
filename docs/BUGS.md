@@ -832,3 +832,39 @@ problems without launching a solver and check sample counts, input shape and
 cover depth. The existing one-byte proof, covers and wrong-bit control pass
 again. The optional two-byte maintained rerun is still timing out and is not a
 new required CI gate or a completed L5b claim.
+
+### December 4 — Stretched clocks and queued START shortened firmware timing
+
+Normal-traffic tests found that the arbitration draft measured SCL-high from
+its release command rather than the observed rise. Long stretching therefore
+shortened the actual high interval. A raw host STOP followed immediately by
+START also exposed missing bus-free spacing and SCL starting before the queued
+SDA START completed. Existing WAIT_RISE, timed GAP and output-completion
+handshakes fix these firmware issues. The independent edge oracle checks low,
+high, cycle, data setup, START hold, STOP setup and bus-free limits. Deliberate
+removal of either ordering fix fails model controls. Final model tests and
+35/35 native checks on each simulator pass; final qualified replay is pending.
+
+The same oracle found that the original controller's explicit PERIOD=124 has
+a 62-clock low phase, below Fast-mode's 65-clock minimum at 50 MHz. Its default
+is now 130; the legacy explicit-124 stress fixtures retain their limited scope.
+These are firmware/test findings, not defects in the qualified RTL.
+
+### December 4 — Conservative ACK composition exceeded an earlier proof window
+
+The first-address fabric bound is six clocks from RX publication to command
+availability. Adding the assumed three-clock wire RX path gives nine, whereas
+the earlier transmitter lemma admitted command delivery only through eight.
+The premise audit caught that mismatch. A separate native proof now covers
+nine clocks with the original setup/hold profiles, reachable endpoint witnesses
+and a suppressed-command counterexample. Wire RX itself and later transaction
+composition remain open; isolated lane bounds are not promoted into a complete
+protocol theorem.
+
+### December 4 follow-up — Two-byte SPI proof now has stable decomposition
+
+The earlier optional maintained proof timeout is resolved by a separately
+proved publication-timer refinement and additional asserted monitor invariants.
+The two-byte native proof, covers and wrong-bit control pass; an undersized
+timer also has an actual counterexample. This supersedes the timeout status
+above without extending the theorem to arbitrary host timing or CS changes.

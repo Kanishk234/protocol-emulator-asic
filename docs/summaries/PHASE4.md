@@ -25,11 +25,13 @@ time. Optional Hardcaml is explicitly deferred by D-201.
 The [firmware matrix](../reports/PHASE4_FIRMWARE_MATRIX.md) lists tested settings,
 resource use and limits. It adds no RTL and makes no sustainable 1 Mbaud host
 throughput claim. The original firmware remains available. The legacy UART RX
-endpoint and default-image checks are tracked separately.
+endpoint and default-image checks are tracked separately. I2C controller timing
+now has sampled Standard/Fast checks, including queued STOP/START and long
+stretching; the final corrected firmware replay is pending.
 
 [Native composition proofs](../reports/PHASE4_PROTOCOL_COMPOSITION.md) now connect
-SPI lane output to its transmitter and exercise the I2C START/multicast guard
-prefix. A separate native memory-lane lemma proves immediate delimiter handling
+one/two-byte SPI lane output to its transmitter and the I2C START/multicast
+guard prefix for arbitrary event gaps. A separate native memory-lane lemma proves immediate delimiter handling
 despite routine activity or output backpressure. These are scoped prerequisites,
 not complete arbitrary-transaction SPI/I2C proofs.
 
@@ -42,17 +44,22 @@ pending.
 Finish that coverage and the remaining toggle-gap review. Exported chip toggle
 counts include merged hierarchy groups; they are not per-instance closure.
 
-Complete the SPI/I2C target proof composition. The I2C arbitrary-gap experiment
-timed out and is not accepted. The separate 8E1 image is not covered by the
+Complete the SPI/I2C target proof composition. Native CTRL-only memory and
+guard-prefix lemmas now compose without relying on the earlier monolithic
+experiment. A nine-clock ACK command-window proof covers the conservative
+delivery budget with unchanged setup/hold gates. Native wire RX and subsequent
+transaction/memory behavior remain open. The separate 8E1 image is not covered by the
 accepted default 8N1 UART theorem. The combined L5b and coverage exit items
 remain open until their complete stated scopes pass.
 
 Then choose the freeze commit, require all applicable CI plus official GDS and
 Basys 3 on it, record the final physical results, and publish the freeze tag,
 release artifacts and viewer. New verification CI must pass after publication;
-expanded formal and all sixteen functional jobs pass at b7e2746; its unit
-workflow is still finishing. Further additions need fresh CI.
+all seven push workflows pass at a7a58a9. Further additions need fresh CI.
 
 **Takeaway:** substantial verification and firmware coverage now pass on the
 same qualified hardware; the remaining program-proof and coverage obligations
 are explicit, and Phase 4 is still open.
+
+The [current handoff](../HANDOFF.md) records the local runs, source-bound evidence
+and the next collaborator's starting point.

@@ -1,8 +1,5 @@
 {
-  "scope": "Write-side arbitration prototype: loss on each bit, release through winner completion, STOP/tBUF and queued START recovery. One outstanding byte. No read/repeated-START or general multi-controller clock-synchronization claim.",
-  "rtl_model_evidence_accepted": true,
-  "qualified_gate_replay": "running; not accepted yet",
-  "phase4_gate_complete": false,
+  "scope": "Final firmware: observed-SCL-rise high timing, scheduled-START completion and STOP bus-free ordering. Existing controller default PERIOD=130. Finite loss, ACK/NACK/stretch and sampled Standard/Fast timing matrix. One outstanding byte; no new arbitrary multi-controller, analog or silicon claim.",
   "source_sha256": {
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
@@ -147,25 +144,31 @@
     "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
     "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
-    "programs/i2c_controller_arbitration.trw": "a74493d05251b9a5d12645965ced40f98de2a9c0852d8f8a02da8d9582078273",
+    "programs/i2c_controller_arbitration.trw": "ade094849f32f1a0fbf6af4cf848d4620638a2bcf4a60fe390032b765dd1bb60",
     "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
     "test_internal/chip/chiplib.py": "511a7fd393e0a605bbdf4e66df947a9220f066f5135b997b4717fb5f41880a4f",
     "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8",
     "test_internal/chip/tb_chip_gl.v": "e8497e173d7a1fd5bc2296bbcfb729928187882082830ddbc80740d6ef67c698",
     "test_internal/chip/Makefile": "16df3f68179ebe6a7a04c1835fdbd7b69449cc998a0a0b26ef8d20d4fe101925",
     "test_internal/chip/i2c_arbitration_reference.py": "9a67b1fb4c054bf902763a061746a85bab16cc11aa54182045bcf83df3dac7a4",
-    "test_internal/chip/test_i2c_arbitration.py": "f3d4794d94484a0f6b06d1d0c365a4cb7dcabae7ef181260a816203dd36a404f"
+    "test_internal/chip/test_i2c_arbitration.py": "f3d4794d94484a0f6b06d1d0c365a4cb7dcabae7ef181260a816203dd36a404f",
+    "test_internal/chip/test_i2c_arbitration_normal.py": "9f1129dc27977451eaf74e89d1d90fbe8099f4f76260d3a406e63e2089dfcce2",
+    "programs/i2c_controller.trw": "9a8ef93c24ee874550664bb9668c9c207beef5929fcb8cb81eb71abdd3483e7c",
+    "test_internal/chip/i2c_timing_reference.py": "8f646a6d41daf1f4be2db401925ae9541a9d3de2789f6bd9c7c6715207f73eda",
+    "test_internal/chip/test_i2c_standard_timing.py": "0e002ec704797c64d1dde08dd0e9027c426edbf3217d766ac400fa3b5ae5c9ed",
+    "test_internal/chip/test_i2c_arbitration_model.py": "848082b998edb9aba147d3b5a7c9765379a633d8c2b3cac9120be734c7f1a092",
+    "test_internal/chip/test_i2c_arbitration_normal_model.py": "6bfc930f1e8811fcbbf938edde3c74dad1094c2d41c5fd3727ae5fed5ff07238",
+    "test_internal/chip/test_i2c_standard_timing_model.py": "7d41ece4fe4915146a270b5ce027d8fa63c55ff45f97061df90b8f792df8284c"
   },
-  "model_test_sha256": "848082b998edb9aba147d3b5a7c9765379a633d8c2b3cac9120be734c7f1a092",
-  "model_xml_sha256": "f79d37eaddf6fa19cd1880c55b7d8d5ef2ca794f2577c104b5984c921d947eb9",
-  "model_passed": 16,
+  "model_passed": 36,
+  "model_xml_sha256": "f1ab5ee60a2a5950e4fe5eac9bcdf40225c1e897c1508e0e4eb8d8dd785be14f",
   "runs": {
     "verilator": {
-      "passed": 17,
-      "xml_sha256": "8fd16b9a07d92a5528afd37db05182ceba017c1f4377326e729f89a953185f35",
-      "log_sha256": "d75aafbd0be52b197d43afc3f4cef16dca50b29a4d78fcc96682ebb132d9f231",
-      "receipt_sha256": "f823a95c8f676f0bba8b888358b89a8897aeb7ad0be10bd75f58539c602bf859",
-      "cases": [
+      "status": "pass",
+      "passed": 35,
+      "xml_sha256": "81f57c57054d5df7561d8639b9bd8c0acddd0d8047843cc4f8536c5b1795320e",
+      "log_sha256": "78bf4be494fd6208dc5d0015b7ba4cef55b5dd7b786c4c016d542d3ac7651b5d",
+      "loss": [
         {
           "period": 500,
           "loss_bit": 0,
@@ -173,8 +176,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 5000,
           "recovery_byte": 90,
-          "bus_free_clocks": 558,
-          "vcd_sha256": "cb1d83ea45647949f2f5928289010e0fa7116b2b09bc5e8a966099392493a40e"
+          "bus_free_clocks": 546,
+          "vcd_sha256": "e1ddb38a93476792ba56241b79487309141c871fab0d2f55ac5602b240de64ff"
         },
         {
           "period": 500,
@@ -183,8 +186,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 4500,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "f06369a3834263f8ebd622a6d40af56deda27de8529409bd0141b7c623c6c179"
+          "bus_free_clocks": 545,
+          "vcd_sha256": "ed84de1a37f92c6946a102d94e16467d08c9aeac8bb91de1dec7d72baa7f4a27"
         },
         {
           "period": 500,
@@ -193,8 +196,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 4000,
           "recovery_byte": 90,
-          "bus_free_clocks": 556,
-          "vcd_sha256": "f727c34e6f651e2a39722577f5daa1ae08ac289f2dcec6e6be4463971092bef8"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "d6583dc5d524bc8f657ab58e69157c9c1ebd43f2612af3b50925eb4c4ccba112"
         },
         {
           "period": 500,
@@ -203,8 +206,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 3500,
           "recovery_byte": 90,
-          "bus_free_clocks": 559,
-          "vcd_sha256": "1e969102f77884021030637db9a00ccd3d0d0994d338fa40fa22cbee0af7cd1f"
+          "bus_free_clocks": 547,
+          "vcd_sha256": "b59187f98ec6c29e4bdf0203e054df8835c6d98919f24ff811dc5bcb6f982838"
         },
         {
           "period": 500,
@@ -213,8 +216,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 3000,
           "recovery_byte": 90,
-          "bus_free_clocks": 558,
-          "vcd_sha256": "eae51696e495c89f1ce5c44e881e8da9a91742cdeb2e056e3652c1df1faa8718"
+          "bus_free_clocks": 546,
+          "vcd_sha256": "c963107926c2392dfd00d207713cf94dc070b5ff3cb566fce42efbc525e8927c"
         },
         {
           "period": 500,
@@ -223,8 +226,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 2500,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "e555892453b8a4b0a08d51c161585cab75716dddc056655b863ce82383469c08"
+          "bus_free_clocks": 545,
+          "vcd_sha256": "dba0664dcae8bae4916585fae61d3a7e3f086b1936d8641f2dbe55aa38a30cfe"
         },
         {
           "period": 500,
@@ -233,8 +236,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 2000,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "014e16fe47c36eaba9f66bb4bc307359ca2f13cbc3bb5fc134a69c7e9a50469b"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "535624e97ef5553601959ce129c61d275b771e09c90d7dd756d0852e1e83e944"
         },
         {
           "period": 500,
@@ -243,8 +246,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1500,
           "recovery_byte": 90,
-          "bus_free_clocks": 556,
-          "vcd_sha256": "117169a953c843d2d1cfaad2a26676f4d14da94875952f399e7ccbef085a0f26"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "5ac1d8cba7a613f1d55911b40197c1840a089816b09b08c95fecb97a7048484f"
         },
         {
           "period": 124,
@@ -253,8 +256,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1240,
           "recovery_byte": 90,
-          "bus_free_clocks": 183,
-          "vcd_sha256": "019fbabeec74ebd2e1b335a66c2f51fbdb8f03f4bb26c4c393f962b93fcb2b53"
+          "bus_free_clocks": 171,
+          "vcd_sha256": "a861c6097e137c4fa96bf4ab87689bf44f58bb8772cb24fdecbd11ceead77710"
         },
         {
           "period": 124,
@@ -263,8 +266,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1116,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "0fffed120a4e3ec30205b8f2d191983769593bc49d2602c77318ac65ec64389a"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "dcba9f5bcf91bfbaa07d49bb87a9664dc33680f195109c06d0657447b0f988d9"
         },
         {
           "period": 124,
@@ -273,8 +276,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 992,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "52a95f33fc79a0ee975fc78e3f467bccc8bb24baf7a563ad0c5f5943afd96603"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "bdeb1341a7c0b4a89ed837cf981ae1e5a86ed7d8ee9afb335540c35f6e3be918"
         },
         {
           "period": 124,
@@ -283,8 +286,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 868,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "383374e7fd291ce8f06ba33a23747263ad311cbebfb0b171da844fe50b29bc1c"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "0ed7ea7b0c4135d5900ffc7b3ee7854bc1e4bac991fd505665608f7b902a30f4"
         },
         {
           "period": 124,
@@ -293,8 +296,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 744,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "b787dc3a9cebe5aafce04b581deba725e0e034c058d0abcbcddfc89f2e72a1fb"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "ef1c01892f518238ed372a0e8ec9c7fcbae240c0bfa27cc244e789f1e64332b6"
         },
         {
           "period": 124,
@@ -303,8 +306,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 620,
           "recovery_byte": 90,
-          "bus_free_clocks": 265,
-          "vcd_sha256": "a8d4a7f29af6b6f0e2086d6c50bfd5944c6764fa5a08af14c1b0334fd608b388"
+          "bus_free_clocks": 253,
+          "vcd_sha256": "cbc833b961887feb03c740e351cc84c75ecec5c315b5c1611e374f8ca8ff75a9"
         },
         {
           "period": 124,
@@ -313,8 +316,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 496,
           "recovery_byte": 90,
-          "bus_free_clocks": 389,
-          "vcd_sha256": "49d9b482ab28cfb572f41d94522c04fc8ac1e303db925c3708fee58f516a08a9"
+          "bus_free_clocks": 377,
+          "vcd_sha256": "25fd69157148ff24990a172d68c0c10b0f7f3622349bf1bb80fb4e8974ca9e59"
         },
         {
           "period": 124,
@@ -323,17 +326,265 @@
           "loss_data": 1,
           "winner_clocks_checked": 372,
           "recovery_byte": 90,
-          "bus_free_clocks": 513,
-          "vcd_sha256": "7de6fac41b158c1926115b13e761cd392d601a0a8c59fc0d2ecc36f1d33f6d1e"
+          "bus_free_clocks": 501,
+          "vcd_sha256": "5cdf3d5939a5fc0b7f1c0418e4e49e37f65e22b8144e38da48ed8362395d9de9"
+        }
+      ],
+      "normal": [
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 253,
+          "stretched_clocks": 2274,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d555ecf1e6ab34371f68fbe4e4f1fcd8adb993d46a9988407c4718650e5fd224",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 582,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d4935856d26cfd54d5987349d97e20dbf69e723fff8169c6e3106e9a6cc2c121",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        }
+      ],
+      "standard": [
+        {
+          "program": "i2c_controller",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 252,
+            "setup": 247,
+            "start": 476,
+            "stop": 253,
+            "free": 500,
+            "cycle": 502
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "35d4c14ce92c06698efe410248da8c831677b68416c1163224010f1e9681f3b1",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 67,
+            "setup": 62,
+            "start": 715,
+            "stop": 68,
+            "free": 130,
+            "cycle": 132
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "8f0fdd1ab7ab709014c5383d0887c8c026d93db25f55379c2096a6c4c540cd25",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 253,
+            "setup": 246,
+            "start": 265,
+            "stop": 253,
+            "free": 500,
+            "cycle": 503
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d978fd358cd5b99db164001a21b3919bad5d96f0ae4f7dc7e1edd206dfe7f77c",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 75,
+            "setup": 61,
+            "start": 754,
+            "stop": 68,
+            "free": 130,
+            "cycle": 140
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "be32e4cecf5ef2cb401f48d85b33b6d9b0bec8229d3615b333456cd5c1397a19",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
         }
       ]
     },
     "icarus": {
-      "passed": 17,
-      "xml_sha256": "48b408d8f5390cdcdfa3b997094d1c3db381abb3f0b5778f0fa2c1a97b2836ec",
-      "log_sha256": "7438776005bd44e457995c971a14e1f77da1fd071d3590d03d215eeada391a90",
-      "receipt_sha256": "f823a95c8f676f0bba8b888358b89a8897aeb7ad0be10bd75f58539c602bf859",
-      "cases": [
+      "status": "pass",
+      "passed": 35,
+      "xml_sha256": "7fa1667d9676117b9e07331f60cf53f0e684648d1f92704affb3de33e214f650",
+      "log_sha256": "7527f24987237444372e95c46bed8350ece7c4bb49b8a071ff8697a73871684f",
+      "loss": [
         {
           "period": 500,
           "loss_bit": 0,
@@ -341,8 +592,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 5000,
           "recovery_byte": 90,
-          "bus_free_clocks": 558,
-          "vcd_sha256": "cb1d83ea45647949f2f5928289010e0fa7116b2b09bc5e8a966099392493a40e"
+          "bus_free_clocks": 546,
+          "vcd_sha256": "e1ddb38a93476792ba56241b79487309141c871fab0d2f55ac5602b240de64ff"
         },
         {
           "period": 500,
@@ -351,8 +602,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 4500,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "f06369a3834263f8ebd622a6d40af56deda27de8529409bd0141b7c623c6c179"
+          "bus_free_clocks": 545,
+          "vcd_sha256": "ed84de1a37f92c6946a102d94e16467d08c9aeac8bb91de1dec7d72baa7f4a27"
         },
         {
           "period": 500,
@@ -361,8 +612,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 4000,
           "recovery_byte": 90,
-          "bus_free_clocks": 556,
-          "vcd_sha256": "f727c34e6f651e2a39722577f5daa1ae08ac289f2dcec6e6be4463971092bef8"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "d6583dc5d524bc8f657ab58e69157c9c1ebd43f2612af3b50925eb4c4ccba112"
         },
         {
           "period": 500,
@@ -371,8 +622,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 3500,
           "recovery_byte": 90,
-          "bus_free_clocks": 559,
-          "vcd_sha256": "1e969102f77884021030637db9a00ccd3d0d0994d338fa40fa22cbee0af7cd1f"
+          "bus_free_clocks": 547,
+          "vcd_sha256": "b59187f98ec6c29e4bdf0203e054df8835c6d98919f24ff811dc5bcb6f982838"
         },
         {
           "period": 500,
@@ -381,8 +632,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 3000,
           "recovery_byte": 90,
-          "bus_free_clocks": 558,
-          "vcd_sha256": "eae51696e495c89f1ce5c44e881e8da9a91742cdeb2e056e3652c1df1faa8718"
+          "bus_free_clocks": 546,
+          "vcd_sha256": "c963107926c2392dfd00d207713cf94dc070b5ff3cb566fce42efbc525e8927c"
         },
         {
           "period": 500,
@@ -391,8 +642,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 2500,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "e555892453b8a4b0a08d51c161585cab75716dddc056655b863ce82383469c08"
+          "bus_free_clocks": 545,
+          "vcd_sha256": "dba0664dcae8bae4916585fae61d3a7e3f086b1936d8641f2dbe55aa38a30cfe"
         },
         {
           "period": 500,
@@ -401,8 +652,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 2000,
           "recovery_byte": 90,
-          "bus_free_clocks": 557,
-          "vcd_sha256": "014e16fe47c36eaba9f66bb4bc307359ca2f13cbc3bb5fc134a69c7e9a50469b"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "535624e97ef5553601959ce129c61d275b771e09c90d7dd756d0852e1e83e944"
         },
         {
           "period": 500,
@@ -411,8 +662,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1500,
           "recovery_byte": 90,
-          "bus_free_clocks": 556,
-          "vcd_sha256": "117169a953c843d2d1cfaad2a26676f4d14da94875952f399e7ccbef085a0f26"
+          "bus_free_clocks": 544,
+          "vcd_sha256": "5ac1d8cba7a613f1d55911b40197c1840a089816b09b08c95fecb97a7048484f"
         },
         {
           "period": 124,
@@ -421,8 +672,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1240,
           "recovery_byte": 90,
-          "bus_free_clocks": 183,
-          "vcd_sha256": "019fbabeec74ebd2e1b335a66c2f51fbdb8f03f4bb26c4c393f962b93fcb2b53"
+          "bus_free_clocks": 171,
+          "vcd_sha256": "a861c6097e137c4fa96bf4ab87689bf44f58bb8772cb24fdecbd11ceead77710"
         },
         {
           "period": 124,
@@ -431,8 +682,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 1116,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "0fffed120a4e3ec30205b8f2d191983769593bc49d2602c77318ac65ec64389a"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "dcba9f5bcf91bfbaa07d49bb87a9664dc33680f195109c06d0657447b0f988d9"
         },
         {
           "period": 124,
@@ -441,8 +692,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 992,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "52a95f33fc79a0ee975fc78e3f467bccc8bb24baf7a563ad0c5f5943afd96603"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "bdeb1341a7c0b4a89ed837cf981ae1e5a86ed7d8ee9afb335540c35f6e3be918"
         },
         {
           "period": 124,
@@ -451,8 +702,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 868,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "383374e7fd291ce8f06ba33a23747263ad311cbebfb0b171da844fe50b29bc1c"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "0ed7ea7b0c4135d5900ffc7b3ee7854bc1e4bac991fd505665608f7b902a30f4"
         },
         {
           "period": 124,
@@ -461,8 +712,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 744,
           "recovery_byte": 90,
-          "bus_free_clocks": 182,
-          "vcd_sha256": "b787dc3a9cebe5aafce04b581deba725e0e034c058d0abcbcddfc89f2e72a1fb"
+          "bus_free_clocks": 170,
+          "vcd_sha256": "ef1c01892f518238ed372a0e8ec9c7fcbae240c0bfa27cc244e789f1e64332b6"
         },
         {
           "period": 124,
@@ -471,8 +722,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 620,
           "recovery_byte": 90,
-          "bus_free_clocks": 265,
-          "vcd_sha256": "a8d4a7f29af6b6f0e2086d6c50bfd5944c6764fa5a08af14c1b0334fd608b388"
+          "bus_free_clocks": 253,
+          "vcd_sha256": "cbc833b961887feb03c740e351cc84c75ecec5c315b5c1611e374f8ca8ff75a9"
         },
         {
           "period": 124,
@@ -481,8 +732,8 @@
           "loss_data": 1,
           "winner_clocks_checked": 496,
           "recovery_byte": 90,
-          "bus_free_clocks": 389,
-          "vcd_sha256": "49d9b482ab28cfb572f41d94522c04fc8ac1e303db925c3708fee58f516a08a9"
+          "bus_free_clocks": 377,
+          "vcd_sha256": "25fd69157148ff24990a172d68c0c10b0f7f3622349bf1bb80fb4e8974ca9e59"
         },
         {
           "period": 124,
@@ -491,10 +742,268 @@
           "loss_data": 1,
           "winner_clocks_checked": 372,
           "recovery_byte": 90,
-          "bus_free_clocks": 513,
-          "vcd_sha256": "7de6fac41b158c1926115b13e761cd392d601a0a8c59fc0d2ecc36f1d33f6d1e"
+          "bus_free_clocks": 501,
+          "vcd_sha256": "5cdf3d5939a5fc0b7f1c0418e4e49e37f65e22b8144e38da48ed8362395d9de9"
+        }
+      ],
+      "normal": [
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 253,
+          "stretched_clocks": 2274,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d555ecf1e6ab34371f68fbe4e4f1fcd8adb993d46a9988407c4718650e5fd224",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 582,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d4935856d26cfd54d5987349d97e20dbf69e723fff8169c6e3106e9a6cc2c121",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        }
+      ],
+      "standard": [
+        {
+          "program": "i2c_controller",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 252,
+            "setup": 247,
+            "start": 476,
+            "stop": 253,
+            "free": 500,
+            "cycle": 502
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "35d4c14ce92c06698efe410248da8c831677b68416c1163224010f1e9681f3b1",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 67,
+            "setup": 62,
+            "start": 715,
+            "stop": 68,
+            "free": 130,
+            "cycle": 132
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "8f0fdd1ab7ab709014c5383d0887c8c026d93db25f55379c2096a6c4c540cd25",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 253,
+            "setup": 246,
+            "start": 265,
+            "stop": 253,
+            "free": 500,
+            "cycle": 503
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d978fd358cd5b99db164001a21b3919bad5d96f0ae4f7dc7e1edd206dfe7f77c",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 75,
+            "setup": 61,
+            "start": 754,
+            "stop": 68,
+            "free": 130,
+            "cycle": 140
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "be32e4cecf5ef2cb401f48d85b33b6d9b0bec8229d3615b333456cd5c1397a19",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
         }
       ]
     }
-  }
+  },
+  "model_and_verilator_evidence_accepted": true,
+  "cross_simulator_acceptance": true,
+  "qualified_gate_replay": "Final 35-case replay running; not accepted yet",
+  "historical_loss_baseline": {
+    "path": "docs/reports/phase4_i2c_arbitration_loss_baseline_a7a58a9.json",
+    "sha256": "3f46caf3523929b139b4ddda69cab78a77d25720e11a2dc341e6cb183c741ca9",
+    "source_commit": "a7a58a95cb54b79c51a3eeda6b5e5a7498d70b19",
+    "qualified_gl_passed": 17
+  },
+  "phase4_gate_complete": false
 }

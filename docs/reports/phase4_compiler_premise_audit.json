@@ -1,0 +1,200 @@
+{
+  "address_ack": {
+    "bound_clocks": 4,
+    "compiler_cases": 16,
+    "compiler_assumptions": [
+      "Clock 0 begins with the specified input token visible at an eligible EVAL.",
+      "The lane runs every clock, with no routine, pending flag or EXEC action initially.",
+      "The other input is empty; no new tokens or host writes arrive during the query.",
+      "The held token disappears only if a selected action dequeues it.",
+      "Both output producers are initially free; an earlier output or CALL is outside this contract.",
+      "Constants are the compiled constants; only explicitly supplied register values are assumed.",
+      "The endpoint is response-token visibility, not an input pin or output pin edge."
+    ],
+    "endpoint": "Specified token visible at eligible EVAL to response-token visibility",
+    "caveat": "Formal reset/prefix states are a subset of compiler-enumerated initial flags. Matching numbers do not prove wire entry, queues, selection or memory progress.",
+    "isolated_linked_budget": {
+      "status": "conditional_pass",
+      "assumptions": [
+        "The final RX sampling edge completes the held token, with a free RX producer and no event collision.",
+        "Every entry and no-arrival premise of the single-token lane query holds.",
+        "The linked transmitter is initially idle, logically enabled, and selected; selection stays active through the following sample phase.",
+        "No configuration/owner/host writes occur, and the checked DATA-only stream remains in effect.",
+        "Declared edge gaps and setup requirements apply in clocks at the actual operating clock.",
+        "This is a sampled digital timing contract, not pad/metastability/analog characterization."
+      ],
+      "pipeline_clocks": {
+        "rx_publish": 3,
+        "tx_accept": 1,
+        "edge_to_drive": 3,
+        "observation_reserve": 1
+      },
+      "entry_premises_proven": false,
+      "unconditional_pin_bound": false,
+      "unit": "U0",
+      "profiles": {
+        "standard_at_20ns": {
+          "response_edge_min": 200,
+          "sample_edge_min": 235,
+          "required_setup": 13,
+          "armed_by_clocks": 8,
+          "ready_margin_clocks": 191,
+          "target_low_setup_bound_clocks": 231,
+          "passes": true
+        },
+        "fast_at_20ns": {
+          "response_edge_min": 30,
+          "sample_edge_min": 65,
+          "required_setup": 5,
+          "armed_by_clocks": 8,
+          "ready_margin_clocks": 21,
+          "target_low_setup_bound_clocks": 61,
+          "passes": true
+        },
+        "fast_plus_at_20ns": {
+          "response_edge_min": 13,
+          "sample_edge_min": 25,
+          "required_setup": 3,
+          "armed_by_clocks": 8,
+          "ready_margin_clocks": 4,
+          "target_low_setup_bound_clocks": 21,
+          "passes": true
+        }
+      }
+    }
+  },
+  "write_ack": {
+    "bound_clocks": 2,
+    "compiler_cases": 1024,
+    "compiler_assumptions": [
+      "Clock 0 begins with the specified input token visible at an eligible EVAL.",
+      "The lane runs every clock, with no routine, pending flag or EXEC action initially.",
+      "The other input is empty; no new tokens or host writes arrive during the query.",
+      "The held token disappears only if a selected action dequeues it.",
+      "Both output producers are initially free; an earlier output or CALL is outside this contract.",
+      "Constants are the compiled constants; only explicitly supplied register values are assumed.",
+      "The endpoint is response-token visibility, not an input pin or output pin edge."
+    ],
+    "endpoint": "Specified token visible at eligible EVAL to response-token visibility",
+    "caveat": "Formal reset/prefix states are a subset of compiler-enumerated initial flags. Matching numbers do not prove wire entry, queues, selection or memory progress.",
+    "isolated_linked_budget": {
+      "status": "conditional_pass",
+      "assumptions": [
+        "The final RX sampling edge completes the held token, with a free RX producer and no event collision.",
+        "Every entry and no-arrival premise of the single-token lane query holds.",
+        "The linked transmitter is initially idle, logically enabled, and selected; selection stays active through the following sample phase.",
+        "No configuration/owner/host writes occur, and the checked DATA-only stream remains in effect.",
+        "Declared edge gaps and setup requirements apply in clocks at the actual operating clock.",
+        "This is a sampled digital timing contract, not pad/metastability/analog characterization."
+      ],
+      "pipeline_clocks": {
+        "rx_publish": 3,
+        "tx_accept": 1,
+        "edge_to_drive": 3,
+        "observation_reserve": 1
+      },
+      "entry_premises_proven": false,
+      "unconditional_pin_bound": false,
+      "unit": "U0",
+      "profiles": {
+        "standard_at_20ns": {
+          "response_edge_min": 200,
+          "sample_edge_min": 235,
+          "required_setup": 13,
+          "armed_by_clocks": 6,
+          "ready_margin_clocks": 193,
+          "target_low_setup_bound_clocks": 231,
+          "passes": true
+        },
+        "fast_at_20ns": {
+          "response_edge_min": 30,
+          "sample_edge_min": 65,
+          "required_setup": 5,
+          "armed_by_clocks": 6,
+          "ready_margin_clocks": 23,
+          "target_low_setup_bound_clocks": 61,
+          "passes": true
+        },
+        "fast_plus_at_20ns": {
+          "response_edge_min": 13,
+          "sample_edge_min": 25,
+          "required_setup": 3,
+          "armed_by_clocks": 6,
+          "ready_margin_clocks": 6,
+          "target_low_setup_bound_clocks": 21,
+          "passes": true
+        }
+      }
+    }
+  },
+  "first_ack_delivery_bound_clocks": 6,
+  "assumed_wire_to_rx_publication_clocks": 3,
+  "original_ack_window": {
+    "required_command_availability_clocks": 9,
+    "proved_command_window_clocks": 8,
+    "covered": false
+  },
+  "wider_ack_window": {
+    "required_command_availability_clocks": 9,
+    "proved_command_window_clocks": 9,
+    "covered": true
+  },
+  "native_wire_rx_composed": false,
+  "later_transaction_memory_composed": false,
+  "source_sha256": {
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "programs/uart.trw": "5524ad1498318ffa795de8c6d5780d0fdcb1c15722e9c12a1d6accdad40a2e00",
+    "programs/uart_even_parity.trw": "4ad247f838056a7bb6becb114fa52c45960b2d9a0941f2f5b082481f669bd072",
+    "programs/spi_target.trw": "ae727af295922c78099f1d12519b440e5bc162d2f8c87880199901bf92246da6",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "programs/analysis/i2c_memory_response.json": "6186c6f450078d422fe0069471b04ef488cb84e58a3c45c70f380cb62f92f450",
+    "programs/analysis/i2c_memory_linked_budget.json": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
+    "scripts/ci/phase4_compiler_premises.py": "3b52f769528e3f36bdc511a1af76d991131dc959a7540d59ea389b426a9f7406",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61"
+  },
+  "prerequisite_sha256": {
+    "isolated": "7fe3cce697916c3f03215db7e5fbb77151a6aa7b082a506ff848395993f0a0d1",
+    "prefix": "2248b24acd33ac069a865ecbefddc60a5fa8bd96c34ac6de283427667005676b",
+    "ack": "0b34a87ed29270a145843640dcb2ed053064e5b3ba79ede56a11814e58aaa1fe"
+  },
+  "native_snapshot_sha256": "bd4bca000c71e5f6469cbc00e900b47db6b4bbc6cfdcce5ffba080d12e5a44b2",
+  "phase4_gate_complete": false
+}

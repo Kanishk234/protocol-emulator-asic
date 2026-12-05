@@ -14,9 +14,9 @@ workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 Revision `71a7200` now has all seven push workflows green, including unit
 47548138552, formal 47548138591 and functional matrix 47548138574. The earlier
 nightly 47541352963 passes at `7defd5d` on unchanged campaign inputs. At later
-checkpoint `61755ee`, formal 47552090219 and the functional matrix 47552089993
-also pass; only unit is still running. The new host coverage changes need their
-own fresh CI after publication. Check current remote state:
+checkpoint `bf39e1b`, six push checks pass, including formal 47556134942 and
+functional matrix 47556134933; only unit 47556134983 is still running.
+The new lean-review changes need fresh CI after publication. Check remote state:
 
 ```sh
 gh run list --branch main --limit 15
@@ -76,7 +76,7 @@ records the exact commit, seven successful conclusions and workflow links.
   35/35 on the exact qualified official netlist**, with zero failures/skips.
   There are 32 functional cases and three completeness checks. The gate replay
   completed in 1,640.99 seconds; exact inputs were rechecked after completion.
-- CI-helper/model validation: **270 tests pass**; assembler/compiler regression:
+- CI-helper/model validation: **280 tests pass**; assembler/compiler regression:
   **36 pass**. Host boundary test: **1/1 on Icarus and Verilator**.
 - New SPI burst, I2C prefix and nine-clock ACK proofs: native safety and covers
   pass; every deliberate fault has an actual counterexample. Accepted scope is
@@ -126,6 +126,7 @@ python scripts/formal_i2c_wire_rx.py
 python scripts/formal_i2c_ack_rx.py
 python scripts/ci/phase4_compiler_premises.py
 python scripts/ci/phase4_component_coverage_review.py
+python scripts/ci/phase4_lean_constant_review.py
 python scripts/ci/repo_audit.py
 ```
 
@@ -160,6 +161,11 @@ all four expected model hashes are in the preflight helper and receipts.
    and lane review remain open, along with the wider protocol matrix audit.
    The line target is already 99.70%. Do not infer per-instance coverage from
    wildcard groups or transfer these component hits into chip counts.
+   The bounded lean review now explains 596 of 1,395 zeros from explicit masks,
+   cached flags and no-BITSYNC assignments; 799 remain unresolved. Its retained
+   raw input is `build/phase4-coverage/pin-lean.dat`; see the source-root option
+   and scope in [the report](reports/PHASE4_LEAN_CONSTANT_REVIEW.md). No long
+   local campaign or automatic launcher is running.
 4. Once verification closes, choose the freeze commit; require all listed CI,
    unchanged official GDS jobs and Basys 3 on that revision. Record area/job time,
    then publish freeze-rtl, matching release assets and viewer. These gates

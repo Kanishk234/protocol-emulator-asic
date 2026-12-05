@@ -1359,3 +1359,27 @@ publishing small scoped groups under the standing approval. Phase 4 stays 3/9,
 no exit box ticked. Next: finish chip, full/lean pin-unit and lane review and
 the wider protocol matrix, plus remaining I2C/SPI composition. New coverage/CI
 changes need fresh CI. No local simulation or monitor remains running.
+
+## December 5, 2026 — Bounded lean constant review
+
+Kept this session to one short independent review without a new CAD/simulation
+campaign. Added a source-bound classifier for the exact integrated FULL=0
+baseline. It checks the generated/spec core mask, optional cfg slice bindings,
+native no-BITSYNC literal assignments and configuration/unit/TX connections.
+Only known lean hierarchy/parameter identities qualify; full/chip/vendor and
+wildcard contexts are not credited. Timers and other state remain unresolved.
+
+Of the original 1,395 lean zero directions, 596 are now explained: 524 masked
+field views, 62 no-BITSYNC outputs and ten disabled cache-flag views. All 4,404
+direction counters and raw hits are preserved; 799 zeros remain unresolved.
+This is source review, not new simulation coverage or a formal proof.
+
+Ten new rejection/width/source tests pass; the full helper/model regression
+passes 280/280. Source hashes and immutable raw baseline hash match. Updated
+the report, summary, claims and handoff. No RTL, configuration, workflow or gate
+changed; no Phase 4 checkbox ticked (still 3/9). Next: review the remaining lean
+state and chip/full-pin/lane gaps, and continue the pending I2C/SPI composition.
+Keep the tree committed and pushed under the user's standing approval before
+starting another experiment; no local long-running task was started.
+At the final CI observation, bf39e1b has six push checks green, including
+formal 47556134942 and functional 47556134933; unit 47556134983 is still running.

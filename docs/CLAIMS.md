@@ -628,3 +628,11 @@ padding explanations. The pad-owner component similarly accounts for all 17
 baseline zeros using its retained reset witness and structural/invariant review.
 Counters and denominators are unchanged; raw initialization transitions remain
 included. No chip or physical-instance coverage is inferred. [Scope and receipts](reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md).
+
+### Phase 4 lean constant review
+
+A source/parameter-bound review explains 596 zero direction counters in the
+recorded integrated lean pin-unit instance: optional-field masking, explicit
+no-BITSYNC outputs and cached feature flags. All original counters remain;
+799 lean zeros are unresolved. This is not new functional exercise, formal
+verification, full-instance closure or transferable chip coverage. [Exact scope](reports/PHASE4_LEAN_CONSTANT_REVIEW.md).

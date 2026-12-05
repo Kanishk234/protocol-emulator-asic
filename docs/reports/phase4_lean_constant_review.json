@@ -1,0 +1,89 @@
+{
+  "native_direction_points": 4404,
+  "baseline_zero_directions": 1395,
+  "classifications": {
+    "disabled_cached_feature": 10,
+    "explicit_no_bitsync_output": 62,
+    "masked_optional_field": 524,
+    "unresolved": 799
+  },
+  "unresolved_by_file": {
+    "src/trw_pin_cfg.v": 58,
+    "src/trw_pin_io.v": 24,
+    "src/trw_pin_rx.v": 166,
+    "src/trw_pin_tx.v": 450,
+    "src/trw_pin_unit.v": 101
+  },
+  "reviewed_rules": {
+    "optional_widths": {
+      "carrier": 24,
+      "crc_init": 16,
+      "crc_poly": 16,
+      "crc_res": 16,
+      "crc_skip": 5,
+      "crc_width": 5,
+      "crc_xor": 16,
+      "delim": 2,
+      "idle_bits": 5,
+      "nrzi": 1,
+      "oe_auto": 1,
+      "resync": 1,
+      "sjw": 24,
+      "stuff_lvl": 2,
+      "stuff_n": 4,
+      "sym0_first": 1,
+      "sym0_t1": 12,
+      "sym0_t2": 12,
+      "sym1_first": 1,
+      "sym1_t1": 12,
+      "sym1_t2": 12
+    },
+    "no_bitsync_ties": {
+      "load_b": 1,
+      "ovr_b": 1,
+      "tag_b": 2,
+      "data_b": 16,
+      "bs_idle": 1,
+      "bs_frame": 1,
+      "bs_bnd": 1,
+      "bs_smp": 1,
+      "take_b": 1,
+      "late_b": 1,
+      "lvl_b": 1,
+      "se0_b": 1,
+      "drv_b": 1,
+      "lvl_b_next": 1,
+      "se0_b_next": 1
+    },
+    "tx_optional_fields": [
+      "carrier",
+      "sym0_first",
+      "sym0_t1",
+      "sym0_t2",
+      "sym1_first",
+      "sym1_t1",
+      "sym1_t2"
+    ],
+    "core_mask_hex": "0x3ff0fffffffffffffff07ff0fff1fff1fff"
+  },
+  "source_sha256": {
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/phase4_lean_constant_review.py": "7e59bc0bbd6189dba0dbd4dc63797464d24229cd28b73a62f81b60da60077941",
+    "scripts/ci/phase4_component_coverage_review.py": "7e201fe7b448f98ac06a8a11ff456786828d42114ac21469ad387cd7505add53",
+    "scripts/ci/phase4_host_coverage_delta.py": "681dd795f92553f9e79c4ed2d2c361766f11448e2f670d5506f024a259ab8aee",
+    "scripts/ci/phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d"
+  },
+  "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "raw_sha256": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+  "recorded_source_root": "/home/younix/protocol-emulator-asic",
+  "scope": "Source-derived constants in the exact integrated FULL=0 pin baseline only. Optional cfg fields are physically masked; cached feature flags and no-BITSYNC outputs have explicit constant branches. No counters removed or credited as hits. Timers, other state and every unreviewed signal remain unresolved. Not a formal proof, full-unit/physical-instance closure or whole Phase 4 pass.",
+  "phase4_gate_complete": false
+}

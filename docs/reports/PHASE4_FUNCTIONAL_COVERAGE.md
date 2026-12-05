@@ -143,3 +143,12 @@ other sixteen remain structural/invariant zeros. Both components now have no
 unresolved baseline zero counters. All original counters remain; this does not
 close chip, full/lean pin-unit or lane review or transfer hits across instances.
 The wider protocol matrix and combined coverage exit gate remain open.
+
+## Lean optional-field constants
+
+The [lean source review](PHASE4_LEAN_CONSTANT_REVIEW.md) explains 596 of the
+1,395 lean-instance zero directions: 524 masked optional-field views, 62 explicit
+no-BITSYNC outputs and ten disabled cached-feature views. All original counters
+remain; 799 are unresolved. This is an explicit source/parameter review, not an
+automatic exclusion of disabled features, new simulation hits or full-unit
+closure. The exact full/chip/other-instance contexts are not credited.

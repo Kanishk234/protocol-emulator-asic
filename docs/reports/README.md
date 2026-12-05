@@ -74,6 +74,8 @@ experiments in filename order.
 [Host and pad-owner coverage follow-up](PHASE4_COMPONENT_COVERAGE_REVIEW.md)
 records the directed SPI checks and exact zero-counter review for those two
 component datasets, with all original counters and remaining whole-chip scope.
+[The lean constant review](PHASE4_LEAN_CONSTANT_REVIEW.md) explains a bounded
+subset of lean pin-unit zeros while preserving dynamic and unreviewed points.
 
 [The sampled-pad I2C receive lemma](PHASE4_I2C_WIRE_RX.md) records the native
 three-clock observer/framing proof, witnesses and remaining composition premises.

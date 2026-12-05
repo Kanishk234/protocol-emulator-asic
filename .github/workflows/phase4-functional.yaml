@@ -59,6 +59,7 @@ jobs:
           export TRIPWIRE_I2C_NORMAL_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/normal.json"
           export TRIPWIRE_I2C_STANDARD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/standard.json"
           export TRIPWIRE_HOST_EXTREMES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_HOST_TRANSACTIONS_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/transactions.json"
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
           if [ "$BLOCK" = rotation ]; then
@@ -86,7 +87,11 @@ jobs:
           fi
           if [ "$BLOCK" = host_extremes ]; then
             TEST_DIRECTORY=host
-            TEST_MODULE=test_readback_extremes
+            TEST_MODULE=test_readback_extremes,test_transactions
+          fi
+          COVERAGE_ARGS=()
+          if [ "$BLOCK" = host_extremes ] && [ "$SIMULATOR" = verilator ]; then
+            COVERAGE_ARGS+=(EXTRA_ARGS=--coverage)
           fi
           trap 'tail -n 80 build/phase4-functional/run.log' ERR
           if [ "$SIMULATOR" = icarus ]; then
@@ -94,6 +99,7 @@ jobs:
             test "$(command -v vvp)" = /usr/bin/vvp
           fi
           make -C "test_internal/$TEST_DIRECTORY" "SIM=$SIMULATOR" FULL=1 \
+            "${COVERAGE_ARGS[@]}" \
             "COCOTB_TEST_MODULES=$TEST_MODULE" \
             "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
             "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \
@@ -104,6 +110,12 @@ jobs:
             test -s "$TRIPWIRE_I2C_NORMAL_RESULT"
             test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
           fi
+          if [ "$BLOCK" = host_extremes ]; then
+            test -s "$TRIPWIRE_HOST_TRANSACTIONS_RESULT"
+            if [ "$SIMULATOR" = verilator ]; then
+              mv test_internal/host/coverage.dat build/phase4-functional/host-directed.dat
+            fi
+          fi
       - name: Upload observed bins and simulation result
         if: always()
         uses: actions/upload-artifact@v7
@@ -113,6 +125,8 @@ jobs:
             build/phase4-functional/coverage.json
             build/phase4-functional/normal.json
             build/phase4-functional/standard.json
+            build/phase4-functional/transactions.json
+            build/phase4-functional/host-directed.dat
             build/phase4-functional/results.xml
             build/phase4-functional/run.log
             build/phase4-functional/model.xml

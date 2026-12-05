@@ -1,4 +1,4 @@
-"""Per-run native toggle-direction review, preserving hierarchy/parameter keys."""
+"""Per-run native toggle-group review, detecting upstream hierarchy collapse."""
 import json
 from pathlib import Path
 
@@ -7,6 +7,7 @@ from phase4_coverage import ROOT, sha
 
 def summarize(text, root=ROOT):
     points={}
+    collapsed=0
     bits={}
     files={}
     for row in text.splitlines():
@@ -24,6 +25,7 @@ def summarize(text, root=ROOT):
         identity=tuple(sorted(meta.items()))
         if identity in points:raise ValueError('Duplicate native toggle point')
         points[identity]=hits
+        collapsed+=int('*' in meta.get('h',''))
         bit_key=tuple(sorted((k,v) for k,v in meta.items() if k!='o'))+(('bit',bit),)
         bits.setdefault(bit_key,{})[direction]=hits
         entry=files.setdefault(name,dict(total=0,hit=0,zero_examples=[]))
@@ -35,8 +37,8 @@ def summarize(text, root=ROOT):
     if any(set(v)!={'0->1','1->0'} for v in bits.values()):
         raise ValueError('Incomplete native direction pair')
     return dict(direction_points=len(points),direction_hits=sum(h>0 for h in points.values()),
-        bit_pairs=len(bits),bidirectional_bits=sum(all(h>0 for h in v.values()) for v in bits.values()),
-        per_file=files)
+        native_bit_groups=len(bits),native_bidirectional_groups=sum(all(h>0 for h in v.values()) for v in bits.values()),
+        collapsed_hierarchy_direction_points=collapsed,per_file=files)
 
 
 def main():
@@ -50,15 +52,19 @@ def main():
         if sha(path)!=coverage['artifact_sha256'][name+'.dat']:
             raise ValueError('Raw coverage differs: '+name)
         results[name]=summarize(path.read_text())
-    result=dict(scope='Native toggle points per simulation run; hierarchy/parameter '
-        'identity preserved. No cross-run bit pooling; initialization transitions '
-        'are included. Quantitative review, not functional or toggle closure.',
+    result=dict(scope='Native toggle groups per simulation run. Verilator may already collapse '
+        'instances into wildcard hierarchy groups; both directions in such a group '
+        'need not come from the same physical instance. Distinct native groups/runs '
+        'are not pooled. Initialization transitions are included. No per-instance '
+        'toggle or functional closure claim.',
         coverage_receipt_sha256=sha(folder/'combined-report.json'),runs=results,
         collector_sha256=sha(__file__),phase4_gate_complete=False)
     (folder/'toggle-review.json').write_text(json.dumps(result,indent=2)+'\n')
     for name,row in results.items():
         print(name,row['direction_hits'],'/',row['direction_points'],'directions;',
-              row['bidirectional_bits'],'/',row['bit_pairs'],'bits exercised both ways')
+              row['native_bidirectional_groups'],'/',row['native_bit_groups'],
+              'native groups with both directions; collapsed direction points:',
+              row['collapsed_hierarchy_direction_points'])
 
 
 if __name__=='__main__':main()

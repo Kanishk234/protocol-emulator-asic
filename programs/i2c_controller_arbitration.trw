@@ -1,0 +1,119 @@
+# Experimental write-only arbitration controller, using LEVEL/WAIT/SAMPLE primitives.
+# SDA=uio0, SCL=uio1. EVENT 0 starts; DATA writes a byte; EVENT 0x8000 stops.
+# DATA replies contain ACK/NACK; ERR 1 means arbitration loss. After loss, wait for
+# the winning controller's STOP before accepting another START. No reads or restart.
+program i2c_controller_arbitration
+param PERIOD = 500
+const LEVEL0 = 0x1000
+const LEVEL1 = 0x1800
+const WAIT_FALL = 0x7000
+const WAIT_RISE = 0x7001
+const SAMPLE = 0x8000
+const GAP = 0x4000
+pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 txmode=level rxmode=off rx_nbits=1 ev_edge=both ev_qual=1
+pin U1: pin_a=uio1 pin_b=uio0 od=true idle=1 txmode=level
+own uio0 U0
+own uio1 U1
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U0.rx
+connect U0.tx <- L0.O0
+connect U1.tx <- L0.O1 accept=CTRL
+connect HOST_OUT <- L0.O1 accept=DATA|ERR
+lane L0:
+    states IDLE BUSY BEGIN WAIT CHECK NEXT ACK LOST
+    slot: when LOST, rb == 0, I1 is EVENT, head15 == 1 do CALL recover <- I1, deq then IDLE
+    slot: when I1 is EVENT do MOV none <- I1, deq, keep
+    slot: when IDLE, rb == 0, I0 is EVENT, head15 == 0 do CALL start <- I0, deq then BUSY
+    slot: when BUSY, rb == 0, I0 is EVENT, head15 == 1 do CALL stop <- I0, deq then IDLE
+    slot: when BUSY, rb == 0, I0 is DATA do MOV r0 <- I0, deq then BEGIN
+    slot: when BEGIN, rb == 0 do CALL first <- zero then WAIT
+    slot: when WAIT, I1 is DATA do XOR none <- I1, r1, deq -> f0 then CHECK
+    slot: when CHECK, f0 == 0 do MOVB O1 <- zero, 1, tag ERR then LOST
+    slot: when CHECK, f0 == 1 do SUB r2 <- r2, 1 -> f0 then NEXT
+    slot: when NEXT, f0 == 0, rb == 0 do CALL bit <- zero then WAIT
+    slot: when NEXT, f0 == 1, rb == 0 do CALL ack <- zero then ACK
+    slot: when ACK, I1 is DATA do MOV O1 <- I1, deq then BUSY
+routine start:
+    load16 r3, WAIT_FALL
+    out O1, r3, CTRL
+    load16 r3, LEVEL0
+    out O0, r3, CTRL
+    ret
+routine first:
+    ldi r2, 8
+    shr r1, r0, 7
+    and r1, r1, 1
+    shl r0, r0, 1
+    load16 r3, WAIT_FALL
+    out O0, r3, CTRL
+    load16 r3, LEVEL0
+    out O1, r3, CTRL
+    out O0, r1, DATA
+    load16 r3, WAIT_RISE
+    out O0, r3, CTRL
+    load16 r3, SAMPLE | PERIOD // 4
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, GAP | PERIOD // 2
+    out O1, r3, CTRL
+    ret
+routine bit:
+    shr r1, r0, 7
+    and r1, r1, 1
+    shl r0, r0, 1
+    load16 r3, WAIT_FALL
+    out O0, r3, CTRL
+    load16 r3, LEVEL0
+    out O1, r3, CTRL
+    out O0, r1, DATA
+    load16 r3, WAIT_RISE
+    out O0, r3, CTRL
+    load16 r3, SAMPLE | PERIOD // 4
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, GAP | PERIOD // 2
+    out O1, r3, CTRL
+    ret
+routine ack:
+    ldi r1, 1
+    load16 r3, WAIT_FALL
+    out O0, r3, CTRL
+    load16 r3, LEVEL0
+    out O1, r3, CTRL
+    out O0, r1, DATA
+    load16 r3, WAIT_RISE
+    out O0, r3, CTRL
+    load16 r3, SAMPLE | PERIOD // 4
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, GAP | PERIOD // 2
+    out O1, r3, CTRL
+    ret
+routine stop:
+    load16 r3, WAIT_FALL
+    out O0, r3, CTRL
+    load16 r3, LEVEL0
+    out O1, r3, CTRL
+    ldi r3, 0
+    out O0, r3, DATA
+    load16 r3, WAIT_RISE
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD // 2
+    out O0, r3, CTRL
+    ret
+
+routine recover:
+    # Re-anchor the old cursor, then wait for a timed release to complete.
+    load16 r3, 0x5000
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD
+    out O0, r3, CTRL
+    ldi r3, 1
+    out O0, r3, DATA
+    out O0, r3, DATA
+    ret

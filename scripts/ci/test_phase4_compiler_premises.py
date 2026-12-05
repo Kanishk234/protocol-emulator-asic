@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from phase4_compiler_premises import reconcile_query, window_coverage
+from phase4_compiler_premises import reconcile_query, reconcile_wire_rx, window_coverage
 
 
 def test_original_eight_clock_window_is_insufficient():
@@ -47,3 +47,34 @@ def test_mismatched_bound_and_missing_fault_witness_are_rejected():
     native['wrong_response']['witnesses_sha256'] = {}
     with pytest.raises(ValueError, match='control'):
         reconcile_query(query, native)
+
+
+def wire_fixture():
+    receipt = dict(observer_publication_clocks=3, proofs=dict(
+        safety=dict(status='PASS', engine='abc pdr'),
+        reachable=dict(status='PASS', cover_steps=[170, 170],
+                       witnesses_sha256={'trace0.vcd': 'a', 'trace1.vcd': 'b'})),
+        mutation_controls={name: dict(status='FAIL', witnesses_sha256={'trace.vcd': 'c'})
+                           for name in ['wrong_order', 'lose_ack_framing', 'corrupt_publication']})
+    return receipt, 'mode prove\nread -formal -sv service.sv', 'mode cover\nread -DTRW_RX_FIXED_WITNESS service.sv'
+
+
+def test_receive_only_bound_keeps_composition_caveat():
+    receipt, safety, cover = wire_fixture()
+    row = reconcile_wire_rx(receipt, 3, safety, cover)
+    assert row['compiler_publication_number_matches']
+    assert 'Does not establish guard selection' in row['caveat']
+
+
+@pytest.mark.parametrize('defect', ['wrong_bound', 'restricted_safety', 'missing_cover',
+                                 'missing_control', 'no_counterexample', 'not_proved'])
+def test_incomplete_wire_evidence_cannot_supply_publication_bound(defect):
+    receipt, safety, cover = wire_fixture()
+    if defect == 'wrong_bound': receipt['observer_publication_clocks'] = 2
+    if defect == 'restricted_safety': safety += '\n-DTRW_RX_FIXED_WITNESS'
+    if defect == 'missing_cover': receipt['proofs']['reachable']['witnesses_sha256'].pop('trace1.vcd')
+    if defect == 'missing_control': receipt['mutation_controls'].pop('wrong_order')
+    if defect == 'no_counterexample': receipt['mutation_controls']['wrong_order']['witnesses_sha256'] = {}
+    if defect == 'not_proved': receipt['proofs']['safety']['status'] = 'UNKNOWN'
+    with pytest.raises(ValueError):
+        reconcile_wire_rx(receipt, 3, safety, cover)

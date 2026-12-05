@@ -46,6 +46,29 @@ def sources(receipt):
             raise ValueError('Stale prerequisite: ' + name)
 
 
+def reconcile_wire_rx(receipt, required_clocks, safety_config, cover_config):
+    if (type(required_clocks) is not int or required_clocks < 0
+            or receipt['observer_publication_clocks'] != required_clocks):
+        raise ValueError('Wire RX and compiler publication bounds differ')
+    if ('mode prove' not in safety_config or 'TRW_RX_FIXED_WITNESS' in safety_config
+            or 'mode cover' not in cover_config or '-DTRW_RX_FIXED_WITNESS' not in cover_config):
+        raise ValueError('Fixed witness must not restrict safety')
+    proofs = receipt['proofs']
+    if (proofs['safety']['status'] != 'PASS' or proofs['safety']['engine'] != 'abc pdr'
+            or proofs['reachable']['status'] != 'PASS'
+            or len(proofs['reachable']['cover_steps']) != 2
+            or len(proofs['reachable']['witnesses_sha256']) != 2):
+        raise ValueError('Incomplete native wire RX safety or covers')
+    controls = receipt['mutation_controls']
+    if set(controls) != {'wrong_order', 'lose_ack_framing', 'corrupt_publication'} or any(
+            row['status'] != 'FAIL' or not row['witnesses_sha256'] for row in controls.values()):
+        raise ValueError('Missing wire RX fault counterexample')
+    return dict(observer_publication_clocks=required_clocks,
+                compiler_publication_number_matches=True,
+                caveat='Receive-only, selected, immediately drained, no TX commands/restart. '
+                       'Does not establish guard selection, TX-controlled framing/echo or later memory composition.')
+
+
 def main():
     inputs = ['programs/i2c_target_eeprom_guard.trw', 'programs/uart.trw',
               'programs/uart_even_parity.trw', 'programs/spi_target.trw',
@@ -62,7 +85,8 @@ def main():
     compiler = analyze_queries(image, queries)
     paths = dict(isolated=ROOT / 'docs/reports/phase4_protocol_service.json',
                  prefix=ROOT / 'build/formal_i2c_prefix_composition/result.json',
-                 ack=ROOT / 'build/formal_i2c_ack_command_window/result.json')
+                 ack=ROOT / 'build/formal_i2c_ack_command_window/result.json',
+                 wire_rx=ROOT / 'build/formal_i2c_wire_rx/result.json')
     receipts = {name: json.loads(path.read_text()) for name, path in paths.items()}
     prerequisite_hashes = {name: sha(path) for name, path in paths.items()}
     for receipt in receipts.values():
@@ -101,6 +125,10 @@ def main():
     if len(old_limits) != 1:
         raise ValueError('Review changed original ACK command premise')
     rx_publication = result['address_ack']['isolated_linked_budget']['pipeline_clocks']['rx_publish']
+    wire_snapshots = {name: ROOT / ('build/formal_i2c_wire_rx/' + name + '/config.sby')
+                      for name in ['safety', 'reachable']}
+    wire_lemma = reconcile_wire_rx(receipts['wire_rx'], rx_publication,
+                                  wire_snapshots['safety'].read_text(), wire_snapshots['reachable'].read_text())
     old = window_coverage(rx_publication, delivery, int(old_limits[0]))
     wider = window_coverage(rx_publication, delivery, ack['max_command_availability_clocks'])
     if not wider['covered']:
@@ -109,6 +137,8 @@ def main():
                   assumed_wire_to_rx_publication_clocks=rx_publication,
                   original_ack_window=old, wider_ack_window=wider,
                   native_wire_rx_composed=False, later_transaction_memory_composed=False,
+                  wire_rx_receive_only_lemma=wire_lemma,
+                  wire_rx_config_sha256={name: sha(path) for name, path in wire_snapshots.items()},
                   source_sha256=before, prerequisite_sha256=prerequisite_hashes,
                   native_snapshot_sha256=sha(snapshot), phase4_gate_complete=False)
     if before != {name: sha(ROOT / name) for name in inputs}:
@@ -119,7 +149,7 @@ def main():
         sources(receipt)
     output = ROOT / 'build/phase4-compiler-premise-audit.json'
     output.write_text(json.dumps(result, indent=2) + '\n')
-    print('Isolated bounds agree; conservative first-ACK command window covered. Native wire RX and later memory remain open.')
+    print('Isolated bounds and receive-only RX number agree; first-ACK window covered. Selection/TX interaction and later memory composition remain open.')
 
 
 if __name__ == '__main__':

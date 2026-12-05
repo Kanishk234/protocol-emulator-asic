@@ -1,4 +1,4 @@
-# TRIPWIRE handoff — December 4, 2026
+# TRIPWIRE handoff — December 5, 2026
 
 Phase 4 is in progress: **3/9 exit items are complete**. Start with this file,
 the latest WORKLOG entry and `docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md`.
@@ -11,13 +11,17 @@ setup reserve is +0.359268 ns; fast hold is +0.146526905867 ns under the documen
 SRAM signoff policy. RTL, physical configuration, macros, info.yaml and official
 workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 
-The previous published revision `a7a58a9` has all seven push workflows green.
-The commits containing this handoff need their own CI results. Check current
-remote state rather than assuming that older green runs qualify a later revision:
+Revision `7defd5d` has all seven push workflows green, plus nightly. Formal
+47474187970 and phase4-functional 47474188013 reproduce the expanded checks;
+nightly is 47541352963. The documentation-only acceptance checkpoint containing
+this update needs its own CI results. Check current remote state:
 
 ```sh
 gh run list --branch main --limit 15
 ```
+
+The [saved run list](reports/phase4_checkpoint_7defd5d.json) records the exact
+commit, eight successful conclusions and direct workflow links.
 
 ## What changed
 
@@ -50,31 +54,33 @@ gh run list --branch main --limit 15
 ## Verified locally
 
 - Final firmware models: **36/36**, including deliberate fault controls.
-- Final expanded I2C matrix: **35/35 under both Verilator and Icarus**, with
-  zero failures/skips. There are 32 functional cases and three completeness checks.
+- Final expanded I2C matrix: **35/35 under both Verilator and Icarus, and
+  35/35 on the exact qualified official netlist**, with zero failures/skips.
+  There are 32 functional cases and three completeness checks. The gate replay
+  completed in 1,640.99 seconds; exact inputs were rechecked after completion.
 - CI-helper/model validation: **241 tests pass**; assembler/compiler regression:
   **36 pass**. Host boundary test: **1/1 on Icarus and Verilator**.
 - New SPI burst, I2C prefix and nine-clock ACK proofs: native safety and covers
   pass; every deliberate fault has an actual counterexample. Accepted scope is
   in `docs/reports/PHASE4_PROTOCOL_COMPOSITION.md` and the linked receipts.
 
-## Running local tests
+## Completed local tests and retained outputs
 
-These processes run in this WSL workspace, separately from GitHub Actions:
+No local test or monitor remains running at this checkpoint. Final gate replay
+is in `build/phase4-i2c-final-qualified-gl`: `run.log`, `results.xml`, all three
+loss/normal/standard JSON collectors and the matching preflight/recheck receipts.
+The [accepted progress receipt](reports/phase4_i2c_arbitration_progress.json)
+records current source bindings, all 32 functional case identities, XML/log and
+collector hashes, and the exact netlist/four-model qualification. This is a
+functional netlist simulation without SDF; it does not replace physical signoff.
 
-| Run | Log | Expected final count |
-|---|---|---:|
-| Final qualified-netlist I2C matrix | `build/phase4-i2c-final-qualified-gl/run.log` | 35/35 |
-
-Results XML and loss/normal/standard JSON receipts are beside each log. Accept
-only complete XML with zero failures/errors/skips, matching source hashes and
-all three JSON collectors. The qualified replay also requires the preflight
-receipt and exact netlist/four-model hashes. Update the progress report once
-those checks pass. **Older 17/30-case passes do not qualify the final firmware.**
-The a7a58a9 loss-only qualification is preserved as a historical receipt.
+Native output directories are `build/phase4-i2c-final-icarus` and
+`build/phase4-i2c-final-verilator`. Older 17/30-case passes do not qualify the
+final firmware; the a7a58a9 loss-only receipt is retained as history.
 
 Build outputs are ignored and local to this workstation. Another clone must
-reproduce runs or download the corresponding CI/official artifacts.
+reproduce runs or download corresponding CI/official artifacts. Raw logs,
+waveforms and build trees are intentionally absent from Git.
 
 ## Reproduce and continue
 
@@ -110,8 +116,9 @@ all four expected model hashes are in the preflight helper and receipts.
 
 ## Remaining work, in order
 
-1. Collect final qualified GL and fresh CI results; investigate actual failures
-   before editing anything. Complete source-bound acceptance receipts.
+1. Check fresh CI for this documentation checkpoint. Final qualified GL is
+   accepted; do not repeat it unless its bound inputs change. Continue the
+   remaining composition work below on the unchanged hardware.
 2. Finish SPI/I2C L5b composition. Native wire RX/framing and its three-clock
    publication premise, U0 selection/queued-response composition, later memory
    reads/writes and recovery remain open. Two-byte continuously-selected SPI

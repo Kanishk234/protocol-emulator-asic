@@ -27,7 +27,7 @@ resource use and limits. It adds no RTL and makes no sustainable 1 Mbaud host
 throughput claim. The original firmware remains available. The legacy UART RX
 endpoint and default-image checks are tracked separately. I2C controller timing
 now has sampled Standard/Fast checks, including queued STOP/START and long
-stretching; the final corrected firmware replay is pending.
+stretching; the final corrected firmware also passes 35/35 on the qualified netlist.
 
 [Native composition proofs](../reports/PHASE4_PROTOCOL_COMPOSITION.md) now connect
 one/two-byte SPI lane output to its transmitter and the I2C START/multicast
@@ -39,8 +39,8 @@ not complete arbitrary-transaction SPI/I2C proofs.
 
 The wider [protocol matrix audit](../reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md)
 now links a separate write-side arbitration prototype with passing model and
-both RTL simulators; its qualified-netlist replay and full matrix review remain
-pending.
+both RTL simulators and the exact qualified netlist. Wider matrix review remains
+open.
 Finish that coverage and the remaining toggle-gap review. Exported chip toggle
 counts include merged hierarchy groups; they are not per-instance closure.
 
@@ -55,7 +55,7 @@ remain open until their complete stated scopes pass.
 Then choose the freeze commit, require all applicable CI plus official GDS and
 Basys 3 on it, record the final physical results, and publish the freeze tag,
 release artifacts and viewer. New verification CI must pass after publication;
-all seven push workflows pass at a7a58a9. Further additions need fresh CI.
+all seven push workflows and nightly pass at 7defd5d. Further additions need fresh CI.
 
 **Takeaway:** substantial verification and firmware coverage now pass on the
 same qualified hardware; the remaining program-proof and coverage obligations

@@ -587,8 +587,8 @@ firmware/test-reporting issues are recorded in BUGS.
 
 The final prototype and original controller pass sampled Standard/Fast timing
 checks, including long stretching and back-to-back host STOP/START writes, in
-the model and both RTL simulators. The final qualified-netlist replay remains
-pending. The separate arbitration image is write-only with one outstanding
+the model, both RTL simulators and the exact qualified official netlist
+(35/35 native checks per run; current sources and four models rechecked). The separate arbitration image is write-only with one outstanding
 byte; it does not claim repeated START or arbitrary multi-controller clock
 synchronization. The existing controller retains its fuller feature set and
 now defaults to a Fast-mode-safe low phase. The [report](reports/PHASE4_I2C_ARBITRATION.md)

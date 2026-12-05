@@ -994,16 +994,455 @@
           "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
         }
       ]
+    },
+    "qualified_gl": {
+      "status": "pass",
+      "passed": 35,
+      "xml_sha256": "ac4cc9ed5c725e012fd673fcb98738dc953cec59a6e20a2f296fd74438b11afe",
+      "log_sha256": "1a9ad38e74e75f9d43988925ff29969a51ab0bbcbd3f4aaf90654b5dad9cc249",
+      "qualified_inputs": {
+        "official_run": 47246278170,
+        "gate_inputs_match": true,
+        "netlist_sha256": "84c8f0085091ffebe18b83969f9fd4520014740488f62a643ac0d240f5dded1b",
+        "model_hashes": {
+          "sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+          "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+          "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+          "RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01"
+        },
+        "physical_input_count": 36,
+        "functional_gate_level_only": true,
+        "sdf_annotated": false,
+        "qualification_receipt_sha256": "7a78092519d33364b706803dc621781205be97d6a65ca25510996ef2b0857dce",
+        "model_replay_receipt_sha256": "80bf8105e3e7cc179f1130a08c2600a8a3e372c4bc08596f1ecf945726f30117",
+        "validator_sha256": "2be4706e507192ddc65fa73c302e9488ddf2579aa323f85a3312b5499b22f26b"
+      },
+      "collector_sha256": {
+        "loss": "59fdad1e1551ed554d5bfbfb6600a584026adba816f30742edc912535384a575",
+        "normal": "01dcd0b5d0f638c78c4855bde7605406a2b71062ab4b810246f05cdb01ce5138",
+        "standard": "25a3ce9aa01ef43f203f5148ab58755f94ad7efbc5a37b0af87d6dff6f2e2297"
+      },
+      "loss": [
+        {
+          "period": 500,
+          "loss_bit": 0,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 5000,
+          "recovery_byte": 90,
+          "bus_free_clocks": 546,
+          "vcd_sha256": "e1ddb38a93476792ba56241b79487309141c871fab0d2f55ac5602b240de64ff"
+        },
+        {
+          "period": 500,
+          "loss_bit": 1,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 4500,
+          "recovery_byte": 90,
+          "bus_free_clocks": 545,
+          "vcd_sha256": "ed84de1a37f92c6946a102d94e16467d08c9aeac8bb91de1dec7d72baa7f4a27"
+        },
+        {
+          "period": 500,
+          "loss_bit": 2,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 4000,
+          "recovery_byte": 90,
+          "bus_free_clocks": 544,
+          "vcd_sha256": "d6583dc5d524bc8f657ab58e69157c9c1ebd43f2612af3b50925eb4c4ccba112"
+        },
+        {
+          "period": 500,
+          "loss_bit": 3,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 3500,
+          "recovery_byte": 90,
+          "bus_free_clocks": 547,
+          "vcd_sha256": "b59187f98ec6c29e4bdf0203e054df8835c6d98919f24ff811dc5bcb6f982838"
+        },
+        {
+          "period": 500,
+          "loss_bit": 4,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 3000,
+          "recovery_byte": 90,
+          "bus_free_clocks": 546,
+          "vcd_sha256": "c963107926c2392dfd00d207713cf94dc070b5ff3cb566fce42efbc525e8927c"
+        },
+        {
+          "period": 500,
+          "loss_bit": 5,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 2500,
+          "recovery_byte": 90,
+          "bus_free_clocks": 545,
+          "vcd_sha256": "dba0664dcae8bae4916585fae61d3a7e3f086b1936d8641f2dbe55aa38a30cfe"
+        },
+        {
+          "period": 500,
+          "loss_bit": 6,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 2000,
+          "recovery_byte": 90,
+          "bus_free_clocks": 544,
+          "vcd_sha256": "535624e97ef5553601959ce129c61d275b771e09c90d7dd756d0852e1e83e944"
+        },
+        {
+          "period": 500,
+          "loss_bit": 7,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 1500,
+          "recovery_byte": 90,
+          "bus_free_clocks": 544,
+          "vcd_sha256": "5ac1d8cba7a613f1d55911b40197c1840a089816b09b08c95fecb97a7048484f"
+        },
+        {
+          "period": 124,
+          "loss_bit": 0,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 1240,
+          "recovery_byte": 90,
+          "bus_free_clocks": 171,
+          "vcd_sha256": "a861c6097e137c4fa96bf4ab87689bf44f58bb8772cb24fdecbd11ceead77710"
+        },
+        {
+          "period": 124,
+          "loss_bit": 1,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 1116,
+          "recovery_byte": 90,
+          "bus_free_clocks": 170,
+          "vcd_sha256": "dcba9f5bcf91bfbaa07d49bb87a9664dc33680f195109c06d0657447b0f988d9"
+        },
+        {
+          "period": 124,
+          "loss_bit": 2,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 992,
+          "recovery_byte": 90,
+          "bus_free_clocks": 170,
+          "vcd_sha256": "bdeb1341a7c0b4a89ed837cf981ae1e5a86ed7d8ee9afb335540c35f6e3be918"
+        },
+        {
+          "period": 124,
+          "loss_bit": 3,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 868,
+          "recovery_byte": 90,
+          "bus_free_clocks": 170,
+          "vcd_sha256": "0ed7ea7b0c4135d5900ffc7b3ee7854bc1e4bac991fd505665608f7b902a30f4"
+        },
+        {
+          "period": 124,
+          "loss_bit": 4,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 744,
+          "recovery_byte": 90,
+          "bus_free_clocks": 170,
+          "vcd_sha256": "ef1c01892f518238ed372a0e8ec9c7fcbae240c0bfa27cc244e789f1e64332b6"
+        },
+        {
+          "period": 124,
+          "loss_bit": 5,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 620,
+          "recovery_byte": 90,
+          "bus_free_clocks": 253,
+          "vcd_sha256": "cbc833b961887feb03c740e351cc84c75ecec5c315b5c1611e374f8ca8ff75a9"
+        },
+        {
+          "period": 124,
+          "loss_bit": 6,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 496,
+          "recovery_byte": 90,
+          "bus_free_clocks": 377,
+          "vcd_sha256": "25fd69157148ff24990a172d68c0c10b0f7f3622349bf1bb80fb4e8974ca9e59"
+        },
+        {
+          "period": 124,
+          "loss_bit": 7,
+          "loss_tag": "ERR",
+          "loss_data": 1,
+          "winner_clocks_checked": 372,
+          "recovery_byte": 90,
+          "bus_free_clocks": 501,
+          "vcd_sha256": "5cdf3d5939a5fc0b7f1c0418e4e49e37f65e22b8144e38da48ed8362395d9de9"
+        }
+      ],
+      "normal": [
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "662f06d309a1adda1cd9563daea3f899c0114384c82b3e97bb333fce10312848",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 250,
+          "high_min": 253,
+          "stretched_clocks": 2274,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d555ecf1e6ab34371f68fbe4e4f1fcd8adb993d46a9988407c4718650e5fd224",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 500,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 250,
+          "high_min": 254,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "f738b1bb8f4b76c578de3db57708bfa1e999952d5980c94f2bd49534912b052a",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "none",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "fd6d1acb6592171b06075e8c107d4cf516bfd86dcee474c33cedbf7af44de84b",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "short",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": true,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 582,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d4935856d26cfd54d5987349d97e20dbf69e723fff8169c6e3106e9a6cc2c121",
+          "decoder_sha256": "0800faf11f63d90ae8e8f08ecb558a6bba6cf5011bdb4b606d65982b46537951"
+        },
+        {
+          "period": 124,
+          "stretch_kind": "long",
+          "addressed": false,
+          "low_min": 62,
+          "high_min": 74,
+          "stretched_clocks": 0,
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "49a46cd2356b4d1f1fe118b708077d950da7bd4eb5c4dd951a9ac48b7461fded",
+          "decoder_sha256": "9a94a208ca103c381f8bbfd6d57ec45ce3cfb0c7a4300403ce228f32bbf6ea35"
+        }
+      ],
+      "standard": [
+        {
+          "program": "i2c_controller",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 252,
+            "setup": 247,
+            "start": 476,
+            "stop": 253,
+            "free": 500,
+            "cycle": 502
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "35d4c14ce92c06698efe410248da8c831677b68416c1163224010f1e9681f3b1",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 67,
+            "setup": 62,
+            "start": 715,
+            "stop": 68,
+            "free": 130,
+            "cycle": 132
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "8f0fdd1ab7ab709014c5383d0887c8c026d93db25f55379c2096a6c4c540cd25",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 500,
+          "minima": {
+            "low": 250,
+            "high": 253,
+            "setup": 246,
+            "start": 265,
+            "stop": 253,
+            "free": 500,
+            "cycle": 503
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "d978fd358cd5b99db164001a21b3919bad5d96f0ae4f7dc7e1edd206dfe7f77c",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        },
+        {
+          "program": "i2c_controller_arbitration",
+          "period": 130,
+          "minima": {
+            "low": 65,
+            "high": 75,
+            "setup": 61,
+            "start": 754,
+            "stop": 68,
+            "free": 130,
+            "cycle": 140
+          },
+          "native_flags": [
+            0,
+            0
+          ],
+          "vcd_sha256": "be32e4cecf5ef2cb401f48d85b33b6d9b0bec8229d3615b333456cd5c1397a19",
+          "decoder_sha256": "aec9ccb9bd659c01a7bf8bf57b4eb168513fe94e6f9499733256cb40287298c4"
+        }
+      ]
     }
   },
   "model_and_verilator_evidence_accepted": true,
   "cross_simulator_acceptance": true,
-  "qualified_gate_replay": "Final 35-case replay running; not accepted yet",
+  "qualified_gate_replay": "Accepted final 35-case functional replay on exact official netlist and matching four models; no SDF annotation or new physical signoff claim",
   "historical_loss_baseline": {
     "path": "docs/reports/phase4_i2c_arbitration_loss_baseline_a7a58a9.json",
     "sha256": "3f46caf3523929b139b4ddda69cab78a77d25720e11a2dc341e6cb183c741ca9",
     "source_commit": "a7a58a95cb54b79c51a3eeda6b5e5a7498d70b19",
     "qualified_gl_passed": 17
   },
-  "phase4_gate_complete": false
+  "phase4_gate_complete": false,
+  "matrix_accepted": true
 }

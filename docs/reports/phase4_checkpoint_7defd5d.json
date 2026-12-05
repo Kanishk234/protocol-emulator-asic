@@ -1,0 +1,88 @@
+{
+  "source_commit": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+  "scope": "All seven push workflows plus nightly at the maintained firmware/proof checkpoint. Official freeze GDS and Basys 3 remain separate future requirements.",
+  "all_listed_success": true,
+  "phase4_gate_complete": false,
+  "runs": [
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T16:19:38Z",
+      "databaseId": 47541352963,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T16:35:27Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47541352963",
+      "workflowName": "nightly"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474188013,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:52:01Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474188013",
+      "workflowName": "phase4-functional"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474187970,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:49:56Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474187970",
+      "workflowName": "formal"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474188007,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T04:20:24Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474188007",
+      "workflowName": "unit"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474187958,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:36:47Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474187958",
+      "workflowName": "lint"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474188117,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:37:00Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474188117",
+      "workflowName": "repo-audit"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474187931,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:37:09Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474187931",
+      "workflowName": "docs"
+    },
+    {
+      "conclusion": "success",
+      "createdAt": "2026-12-05T03:36:27Z",
+      "databaseId": 47474187978,
+      "headSha": "7defd5dae10c74d7bc0fbe67f6e5a30d445fb736",
+      "status": "completed",
+      "updatedAt": "2026-12-05T03:38:52Z",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47474187978",
+      "workflowName": "test"
+    }
+  ]
+}

@@ -60,14 +60,14 @@
     "test_metamorphic_timing.test_native_routine_permutation_with_matched_phase"
   ],
   "documented_gaps": [
-    "Final corrected I2C timing/arbitration replay and full matrix acceptance remain pending"
+    "Final corrected I2C finite timing/arbitration matrix passes model, both RTL simulators and qualified netlist. Wider coverage review and complete L5b composition remain open."
   ],
   "phase4_gate_complete": false,
   "additional_qualified_firmware_receipts": {
     "phase4_spi_modes_qualification.json": "2b8976c7abb739f14ea927bf3a89b629a812c89f2644556836f3320ada28ebd5",
     "phase4_uart_parity_qualification.json": "eca74178a471ab6d8bdfb48b7b916b9bc580a9a275472f9ae4afb425016e2d7b",
     "phase4_default_and_uart_rate_qualification.json": "67f84fec1c9b2841bafd5c9b1be2e4b3ba2ef94b635ac05dba2f7f06506cd8c5",
-    "phase4_i2c_arbitration_progress.json": "540007cf9521e20a887ab0df4c8fea9bc23e6b304f755603d2e1c1869e4fd1f1"
+    "phase4_i2c_arbitration_progress.json": "30be00d512c57fe097b6fd2c53d84d5a67113e0b0648d25348b9c8dc1e0f259b"
   },
   "baseline_source_sha256": {
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",

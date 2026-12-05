@@ -1231,3 +1231,28 @@ committed and pushed handoff, using the standing publication approval. Next:
 collect the final qualified replay and fresh CI, then complete remaining L5b
 composition and coverage review before selecting a freeze revision. No Phase 5
 work, hardware improvement or automatic monitor/launcher was started.
+
+## December 5, 2026 — Accept final firmware replay and green CI checkpoint
+
+The six scoped groups were committed and pushed to main at 7defd5d, leaving a
+clean worktree. All seven push workflows pass at that revision, including
+expanded formal 47474187970 and phase4-functional 47474188013; nightly
+47541352963 passes too. The exact run list is retained in
+reports/phase4_checkpoint_7defd5d.json. This is verification CI evidence, not the
+final freeze's official GDS/Basys acceptance.
+
+The final qualified-netlist I2C replay completed **35/35, zero failures/skips**
+in 1,640.99 seconds. Rechecked exact official netlist 47246278170, all four
+models and physical inputs after completion. Validated complete XML, all
+16 loss/12 normal/4 standard timing functional case identities, all three
+collectors and current source hashes. The progress receipt now accepts the
+final firmware matrix across model, both RTL simulators and qualified netlist.
+This is functional simulation without SDF, with no new physical timing claim.
+
+Updated HANDOFF.md, claims, reports and summary to distinguish this accepted
+matrix from the earlier 17/30-case history. Phase 4 remains **3/9**, no new exit
+box ticked. No local test or watcher remains running. Next substantive work:
+prove native wire-RX publication/framing and connect selection/queued responses
+to the existing I2C prefix/ACK lemmas; finish wider composition and toggle
+review before choosing the freeze revision. Keep the qualified hardware fixed.
+This documentation-only checkpoint needs its own CI after publication.

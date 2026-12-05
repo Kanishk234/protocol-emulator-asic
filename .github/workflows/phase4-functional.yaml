@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults]
+        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -35,7 +35,7 @@ jobs:
         if: matrix.simulator == 'icarus'
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Install independent protocol decoder
-        if: matrix.block == 'spi_modes' || matrix.block == 'uart_parity' || matrix.block == 'uart_rates' || matrix.block == 'firmware_defaults'
+        if: matrix.block == 'spi_modes' || matrix.block == 'uart_parity' || matrix.block == 'uart_rates' || matrix.block == 'firmware_defaults' || matrix.block == 'i2c_arbitration'
         run: sudo apt-get update && sudo apt-get install -y sigrok-cli
       - name: Prepare project venv
         run: scripts/setup_venv.sh
@@ -55,13 +55,14 @@ jobs:
           export TRIPWIRE_UART_PARITY_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_UART_RATES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_DEFAULT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_I2C_ARBITRATION_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
           if [ "$BLOCK" = rotation ]; then
             TEST_DIRECTORY=chip
             TEST_MODULE=test_rotation_coverage
           fi
-          if [ "$BLOCK" = spi_modes ] || [ "$BLOCK" = uart_parity ]; then
+          if [ "$BLOCK" = spi_modes ] || [ "$BLOCK" = uart_parity ] || [ "$BLOCK" = i2c_arbitration ]; then
             TEST_DIRECTORY=chip
             TEST_MODULE="test_$BLOCK"
             PYTHONPATH=test_internal/chip:tools python -m pytest -q \
@@ -71,6 +72,10 @@ jobs:
           if [ "$BLOCK" = uart_rates ] || [ "$BLOCK" = firmware_defaults ]; then
             TEST_DIRECTORY=chip
             TEST_MODULE="test_$BLOCK"
+          fi
+          if [ "$BLOCK" = pad_reset ]; then
+            TEST_DIRECTORY=pins
+            TEST_MODULE=test_reset_recovery
           fi
           trap 'tail -n 80 build/phase4-functional/run.log' ERR
           if [ "$SIMULATOR" = icarus ]; then
@@ -82,7 +87,7 @@ jobs:
             "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
             "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \
             > build/phase4-functional/run.log 2>&1
-          test -s "$FUNCTIONAL_COVERAGE_JSON"
+          if [ "$BLOCK" != pad_reset ]; then test -s "$FUNCTIONAL_COVERAGE_JSON"; fi
           test -s "$GITHUB_WORKSPACE/build/phase4-functional/results.xml"
       - name: Upload observed bins and simulation result
         if: always()

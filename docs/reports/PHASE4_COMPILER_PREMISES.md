@@ -28,8 +28,15 @@ immediate producer drain. The audit requires unbounded safety, both complete
 transfer covers and all three actual fault counterexamples. It checks that the
 fixed witness schedule is absent from the safety configuration.
 
-This does not establish the lemma's premises for the full target. Remaining
-tasks are to connect guard/U0 selection, producer release, TX echo/framing and
-subsequent queued commands, then handle later read/write and recovery behavior.
+The [combined ACK/RX lemma](PHASE4_I2C_ACK_RX.md) also checks native response
+transmission and self-echo suppression for independently delivered commands in
+the conservative 3–9-clock window. The audit requires unbounded induction,
+both full-transfer covers, unchanged native functional text and both actual
+fault counterexamples. A narrowed window or cover restriction in safety fails
+the audit; seven additional tests exercise its acceptance and rejection rules.
+
+This does not establish the premises for the full target. Remaining tasks are
+to connect guard/U0 selection, producer release and actual lane/fabric delivery,
+then handle read-data transmission, later read/write and recovery behavior.
 No WNS, analog pad timing or full transaction guarantee follows from matching
 these digital clock counts; `native_wire_rx_composed` remains false.

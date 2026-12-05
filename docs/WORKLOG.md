@@ -1287,3 +1287,40 @@ small scoped groups under the user's standing approval. Phase 4 remains 3/9;
 no exit box was newly ticked. Next: connect guard selection, actual fabric
 release and TX echo/framing to this RX lemma and the first-ACK/hold proofs,
 then finish later memory/recovery and remaining SPI/coverage obligations.
+
+## December 5, 2026 — Use CI time to compose native ACK TX and RX
+
+Main 71a7200 now has six push workflows green, including formal 47548138591
+and functional matrix 47548138574. Unit 47548138552 still runs its Icarus
+chip/protocol suite; its Python and Verilator jobs pass. No GDS run was launched.
+
+Added formal_i2c_ack_rx.py: native U0 TX drives digital open-drain SDA feedback
+into native RX. Two arbitrary incoming bytes receive independently delayed
+single-bit ACK/NACK commands within 3–9 clocks. The proof checks byte contents,
+token timing, 8/1 framing, drive during ACK-high and suppression of self-echo
+ACK samples. It assumes continuous selection, immediate RX drain and supplied
+commands. Timestamp values, guard/fabric/memory delivery, read-data transmission
+and full transaction recovery remain outside this lemma.
+
+PDR attempts exceeded the local budget. Induction diagnostics identified
+unreachable monitor/queue/TX states; added asserted width, phase and state
+relationships instead of assumptions. Read-only observation ports in scratch
+RX/TX/unit copies expose native state; reversing the added exports restores
+each source byte for byte. No repository RTL or physical input was changed.
+Rejected timeout/error attempts remain only in ignored build history.
+
+The final independent-delay run passes unbounded k-induction in 2.915 seconds,
+both complete transfer covers at step 190 in 8.254 seconds, and two deliberate
+faults with actual reset-reachable counterexamples in 5.385/5.236 seconds.
+The compiler-premise audit accepts the combined window without promoting it
+to full wire/program composition. Seven new acceptance/rejection tests bring
+the helper/model regression to 255/255. Source bindings, repository audit,
+workflow shell syntax and whitespace checks pass. Our separate formal workflow
+now reproduces the proof and uploads its artifacts; official workflows stay fixed.
+
+Updated reports, claims, summary and HANDOFF.md. Publishing four scoped groups
+under the user's standing approval, preserving a clean handoff. Phase 4 stays
+3/9; no exit box ticked. Next: establish guard selection, actual producer
+release and lane/fabric command delivery for the combined lemmas, then finish
+read-data/later-memory/recovery, SPI composition and coverage review. Fresh CI
+on the new checkpoint is required; no local proof or watcher remains running.

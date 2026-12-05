@@ -10,6 +10,7 @@ L5b exit item remains open. Complete command lines and next steps are in the
 | SPI lane to native transmitter, two bytes | [Receipt](phase4_spi_burst_composition.json); safety, both completion covers and fault controls pass | Bytes publish at clocks 2/12, at most one competing EVENT; continuously selected, HOST_OUT ready, first sample >=8 clocks after first publication, high/low >=2 clocks |
 | I2C CTRL-only memory prefix and first ACK | [Receipt](phase4_i2c_prefix_composition.json); native lemmas, covers and three fault controls pass | Abstract RX tokens; native wire RX, U0 waveform, later transactions and SRAM data |
 | I2C raw sampled pads to RX producer | [Receive-side lemma](PHASE4_I2C_WIRE_RX.md); native safety, two complete transfer covers and three fault controls pass | Continuously selected, no TX/restart, immediately drained; guard selection, TX echo/framing and actual fabric release remain separate |
+| I2C ACK TX with RX feedback | [Combined lemma](PHASE4_I2C_ACK_RX.md); unbounded induction, complete ACK/NACK transfer covers and two fault controls | Continuous selection, immediate drain and supplied response commands; no lane/guard/memory delivery or read-data transmission proof |
 | I2C ACK/NACK setup and hold | [Nine-clock command window](phase4_i2c_ack_command_window.json); both original 400 kHz/1 MHz profiles and suppress-ACK control pass | Initially idle/selected transmitter, one response; command-delivery and selection premises must hold |
 | Default UART RX | [Accepted conditional subproperty](PHASE4_UART_ACCEPTANCE.md) | Explicit receive-only/host-drain premises; new 8E1 image is outside this theorem |
 
@@ -40,8 +41,10 @@ The older transmitter proof covered eight. The new proof covers nine with the
 same response-edge, sample-edge, setup and hold requirements. No signoff gate
 or physical timing constraint changes.
 
-The receive-only wire lemma now proves 8/1 framing and the three-clock observer
-number under its explicit premises. Guard-to-U0 selection, actual producer
-release, TX-controlled framing/echo and queued responses must still be connected.
+The receive-only wire lemma proves 8/1 framing and the three-clock observer
+number under its explicit premises. The combined ACK/RX lemma now checks native
+single-bit response transmission and echo suppression with supplied commands.
+Guard-to-U0 selection, actual producer release and lane/fabric/memory delivery
+must still be connected. Read-data transmission and later transactions remain open.
 The compiler retains `entry_premises_proven: false`; neither this audit nor the
 local lemmas become an unconditional pin-to-pin guarantee.

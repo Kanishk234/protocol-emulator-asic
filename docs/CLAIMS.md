@@ -605,3 +605,14 @@ counterexamples pass. Continuous selection, no TX/restart and immediate drain
 are explicit premises. This does not prove their composition with the guard,
 TX echo/framing, memory service or full transactions. See the [scope and bound
 receipt](reports/PHASE4_I2C_WIRE_RX.md). No hardware or physical timing change.
+
+### Phase 4 native ACK TX/RX interaction
+
+With continuous selection, immediate RX drain and independently supplied
+response commands within 3–9 clocks, native U0 preserves two-byte receive
+framing while driving ACK/NACK through digital open-drain feedback. Self-echo
+ACK samples do not become received DATA. Safety passes unbounded k-induction;
+two complete-transfer covers and two actual fault counterexamples pass. State
+observation ports change no native functional text and exist only in proof
+copies. Guard/fabric/memory delivery, read-data transmission, analog timing and
+full transactions remain outside this result. [Exact scope and evidence](reports/PHASE4_I2C_ACK_RX.md).

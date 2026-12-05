@@ -880,3 +880,20 @@ have an actual counterexample. The premise audit rejects a fixed-witness define
 in the safety task, missing covers or absent fault witnesses; seven additional
 tests exercise those checks. This is a verification-runtime issue, not an RTL
 failure or a weakened program/physical acceptance gate.
+
+### December 5 — Combined ACK/RX proof needed inductive state relationships
+
+The combined native TX/RX PDR searches exceeded the local solver budget.
+Induction diagnostics showed unreachable states, including seven collected bits
+holding an eight-bit value, stale NACK echo and a response queue inconsistent
+with the driver phase. These were not reset-reachable chip counterexamples.
+Some diagnostic trace emission also ended with a solver sort error; those runs
+are rejected, not accepted as proofs or fault controls.
+
+Added asserted monitor-width, phase, queue and native frame/TX relationships.
+Read-only ports expose state only in scratch proof copies; removing the added
+exports restores each original file exactly. Safety now passes base case and
+induction. Both complete-transfer covers and reset-reachable self-echo/ACK-drive
+fault controls pass their expected outcomes. The audit rejects missing induction,
+changed functional text, narrowed delivery windows or incomplete witnesses.
+No RTL, contract, signoff gate or physical configuration changed.

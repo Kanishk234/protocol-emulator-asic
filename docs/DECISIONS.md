@@ -2276,3 +2276,10 @@ Safety allows arbitrary pauses; covers and fault controls use a fixed allowed
 schedule. It proves the compiler's three-clock observer number under selection,
 no-TX and immediate-drain premises. No full-target composition is claimed; the
 next obligation is to establish those premises with guard, fabric and TX active.
+
+**December 5 ACK/RX follow-up:** native TX/RX interaction now has an unbounded
+inductive proof with digital open-drain feedback and two independently timed
+one-bit responses. State relationships are proved using read-only observation
+ports in scratch copies; native functional text is unchanged. Selection,
+producer release and lane/fabric/memory delivery remain composition obligations.
+No new hardware primitive, specification exception or area cost is introduced.

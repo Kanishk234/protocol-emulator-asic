@@ -37,3 +37,7 @@ cover results, witness hashes and fault controls. Final local safety passes in
 97.732 seconds; both covers pass at step 170 in 5.911 seconds. The three fault
 controls each fail with a counterexample in under four seconds. Artifacts stay
 under `build/formal_i2c_wire_rx`; logs are not committed.
+
+The later [ACK/RX composition](PHASE4_I2C_ACK_RX.md) removes the no-TX restriction
+for two supplied single-bit responses. Selection, drain and command-delivery
+premises remain; it does not extend this report to complete memory transactions.

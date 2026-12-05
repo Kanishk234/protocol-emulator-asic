@@ -128,6 +128,10 @@ jobs:
           python scripts/formal_protocol_service.py
           python scripts/formal_spi_sample.py
           python scripts/formal_spi_program.py
+          python scripts/formal_spi_program.py --words 2
+          python scripts/formal_i2c_prefix_composition.py
+          python scripts/formal_i2c_ack_command_window.py
+          python scripts/ci/phase4_compiler_premises.py
           python scripts/formal_pin_reaction.py
           python scripts/formal_lane_isolation.py
       - name: Install independent UART decoder
@@ -157,6 +161,10 @@ jobs:
             build/formal_protocol_service/
             build/formal_spi_sample/
             build/formal_spi_program/
+            build/formal_spi_program_burst/
+            build/formal_i2c_prefix_composition/
+            build/formal_i2c_ack_command_window/
+            build/phase4-compiler-premise-audit.json
             build/phase4-uart-acceptance.*
             build/phase4-uart-accepted.json
             build/formal_pin_reaction/

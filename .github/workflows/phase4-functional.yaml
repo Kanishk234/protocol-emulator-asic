@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset]
+        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -56,6 +56,9 @@ jobs:
           export TRIPWIRE_UART_RATES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_DEFAULT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_I2C_ARBITRATION_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_I2C_NORMAL_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/normal.json"
+          export TRIPWIRE_I2C_STANDARD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/standard.json"
+          export TRIPWIRE_HOST_EXTREMES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
           if [ "$BLOCK" = rotation ]; then
@@ -65,9 +68,13 @@ jobs:
           if [ "$BLOCK" = spi_modes ] || [ "$BLOCK" = uart_parity ] || [ "$BLOCK" = i2c_arbitration ]; then
             TEST_DIRECTORY=chip
             TEST_MODULE="test_$BLOCK"
+            MODEL_TESTS=("test_internal/chip/test_${BLOCK}_model.py")
+            if [ "$BLOCK" = i2c_arbitration ]; then
+              TEST_MODULE=test_i2c_arbitration,test_i2c_arbitration_normal,test_i2c_standard_timing
+              MODEL_TESTS+=(test_internal/chip/test_i2c_arbitration_normal_model.py test_internal/chip/test_i2c_standard_timing_model.py)
+            fi
             PYTHONPATH=test_internal/chip:tools python -m pytest -q \
-              "test_internal/chip/test_${BLOCK}_model.py" \
-              --junitxml=build/phase4-functional/model.xml
+              "${MODEL_TESTS[@]}" --junitxml=build/phase4-functional/model.xml
           fi
           if [ "$BLOCK" = uart_rates ] || [ "$BLOCK" = firmware_defaults ]; then
             TEST_DIRECTORY=chip
@@ -76,6 +83,10 @@ jobs:
           if [ "$BLOCK" = pad_reset ]; then
             TEST_DIRECTORY=pins
             TEST_MODULE=test_reset_recovery
+          fi
+          if [ "$BLOCK" = host_extremes ]; then
+            TEST_DIRECTORY=host
+            TEST_MODULE=test_readback_extremes
           fi
           trap 'tail -n 80 build/phase4-functional/run.log' ERR
           if [ "$SIMULATOR" = icarus ]; then
@@ -89,6 +100,10 @@ jobs:
             > build/phase4-functional/run.log 2>&1
           if [ "$BLOCK" != pad_reset ]; then test -s "$FUNCTIONAL_COVERAGE_JSON"; fi
           test -s "$GITHUB_WORKSPACE/build/phase4-functional/results.xml"
+          if [ "$BLOCK" = i2c_arbitration ]; then
+            test -s "$TRIPWIRE_I2C_NORMAL_RESULT"
+            test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
+          fi
       - name: Upload observed bins and simulation result
         if: always()
         uses: actions/upload-artifact@v7
@@ -96,6 +111,8 @@ jobs:
           name: phase4-functional-${{ matrix.block }}-${{ matrix.simulator }}
           path: |
             build/phase4-functional/coverage.json
+            build/phase4-functional/normal.json
+            build/phase4-functional/standard.json
             build/phase4-functional/results.xml
             build/phase4-functional/run.log
             build/phase4-functional/model.xml

@@ -40,6 +40,8 @@ def main():
     cadence_receipt = json.loads(cadence_path.read_text())
     if service_receipt['pin_registers'] != cadence_receipt['pin_registers']:
         raise ValueError('Program and receiver configuration differ')
+    if cadence_receipt['quiet_reset_clocks'] < service_receipt['minimum_boot_for_arrival']:
+        raise ValueError('Receiver startup lemma is weaker than fabric initialization')
     for receipt in [service_receipt, cadence_receipt]:
         for name, digest in receipt['source_sha256'].items():
             if before.get(name) != digest:

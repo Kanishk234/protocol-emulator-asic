@@ -118,6 +118,7 @@ setundef -anyseq
                                      'FAIL','smtbmc z3')
     if before!={p:sha(ROOT/p) for p in inputs}:raise ValueError('UART routing inputs changed')
     (out/'result.json').write_text(json.dumps(dict(source_sha256=before,results=results, pin_registers=image['pin_regs']['U1'],
+        minimum_boot_for_arrival=3,
         scope='Compiled receive-only UART L0 with native full fabric, U1 RX producer '
         'and HOST_OUT consumer. Arbitrary raw frames >=9 clocks apart; previous '
         'reply consumed before next arrival. Registered host-read pulses may stall '

@@ -55,7 +55,7 @@ module uart_rx_cadence(input wire clk);
         if (!rst_n) begin cooldown <= 0; warmup <= 0; end
         else begin
             if (warmup != 3) warmup <= warmup + 1'b1;
-            if (warmup < 2) assert(!load);
+            if (warmup < 3) assert(!load);
             if (cooldown != 0) cooldown <= cooldown - 1'b1;
             if (load) begin
                 assert(cooldown == 0);
@@ -133,6 +133,7 @@ uart_cadence.sv
                         'synchronized A values. Not waveform/data correctness or '
                         'composed no-overrun; no reachability cover in this runner.',
                    source_sha256=before, pin_registers=words, result=result,
+                   quiet_reset_clocks=3,
                    mutation_control=control,
                    phase4_gate_complete=False)
     (output / 'result.json').write_text(json.dumps(receipt, indent=2)+'\n')

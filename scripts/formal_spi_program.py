@@ -70,6 +70,7 @@ def main(words=1):
     inputs=['src/'+p for p in rtl]+['programs/spi_target.trw','tools/tripwire_spec.py',
         'spec/tripwire.yaml','scripts/formal_channels.py','scripts/formal_spi_program.py',
         'scripts/formal_protocol_service.py','scripts/formal_i2c_ack_hold.py']
+    if words==2:inputs.append('formal/props/spi_burst_schedule.sv')
     for package in ['tripc','tripsim']:
         inputs+=sorted(str(p.relative_to(ROOT)) for p in (ROOT/'tools'/package).rglob('*.py'))
     before={p:sha(ROOT/p) for p in inputs}
@@ -100,6 +101,7 @@ def main(words=1):
     source=HARNESS.replace('module protocol_service','module spi_program')
     if words==2:
         source=source.replace('reg [7:0] value;', 'reg [15:0] value;')
+        source=source.replace('reg [5:0] clock=0;', 'reg [3:0] clock=0;').replace('clock!=63','clock!=15')
         source=source[:source.index('    reg tracking=0')]+"""
     reg [1:0] delivered=0;
     reg previous_seq=0;
@@ -138,6 +140,16 @@ endmodule
             .replace("value==8'h5A", "value==16'h5AA5")
             .replace('reg [7:0] sample_age=0;', 'reg [3:0] sample_age=0;')
             .replace('sample_age!=255','sample_age!=15'))
+        driver=driver.replace('    wire scl=phase==1;',
+            '    wire scl=phase==1;\n    wire [7:0] expected_byte=samples<8 ? value[15:8] : value[7:0];')
+        driver=driver.replace('assert(level==value[15-samples]);',
+            'assert(level==expected_byte[7-samples[2:0]]);')
+        driver=driver.replace('            assert(!late);', '''            assert(!late);
+            assert(samples<=16);
+            if(phase==0) assert(samples==0);
+            if(phase==1) assert(samples>=1);
+            if(phase==2) assert(samples>=1 && samples<=15);
+            if(phase==3) assert(samples==16);''')
 
     if source.count('endmodule')!=1:raise ValueError('Changed compiled-lane harness boundary')
     source=source.replace('endmodule',driver+'\nendmodule')
@@ -168,6 +180,35 @@ setundef -anyseq
     if words==2:config=config.replace('cover: depth 64','cover: depth 100')
     (native/'proof.sby').write_text(config)
     results={}
+    if words==2:
+        schedule=out/'schedule';schedule.mkdir(exist_ok=True)
+        shutil.copyfile(ROOT/'formal/props/spi_burst_schedule.sv',schedule/'schedule.sv')
+        schedule_config='''[tasks]
+safety proof
+reachable cover
+[options]
+proof: mode prove
+cover: mode cover
+cover: depth 20
+[engines]
+proof: abc pdr
+cover: smtbmc z3
+[script]
+read -formal -sv schedule.sv
+prep -top spi_burst_schedule
+[files]
+schedule.sv
+'''
+        (schedule/'schedule.sby').write_text(schedule_config)
+        for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
+            results['schedule_'+task]=run('schedule.sby',schedule,task,out/('schedule-'+task),'PASS',engine)
+        fault=schedule/'fault';fault.mkdir(exist_ok=True)
+        text=(schedule/'schedule.sv').read_text()
+        (fault/'schedule.sv').write_text(text.replace('reg [3:0] reduced_clock = 0;',
+            'reg [1:0] reduced_clock = 0;').replace('reduced_clock != 15','reduced_clock != 3'))
+        (fault/'schedule.sby').write_text(schedule_config.replace('proof: mode prove',
+            'proof: mode bmc\nproof: depth 20').replace('proof: abc pdr','proof: smtbmc z3'))
+        results['schedule_fault']=run('schedule.sby',fault,'safety',out/'schedule-control','FAIL','smtbmc z3')
     for task,engine in [('safety','abc pdr'),('reachable','smtbmc z3')]:
         results[task]=run('proof.sby',native,task,out/task,'PASS',engine)
     fault=out/'wrong_bit';fault.mkdir(exist_ok=True)

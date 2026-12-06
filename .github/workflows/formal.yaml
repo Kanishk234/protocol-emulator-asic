@@ -129,6 +129,7 @@ jobs:
           python scripts/formal_spi_sample.py
           python scripts/formal_spi_program.py
           python scripts/formal_spi_program.py --words 2
+          python scripts/formal_spi_transactions.py
           python scripts/formal_i2c_prefix_composition.py
           python scripts/formal_i2c_ack_command_window.py
           python scripts/formal_i2c_wire_rx.py
@@ -164,6 +165,7 @@ jobs:
             build/formal_spi_sample/
             build/formal_spi_program/
             build/formal_spi_program_burst/
+            build/formal_spi_transactions/
             build/formal_i2c_prefix_composition/
             build/formal_i2c_ack_command_window/
             build/formal_i2c_wire_rx/

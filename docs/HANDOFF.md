@@ -11,22 +11,28 @@ setup reserve is +0.359268 ns; fast hold is +0.146526905867 ns under the documen
 SRAM signoff policy. RTL, physical configuration, macros, info.yaml and official
 workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 
-Revision `71a7200` now has all seven push workflows green, including unit
-47548138552, formal 47548138591 and functional matrix 47548138574. The earlier
-nightly 47541352963 passes at `7defd5d` on unchanged campaign inputs. At later
-checkpoint `bf39e1b`, six push checks pass, including formal 47556134942 and
-functional matrix 47556134933; only unit 47556134983 is still running.
-The new lean-review changes need fresh CI after publication. Check remote state:
+Revision `f031210edb3da095bfdba93500d89d5f16f11865` has all seven push
+workflows green, including unit 47558360630, formal 47558360658 and functional
+matrix 47558360670. The earlier nightly 47541352963 passes at `7defd5d` on
+unchanged campaign inputs. The new repeated-SPI proof and its separate formal
+workflow addition need fresh CI after publication. Check remote state:
 
 ```sh
 gh run list --branch main --limit 15
 ```
 
-The [latest complete push run list](reports/phase4_checkpoint_71a7200.json)
+An [earlier complete push run list](reports/phase4_checkpoint_71a7200.json)
 records the exact commit, seven successful conclusions and workflow links.
 
 ## What changed
 
+- Repeated default SPI bytes now have a native lane/RX/TX/selection/owner proof,
+  rather than just fixed one/two-byte delivery. Payloads, pauses and complete-byte
+  CS release/reselection are arbitrary within the declared timing and host-drain
+  premises. The [report](reports/PHASE4_SPI_TRANSACTIONS.md) and source-bound
+  [receipt](reports/phase4_spi_transactions.json) distinguish this from partial-byte
+  abort/recovery. A one-clock CS abort can overrun the event path and is retained
+  as a real BMC counterexample. No hardware fix or general abort promise is made.
 - I2C write-side arbitration firmware now waits for observed SCL rise after
   stretching, preserves STOP-to-START bus-free time, and waits for a scheduled
   SDA START edge before starting the SCL timer. It uses one lane, 12 slots,
@@ -81,6 +87,12 @@ records the exact commit, seven successful conclusions and workflow links.
 - New SPI burst, I2C prefix and nine-clock ACK proofs: native safety and covers
   pass; every deliberate fault has an actual counterexample. Accepted scope is
   in `docs/reports/PHASE4_PROTOCOL_COMPOSITION.md` and the linked receipts.
+- Repeated SPI safety is unbounded ABC PDR; two completion covers and all four
+  fault/premise controls have their expected outcomes. Reproduce with
+  `source .venv/bin/activate`, append `~/oss-cad-suite/bin` to PATH, then run
+  `python scripts/formal_spi_transactions.py`. The workflow uploads generated
+  images, raw logs and traces under `formal-phase4`; these outputs are ignored
+  locally and are not needed in Git to regenerate the result.
 
 ## Completed local tests and retained outputs
 
@@ -153,8 +165,9 @@ all four expected model hashes are in the preflight helper and receipts.
    passes; ACK TX/RX interaction is also proved with supplied commands. Connect
    guard selection, actual producer drain and lane/fabric command delivery to
    these lemmas; then cover read-data transmission, queued responses, later memory
-   reads/writes and recovery. Two-byte continuously-selected SPI
-   does not prove arbitrary transactions or CS changes. New UART 8E1 remains
+   reads/writes and recovery. Repeated SPI now proves complete-byte CS changes
+   under explicit interbyte gaps and host readiness; partial-byte abort service
+   and faster host/interbyte schedules remain outside that theorem. New UART 8E1 remains
    outside the accepted default 8N1 theorem.
 3. Finish functional/toggle review. Host and pad-owner recorded zero-counter
    review is complete within those component scopes. Chip, full/lean pin-unit

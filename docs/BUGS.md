@@ -907,3 +907,21 @@ artifact and result data are identical. The reviewer now allows only that exact
 documented annotation and rejects any other difference. A negative test mutates
 source hashes, artifact hashes, counts and the evidence label. Historical raw
 data stay unchanged, and no current-firmware equivalence is inferred from them.
+
+### December 5 — Unrestricted SPI abort experiment omitted event-service limits
+
+An exploratory extension of the repeated-transfer formal harness allowed CS to
+select and deselect one clock apart, before any data bit. Native U0 generated
+both events, and the bounded producer could overrun before the compiled lane
+drained them. Z3 BMC reproduced the overrun in 16 steps. The earlier PDR attempt
+also rejected the assertion, but its witness converter errored; that run was
+not accepted as a counterexample or proof.
+
+The invalid claim was an unconditional no-overrun/sample theorem for that
+unrestricted environment, not an observed violation of the RTL's bounded-buffer
+contract. The maintained accepted theorem covers complete bytes with explicit
+setup, tail/gap and HOST_OUT readiness premises. Its `fast_cs_abort` control
+preserves the broader environment and must produce an actual FAIL/VCD.
+Partial-byte abort/recovery remains outside acceptance; no hardware, firmware
+or specification change is made to hide this limit. Reproduce with
+`scripts/formal_spi_transactions.py`; see `PHASE4_SPI_TRANSACTIONS.md` in reports.

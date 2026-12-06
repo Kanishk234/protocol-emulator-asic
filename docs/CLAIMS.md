@@ -636,3 +636,15 @@ recorded integrated lean pin-unit instance: optional-field masking, explicit
 no-BITSYNC outputs and cached feature flags. All original counters remain;
 799 lean zeros are unresolved. This is not new functional exercise, formal
 verification, full-instance closure or transferable chip coverage. [Exact scope](reports/PHASE4_LEAN_CONSTANT_REVIEW.md).
+
+### Phase 4 repeated SPI transactions
+
+The default SPI target's native compiled lane, RX/TX units, channel endpoints,
+pad synchronizer and owner mux satisfy the checked MISO sample property for an
+unbounded number of complete bytes under explicit host-drain, first-sample and
+interbyte-gap premises. Payloads, MOSI inputs, pauses and whole-byte CS boundaries
+are arbitrary. Safety, two covers and four concrete fault/premise controls are
+recorded in the [source-bound receipt](reports/phase4_spi_transactions.json).
+A one-clock CS abort can overrun the event path; unrestricted partial-byte
+recovery, physical host timing and analog/pad effects are outside this theorem.
+No whole-L5b or Phase 4 completion is claimed. [Scope and reproduction](reports/PHASE4_SPI_TRANSACTIONS.md).

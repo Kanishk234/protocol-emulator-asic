@@ -1383,3 +1383,42 @@ Keep the tree committed and pushed under the user's standing approval before
 starting another experiment; no local long-running task was started.
 At the final CI observation, bf39e1b has six push checks green, including
 formal 47556134942 and functional 47556134933; unit 47556134983 is still running.
+
+
+## December 5, 2026 — Repeated SPI proof and committed handoff
+
+Extended the default SPI target proof from fixed one/two-byte arrivals to an
+unbounded number of complete bytes. The native path includes compiled L0,
+U0 RX contention, U1 TX, channel endpoints, two-flop pad sampling, selection,
+C_OE and the four-unit owner mux. Payloads, MOSI and pauses remain symbolic in
+safety. HOST_OUT drainage, eight-clock first-sample setup, two-clock minimum
+high/low phases, and five tail plus five interbyte gap clocks are explicit.
+No unrestricted host throughput, partial-byte recovery or analog claim.
+
+Final safety passes unbounded ABC PDR in 92.754 seconds. Both complete-transfer
+covers pass in 10.849 seconds at steps [108, 151]. Four separate Z3 BMC controls produce
+real FAIL/VCD witnesses: inverted shifted bit, ignored C_OE, early sample and
+unrestricted fast-CS abort. The latter preserves a one-clock selection pulse
+that overruns the firmware's bounded event path; it is outside acceptance,
+not a claimed qualified RTL defect. An exploratory PDR witness-converter error
+and a 180-second unrestricted cover timeout were not accepted. Covers now use
+a fixed admissible schedule in separate scratch sources; safety remains fully
+symbolic within its stated environment. No gate or timeout was weakened.
+
+Receipt/report: phase4_spi_transactions.json and PHASE4_SPI_TRANSACTIONS.md.
+The separate formal workflow now reproduces the command and uploads all proof
+output; official template workflows, RTL, macros, info.yaml and physical config
+are unchanged. Helper/model regression passes 280/280. Updated claims, summary,
+bug/premise notes and HANDOFF.md. All seven push workflows pass at f031210,
+including unit 47558360630 and formal 47558360658; this new checkpoint needs
+fresh CI after publication. No Phase 4 checkbox ticked: still 3/9.
+
+The user explicitly requested all work committed for another collaborator.
+Commit proof/tools, our CI addition and documentation/evidence in separate normal
+commits, then push together under the standing authorization. No local test or
+watcher remains running. Next: inspect publication CI, then compose I2C guard,
+actual producer release and lane/fabric ACK delivery, followed by memory/read
+responses and recovery. Finish the remaining chip/full/lean/lane toggle review
+and protocol-matrix audit before selecting a freeze revision for official GDS,
+Basys 3, release assets and viewer. The hardware baseline remains qualified;
+no fresh hardening was launched in this session.

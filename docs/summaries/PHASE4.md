@@ -35,6 +35,11 @@ guard prefix for arbitrary event gaps. A separate native memory-lane lemma prove
 despite routine activity or output backpressure. These are scoped prerequisites,
 not complete arbitrary-transaction SPI/I2C proofs.
 
+The [repeated SPI check](../reports/PHASE4_SPI_TRANSACTIONS.md) extends the default
+image to arbitrarily many complete bytes, real RX contention and native CS/owner
+gating. It retains explicit host-drain/setup/interbyte premises and a real fast-CS
+abort overrun counterexample. It is not an unrestricted abort/recovery theorem.
+
 ## What remains
 
 The wider [protocol matrix audit](../reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md)

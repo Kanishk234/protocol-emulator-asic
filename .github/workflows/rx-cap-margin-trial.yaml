@@ -1,0 +1,89 @@
+name: rx-cap-margin-trial
+run-name: D-207 native capacitance headroom on exact RX source
+on:
+  workflow_call:
+    inputs:
+      route_after_screen:
+        type: boolean
+        default: true
+  workflow_dispatch:
+    inputs:
+      route_after_screen:
+        description: Continue native detailed routing only if every fresh screen gate passes
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rx-cap-margin-trial-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Bind the exact successful official source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47890149285" > build/timing-source.json
+          jq -e '.status == "completed" and .conclusion == "success" and .path == ".github/workflows/gds.yaml" and .head_sha == "b5909a0157f89657ae3877242b12af0d1715128a"' build/timing-source.json
+      - uses: actions/checkout@v6
+        with:
+          ref: b5909a0157f89657ae3877242b12af0d1715128a
+          path: candidate
+      - name: Check out original support-tools snapshot
+        uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 79afbe46fc267e44c38d2e36814ee03293078acb
+          path: candidate/tt
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: '47890149285'
+      - uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: '47890149285'
+      - name: Install original PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: e73adb4045731ddec21634146d536380057f6a26
+          pdk_root: /home/runner/pdk
+      - name: Install original native engine
+        run: |
+          set -euo pipefail
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install librelane==3.1.0.dev8
+          docker pull ghcr.io/librelane/librelane:3.1.0.dev8
+      - name: Repair, screen all corners, and conditionally route
+        env:
+          ROUTE_AFTER_SCREEN: ${{ inputs.route_after_screen }}
+        run: |
+          set -euo pipefail
+          source .venv/bin/activate
+          trial_args=()
+          if [[ "$ROUTE_AFTER_SCREEN" == true ]]; then trial_args+=(--route); fi
+          python scripts/ci/rx_cap_margin_trial.py "${trial_args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rx-cap-margin-trial-${{ github.run_id }}
+          path: |
+            build/rx-cap-margin-trial/
+            build/timing-source.json
+          if-no-files-found: warn

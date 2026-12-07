@@ -1,10 +1,10 @@
 name: status-merge-screen
-run-name: D-192 ${{ inputs.variant }} on 8x4
+run-name: Physical trial ${{ inputs.variant }} on 8x4
 on:
   workflow_dispatch:
     inputs:
       variant:
-        description: D-192 physical trial
+        description: Isolated physical trial
         type: choice
         default: status-merge
         options:
@@ -24,13 +24,21 @@ on:
           - root-mode-b-edge-period-se0-a-index-routine
           - root-mode-synth
           - root-mode-b-edge-synth
+          - rx-cap-margin40
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: status-merge-screen-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  cap-margin:
+    if: inputs.variant == 'rx-cap-margin40'
+    uses: ./.github/workflows/rx-cap-margin-trial.yaml
+    with:
+      route_after_screen: true
   screen:
+    if: inputs.variant != 'rx-cap-margin40'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:

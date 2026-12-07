@@ -2347,3 +2347,17 @@ This is distinct from D-206's functional RTL fix. Retain one measured change
 per hardening and qualify the eventual combined revision. Do not relabel the
 green official workflow as strict electrical acceptance, raise the SRAM limit,
 edit the official jobs or waive a capacitance count.
+
+Implementation prepared December7: `rx_cap_margin_trial.py` and the separate
+`rx-cap-margin-trial` workflow resume the exact official47890149285 prefix
+immediately before native post-GRT design repair. They bind sourceb5909a01,
+support-tools79afbe46, LibreLane3.1.0.dev8 and PDKe73adb40. Only the cap margin
+changes10→40. Fresh all-three-corner estimates, actual functional setup,
+50psfast-hold reserve, electrical counts, antenna counts and measured overflow
+must pass before native detailed routing/extraction can start. Extracted gate
+values come from new per-corner OpenSTA log emissions, not inherited metrics.
+This is diagnostic reuse, not clean physical qualification. A successful result
+still requires adopting the portable config change and fresh official hardening.
+The existing project-owned `status-merge-screen` dispatcher exposes
+`rx-cap-margin40` to run it on the isolated branch without publishing to main.
+Its older dev4 variants remain separate. Official template jobs are unchanged.

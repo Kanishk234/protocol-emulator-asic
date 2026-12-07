@@ -2269,3 +2269,36 @@ No local test, monitor or solver is left running. Remote protocol replay and
 fresh support CI continue. Next: finish the replay/CI review, stage the measured
 capacitance experiment without weakening gates, and continue I2C composition
 and the remaining full/chip/matrix coverage before another hardware freeze.
+
+## December 7, 2026 — Prioritize physical blockers; prepare D-207 native trial
+
+User directed physical blockers first, then remaining useful proof/coverage.
+Prepared exact official47890149285 post-GRT-prefix reuse with one cap-repair
+target10→40, unchanged source, engine/dev8, PDK, support tools and native flow
+substitutions. The maintained helper verifies physical-source hashes and original
+metadata, screens fresh all-corner timing/electrical/functional-setup and antenna
+checks plus measured overflow, then admits native detailed routing/extraction
+only after those gates pass. New extracted metrics must be emitted by each fresh
+OpenSTA corner log. Original physical views are hash-checked for immutability.
+Receipts explicitly deny production qualification or an official GDS pass.
+
+Added a separate reusable workflow and a variant in our own existing screen
+dispatcher, so the isolated branch can launch it without changing main or any
+official template job. Added22 helper tests, including incomplete/stale metrics,
+source policy, lost/repeated corner emissions, cap failure and sub50pshold controls.
+All746 maintained helper tests pass. Independently ran the extracted
+parser on the real prior official logs: all three reject only the known SRAM
+capacitance excess. No physical config or RTL has changed; trial is not measured.
+
+Protocol replay47946064978 has green serial/frames groups; pulse/debug still run.
+Repo-audit47946530740 correctly rejects unqualified RX, while its independent
+helper-tests pass. Next: launch the pinned D-207 trial, analyze extracted results,
+then separately qualify the already validated BITSYNC patch. No exit box ticked.
+The latest supplied AGENTS Git rule reserves commits/pushes for the user; these
+prepared changes remain uncommitted. Exact grouped publication and dispatch
+commands are in HANDOFF. No new trial is running yet.
+
+Follow-up: user explicitly approved publication and launch, overriding the
+supplied Git restriction for these prepared groups. Rechecked all746 maintained
+helper tests, source/official-job immutability and the remote branch before
+publication. The trial still changes no production RTL/config or main input.

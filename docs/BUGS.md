@@ -1084,3 +1084,13 @@ wrong-reset and length17 controls produce actual FAIL/VCD. Broader native pin
 regression and independent Verilator validation are in progress. Adoption would
 change a physical source and requires affected verification, source-bound
 evidence and fresh physical qualification; the old GDS is not a fixed netlist.
+
+
+**December 7 independent validation:** candidate full/lean Icarus and Verilator
+pass the expanded 93-case pin suite in all four builds. All 33 reset/sample
+cases fail on the qualified lean-Icarus negative control. Strict top lint,
+native framing-bound safety/covers/two fault controls and 25/25 full-chip
+Verilator protocol/EEPROM showcase cases pass. D-205 records the single-assignment
+fix; [candidate review](reports/PHASE4_RX_EVENT_PHASE_RESET.md). Physical
+qualification and new-source evidence remain pending; main is not silently
+requalified. No official workflow or acceptance gate was changed.

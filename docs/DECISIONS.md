@@ -2283,3 +2283,26 @@ one-bit responses. State relationships are proved using read-only observation
 ports in scratch copies; native functional text is unchanged. Selection,
 producer release and lane/fabric/memory delivery remain composition obligations.
 No new hardware primitive, specification exception or area cost is introduced.
+
+
+## D-205 — Correct concurrent event-reset/sample RX framing
+
+**December 7, 2026; validated qualification candidate, not adopted on main.**
+P8/P38 already require an EV_RESET event to restart framing at phase 0 before
+a simultaneous sample enters the new word. The ordinary receiver fails to
+store that phase when the sample does not complete a word. Preserve `fph_b`
+in that branch, with no encoding, ISA, timing requirement or configuration
+change. This corrects the existing contract; it is not a specification waiver.
+
+General need: every program using two-phase RX framing must get the documented
+reset/sample behavior, regardless of protocol. Source cost is one assignment
+to an existing state register; there is no added register or dedicated block.
+Physical area/routing/timing cost is unmeasured until fresh qualification.
+
+The qualified source fails all 33 directed cases. Candidate full/lean units pass
+93/93 cases on each native simulator, plus unbounded framing-bound safety,
+both covers and two actual fault controls. Exact-top lint passes. See
+[validation and scope](reports/PHASE4_RX_EVENT_PHASE_RESET.md). No old physical
+receipt is promoted to the new source. Keep the qualification audit strict,
+finish full-chip checks, then use the unchanged official GDS and exact-netlist
+replay before adoption. Phase 4 remains open.

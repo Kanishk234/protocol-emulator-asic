@@ -2005,3 +2005,72 @@ Wide LEVEL/GAP prescaled cursor checks are also running natively against exact
 pad/command/restart oracles; their coverage is unaccepted until the completed
 full/lean runs, exact union and checker validation are reviewed. Phase4 remains
 3/9, with qualified hardware and protected official workflow jobs unchanged.
+
+
+## December 7, 2026 — Independent review of partner RX framing blocker
+
+Inspected published main 5f61c59e and its P8/P38 bug report, reproducer and isolated
+patch. Independently reproduced the qualified RTL's missing DATA3 at clock46
+with lean Icarus: one intended assertion failure, not a build error. The same
+one-assignment candidate passes the exact reproducer on full and lean units
+under both Icarus and Verilator (four runs, one case each, zero failures/skips).
+Qualified src/ is unchanged; copies and hash/XML/log review receipt remain under
+ignored build/rx-event-phase-review/. These are targeted checks, not completion
+of the wider regression, a framing-semantics theorem or fresh physical signoff.
+
+The pushed candidate framing-bound script proves bounded-count/word invariants
+under its configuration/reset premises; do not describe it as a complete proof
+of event-reset functional behavior. Default I2C's stable-B event qualification
+excludes the reproduced coincidence; no universal unaffected-program claim.
+This predates the partner's changes and violates the existing primitive contract.
+Adoption requires wider affected checks and new physical qualification; old
+GDS measurements are historical evidence, not evidence for the corrected netlist.
+
+Main CI currently has six green push checks (including formal 47878039080 and
+functional 47878039252); unit 47878038967 was still running when inspected. The
+committed handoff/receipts lag the quoted later cursor results: accepted unresolved
+counts recorded there are full228/lean171/chip1446/lane0; the quoted full174/lean78
+and final candidate regression need their source-bound receipts checked. No new
+phase checkbox ticked (3/9), no RTL/config/official-workflow edit, and no commit,
+push, hardening or background monitor launched. All five local runs have exited.
+Next: finish/review broader candidate regression, preserve a permanent regression,
+then promote the spec-correct fix and requalify the corrected design.
+
+
+## December 7, 2026 — RX fix ready for isolated physical qualification
+
+Expanded the synchronized-pin reproducer to 33 cases (both bit orders, four
+unequal phase-length pairs, both event edges and both sample edges). Qualified
+lean Icarus fails all 33 as expected. The tested one-assignment candidate passes
+93/93 pin cases on full/lean Icarus and Verilator (372 passing cases total),
+93/93 through the branch default entry point, strict exact-top lint and native
+unbounded framing-bound PDR, two full-width covers and two real fault controls.
+Full-chip native Verilator passes all 25 L3/EEPROM cases with independent
+decoding enabled. Forty-one qualification/coverage helper tests also pass.
+
+Prepared fix/rx-event-phase-reset in /tmp/tripwire-rx-event-phase-reset. Exactly
+one physical input changes: src/trw_pin_rx.v. Main hardware/config and all four
+protected official workflows are untouched. The new test runs by default on
+the fix branch; its separate formal job reproduces the bounds proof. D-205 and
+phase4_rx_event_phase_reset_review.json record the scope and precise source/
+XML/log/witness bindings. Strict qualification checks are not weakened: the
+branch must not inherit old physical evidence or silently refresh old receipts.
+Publish the single-fix branch under standing push authorization and let the
+unchanged official GDS workflow qualify it. No broad Phase 4 gate is newly
+closed; I2C composition, chip/pin coverage and exact matrix obligations remain.
+No speculative hardware changes are bundled. Native local runs have completed;
+next work is candidate physical evidence and affected-proof/coverage refresh.
+
+Moved reaction/isolation to an independent project formal job without changing
+its properties or controls; program-composition failures must not block those
+results. The new RX source needs fresh source-bound lockstep and reaction
+evidence before carrying their historical passes forward. Plan to dispatch
+phase4-lockstep on the exact candidate while official GDS runs; the prior
+campaign took 4h18m. Protected official workflows and the qualification guard
+remain unchanged. Main's historical 3/9 count is not a new-source pass claim.
+
+Fresh local native reaction and lane isolation runs pass with their original
+proofs, covers and actual counterexamples. Verified their source hashes against
+the fixed checkout and embedded their complete receipts in the candidate review.
+All local runs have exited. The old gate acceptance receipt is retained unchanged;
+new CI and full dependency review are required before carrying that acceptance.

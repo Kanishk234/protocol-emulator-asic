@@ -1,9 +1,30 @@
 # TRIPWIRE handoff — December 7, 2026
 
-Phase 4 is in progress: **3/9 exit items are complete**. Start with this file,
+Phase 4 on qualified main has **3/9 exit items complete**. This fix branch
+changes RX, so the source-bound lockstep and reaction evidence require refresh
+before those checks can be carried to its new hardware. Start with this file,
 the latest WORKLOG entry and `docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md`.
 
 ## December 7 continuation
+
+**Qualification branch:** `fix/rx-event-phase-reset` contains the single-assignment
+RX fix; qualified main remains unchanged. The expanded regression passes 93/93
+on full/lean Icarus and Verilator, and native framing-bound safety/covers/controls
+plus strict top lint pass. See [the candidate report](reports/PHASE4_RX_EVENT_PHASE_RESET.md).
+Physical qualification is pending. The frozen-input audit must reject the changed
+RX until new evidence is accepted; do not weaken it or copy old proof/coverage
+receipts onto new hashes. Complete I2C/coverage closure still blocks freeze.
+
+
+Independent takeover review at main `5f61c59e`: qualified lean Icarus reproduces
+the missing word; the isolated one-assignment fix passes this exact test on
+full/lean Icarus and full/lean Verilator. Raw XML/log/hash receipt is local under
+`build/rx-event-phase-review/`. This is targeted validation only; wider candidate
+regression and physical qualification remain required. No local test is running
+after that review, and main RTL is unchanged. The later quoted full174/lean78
+cursor totals are not yet backed by committed receipts in this checkpoint;
+review those before replacing the accepted full228/lean171 totals below.
+
 
 **New confirmed blocker:** qualified ordinary RX has an EV_RESET/concurrent-sample
 two-phase-position bug. See [BUGS](BUGS.md) and the [isolated candidate patch](reports/patches/rx_event_phase_reset.patch).

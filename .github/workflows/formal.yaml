@@ -32,6 +32,7 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_channels.py
           python scripts/formal_pin_rx.py
+          python scripts/formal_rx_frame_bounds.py
           python scripts/formal_pin_unit.py
       - name: Fabric isolation, lane decode and scheduling, SRAM rotation, and TX cursor
         run: |
@@ -78,6 +79,7 @@ jobs:
           path: |
             build/formal_channels/
             build/formal_pin_rx/
+            build/formal_rx_frame_bounds/
             build/formal_pin_unit/
             build/formal_decode/
             build/formal_host_slots/
@@ -141,8 +143,6 @@ jobs:
           python scripts/formal_i2c_wire_rx.py
           python scripts/formal_i2c_ack_rx.py
           python scripts/ci/phase4_compiler_premises.py
-          python scripts/formal_pin_reaction.py
-          python scripts/formal_lane_isolation.py
       - name: Install independent UART decoder
         run: sudo apt-get update && sudo apt-get install -y sigrok-cli
       - name: Default UART wire witness and composition acceptance
@@ -185,6 +185,43 @@ jobs:
             build/phase4-compiler-premise-audit.json
             build/phase4-uart-acceptance.*
             build/phase4-uart-accepted.json
+
+  reaction-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Reaction and isolation gates independently of program composition
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_pin_reaction.py
+          python scripts/formal_lane_isolation.py
+      - name: Upload reaction and isolation proofs and controls
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-reaction-isolation
+          path: |
             build/formal_pin_reaction/
             build/formal_lane_isolation/
 

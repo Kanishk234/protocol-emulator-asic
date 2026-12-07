@@ -1,0 +1,155 @@
+"""D-207 must reject stale/partial gates and preserve the original recipe."""
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import pytest
+
+import rx_cap_margin_trial as trial
+
+
+def original():
+    return dict(CLOCK_PERIOD=20, PNR_SDC_FILE=None, SIGNOFF_SDC_FILE=None,
+                GRT_ALLOW_CONGESTION=False, GRT_DESIGN_REPAIR_MAX_CAP_PCT=10,
+                unrelated={'keep': [1, 2]},
+                meta=dict(version=1, flow='Classic', step=None,
+                          librelane_version=trial.ENGINE,
+                          substituting_steps={'+OpenROAD.ResizerTimingPostGRT': 'OpenROAD.RepairAntennas'}))
+
+
+def test_only_cap_target_changes():
+    before = original(); saved = deepcopy(before)
+    result = trial.trial_config(before)
+    normalized = deepcopy(saved)
+    normalized['meta'].pop('step'); normalized['meta'].pop('librelane_version')
+    normalized[trial.MARGIN] = 40
+    assert result == normalized and before == saved
+
+
+def test_resume_command_keeps_docker_options_and_native_stage_range(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(trial.subprocess, 'run', lambda argv, **kw: calls.append((argv, kw)))
+    output = tmp_path/'new'
+    trial.invoke(tmp_path/'config.json', output, tmp_path/'pdk', tmp_path/'state.json',
+                 start='OpenROAD.RepairDesignPostGRT', stop='OpenROAD.STAMidPNR-3')
+    argv, options = calls[0]
+    assert argv.index('--docker-no-tty') < argv.index('--dockerized')
+    assert argv[argv.index('--from')+1] == 'OpenROAD.RepairDesignPostGRT'
+    assert argv[argv.index('--to')+1] == 'OpenROAD.STAMidPNR-3'
+    assert argv[argv.index('--with-initial-state')+1] == str(tmp_path/'state.json')
+    assert options == dict(cwd=trial.ROOT, check=True)
+    output.mkdir()
+    with pytest.raises(ValueError, match='reuse'):
+        trial.invoke(tmp_path/'config.json', output, tmp_path/'pdk', tmp_path/'state.json')
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize('key,value', [
+    ('CLOCK_PERIOD', 25), ('PNR_SDC_FILE', 'relaxed.sdc'),
+    ('SIGNOFF_SDC_FILE', 'relaxed.sdc'), ('GRT_ALLOW_CONGESTION', True),
+    (trial.MARGIN, 40), ('meta', {'flow': 'Classic'})])
+def test_different_physical_policy_rejected(key, value):
+    config = original(); config[key] = value
+    with pytest.raises(ValueError):
+        trial.trial_config(config)
+
+
+@pytest.mark.parametrize('field', ['flow', 'substituting_steps'])
+def test_replaced_native_sequence_rejected(field):
+    config = original(); config['meta'][field] = {} if field.endswith('steps') else []
+    with pytest.raises(ValueError, match='native flow'):
+        trial.trial_config(config)
+
+
+def test_missing_or_nonzero_antenna_cannot_pass():
+    good = dict(antenna__violating__nets=0, antenna__violating__pins=0)
+    assert trial.check_antenna(good) == []
+    for key in good:
+        assert trial.check_antenna(dict(good, **{key: 1})) == [key]
+        for value in (None, False, -1, '0'):
+            with pytest.raises(ValueError):
+                trial.check_antenna(dict(good, **{key: value}))
+
+
+def test_last_full_route_overflow_controls_admission():
+    def line(n):
+        return f'Total    816230 282392 34.60%  0 / 0 / {n}\n'
+    assert trial.check_overflow(line(0) + line(4)) == 4
+    assert trial.check_overflow(line(9) + line(0)) == 0
+    with pytest.raises(ValueError):
+        trial.check_overflow('No new routing measurement')
+
+
+def test_nested_paths_rebase_without_mutating_metrics():
+    source = dict(odb='/old/repo/x.odb', spef={'slow': '/old/repo/x.spef'},
+                  libs=['/old/pdk/cells.lib'], metrics={'count': 0})
+    result = trial.rebase(source, '/old/repo', '/new/repo', '/old/pdk', '/new/pdk')
+    assert result['odb'] == '/new/repo/x.odb'
+    assert result['spef']['slow'] == '/new/repo/x.spef'
+    assert result['libs'] == ['/new/pdk/cells.lib']
+    assert result['metrics'] == {'count': 0}
+    assert source['odb'] == '/old/repo/x.odb'
+
+
+@pytest.mark.parametrize('fault', ['none', 'missing', 'duplicate', 'type', 'wrong_corner'])
+def test_extracted_metrics_require_complete_new_emissions(fault):
+    corner = trial.CORNERS[0]
+    rows = [f'%OL_METRIC_F timing__{kind}__ws__corner:{corner} 0.146' for kind in ('setup', 'hold')]
+    rows += [f'%OL_METRIC_I timing__{kind}_vio__count__corner:{corner} 0' for kind in ('setup', 'hold')]
+    rows += [f'%OL_METRIC_I design__max_{kind}_violation__count__corner:{corner} 0' for kind in ('slew', 'cap', 'fanout')]
+    if fault == 'missing': rows.pop()
+    if fault == 'duplicate': rows.append(rows[-1])
+    if fault == 'type': rows[-1] = rows[-1].replace('METRIC_I', 'METRIC_F')
+    if fault == 'wrong_corner': rows[-1] = rows[-1].replace(corner, trial.CORNERS[1])
+    if fault == 'none':
+        metrics = trial.fresh_extracted_metrics('\n'.join(rows), corner)
+        assert trial.qualify_corner(metrics, {'worst_reported_setup_slack_ns': 0.94}, corner) == []
+    else:
+        with pytest.raises(ValueError):
+            trial.fresh_extracted_metrics('\n'.join(rows), corner)
+
+
+@pytest.mark.parametrize('fault', ['none', 'cap', 'hold', 'missing_metric'])
+def test_screen_uses_fresh_corner_metrics(tmp_path, monkeypatch, fault):
+    physical = tmp_path/'physical'; physical.mkdir()
+    timing = physical/'1-openroad-resizertimingpostgrt'; timing.mkdir()
+    (timing/'openroad-resizertimingpostgrt.log').write_text('Total 100 50 50.00% 0 / 0 / 0\n')
+    diode = physical/'2-openroad-repairantennas-1'/'1-openroad-diodeinsertion'
+    diode.mkdir(parents=True)
+    (diode/'openroad-diodeinsertion.log').write_text('+ repair_antennas cell -diode_only\n')
+    views = {}
+    for key in ('odb', 'def', 'nl', 'pnl', 'sdc'):
+        path = tmp_path/('input.' + key); path.write_text(key); views[key] = str(path)
+    # Stale inherited metrics must not conceal a fresh capacitance failure.
+    views['metrics'] = {'design__max_cap_violation__count': 0}
+    state = tmp_path/'state.json'; state.write_text(json.dumps(views))
+    output = tmp_path/'audit'; output.mkdir()
+    def simulate(config, run, pdk, state):
+        cfg = trial.load(config)
+        if cfg['meta']['flow'] == ['OpenROAD.CheckAntennas']:
+            step = run/'1-openroad-checkantennas'; step.mkdir(parents=True)
+            trial.save(step/'or_metrics_out.json', dict(antenna__violating__nets=0, antenna__violating__pins=0))
+            return
+        corner, = cfg['PNR_CORNERS']
+        step = run/'1-openroad-stamidpnr'; step.mkdir(parents=True)
+        metrics = {}
+        for kind in ('setup', 'hold'):
+            metrics[f'timing__{kind}__ws__corner:{corner}'] = 0.1
+            metrics[f'timing__{kind}_vio__count__corner:{corner}'] = 0
+        for kind in ('slew', 'cap', 'fanout'):
+            metrics[f'design__max_{kind}_violation__count__corner:{corner}'] = 0
+        if fault == 'cap': metrics[f'design__max_cap_violation__count__corner:{corner}'] = 1
+        if fault == 'hold': metrics[f'timing__hold__ws__corner:{corner}'] = 0.049
+        if fault == 'missing_metric': del metrics[f'design__max_cap_violation__count__corner:{corner}']
+        trial.save(step/'or_metrics_out.json', metrics)
+        (step/'functional_setup_frontier.rpt').write_text(
+            f'TRIPWIRE_FUNCTIONAL_SETUP {corner}\nFLOP_DATA_ENDPOINTS 20\nOUTPUT_ENDPOINTS 4\n 0.94 slack (MET)\n')
+    monkeypatch.setattr(trial, 'invoke', simulate)
+    if fault == 'none':
+        result = trial.audit_screen(original(), state, physical, output, Path('/pdk'))
+        assert result['screen_passed'] and result['physical_qualified'] is False
+    else:
+        with pytest.raises(ValueError):
+            trial.audit_screen(original(), state, physical, output, Path('/pdk'))
+        if fault != 'missing_metric':
+            assert not trial.load(output/'screen_result.json')['screen_passed']

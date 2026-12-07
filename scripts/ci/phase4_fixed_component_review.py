@@ -63,8 +63,15 @@ def main():
         if new[key]:reason='observed_chip_directed'
         reason=reason or 'unresolved';classes[reason]+=1
         if reason=='unresolved':remaining.append(dict(key))
+    details=ROOT/'build/phase4-fixed-chip-unresolved.json'
+    details.write_text(json.dumps(remaining,indent=2)+'\n')
+    artifacts[str(details.relative_to(ROOT))]=sha(details)
+    groups=Counter('|'.join([point['f'],point['h'],point['page'],point['o'].rsplit(':',1)[0].split('[',1)[0]]) for point in remaining)
+    assert sum(groups.values())==len(remaining)
     rows['chip']=dict(native_direction_points=len(old),baseline_zero_directions=sum(not value for value in old.values()),
-        classifications=dict(classes),remaining_unresolved=len(remaining),unresolved_points=remaining)
+        classifications=dict(classes),remaining_unresolved=len(remaining),
+        unresolved_by_signal_scope=dict(sorted(groups.items())),
+        unresolved_detail_artifact=str(details.relative_to(ROOT)))
     for path in [accepted/'chip.dat',folder/'chip-directed.dat',folder/'pin-lean.dat',accepted/'combined-report.json']:
         artifacts[str(path.relative_to(ROOT))]=sha(path)
     rows.update(source_sha256=inputs,artifact_sha256=artifacts,reviewer_sha256=sha(__file__),

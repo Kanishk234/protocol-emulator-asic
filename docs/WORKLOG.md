@@ -2242,3 +2242,30 @@ Split helper tests into an independent repo-audit job with its project venv,
 so intentional physical rejection no longer prevents those unit checks running.
 Scoped test/tool/CI commits are9539f349,af699f36,e32a1ef2,829f77bd,bec43649;
 production inputs and all four protected official workflows remain unchanged.
+
+## December 7, 2026 — Corrected-source L2 gate accepted; showcase replay accepted
+
+Campaign 47890247672 finished all 20 shards and its aggregate. Downloaded every
+receipt/XML/log triple, recomputed the maintained aggregate, matched the CI
+summary exactly and verified every current campaign input byte. Accepted
+100,000,000 compared clocks and zero divergences: twenty distinct seeded
+RX-priority workloads, not one continuous random-program trace. Saved a new
+source-bound receipt and ticked only the L2 exit item. The RX candidate is now
+3/9; historical main evidence remains unchanged. The later BITSYNC patch is
+absent from this revision and will need fresh affected evidence if adopted.
+
+Official-netlist showcase replay 47935235035 also finished green. Recomputed all
+five group receipts from raw XML, matched the CI aggregate, checked the exact
+official netlist hash and every source/software binding: 28 selected cases,
+zero failures or selected skips. Saved its separate receipt. No SDF or physical
+acceptance is inferred. Launched complementary protocol-replay 47946064978 for
+the full 22 serial/pulse/debug/frame cases on the same official netlist.
+
+The independent helper-tests job in repo-audit 47945268969 passed; the audit job
+correctly still rejects the unqualified RX input. Support checkpoint 3cf5d5b1
+is published on fix/rx-event-phase-reset; main and official job bytes are
+unchanged. This final evidence-only checkpoint records the accepted results.
+No local test, monitor or solver is left running. Remote protocol replay and
+fresh support CI continue. Next: finish the replay/CI review, stage the measured
+capacitance experiment without weakening gates, and continue I2C composition
+and the remaining full/chip/matrix coverage before another hardware freeze.

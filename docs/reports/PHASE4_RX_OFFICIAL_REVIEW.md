@@ -32,9 +32,13 @@ The pinned engine's `GRT_DESIGN_REPAIR_MAX_CAP_PCT` is10 by default; a separate
 and its extra buffers, area and setup/hold effects remain unmeasured.
 
 The [broader exact-netlist replay 47935235035](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47935235035)
-is running. Captures and the independent peer group have passed; memory,
-personalities and metamorphic groups were still running at review time.
-Their final aggregate is required before accepting that replay.
+now passes all five groups and the final aggregate: 28 selected cases, zero
+failures or selected skips. Independent recomputation matches CI; the exact
+official netlist hash and every current replay software input match. See
+[the accepted receipt](phase4_rx_netlist_replay_47935235035.json).
+The complementary 22-protocol serial/pulse/debug/frame replay is running in
+[47946064978](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47946064978).
+These are functional netlist simulations without SDF, not new timing signoff.
 
 A separate STUFF_N=15 flag-framing bug was found during coverage work; D-206's
 candidate changes BITSYNC and is absent from this GDS. That fix requires its

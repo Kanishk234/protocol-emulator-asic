@@ -1,8 +1,8 @@
 # Phase 4 freeze readiness
 
 The qualified-main baseline had **3/9 exit gates complete**. This RX-fix branch
-currently has **2/9**: CAN scope and freshly revalidated reaction/isolation. Its
-source-bound lockstep refresh is pending. Program/coverage sections below retain
+currently has **3/9**: CAN scope, freshly revalidated reaction/isolation and the
+accepted corrected-source 100M campaign 47890247672. Sections below retain
 historical evidence unless explicitly refreshed; no old receipt is relabeled.
 See the [candidate handoff](../HANDOFF.md) for active qualification runs.
 
@@ -11,7 +11,7 @@ See the [candidate handoff](../HANDOFF.md) for active qualification runs.
 | Expanded CAN decision | Complete: approved D-197 deferral |
 | Program-specific L5b proofs/compiler comparison | Open: conditional UART/SPI evidence; I2C first-address, ACK-command consumption and cached-read admission accepted locally. Conditional first wire ACK accepted locally; read-byte/later transaction/memory/recovery composition remains open |
 | Functional coverage/matrix | Open: latest exact native reviews below; wider rate/error matrix gaps remain |
-| 100 million compared clocks | Pending corrected-source run 47890247672; historical 47367321046 remains accepted for its old inputs |
+| 100 million compared clocks | Accepted corrected-source 47890247672: all 20 receipt/XML/log triples revalidated; current inputs match. Historical 47367321046 retained |
 | Reaction/isolation properties | Refreshed under D-199/D-200 on the fix: passing channels/reaction-isolation jobs in 47890149320; reviewed candidate receipt |
 | One freeze revision with required CI/Basys 3 | Open |
 | Official freeze GDS within six hours/final AREA | Open |

@@ -7,9 +7,9 @@ Work is in `/tmp/tripwire-rx-event-phase-reset`, branch
 The main worktree at `/home/younix/protocol-emulator-asic` remains clean at
 `5f61c59e`; its qualified hardware has not been replaced.
 
-Historical main has 3/9 Phase 4 exit items. The RX candidate currently has 2/9:
-CAN deferral and freshly revalidated reaction/isolation. The100M refresh is
-pending. No freeze, release, complete I2C proof or complete coverage claim.
+Historical main has 3/9 Phase 4 exit items. The RX candidate now also has 3/9:
+CAN deferral, freshly revalidated reaction/isolation and the accepted 100M
+refresh. No freeze, release, complete I2C proof or complete coverage claim.
 Read the [Phase 4 checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) and
 latest [WORKLOG](WORKLOG.md) before continuing. Historical details and receipts
 remain in those reports; do not rehash old receipts onto new inputs.
@@ -20,8 +20,9 @@ remain in those reports; do not rehash old receipts onto new inputs.
 |---|---|---|
 | Official GDS 47890149285 | All four jobs green | Exact RX-fix source; hardening 2 h 11 min 45 s |
 | Strict timing audit 47935229367 | Failed | Only SRAM A_DOUT15 capacitance, one per corner |
-| Netlist replay 47935235035 | Personalities running; memory/metamorphic/captures/peer pass | Wait for final aggregate |
-|100M campaign 47890247672 |19 shards pass; shard19 running | Wait for all 20 and aggregate |
+| Netlist replay 47935235035 | All 5 groups and aggregate green; 28 selected cases pass | Independently accepted exact-netlist functional evidence |
+|100M campaign 47890247672 | All 20 shards and aggregate green; 100M clocks, 0 divergences | Independently accepted L2 gate |
+| Protocol replay 47946064978 | Running serial/pulse/debug/frames | Complementary 22-protocol exact-netlist suite |
 
 [Official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md) binds source, final
 metrics and audit. Slow functional setup reserve is+0.943080 ns; fast hold is
@@ -125,8 +126,9 @@ decoding remains a failure. Do not overwrite the historical qualified receipts.
 
 Next actions:
 
-1. Accept the100M aggregate and completed netlist replay only after source/raw
-   review. Record the former exit checkbox against its exact RX revision.
+1. L2 and 28-case netlist replay aggregates have been reviewed and recorded in
+   `phase4_rx_lockstep_47890247672.json` and `phase4_rx_netlist_replay_47935235035.json`.
+   Retain exact source bindings; the later BITSYNC patch is not included.
 2. Finish the BITSYNC control/boundary audit; decide its adoption only with
    affected proof/regression and fresh physical qualification.
 3. Investigate the extracted SRAM capacitance with unchanged gates. D-207 is a

@@ -1,7 +1,7 @@
 # Phase 4: verification and freeze
 
-**In progress, December 7, 2026.** The RX-fix candidate has two of nine exit
-items accepted while its fresh 100-million-clock campaign finishes. Its official
+**In progress, December 7, 2026.** The RX-fix candidate has three of nine exit
+items accepted, including its fresh 100-million-clock campaign. Its official
 GDS is green, but the strict audit still rejects one SRAM output-capacitance
 excess. A separately confirmed maximum-run BITSYNC flag bug has an isolated
 candidate passing 117 cases on both simulators and existing native unit proofs;

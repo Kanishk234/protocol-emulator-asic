@@ -3,8 +3,9 @@ from pathlib import Path
 import shutil
 import pytest
 from verify_integrated_candidate import verify,MANIFEST,manifest_path
+from qualification_test_fixture import qualified_test_root
 
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=qualified_test_root()
 
 
 def package(tmp_path):
@@ -23,7 +24,7 @@ def test_exact_integration_passes():
     assert not result['official_gds_signoff']
 
 
-@pytest.mark.parametrize('name',['src/trw_pin_io.v','src/config.json','.github/workflows/gds.yaml','tools/tripwire_spec.py'])
+@pytest.mark.parametrize('name',['src/trw_pin_io.v','src/trw_pin_rx.v','src/config.json','.github/workflows/gds.yaml','tools/tripwire_spec.py'])
 def test_changed_qualified_input_rejected(tmp_path,name):
     root=package(tmp_path);p=root/name;p.write_bytes(p.read_bytes()+b'\n')
     with pytest.raises(ValueError,match='Changed'):verify(root)

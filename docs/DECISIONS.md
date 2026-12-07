@@ -2306,3 +2306,44 @@ both covers and two actual fault controls. Exact-top lint passes. See
 receipt is promoted to the new source. Keep the qualification audit strict,
 finish full-chip checks, then use the unchanged official GDS and exact-netlist
 replay before adoption. Phase 4 remains open.
+
+## D-206 — Investigate pending flag resolution at maximum BITSYNC run length
+
+December7,2026. Candidate only; no specification, gate or qualified source change.
+The general need is correct delimiter/abort recognition for every supported
+run-length encoding. P27 and the four-bit STUFF_N field permit15. Two native
+simulators reproduce an extra word at that encoding; lower7/14 controls pass.
+
+The isolated candidate makes s_due false while f6 already holds the pending
+STUFF_N+1 decision. This preserves the existing flag/abort priority without
+adding a state bit or a protocol-specific block. Source cost is one existing
+Boolean qualification. Physical cost and timing remain unmeasured.
+
+Candidate full-unit regression117/117 passes on both simulators. Existing
+full/lean native unit safety/covers pass. Dedicated unbounded flag-decision
+safety, both N15 flag/abort covers and actual old-expression/bad-reset fault
+controls pass with checked source/log/witness hashes. Retain old-source failures.
+Finish the remaining boundary audit before selecting another hardware revision
+for qualification. Current RX GDS47890149285 remains valid evidence for its exact
+source, not for this patch. Phase4 and the final freeze remain open.
+
+## D-207 — Proposed extracted-capacitance headroom experiment
+
+December7,2026. Proposed only; qualified configuration remains unchanged.
+Official RX run47890149285 is green, but its strict audit47935229367 finds
+SRAM A_DOUT15 capacitance up to0.067248pF against0.064000pF. All preceding
+global-route/repair/pre-routing timing stages report capacitance0. Final
+extraction exposes the excess; it is not an accepted macro exception.
+
+General need: preserve electrical load headroom through routing/extraction,
+including hard-macro output nets. The pinned LibreLane3.1.0.dev8 exposes
+GRT_DESIGN_REPAIR_MAX_CAP_PCT, currently its stock10. Proposed isolated trial:
+raise only that physical repair target to40, with identical timing constraints,
+all signoff gates, hardware and official workflow jobs. Cost is potentially
+more native repair buffers and area; setup/hold, congestion and route runtime
+may regress. No result or guarantee is claimed.
+
+This is distinct from D-206's functional RTL fix. Retain one measured change
+per hardening and qualify the eventual combined revision. Do not relabel the
+green official workflow as strict electrical acceptance, raise the SRAM limit,
+edit the official jobs or waive a capacitance count.

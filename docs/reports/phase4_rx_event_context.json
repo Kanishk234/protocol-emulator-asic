@@ -1,0 +1,85 @@
+{
+  "source_sha256": {
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "scripts/formal_rx_event_context.py": "a53bd589149d74284d50a0b0be3a8c41c7a53978b0446c012c486aa93b4a7df1",
+    "scripts/formal_rx_frame_bounds.py": "0da051f4ea6274a8c96817fbb5ec2a8cafefdd4c40f784952083c163070260f2",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "docs/reports/phase3_main_official_green_47246278170.json": "7a78092519d33364b706803dc621781205be97d6a65ca25510996ef2b0857dce"
+  },
+  "reference_revision": "5f61c59e7eb225abf0c637795000d8c8a79e72cc",
+  "results": {
+    "no_reset": {
+      "safety": {
+        "status": "PASS",
+        "seconds": 2.24,
+        "log_sha256": "c10d1eaa17a47c7715a10b6a8ffcf5ae95b735af7e8da0f51b767100f5e1ec2f",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 1.958,
+        "log_sha256": "b7d636571d830a2cb575c21dfde25323c1a146e6c75a21054e8383ff20ec59a4",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          2,
+          17
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "58656e1126b99c4a7e1954e721fe5f786114a89fc45959afe48b6835887f94c6",
+          "engine_0/trace1.vcd": "2c571bf1b250b6b9b740c100a9bbb7c00f7a42503c4aec404d35a16911f0015d"
+        }
+      },
+      "relaxed_context": {
+        "status": "FAIL",
+        "seconds": 0.784,
+        "log_sha256": "a6b492ceaa0ec63f800ee330c196da2fc2fb7235ab95da5aa00da5a3f3b6ffec",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "a4e8772b9c1cadc018e53b1440d9379b96441cf55f802ec207874bd6edbbe296"
+        }
+      }
+    },
+    "linked_qualified": {
+      "safety": {
+        "status": "PASS",
+        "seconds": 1.398,
+        "log_sha256": "b4a28f0a485767cafbd2978beacf0ef894bf91d39c00b8a8084fdbc1643d1a7b",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 0.991,
+        "log_sha256": "bc513e7e1a9400096c095fd307e8da0b5522285437fdef1801e69a8697bf36ac",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          2,
+          17
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "d3e10293682c3a33abc4f26991f52e4a40c9ad84ae557931fec2e94599156f41",
+          "engine_0/trace1.vcd": "ff9cc6fb132dad8efb65f64d6f07a873732de8799baada7c08bf394897d67b23"
+        }
+      },
+      "relaxed_context": {
+        "status": "FAIL",
+        "seconds": 0.591,
+        "log_sha256": "208bbfdd34f5690673aea6c2ff86da536d099414d262ed629e9c021a076efafe",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "2b2fb4b1e94d80eda70e79b6c3f25784c4d735bfb121872de61de931fd180036"
+        }
+      }
+    }
+  },
+  "scope": "Old/fixed ordinary RX output equivalence after common reset with arbitrary shared configuration changes, subject to the profile fields fixed at the native ports. Either EV_RESET=0 in any ordinary mode, or LINKED_RX with stable-B event qualification and SMP=0. Arbitrary restart/live/pins/echo/SETN/free. These premises must be established at any composition boundary; no automatic transfer of program proofs or physical qualification.",
+  "phase4_gate_complete": false
+}

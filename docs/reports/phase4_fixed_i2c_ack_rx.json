@@ -1,0 +1,154 @@
+{
+  "source_sha256": {
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "formal/props/i2c_wire_rx.sv": "6addd2793dddb846c1637925c4a388343c9ba9ae26e33762fbabce1228761bc2",
+    "scripts/formal_i2c_ack_rx.py": "50441e6cef9a138add3ec45345c8f3b5c25f6275a47aa0751a3bf610866ae5bb",
+    "scripts/formal_i2c_wire_rx.py": "29bb8200b10c774467e71b3034a402f29221001b5b115c6093cfea2077113958",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61"
+  },
+  "pin_registers": [
+    "05f1",
+    "1230",
+    "0fef",
+    "07df",
+    "0100",
+    "0000",
+    "0080",
+    "0700",
+    "0028",
+    "1001",
+    "0001",
+    "1001",
+    "0001",
+    "0000",
+    "0000",
+    "0000",
+    "0100",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000",
+    "0000"
+  ],
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 3.203,
+      "log_sha256": "f07cfdbbc3b9b014dd94de71ed1e4c55828bd33afab9b72d5f61a01efca3d9e8",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 8.356,
+      "log_sha256": "c4811ccfbb995d32a267e98403309b2f937777cf888a03d2ba05aed14317f976",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        190,
+        190
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "751a3259790735394289c9760e96c992dd3751781e6796ecce9808c60343c093",
+        "engine_0/trace1.vcd": "de34d636b84489746526d7a70d971014e375769d6e74b707bfed486e21127bce"
+      }
+    }
+  },
+  "mutation_controls": {
+    "publish_own_ack": {
+      "status": "FAIL",
+      "seconds": 5.597,
+      "log_sha256": "ce59dcf79e446341c2da2820ba349bef4752296db8b65a0afe0bad23de5c9b62",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "953791a5eb288a178089cef9dad43aa82e3478a422a979c9957d3ddd35f2e2f7"
+      }
+    },
+    "suppress_ack": {
+      "status": "FAIL",
+      "seconds": 5.517,
+      "log_sha256": "843390d3a111dfd79398702506c69dcd2405a055371c19bb4512e0bc6b918263",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "d08ae66855877621602aa84b5c5ba19b4f6a1aefb8fb40846fa07c350d5ef724"
+      }
+    }
+  },
+  "unbounded_induction_pass": true,
+  "command_window_clocks": [
+    3,
+    9
+  ],
+  "native_functional_text_unchanged": true,
+  "instrumentation": "Read-only state ports in scratch RX/TX/unit copies; removing exports restores original native text byte for byte. State equalities and bounds are asserted, never assumed.",
+  "observed_copy_sha256": {
+    "trw_pin_rx.v": "282f93b0965df10895c6a6b6cead75b93b5e88a4e3bfb6e232d55eba3677d797",
+    "trw_pin_tx.v": "b6e2072085c3bfbcecb4c256ebe951f7d2078e46fa42f27ffeb7bbb1e77b9dfe",
+    "trw_pin_unit.v": "0b348530313a889c42a3328578763316a41e16e83ee63441221e006977e496c5"
+  },
+  "scope": "Continuously selected and immediately drained native U0 with raw open-drain feedback. Two external bytes with two native one-bit ACK/NACK responses, independently chosen command availability at 3..9 clocks after each raw byte-end edge. Arbitrary pauses, high/low >=4 clocks, byte-ending high >=13. Protocol-specific ACK setup/hold remains separately proved. Correct byte publication and suppression of self-echo ACK samples; no extra EVENT during responses. Fixed allowed schedules only for covers/fault witnesses. No lane/guard/memory delivery or full L5b claim.",
+  "phase4_gate_complete": false
+}

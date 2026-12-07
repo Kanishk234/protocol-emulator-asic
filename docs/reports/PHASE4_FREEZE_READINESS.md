@@ -1,21 +1,38 @@
 # Phase 4 freeze readiness
 
-Phase 4 remains **3/9 exit gates complete**. This report describes the current
-local checkpoint; it does not authorize freeze or publication.
+The qualified-main baseline had **3/9 exit gates complete**. This RX-fix branch
+currently has **2/9**: CAN scope and freshly revalidated reaction/isolation. Its
+source-bound lockstep refresh is pending. Program/coverage sections below retain
+historical evidence unless explicitly refreshed; no old receipt is relabeled.
+See the [candidate handoff](../HANDOFF.md) for active qualification runs.
 
 | Exit gate | Current status |
 |---|---|
 | Expanded CAN decision | Complete: approved D-197 deferral |
 | Program-specific L5b proofs/compiler comparison | Open: conditional UART/SPI evidence; I2C first-address, ACK-command consumption and cached-read admission accepted locally. Conditional first wire ACK accepted locally; read-byte/later transaction/memory/recovery composition remains open |
 | Functional coverage/matrix | Open: latest exact native reviews below; wider rate/error matrix gaps remain |
-| 100 million compared clocks | Complete: run 47367321046 and source-bound receipt |
-| Reaction/isolation properties | Complete under approved D-199/D-200 premises: run 47422478258 |
+| 100 million compared clocks | Pending corrected-source run 47890247672; historical 47367321046 remains accepted for its old inputs |
+| Reaction/isolation properties | Refreshed under D-199/D-200 on the fix: passing channels/reaction-isolation jobs in 47890149320; reviewed candidate receipt |
 | One freeze revision with required CI/Basys 3 | Open |
 | Official freeze GDS within six hours/final AREA | Open |
 | freeze-rtl tag/release artifacts | Open |
 | Frozen Pages/viewer | Open |
 
 ## Current coverage evidence
+
+Corrected-source refresh: [combined receipt](phase4_fixed_combined_coverage.json)
+meets the line target at985/988=99.70%,192 passing chip/component case identities.
+The chip union uses52 original passes plus3 verified fixture retries; original
+failures remain recorded. [Fresh pin review](PHASE4_FIXED_PIN_REVIEW.md) has
+full23/lean0 unresolved directions. [Other fresh reviews](phase4_fixed_components.json)
+have host/pad/lane0 and chip1,446 unresolved. The older table below is historical.
+
+Official RX GDS47890149285 is green, but strict audit47935229367 rejects one
+SRAM output-capacitance excess in each corner. Functional setup slow+0.943080ns
+and fast hold+0.146058ns are positive; capacitance is not0. D-207 proposes a
+separate repair-margin experiment. D-206's confirmed STUFF_N15 flag bug has an
+isolated candidate, not an adopted or physically qualified change. These remain
+freeze blockers; see [the exact-source review](PHASE4_RX_OFFICIAL_REVIEW.md).
 
 The original combined line result remains **984/987 = 99.70%**, with all three
 line gaps explained. It is not the entire functional/toggle coverage gate.

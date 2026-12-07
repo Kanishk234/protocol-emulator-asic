@@ -45,6 +45,12 @@
    - December 5: [host and pad-owner baseline zero review](../../reports/PHASE4_COMPONENT_COVERAGE_REVIEW.md) is complete within those component scopes. Directed host suite passes 2/2 on both simulators; original counters remain. Chip, full/lean pin-unit and lane review still need completion.
 10. Long L2 lockstep: ≥ 10⁸ compared clocks, zero divergences (nightly workflow).
 
+Corrected-source continuation: the [pin component review](../../reports/PHASE4_FIXED_PIN_REVIEW.md)
+now has zero unresolved lean directions and 107 full directions. Whole-chip
+coverage, the wider matrix and the combined exit item remain open. The three
+recorded-capture cases in the fresh chip attempt need replay after restoring
+their verified fixtures; the failed attempt is not accepted as passing coverage.
+
 ### 2.4 RTL freeze (owner: physical/CI)
 11. Pick the freeze commit. Run `gds` **by hand** on it (`../PHYSICAL_DESIGN_AND_CI.md` §9).
 12. Record the final AREA row; tag `freeze-rtl`; archive the gds artefacts as a release asset.
@@ -63,8 +69,8 @@
 - [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
 - [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.
 - [ ] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained.
-- [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and current campaign inputs.
-- [x] F-SCHED-3 and F-ISO-1 completed under approved D-199/D-200 premises. Evidence: formal [47422478258](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47422478258), reaction 16-step BMC plus unbounded PDR for both polarities/all 12 positions; native lane isolation unbounded induction and 16-step invariant-assisted BMC, native fabric/rotation checks and shared-path counterexamples. [Reviewed receipt](../../reports/phase4_reaction_isolation_acceptance.json) binds sources, logs and witnesses.
+- [ ] L2 lockstep ≥ 10⁸ clocks with zero divergences on the corrected RX. Historical main run 47367321046 remains accepted for its old inputs. Fresh candidate run [47890247672](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47890247672) is pending; do not relabel the old receipt.
+- [x] F-SCHED-3 and F-ISO-1 revalidated on the RX fix under approved D-199/D-200 premises. Evidence: passing `channels` and `reaction-isolation` jobs in [47890149320](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47890149320); [source/log/witness acceptance](../../reports/phase4_rx_reaction_isolation_acceptance.json). Original properties, covers and actual counterexamples retained; only RX differs in reaction inputs. Other program-composition jobs remain open; this is not whole-workflow or phase completion.
 - [ ] **Freeze commit:** `test`, `docs`, `gds` (gds, precheck, gl_test, viewer), `lint`, `unit` and `formal` all green on the same commit, and the Basys 3 build (D-022) passes on it. The template's iCE40 `fpga` workflow is informational only.
 - [ ] `gds` on the freeze commit completed within the 6 h limit; final AREA row recorded.
 - [ ] Tag `freeze-rtl` pushed; gds artefacts attached to a release.

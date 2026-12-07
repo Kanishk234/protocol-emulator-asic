@@ -1085,7 +1085,6 @@ regression and independent Verilator validation are in progress. Adoption would
 change a physical source and requires affected verification, source-bound
 evidence and fresh physical qualification; the old GDS is not a fixed netlist.
 
-
 **December 7 independent validation:** candidate full/lean Icarus and Verilator
 pass the expanded 93-case pin suite in all four builds. All 33 reset/sample
 cases fail on the qualified lean-Icarus negative control. Strict top lint,
@@ -1094,3 +1093,47 @@ Verilator protocol/EEPROM showcase cases pass. D-205 records the single-assignme
 fix; [candidate review](reports/PHASE4_RX_EVENT_PHASE_RESET.md). Physical
 qualification and new-source evidence remain pending; main is not silently
 requalified. No official workflow or acceptance gate was changed.
+
+### December 7 — Confirmed BITSYNC maximum-run flag delimiter bug
+
+**Open; isolated candidate only.** P27 permits a flag after STUFF_N+1 equal
+bits. With legal STUFF_N=15 and DELIM=flag, the four-bit run counter saturates
+at15. After the six_s marker records the sixteenth equal bit in f6, s_due
+remains asserted. On the following opposite bit, s_bit wins the sequential
+priority over fl_s; another equal bit likewise lets six_s win over ab_s. The
+flag/abort resolution is therefore incorrect at this maximum encoding.
+
+`test_pin_bs_flag_boundary.py` checks three 16-bit payload words and the closing
+verdict through generalized flags, with STUFF_N7/14/15 in both bit orders.
+Current RTL passes7 and14 but fails15 on Icarus and Verilator: an extra opening
+word and later abort/status traffic violate the exact expected stream. The
+configuration satisfies IDLE_BITS31 >= STUFF_N+2. The four-bit field permits15;
+no reviewed specification or compiler exclusion was found. This is not a new
+failure of the default UART/SPI/I2C proof contexts.
+
+An isolated patch qualifies s_due with !f6, allowing the pending flag/abort
+decision to resolve before another stuffing decision. It adds no state and
+passes117/117 full-unit cases on both native simulators. Existing full/lean
+native unit safety/covers and dedicated pending-decision unbounded safety,
+both covers and two actual fault controls pass. See
+[the one-expression patch](reports/patches/bs_flag_max_run.patch).
+The current branch's RX-qualified source and official green47890149285 are
+unchanged. Do not claim freeze, adopt this patch, or requalify its physical
+behavior from that run. Complete affected safety/abort/regression review and
+measure a fresh physical implementation before adoption.
+
+### December 7 — Corrected RX layout exceeds SRAM output capacitance
+
+Official run47890149285 passes the template workflow, but strict read-only
+audit47935229367 fails capacitance in all three corners at the same physical
+pin: u_chip.u_sram.sram/A_DOUT15. Fast load is0.067248pF against0.064000pF;
+slow/typical are0.066838/0.067021pF. The previous accepted main had count0.
+
+Native metric history reports0 after global-route repair and final pre-routing
+STA, then1 at post-route extracted STA. The discrepancy arises after detailed
+routing/extraction; the exact load underestimate and repair response still need
+measurement. No new RTL data-path bug is inferred from this electrical result.
+
+The strict auditor caught it and remains rejecting. D-207 proposes an isolated
+native cap-repair-margin trial, preserving all constraints/limits and official
+jobs. No fix is adopted or accepted. See the [official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md).

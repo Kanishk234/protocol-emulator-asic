@@ -2074,3 +2074,171 @@ proofs, covers and actual counterexamples. Verified their source hashes against
 the fixed checkout and embedded their complete receipts in the candidate review.
 All local runs have exited. The old gate acceptance receipt is retained unchanged;
 new CI and full dependency review are required before carrying that acceptance.
+
+
+## December 7, 2026 — Candidate reaction gate refreshed; qualification running
+
+Published b5909a01 on fix/rx-event-phase-reset under standing Git approval.
+Official GDS47890149285 is running unchanged; dispatched source-bound 100M
+campaign47890247672 in parallel. Candidate audit47890149277 fails exactly on
+the changed qualified RX input, as intended; no audit gate was weakened.
+
+Independently downloaded formal47890149320 artifacts: channels and the new
+reaction-isolation job pass. Checked native source bytes, every saved result/log
+and concrete witness, induction/PDR success and all fabric/rotation dependencies.
+Expected-failure SBY tasks legitimately exit0 only with explicit expect fail,
+FAIL status, failed assertion and actual VCD. Reaction inputs differ from prior
+acceptance only in RX; isolation inputs match. Added a separate candidate gate
+receipt and updated that checklist evidence. This branch is2/9 while the changed
+RX awaits fresh100M evidence; original main's3/9 is historical, not erased.
+
+Added generic restricted old/fixed RX correspondence: EV_RESET0 in any ordinary
+mode, or stable-B-qualified LINKED_RX with SAMPLE0. Both unbounded proofs and
+DATA/EVENT covers pass; both relaxed contexts produce actual counterexamples.
+The immutable reference/header match the historical official receipt. No whole
+program or physical equivalence is claimed, and old I2C parent guards stay
+strict until context premises are proved at their boundary.
+
+Started corrected-source coverage without overwriting the old baseline: original
+five component suites are complete; the55-case full-chip instrumented run is
+still active under build/phase4-fixed-coverage. Final coverage totals await its
+completion and acceptance. Only local command session16626 remains intentionally
+running; no watcher or automatic-launch daemon exists. Main working tree is
+clean and still uses its qualified RTL; all active changes are on the fix branch.
+Next: finish fresh coverage, review source-bound lockstep/physical results and
+resume I2C composition. Release/freeze remain blocked by their real gates.
+
+Strengthened RX correspondence to allow arbitrary shared configuration changes
+outside its fixed profile fields; both unbounded proofs/covers and relaxed
+controls still pass. Checked actual compiled default UART/SPI images: every
+unit has EV_RESET0, and RX is the only changed input in either accepted parent.
+Added checked theorem transport with eleven rejection/acceptance tests. Their
+original conditional logical scopes carry to the fix; no proof execution or
+expanded baud/mode/parity/abort coverage is falsely claimed. I2C remains open.
+
+Added ten checked completed-transfer/cursor tests: odd-fraction15-bit streams
+in both orders, a future queued word, persistent future RX SETN with its next
+change, both SAMPLE/linked-edge collisions, alternating3/4-bit words and exact
+P32 horizon release at4098. All ten pass on full/lean Icarus and Verilator, with
+per-case source-bound collectors. A draft incorrectly expected RX SETN to end
+after one word; P18 explicitly persists it until the next SETN. Corrected the
+oracle to check two complete16-bit words and the subsequent1-bit SETN. No RTL
+change was made for that test-draft error.
+
+Fresh corrected-source directed pin runs pass69 full and54 lean cases. Before
+additional explanations, completed-transfer traffic removes24 more lean gaps,
+leaving26 reset/storage/tag/Boolean/source-expression directions to review.
+Do not mark lean review complete until those explanations are checked and
+recorded. Original component runs total137 passing cases. The55-case chip
+coverage run remains active in session16626.
+
+## December 7, 2026 — Lean pin review completed on corrected RX
+
+Added the checked fixed-source native pin reviewer and fifteen meaningful
+acceptance/rejection tests. Together with the eleven UART/SPI transport tests,
+26 tests pass. All 1,395 original lean zero directions are accounted for:
+580 are exercised and 815 have checked source/reset-qualified proof explanations.
+Full component review has 107 unresolved of 1,473 original zeros, with 1,317
+observed and 49 explained. Original inventories and initialization counts remain;
+no hit is transferred to a whole-chip instance. Saved the summary receipt and
+scope/rationale report; the overall coverage gate remains open.
+
+The active 55-case chip attempt reached its recorded-capture tests and exposed
+three missing-cache failures. Restored the retained capture cache into this
+isolated worktree and checked every file against its pinned manifest. Preserve
+the failed run and rerun those cases before accepting a new baseline. Other
+cases continue; session16626 remains active. Started native wire-RX formal
+refresh in session23915 without changing its harness or proof premises.
+
+Latest remote review: unit, functional, test, lint and docs succeed on b5909a01.
+Official GDS remains in progress. The 100M campaign is actively advancing its
+four-at-a-time jobs despite the top-level queued label. Formal's old I2C parent
+hash guards and candidate repo-audit remain strict; their failures are not waived.
+No further RTL, physical config or official workflow change was made.
+Next: complete the chip fixture rerun and fresh I2C proof review, continue full
+pin/chip coverage, and accept physical/campaign results only after completion.
+
+Wire-RX refresh completed successfully: unbounded ABC PDR in81.334s, two covers
+at step170, and all three deliberate faults produce actual FAIL/VCD. Rechecked
+every source hash, raw result log and witness hash and saved a distinct
+`phase4_fixed_i2c_wire_rx.json`; historical receipt is unchanged. Started the
+unchanged native ACK TX/RX composition script next (session7453). This is
+progress on prerequisites, not complete I2C L5b or a new exit checkbox.
+
+## December 7, 2026 — Fresh coverage, official RX result and new boundary blocker
+
+The original55-case chip attempt finished52 pass/3 missing-capture-cache
+failures. Preserved its XML/log/DAT, restored every pinned recording with hash
+checks, and reran only those three cases on the same Verilator binary with
+independent sigrok. All3 pass. The strict retry reviewer retains the failures,
+requires exactly the reviewed failed/retried identities and matching counter
+inventories, and forms a separately identified52+3 acceptance. Fresh chip plus
+components:192 passing case identities,985/988 executable source spans=99.70%.
+This is not a single all-green55-case invocation. Line target met; combined
+functional/toggle exit gate remains open.
+
+Added18 BITSYNC queue/status cases. Both native simulators pass exact JAM/SE0
+lengths, late readback through bit2043 and status waiting/overflow. Fresh full
+review falls from107 to23 unresolved:1395 observed,55 checked explanations of
+1473 original zeros. Lean0 remains. Fresh host/pad/lane reviews are complete;
+the chip config/lane/tap suites pass3/3 on each simulator and their checked raw
+union leaves1446 chip directions open. Original inventories remain; no component
+hits are pooled into chip groups. Reviewer/carry helpers have48 passing focused
+tests; the broader coverage-review selection also passed124 tests.
+
+ACK TX/RX refresh completed unbounded induction, both covers and both actual
+fault controls; saved a distinct corrected-source receipt after source/log/VCD
+review. Actual native-L1 research passes a32-step base but times out induction
+at300s; a short diagnostic also hits the existing solver witness-export sort
+error. Neither creates an accepted result or proves a hardware failure.
+
+Official RX GDS47890149285 is green in hardening/precheck/gl_test/viewer on
+b5909a01. Hardening2h11m45s. Source Git objects and available submission files
+match the exact physical input inventory. Dispatched unchanged read-only audit
+47935229367 and broader exact-netlist replay47935235035. The audit measures
+slow functional setup+0.943080ns and fast hold+0.146058ns but fails only one SRAM
+output-capacitance count per corner: A_DOUT15 fast0.067248pF against0.064000pF.
+It first appears at extracted STA after all pre-routing electrical counts0.
+The previous main had cap0. Strict acceptance remains rejecting; no macro waiver
+or gate change. D-207 proposes one native cap-repair-margin trial10→40, not
+an adopted or measured change. Replay has four passing groups; personalities
+remains running. Lockstep47890247672 has19 passing shards; shard19 is pending.
+
+Boundary coverage independently found a real P27 STUFF_N15 flag bug. Both
+simulators pass7/14 controls but fail15 in both orders. Logged the saturated-run
+counter/priority cause, retained the failing regression and staged a one-
+expression !f6 qualification under build/bs-flag-candidate/src only. D-206 and
+the tracked patch describe it. Candidate117/117 passes on Icarus and Verilator;
+existing full/lean qualified native unit safety and covers all pass. Dedicated
+pending-decision safety and two N15 covers pass; its fault controls are still
+being checked. Earlier broad storage-bound/control timeouts remain non-passes.
+No production BITSYNC/config/official job was edited, and no new GDS qualifies
+this separate patch.
+
+Updated and condensed HANDOFF around current facts, preserved historical
+receipts and updated the Phase4 summary/readiness. No new exit box was ticked.
+Next: review the last lockstep/replay results, finish BITSYNC fault/boundary
+checks, measure the capacitance repair separately, and continue real I2C/matrix/
+coverage closure before choosing a freeze revision. Main remains unchanged.
+
+
+Dedicated flag follow-up completed: unbounded PDR2.652s, two N15 covers29.133s,
+and actual original-due/bad-flag-reset FAIL/VCD controls19.964/20.024s. Narrowed
+only the counterexample-search schedule/configuration; the positive theorem
+keeps arbitrary static configuration and symbolic interface traffic. Checked
+every bound source/log/witness and saved the distinct receipt. Candidate proof
+review now requires all four unit tasks plus dedicated safety/covers/controls.
+Its acceptance/rejection tests bring the focused helper selection to54 passes.
+No functional patch is adopted or physically qualified from these checks.
+
+
+Full maintained helper suite:724 passed in8.30s using immutable stagingfc1e7a15
+and qualified-source5f61c59e fixtures. Two pre-existing positive verifier tests
+had incorrectly expected the current unqualified RX checkout to pass. Their
+positive packages now use the checked immutable source, with an added explicit
+changed-RX rejection case. The actual candidate verifier still rejects exactly
+Changed qualified physical input: src/trw_pin_rx.v; no manifest/guard/gate changed.
+Split helper tests into an independent repo-audit job with its project venv,
+so intentional physical rejection no longer prevents those unit checks running.
+Scoped test/tool/CI commits are9539f349,af699f36,e32a1ef2,829f77bd,bec43649;
+production inputs and all four protected official workflows remain unchanged.

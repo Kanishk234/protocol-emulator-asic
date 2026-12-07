@@ -1,6 +1,14 @@
 # Phase 4: verification and freeze
 
-**In progress, December 6, 2026. Three of nine exit items are complete:** the CAN
+**In progress, December 7, 2026.** The RX-fix candidate has two of nine exit
+items accepted while its fresh 100-million-clock campaign finishes. Its official
+GDS is green, but the strict audit still rejects one SRAM output-capacitance
+excess. A separately confirmed maximum-run BITSYNC flag bug has an isolated
+candidate passing 117 cases on both simulators and existing native unit proofs;
+it is not adopted or physically qualified. Full I2C composition and coverage
+remain open. See the current [handoff](../HANDOFF.md) for exact runs and next steps.
+
+**Historical main, December 6: three of nine exit items were complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). The qualified hardware and official
 workflows remain unchanged; these firmware/test changes do not reopen Phase 2.

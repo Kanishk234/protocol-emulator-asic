@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide]
+        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide, cursor_completion_full, cursor_completion_lean, bs_queue]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -72,6 +72,8 @@ jobs:
           export TRIPWIRE_LANE_SLOT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_LONG_PERIOD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/long-period"
           export TRIPWIRE_BS_WIDE_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/bs-wide"
+          export TRIPWIRE_CURSOR_COMPLETION_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/completion"
+          export TRIPWIRE_BS_QUEUE_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/bs-queue"
           PIN_FULL=1
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
@@ -155,7 +157,19 @@ jobs:
             TEST_DIRECTORY=pin
             TEST_MODULE=test_pin_bs_wide_frames
           fi
+          if [ "$BLOCK" = cursor_completion_full ] || [ "$BLOCK" = cursor_completion_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_cursor_completion
+            if [ "$BLOCK" = cursor_completion_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = bs_queue ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_bs_queue_boundaries
+          fi
           COVERAGE_ARGS=()
+          if [ "$SIMULATOR" = verilator ] && { [ "$BLOCK" = cursor_completion_full ] || [ "$BLOCK" = cursor_completion_lean ] || [ "$BLOCK" = bs_queue ]; }; then
+            COVERAGE_ARGS+=(EXTRA_ARGS=--coverage)
+          fi
           if [ "$BLOCK" = host_extremes ] && [ "$SIMULATOR" = verilator ]; then
             COVERAGE_ARGS+=(EXTRA_ARGS=--coverage)
           fi
@@ -183,6 +197,19 @@ jobs:
             for period_value in 16777215 16776960 11184810 5592405; do
               test -s "$TRIPWIRE_LONG_PERIOD_RESULT-$period_value.json"
             done
+          elif [ "$BLOCK" = cursor_completion_full ] || [ "$BLOCK" = cursor_completion_lean ]; then
+            for completion_case in fraction-0-1025 fraction-0-1537 fraction-1-1025 fraction-1-1537 future-word future-rx-setn sample-rise sample-fall alternate-lengths horizon; do
+              test -s "$TRIPWIRE_CURSOR_COMPLETION_RESULT-$completion_case.json"
+            done
+          elif [ "$BLOCK" = bs_queue ]; then
+            for jam_length in 3 11 16; do
+              for jam_level in 0 1; do test -s "$TRIPWIRE_BS_QUEUE_RESULT-jam-$jam_length-$jam_level.json"; done
+            done
+            for se0_length in 4 9 16; do test -s "$TRIPWIRE_BS_QUEUE_RESULT-se0-$se0_length.json"; done
+            for readback_bit in 511 1023 1535 2043; do
+              for blocked in 0 1; do test -s "$TRIPWIRE_BS_QUEUE_RESULT-readback-$readback_bit-$blocked.json"; done
+            done
+            test -s "$TRIPWIRE_BS_QUEUE_RESULT-refusal-overflow.json"
           elif [ "$BLOCK" = bs_wide ]; then
             for wide_case in n2047-setn0 n1365-setn5 n682-setn10 n31-setn31; do
               for bit_order in 0 1; do
@@ -205,6 +232,12 @@ jobs:
             test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
           fi
           if [ "$SIMULATOR" = verilator ]; then
+            if [ "$BLOCK" = bs_queue ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/bs-queue.dat
+            fi
+            if [ "$BLOCK" = cursor_completion_full ] || [ "$BLOCK" = cursor_completion_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/completion.dat
+            fi
             if [ "$BLOCK" = bs_wide ]; then
               mv test_internal/pin/coverage.dat build/phase4-functional/bs-wide.dat
             fi

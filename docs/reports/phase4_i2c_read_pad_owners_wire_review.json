@@ -1,0 +1,69 @@
+{
+  "proof_receipt_sha256": "e7d9095d473d2e20444228913616bafc0836a5743a7ebfa3b35c9c5104d7356e",
+  "decoder_source_sha256": {
+    "scripts/ci/phase4_i2c_owner_witness.py": "31c6d51712da560a947e6c7ca217b44ac13c47f4de5f00bfb98d26c371550eda",
+    "scripts/ci/phase4_i2c_read_byte_witness.py": "d488737766cfa428e54dc71cd40afb76dd65b8c28c0582c850b29ca17a914897",
+    "scripts/ci/phase4_i2c_ack_witness.py": "8b4c8f15dbd182033e00ac3d776f42969e8e0b8880c52d98f50b7dc1e75feaad"
+  },
+  "covers": {
+    "engine_0/trace0.vcd": {
+      "vcd_sha256": "1975e4731444361c800f5811dc4c0f94b32b896741db0dedf0c410ac8aaf119f",
+      "wire": {
+        "kind": "cold_first_read",
+        "address": 161,
+        "decoded_address": 161,
+        "ack_bit": 0,
+        "read_byte": 255,
+        "read_bits": 8,
+        "scl_rises": [
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          121,
+          129,
+          137,
+          145,
+          153,
+          161,
+          169,
+          177,
+          185
+        ],
+        "ack_fall": 125,
+        "data_tail_fall": 189,
+        "commands": [
+          [
+            111,
+            0
+          ],
+          [
+            120,
+            28927
+          ]
+        ],
+        "rx_publications": 2,
+        "observer_clocks": 194
+      },
+      "mux": {
+        "active_clocks": 196,
+        "owner_map": [
+          [
+            16,
+            0
+          ],
+          [
+            15,
+            1
+          ]
+        ],
+        "sda_and_guard_routed": true
+      }
+    }
+  },
+  "scope": "Independent finite completed FF-byte decoding and exact native owner/mux feedback check, supplementing conditional unbounded safety. No later controller/memory/recovery theorem."
+}

@@ -1,0 +1,64 @@
+{
+  "native_direction_points": 4670,
+  "baseline_zero_directions": 677,
+  "previously_zero_now_observed": 572,
+  "still_zero_in_both": 105,
+  "observed_by_file": {
+    "src/trw_alu.v": 24,
+    "src/trw_lane.v": 548
+  },
+  "classifications": {
+    "observed_payloads": 334,
+    "observed_slot_fields_additional": 338,
+    "source_explanation": 5
+  },
+  "observed_union": 672,
+  "remaining_unresolved": 0,
+  "source_sha256": {
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/lane/test_lane_slot_fields.py": "ed5308d4bc612e3f6c3f2186db2a471ff7658aa3242041409ad388c66b27d23f",
+    "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+    "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+    "test_internal/lane/Makefile": "2c7c47f1d8f0224e7f0522aa8c0d28759d98bc529e4dd3af6f0a688426fdf897",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+  },
+  "artifact_sha256": {
+    "build/phase4-lane-slot-fields/icarus.xml": "e0b09d5330bb7a086de2bdb9e39844aae665ffe760bd7d66fc839fd1722e328d",
+    "build/phase4-lane-slot-fields/icarus.json": "cd52a3b059fb5ade8538ee60205a847d4dad4393cc77d53cdc7bfdd40d9cc9a7",
+    "build/phase4-lane-slot-fields/icarus.json-routines.json": "6220334381d254f32e62e3cefaa330bfcf45cc308cb69bd928fc4ccd2c41e06b",
+    "build/phase4-lane-slot-fields/icarus.log": "859e9a2db20a1f3fbcf69e06d9344e48e978cc5d492ed0fa984e44a2a16eca04",
+    "build/phase4-lane-slot-fields/verilator.xml": "d7c1cc5ac845d0e3bc7274ce0f4ef7c588dbd3b305b9ca59642c7876f01c714a",
+    "build/phase4-lane-slot-fields/verilator.json": "6eecc6f4c4bf35474c4a896f980fedbd1177a1af6005a0b1449582ec159e4572",
+    "build/phase4-lane-slot-fields/verilator.json-routines.json": "c1fcebb1890b9150b17318af1e8478faa58814734f026ce9597fa4239bb07e77",
+    "build/phase4-lane-slot-fields/verilator.log": "13ff6a84c0991201bdbd5e33dcac4eab4c1e744481a94411496a4c95c9c6bfa5",
+    "build/phase4-lane-slot-fields/compiled-bench-provenance.json": "98604274e79317e97ff67627958be00886d5a88a3c6c583e640daa30f44bc074",
+    "build/phase4-lane-payloads/sim-verilator/Vtop": "7d28959a5a3e3fee53388701ca04581f5c83ed6225ff94306b8edbbbb3258d5a",
+    "build/phase4-lane-payloads/sim-verilator/Vtop__verFiles.dat": "0f65bce1819afbe8355cedce4b0ff0b455e857d6f21d3774bea480d33925cfec",
+    "build/phase4-coverage/lane.dat": "1ebad153dcffac8ed47ec74a7541966781aeee4a85999f3d49d7ade4e511dcb5",
+    "build/phase4-lane-payloads/lane.dat": "21738050766eadd732eefa8656a5722562ac18a4220f8d4c391b314175e3aed2",
+    "build/phase4-lane-slot-fields/lane.dat": "fb1850e620e25107a92b4ac28e21a123e71a62251db0df09f8ae9ef51703920a"
+  },
+  "prior_review_sha256": "daa2c4a82d8b6f4f1f83d2b20d4c00b912d6119f2dea40ac0a887dc454a898de",
+  "reviewer_sha256": "d9703ee3377f2905b3b4e4d8cccc25b2701ed12400e102df5fe10d6b15635215",
+  "compiled_bench_provenance": {
+    "binary": "build/phase4-lane-payloads/sim-verilator/Vtop",
+    "binary_sha256": "7d28959a5a3e3fee53388701ca04581f5c83ed6225ff94306b8edbbbb3258d5a",
+    "compile_manifest_sha256": "0f65bce1819afbe8355cedce4b0ff0b455e857d6f21d3774bea480d33925cfec",
+    "prior_review_sha256": "daa2c4a82d8b6f4f1f83d2b20d4c00b912d6119f2dea40ac0a887dc454a898de",
+    "compiler_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+    "checked_compile_inputs_sha256": {
+      "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+      "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+      "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+      "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+      "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582"
+    },
+    "scope": "Fresh native simulation using retained original-matching compiled lane bench; no older compiler substitution. All project compile inputs match recorded sizes/mtimes and prior source-bound SHA256."
+  },
+  "scope": "Exact native lane component identities; all-slot action/condition checks, actual routine/SRAM/GETK/LDIH and busy CALL traffic. Free outputs, retained original matching Verilator bench; no chip/per-instance transfer or whole functional coverage/matrix gate claim.",
+  "phase4_gate_complete": false
+}

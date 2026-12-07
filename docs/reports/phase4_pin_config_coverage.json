@@ -1,0 +1,146 @@
+{
+  "full": {
+    "native_direction_points": 7426,
+    "baseline_zero_directions": 1473,
+    "previously_zero_now_observed": 871,
+    "still_zero_in_both": 602,
+    "observed_by_file": {
+      "src/trw_pin_bs.v": 208,
+      "src/trw_pin_cfg.v": 227,
+      "src/trw_pin_io.v": 7,
+      "src/trw_pin_rx.v": 92,
+      "src/trw_pin_tx.v": 158,
+      "src/trw_pin_unit.v": 179
+    },
+    "classifications": {
+      "boolean_diagnostic": 4,
+      "constant_status_encoding": 28,
+      "newly_observed": 871,
+      "ordinary_rx_tag_zero_bit": 4,
+      "unresolved": 566
+    },
+    "baseline_zero_review_complete": false,
+    "collectors": [
+      {
+        "full": true,
+        "writes": 201,
+        "checks": 1206,
+        "stored_bits": 307,
+        "rising_bits": 307,
+        "falling_bits": 307,
+        "simulator": "Icarus Verilog",
+        "simulator_version": "12.0 (stable)",
+        "scope": "Inactive native configuration writes, isolation, reserved/optional masks, sample delta and cached mode/carrier flags; not protocol timing or historical toggle credit"
+      },
+      {
+        "full": true,
+        "writes": 201,
+        "checks": 1206,
+        "stored_bits": 307,
+        "rising_bits": 307,
+        "falling_bits": 307,
+        "simulator": "Verilator",
+        "simulator_version": "5.053 devel",
+        "scope": "Inactive native configuration writes, isolation, reserved/optional masks, sample delta and cached mode/carrier flags; not protocol timing or historical toggle credit"
+      }
+    ]
+  },
+  "lean": {
+    "native_direction_points": 4404,
+    "baseline_zero_directions": 1395,
+    "previously_zero_now_observed": 237,
+    "still_zero_in_both": 1158,
+    "observed_by_file": {
+      "src/trw_pin_cfg.v": 58,
+      "src/trw_pin_io.v": 7,
+      "src/trw_pin_rx.v": 82,
+      "src/trw_pin_tx.v": 44,
+      "src/trw_pin_unit.v": 46
+    },
+    "classifications": {
+      "disabled_cached_feature": 10,
+      "disabled_feature_expression": 99,
+      "explicit_no_bitsync_output": 62,
+      "masked_optional_field": 524,
+      "newly_observed": 237,
+      "unresolved": 463
+    },
+    "baseline_zero_review_complete": false,
+    "collectors": [
+      {
+        "full": false,
+        "writes": 201,
+        "checks": 1206,
+        "stored_bits": 119,
+        "rising_bits": 119,
+        "falling_bits": 119,
+        "simulator": "Icarus Verilog",
+        "simulator_version": "12.0 (stable)",
+        "scope": "Inactive native configuration writes, isolation, reserved/optional masks, sample delta and cached mode/carrier flags; not protocol timing or historical toggle credit"
+      },
+      {
+        "full": false,
+        "writes": 201,
+        "checks": 1206,
+        "stored_bits": 119,
+        "rising_bits": 119,
+        "falling_bits": 119,
+        "simulator": "Verilator",
+        "simulator_version": "5.053 devel",
+        "scope": "Inactive native configuration writes, isolation, reserved/optional masks, sample delta and cached mode/carrier flags; not protocol timing or historical toggle credit"
+      }
+    ]
+  },
+  "source_sha256": {
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+    "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4"
+  },
+  "artifact_sha256": {
+    "build/phase4-coverage/combined-report.json": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+    "build/phase4-pin-config/full-icarus.json": "530d569d4d807204c5492034225aae76ae90f84ced1611698791be4d9691afd5",
+    "build/phase4-pin-config/full-icarus.xml": "dca4e092559bc2846b6054860181e4e5f497d7afd0a47cbfcb66902145569698",
+    "build/phase4-pin-config/full-verilator.json": "3d5e0dfe9aa2b4d6059ae309b7dff3c91ad1d032b0a904a471b70653d3480e21",
+    "build/phase4-pin-config/full-verilator.xml": "af4d393e0cae27cb93bdec0d3ada0b388dccf6d84252a1c1e0d6d9b65b2bcf40",
+    "build/phase4-coverage/pin-full.dat": "6e7949c92da6d9d7d5b39fbdf31df0d8429cb8545de34caa4d9d3e2442580d1d",
+    "build/phase4-pin-config/full.dat": "b497806d3ea585cd8ed941ad7e6616fecb27364d2f2e634ed494a4d7b8a1285c",
+    "build/phase4-pin-config/lean-icarus.json": "41396c590a6c8187040c96b8ac56026403a2bbf4c54124690cac596d3adf2282",
+    "build/phase4-pin-config/lean-icarus.xml": "55a54c9b565160bfcd5b8a021b4f1ab261509c1473a724549038ce63b093a9aa",
+    "build/phase4-pin-config/lean-verilator.json": "20b6c3d4cd08fd4471f8548a6ff526a92d1c16e168946325cbda7c3877cf8151",
+    "build/phase4-pin-config/lean-verilator.xml": "78098be3b6eed91ea5c132c3a159701caf30f0bef8c173a37e10bedf1ba48fb5",
+    "build/phase4-coverage/pin-lean.dat": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+    "build/phase4-pin-config/lean.dat": "692be5d1b1cf95e72424ec855bbca4e0d894ff3eba98af27b475bf1e745791cd"
+  },
+  "semantic_controls": {
+    "wrong_delta": {
+      "status": "FAIL",
+      "xml_sha256": "9ba67573dedb3c9f0234928addd06508b2f7fcae642126f926eec108217e5dd4",
+      "log_sha256": "f777242445c7d16e8ce4b8cc17ad47a77f1c8475efcd0d995ccb8320a7ec86c9",
+      "mutated_source_sha256": "87010d500f105ab4d82d76939e5b3124bf904ecc85d3531d18d913188bacdbbe"
+    },
+    "missing_stored_bit": {
+      "status": "FAIL",
+      "xml_sha256": "f69aa31f456300bcd583562a3eff00b361d573b286f81848e748a16501a2bdb0",
+      "log_sha256": "781657bb4bf07d9dfc58fbe36116e069533f7b2a8ea4a6138887c2493460d896",
+      "mutated_source_sha256": "2caa981f2346f951d1836f990a03bc81f8dc226ffa3f81d0ce480d870ff3666d"
+    }
+  },
+  "verifier_sha256": "719f9e7ad5c13a20a25283e4d5e2e30284ec004e8db532e5f11155fa92eeedda",
+  "verilator_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+  "verilator_script_sha256": "098b09b11ba7d3e904ae13d924a9e8dac8ced5c9d7c9beff3b9d36119a417581",
+  "scope": "Exact native full/lean identities reviewed separately. New configuration observations plus scoped source explanations; historical counters retained. No chip/per-instance, waveform, formal or Phase4 closure claim.",
+  "phase4_gate_complete": false,
+  "local_detailed_review_sha256": "369b811655bd0b5e915dab8e78db71861cc7b80e678583e8ed5d7b90ed770a9f"
+}

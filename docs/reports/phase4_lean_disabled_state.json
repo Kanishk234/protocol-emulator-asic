@@ -1,0 +1,80 @@
+{
+  "source_sha256": {
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "scripts/formal_lean_disabled_state.py": "ad0601f72384a03ebdfe7b96b12008afcaa359d8d1da34731a389d6c2f9aa9cc",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252"
+  },
+  "parameters": {
+    "FULL": 0,
+    "USE_LEVEL_CACHE": 1,
+    "FRAC": 8
+  },
+  "proved_zero_state_widths": {
+    "ct": 25,
+    "cph": 1,
+    "pt": 12,
+    "ps": 8,
+    "pl_ph": 1
+  },
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 0.621,
+      "log_sha256": "b75432838affe89958c97b3c346304d75e32966fc8a92528230e8f1251a20bb8",
+      "engine": "abc pdr",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 1.021,
+      "log_sha256": "dfa7755be3725f2c98aa58bb99bb7465945c1fda81d67bdd8cef70e8886ffc7a",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        2,
+        2
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "1eb1669855c688ab4916505838a3ad0344311d4cea643b2eca1356f5ffc15b0c",
+        "engine_0/trace1.vcd": "20a9f12e37865a67f6d2e5c4e442760e34e04821cd1813dcf7cc1947de91731a"
+      }
+    }
+  },
+  "mutation_controls": {
+    "bad_reset": {
+      "status": "FAIL",
+      "seconds": 0.629,
+      "log_sha256": "38b678eed724f5b2dda625a70d34e9ad9dbe2fd3a4ed171db08fbd9a6c6568c5",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "b03ebf1e6c21b9ca9d2cd1a39d8feb3561620922fa5325a8d30fbe5e24cca1a1"
+      }
+    },
+    "enable_carrier": {
+      "status": "FAIL",
+      "seconds": 1.174,
+      "log_sha256": "f9b5268bf50ad5b0705abe1dd55dfbcd68dcc32a92d54285aa196a837c6d162d",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "9cbed6316665b1f2450778704c9ca882309d832c0c9b07298e63e28a20e1310e"
+      }
+    },
+    "enable_pulse": {
+      "status": "FAIL",
+      "seconds": 1.287,
+      "log_sha256": "13714c5d39339e0fff6b3e7bd96e5f0d0a971299862537bfe15af14752220a18",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "e92e7eabadda48a61b45b2698677722e91e063d01ddf6201125a9f3bf573bdcb"
+      }
+    }
+  },
+  "native_functional_text_unchanged": true,
+  "scope": "After the first synchronous reset, native lean TX carrier/PULSE state remains zero for arbitrary configuration, restarts, tokens, live and pins. No invariant for shared timers, FULL=1 or whole-chip/per-instance coverage.",
+  "phase4_gate_complete": false
+}

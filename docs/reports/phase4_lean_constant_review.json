@@ -3,16 +3,17 @@
   "baseline_zero_directions": 1395,
   "classifications": {
     "disabled_cached_feature": 10,
+    "disabled_feature_expression": 99,
     "explicit_no_bitsync_output": 62,
     "masked_optional_field": 524,
-    "unresolved": 799
+    "unresolved": 700
   },
   "unresolved_by_file": {
     "src/trw_pin_cfg.v": 58,
     "src/trw_pin_io.v": 24,
     "src/trw_pin_rx.v": 166,
-    "src/trw_pin_tx.v": 450,
-    "src/trw_pin_unit.v": 101
+    "src/trw_pin_tx.v": 357,
+    "src/trw_pin_unit.v": 95
   },
   "reviewed_rules": {
     "optional_widths": {
@@ -64,6 +65,80 @@
       "sym1_t1",
       "sym1_t2"
     ],
+    "derived_constants": {
+      "tx": {
+        "m_pulse": {
+          "width": 1,
+          "value": 0
+        },
+        "car_on": {
+          "width": 1,
+          "value": 0
+        },
+        "car_out_on": {
+          "width": 1,
+          "value": 0
+        },
+        "g_level_cache.cph_next": {
+          "width": 1,
+          "value": 0
+        },
+        "pl_first": {
+          "width": 1,
+          "value": 0
+        },
+        "p_t1": {
+          "width": 12,
+          "value": 0
+        },
+        "p_t2": {
+          "width": 12,
+          "value": 0
+        },
+        "p_tn": {
+          "width": 12,
+          "value": 0
+        },
+        "p_t2one": {
+          "width": 1,
+          "value": 1
+        },
+        "p_tail": {
+          "width": 1,
+          "value": 0
+        },
+        "p_lastb": {
+          "width": 1,
+          "value": 0
+        },
+        "pb1": {
+          "width": 1,
+          "value": 0
+        },
+        "pb2": {
+          "width": 1,
+          "value": 0
+        },
+        "pb_end": {
+          "width": 1,
+          "value": 0
+        }
+      },
+      "unit": {
+        "bs_on": {
+          "width": 1,
+          "value": 0
+        },
+        "se0": {
+          "width": 1,
+          "value": 0
+        },
+        "bitsync_next": {
+          "width": 1,
+          "value": 0
+        }
+      }
+    },
     "core_mask_hex": "0x3ff0fffffffffffffff07ff0fff1fff1fff"
   },
   "source_sha256": {
@@ -76,7 +151,7 @@
     "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
     "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
-    "scripts/ci/phase4_lean_constant_review.py": "7e59bc0bbd6189dba0dbd4dc63797464d24229cd28b73a62f81b60da60077941",
+    "scripts/ci/phase4_lean_constant_review.py": "b689d78fdbc2951e86326db13cf765e92b15ba4b844135caf97e934847f9a041",
     "scripts/ci/phase4_component_coverage_review.py": "7e201fe7b448f98ac06a8a11ff456786828d42114ac21469ad387cd7505add53",
     "scripts/ci/phase4_host_coverage_delta.py": "681dd795f92553f9e79c4ed2d2c361766f11448e2f670d5506f024a259ab8aee",
     "scripts/ci/phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d"
@@ -84,6 +159,6 @@
   "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
   "raw_sha256": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
   "recorded_source_root": "/home/younix/protocol-emulator-asic",
-  "scope": "Source-derived constants in the exact integrated FULL=0 pin baseline only. Optional cfg fields are physically masked; cached feature flags and no-BITSYNC outputs have explicit constant branches. No counters removed or credited as hits. Timers, other state and every unreviewed signal remain unresolved. Not a formal proof, full-unit/physical-instance closure or whole Phase 4 pass.",
+  "scope": "Source-derived constants in the exact integrated FULL=0 pin baseline only. Optional cfg fields are physically masked; cached feature flags and no-BITSYNC outputs have explicit constant branches; reviewed combinational feature expressions follow those masks and literal FULL gates. No counters removed or credited as hits. Timers, other state and every unreviewed signal remain unresolved. Not a formal proof, full-unit/physical-instance closure or whole Phase 4 pass.",
   "phase4_gate_complete": false
 }

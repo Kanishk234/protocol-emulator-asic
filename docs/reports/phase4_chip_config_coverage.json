@@ -1,0 +1,119 @@
+{
+  "native_direction_points": 26312,
+  "baseline_zero_directions": 3800,
+  "previously_zero_now_observed": 462,
+  "still_zero_in_both": 3338,
+  "observed_by_file": {
+    "src/trw_chip.v": 2,
+    "src/trw_pin_bs.v": 104,
+    "src/trw_pin_cfg.v": 118,
+    "src/trw_pin_rx.v": 20,
+    "src/trw_pin_tx.v": 102,
+    "src/trw_pin_unit.v": 114,
+    "src/trw_pins.v": 2
+  },
+  "source_sha256": {
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+    "test_internal/chip/test_chip_config_boundaries.py": "a3f096ce953621ed31a69f6ce1a9cd037e444f82dd7cab40b9c88c57ae9d7de8",
+    "test_internal/chip/chiplib.py": "511a7fd393e0a605bbdf4e66df947a9220f066f5135b997b4717fb5f41880a4f",
+    "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8",
+    "test_internal/chip/Makefile": "16df3f68179ebe6a7a04c1835fdbd7b69449cc998a0a0b26ef8d20d4fe101925",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/host/__init__.py": "cff61e5ab98657aa2e581a2684e86dcacc2fca666a9c8421fd8acf5e02777188",
+    "tools/host/host.py": "06fa4b7d2f2dab86815d1cd4d4eed0c7dedc5622429f69080f788afa1b847957",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01"
+  },
+  "lint_control_sha256": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+  "artifact_sha256": {
+    "build/phase4-coverage/combined-report.json": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+    "build/phase4-chip-config/icarus.json": "2614f7b56cb6076852b3f5d49eef63421c9879e651267b7ddb34ab078ed2c73b",
+    "build/phase4-chip-config/icarus.xml": "3924da72321ff47a84b037a523cd43a5c014a363dfac14c9b67afb0117ee4f53",
+    "build/phase4-chip-config/verilator.json": "13bf9144e8cfaf45bb65c5f95a3e07449aa044e1320ce44d42742900e74f4efd",
+    "build/phase4-chip-config/verilator.xml": "26121540859e720e3c7f3fb79b753962d104fee0075277fcf3f533ad015f0a02",
+    "build/phase4-coverage/chip.dat": "56056e0a4d992a83dfb5e6997ba6bf3fc56c6e4b87b48f74104bc8b77e7636d3",
+    "build/phase4-chip-config/chip.dat": "80cc7bc1944bf578b4d825ca1fa077048af0700dc8da639b71812182c74bf011"
+  },
+  "collectors": [
+    {
+      "bursts": 28,
+      "word_writes": 616,
+      "checks": 464,
+      "unit_stored_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "unit_rising_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "unit_falling_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Native chip host SPI writes with internal cfg/cache monitoring, inactive units and bank isolation. Not routed, waveform, analog, per-instance toggle closure or whole Phase4 acceptance."
+    },
+    {
+      "bursts": 28,
+      "word_writes": 616,
+      "checks": 464,
+      "unit_stored_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "unit_rising_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "unit_falling_bits": [
+        307,
+        119,
+        119,
+        119
+      ],
+      "simulator": "Verilator",
+      "simulator_version": "5.053 devel",
+      "scope": "Native chip host SPI writes with internal cfg/cache monitoring, inactive units and bank isolation. Not routed, waveform, analog, per-instance toggle closure or whole Phase4 acceptance."
+    }
+  ],
+  "verifier_sha256": "2913f8fd1f1bc7e8b6eb06f278fe37a50cbcfa2d7a655c06151663013508c4ef",
+  "verilator_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+  "verilator_script_sha256": "098b09b11ba7d3e904ae13d924a9e8dac8ced5c9d7c9beff3b9d36119a417581",
+  "phase4_gate_complete": false,
+  "scope": "Exact original chip native-group identities only, including wildcard merged hierarchy groups. No per-instance coverage inferred. Inactive-unit configuration/bank/cache observations; no protocol timing, routed simulation, formal proof or whole coverage-gate closure.",
+  "local_detailed_review_sha256": "19d22436ece1b1a9ff734141a323b2de2c2533458b65b6874562d5d7d4d7ae7f"
+}

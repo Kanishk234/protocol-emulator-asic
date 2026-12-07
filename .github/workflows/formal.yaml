@@ -130,6 +130,12 @@ jobs:
           python scripts/formal_spi_program.py
           python scripts/formal_spi_program.py --words 2
           python scripts/formal_spi_transactions.py
+          python scripts/formal_i2c_event_projection.py
+          python scripts/formal_i2c_guard_completion.py
+          python scripts/formal_i2c_driver_monitor.py
+          python scripts/formal_i2c_first_address.py
+          python scripts/formal_i2c_first_cached_reply.py
+          python scripts/formal_lean_disabled_state.py
           python scripts/formal_i2c_prefix_composition.py
           python scripts/formal_i2c_ack_command_window.py
           python scripts/formal_i2c_wire_rx.py
@@ -166,6 +172,12 @@ jobs:
             build/formal_spi_program/
             build/formal_spi_program_burst/
             build/formal_spi_transactions/
+            build/formal_i2c_event_projection/
+            build/formal_i2c_guard_completion/
+            build/formal_i2c_driver_monitor/
+            build/formal_i2c_first_address/
+            build/formal_i2c_first_cached_reply/
+            build/formal_lean_disabled_state/
             build/formal_i2c_prefix_composition/
             build/formal_i2c_ack_command_window/
             build/formal_i2c_wire_rx/
@@ -175,3 +187,58 @@ jobs:
             build/phase4-uart-accepted.json
             build/formal_pin_reaction/
             build/formal_lane_isolation/
+
+  phase4-cold-i2c:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        proof: [first_command, first_read_command, first_ack_release, first_read_byte, read_pad_owners, native_read_witness]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Native cold prefix proof, covers and real counterexamples
+        env:
+          PROOF: ${{ matrix.proof }}
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          if [ "$PROOF" = native_read_witness ]; then
+            PYTHONPATH=scripts:tools python scripts/ci/phase4_i2c_native_read_witness.py --run-cover
+          else
+            python "scripts/formal_i2c_${PROOF}.py"
+          fi
+          if [ "$PROOF" = first_read_byte ]; then
+            python scripts/ci/phase4_i2c_read_byte_witness.py
+          fi
+          if [ "$PROOF" = read_pad_owners ]; then
+            python scripts/ci/phase4_i2c_owner_witness.py
+          fi
+      - name: Upload complete native stage evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-phase4-i2c-${{ matrix.proof }}
+          path: |
+            build/formal_i2c_${{ matrix.proof }}/
+            build/formal_i2c_native_read/

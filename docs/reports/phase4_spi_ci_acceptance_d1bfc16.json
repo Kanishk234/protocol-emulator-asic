@@ -1,0 +1,63 @@
+{
+  "head_sha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+  "formal_run": 47602504580,
+  "artifact_id": 15968097902,
+  "source_inputs_checked_against_git_revision": 57,
+  "log_and_witness_hashes_match": true,
+  "cover_steps": [
+    108,
+    151
+  ],
+  "symbolic_safety_fixed_cover_only": true,
+  "results": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 67.186,
+      "engine": "abc pdr",
+      "witnesses": 0
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 7.983,
+      "engine": "smtbmc z3",
+      "witnesses": 2
+    },
+    "wrong_bit": {
+      "status": "FAIL",
+      "seconds": 6.932,
+      "engine": "smtbmc z3",
+      "witnesses": 1
+    },
+    "ignore_cs": {
+      "status": "FAIL",
+      "seconds": 5.779,
+      "engine": "smtbmc z3",
+      "witnesses": 1
+    },
+    "early_sample": {
+      "status": "FAIL",
+      "seconds": 5.98,
+      "engine": "smtbmc z3",
+      "witnesses": 1
+    },
+    "fast_cs_abort": {
+      "status": "FAIL",
+      "seconds": 6.481,
+      "engine": "smtbmc z3",
+      "witnesses": 1
+    }
+  },
+  "premises": {
+    "first_sample_clocks": 8,
+    "minimum_high_low_clocks": 2,
+    "tail_clocks": 5,
+    "interbyte_gap_clocks": 5,
+    "host_out_always_ready": true,
+    "arbitrary_payloads": true,
+    "arbitrary_pauses": true,
+    "repeated_transactions": true,
+    "partial_byte_abort": false
+  },
+  "phase4_gate_complete": false,
+  "scope": "Independent source/log/witness check of repeated default SPI conditional proof in published CI; same documented premises, no partial-byte recovery acceptance."
+}

@@ -1,0 +1,85 @@
+{
+  "full": {
+    "native_direction_points": 7426,
+    "baseline_zero_directions": 1473,
+    "previously_zero_now_observed": 68,
+    "still_zero_in_both": 1405,
+    "observed_by_file": {
+      "src/trw_pin_cfg.v": 2,
+      "src/trw_pin_rx.v": 46,
+      "src/trw_pin_tx.v": 4,
+      "src/trw_pin_unit.v": 16
+    },
+    "classifications": {
+      "observed_config": 871,
+      "observed_rx_additional": 60,
+      "source_explanation": 36,
+      "unresolved": 506
+    },
+    "observed_union": 931,
+    "remaining_unresolved": 506
+  },
+  "lean": {
+    "native_direction_points": 4404,
+    "baseline_zero_directions": 1395,
+    "previously_zero_now_observed": 66,
+    "still_zero_in_both": 1329,
+    "observed_by_file": {
+      "src/trw_pin_rx.v": 46,
+      "src/trw_pin_unit.v": 20
+    },
+    "classifications": {
+      "observed_config": 237,
+      "observed_rx_additional": 66,
+      "proved_disabled_state": 94,
+      "source_explanation": 695,
+      "unresolved": 303
+    },
+    "observed_union": 303,
+    "remaining_unresolved": 303
+  },
+  "source_sha256": {
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+    "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23"
+  },
+  "artifact_sha256": {
+    "build/phase4-rx-words/full-icarus.xml": "dc371293c30269607c36e3ff42a1fbb2e8df1449e72269294b928582232add08",
+    "build/phase4-rx-words/full-icarus-order0.json": "a119699c9db7583cbb5290bb7eeb57b1a5fc3cd7e0fda57bbe397e3216d59a3c",
+    "build/phase4-rx-words/full-icarus-order1.json": "bcc3085897d90920ebd7996d0b26c4ed72d34a0597432a9677cfc785f05261c2",
+    "build/phase4-rx-words/full-verilator.xml": "99449cf849e384ef5df1de03b304c9a069826c29e70a147ed3abe32eb8dffde2",
+    "build/phase4-rx-words/full-verilator-order0.json": "453ec540519e9d1f8cb7fee2b1594db692751ed5e63d44e1d5de9f1e5b12f1d2",
+    "build/phase4-rx-words/full-verilator-order1.json": "4dff68e7fa12b32c65425ecec356f1d5edce56c493ba146ec2b12e1e3d1a7911",
+    "build/phase4-coverage/pin-full.dat": "6e7949c92da6d9d7d5b39fbdf31df0d8429cb8545de34caa4d9d3e2442580d1d",
+    "build/phase4-pin-config/full.dat": "b497806d3ea585cd8ed941ad7e6616fecb27364d2f2e634ed494a4d7b8a1285c",
+    "build/phase4-rx-words/full.dat": "17b1301822dda65959dd102cf5fdace232ce96894ecfae358cbe62b244af2770",
+    "build/phase4-rx-words/lean-icarus.xml": "ec7531ae64450de92e41e1620913c66aea30c3b4d7ce36ff09f9efe67c1a872b",
+    "build/phase4-rx-words/lean-icarus-order0.json": "d000d59185ae90ec399956c06c8dde563575ff4ac4862e9dc36e79ec00411d1f",
+    "build/phase4-rx-words/lean-icarus-order1.json": "f28870f919de9452704145587d8fc1597555489690e818b487c800dea1b5c30b",
+    "build/phase4-rx-words/lean-verilator.xml": "114f3c1c5d0a4054e1c8d5533f277b36039312a86ccb4bd15c6d90f402685abd",
+    "build/phase4-rx-words/lean-verilator-order0.json": "23a1f33d10d26a0748f6fa1abfcb9ed5524b59e7e69336382bc4eaebcaec43f2",
+    "build/phase4-rx-words/lean-verilator-order1.json": "a77f67fce2a7678e195998a021e012635cdc7ff16b9a7dc5d4291c6e801d3840",
+    "build/phase4-coverage/pin-lean.dat": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+    "build/phase4-pin-config/lean.dat": "692be5d1b1cf95e72424ec855bbca4e0d894ff3eba98af27b475bf1e745791cd",
+    "build/phase4-rx-words/lean.dat": "83a8be430d971be1dd08185fcd8569a29105ad566898871f4b32ce776ae2d9c8"
+  },
+  "reviewer_sha256": "299364c90b4adea04e6d124a5ef43434b10fcf916ceb75a6ef39f2c99b82c21a",
+  "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "prior_review_sha256": "369b811655bd0b5e915dab8e78db71861cc7b80e678583e8ed5d7b90ed770a9f",
+  "lean_state_proof_sha256": "60bebb8afd26494e1481acf3cd84f61791343940a6a0f92377f1b21eba594f80",
+  "verilator_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+  "scope": "Exact component identity union, disjoint observations/source/proof explanations; original counts retained. Not chip/wildcard credit, physical timing or Phase4 closure.",
+  "phase4_gate_complete": false
+}

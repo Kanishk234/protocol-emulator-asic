@@ -1,0 +1,42 @@
+{
+  "native_direction_points": 26312,
+  "baseline_zero_directions": 3800,
+  "previously_zero_now_observed": 462,
+  "still_zero_in_both": 3338,
+  "observed_by_file": {
+    "src/trw_chip.v": 2,
+    "src/trw_pin_bs.v": 104,
+    "src/trw_pin_cfg.v": 118,
+    "src/trw_pin_rx.v": 20,
+    "src/trw_pin_tx.v": 102,
+    "src/trw_pin_unit.v": 114,
+    "src/trw_pins.v": 2
+  },
+  "aggregate_proof_explanations": 94,
+  "explained_by_signal": {
+    "cph": 2,
+    "ct": 50,
+    "pl_ph": 2,
+    "ps": 16,
+    "pt": 24
+  },
+  "remaining_unreviewed_zeros": 3244,
+  "source_sha256": {
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8",
+    "test_internal/chip/Makefile": "16df3f68179ebe6a7a04c1835fdbd7b69449cc998a0a0b26ef8d20d4fe101925",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e"
+  },
+  "reviewer_sha256": "f254a13999d63c35e0f6e53126f8165aa8fedaa01b0e8650f5298c9698c0a257",
+  "proof_receipt_sha256": "60bebb8afd26494e1481acf3cd84f61791343940a6a0f92377f1b21eba594f80",
+  "chip_directed_review_sha256": "19d22436ece1b1a9ff734141a323b2de2c2533458b65b6874562d5d7d4d7ae7f",
+  "baseline_chip_sha256": "56056e0a4d992a83dfb5e6997ba6bf3fc56c6e4b87b48f74104bc8b77e7636d3",
+  "baseline_lean_sha256": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+  "directed_chip_sha256": "80cc7bc1944bf578b4d825ca1fa077048af0700dc8da639b71812182c74bf011",
+  "scope": "Exact native lean-TX parameter group only, matched in every metadata field except hierarchy to proved lean specialization and checked chip parameter/reset mapping. Count each wildcard aggregate record once; no per-instance exercised coverage inferred. Original counters retained.",
+  "phase4_gate_complete": false
+}

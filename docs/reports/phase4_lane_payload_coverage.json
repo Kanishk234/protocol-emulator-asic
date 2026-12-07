@@ -1,0 +1,50 @@
+{
+  "native_direction_points": 4670,
+  "baseline_zero_directions": 677,
+  "previously_zero_now_observed": 334,
+  "still_zero_in_both": 343,
+  "observed_by_file": {
+    "src/trw_alu.v": 24,
+    "src/trw_lane.v": 310
+  },
+  "classifications": {
+    "constant_mask_lsb": 1,
+    "enabled_assertion_failure_diagnostic": 4,
+    "observed_payloads": 334,
+    "unresolved": 338
+  },
+  "remaining_unresolved": 338,
+  "source_sha256": {
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/lane/test_lane_payloads.py": "1197617b1f07308d65edb23fb866e5fc0937a86a4e2be67ca0b5ea1fd9b8bcdc",
+    "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+    "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+    "test_internal/lane/Makefile": "2c7c47f1d8f0224e7f0522aa8c0d28759d98bc529e4dd3af6f0a688426fdf897",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+  },
+  "artifact_sha256": {
+    "build/phase4-lane-payloads/icarus.xml": "c56c508f8f2110abace80e84fc7b2e29c7ae17f7ddae843d26fe00b405b0ff85",
+    "build/phase4-lane-payloads/icarus.json": "3c4f6083d304c0e7edb835a1b7d8484b3431bca79a89d6670e2bd8dfdde8f4da",
+    "build/phase4-lane-payloads/verilator.xml": "81858248c7160a2229475eebe4f8bdde7a356b2472f650bfa2acc4b37db2b0b9",
+    "build/phase4-lane-payloads/verilator.json": "6c7eae3cdf511c0b9bf36a51e35dd3360d1a4cf430e084b2502f3ae4a8f01abb",
+    "build/phase4-coverage/lane.dat": "1ebad153dcffac8ed47ec74a7541966781aeee4a85999f3d49d7ade4e511dcb5",
+    "build/phase4-lane-payloads/lane.dat": "21738050766eadd732eefa8656a5722562ac18a4220f8d4c391b314175e3aed2"
+  },
+  "reviewer_sha256": "b5da7754125d74ce03aebc1ef0934092f7070b1ff8090cbe70d0746abeb196db",
+  "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "classification_rules": {
+    "mask_lsb": "Always one: 0xFFFF shifted right by a four-bit amount in 0..15",
+    "diagnostics": [
+      "take_unavail",
+      "load_full"
+    ],
+    "diagnostic_scope": "Expected false in the nine passing baseline tests at checked non-reset edges; these are enabled fatal assertion predicates, not general hardware constants or a new unbounded proof"
+  },
+  "verilator_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+  "scope": "Exact native lane component IDs. Checked STEP forwarding/constant/register cases with free outputs; original counters retained. No chip transfer, new routine/backpressure proof or Phase4 closure.",
+  "phase4_gate_complete": false
+}

@@ -9,7 +9,7 @@ VERIFICATION section 6 matrix is complete.
 |---|---|---|
 | UART | `test_l3_uart_tx`: 9600, 115200 and 1 Mbaud 8N1 TX; `test_l3_uart_rx_framing`: 115200/460800 RX, good and bad stop; multicast bridge echoes/captures framing results | Additional 8E1 TX/RX and legacy RX rate endpoint witnesses now pass; see the separate matrix below. Continuous host-drained RX above the documented throughput limit remains unclaimed |
 | SPI controller | `test_l3_spi_controller`: mode 0, 8-bit, periods 6/10/50 clocks; full-duplex payload and CS checked against peer and sigrok | Additional modes 0–3 and 8/16-bit firmware now passes; see the separate matrix below |
-| I2C controller | `test_l3_i2c_controller`: approximately 400 kHz, 100 kHz and 1 MHz; NACK, repeated START, reads/writes and stretching including longer than one period | Arbitration-loss handling and its firmware/test |
+| I2C controller | `test_l3_i2c_controller`: nominal 400 kHz, 100 kHz and 1 MHz recipes; NACK, repeated START, reads/writes and stretching including longer than one period. Separate write-side loss/recovery passes at PERIOD=500/124; sampled Standard/Fast timing passes at PERIOD=500/130 | No accepted 1 MHz arbitration case. The explicit PERIOD=124 baseline is functional stress evidence, not Fast-mode timing compliance; rate/error cross-coverage still needs review |
 | I2C memory target | `test_i2c_memory_eeprom`, recovery/guard cases and ACK edge-budget checks: three clock profiles including asymmetric 1 MHz; address/pointer/page/wrap, reads/writes, NACK and recovery; independent controller and sigrok evidence retained | Unbounded program-specific L5b composition remains separate from these finite tests |
 | SPI flash target | `test_spi_memory_reads`: READ/FAST_READ, dummy/address/wrap at half-periods 50/75/100; `test_spi_memory_abort_recovery`: command aborts at eleven bit positions followed by a clean transaction | These are tested speeds, not a universal maximum-rate proof; the L5b sample-validity composition is separate |
 | 1-Wire | Standard Read ROM plus overdrive entry/read/exit, missing entry, absent device and four presence timing corners | No additional ROM commands or devices are implied |
@@ -39,3 +39,36 @@ loops over several speeds inside one testcase; their listed settings come from
 review of the source assertions. This is distinct from instrumented runtime-bin
 hits. Existing native model/oracle and decoder limitations remain in CLAIMS and
 the Phase 3 reports.
+
+## Exact remaining matrix obligations
+
+`VERIFICATION.md` section 6 lists I2C controller 100k/400k/1M together with
+arbitration loss; section 7 requires each listed protocol/speed/error cell.
+The maintained loss collector enumerates only PERIOD=500/124 and all eight
+loss-bit positions (`test_internal/chip/test_i2c_arbitration.py`,
+`test_arbitration_release_and_recovery`). Normal ACK/NACK/stretch cases use the
+same two settings (`test_i2c_arbitration_normal.py`); the sampled timing collector
+uses PERIOD=500/130 (`test_i2c_standard_timing.py`). The final qualified receipt
+contains exactly those settings. The original full controller's PERIOD=50
+read/write/repeated-START/stretch case in `test_l3.py::test_l3_i2c_controller`
+does not establish arbitration loss at that speed. No approved exception is
+inferred from using separate firmware images. A PERIOD label alone also does
+not establish the sampled bus rate when routines add clocks.
+
+The SPI target row separately asks for `max SCK`. READ/FAST_READ and dummy,
+address/wrap and abort recovery have native/qualified evidence at
+250/333/500 kHz. The model-only experiment in
+[the SPI memory report](PHASE3_SPI_MEMORY.md) passes half-periods 32–50 and
+finds counterexamples at 20/25/30, but explicitly does not establish the exact
+maximum or extend the qualified 500 kHz operating domain. Native/qualified
+maximum-rate characterization remains to be reconciled with that listed item;
+model results cannot fill it.
+
+The additional UART and SPI controller receipts enumerate their tested finite
+matrices and required decoder checks. They retain separate TX/RX and finite
+high-rate UART burst limits; continuous host-drained 1 Mbaud or simultaneous
+full-duplex operation is not inferred. The remaining review must map those
+executed cells and the earlier target/1-Wire/PS2/PULSE evidence explicitly to
+the listed matrix, preserving each source binding and scope. Expanded CAN is
+deferred by approved D-197. The combined coverage gate stays open; neither this
+inventory nor passing L5b lemmas waive its rate/error requirements.

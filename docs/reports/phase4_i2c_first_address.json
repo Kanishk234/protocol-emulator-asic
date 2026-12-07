@@ -1,0 +1,233 @@
+{
+  "source_sha256": {
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
+    "scripts/formal_i2c_first_address.py": "6df6eb84ed5bc38ca1eeda97f33d161f796dcd17620ead2fbc49b3b3cbcbdaa8",
+    "scripts/formal_i2c_wire_rx.py": "29bb8200b10c774467e71b3034a402f29221001b5b115c6093cfea2077113958",
+    "scripts/formal_i2c_ack_rx.py": "50441e6cef9a138add3ec45345c8f3b5c25f6275a47aa0751a3bf610866ae5bb",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
+    "scripts/formal_i2c_delimiter_service.py": "4bbcf426cd5a2faf21b8a5a1a37812b1dd90059ad661b9723351db1bb18179e4",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "docs/reports/phase4_i2c_prefix_composition.json": "2248b24acd33ac069a865ecbefddc60a5fa8bd96c34ac6de283427667005676b",
+    "docs/reports/phase4_i2c_event_projection.json": "c3a26c9acd183ca8e6703f6bbc6be2fa2f08cb951e93c8321fd9580d0a299a8b",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61"
+  },
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 16.23,
+      "log_sha256": "c7254e510400b6c8d73261c82e6b68c2fad61242f8ae59acb48fd12873cb541e",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {}
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 47.477,
+      "log_sha256": "263eec4a32578238a736f464bd0b8cc13459ac1ee5e4b0d1af206fb1d2075599",
+      "engine": "smtbmc z3",
+      "cover_steps": [
+        123,
+        123,
+        126
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "c550c1fae76524a9ba57bc6b5e276c291f126187264ec84ab3c041e27db235b4",
+        "engine_0/trace1.vcd": "0dccd0c3caf5359c59b8b8d5f9073a3c487c37ef1ac2013ab6525e0e107d08d8",
+        "engine_0/trace2.vcd": "6232a7d9ad644e16b7f5d32cb5d9f9c8caa9537d00384942543ad77086e84891"
+      }
+    }
+  },
+  "mutation_controls": {
+    "missing_guard": {
+      "status": "FAIL",
+      "seconds": 12.985,
+      "log_sha256": "01ee3e0882ea63a401ee50c930d0bb63e8597f52ddbfb6d583445bdf61a08af9",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "53e0409542aa21ea1dee35a214bc44d19d03367475522b485b409b784cdb07e3"
+      }
+    },
+    "corrupt_rx": {
+      "status": "FAIL",
+      "seconds": 12.504,
+      "log_sha256": "9df6c6226beef8cae8b247efa329e7cb7c4d3260f2a2058232292f6c548ed37e",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "0647576d36375c273e82540cb0aa017e99d392edfcab3e400e03704063968262"
+      }
+    },
+    "no_dequeue": {
+      "status": "FAIL",
+      "seconds": 12.366,
+      "log_sha256": "26e2b794705134ebc60fd0c475594469111a908ae025cc7478e8952490256e9c",
+      "engine": "smtbmc z3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "914dc85e9edcc854dfb73d71166488760af27e5e4707075bc5f76aa836d4dadb"
+      }
+    }
+  },
+  "memory_dependency": {
+    "compiled_image_sha256": "31cd04b388f486898f329b1d285a46d8e805b57fe04520c3734da9163829bfa8",
+    "evidence_kind": "Validated committed source-bound receipt; raw historical logs not rechecked here",
+    "memory": {
+      "safety": {
+        "status": "PASS",
+        "seconds": 2.617,
+        "log_sha256": "7f8fbf9848fe4547d8e8d8246f6cfcfb8dcf2c6af4a7627742b978f42679a53d",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 3.69,
+        "log_sha256": "79a3d75475d6e40aed9ecca03de511984f5d1dfc0d89629fe85401139ebda8c9",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          7,
+          7
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "1b573d32b792a151b581cc4ec161b53751df87a777a349ac0692d7b9437887fe",
+          "engine_0/trace1.vcd": "5920d8c9618ae24381aedfcea550eaeb085ada972c8466563623dc6a1692ace8"
+        }
+      }
+    },
+    "controls": {
+      "no_dequeue": {
+        "status": "FAIL",
+        "seconds": 3.395,
+        "log_sha256": "18a145bd5d5a5d7bcddf88cafb090841d3c19e85bcd982f7d86ccdf8bd47f7cf",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "479630e7722c33c1cdafaf71c071fae973b612ba4b48d06cd64ef6c442ad6147"
+        }
+      },
+      "memory_emits": {
+        "status": "FAIL",
+        "seconds": 3.331,
+        "log_sha256": "f9252cc2edf352e6ebfdc3c8e4de9a4f3039d683bd94157a2e7fc74be3225d22",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "6631e4d1e90477fb1563b79d84cb47324dc41288339c012e1c6aaddf601ded20"
+        }
+      }
+    }
+  },
+  "event_projection": {
+    "compiled_image_sha256": "31cd04b388f486898f329b1d285a46d8e805b57fe04520c3734da9163829bfa8",
+    "proofs": {
+      "safety": {
+        "status": "PASS",
+        "seconds": 14.054,
+        "log_sha256": "8711814a7043b84320561cfbdc6aa0598448b341b9c44e693565d93b9a7303b2",
+        "engine": "abc pdr",
+        "cover_steps": [],
+        "witnesses_sha256": {}
+      },
+      "reachable": {
+        "status": "PASS",
+        "seconds": 9.187,
+        "log_sha256": "24c7442235e84241f208723082fb4a6c3a87305be4b807850c3e7be9ac54a80d",
+        "engine": "smtbmc z3",
+        "cover_steps": [
+          7,
+          7
+        ],
+        "witnesses_sha256": {
+          "engine_0/trace0.vcd": "1b3a46643b6bdd8606544bb09ca39e9183750a559c0ece41a0e42c193d5da98a",
+          "engine_0/trace1.vcd": "a403fc6cddb141c21fe7db1aeb0a7d567cd44a080db2f617cfb3b156cecafbd4"
+        }
+      }
+    },
+    "mutation_controls": {
+      "lose_polarity": {
+        "status": "FAIL",
+        "seconds": 12.766,
+        "log_sha256": "4e4c6eecce7fffbce3c121e0a1c577998154d7fb7b13822a4c6524f26966288f",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "ab7b9ca54062eb8f884dba572ac504e0fc261b5d77c8ca168deeb550fb0acb1d"
+        }
+      },
+      "erase_data": {
+        "status": "FAIL",
+        "seconds": 14.582,
+        "log_sha256": "a8fd72905c7d6ff26f1a19706c348239a3c552ccf2c79997ab291e0e00c729ae",
+        "engine": "smtbmc z3",
+        "cover_steps": [],
+        "witnesses_sha256": {
+          "engine_0/trace.vcd": "a9cf9c1b99f00c5f9ea7bc366f87c83177bee06f46b0dcbc24685d3124dfc9c3"
+        }
+      }
+    },
+    "release_premise": "Monotone until sequence changes; asserted on actual native fabric in composed harness"
+  },
+  "safety_kind": "unbounded k-induction",
+  "safety_depth": null,
+  "compiler_report": "# tripc report: i2c_target_eeprom_guard\n\nSpec 1.2 (frozen). Parameters: ADDR = 80.\n\n## Lanes\n\n| Lane | Slots | Urgent | States | K used |\n|---|---|---|---|---|\n| L0 | 12 / 12 | 10 | 7 | 4 |\n| L1 | 11 / 12 | 2 | 8 | 0 |\n\n## Routines\n\nSteps exclude waits on a full output (`out`), which depend on the consumer.\n\nConditional SRAM service is measured from the CALL EVAL to observed RET completion, assuming one rotation slot per four clocks, a running lane, no selected reflex actions and no host/configuration writes. Data stores must not alias entry/routine words. Step counts alone are not elapsed-clock bounds.\n\n| Routine | Words | Worst-case steps | Conditional SRAM service |\n|---|---|---|---|\n| refresh | 2 | 3 | \u2264 19 clocks |\n| store_byte | 9 | 10 | \u2264 51 clocks |\n| advance_read | 5 | 6 | \u2264 31 clocks |\n\nSRAM: 304 of 512 words (entry table 32 + tables 256 + routines).\n\n## Pins\n\n| Unit | Settings |\n|---|---|\n| U0 | pin_a=16, pin_b=17, pin_c=15, c_active=1, c_oe=True, order=msb, od=True, idle=1, rxmode=linked_rx, rx_edge=rise, rx_nbits=8, rx_nbits2=1, rx_echo=False, ev_edge=both, ev_qual=1, ev_reset=True, txmode=shift, tx_edge=fall, tx_lentok=True |\n| U1 | pin_a=15, txmode=clkgen, idle=1, period=2 |\n\n## Reaction\n\nLocal selection at one eligible EVAL, from encoded readiness predicates (ISA \u00a74.2\u20134.3). With no issuable routine, all earlier ready slots compete, including non-urgent slots. With an issuable routine, an urgent slot competes only with earlier urgent slots.\n\nA next-EVAL guarantee applies only IF the slot is ready, including input availability, pending flags and a free output. Possible competitors give unknown delay, not a finite clock bound. Unreachable program states may be included conservatively. No end-to-end pin response, channel-progress or deadlock bound is established here; the conditional 7-clock hardware path in ARCHITECTURE.md \u00a75.5 is not a program bound.\n\n| Urgent slot | Possible earlier slots: no routine | With issuable routine | Selection if ready |\n|---|---|---|---|\n| L0 slot 0 | [] | [] | next eligible EVAL |\n| L0 slot 1 | [] | [] | next eligible EVAL |\n| L0 slot 2 | [] | [] | next eligible EVAL |\n| L0 slot 3 | [0, 1] | [0, 1] | unknown delay |\n| L0 slot 4 | [0, 1] | [0, 1] | unknown delay |\n| L0 slot 5 | [0, 1] | [0, 1] | unknown delay |\n| L0 slot 6 | [] | [] | next eligible EVAL |\n| L0 slot 8 | [0, 1] | [0, 1] | unknown delay |\n| L0 slot 9 | [] | [] | next eligible EVAL |\n| L0 slot 10 | [] | [] | next eligible EVAL |\n| L1 slot 0 | [] | [] | next eligible EVAL |\n| L1 slot 1 | [] | [] | next eligible EVAL |\n\n## Channel graph\n\nTopology diagnostics only. Queue progress and overrun depend on token arrivals, consumer service and executing code. This analysis provides no deadlock or rate certificate.\n- Potential blocking feedback among L0, L1, U0.\n- Service is unclassified for lanes with conditional, multiple or non-forwarding slots: L0, L1.\n- L0.I0 can hold an accepted CTRL token indefinitely if it arrives in reset STATE. With fixed slots and bindings and no host STATE writes, the held tag rules out the transitions needed to enable its dequeue.\n- L0.I0 can hold an accepted ERR token indefinitely if it arrives in reset STATE. With fixed slots and bindings and no host STATE writes, the held tag rules out the transitions needed to enable its dequeue.\n",
+  "compiled_image_sha256": "31cd04b388f486898f329b1d285a46d8e805b57fe04520c3734da9163829bfa8",
+  "scope": "Raw sampled START and one address byte through native synchronizer, full U0 RX, actual blocking producer release, compiled L0/full fabric and lean guard. START hold >=40 clocks, bit high/low >=4, arbitrary pauses. First matching ACK command available within nine observer clocks. Direct uo7 guard feedback; proved CTRL-only L1 reduction ends at first command visibility. No U0 TX command consumption/waveform, later memory, read data, recovery or complete L5b acceptance.",
+  "phase4_gate_complete": false
+}

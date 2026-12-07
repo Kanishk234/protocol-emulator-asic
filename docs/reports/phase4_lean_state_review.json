@@ -1,0 +1,39 @@
+{
+  "native_direction_points": 4404,
+  "baseline_zero_directions": 1395,
+  "previously_zero_now_observed": 237,
+  "still_zero_in_both": 1158,
+  "observed_by_file": {
+    "src/trw_pin_cfg.v": 58,
+    "src/trw_pin_io.v": 7,
+    "src/trw_pin_rx.v": 82,
+    "src/trw_pin_tx.v": 44,
+    "src/trw_pin_unit.v": 46
+  },
+  "prior_unresolved": 463,
+  "additional_proof_explanations": 94,
+  "explained_by_signal": {
+    "cph": 2,
+    "ct": 50,
+    "pl_ph": 2,
+    "ps": 16,
+    "pt": 24
+  },
+  "remaining_unresolved": 369,
+  "proof_receipt_sha256": "60bebb8afd26494e1481acf3cd84f61791343940a6a0f92377f1b21eba594f80",
+  "directed_review_sha256": "369b811655bd0b5e915dab8e78db71861cc7b80e678583e8ed5d7b90ed770a9f",
+  "baseline_dat_sha256": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+  "directed_dat_sha256": "692be5d1b1cf95e72424ec855bbca4e0d894ff3eba98af27b475bf1e745791cd",
+  "source_sha256": {
+    "scripts/ci/phase4_lean_constant_review.py": "b689d78fdbc2951e86326db13cf765e92b15ba4b844135caf97e934847f9a041",
+    "scripts/ci/phase4_lean_state_review.py": "558afef30c35d099c6787bd777648adb178dbd61a73d7a1b7e8a136c4d35e605",
+    "scripts/ci/phase4_pin_config_coverage.py": "719f9e7ad5c13a20a25283e4d5e2e30284ec004e8db532e5f11155fa92eeedda",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_lean_disabled_state.py": "ad0601f72384a03ebdfe7b96b12008afcaa359d8d1da34731a389d6c2f9aa9cc",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377"
+  },
+  "scope": "Exact lean TX instance/page only. Post-reset proved zero states explain retained zero directions; no new exercised hit, FULL=1, wildcard/chip transfer or whole coverage-gate claim.",
+  "phase4_gate_complete": false
+}

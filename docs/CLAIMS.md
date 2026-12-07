@@ -631,10 +631,10 @@ included. No chip or physical-instance coverage is inferred. [Scope and receipts
 
 ### Phase 4 lean constant review
 
-A source/parameter-bound review explains 596 zero direction counters in the
+A source/parameter-bound review explains 695 zero direction counters in the
 recorded integrated lean pin-unit instance: optional-field masking, explicit
 no-BITSYNC outputs and cached feature flags. All original counters remain;
-799 lean zeros are unresolved. This is not new functional exercise, formal
+700 lean zeros are unresolved. This is not new functional exercise, formal
 verification, full-instance closure or transferable chip coverage. [Exact scope](reports/PHASE4_LEAN_CONSTANT_REVIEW.md).
 
 ### Phase 4 repeated SPI transactions
@@ -648,3 +648,152 @@ recorded in the [source-bound receipt](reports/phase4_spi_transactions.json).
 A one-clock CS abort can overrun the event path; unrestricted partial-byte
 recovery, physical host timing and analog/pad effects are outside this theorem.
 No whole-L5b or Phase 4 completion is claimed. [Scope and reproduction](reports/PHASE4_SPI_TRANSACTIONS.md).
+
+### December 6 source review and proof simplification
+
+The [lane review](reports/PHASE4_LANE_CONSTANT_REVIEW.md) explains five baseline
+zero directions, leaving 672; the [full-pin review](reports/PHASE4_FULL_PIN_CONSTANT_REVIEW.md)
+explains 36, leaving 1,437. The original raw hashes, counters and denominators
+remain. These are conditional source/evidence explanations, not additional hits,
+formal closure or whole-chip/per-instance coverage.
+
+The [native EVENT projection lemma](reports/PHASE4_I2C_EVENT_PROJECTION.md)
+proves exact compiled-L0 equivalence after removing only I0 EVENT timestamp
+bits 14:0, with shared legal static-fabric release and other corresponding
+inputs. Both polarity covers and both semantic fault controls pass. It proves
+neither raw wire framing nor first-address ACK delivery. The integration draft
+has no accepted safety receipt and remains outside required CI. No compiler
+composition flag or L5b exit item is promoted by this result.
+
+### December 6 directed configuration and guard evidence
+
+[Native configuration coverage](reports/PHASE4_CONFIG_COVERAGE.md) adds checked
+Icarus/Verilator observations on unchanged RTL: 871 full, 237 lean and 462
+separate chip native-group zero directions now hit. Rows have distinct
+inventories and cannot be pooled; wildcard groups imply no per-unit coverage.
+Component explanations remain distinct from hits. Inactive-unit register/cache
+and bank-isolation checks imply no protocol-waveform or physical timing claim.
+
+[Guard completion](reports/PHASE4_I2C_GUARD_COMPLETION.md) proves the compiled
+lean period-two TX returns idle after nine pulses, given one supplied command.
+[Driver monitor](reports/PHASE4_I2C_DRIVER_MONITOR.md) proves only the exact
+first-address driver's pause-aware helper relationship. Both have actual fault
+counterexamples. Neither proves native first-address command delivery, later
+I2C behavior, compiler composition flags or a whole Phase 4 gate.
+
+### December 6 first-address integration acceptance
+
+The [source-bound first-address theorem](reports/PHASE4_I2C_FIRST_ADDRESS.md)
+now passes unbounded k-induction with three covers and three real fault/VCD
+controls. Its 65 inputs, logs and witnesses match current sources. Under the
+named static configuration, >=40-clock START hold and >=4-clock data phases,
+raw START/address RX and actual producer release, compiled L0/full fabric and
+native guard establish matching ACK-command availability within nine observer
+clocks, with nonmatching-prefix rejection. EVENT projection and CTRL-only L1
+reduction are checked prerequisites; guard feedback is direct, without the
+pad-owner mux. U0 ACK consumption/waveform and later reads/memory/recovery are
+outside the endpoint. This supersedes the earlier unaccepted first-address
+status; neither full compiler-composition flag nor the L5b gate is closed.
+
+### December 6 continuation: cold reply, finite ACK wire and RX coverage
+
+The [cold native L1 theorem](reports/PHASE4_I2C_FIRST_CACHED_REPLY.md) proves
+immediate CTRL/direction takes and the first cached DATA00FF read response with
+arbitrary gaps/monotone release. Its endpoint precedes SRAM access; later always-
+running routine behavior is outside it. Three
+[actual-L1 wire traces](reports/PHASE4_I2C_ACK_WITNESS.md) independently decode
+write/read ACK and nonmatching NACK, native command consumption/release and own-
+ACK suppression. These are finite witnesses, not symbolic ACK safety acceptance.
+
+The [lean-state invariant](reports/PHASE4_LEAN_DISABLED_STATE.md) proves five
+native disabled carrier/PULSE states remain zero after reset under arbitrary
+inputs. Its 94 exact lean counter explanations are distinct from exercised hits.
+[Checked 16-bit RX](reports/PHASE4_RX_WORD_COVERAGE.md) adds 60 full/66 lean
+observations beyond configuration runs. The [pad-input union](reports/PHASE4_PAD_INPUT_COVERAGE.md)
+adds another 32 full/34 lean observations. [RX length override checks](reports/PHASE4_RX_LENGTH_COVERAGE.md)
+add 20 full/20 lean. Exact source/proof/observation accounting
+leaves 454 full and 249 lean directions unresolved. Original counters and source-
+line receipt remain; no chip/per-unit, physical or whole Phase 4 closure claim.
+
+The [chip aggregate review](reports/PHASE4_CHIP_STATE_REVIEW.md) separately
+matches 94 still-zero native-group records to the proved lean specialization
+and checked chip parameters/reset. Each wildcard record is counted once; no
+per-instance exercised coverage is inferred. Original chip totals stay 26,312
+records and 3,800 zeros: 462 observed, 94 aggregate explanations, 3,244 unreviewed.
+
+The [first native ACK command consumption](reports/PHASE4_I2C_FIRST_COMMAND.md)
+now has an unbounded conditional induction proof, all three endpoint covers and
+blocked/wrong-command/missing-release FAIL witnesses. It checks actual U0 take
+and L0 producer release, ending before wire ACK; the listed START/clock/static
+configuration/cold-boundary and direct-feedback limits remain explicit. It does
+not close whole I2C/L5b. [All RX SETN encodings](reports/PHASE4_RX_LENGTH_COVERAGE.md)
+and [wide lane payloads](reports/PHASE4_LANE_PAYLOAD_COVERAGE.md) add directly
+observed component coverage with original denominators retained; chip groups
+receive no inferred credit.
+
+The [cold cached read-command proof](reports/PHASE4_I2C_FIRST_READ_COMMAND.md)
+checks real DATA70FF admission/release through L0/full fabric/native U0 TX under
+its explicit cold-boundary/timing premises. It has unbounded induction, endpoint
+covers and blocked/corrupted-forward/missing-release controls; it stops before
+read-byte transmission or later memory/recovery. Direct [chip lane-store writes](reports/PHASE4_CHIP_LANE_CONFIG_COVERAGE.md)
+add 553 aggregate observed directions; 2,691 chip-group records remain unreviewed.
+No per-instance multiplier or component-coverage transfer is applied.
+
+The [conditional first wire-ACK theorem](reports/PHASE4_I2C_FIRST_ACK_RELEASE.md)
+now proves native START/address-to-ACK setup/hold/release and own-ACK suppression
+with unbounded k-induction, all three independently decoded endpoint covers and
+real suppressed-ACK, own-ACK-publication and corrupted-forward FAIL witnesses.
+Its 73 inputs and artifacts were independently checked. It retains the proved
+cold-L1 interface reduction, static configuration, explicit START/clock timing
+and direct guard-feedback premises; no complete owner mux, read-byte completion,
+later SRAM/transactions/recovery, unrestricted I2C or whole L5b claim is made.
+
+The [exact chip lean constant review](reports/PHASE4_CHIP_LEAN_CONSTANT_REVIEW.md)
+accounts for 695 additional aggregate zero directions through checked mask,
+cache/parameter wiring and exact metadata (one explicit specialization-page
+alias). These are source explanations, not new exercised hits or per-instance
+coverage. Together with 1,015 direct observations and 94 separate proof-state
+explanations, 1,996 original chip zero directions remain unreviewed.
+
+December 7 continuation: the conditional [cold first read-byte theorem](reports/PHASE4_I2C_FIRST_READ_BYTE.md)
+passes unbounded safety, decoded read/write/nonmatch covers and actual fault
+controls through initial FF-byte tail release. It retains the cold-L1 reduction
+and direct guard; controller ACK/NACK, later SRAM/queued/warm/repeated/recovery
+and full owner-mux composition remain open. No complete I2C/L5b claim follows.
+The [all-port tap campaign](reports/PHASE4_CHIP_TAP_SATURATION.md) passes both native simulators and adds 550 exact
+chip observations. Current chip union: 1,565 observed, 695 source explanations,
+94 proof explanations, 1,446 unreviewed of 3,800 original zeros. No source/proof
+explanation is counted as an exercised direction. Phase 4 remains 3/9.
+
+The subsequent [native pad-owner extension](reports/PHASE4_I2C_READ_PAD_OWNERS.md)
+passes unbounded safety (46.519 s), complete read cover (89.261 s, step 204) and
+actual stolen-owner FAIL/VCD (20.478 s). Independent decoding checks the FF byte
+and actual owner/level/OE/feedback samples. This closes the direct-feedback mux
+gap for that cold prefix only; controller responses, later data/memory/queued/
+warm/repeated/recovery obligations and whole I2C/L5b remain open.
+
+December 7 lane closure: the [exact native lane baseline review](reports/PHASE4_LANE_SLOT_COVERAGE.md)
+now exercises 672 of its 677 original zero directions, retains five checked
+source/fixture explanations and leaves zero unresolved. Both simulators pass
+all-slot fields/conditions, wide native SRAM routines, urgent preemption,
+GETK/LDIH, busy-CALL and reset checks. These component observations do not
+transfer to chip wildcard groups. Full/lean/chip and protocol-matrix review
+remain open; Phase 4 remains 3/9.
+
+The subsequent [wide timed SHIFT prefix/restart campaign](reports/PHASE4_LONG_PERIOD_COVERAGE.md)
+passes all sixteen native cases, adding four full and 78 lean directions. The
+exact full/lean/chip unresolved totals are now 346/171/1,446; lane baseline review
+is complete. Original counters and separate source/proof explanations remain.
+Finite prefixes/restarts are not a complete long-duration waveform theorem.
+
+[Finite actual-L1 cold-read evidence](reports/PHASE4_I2C_NATIVE_READ_WITNESS.md) now
+independently decodes the full FF byte, real owner routing and exact native SRAM
+returns through advance_read completion (pointer 1/cache FF/M_WAIT). This uses
+actual compiled L1, but is a fixed finite witness, not unbounded native-L1
+acceptance or later/controller/recovery composition. L5b remains open.
+
+[Wide native BITSYNC frames](reports/PHASE4_BS_WIDE_COVERAGE.md) pass sixteen
+native cases and add 118 full-unit observations. Full now has 1,209 exercised
+original zeros, 36 source explanations and 228 unresolved. Frames complete up
+to 2,047 bits with exact DATA/verdict/clocks; this is general primitive coverage,
+not expanded CAN or a whole functional/matrix gate claim.

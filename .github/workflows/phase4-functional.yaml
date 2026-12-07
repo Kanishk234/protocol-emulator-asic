@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes]
+        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -60,6 +60,19 @@ jobs:
           export TRIPWIRE_I2C_STANDARD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/standard.json"
           export TRIPWIRE_HOST_EXTREMES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_HOST_TRANSACTIONS_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/transactions.json"
+          export TRIPWIRE_PIN_CONFIG_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_CHIP_CONFIG_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_RX_WORD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/rx-words"
+          export TRIPWIRE_PAD_INPUT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_RX_LENGTH_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/rx-lengths"
+          export TRIPWIRE_LANE_PAYLOAD_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_CHIP_LANE_CONFIG_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_TIMER_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/full-timers"
+          export TRIPWIRE_TAP_SATURATION_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_LANE_SLOT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_LONG_PERIOD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/long-period"
+          export TRIPWIRE_BS_WIDE_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/bs-wide"
+          PIN_FULL=1
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
           if [ "$BLOCK" = rotation ]; then
@@ -89,26 +102,145 @@ jobs:
             TEST_DIRECTORY=host
             TEST_MODULE=test_readback_extremes,test_transactions
           fi
+          if [ "$BLOCK" = pin_config_full ] || [ "$BLOCK" = pin_config_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_config_boundaries
+            if [ "$BLOCK" = pin_config_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = chip_config ]; then
+            TEST_DIRECTORY=chip
+            TEST_MODULE=test_chip_config_boundaries
+          fi
+          if [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_rx_words
+            if [ "$BLOCK" = rx_words_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = pad_inputs_full ] || [ "$BLOCK" = pad_inputs_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_pad_inputs
+            if [ "$BLOCK" = pad_inputs_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_rx_lengths
+            if [ "$BLOCK" = rx_lengths_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = lane_payloads ]; then
+            TEST_DIRECTORY=lane
+            TEST_MODULE=test_lane_payloads
+          fi
+          if [ "$BLOCK" = chip_lane_config ]; then
+            TEST_DIRECTORY=chip
+            TEST_MODULE=test_chip_lane_config
+          fi
+          if [ "$BLOCK" = full_timers ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_timer_boundaries
+          fi
+          if [ "$BLOCK" = chip_tap ]; then
+            TEST_DIRECTORY=chip
+            TEST_MODULE=test_chip_tap_saturation
+          fi
+          if [ "$BLOCK" = lane_slot_fields ]; then
+            TEST_DIRECTORY=lane
+            TEST_MODULE=test_lane_slot_fields
+          fi
+          if [ "$BLOCK" = long_period_full ] || [ "$BLOCK" = long_period_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_long_periods
+            if [ "$BLOCK" = long_period_lean ]; then PIN_FULL=0; fi
+          fi
+          if [ "$BLOCK" = bs_wide ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_bs_wide_frames
+          fi
           COVERAGE_ARGS=()
           if [ "$BLOCK" = host_extremes ] && [ "$SIMULATOR" = verilator ]; then
             COVERAGE_ARGS+=(EXTRA_ARGS=--coverage)
+          fi
+          if [ "$SIMULATOR" = verilator ] && { [ "$BLOCK" = pin_config_full ] || [ "$BLOCK" = pin_config_lean ] || [ "$BLOCK" = chip_config ] || [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ] || [ "$BLOCK" = pad_inputs_full ] || [ "$BLOCK" = pad_inputs_lean ] || [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ] || [ "$BLOCK" = lane_payloads ] || [ "$BLOCK" = chip_lane_config ] || [ "$BLOCK" = full_timers ] || [ "$BLOCK" = chip_tap ] || [ "$BLOCK" = lane_slot_fields ] || [ "$BLOCK" = long_period_full ] || [ "$BLOCK" = long_period_lean ] || [ "$BLOCK" = bs_wide ]; }; then
+            export EXTRA_ARGS=--coverage
           fi
           trap 'tail -n 80 build/phase4-functional/run.log' ERR
           if [ "$SIMULATOR" = icarus ]; then
             test "$(command -v iverilog)" = /usr/bin/iverilog
             test "$(command -v vvp)" = /usr/bin/vvp
           fi
-          make -C "test_internal/$TEST_DIRECTORY" "SIM=$SIMULATOR" FULL=1 \
+          make -C "test_internal/$TEST_DIRECTORY" "SIM=$SIMULATOR" "FULL=$PIN_FULL" \
             "${COVERAGE_ARGS[@]}" \
             "COCOTB_TEST_MODULES=$TEST_MODULE" \
             "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
             "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \
             > build/phase4-functional/run.log 2>&1
-          if [ "$BLOCK" != pad_reset ]; then test -s "$FUNCTIONAL_COVERAGE_JSON"; fi
+          if [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ]; then
+            test -s "$TRIPWIRE_RX_WORD_RESULT-order0.json"
+            test -s "$TRIPWIRE_RX_WORD_RESULT-order1.json"
+          elif [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ]; then
+            test -s "$TRIPWIRE_RX_LENGTH_RESULT-order0.json"
+            test -s "$TRIPWIRE_RX_LENGTH_RESULT-order1.json"
+          elif [ "$BLOCK" = long_period_full ] || [ "$BLOCK" = long_period_lean ]; then
+            for period_value in 16777215 16776960 11184810 5592405; do
+              test -s "$TRIPWIRE_LONG_PERIOD_RESULT-$period_value.json"
+            done
+          elif [ "$BLOCK" = bs_wide ]; then
+            for wide_case in n2047-setn0 n1365-setn5 n682-setn10 n31-setn31; do
+              for bit_order in 0 1; do
+                test -s "$TRIPWIRE_BS_WIDE_RESULT-$wide_case-order$bit_order.json"
+              done
+            done
+          elif [ "$BLOCK" = full_timers ]; then
+            for timer_case in carrier16777215 carrier11184810 carrier5592405 carrier512 pulse4095 pulse4094 pulse2730; do
+              test -s "$TRIPWIRE_TIMER_RESULT-$timer_case.json"
+            done
+          elif [ "$BLOCK" != pad_reset ]; then
+            test -s "$FUNCTIONAL_COVERAGE_JSON"
+          fi
+          if [ "$BLOCK" = lane_slot_fields ]; then
+            test -s "$TRIPWIRE_LANE_SLOT_RESULT-routines.json"
+          fi
           test -s "$GITHUB_WORKSPACE/build/phase4-functional/results.xml"
           if [ "$BLOCK" = i2c_arbitration ]; then
             test -s "$TRIPWIRE_I2C_NORMAL_RESULT"
             test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
+          fi
+          if [ "$SIMULATOR" = verilator ]; then
+            if [ "$BLOCK" = bs_wide ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/bs-wide.dat
+            fi
+            if [ "$BLOCK" = long_period_full ] || [ "$BLOCK" = long_period_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/long-period.dat
+            fi
+            if [ "$BLOCK" = lane_slot_fields ]; then
+              mv test_internal/lane/coverage.dat build/phase4-functional/lane-slot-fields.dat
+            fi
+            if [ "$BLOCK" = chip_tap ]; then
+              mv test_internal/chip/coverage.dat build/phase4-functional/chip-tap.dat
+            fi
+            if [ "$BLOCK" = full_timers ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/full-timers.dat
+            fi
+            if [ "$BLOCK" = chip_lane_config ]; then
+              mv test_internal/chip/coverage.dat build/phase4-functional/chip-lane-config.dat
+            fi
+            if [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/rx-lengths.dat
+            fi
+            if [ "$BLOCK" = lane_payloads ]; then
+              mv test_internal/lane/coverage.dat build/phase4-functional/lane-payloads.dat
+            fi
+            if [ "$BLOCK" = pad_inputs_full ] || [ "$BLOCK" = pad_inputs_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/pad-inputs.dat
+            fi
+            if [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/rx-words.dat
+            fi
+            if [ "$BLOCK" = pin_config_full ] || [ "$BLOCK" = pin_config_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/pin-config.dat
+            fi
+            if [ "$BLOCK" = chip_config ]; then
+              mv test_internal/chip/coverage.dat build/phase4-functional/chip-config.dat
+            fi
           fi
           if [ "$BLOCK" = host_extremes ]; then
             test -s "$TRIPWIRE_HOST_TRANSACTIONS_RESULT"
@@ -123,10 +255,28 @@ jobs:
           name: phase4-functional-${{ matrix.block }}-${{ matrix.simulator }}
           path: |
             build/phase4-functional/coverage.json
+            build/phase4-functional/coverage.json-routines.json
+            build/phase4-functional/lane-slot-fields.dat
+            build/phase4-functional/long-period*.json
+            build/phase4-functional/long-period.dat
+            build/phase4-functional/bs-wide*.json
+            build/phase4-functional/bs-wide.dat
             build/phase4-functional/normal.json
             build/phase4-functional/standard.json
             build/phase4-functional/transactions.json
+            build/phase4-functional/chip-tap.dat
             build/phase4-functional/host-directed.dat
+            build/phase4-functional/pin-config.dat
+            build/phase4-functional/chip-config.dat
+            build/phase4-functional/rx-lengths.dat
+            build/phase4-functional/rx-lengths-order*.json
+            build/phase4-functional/full-timers.dat
+            build/phase4-functional/full-timers-*.json
+            build/phase4-functional/chip-lane-config.dat
+            build/phase4-functional/lane-payloads.dat
+            build/phase4-functional/pad-inputs.dat
+            build/phase4-functional/rx-words.dat
+            build/phase4-functional/rx-words-order*.json
             build/phase4-functional/results.xml
             build/phase4-functional/run.log
             build/phase4-functional/model.xml

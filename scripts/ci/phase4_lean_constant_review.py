@@ -66,8 +66,55 @@ def rules():
     for name in tx_fields:
         if unit.count(f'.{name} ({name})') != 1:
             raise ValueError('Review changed TX optional field connection')
+
+    # Review only combinational consequences of the existing FULL=0 mask and
+    # literal feature gates. State such as pt/ps/ct/cph is deliberately absent.
+    tx = (ROOT / 'src/trw_pin_tx.v').read_text()
+    compact_tx = re.sub(r'\s+', '', tx)
+    compact_unit = re.sub(r'\s+', '', unit)
+    compact_bench = re.sub(r'\s+', '', bench)
+    tx_anchors = [
+        'parameter FULL = 0,',
+        'wire m_pulse = (FULL != 0) && (txmode == `TRW_PCE_TXMODE_PULSE);',
+        'wire car_on = (FULL != 0) && carrier_active;',
+        'wire car_out_on = (FULL != 0) && carrier_active_q;',
+        "wire cph_next = (!car_on || !nlvx[0] || !lvx) ? 1'b0 : (ct[24:9] == 16'd0) ? !cph : cph;",
+        'wire pl_first = p_bit ? sym1_first : sym0_first;',
+        'wire [11:0] p_t1 = p_bit ? sym1_t1 : sym0_t1;',
+        'wire [11:0] p_t2 = p_bit ? sym1_t2 : sym0_t2;',
+        'wire [11:0] p_tn = pl_ph ? p_t2 : p_t1;',
+        "wire p_t2one = (p_t2 == 12'd0) || ((p_t2 == 12'd1) && (presc == 8'd0));",
+        "wire p_tail = m_pulse && p_act && !pl_ph && (rem == 5'd0);",
+        "wire p_lastb = m_pulse && fire && pl_ph && (rem == 5'd1);",
+        "wire pb1 = m_pulse && fire && !pl_ph && (rem != 5'd0);",
+        'wire pb2 = m_pulse && fire && pl_ph;',
+        "wire pb_end = m_pulse && fire && !pl_ph && (rem == 5'd0);",
+    ]
+    for anchor in tx_anchors:
+        if compact_tx.count(re.sub(r'\s+', '', anchor)) != 1:
+            raise ValueError('Review changed lean combinational TX expression: ' + anchor)
+    unit_anchors = [
+        'wire bs_on = USE_BITSYNC_ACTIVE ? bitsync_active : (FULL != 0) '
+        '&& (txmode == `TRW_PCE_TXMODE_BITSYNC) && (rxmode == `TRW_PCE_RXMODE_BITSYNC);',
+        'wire se0 = bs_on && se0_b;',
+    ]
+    for anchor in unit_anchors:
+        if compact_unit.count(re.sub(r'\s+', '', anchor)) != 1:
+            raise ValueError('Review changed lean combinational unit expression: ' + anchor)
+    if (compact_bench.count('wirebitsync_next=(FULL!=0)&&') != 1
+            or compact_bench.count('.bitsync_next(bitsync_next)') != 1):
+        raise ValueError('Review changed FULL-gated next-mode connection')
+    derived = {
+        'tx': {name: dict(width=width, value=value) for name, width, value in [
+            ('m_pulse', 1, 0), ('car_on', 1, 0), ('car_out_on', 1, 0),
+            ('g_level_cache.cph_next', 1, 0), ('pl_first', 1, 0),
+            ('p_t1', 12, 0), ('p_t2', 12, 0), ('p_tn', 12, 0),
+            ('p_t2one', 1, 1), ('p_tail', 1, 0), ('p_lastb', 1, 0),
+            ('pb1', 1, 0), ('pb2', 1, 0), ('pb_end', 1, 0)]},
+        'unit': {name: dict(width=1, value=0) for name in ['bs_on', 'se0', 'bitsync_next']},
+    }
     return dict(core_mask=core, optional_widths=widths, no_bitsync_ties=ties,
-                tx_optional_fields=sorted(tx_fields))
+                tx_optional_fields=sorted(tx_fields), derived_constants=derived)
 
 
 def classify(metadata, reviewed):
@@ -76,7 +123,7 @@ def classify(metadata, reviewed):
     if scope is None:
         return 'unresolved'
     signal = metadata['o'].rsplit(':', 1)[0]
-    match = re.fullmatch(r'(\w+)(?:\[(\d+)\])?', signal)
+    match = re.fullmatch(r'([\w.]+)(?:\[(\d+)\])?', signal)
     if not match:
         return 'unresolved'
     name, index = match[1], int(match[2] or 0)
@@ -90,6 +137,9 @@ def classify(metadata, reviewed):
             return 'disabled_cached_feature'
     if scope == 'unit' and index < reviewed['no_bitsync_ties'].get(name, 0):
         return 'explicit_no_bitsync_output'
+    derived = reviewed['derived_constants'].get(scope, {}).get(name)
+    if derived and index < derived['width']:
+        return 'disabled_feature_expression'
     return 'unresolved'
 
 
@@ -132,7 +182,8 @@ def main(recorded_root=ROOT):
         raw_sha256=sha(path), recorded_source_root=str(recorded_root),
         scope='Source-derived constants in the exact integrated FULL=0 pin baseline only. '
         'Optional cfg fields are physically masked; cached feature flags and no-BITSYNC '
-        'outputs have explicit constant branches. No counters removed or credited as hits. '
+        'outputs have explicit constant branches; reviewed combinational feature expressions '
+        'follow those masks and literal FULL gates. No counters removed or credited as hits. '
         'Timers, other state and every unreviewed signal remain unresolved. '
         'Not a formal proof, full-unit/physical-instance closure or whole Phase 4 pass.',
         phase4_gate_complete=False)

@@ -1,32 +1,114 @@
 # Phase 4 freeze readiness
 
-The hardware remains qualified by official main run 47246278170. Phase 4 is
-still open. Verification and firmware changes in this phase have not changed
-RTL, SRAM/clock/pin configuration, tile size or official workflows.
+Phase 4 remains **3/9 exit gates complete**. This report describes the current
+local checkpoint; it does not authorize freeze or publication.
 
-| Exit item | Current evidence | Remaining acceptance |
-|---|---|---|
-| CAN scope | D-197 approved | Complete |
-| Long lockstep | 100 million compared clocks, run 47367321046 | Complete on unchanged campaign inputs |
-| Reaction and isolation | Approved conditional properties, run 47422478258 | Complete within D-199/D-200 premises |
-| Program proofs | Default 8N1 receive composition; native SPI and I2C lemmas | Finish SPI/I2C wire/program composition and compiler-bound comparisons; keep new 8E1 scope separate |
-| Coverage | 99.70% source lines; lane/channel/pin/rotation bins; accepted finite firmware matrices; host/pad-owner zero-counter review | Finish chip, full/lean pin-unit and lane toggle review and the wider protocol matrix audit |
-| Freeze revision CI | All seven push workflows pass at 71a7200; nightly passes at 7defd5d on unchanged campaign inputs; new coverage changes need CI | Select the final revision after verification closes, and require every listed workflow plus Basys 3 on that same revision |
-| Official freeze GDS and area | Prior physical baseline remains valid | Manually run the unchanged official flow on the chosen freeze revision; record final AREA row and job duration |
-| Tag and release | Not published | Publish freeze-rtl and matching GDS assets only after all required checks pass |
-| Viewer | Previous qualified design available | Confirm Pages displays the frozen revision |
+| Exit gate | Current status |
+|---|---|
+| Expanded CAN decision | Complete: approved D-197 deferral |
+| Program-specific L5b proofs/compiler comparison | Open: conditional UART/SPI evidence; I2C first-address, ACK-command consumption and cached-read admission accepted locally. Conditional first wire ACK accepted locally; read-byte/later transaction/memory/recovery composition remains open |
+| Functional coverage/matrix | Open: latest exact native reviews below; wider rate/error matrix gaps remain |
+| 100 million compared clocks | Complete: run 47367321046 and source-bound receipt |
+| Reaction/isolation properties | Complete under approved D-199/D-200 premises: run 47422478258 |
+| One freeze revision with required CI/Basys 3 | Open |
+| Official freeze GDS within six hours/final AREA | Open |
+| freeze-rtl tag/release artifacts | Open |
+| Frozen Pages/viewer | Open |
 
-The next physical run belongs after the proof and coverage work. A passing local
-proof, decoder or gate simulation does not replace extracted setup/hold,
-electrical, antenna, DRC, LVS or Tiny Tapeout precheck acceptance.
+## Current coverage evidence
 
-Before freezing, compare the physical input manifest with the qualified one.
-If a verification-found bug requires RTL or configuration changes, log the bug
-and decision, make one hardware change per qualification, and recheck affected
-firmware/proof evidence. No speculative hardware improvement is required by the
-current firmware experiments.
+The original combined line result remains **984/987 = 99.70%**, with all three
+line gaps explained. It is not the entire functional/toggle coverage gate.
+Original counters and denominators remain intact.
 
-The [session handoff](../HANDOFF.md) records the new two-byte SPI and first-address
-I2C proofs, nine-clock ACK window, directed host coverage, firmware timing fixes
-and the final qualified replay passing 35/35. These narrow evidence additions
-do not close any compound exit item: Phase 4 remains **3/9**.
+| Scope | Latest exact review |
+|---|---|
+| Full pin component | 1,473 original zeros: 1,209 directly observed, 36 source explanations, **228 unresolved** |
+| Lean pin component | 1,395 original zeros: 435 directly observed, 695 source and 94 separate proof explanations, **171 unresolved** |
+| Lane component | 677 original zeros: 672 directly observed, five source explanations, **0 unresolved** |
+| Chip native groups | 3,800 original zeros: 1,565 directly observed, 94 aggregate proof and 695 source explanations, **1,446 unreviewed** |
+
+Sources: [RX length union](PHASE4_RX_LENGTH_COVERAGE.md),
+[all-slot lane payload checks](PHASE4_LANE_PAYLOAD_COVERAGE.md),
+[direct chip lane-store union](PHASE4_CHIP_LANE_CONFIG_COVERAGE.md), and
+[chip lean constant review](PHASE4_CHIP_LEAN_CONSTANT_REVIEW.md), plus
+[all-port tap saturation](PHASE4_CHIP_TAP_SATURATION.md).
+Each chip wildcard record is counted once. Component observations do not imply
+per-chip-instance coverage; source/proof explanations are not exercised hits.
+The [protocol-matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) still identifies
+unaccepted 1 MHz controller arbitration and SPI flash maximum-rate evidence,
+plus remaining explicit rate/error mapping. The accepted 35-case expanded I2C
+matrix and its exact qualified replay remain valid and were not repeated.
+
+## Program proofs
+
+The [first-address theorem](PHASE4_I2C_FIRST_ADDRESS.md) checks native RX,
+producer release, compiled L0/full fabric and guard through command visibility.
+The [first-command theorem](PHASE4_I2C_FIRST_COMMAND.md) extends to actual U0
+consumption/producer release. The [cold-read theorem](PHASE4_I2C_FIRST_READ_COMMAND.md)
+checks the initial cached DATA70FF entering native TX. Each has unbounded
+safety, endpoint covers, real fault witnesses and explicit premises.
+
+The [conditional first wire-ACK theorem](PHASE4_I2C_FIRST_ACK_RELEASE.md)
+now passes unbounded safety, decoded covers and real fault controls. Later read-byte
+transmission, queued replies, SRAM operations, repeated/warm transactions and
+recovery remain unproved. The cold-L1 boundary, static configuration/owners,
+digital timing premises and direct guard-feedback limit remain explicit.
+Neither compiler-composition flag is promoted. UART's separate 8E1 image is
+outside the default conditional 8N1 theorem; scoped SPI evidence does not imply
+unrestricted partial-transfer recovery or arbitrary zero-gap conformance.
+
+## Validation and publication
+
+**593 helper/model tests pass** at this checkpoint. Repository audit, workflow
+YAML/shell syntax and whitespace checks pass. Our separate functional workflow
+has 46 jobs; accepted new formal scripts are in our separate formal workflow.
+These changes remain local and require publication plus fresh remote CI.
+Published main is d1bfc16, whose seven push workflows and nightly are green;
+those passes do not validate the local additions.
+
+Qualified hardware/physical inputs and all protected official workflow jobs are
+unchanged. Official GDS 47246278170 at physical source aa4a243 retains the
+reported +0.359268 ns slow setup reserve and +0.146526905867 ns fast hold slack
+under the documented SRAM/Magic qualification policy. No new GDS, freeze tag,
+release, viewer or real-hardware claim is made. Hardcaml remains deferred D-201.
+
+### December 7 evidence extension
+
+The conditional [cold first read-byte theorem](PHASE4_I2C_FIRST_READ_BYTE.md)
+passes native safety, decoded covers and fault controls through the initial FF
+byte's release, before controller ACK/NACK. Later response/memory/recovery and
+full owner-mux composition remain open. Program-proof gate stays open.
+
+[Tap-counter traffic](PHASE4_CHIP_TAP_SATURATION.md) adds 550 direct chip
+observations: the current union observes 1,565 original zeros; 695 source and 94
+proof explanations leave 1,446 chip directions unreviewed. Full/lean/lane remain
+350/249/338 unresolved. Functional matrix review remains open. Phase 4 is 3/9.
+
+The subsequent [native pad-owner extension](PHASE4_I2C_READ_PAD_OWNERS.md)
+passes unbounded safety (46.519 s), complete read cover (89.261 s, step 204) and
+actual stolen-owner FAIL/VCD (20.478 s). Independent decoding checks the FF byte
+and actual owner/level/OE/feedback samples. This closes the direct-feedback mux
+gap for that cold prefix only; controller responses, later data/memory/queued/
+warm/repeated/recovery obligations and whole I2C/L5b remain open.
+
+The subsequent [lane baseline review](PHASE4_LANE_SLOT_COVERAGE.md) closes all
+338 previously unresolved lane directions with checked native traffic on both
+simulators. Lane totals are now 672 exercised original zeros plus five retained
+source/fixture explanations. No chip transfer or whole functional gate follows.
+
+Latest pin extension: [wide timed SHIFT prefix/restart checks](PHASE4_LONG_PERIOD_COVERAGE.md)
+pass all sixteen native cases and add four full/78 lean directions. Current
+full/lean/chip unresolved totals are 346/171/1,446; lane is independently complete.
+This finite-prefix evidence does not establish complete long-burst duration.
+
+### Confirmed hardware blocker — concurrent RX event reset/sample
+
+The qualified ordinary RX can retain stale phase1 on an EV_RESET concurrent
+with a non-completing sample, missing the next expected word. P8/P38 require
+phase0 restart. [BUGS](../BUGS.md) records the legal pin reproducer and the
+[isolated fix](patches/rx_event_phase_reset.patch). The original qualified source
+and GDS remain unchanged and do not contain the fix. Default I2C's stable-B
+event premise excludes this case, but general primitive freeze is blocked.
+Candidate validation and fresh affected verification/qualification must precede
+adoption and freeze. No existing receipt is relabeled as fixed-hardware evidence.

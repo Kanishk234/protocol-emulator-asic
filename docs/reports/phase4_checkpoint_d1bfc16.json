@@ -1,0 +1,72 @@
+{
+  "source_commit": "d1bfc1632f0917551f618b09a70f345f47e62845",
+  "all_listed_success": true,
+  "phase4_gate_complete": false,
+  "scope": "All seven push workflows plus nightly pass at published d1bfc16. Does not accept subsequent local changes or freeze GDS/Basys.",
+  "runs": [
+    {
+      "conclusion": "success",
+      "databaseId": 47672397838,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "nightly",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47672397838"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504593,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "docs",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504593"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504524,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "lint",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504524"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504596,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "repo-audit",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504596"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504580,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "formal",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504580"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504614,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "unit",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504614"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504522,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "phase4-functional",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504522"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47602504582,
+      "headSha": "d1bfc1632f0917551f618b09a70f345f47e62845",
+      "name": "test",
+      "status": "completed",
+      "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504582"
+    }
+  ]
+}

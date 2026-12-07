@@ -1,0 +1,83 @@
+{
+  "full": {
+    "native_direction_points": 7426,
+    "baseline_zero_directions": 1473,
+    "previously_zero_now_observed": 43,
+    "still_zero_in_both": 1430,
+    "observed_by_file": {
+      "src/trw_pin_cfg.v": 2,
+      "src/trw_pin_io.v": 21,
+      "src/trw_pin_unit.v": 20
+    },
+    "classifications": {
+      "observed_config": 871,
+      "observed_pad_additional": 32,
+      "observed_rx_additional": 60,
+      "source_explanation": 36,
+      "unresolved": 474
+    },
+    "observed_union": 963,
+    "remaining_unresolved": 474
+  },
+  "lean": {
+    "native_direction_points": 4404,
+    "baseline_zero_directions": 1395,
+    "previously_zero_now_observed": 45,
+    "still_zero_in_both": 1350,
+    "observed_by_file": {
+      "src/trw_pin_cfg.v": 2,
+      "src/trw_pin_io.v": 22,
+      "src/trw_pin_unit.v": 21
+    },
+    "classifications": {
+      "observed_config": 237,
+      "observed_pad_additional": 34,
+      "observed_rx_additional": 66,
+      "proved_disabled_state": 94,
+      "source_explanation": 695,
+      "unresolved": 269
+    },
+    "observed_union": 337,
+    "remaining_unresolved": 269
+  },
+  "source_sha256": {
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+    "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f"
+  },
+  "artifact_sha256": {
+    "build/phase4-pad-inputs/full-icarus.xml": "5e021c9a4a0c915692b7dbe726cc83eedfeda2a8a8097cbcfeab72216410ba5d",
+    "build/phase4-pad-inputs/full-icarus.json": "025f161aaa3dde97176e5f0bb54c3049708fc961d7f277e9071621254d060dae",
+    "build/phase4-pad-inputs/full-verilator.xml": "78963621252076b943137e28342645b1707d12e243e6fae4d4c2ead4c0f845c6",
+    "build/phase4-pad-inputs/full-verilator.json": "54cdc04e2c32fcd28553cc1c5130a95f624e63f6c42d71185ec386368a161723",
+    "build/phase4-coverage/pin-full.dat": "6e7949c92da6d9d7d5b39fbdf31df0d8429cb8545de34caa4d9d3e2442580d1d",
+    "build/phase4-pin-config/full.dat": "b497806d3ea585cd8ed941ad7e6616fecb27364d2f2e634ed494a4d7b8a1285c",
+    "build/phase4-rx-words/full.dat": "17b1301822dda65959dd102cf5fdace232ce96894ecfae358cbe62b244af2770",
+    "build/phase4-pad-inputs/full.dat": "22665cf32fceaac9c57b26b5901cf5c07c58112a3460130aa06dce2d3786a826",
+    "build/phase4-pad-inputs/lean-icarus.xml": "5646e5e8927d51604c6be6045f352e6aca8c910de4a9503584c572ca1f5cfbb5",
+    "build/phase4-pad-inputs/lean-icarus.json": "76bb891e8e120c2736ad04d33415289f34825b964cd3e3946afadc5057f85fa7",
+    "build/phase4-pad-inputs/lean-verilator.xml": "4ac8e1cb0e3fc42f060e9389acc111bffb43a72480c2e4398904393ebfb6ea86",
+    "build/phase4-pad-inputs/lean-verilator.json": "18aa9079c84d3c8047e4c66e2463b7d055f2727e2e217e9c982c3e5978e54809",
+    "build/phase4-coverage/pin-lean.dat": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+    "build/phase4-pin-config/lean.dat": "692be5d1b1cf95e72424ec855bbca4e0d894ff3eba98af27b475bf1e745791cd",
+    "build/phase4-rx-words/lean.dat": "83a8be430d971be1dd08185fcd8569a29105ad566898871f4b32ce776ae2d9c8",
+    "build/phase4-pad-inputs/lean.dat": "766f0a392ec5786efe88b1f474427f924579dad69ce2b0f51470403a6167a0b9"
+  },
+  "reviewer_sha256": "2a5638773efe9ccb68b4a695afe76955874f0fd82b175f894fbbb2a5daa71607",
+  "prior_review_sha256": "8db876bf1926f860e9a611371ce1a97b530cf833195c8a9ee5937789e15f87a3",
+  "verilator_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+  "phase4_gate_complete": false,
+  "scope": "Exact component inventories; disjoint configuration, RX and pad observations. Original raw counters retained. No chip-instance, protocol, physical timing or gate closure credit."
+}

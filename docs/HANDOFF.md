@@ -1,7 +1,217 @@
-# TRIPWIRE handoff — December 5, 2026
+# TRIPWIRE handoff — December 7, 2026
 
 Phase 4 is in progress: **3/9 exit items are complete**. Start with this file,
 the latest WORKLOG entry and `docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md`.
+
+## December 7 continuation
+
+**New confirmed blocker:** qualified ordinary RX has an EV_RESET/concurrent-sample
+two-phase-position bug. See [BUGS](BUGS.md) and the [isolated candidate patch](reports/patches/rx_event_phase_reset.patch).
+The synchronized-pin reproducer misses the next DATA word on qualified RTL.
+The candidate passes full/lean Icarus and native unbounded framing-bound proof
+plus covers/controls; wider regression/Verilator are in progress. Qualified
+`src/` remains unchanged. Default I2C's stable-B event qualification excludes
+this specific coincidence, but the general primitive must be fixed before
+freeze; a hardware fix needs fresh affected verification and qualification.
+
+Latest continuation: [wide native BITSYNC frames](reports/PHASE4_BS_WIDE_COVERAGE.md)
+pass all sixteen native cases, adding 118 full-pin directions. Full unresolved
+count is now **228**; lean171/chip1446 and completed lane review remain separate.
+Our separate functional workflow now includes 56 native jobs. Actual-L1 ROM
+lowering must elaborate deferred modules before `proc -norom`; its corrected
+research task runs under `build/formal_i2c_native_read_logic/`. No new unbounded
+acceptance follows from the earlier failed lowering attempt.
+
+Latest accepted coverage milestone: the [native lane baseline review](reports/PHASE4_LANE_SLOT_COVERAGE.md)
+is complete: 672 of 677 original zeros exercised, five source/fixture explanations,
+**zero unresolved lane directions**, original 4,670-point inventory retained.
+Both native simulators pass all-slot field/condition, SRAM/routine, preemption,
+GETK/LDIH and reset checks. Our separate functional workflow now has 54 jobs.
+[Wide timed SHIFT prefix/restart](reports/PHASE4_LONG_PERIOD_COVERAGE.md) adds four
+full and 78 lean observations. Full/lean/chip remainders are **346/171/1,446**. The overall coverage gate stays open.
+
+A [finite native-L1 cold-read witness](reports/PHASE4_I2C_NATIVE_READ_WITNESS.md)
+now passes complete decoded FF-byte/owner/SRAM checks with actual compiled L1.
+Its advance_read routine reads the next cache byte and returns (pointer 1/cache FF).
+It is finite evidence, not a replacement unbounded theorem. The separate formal
+workflow reproduces it; there are now six cold-I2C matrix jobs.
+
+Actual-L1 research: `scripts/formal_i2c_native_read.py` replaces the cold-interface
+reduction with the compiled native memory lane and exact one-clock SRAM ROM reads.
+It is a diagnostic, with no accepted theorem receipt or required CI task. Base
+checks alone do not establish unbounded safety. Review its current raw status
+under `build/formal_i2c_native_read/` before any rerun. The first three attempts
+ended ERROR after induction failures and witness-export sort errors. A separate
+`formal_i2c_native_read_logic.py` variant under `build/formal_i2c_native_read_logic/`
+tests literal-ROM combinational lowering; check its current status before acting. Existing accepted parent
+receipts remain unchanged and retain their stated cold-L1 reduction.
+
+**699 helper/model tests pass** against the restored, 521-blob-verified historical fixture.
+
+The [cold first read-byte proof](reports/PHASE4_I2C_FIRST_READ_BYTE.md) now passes
+unbounded safety, three independently decoded native covers and three actual
+fault controls. It reaches the initial cached FF byte and tail release before
+controller ACK/NACK. The [native four-unit pad-owner extension](reports/PHASE4_I2C_READ_PAD_OWNERS.md)
+also passes safety, completed decoded read cover and actual stolen-owner FAIL/VCD.
+SDA and guard feedback now traverse the real mux for this cold prefix; the proved
+cold-L1 reduction remains explicit. Later bytes/SRAM/queued/warm/repeated/recovery
+remain open; both full compiler-composition flags remain false.
+
+[All nine tap counters](reports/PHASE4_CHIP_TAP_SATURATION.md) saturate, clear and
+refill correctly on both simulators. The exact chip coverage union adds 550
+original zero directions: 1,565 now observed, 695 source explanations and 94
+separate proof explanations, leaving **1,446 unreviewed** of 3,800 original zeros.
+Full/lean/lane unresolved counts remain **350/249/338**. Original counters stay
+unchanged. Our separate functional workflow now has 48 jobs; formal includes
+the new byte/owner proofs and independent decoders in five separate matrix jobs. Neither has fresh remote CI for local changes.
+
+## December 6 checkpoint (historical counts; see current totals above)
+
+Latest continuation: **593 helper/model tests pass**. New accepted local
+[cold L1 first-reply proof](reports/PHASE4_I2C_FIRST_CACHED_REPLY.md) and
+[lean disabled-state proof](reports/PHASE4_LEAN_DISABLED_STATE.md) include
+unbounded PDR, covers and real fault witnesses. Three
+[finite actual-L1 ACK wire witnesses](reports/PHASE4_I2C_ACK_WITNESS.md) are
+independently decoded and source-bound. The new conditional
+[first wire-ACK theorem](reports/PHASE4_I2C_FIRST_ACK_RELEASE.md) passes unbounded
+safety, decoded covers and real controls. The original ACK drafts remain unaccepted;
+`formal_i2c_first_ack.py` and `formal_i2c_first_ack_composed.py` are prototypes,
+not required CI and do not create an accepted theorem receipt.
+
+The latest [full-timer union review](reports/PHASE4_FULL_TIMER_COVERAGE.md)
+leaves **350 full and 249 lean** directions unresolved. Exact old inventories
+remain 7,426/4,404; full has 1,087 union observations plus 36 source explanations,
+lean has 357 union observations plus 695 source and 94 proof explanations.
+Chip remains separate: the [direct lane-store union](reports/PHASE4_CHIP_LANE_CONFIG_COVERAGE.md)
+observes 1,015 original zero directions across pin/lane store runs. Of 2,785
+still-zero native-group directions, 94 have separate proof explanations and
+695 have checked [lean constant explanations](reports/PHASE4_CHIP_LEAN_CONSTANT_REVIEW.md),
+leaving 1,996 unreviewed. Each wildcard record is counted once, without
+per-instance inference. Lane now has 338 unresolved. No wildcard or per-unit inference. Separate functional CI is
+now 46 jobs; local workflow changes need publication and fresh CI.
+
+
+Published main remains `d1bfc1632f0917551f618b09a70f345f47e62845`.
+All seven push workflows and nightly **47672397838** now pass on that revision;
+[checkpoint receipt](reports/phase4_checkpoint_d1bfc16.json). The repeated SPI
+artifact was checked against all 57 source hashes, proof logs and six witnesses;
+[CI acceptance](reports/phase4_spi_ci_acceptance_d1bfc16.json). Local additions
+below are uncommitted and have no fresh remote CI. No commit/push is authorized
+by the current session, and no hardware or official workflow changed.
+
+- Restored 41 evidence files from the user's ZIP to `build/phase4-coverage/`.
+  All 25 raw artifact/LCOV hashes match the committed combined receipt; only
+  its documented evidence-kind annotation differs. Original source paths match
+  this workspace. Archive: `build/phase4-coverage-source.zip`; restoration record:
+  `build/phase4-coverage-restore.json`. Raw counters were not rewritten.
+- [Lean review](reports/PHASE4_LEAN_CONSTANT_REVIEW.md): 695 of 1,395 original
+  zero directions explained, 700 unresolved, all 4,404 directions preserved.
+  [Lane review](reports/PHASE4_LANE_CONSTANT_REVIEW.md): 5 of 677 explained,
+  672 unresolved, all 4,670 directions preserved. [Full-pin review](reports/PHASE4_FULL_PIN_CONSTANT_REVIEW.md):
+  36 of 1,473 explained, 1,437 unresolved, all 7,426 directions preserved.
+  These are source-bound explanations, not new hits or coverage closure.
+- [EVENT timestamp projection](reports/PHASE4_I2C_EVENT_PROJECTION.md) passes
+  unbounded native L0 equivalence, both polarity covers and two actual fault
+  controls. Our separate formal workflow now reproduces it. Static blocking
+  release is monotone until sequence changes; it is not an always-ready sink.
+- [First-address integration](reports/PHASE4_I2C_FIRST_ADDRESS.md) now passes
+  unbounded k-induction (16.230 s), all three covers (47.477 s), and three
+  actual fault/VCD controls. All 65 source hashes, logs and witnesses were
+  independently rechecked. Native START/address RX, producer release, compiled
+  L0/full fabric and guard establish first ACK-command availability. The theorem
+  ends before U0 consumes/transmits ACK; direct guard feedback and the proved
+  CTRL-only L1 reduction remain explicit. Neither full compiler-composition
+  flag nor the L5b gate is closed. Our separate formal workflow now runs it;
+  local additions still need fresh CI.
+- Model exploration at arbitration PERIOD=50 fails: WAIT_RISE is armed after
+  the observed first SCL rise. The accepted 35-case native/qualified matrix
+  remains valid at its recorded settings. Faster arbitration and the SPI flash
+  maximum-rate evidence remain gaps in the wider matrix; see the corrected
+  [audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md).
+- Final helper/model regression: **593 pass**. Repository audit and whitespace
+  checks pass. The exact historical test fixture was restored from Git revision
+  `fc1e7a15bc669505062754cd57a57c519b94d02e`; all 521 exported blobs matched.
+
+Next: extend the accepted conditional first wire-ACK prefix through read-byte
+completion and later memory/queued/repeated transactions and recovery, rather than repeating
+unchanged monolithic runs, address the listed protocol-rate gaps, and continue
+chip/full/lean/lane toggle review. The accepted first-address theorem is limited to its command-visibility
+endpoint; prior failed attempts and bounded diagnostics remain unaccepted.
+No local solver remains running. Some
+sandbox command-start requests stalled before shell execution; approved outside-
+sandbox commands worked. Do not restart unchanged long lockstep or qualified GL.
+Phase 4 stays **3/9**; freeze GDS/Basys, tag/release and viewer remain later.
+
+## Additional local native evidence
+
+[Configuration coverage](reports/PHASE4_CONFIG_COVERAGE.md) now has passing
+Icarus and baseline-matching Verilator runs. Of the original full-unit zeros,
+871 are newly exercised and 36 separately explained, leaving 566 unresolved.
+For lean, 237 are newly exercised and 695 explained, leaving 463 unresolved.
+The chip's separate native-group inventory has 462 newly exercised zeros and
+3,338 still zero; wildcard groups do not establish per-unit closure. Original
+raw counters and all three denominators remain unchanged. Lane review still
+leaves 672 unresolved. Compact receipts bind exact source/counter/XML identities.
+Our separate functional workflow adds six configuration jobs; fresh CI is pending.
+
+[Native guard completion](reports/PHASE4_I2C_GUARD_COMPLETION.md) proves nine
+pulses and idle return, with covers and two actual fault controls. The
+[driver-monitor lemma](reports/PHASE4_I2C_DRIVER_MONITOR.md) independently proves
+the pause-aware helper and preserves a real counterexample to the old equality.
+Both are in our separate formal workflow. The accepted first-address proof
+also asserts initialized ROM/constant values, native U0 TX idle state and TX
+cursor bounds. These refinements let induction prove the actual prefix while
+retaining native queue/release and the nine-clock ACK availability obligation.
+Its receipt is `docs/reports/phase4_i2c_first_address.json`.
+
+## Latest symbolic ACK diagnostic
+
+The most recent `formal_i2c_first_ack_composed.py` remains unaccepted. Its
+32-step base passes, while induction has failed/error or timed out. The
+separate deepest-only 32-step query also exhausts 180 seconds. No result receipt
+exists and no compiler-composition flag changes. A separate configurable runner
+now gives this prototype a 900-second default, with explicit induction-success
+checking and process-group cleanup; the shared runner and old proof receipts
+are unchanged. The first longer run reached induction failure/converter ERROR
+after roughly four minutes. A guard-history assertion refinement was rejected
+because native tag filtering also advances the consumer sequence. The corrected
+producer/token/consumer relationship and monotone cold-memory-stage assertion
+were checked. The final attempt ends after 89 s with basecase PASS, induction
+failure at the queued-read command deadline and witness-converter ERROR. It is
+rejected; no TRIPWIRE solver remains running. See the latest WORKLOG.
+Read-only native RX override/OE/timed-idle and full-interval static-fabric,
+framing, driver-chronology and handshake relationships are asserted. Those
+prototype refinements do not promote the accepted finite wire traces to safety.
+Next: prove command delivery through actual consumption as a smaller endpoint,
+then compose a native ACK/queued-eight-bit-read interface with checked premises.
+Later memory/queued-response/recovery remains open. Do not restart an unchanged
+monolithic search merely because the preceding retry timed out.
+
+## Subsequent command-consumption and coverage checkpoint
+
+[First ACK command consumption](reports/PHASE4_I2C_FIRST_COMMAND.md) now passes
+unbounded k-induction, all three covers and three actual semantic fault/VCD
+controls. All 72 source bindings and native cover observations were checked.
+This extends visibility to actual U0 take and L0 producer release. The separate
+first wire-ACK theorem now extends through setup/hold/release under its explicit
+cold/static/timing/direct-guard premises; later memory remains open.
+
+[RX SETN length checks](reports/PHASE4_RX_LENGTH_COVERAGE.md) add 20 full/20
+lean observed directions beyond the prior union: 350/249 remain unresolved.
+[All-slot lane payload checks](reports/PHASE4_LANE_PAYLOAD_COVERAGE.md) add
+334 native lane directions, leaving 338 unresolved plus five separate source
+explanations. Both have passing Icarus and matching-Verilator evidence. Original
+counters and line-coverage receipt stay unchanged; no chip transfer is inferred.
+593 helper/model tests pass. Current changes are local, not remotely validated.
+
+The [queued cold-read command proof](reports/PHASE4_I2C_FIRST_READ_COMMAND.md)
+now passes unbounded safety, all three covers and actual blocked/corrupted/
+missing-release controls. The direct halted chip-store check passes both
+simulators and adds 553 aggregate chip directions. The [first wire-ACK theorem](reports/PHASE4_I2C_FIRST_ACK_RELEASE.md) now passes
+unbounded safety, all three independently decoded covers and all actual fault
+controls. No TRIPWIRE solver remains running. Read-byte completion, later
+SRAM/queued/repeated/warm transactions and recovery remain unproved. No compiler flag
+or Phase 4 exit box is promoted. See the final WORKLOG entry for run outcomes.
 
 ## Hardware baseline
 
@@ -11,11 +221,10 @@ setup reserve is +0.359268 ns; fast hold is +0.146526905867 ns under the documen
 SRAM signoff policy. RTL, physical configuration, macros, info.yaml and official
 workflows are unchanged by this session. Firmware fixes do not reopen Phase 2.
 
-Revision `f031210edb3da095bfdba93500d89d5f16f11865` has all seven push
-workflows green, including unit 47558360630, formal 47558360658 and functional
-matrix 47558360670. The earlier nightly 47541352963 passes at `7defd5d` on
-unchanged campaign inputs. The new repeated-SPI proof and its separate formal
-workflow addition need fresh CI after publication. Check remote state:
+Revision `d1bfc1632f0917551f618b09a70f345f47e62845` has all seven push
+workflows green, including unit 47602504614, formal 47602504580 and functional
+matrix 47602504522. Nightly 47672397838 also passes on this revision.
+The December 6 local additions still need publication and fresh CI. Check remote state:
 
 ```sh
 gh run list --branch main --limit 15
@@ -174,8 +383,8 @@ all four expected model hashes are in the preflight helper and receipts.
    and lane review remain open, along with the wider protocol matrix audit.
    The line target is already 99.70%. Do not infer per-instance coverage from
    wildcard groups or transfer these component hits into chip counts.
-   The bounded lean review now explains 596 of 1,395 zeros from explicit masks,
-   cached flags and no-BITSYNC assignments; 799 remain unresolved. Its retained
+   The bounded lean review now explains 695 of 1,395 zeros from explicit masks,
+   cached flags and no-BITSYNC assignments; 700 remain unresolved. Its retained
    raw input is `build/phase4-coverage/pin-lean.dat`; see the source-root option
    and scope in [the report](reports/PHASE4_LEAN_CONSTANT_REVIEW.md). No long
    local campaign or automatic launcher is running.

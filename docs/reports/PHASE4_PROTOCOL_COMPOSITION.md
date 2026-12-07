@@ -49,3 +49,81 @@ Guard-to-U0 selection, actual producer release and lane/fabric/memory delivery
 must still be connected. Read-data transmission and later transactions remain open.
 The compiler retains `entry_premises_proven: false`; neither this audit nor the
 local lemmas become an unconditional pin-to-pin guarantee.
+
+## December 6 projection and integration checkpoint
+
+The [native EVENT projection](PHASE4_I2C_EVENT_PROJECTION.md) proves that removing
+only EVENT timestamp bits preserves the compiled L0 boundary behavior under
+its explicit release premises. Both covers and semantic controls pass. This
+allows a source-checked abstraction without changing production RTL.
+
+The separate `formal/props/i2c_first_address.sv` integration draft connects raw
+pads, guard, real blocking release, L0 and fabric, and validates the reduced L1
+and projection source bindings. It still hits the 180-second safety budget.
+Its final source has no accepted safety/cover/control package. Earlier endpoint
+covers and passing helper tests are not substituted for that missing result.
+The wire-RX and later-memory compiler-premise flags remain false. Read-data,
+later SRAM operations, queued responses and recovery remain open.
+
+## December 6 first-address command boundary
+
+The [raw START/address integration](PHASE4_I2C_FIRST_ADDRESS.md) now passes
+unbounded k-induction, three covers and three actual service-path fault
+controls. It connects native U0 wire RX and blocking producer release through
+compiled L0/full fabric and native guard to first ACK command availability.
+The proved EVENT timestamp projection and CTRL-only L1 reduction are source-
+and image-checked, and their boundary premises are asserted on the graph.
+The endpoint remains before native U0 ACK consumption/waveform; later reads,
+queued responses, SRAM operations and recovery still require composition.
+Both aggregate compiler-premise flags remain false. No whole L5b gate closes.
+
+## Cold reply and finite first-ACK wire follow-up
+
+The [cold L1 first reply](PHASE4_I2C_FIRST_CACHED_REPLY.md) passes unbounded
+PDR, three covers and a wrong-reply fault control. It ends before SRAM access,
+so later outputs are not assumed absent in the ACK composition prototype.
+[Three native wire witnesses](PHASE4_I2C_ACK_WITNESS.md) use actual L1 and exact
+compiled synchronous read-only SRAM contents; independent decoding verifies
+address, ninth-clock ACK/NACK, command release and own-ACK suppression.
+They remain finite schedules. Actual and reduced symbolic ACK attempts time out
+at unchanged budgets; neither is accepted or added to required CI. Later memory,
+queued replies and recovery remain open. Both compiler-composition flags stay false.
+
+## Conditional first wire-ACK continuation
+
+The [first-command](PHASE4_I2C_FIRST_COMMAND.md), [cold read-command](PHASE4_I2C_FIRST_READ_COMMAND.md)
+and [first wire-ACK](PHASE4_I2C_FIRST_ACK_RELEASE.md) scopes now pass unbounded
+induction, all endpoint covers and real semantic fault controls. The final graph
+connects raw native RX, compiled L0/full fabric/guard, the proved cold-L1 response
+boundary and native TX through ACK setup/hold/release and suppression of own ACK.
+Its independent cover decoder checks wire/address/command/release observations.
+
+This advances the old first-address availability endpoint under explicit static,
+START/clock and direct-guard-feedback premises. Later boundary outputs remain
+unrestricted. It does not instantiate the full owner mux or establish read-byte
+completion, later SRAM/queued/repeated/warm transactions or recovery. The restored
+published prerequisite artifacts allow the existing compiler-premise audit to
+pass again; its two full-composition flags remain false. Full L5b stays open.
+
+December 7 continuation: the conditional [cold first read-byte theorem](PHASE4_I2C_FIRST_READ_BYTE.md)
+passes unbounded safety, decoded read/write/nonmatch covers and actual fault
+controls through initial FF-byte tail release. It retains the cold-L1 reduction
+and direct guard; controller ACK/NACK, later SRAM/queued/warm/repeated/recovery
+and full owner-mux composition remain open. No complete I2C/L5b claim follows.
+The [all-port tap campaign](PHASE4_CHIP_TAP_SATURATION.md) passes both native simulators and adds 550 exact
+chip observations. Current chip union: 1,565 observed, 695 source explanations,
+94 proof explanations, 1,446 unreviewed of 3,800 original zeros. No source/proof
+explanation is counted as an exercised direction. Phase 4 remains 3/9.
+
+The subsequent [native pad-owner extension](PHASE4_I2C_READ_PAD_OWNERS.md)
+passes unbounded safety (46.519 s), complete read cover (89.261 s, step 204) and
+actual stolen-owner FAIL/VCD (20.478 s). Independent decoding checks the FF byte
+and actual owner/level/OE/feedback samples. This closes the direct-feedback mux
+gap for that cold prefix only; controller responses, later data/memory/queued/
+warm/repeated/recovery obligations and whole I2C/L5b remain open.
+
+[Finite actual-L1 cold-read evidence](PHASE4_I2C_NATIVE_READ_WITNESS.md) now
+independently decodes the full FF byte, real owner routing and exact native SRAM
+returns through advance_read completion (pointer 1/cache FF/M_WAIT). This uses
+actual compiled L1, but is a fixed finite witness, not unbounded native-L1
+acceptance or later/controller/recovery composition. L5b remains open.

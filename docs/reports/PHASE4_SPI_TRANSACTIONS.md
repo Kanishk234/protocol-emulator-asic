@@ -92,3 +92,12 @@ uploads the directory. No official template workflow was changed.
 The remaining L5b work includes I2C lane/fabric/guard and memory/recovery
 composition. This SPI result also leaves partial-byte abort service and faster
 interbyte host schedules outside its acceptance scope. Phase 4 remains 3/9.
+
+## Published CI verification
+
+Formal run [47602504580](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47602504580)
+passes at d1bfc16. The artifact's 57 source hashes, recorded logs and all six
+cover/control VCD hashes were checked; [acceptance receipt](phase4_spi_ci_acceptance_d1bfc16.json).
+The same symbolic-safety/fixed-cover separation and documented premises hold.
+This accepts the repeated default-SPI result within its scope, not the full
+Phase 4 L5b gate or unrestricted abort/recovery.

@@ -925,3 +925,162 @@ preserves the broader environment and must produce an actual FAIL/VCD.
 Partial-byte abort/recovery remains outside acceptance; no hardware, firmware
 or specification change is made to hide this limit. Reproduce with
 `scripts/formal_spi_transactions.py`; see `PHASE4_SPI_TRANSACTIONS.md` in reports.
+
+### December 6 — First-address proof startup and release premises
+
+The first integration draft reset for one clock while its synchronizer and
+edge-history registers were still uninitialized. A native framing invariant
+failed at step 11; a Z3 BMC VCD confirmed the startup mismatch. The harness now
+holds reset through four quiet clocks and loads all four compiled registers
+after reset before activation. A generator regression checks that ordering.
+This is a harness issue, not a qualified RTL defect; final integration safety
+still times out and is not accepted.
+
+The first timestamp-equivalence draft allowed an output release to disappear
+between EVAL reservation and EXEC without any sequence change. The native
+`load_full` assertion failed at step 10 in both copies. The actual static
+blocking fabric cannot revoke release that way. The maintained relational
+proof states monotonic release until sequence change; its native safety,
+polarity covers and DATA/polarity mutation controls pass. The integration
+harness asserts that release premise on its actual fabric instead of assuming it.
+
+### December 6 — Faster arbitration recipe misses its WAIT edge
+
+A model-only PERIOD=50 exploration using unchanged normal/loss oracles fails
+four normal cases and all eight loss/recovery cases. In the traced normal case,
+SCL rises at sampled clock 149, the synchronized rise is visible at 152, and
+U1 WAIT_RISE is armed at 160, after that edge. It then waits for another rise
+and produces no reply within 20,000 clocks. The original PERIOD=124/130 controls
+still pass; this does not invalidate the accepted finite matrix or establish
+1 MHz arbitration. The gap is retained in the protocol-matrix audit. No RTL,
+oracle, requirement or acceptance threshold was changed to hide it. A general
+firmware schedule that arms waits before edges remains needed before new
+native/qualified rate evidence can be accepted.
+
+### December 6 — First-address proof helper and ROM induction state
+
+The draft equated saturating final-bit phase age with nonsaturating response
+age. The exact-driver monitor produces a reset-reachable step-119 counterexample
+on an allowed final-bit pause. Its independently proved replacement is
+`age == min(response_age, 3)` before byte completion; the nine-clock ACK deadline
+is unchanged. See the driver-monitor report and source-bound control receipt.
+
+Induction also assigned arbitrary stable values to initialized firmware ROMs,
+including a CALL absent from the loaded program. The draft now asserts every
+compiled slot and constant value, retaining the original initialization and
+base checks. A later induction witness exposed unconstrained TX cursor history;
+read-only cursor bounds are asserted rather than assuming immediate readiness.
+These are proof-harness issues, not qualified RTL defects. No integrated proof
+is accepted from these corrections alone.
+
+### December 6 — ACK draft driver helper and driver-only covers
+
+Extending the final address high phase to thirteen clocks while retaining a
+saturation-at-three helper causes a real fixed-schedule failure at clock 119.
+The exact new driver independently proves saturation at twelve; the ACK deadline
+and waveform oracle are unchanged. Old traces remain under ignored build output.
+
+Initial ACK covers reached driver DONE without depending on the native ACK.
+Cone/VCD inspection found missing native observations. Those covers were rejected;
+maintained cover goals require decoded address/ACK, actual command consumption
+and a sticky native-wire monitor. Independent SDA/SCL decoding now checks three
+real actual-L1 traces. Checker controls reject wrong ACK, command/release or own-
+ACK publication, incomplete clocks and driver-only VCDs. No qualified RTL bug is
+claimed. Symbolic ACK safety remains unaccepted despite passing finite witnesses.
+
+A separate induction witness let native output state start low while guard C_OE
+hid it, becoming visible at guard release. Read-only native level/quiet state
+relationships are now asserted in the composition prototype. Timeout/induction
+and witness-converter errors remain research output, not accepted chip failures.
+
+### December 6 — Command-composition receipt and history corrections
+
+The first native command-consumption draft bound only the cold-L1 dependency
+inventory, omitting RX/TX/fabric source dependencies. Receipt review caught the
+incomplete closure. That receipt was rejected and retained separately; the
+maintained script now validates/binds the full first-address dependency union
+and reruns safety, covers and controls before publishing a result. The resulting
+local command/read proofs each bind 72 inputs. No native RTL defect is claimed.
+
+Queued-read induction also admitted a ghost consumed-cache state without the
+native producer having published its result. The continuation now asserts the
+native sticky producer-valid/EXEC relationship. Extending to wire release then
+exposed a ghost second-command take before the synchronized ACK falling edge;
+the phase relation is asserted rather than assumed. Earlier ERROR traces remain
+ignored research evidence. Only complete safety/cover/control results are
+accepted; these refinements do not establish later memory or recovery behavior.
+
+### December 7 — Cold read-byte monitor state and open-drain checks
+
+Unaccepted read-byte drafts required the internal output level to be high for
+an open-drain one, although released OE and pulled-up SDA are the architectural
+condition. Other induction failures constrained unused lane flag/pending bits
+and inactive guard phase flags, and omitted the retained native producer/consumer
+history after the old ACK endpoint. These are harness defects; no qualified RTL
+change follows. The maintained monitor checks released OE/SDA, used flag bits,
+active idle state, compiled registers and actual producer/release history.
+The eight-bit FF wire oracle remains unchanged. The final source-bound proof,
+independent decoder and three actual fault controls pass; rejected drafts and
+traces remain ignored under build. See the first-read-byte report.
+
+The first new full-timer checker unit-test fixture used the wrong LEVEL encoding.
+The fixture now derives the expected 6144/4128 CTRL words from the specification.
+All 12 checker tests and all 14 native timer cases pass; no native test oracle or
+RTL was changed to fit a failure.
+
+### December 7 — Directed lane test accounting and post-RET re-entry
+
+The first action-field collector expected 3,072 cases, but its explicit Cartesian
+product is 1,536. Every functional assertion passed; the case-count arithmetic
+was corrected and both native runs repeated on the final source.
+
+The first busy-CALL routine test kept CALL slots enabled through RET and sampled
+one additional edge after RB cleared. A fresh CALL after RET is architecturally
+legal, so that harness incorrectly included a new routine in the old busy-state
+check. Competing CALLs now remain installed through the data operations and are
+removed before RET. All busy-state exclusion checks remain, plus real urgent
+fetch preemption/RIR retention, SRAM round-trip, GETK/LDIH and reset checks. Both
+simulators pass. Neither failure established a qualified RTL defect.
+
+### December 7 — Actual-L1 integration induction history (unaccepted research)
+
+Replacing the proved cold boundary with native L1 exposed arbitrary induction
+state: first an active routine before the first address, then an invalid later
+RPC/data access. Neither is a reset-reachable hardware counterexample. Both
+initial base checks pass and induction fails; witness export subsequently errors
+with a solver sort mismatch. The runs are preserved, never accepted. The draft
+adds native state/pipeline/register and compiled-routine bounds as assertions,
+not favorable environment assumptions. Safety, native complete covers and real
+fault controls must all pass before a new theorem can be accepted.
+
+### December 7 — Confirmed RX EV_RESET/sample two-phase position bug
+
+**Open against the qualified RTL.** P8/P38 require an event with EV_RESET to
+restart word framing at phase0 before a concurrent sample enters it. In
+`trw_pin_rx.v`, the sample branch updates word/count/taint from the reset base
+but leaves stored `fph` unchanged. If the previous phase was phase1 and the
+new first word is incomplete, the next sample uses the stale second length.
+
+A legal synchronized-pin reproducer (`test_pin_event_phase_reset.py`) sets
+LINKED_RX lengths2/1, rising events with no B qualification, and EV_RESET. Two
+zero samples finish phase0; simultaneous data/clock rises then reset/sample a
+one; the next one should publish DATA3 at clock46. Qualified RTL publishes
+DATA0 at30 and EVENT at38 but misses DATA3. The initial test's unrelated lower
+event-timestamp fixture was corrected by checking event polarity, with the
+unchanged exact DATA payload/clock oracle. Baseline still fails on the missing
+word. No qualified hardware change introduced this defect.
+
+The default I2C program uses EV_QUAL=1, whose stable-B qualification excludes
+this simultaneous linked-clock/event case. Existing accepted scoped theorems
+retain their premises; this does not establish that every possible program is
+unaffected. The general primitive violates the written contract and must be
+resolved before freeze.
+
+Isolated candidate patch: [persist the reset phase during sample](reports/patches/rx_event_phase_reset.patch),
+adding `fph <= fph_b` in the sample branch. Qualified `src/` is unchanged. The
+reproducer passes on both full/lean candidate Icarus builds. Candidate native RX
+unbounded PDR framing bounds and both-order full-width covers pass; both
+wrong-reset and length17 controls produce actual FAIL/VCD. Broader native pin
+regression and independent Verilator validation are in progress. Adoption would
+change a physical source and requires affected verification, source-bound
+evidence and fresh physical qualification; the old GDS is not a fixed netlist.

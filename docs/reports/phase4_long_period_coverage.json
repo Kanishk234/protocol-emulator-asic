@@ -1,0 +1,161 @@
+{
+  "full": {
+    "native_direction_points": 7426,
+    "baseline_zero_directions": 1473,
+    "previously_zero_now_observed": 341,
+    "still_zero_in_both": 1132,
+    "observed_by_file": {
+      "src/trw_pin_bs.v": 112,
+      "src/trw_pin_cfg.v": 65,
+      "src/trw_pin_rx.v": 80,
+      "src/trw_pin_tx.v": 48,
+      "src/trw_pin_unit.v": 36
+    },
+    "additional_observations": 4,
+    "observed_union": 1091,
+    "classifications": {
+      "observed_config": 871,
+      "observed_lengths_additional": 20,
+      "observed_long_period_additional": 4,
+      "observed_pad_additional": 32,
+      "observed_rx_additional": 60,
+      "observed_timers_additional": 104,
+      "source_explanation": 36,
+      "unresolved": 346
+    },
+    "remaining_unresolved": 346
+  },
+  "lean": {
+    "native_direction_points": 4404,
+    "baseline_zero_directions": 1395,
+    "previously_zero_now_observed": 248,
+    "still_zero_in_both": 1147,
+    "observed_by_file": {
+      "src/trw_pin_cfg.v": 38,
+      "src/trw_pin_rx.v": 68,
+      "src/trw_pin_tx.v": 112,
+      "src/trw_pin_unit.v": 30
+    },
+    "additional_observations": 78,
+    "observed_union": 435,
+    "classifications": {
+      "observed_config": 237,
+      "observed_lengths_additional": 20,
+      "observed_long_period_additional": 78,
+      "observed_pad_additional": 34,
+      "observed_rx_additional": 66,
+      "proved_disabled_state": 94,
+      "source_explanation": 695,
+      "unresolved": 171
+    },
+    "remaining_unresolved": 171
+  },
+  "source_sha256": {
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+    "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27"
+  },
+  "artifact_sha256": {
+    "build/phase4-rx-lengths/sim-full-verilator/Vtop": "d8daaa366a79388fccd966c39d5de2c275269e49e4d796f3ca577acf5a14c2d3",
+    "build/phase4-rx-lengths/sim-full-verilator/Vtop__verFiles.dat": "de846a694e100be9e526e029469f1be92c787635bbed1e3a5568f4d1f74b195a",
+    "build/phase4-long-periods/full-icarus.xml": "90d0af2f80750f673062396fdb539e4fc89eba233df9691e515d1e744bd42230",
+    "build/phase4-long-periods/full-icarus-16777215.json": "e0743c4464a0a405016d9ae014e8d1411f0b91495eddd3d22c08e63738404c8a",
+    "build/phase4-long-periods/full-icarus-16776960.json": "53b35989e21aec18b99bc40b612ee79c21cc1ef6c62e796e9efbec36f8e443e5",
+    "build/phase4-long-periods/full-icarus-11184810.json": "f91f36a1931b1be3a74afb3db3998f0db9946d1e146d7b4cda1fb73939916b23",
+    "build/phase4-long-periods/full-icarus-5592405.json": "247154394950d7fb0bb9bc4f694bc1dc1516dc4bc267f8d4e1b5d3f004cbc3b3",
+    "build/phase4-long-periods/full-icarus.log": "b98f8f996424d195d769aaeb5a7f1111ac95aa36f706e1b301a7fe2b8af2bbd4",
+    "build/phase4-long-periods/full-verilator.xml": "7d2760164b981fdd46d4b6a2342c031e70a3d0f1a24291e0d092726e35761946",
+    "build/phase4-long-periods/full-verilator-16777215.json": "c1d8a82a28223a5d13497c27d32af9dc8254052e2ac3e960e95fd0ec29e457a8",
+    "build/phase4-long-periods/full-verilator-16776960.json": "f0a622d961c7dc4c40f14d4dd2c4c37bf9105fbac04314c65d573f4b78eb1604",
+    "build/phase4-long-periods/full-verilator-11184810.json": "bd890e8b4e1d7fed17bfe2b75e13d7f1cdfa143841569694a741aeec1538585c",
+    "build/phase4-long-periods/full-verilator-5592405.json": "e4fdc011023e52ffc5924bc364caa21c32d2914d513182c32da77bec80265712",
+    "build/phase4-long-periods/full-verilator.log": "349502cad1ed7dcf27ad1da36089c933ab28f8454156c869c9a90f7333666492",
+    "build/phase4-coverage/pin-full.dat": "6e7949c92da6d9d7d5b39fbdf31df0d8429cb8545de34caa4d9d3e2442580d1d",
+    "build/phase4-pin-config/full.dat": "b497806d3ea585cd8ed941ad7e6616fecb27364d2f2e634ed494a4d7b8a1285c",
+    "build/phase4-rx-words/full.dat": "17b1301822dda65959dd102cf5fdace232ce96894ecfae358cbe62b244af2770",
+    "build/phase4-pad-inputs/full.dat": "22665cf32fceaac9c57b26b5901cf5c07c58112a3460130aa06dce2d3786a826",
+    "build/phase4-rx-lengths/full.dat": "030b7badfb67750111e7475c50dc94bfbdf8190f7201c9fb58411efd36d42d3a",
+    "build/phase4-full-timers/full.dat": "320baceb7a47735723623e25a397e26aeadd7a961162f05a6b9af90cf90e61a7",
+    "build/phase4-long-periods/full.dat": "5b4c0b2c545a62bd0a23f8ed20a1caae25d66c59ff475bf4cc7c36b6d0bd9321",
+    "build/phase4-rx-lengths/sim-lean-verilator/Vtop": "863923e330aacb3a9ef177ffeb522ed0a449033badfeb5c9c68b44928b4bb9e6",
+    "build/phase4-rx-lengths/sim-lean-verilator/Vtop__verFiles.dat": "4d850de8fe01d0d378ee607cd1219a036ab6f0c1e3f38dbfcdbeb47c493ceb95",
+    "build/phase4-long-periods/lean-icarus.xml": "7a85e4f1931470b1d9e6c7a2088bcb33b8a2df3fdd8f21777b2b7bb27bebf5e9",
+    "build/phase4-long-periods/lean-icarus-16777215.json": "782e671081a86a31304b937df9f2e7acbc8ad3a71fa7e70d009676345a25e497",
+    "build/phase4-long-periods/lean-icarus-16776960.json": "dd22dda18b02807c9e2b33960ea705eb1a1fecb72d83824a0d4719fdf3288048",
+    "build/phase4-long-periods/lean-icarus-11184810.json": "0593cc9c34f9fe7b20a417baf39b3399322707e41b12dbee3ec4b16672258fc4",
+    "build/phase4-long-periods/lean-icarus-5592405.json": "7a4dfa4ef16c99faa43892ffa44ae1e455c6b609a7502b9c4943fe95ab204aa7",
+    "build/phase4-long-periods/lean-icarus.log": "aa9f6e6bc87f7ac2617e75ee05434bd7990958f9b37ffeb1f53002a484865b12",
+    "build/phase4-long-periods/lean-verilator.xml": "81cf140a3b656bdcb86c43818840b7a7d4d1be85e1013b5ed89f86b1efca679c",
+    "build/phase4-long-periods/lean-verilator-16777215.json": "c002d1192a661b75d1680e265ef811f2e818573837479c84b461c323027812a5",
+    "build/phase4-long-periods/lean-verilator-16776960.json": "12e64a123a1d529d987937e200403d6f752895538e4937d8c7d6ae0bdba24314",
+    "build/phase4-long-periods/lean-verilator-11184810.json": "e22d414062de5b993227c96f12db2f4387627a6a5e0a597647b0c08e6dcaf766",
+    "build/phase4-long-periods/lean-verilator-5592405.json": "8ffe063aebfe1c6b50de23733c616a6367239038871dde7613a6eedd65519a2a",
+    "build/phase4-long-periods/lean-verilator.log": "8e194e5d9c55f5ba3e5f84ae6a77c516ac7395a89c6dc3b4f5aa1285db9c32c8",
+    "build/phase4-coverage/pin-lean.dat": "468190dbc634dda9373ba966da2fb6af5620b370cc604877e7c512192dea53da",
+    "build/phase4-pin-config/lean.dat": "692be5d1b1cf95e72424ec855bbca4e0d894ff3eba98af27b475bf1e745791cd",
+    "build/phase4-rx-words/lean.dat": "83a8be430d971be1dd08185fcd8569a29105ad566898871f4b32ce776ae2d9c8",
+    "build/phase4-pad-inputs/lean.dat": "766f0a392ec5786efe88b1f474427f924579dad69ce2b0f51470403a6167a0b9",
+    "build/phase4-rx-lengths/lean.dat": "b5b444b348e0cd529a17d6013072918a67e78470190ee673b57a77dca431d6cf",
+    "build/phase4-long-periods/lean.dat": "59adec0b185851e040c1bb21b01b5941652a624c049b0715a96585e4dcb2fc70",
+    "build/phase4-long-periods/compiled-bench-provenance.json": "188444be7ef5463297a87262df8ae0184c0c84225b2981fa43b0fe5fb505d3b2"
+  },
+  "prior_receipts_sha256": {
+    "docs/reports/phase4_rx_length_coverage.json": "ba7096b38adfe39c60330af79e9c78b826f69837f634a35c0c7bda62222847ff",
+    "docs/reports/phase4_full_timer_coverage.json": "985c363d74b01e9ce1c5bb8564808045323a630155fd3533fcdb41cb1e60509f"
+  },
+  "reviewer_sha256": "1a238fcec4cab8e33d678ca7e308d52627c397ca40bbcc2369765e3df1a1515d",
+  "compiled_bench_provenance": {
+    "full": {
+      "binary": "build/phase4-rx-lengths/sim-full-verilator/Vtop",
+      "binary_sha256": "d8daaa366a79388fccd966c39d5de2c275269e49e4d796f3ca577acf5a14c2d3",
+      "compile_manifest_sha256": "de846a694e100be9e526e029469f1be92c787635bbed1e3a5568f4d1f74b195a",
+      "prior_review_sha256": "ba7096b38adfe39c60330af79e9c78b826f69837f634a35c0c7bda62222847ff",
+      "compiler_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+      "checked_compile_inputs_sha256": {
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+        "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997"
+      }
+    },
+    "lean": {
+      "binary": "build/phase4-rx-lengths/sim-lean-verilator/Vtop",
+      "binary_sha256": "863923e330aacb3a9ef177ffeb522ed0a449033badfeb5c9c68b44928b4bb9e6",
+      "compile_manifest_sha256": "4d850de8fe01d0d378ee607cd1219a036ab6f0c1e3f38dbfcdbeb47c493ceb95",
+      "prior_review_sha256": "ba7096b38adfe39c60330af79e9c78b826f69837f634a35c0c7bda62222847ff",
+      "compiler_version": "Verilator 5.053 devel rev v5.052-80-g0bad0faca (mod)",
+      "checked_compile_inputs_sha256": {
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+        "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997"
+      }
+    }
+  },
+  "scope": "Exact native full/lean component unions; checked wide timed SHIFT prefix and restart only, no complete long-burst duration, chip transfer, physical timing or coverage gate closure. Original counters retained.",
+  "phase4_gate_complete": false
+}

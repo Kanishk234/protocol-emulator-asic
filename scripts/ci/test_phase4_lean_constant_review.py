@@ -76,3 +76,54 @@ def test_changed_cfg_field_connection_is_not_accepted(tmp_path, monkeypatch):
     monkeypatch.setattr(reviewer, 'ROOT', tmp_path)
     with pytest.raises(ValueError, match='optional field connection'):
         rules()
+
+
+def test_derived_feature_expressions_have_bounded_widths_and_values():
+    row = rules()
+    assert row['derived_constants']['tx']['p_t2one'] == dict(width=1, value=1)
+    for scope, signal in [('tx', 'm_pulse'), ('tx', 'car_out_on'),
+                          ('tx', 'g_level_cache.cph_next'), ('tx', 'p_t1[11]'),
+                          ('tx', 'p_t2[11]'), ('tx', 'p_tn[11]'),
+                          ('tx', 'p_t2one'), ('tx', 'pb_end'),
+                          ('unit', 'bs_on'), ('unit', 'se0'), ('unit', 'bitsync_next')]:
+        assert classify(metadata(scope, signal), row) == 'disabled_feature_expression'
+    for scope, signal in [('tx', 'p_t1[12]'), ('tx', 'p_t2one[1]'),
+                          ('tx', 'other.cph_next'), ('unit', 'p_t1[0]'),
+                          ('cfg', 'bitsync_next'), ('unit', 'bitsync_next[1]')]:
+        assert classify(metadata(scope, signal), row) == 'unresolved'
+
+
+@pytest.mark.parametrize('field,value', [('h', 'chip.u_unit.u_tx'), ('h', 'tb_pin.*'),
+    ('page', 'v_toggle/trw_pin_tx__F1_U1'), ('f', 'src/vendor/trw_pin_tx.v')])
+def test_derived_constants_do_not_escape_reviewed_lean_context(field, value):
+    row = rules()
+    meta = metadata('tx', 'm_pulse')
+    meta[field] = value
+    assert classify(meta, row) == 'unresolved'
+
+
+@pytest.mark.parametrize('source,old,new,diagnostic', [
+    ('src/trw_pin_tx.v', 'parameter FULL = 0,', 'parameter FULL = 1,', 'combinational TX'),
+    ('src/trw_pin_tx.v', '(FULL != 0) && carrier_active;', 'carrier_active;', 'combinational TX'),
+    ('src/trw_pin_tx.v', '(FULL != 0) && carrier_active_q;', 'carrier_active_q;', 'combinational TX'),
+    ('src/trw_pin_tx.v', 'p_bit ? sym1_t1 : sym0_t1;', 'p_bit ? sym1_t1 : presc;', 'combinational TX'),
+    ('src/trw_pin_tx.v', '!car_on || !nlvx[0] || !lvx', 'car_on || !nlvx[0] || !lvx', 'combinational TX'),
+    ('src/trw_pin_tx.v', 'wire pb2    = m_pulse && fire && pl_ph;',
+     'wire pb2    = fire && pl_ph;', 'combinational TX'),
+    ('src/trw_pin_unit.v', 'wire se0 = bs_on && se0_b;', 'wire se0 = se0_b;', 'combinational unit'),
+    ('test_internal/pin/tb_pin.v', 'wire bitsync_next = (FULL != 0) &&',
+     "wire bitsync_next = 1'b1 &&", 'next-mode connection'),
+])
+def test_changed_feature_expression_fails_closed(tmp_path, monkeypatch, source, old, new, diagnostic):
+    for name in ['src/trw_defs.vh', 'src/trw_pin_unit.v', 'src/trw_pin_cfg.v',
+                 'src/trw_pin_tx.v', 'test_internal/pin/tb_pin.v']:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text((reviewer.ROOT / name).read_text())
+    target = tmp_path / source
+    text = target.read_text()
+    assert text.count(old) == 1
+    target.write_text(text.replace(old, new))
+    monkeypatch.setattr(reviewer, 'ROOT', tmp_path)
+    with pytest.raises(ValueError, match=diagnostic):
+        rules()

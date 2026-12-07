@@ -1,0 +1,51 @@
+{
+  "native_direction_points": 7426,
+  "baseline_zero_directions": 1473,
+  "classifications": {
+    "boolean_diagnostic": 4,
+    "constant_status_encoding": 28,
+    "ordinary_rx_tag_zero_bit": 4,
+    "unresolved": 1437
+  },
+  "unresolved_by_file": {
+    "src/trw_pin_bs.v": 421,
+    "src/trw_pin_cfg.v": 227,
+    "src/trw_pin_io.v": 23,
+    "src/trw_pin_rx.v": 172,
+    "src/trw_pin_tx.v": 371,
+    "src/trw_pin_unit.v": 223
+  },
+  "reviewed_rules": {
+    "status_alternatives": [
+      36865,
+      49153
+    ],
+    "status_constant_mask": 45055,
+    "status_high_bit": 15,
+    "ordinary_rx_tag_zero_bit": 0,
+    "boolean_diagnostics": [
+      "od_drives_high",
+      "load_not_free"
+    ]
+  },
+  "source_sha256": {
+    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "11786f379032e935a958ab6f0601b15c27dc2b4508c7fa4c188e187aaf76302e",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "scripts/ci/phase4_full_pin_constant_review.py": "436fd3f33d2e2bf4479575fc7ac889c44daac82b21371e9577ea04b29f1254a9",
+    "scripts/ci/phase4_component_coverage_review.py": "7e201fe7b448f98ac06a8a11ff456786828d42114ac21469ad387cd7505add53",
+    "scripts/ci/phase4_host_coverage_delta.py": "681dd795f92553f9e79c4ed2d2c361766f11448e2f670d5506f024a259ab8aee",
+    "scripts/ci/phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d"
+  },
+  "baseline_receipt_sha256": "718da25195a85b6719bc8b9705a5915791af82796addbe0f6648b92b6b8eb4dc",
+  "raw_sha256": "6e7949c92da6d9d7d5b39fbdf31df0d8429cb8545de34caa4d9d3e2442580d1d",
+  "recorded_source_root": "/home/younix/protocol-emulator-asic",
+  "scope": "Source-derived literal status-encoding bits, ordinary RX tag bit and two combinational Boolean diagnostics in the exact integrated FULL=1 pin baseline only. No counters removed or relabelled as observed. All state, timers, CRC, dynamic status and unreviewed signals remain unresolved. Not formal proof, chip/per-physical-instance closure or a Phase 4 pass.",
+  "phase4_gate_complete": false
+}

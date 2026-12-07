@@ -1,0 +1,93 @@
+{
+  "decoder_sha256": "8b4c8f15dbd182033e00ac3d776f42969e8e0b8880c52d98f50b7dc1e75feaad",
+  "covers": {
+    "trace0.vcd": {
+      "vcd_sha256": "dd47d66434211e9fe1c1084cfbfb2f9508b326f8b26cc78475b4903f024594e3",
+      "decoded": {
+        "address": 161,
+        "decoded_address": 161,
+        "ack_bit": 0,
+        "scl_rises": [
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          121
+        ],
+        "ack_release_fall": 125,
+        "commands": [
+          [
+            111,
+            0
+          ],
+          [
+            120,
+            28927
+          ]
+        ],
+        "rx_publications": 2,
+        "observer_clocks": 130,
+        "matching": true
+      }
+    },
+    "trace1.vcd": {
+      "vcd_sha256": "af2ed50ca834f97ce136cd8389d2ef439cdba7dfd96e41dd9f6d2f2488e8b1ec",
+      "decoded": {
+        "address": 1,
+        "decoded_address": 1,
+        "ack_bit": 1,
+        "scl_rises": [
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          121
+        ],
+        "ack_release_fall": 125,
+        "commands": [],
+        "rx_publications": 3,
+        "observer_clocks": 130,
+        "matching": false
+      }
+    },
+    "trace2.vcd": {
+      "vcd_sha256": "afddc9935f3153066bfbcd31cfa48ce42d09c213b677339ed384f01d92fd3656",
+      "decoded": {
+        "address": 160,
+        "decoded_address": 160,
+        "ack_bit": 0,
+        "scl_rises": [
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          121
+        ],
+        "ack_release_fall": 125,
+        "commands": [
+          [
+            111,
+            0
+          ]
+        ],
+        "rx_publications": 2,
+        "observer_clocks": 130,
+        "matching": true
+      }
+    }
+  },
+  "scope": "Independent finite cover decoding supplement; safety acceptance is separate.",
+  "proof_receipt_sha256": "a667f9299d8c029850906f7cddb02746253017151380eafd25525ec4ea549705"
+}

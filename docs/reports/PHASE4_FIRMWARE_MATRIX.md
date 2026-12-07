@@ -83,6 +83,12 @@ The [default-image and legacy 8N1 endpoint receipt](phase4_default_and_uart_rate
 records another 7/7 checks on each RTL simulator and the qualified netlist.
 It covers the actual SPI mode-0/8-bit/period-10 image, both UART 8E1 default
 directions, and four-frame legacy RX bursts at 9600 and 1 Mbaud with bad-stop
-reporting and recovery. I2C controller arbitration-loss handling is still unimplemented;
-this report removes no requirement or coverage bin. SPI/I2C target L5b
-composition, toggle-gap review and the final freeze qualification remain open.
+reporting and recovery. The separate [I2C write-side arbitration matrix](PHASE4_I2C_ARBITRATION.md)
+now passes model, both RTL simulators and the qualified netlist: 35 native/gate
+checks include loss/recovery at PERIOD=500/124 and sampled Standard/Fast timing
+at PERIOD=500/130. Those results do not supply a 1 MHz arbitration case or
+reads/repeated START in that separate image. The wider
+[protocol-matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) retains those rate/error
+coverage questions. This report removes no requirement or coverage bin.
+SPI/I2C target L5b composition, toggle-gap review and the final freeze
+qualification remain open.

@@ -82,3 +82,27 @@ When analyzing retained raw files from another workspace, use
 `--baseline-source-root`, `--directed-source-root` and `--reset-source-root`
 to name the absolute roots recorded in those files. Paths are normalized for
 identity comparison without rewriting the raw artifacts or their hashes.
+
+The subsequent [checked pad-input union](PHASE4_PAD_INPUT_COVERAGE.md) adds
+32 full/34 lean directions beyond configuration and RX traffic, leaving
+474 full and 269 lean directions unresolved. Original counters remain intact.
+
+December 7 lane closure: the [exact native lane baseline review](PHASE4_LANE_SLOT_COVERAGE.md)
+now exercises 672 of its 677 original zero directions, retains five checked
+source/fixture explanations and leaves zero unresolved. Both simulators pass
+all-slot fields/conditions, wide native SRAM routines, urgent preemption,
+GETK/LDIH, busy-CALL and reset checks. These component observations do not
+transfer to chip wildcard groups. Full/lean/chip and protocol-matrix review
+remain open; Phase 4 remains 3/9.
+
+The subsequent [wide timed SHIFT prefix/restart campaign](PHASE4_LONG_PERIOD_COVERAGE.md)
+passes all sixteen native cases, adding four full and 78 lean directions. The
+exact full/lean/chip unresolved totals are now 346/171/1,446; lane baseline review
+is complete. Original counters and separate source/proof explanations remain.
+Finite prefixes/restarts are not a complete long-duration waveform theorem.
+
+[Wide native BITSYNC frames](PHASE4_BS_WIDE_COVERAGE.md) pass sixteen
+native cases and add 118 full-unit observations. Full now has 1,209 exercised
+original zeros, 36 source explanations and 228 unresolved. Frames complete up
+to 2,047 bits with exact DATA/verdict/clocks; this is general primitive coverage,
+not expanded CAN or a whole functional/matrix gate claim.

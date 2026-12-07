@@ -176,6 +176,7 @@ module trw_pin_rx #(
                 fw <= fw_add;
                 fc <= fc_b + 5'd1;
                 ftaint <= taint;
+                fph <= fph_b;
             end else if (evr) begin
                 fw <= 16'h0000;
                 fc <= 5'd0;

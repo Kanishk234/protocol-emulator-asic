@@ -2302,3 +2302,12 @@ Follow-up: user explicitly approved publication and launch, overriding the
 supplied Git restriction for these prepared groups. Rechecked all746 maintained
 helper tests, source/official-job immutability and the remote branch before
 publication. The trial still changes no production RTL/config or main input.
+
+Published347c348b(tools),03e152b9(auxiliary CI),a0721bfc(docs) to
+fix/rx-event-phase-reset after746/746 helper tests passed in9.17s. Official jobs,
+src/config, RTL, macro and info.yaml bytes remain unchanged. Dispatched native
+capacitance trial47949396058 via our existing project-owned dispatcher; GitHub
+confirms queued on a0721bfc. It admits routing only after fresh strict screen
+acceptance. No physical outcome or exit-box closure is claimed. Main remains
+unchanged. Next: analyze this run's screen/extracted outputs, then separately
+qualify BITSYNC and resume remaining proof/coverage after physical blockers.

@@ -1150,3 +1150,10 @@ The regression subprocess stub requires that exact directory to exist and be
 empty when invoked, and still checks that a second invocation is rejected.
 This infrastructure fix changes no physical inputs, constraints or gates.
 The failed run provides no capacitance-repair or timing result.
+
+SRAM capacitance follow-up: D-207's native margin40 produces identical physical
+outputs and fails extraction again. Local read-only ODB/SPEF review finds a
+single buffer load181.107um away geometrically,348.4um routed wire, and
+0.0641921pFwire capacitance before the sink pin is added. Net/instances are not
+dont-touch. D-208 tests a shorter native wire-length repair target with a measured
+first-hop admission check; no physical fix is yet accepted or adopted.

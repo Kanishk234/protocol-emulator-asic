@@ -2371,3 +2371,21 @@ six failed formal logs: each rejects changed historical dependencies, not a new
 proof counterexample. Repo-audit rejects unqualified RX. No current CI is active
 or queued; two empty October7 stale records were not altered. All local downloads
 finished. Official jobs and production inputs unchanged; no exit item ticked.
+
+## December 7, 2026 — Diagnose macro first hop; prepare one bounded wire trial
+
+User requested physical closure promptly. Read original/trial ODBs locally with
+the existing OpenROAD bindings; no new dependency or design edit. SRAM A_DOUT15
+drives only wire13117/A(buf2). Net/instances are not dont-touch. Detailed endpoint
+distance is181.107um but routed wire length348.4um. SPEF wire cap0.0641921pF
+alone exceeds the0.064000macro limit; total load0.067248pF. Saved the source-ODB
+hash and all16 output distances in phase4_sram_output_geometry.json.
+
+Prepared D-208: native GRT max-wire200→100 alone from the exact original prefix,
+preserving stock cap margin10 and all gates. Extended the existing auxiliary
+diagnostic, not official jobs. The read-only native geometry probe reports every
+output and requires output15's first hop<=125um before DRT. Exercised the Tcl
+probe against the actual failed ODB and checked it agrees with independent
+Python geometry. Regression controls reject unchanged first hops, missing/
+repeated outputs and wrong topology. All755 helper tests pass in9.74s.
+No new physical result/adoption/acceptance or phase-exit box is claimed.

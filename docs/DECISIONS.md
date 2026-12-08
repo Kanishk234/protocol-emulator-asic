@@ -2361,3 +2361,33 @@ still requires adopting the portable config change and fresh official hardening.
 The existing project-owned `status-merge-screen` dispatcher exposes
 `rx-cap-margin40` to run it on the isolated branch without publishing to main.
 Its older dev4 variants remain separate. Official template jobs are unchanged.
+
+## D-208 — Shorten native wire repair after measured SRAM route detour
+
+December7,2026. Isolated diagnostic; not adopted in production configuration.
+D-207 trial47950474343 confirms cap_margin40 is received but yields exactly the
+same repaired/routed NL/PNL/ODB as the original run. Its fresh screen passes;
+extraction still fails SRAM A_DOUT15. Do not repeat a margin-only sweep.
+
+Read-only ODB/SPEF analysis finds one sink, wire13117/A(buf2), with no net or
+instance dont-touch restriction. The output/sink Manhattan distance is181.107um,
+but detailed wire length is348.4um. Extracted wire capacitance0.0641921pF alone
+exceeds the0.064000pFmacro limit; total fast load is0.067248pF. General need:
+bound the unbuffered wire from a fixed macro output despite routing detours.
+This is a physical interconnect problem, with no protocol-specific primitive.
+
+Test only GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH200→100 on the exact original native
+prefix. Retain stock cap_margin10; do not combine it with the ineffective40
+experiment or separate BITSYNC RTL fix. Potential costs: additional buffers,
+area, congestion, changed setup/hold and longer routing. No passing timing or
+capacitance prediction is claimed from the geometric measurement.
+
+Before DRT, require all unchanged fresh timing/electrical/antenna/overflow gates
+plus a read-only measurement that output15 has one driver/one sink and first-hop
+Manhattan distance<=125um. This extra admission check prevents routing another
+unchanged first hop; it does not replace extracted capacitance acceptance. The
+probe was exercised locally on the actual failed ODB and measures181.107um.
+Final extracted gates remain unchanged. The setting is portable to src/config
+if successful; clean official qualification and final-source verification remain
+required. Official jobs are fixed. Evidence: phase4_sram_output_geometry.json;
+project-owned dispatcher variant rx-wire100. No parallel physical experiment.

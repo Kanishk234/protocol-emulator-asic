@@ -41,6 +41,14 @@ fix does require fresh affected verification and physical qualification.
 
 ## Physical results and running CI
 
+D-208 successor is prepared from measured geometry, not another cap-margin
+sweep: [SRAM output diagnosis](reports/phase4_sram_output_geometry.json) finds
+one sink181.107um away,348.4um routed wire and0.0641921pFwire cap before pin
+load. Test native max-wire200→100 alone, keeping stock cap margin10. Variant
+rx-wire100 adds a read-only geometry report; output15 must measure<=125um before
+routing, as well as every existing strict screen gate. Probe validated against
+the failed ODB. All755 helper tests pass. Production config/RTL unchanged.
+
 Latest review: [margin40 evidence](reports/phase4_cap_margin40_review.json).
 Fresh screen gates pass, prior overflow0 and routeDRC0. Extracted STA still
 finds one cap violation per corner at SRAM A_DOUT15. Native repair receives40,

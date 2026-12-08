@@ -1,0 +1,50 @@
+{
+  "source_trial": 47950474343,
+  "odb_sha256": "9786ccaa87684f6b3de607b7f96a9d4f8a0b4c10d4792b54a4e6ab73d5c0ea0a",
+  "net": "u_chip.g_lane\\[0\\].u_lane.mem_rdata\\[15\\]",
+  "driver": "u_chip.u_sram.sram/A_DOUT[15]",
+  "sink": "wire13117/A",
+  "sink_master": "sg13cmos5l_buf_2",
+  "driver_xy_um": [
+    238.05,
+    231.21
+  ],
+  "sink_xy_um": [
+    360.987,
+    289.38
+  ],
+  "sink_count": 1,
+  "dont_touch": false,
+  "shortest_manhattan_um": 181.107,
+  "routed_wire_length_um": 348.4,
+  "spef_total_wire_cap_pf": 0.0641921,
+  "fast_total_load_pf": 0.067248,
+  "fast_limit_pf": 0.064,
+  "all_output_manhattan_um": {
+    "0": 79.865,
+    "1": 78.225,
+    "2": 140.887,
+    "3": 99.905,
+    "4": 200.607,
+    "5": 123.487,
+    "6": 137.687,
+    "7": 176.487,
+    "8": 143.987,
+    "9": 54.747,
+    "10": 68.125,
+    "11": 104.027,
+    "12": 172.227,
+    "13": 24.713,
+    "14": 147.402,
+    "15": 181.107
+  },
+  "proposed_single_change": {
+    "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": [
+      200,
+      100
+    ]
+  },
+  "pre_route_admission": "Existing strict gates plus measured output15 first-hop Manhattan distance <=125um",
+  "physical_qualified": false,
+  "scope": "Read-only local ODB/SPEF geometry analysis; not a timing signoff or prediction of a passing route"
+}

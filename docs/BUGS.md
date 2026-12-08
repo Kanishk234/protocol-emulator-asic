@@ -1137,3 +1137,16 @@ measurement. No new RTL data-path bug is inferred from this electrical result.
 The strict auditor caught it and remains rejecting. D-207 proposes an isolated
 native cap-repair-margin trial, preserving all constraints/limits and official
 jobs. No fix is adopted or accepted. See the [official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md).
+
+### December 7 — Native trial omitted its required output directory
+
+D-207 trial47949396058 failed before any repair or screen: LibreLane rejected
+`--force-run-dir` because its directory did not exist. The new invocation helper
+checked for reuse but omitted the subsequent mkdir present in the older working
+wrapper. Its mocked subprocess test did not model the CLI filesystem check.
+
+The helper now creates a fresh empty directory after rejecting reused paths.
+The regression subprocess stub requires that exact directory to exist and be
+empty when invoked, and still checks that a second invocation is rejected.
+This infrastructure fix changes no physical inputs, constraints or gates.
+The failed run provides no capacitance-repair or timing result.

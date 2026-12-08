@@ -2311,3 +2311,18 @@ confirms queued on a0721bfc. It admits routing only after fresh strict screen
 acceptance. No physical outcome or exit-box closure is claimed. Main remains
 unchanged. Next: analyze this run's screen/extracted outputs, then separately
 qualify BITSYNC and resume remaining proof/coverage after physical blockers.
+
+## December 7, 2026 — CI review and native trial invocation correction
+
+Trial47949396058 failed before physical work: LibreLane requires its
+--force-run-dir directory already to exist. The new helper rejected reuse but
+missed mkdir. Created the fresh directory and strengthened the command test to
+model that real CLI prerequisite, retaining rejection of a reused directory.
+Logged the infrastructure bug; no hardware or signoff policy changed.
+
+Protocol replay47946064978 now has all four groups and aggregate green. Latest
+lint/test/docs also pass. Repo-audit47949396276 rejects changed qualified RX input;
+prior formal47946530868 rejects changed historical RX proof dependencies.
+Neither guard is relaxed. Unit runs continue; newer formal/functional runs queue.
+Next: publish the invocation fix, relaunch D-207 and inspect its actual screen
+results. No physical result or new phase-exit check is claimed.

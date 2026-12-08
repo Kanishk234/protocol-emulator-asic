@@ -22,8 +22,8 @@ remain in those reports; do not rehash old receipts onto new inputs.
 | Strict timing audit 47935229367 | Failed | Only SRAM A_DOUT15 capacitance, one per corner |
 | Netlist replay 47935235035 | All 5 groups and aggregate green; 28 selected cases pass | Independently accepted exact-netlist functional evidence |
 |100M campaign 47890247672 | All 20 shards and aggregate green; 100M clocks, 0 divergences | Independently accepted L2 gate |
-| Protocol replay 47946064978 | Running serial/pulse/debug/frames | Complementary 22-protocol exact-netlist suite |
-| D-207 capacitance trial 47949396058 | Dispatched; queued at last check | Exact native repair margin10→40; routes only after strict fresh screen passes |
+| Protocol replay 47946064978 | All four groups and aggregate green | Complementary 22-protocol exact-netlist suite; raw independent acceptance still pending |
+| D-207 capacitance trial 47949396058 | Failed before physical repair | Missing CLI output directory; helper corrected and tested for relaunch |
 
 [Official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md) binds source, final
 metrics and audit. Slow functional setup reserve is+0.943080 ns; fast hold is
@@ -60,8 +60,8 @@ gh workflow run status-merge-screen.yaml --ref fix/rx-event-phase-reset -f varia
 ```
 
 Published tool/CI/docs commits are347c348b,03e152b9,a0721bfc. Trial47949396058
-is bound to a0721bfc and the unchanged physical sourceb5909a01. Do not dispatch
-a duplicate while it is queued/running. Main remains unchanged. All746 helper
+is bound to a0721bfc and the unchanged physical sourceb5909a01. Its failure was
+an invocation-directory bug, not physical evidence. Main remains unchanged. All746 helper
 tests passed again in9.17s before this publication. Next is to inspect the trial
 screen and, if admitted, its fresh extracted results before adopting a config.
 

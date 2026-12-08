@@ -28,7 +28,12 @@ def test_only_cap_target_changes():
 
 def test_resume_command_keeps_docker_options_and_native_stage_range(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(trial.subprocess, 'run', lambda argv, **kw: calls.append((argv, kw)))
+    def validate_command(argv, **kw):
+        # Match the real CLI's prerequisite, missed by the previous test stub.
+        directory = Path(argv[argv.index('--force-run-dir')+1])
+        assert directory.is_dir() and not list(directory.iterdir())
+        calls.append((argv, kw))
+    monkeypatch.setattr(trial.subprocess, 'run', validate_command)
     output = tmp_path/'new'
     trial.invoke(tmp_path/'config.json', output, tmp_path/'pdk', tmp_path/'state.json',
                  start='OpenROAD.RepairDesignPostGRT', stop='OpenROAD.STAMidPNR-3')
@@ -38,7 +43,6 @@ def test_resume_command_keeps_docker_options_and_native_stage_range(tmp_path, mo
     assert argv[argv.index('--to')+1] == 'OpenROAD.STAMidPNR-3'
     assert argv[argv.index('--with-initial-state')+1] == str(tmp_path/'state.json')
     assert options == dict(cwd=trial.ROOT, check=True)
-    output.mkdir()
     with pytest.raises(ValueError, match='reuse'):
         trial.invoke(tmp_path/'config.json', output, tmp_path/'pdk', tmp_path/'state.json')
     assert len(calls) == 1

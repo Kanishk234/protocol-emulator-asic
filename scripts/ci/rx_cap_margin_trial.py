@@ -80,6 +80,9 @@ def state_views(state):
 def invoke(config, output, pdk, state, *, start=None, stop=None):
     if output.exists():
         raise ValueError('Refusing to reuse trial output')
+    # LibreLane validates --force-run-dir with exists=True before starting.
+    # Preserve no-reuse semantics while supplying the required empty directory.
+    output.mkdir(parents=True, exist_ok=False)
     argv = [sys.executable, '-m', 'librelane', '--docker-no-tty', '--dockerized',
             '--pdk-root', str(pdk), '--pdk', 'ihp-sg13cmos5l', '--manual-pdk',
             '--run-tag', output.name, '--force-run-dir', str(output),

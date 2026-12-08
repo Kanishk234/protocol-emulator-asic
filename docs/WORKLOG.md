@@ -2350,3 +2350,24 @@ RTL proofs/boundaries/coverage before choosing the final official freeze source,
 then qualify its exact complete inputs. A green intermediate GDS cannot stand in
 for remaining functional gates. No assurance of undiscovered-bug absence is made.
 Official jobs, hardware and acceptance gates remain unchanged; no exit box ticked.
+
+## December 7, 2026 — Margin40 measured: identical outputs, capacitance persists
+
+Reviewed completed47950474343 job log and downloaded its313MB evidence artifact.
+Fresh all-corner screen passes, preceding overflow0, detailed-routing DRC0.
+Extracted checks reject one capacitance failure in every corner. The fast report
+still names SRAM A_DOUT15 with0.067248pF/0.064000limit. Slow functional setup
+reserve+0.943080ns and fast hold+0.1460576146ns are unchanged.
+
+Verified the native command receives cap_margin40. Compared original47890149285
+and this trial: repair-stage and detailed-route NL/PNL/ODB are byte-identical.
+Saved hashes, receipt bindings, exact corner results and rejection in
+phase4_cap_margin40_review.json. No additional trial launched. Next: diagnose
+why native repair leaves the macro-output connection unchanged, not another
+blind margin sweep. Physical qualification stays open.
+
+Latest unit, functional, lint, test, docs and helper-tests pass. Downloaded all
+six failed formal logs: each rejects changed historical dependencies, not a new
+proof counterexample. Repo-audit rejects unqualified RX. No current CI is active
+or queued; two empty October7 stale records were not altered. All local downloads
+finished. Official jobs and production inputs unchanged; no exit item ticked.

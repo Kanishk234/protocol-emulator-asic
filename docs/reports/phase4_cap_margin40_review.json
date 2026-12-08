@@ -1,0 +1,82 @@
+{
+  "trial_run": 47950474343,
+  "official_reference_run": 47890149285,
+  "source_sha": "b5909a0157f89657ae3877242b12af0d1715128a",
+  "physical_change": {
+    "GRT_DESIGN_REPAIR_MAX_CAP_PCT": [
+      10,
+      40
+    ]
+  },
+  "screen_passed": true,
+  "extracted_gates_passed": false,
+  "failures": [
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C",
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C",
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C"
+  ],
+  "preceding_full_route_overflow": 0,
+  "route_drc": 0,
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "functional_setup_reserve_ns": 12.034873,
+      "hold_ws_ns": 0.14605761458140318,
+      "cap_violation_count": 1,
+      "checks_sha256": "a35f4588f459d6d428e72cb52a70a50fc27f337b97d3732c10bb5777edfaa786"
+    },
+    "nom_slow_1p08V_125C": {
+      "functional_setup_reserve_ns": 0.94308,
+      "hold_ws_ns": 0.6827901770572627,
+      "cap_violation_count": 1,
+      "checks_sha256": "200a58cf0da01461b833670ff39e50fe6f48c2d14cc23b5f3794a1812355017d"
+    },
+    "nom_typ_1p20V_25C": {
+      "functional_setup_reserve_ns": 8.029238,
+      "hold_ws_ns": 0.33340331439329807,
+      "cap_violation_count": 1,
+      "checks_sha256": "2a212aea7d334e5ae2f2e5efc76548c40ea923636bf05954cf109f3bfa4284a0"
+    }
+  },
+  "physical_output_comparison": {
+    "openroad-repairdesignpostgrt": {
+      "nl.v": {
+        "original_sha256": "3e7e031a9b3296be02e613473d5b431c30c1a94fe1f44b79caf223b622cb3a38",
+        "trial_sha256": "3e7e031a9b3296be02e613473d5b431c30c1a94fe1f44b79caf223b622cb3a38",
+        "identical": true
+      },
+      "pnl.v": {
+        "original_sha256": "99362e662ae3c99019101668b9fd98e7b79f62f610efdbde9efd4e484a48f12e",
+        "trial_sha256": "99362e662ae3c99019101668b9fd98e7b79f62f610efdbde9efd4e484a48f12e",
+        "identical": true
+      },
+      "odb": {
+        "original_sha256": "d7357bd3b212845c44ff81d79598b8461239910cd89b68cfcac1def741edc68b",
+        "trial_sha256": "d7357bd3b212845c44ff81d79598b8461239910cd89b68cfcac1def741edc68b",
+        "identical": true
+      }
+    },
+    "openroad-detailedrouting": {
+      "nl.v": {
+        "original_sha256": "c8d39b1efd201be346bedc6554aa7765ccbcb82c36079e71fa6c3e90a8f65e35",
+        "trial_sha256": "c8d39b1efd201be346bedc6554aa7765ccbcb82c36079e71fa6c3e90a8f65e35",
+        "identical": true
+      },
+      "pnl.v": {
+        "original_sha256": "9373d2753be369bd4025a963c44c34ee95c27a4201d4338eaf2f2dba019fe75c",
+        "trial_sha256": "9373d2753be369bd4025a963c44c34ee95c27a4201d4338eaf2f2dba019fe75c",
+        "identical": true
+      },
+      "odb": {
+        "original_sha256": "9786ccaa87684f6b3de607b7f96a9d4f8a0b4c10d4792b54a4e6ab73d5c0ea0a",
+        "trial_sha256": "9786ccaa87684f6b3de607b7f96a9d4f8a0b4c10d4792b54a4e6ab73d5c0ea0a",
+        "identical": true
+      }
+    }
+  },
+  "source_receipt_sha256": "495d845c986246d2170e43357bc7e0508f66d2dd0cb791a6cc7949347195df16",
+  "screen_receipt_sha256": "b1681862a253748b02e27cbfa5a367d0b73ca189b1d91fb7d1b0e5bcf4858618",
+  "route_receipt_sha256": "5b64cda96f1b528d8b54d4ca78b14778fea0ba75082f88a1a60a22dfc482ef13",
+  "conclusion": "Native cap margin40 is confirmed applied but produces identical repaired/routed physical outputs. Reject as a remedy; diagnose unchanged SRAM output before another physical trial.",
+  "physical_qualified": false,
+  "new_official_gds_passed": false
+}

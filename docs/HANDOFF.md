@@ -16,8 +16,8 @@ remain in those reports; do not rehash old receipts onto new inputs.
 
 ## Qualification stopping rule — latest user direction
 
-Avoid a repeated screen/route/GDS loop. Current47950474343 is the single active
-physical diagnostic; its repair/screen step is running at the latest check.
+Avoid a repeated screen/route/GDS loop. Diagnostic47950474343 has completed:
+screen passes, extracted capacitance fails. No current physical run is active.
 Do not dispatch speculative or duplicate physical trials. Any successor needs
 the preceding result, a specific diagnosed cause, one proposed change and an
 explicit pass/fail comparison. Infrastructure failures provide no design result.
@@ -41,6 +41,16 @@ fix does require fresh affected verification and physical qualification.
 
 ## Physical results and running CI
 
+Latest review: [margin40 evidence](reports/phase4_cap_margin40_review.json).
+Fresh screen gates pass, prior overflow0 and routeDRC0. Extracted STA still
+finds one cap violation per corner at SRAM A_DOUT15. Native repair receives40,
+but repaired and detailed-routed NL/PNL/ODB hashes exactly equal original47890149285.
+Do not launch another margin-only trial. Diagnose the unchanged macro connection
+before choosing a successor. Latest unit/functional/lint/test/docs and independent
+helper-tests are green. Six failed cold-I2C jobs reject changed historical
+dependencies; repo-audit rejects unqualified RX. No current qualification CI is
+active; two empty October7 queued records are historical, not current work.
+
 | Run | State at handoff | Meaning |
 |---|---|---|
 | Official GDS 47890149285 | All four jobs green | Exact RX-fix source; hardening 2 h 11 min 45 s |
@@ -49,15 +59,15 @@ fix does require fresh affected verification and physical qualification.
 |100M campaign 47890247672 | All 20 shards and aggregate green; 100M clocks, 0 divergences | Independently accepted L2 gate |
 | Protocol replay 47946064978 | All four groups and aggregate green | Complementary 22-protocol exact-netlist suite; raw independent acceptance still pending |
 | D-207 capacitance trial 47949396058 | Failed before physical repair | Missing CLI output directory; helper corrected and tested for relaunch |
-| Corrected D-207 trial 47950474343 | Queued | Same physical experiment; output-directory invocation corrected |
+| Corrected D-207 trial 47950474343 | Screen passes; extracted cap fails | Margin40 applied; repaired/routed outputs identical to original; reject as remedy |
 
 [Official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md) binds source, final
 metrics and audit. Slow functional setup reserve is+0.943080 ns; fast hold is
 +0.146058 ns. Fast SRAM output load is0.067248 pF against0.064000 pF. Capacitance
 was0 before routing and1 after extraction; previous accepted main had0.
 Do not call this strict zero-electrical acceptance or waive the limit.
-D-207 proposes an isolated GRT cap-repair margin10→40 experiment; it is not
-adopted or measured. No physical configuration or official workflow changed.
+D-207's isolated GRT cap-repair margin10→40 is now measured and rejected as
+ineffective. No production physical configuration or official workflow changed.
 
 Current priority is physical blockers first, per the latest user instruction.
 The D-207 pinned native repair/screen/conditional-route diagnostic is prepared
@@ -66,8 +76,8 @@ already registered project-owned `status-merge-screen.yaml` on this branch
 with `variant=rx-cap-margin40`; it calls the new reusable workflow, bypassing
 the historical dev4 screen. All fresh screen gates must pass before routing.
 The extracted log parser rejects the real existing capacitance failure at all
-three corners. Full maintained helper suite now746/746 passes. No physical
-result from this new trial exists yet. Do not claim either physical blocker
+three corners. Full maintained helper suite now746/746 passes. The measured
+trial failed extracted capacitance. Do not claim either physical blocker
 resolved until the exact revised design passes fresh qualification.
 
 The user explicitly authorized commits/pushes and launch after reviewing this

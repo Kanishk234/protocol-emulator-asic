@@ -2389,3 +2389,13 @@ probe against the actual failed ODB and checked it agrees with independent
 Python geometry. Regression controls reject unchanged first hops, missing/
 repeated outputs and wrong topology. All755 helper tests pass in9.74s.
 No new physical result/adoption/acceptance or phase-exit box is claimed.
+
+Published7e9b304c(tools/read-only probe),39de86d9(auxiliary workflow),
+fa59a19c(diagnosis/decision) to fix/rx-event-phase-reset. Dispatched exactly one
+wire100 trial47979665871 on fa59a19c; GitHub confirms running and native engine
+installation after source/artifact/PDK setup. All755 helper tests pass, shell/YAML
+syntax checks pass, the real failed ODB is rejected by the new first-hop guard,
+and src/info/macro plus all four official job files remain byte-identical.
+Main is unchanged. Await this run's first-hop/strict-screen decision; it can
+continue native routing/extraction automatically after acceptance. No speculative
+parallel physical trial or new official GDS was launched. No local job remains.

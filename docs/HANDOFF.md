@@ -41,13 +41,18 @@ fix does require fresh affected verification and physical qualification.
 
 ## Physical results and running CI
 
-D-208 successor is prepared from measured geometry, not another cap-margin
+D-208 successor is running from measured geometry, not another cap-margin
 sweep: [SRAM output diagnosis](reports/phase4_sram_output_geometry.json) finds
 one sink181.107um away,348.4um routed wire and0.0641921pFwire cap before pin
 load. Test native max-wire200→100 alone, keeping stock cap margin10. Variant
 rx-wire100 adds a read-only geometry report; output15 must measure<=125um before
 routing, as well as every existing strict screen gate. Probe validated against
 the failed ODB. All755 helper tests pass. Production config/RTL unchanged.
+Run47979665871 is bound to fa59a19c; it has completed source/artifact/PDK setup
+and is installing the native engine at the latest check. Commits7e9b304c(tools),
+39de86d9(auxiliary CI) and fa59a19c(diagnosis) are published. No duplicate trial
+or official GDS was launched. Next dependency is this run's measured first-hop
+and strict screen result; native DRT follows automatically only if both pass.
 
 Latest review: [margin40 evidence](reports/phase4_cap_margin40_review.json).
 Fresh screen gates pass, prior overflow0 and routeDRC0. Extracted STA still
@@ -68,6 +73,7 @@ active; two empty October7 queued records are historical, not current work.
 | Protocol replay 47946064978 | All four groups and aggregate green | Complementary 22-protocol exact-netlist suite; raw independent acceptance still pending |
 | D-207 capacitance trial 47949396058 | Failed before physical repair | Missing CLI output directory; helper corrected and tested for relaunch |
 | Corrected D-207 trial 47950474343 | Screen passes; extracted cap fails | Margin40 applied; repaired/routed outputs identical to original; reject as remedy |
+| D-208 wire100 trial 47979665871 | Running, native engine installation at latest check | Single max-wire target; first-hop geometry and all strict gates precede DRT |
 
 [Official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md) binds source, final
 metrics and audit. Slow functional setup reserve is+0.943080 ns; fast hold is

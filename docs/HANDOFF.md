@@ -14,6 +14,31 @@ Read the [Phase 4 checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) and
 latest [WORKLOG](WORKLOG.md) before continuing. Historical details and receipts
 remain in those reports; do not rehash old receipts onto new inputs.
 
+## Qualification stopping rule — latest user direction
+
+Avoid a repeated screen/route/GDS loop. Current47950474343 is the single active
+physical diagnostic; its repair/screen step is running at the latest check.
+Do not dispatch speculative or duplicate physical trials. Any successor needs
+the preceding result, a specific diagnosed cause, one proposed change and an
+explicit pass/fail comparison. Infrastructure failures provide no design result.
+
+The Phase3 GDS remains valid for its exact historical source. Current required
+changes are the confirmed RX framing fix, isolated maximum-run BITSYNC fix and
+the measured SRAM capacitance repair still being investigated. These are the
+known blockers, not a guarantee that verification cannot expose another bug.
+Optional hardware improvements remain held.
+
+Diagnose the physical issue now, then finish all applicable RTL-level proofs,
+boundary regressions and coverage review before selecting the final official
+freeze candidate. Qualification of intermediate revisions is diagnostic evidence,
+not final acceptance. Apply the one-change-per-hardening rule when measuring
+changes; do not weaken gates or combine unexplained changes to save a run.
+Final acceptance must bind the complete intended RTL/config to extracted timing,
+electrical/antenna/DRC/LVS checks, official GDS/precheck and final netlist replays.
+Once accepted, freeze physical inputs; documentation, firmware and verification
+changes alone do not justify another GDS. A newly confirmed required hardware
+fix does require fresh affected verification and physical qualification.
+
 ## Physical results and running CI
 
 | Run | State at handoff | Meaning |

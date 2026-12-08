@@ -2333,3 +2333,20 @@ yet. Repo-audit47949396276 helper-tests pass separately from its strict RX-sourc
 rejection. Latest main nightly/repo-audit/lint/functional/formal runs are green.
 Worktree checkpoint is clean after recording this launch; official jobs and
 production physical inputs remain unchanged.
+
+## December 7, 2026 — Bound further physical experiments before freeze
+
+User challenged the repeated qualification loop despite historical Phase3 GDS.
+Reviewed current blockers and phase exits. Historical qualification is preserved
+for its exact inputs; RX framing and maximum-run BITSYNC are confirmed functional
+fixes, and the RX layout has a real extracted SRAM capacitance failure. The first
+D-207 failure was our invocation bug, not a hardware experiment result.
+
+Replacement47950474343 is now running repair/screen. No additional experiment
+was launched. Recorded a stopping rule in HANDOFF: one active diagnostic; no
+successor without evidence, diagnosed cause, a single change and pass criteria;
+hold optional hardware work. Resolve the physical diagnosis, finish applicable
+RTL proofs/boundaries/coverage before choosing the final official freeze source,
+then qualify its exact complete inputs. A green intermediate GDS cannot stand in
+for remaining functional gates. No assurance of undiscovered-bug absence is made.
+Official jobs, hardware and acceptance gates remain unchanged; no exit box ticked.

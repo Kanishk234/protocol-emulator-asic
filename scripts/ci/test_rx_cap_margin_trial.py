@@ -11,6 +11,7 @@ import rx_cap_margin_trial as trial
 def original():
     return dict(CLOCK_PERIOD=20, PNR_SDC_FILE=None, SIGNOFF_SDC_FILE=None,
                 GRT_ALLOW_CONGESTION=False, GRT_DESIGN_REPAIR_MAX_CAP_PCT=10,
+                GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=200,
                 unrelated={'keep': [1, 2]},
                 meta=dict(version=1, flow='Classic', step=None,
                           librelane_version=trial.ENGINE,
@@ -24,6 +25,28 @@ def test_only_cap_target_changes():
     normalized['meta'].pop('step'); normalized['meta'].pop('librelane_version')
     normalized[trial.MARGIN] = 40
     assert result == normalized and before == saved
+
+
+def test_wire_trial_changes_only_length_and_keeps_stock_cap_target():
+    before = original(); result = trial.trial_config(before, 'wire100')
+    expected = trial.trial_config(before)
+    expected[trial.MARGIN] = 10
+    expected[trial.WIRE_LENGTH] = 100
+    assert result == expected
+
+
+@pytest.mark.parametrize('fault', ['none', 'missing', 'duplicate', 'multi_driver', 'multi_load', 'nonfinite'])
+def test_geometry_requires_every_exact_output(fault):
+    rows = [f'OUTPUT {bit} DRIVERS 1 LOADS 1 MAX_MANHATTAN_UM 100.000000' for bit in range(16)]
+    if fault == 'missing': rows.pop()
+    if fault == 'duplicate': rows.append(rows[-1])
+    if fault == 'multi_driver': rows[-1] = rows[-1].replace('DRIVERS 1', 'DRIVERS 2')
+    if fault == 'multi_load': rows[-1] = rows[-1].replace('LOADS 1', 'LOADS 2')
+    if fault == 'nonfinite': rows[-1] = rows[-1].replace('100.000000', 'nan')
+    if fault == 'none':
+        assert trial.parse_geometry('\n'.join(rows))[15] == 100
+    else:
+        with pytest.raises(ValueError):trial.parse_geometry('\n'.join(rows))
 
 
 def test_resume_command_keeps_docker_options_and_native_stage_range(tmp_path, monkeypatch):
@@ -113,7 +136,7 @@ def test_extracted_metrics_require_complete_new_emissions(fault):
             trial.fresh_extracted_metrics('\n'.join(rows), corner)
 
 
-@pytest.mark.parametrize('fault', ['none', 'cap', 'hold', 'missing_metric'])
+@pytest.mark.parametrize('fault', ['none', 'cap', 'hold', 'missing_metric', 'wire_good', 'wire_unchanged'])
 def test_screen_uses_fresh_corner_metrics(tmp_path, monkeypatch, fault):
     physical = tmp_path/'physical'; physical.mkdir()
     timing = physical/'1-openroad-resizertimingpostgrt'; timing.mkdir()
@@ -148,12 +171,17 @@ def test_screen_uses_fresh_corner_metrics(tmp_path, monkeypatch, fault):
         trial.save(step/'or_metrics_out.json', metrics)
         (step/'functional_setup_frontier.rpt').write_text(
             f'TRIPWIRE_FUNCTIONAL_SETUP {corner}\nFLOP_DATA_ENDPOINTS 20\nOUTPUT_ENDPOINTS 4\n 0.94 slack (MET)\n')
+        if fault.startswith('wire_'):
+            distance = 179.611 if fault == 'wire_unchanged' else 100
+            (step/'sram_output_geometry.rpt').write_text('\n'.join(
+                f'OUTPUT {bit} DRIVERS 1 LOADS 1 MAX_MANHATTAN_UM {distance:.6f}' for bit in range(16)))
     monkeypatch.setattr(trial, 'invoke', simulate)
-    if fault == 'none':
-        result = trial.audit_screen(original(), state, physical, output, Path('/pdk'))
+    variant = 'wire100' if fault.startswith('wire_') else 'cap40'
+    if fault in ['none', 'wire_good']:
+        result = trial.audit_screen(original(), state, physical, output, Path('/pdk'), variant)
         assert result['screen_passed'] and result['physical_qualified'] is False
     else:
         with pytest.raises(ValueError):
-            trial.audit_screen(original(), state, physical, output, Path('/pdk'))
+            trial.audit_screen(original(), state, physical, output, Path('/pdk'), variant)
         if fault != 'missing_metric':
             assert not trial.load(output/'screen_result.json')['screen_passed']

@@ -1,4 +1,4 @@
-"""D-207: replay native post-GRT repair with one capacitance-margin change.
+"""D-207/D-208: replay native post-GRT repair with one physical-target change.
 
 This diagnostic preserves the successful official prefix, flow substitutions,
 timing constraints and acceptance gates. It cannot qualify a production source
@@ -23,6 +23,8 @@ TOOLS = '79afbe46fc267e44c38d2e36814ee03293078acb'
 PDK = 'e73adb4045731ddec21634146d536380057f6a26'
 MARGIN = 'GRT_DESIGN_REPAIR_MAX_CAP_PCT'
 ENGINE = '3.1.0.dev8'
+WIRE_LENGTH = 'GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH'
+VARIANTS = {'cap40': (MARGIN, 10, 40), 'wire100': (WIRE_LENGTH, 200, 100)}
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -41,7 +43,7 @@ def one(root, pattern):
     return matches[0]
 
 
-def trial_config(original):
+def trial_config(original, variant='cap40'):
     if (original.get('CLOCK_PERIOD') != 20
             or original.get('PNR_SDC_FILE') is not None
             or original.get('SIGNOFF_SDC_FILE') is not None
@@ -54,7 +56,10 @@ def trial_config(original):
             '+OpenROAD.ResizerTimingPostGRT': 'OpenROAD.RepairAntennas'}):
         raise ValueError('Different native flow')
     # These two fields describe the saved run rather than its physical recipe.
-    updated = dict(original, **{MARGIN: 40})
+    key, before, after = VARIANTS[variant]
+    if original.get(key) != before:
+        raise ValueError('Different original repair target')
+    updated = dict(original, **{key: after})
     updated['meta'] = {k: v for k, v in meta.items()
                        if k not in ('step', 'librelane_version')}
     return updated
@@ -130,13 +135,27 @@ def fresh_extracted_metrics(log, corner):
     return metrics
 
 
-def audit_screen(config, state, physical, output, pdk):
+def parse_geometry(text):
+    rows = {}
+    for bit, drivers, loads, distance in re.findall(
+            r'^OUTPUT (\d+) DRIVERS (\d+) LOADS (\d+) MAX_MANHATTAN_UM ([0-9.]+)\s*$', text, re.M):
+        bit = int(bit)
+        if bit in rows or int(drivers) != 1 or int(loads) != 1:
+            raise ValueError('Unexpected SRAM output geometry topology')
+        rows[bit] = float(distance)
+    if set(rows) != set(range(16)):
+        raise ValueError('Missing/duplicate SRAM output geometry')
+    return rows
+
+
+def audit_screen(config, state, physical, output, pdk, variant='cap40'):
     before = state_views(load(state))
     reports, failures = {}, []
     for corner in CORNERS:
+        helper = 'sram_output_frontier.tcl' if variant == 'wire100' else 'functional_setup_frontier.tcl'
         cfg = dict(config, meta={'version': 1, 'flow': ['OpenROAD.STAMidPNR']},
                    PNR_CORNERS=[corner],
-                   STA_EXTRA_CORNER_TCL_FILE=str(ROOT/'scripts/ci/functional_setup_frontier.tcl'))
+                   STA_EXTRA_CORNER_TCL_FILE=str(ROOT/'scripts/ci'/helper))
         path = output/(corner + '.json'); save(path, cfg)
         run = output/corner
         invoke(path, run, pdk, state)
@@ -147,6 +166,13 @@ def audit_screen(config, state, physical, output, pdk):
         failures += qualify_corner(metrics, functional, corner)
         reports[corner] = dict(functional=functional, metrics=metrics,
                                report_sha256=sha(report))
+        if variant == 'wire100':
+            geometry = parse_geometry((step/'sram_output_geometry.rpt').read_text())
+            reports[corner]['sram_output_manhattan_um'] = geometry
+            # A diagnostic admission guard, in addition to all unchanged gates:
+            # prove the measured failing first hop actually shortened before DRT.
+            if geometry[15] > 125:
+                failures.append(corner + ' SRAM output15 first hop exceeds125um')
     path = output/'antenna.json'
     save(path, dict(config, meta={'version': 1, 'flow': ['OpenROAD.CheckAntennas']}))
     invoke(path, output/'antenna', pdk, state)
@@ -171,7 +197,7 @@ def audit_screen(config, state, physical, output, pdk):
     return result
 
 
-def main(candidate, pdk, output, route):
+def main(candidate, pdk, output, route, variant='cap40'):
     candidate, pdk, output = [Path(p).resolve() for p in (candidate, pdk, output)]
     run = load(ROOT/'build/timing-source.json')
     if (run['id'] != RUN or run['head_sha'] != SOURCE or run['status'] != 'completed'
@@ -199,7 +225,7 @@ def main(candidate, pdk, output, route):
     original = load(physical/'resolved.json')
     if Path(original['PDK_ROOT']).name != PDK:
         raise ValueError('Resolved PDK mismatch')
-    config = trial_config(original)
+    config = trial_config(original, variant)
     old_root = '/home/runner/work/protocol-emulator-asic/protocol-emulator-asic'
     def bound(value):
         return rebase(value, old_root, candidate, original['PDK_ROOT'], pdk)
@@ -209,16 +235,17 @@ def main(candidate, pdk, output, route):
     output.mkdir(parents=True, exist_ok=False)
     state = output/'initial.json'; save(state, source)
     path = output/'config.json'; save(path, config)
+    key, before_target, after_target = VARIANTS[variant]
     save(output/'inputs.json', dict(official_run=RUN, source_sha=SOURCE, pdk=PDK,
          tools=TOOLS, engine=ENGINE, original_config_sha256=sha(physical/'resolved.json'),
          original_state_sha256=sha(initial), initial_views_sha256=before,
-         physical_override={MARGIN: {'before': 10, 'after': 40}},
+         variant=variant, physical_override={key: {'before': before_target, 'after': after_target}},
          diagnostic_only=True, official_workflow_changed=False))
     screen = output/'screen'
     invoke(path, screen, pdk, state, start='OpenROAD.RepairDesignPostGRT', stop='OpenROAD.STAMidPNR-3')
     final = one(screen, '*-openroad-stamidpnr-3/state_out.json')
     audit = output/'audit'; audit.mkdir()
-    audit_screen(config, final, screen, audit, pdk)
+    audit_screen(config, final, screen, audit, pdk, variant)
     if state_views(source) != before:
         raise ValueError('Original physical prefix changed')
     if route:
@@ -260,5 +287,6 @@ if __name__ == '__main__':
     parser.add_argument('--pdk-root', default='/home/runner/pdk')
     parser.add_argument('--output', default='build/rx-cap-margin-trial')
     parser.add_argument('--route', action='store_true')
+    parser.add_argument('--variant', choices=VARIANTS, default='cap40')
     args = parser.parse_args()
-    main(args.candidate, args.pdk_root, args.output, args.route)
+    main(args.candidate, args.pdk_root, args.output, args.route, args.variant)

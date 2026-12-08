@@ -2463,3 +2463,24 @@ as a regular file at the pinned support-tools revision. No local jobs remain.
 Main and official jobs unchanged. Next: consume isolated repair result; the
 combined run proceeds automatically only on success, then fresh screen/full
 native signoff and GDS. No physical acceptance, official green or freeze claimed.
+
+## December 8, 2026 UTC — SRAM repair passes; combined layout proceeds
+
+CI review finds isolated wire10047979665871 success. Downloaded its329.7MB
+artifact and independently checked input source/variant/override, actual resolved
+20ns/stockSDCs/cap10/wire100, all raw fresh corner metric emissions and functional
+reports, first-hop reports, antenna metrics, routeDRC and receipt equality.
+All strict screen/extracted gates pass: all-corner cap/slew/fanout/setup/hold
+violation counts0, preceding overflow0, antenna0 and routeDRC0. Actual slow
+functional setup reserve+0.931479ns; fast hold+0.152089901ns. First hop49.772um.
+Read routed ODB/SPEF independently: SRAM output15 wire53.27um and wire
+cap0.00998003pF, down from348.4um and0.0641921pF. Saved source/report-bound
+phase4_wire100_review.json. This is the RX-source repair pilot, not combined
+source or full official qualification.
+
+Combined47986426763 prerequisite succeeds and its clean-source physical job is
+running the combined build/screen/conditional-route step. No new run was needed.
+Latest RX-branch unit/functional/lint/test/docs and helper-tests pass. Formal and
+repo-audit retain historical source-dependency/qualification rejections. Main and
+official workflow bytes unchanged; no exit box ticked. Next is the combined
+candidate's strict screen/full native GDS/signoff result.

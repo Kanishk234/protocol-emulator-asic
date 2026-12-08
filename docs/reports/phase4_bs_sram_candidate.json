@@ -85,7 +85,7 @@
     "receipt_sha256": "9bb77c4bbc7d90ea7daedc1a62dce11d23a9225befb3a9ec11fbaf8029d1e23d"
   },
   "sram_repair_trial": 47979665871,
-  "sram_repair_extracted_result": "pending; wire100 not yet accepted",
+  "sram_repair_extracted_result": "Passed on corrected-RX source; independently reviewed in phase4_wire100_review.json. Combined physical qualification still pending.",
   "physical_qualified": false,
   "phase4_gate_complete": false,
   "scope": "Combined source candidate. Native tests/properties retain their documented premises; full L5b, complete coverage, final physical qualification and freeze are not claimed. The sandbox-restricted/overlapping aborted chip runs are excluded; only the verified single clean decoder-enabled 25-case run is accepted.",
@@ -93,5 +93,5 @@
   "clean_native_pipeline_prepared": true,
   "candidate_commit": "835d8fe3eabacdf9387cef10ba4a9f68b605fa4f",
   "combined_native_run": 47986426763,
-  "combined_native_state": "prerequisite wait; no physical acceptance yet"
+  "combined_native_state": "Prerequisite passed; combined clean-source physical job in progress"
 }

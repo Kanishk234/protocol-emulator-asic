@@ -1,0 +1,84 @@
+{
+  "trial_run": 47979665871,
+  "workflow_head_sha": "fa59a19cfca29680c143dd4cc51ae85e5c57200d",
+  "physical_source_sha": "b5909a0157f89657ae3877242b12af0d1715128a",
+  "physical_override": {
+    "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": {
+      "before": 200,
+      "after": 100
+    }
+  },
+  "screen_passed": true,
+  "extracted_gates_passed": true,
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "functional_setup_reserve_ns": 11.553466,
+      "hold_ws_ns": 0.1520899005340062,
+      "cap_violation_count": 0,
+      "screen_first_hop_um": 49.772,
+      "fresh_metrics": {
+        "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 0,
+        "design__max_fanout_violation__count__corner:nom_fast_1p32V_m40C": 0,
+        "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 0,
+        "timing__hold__ws__corner:nom_fast_1p32V_m40C": 0.1520899005340062,
+        "timing__setup__ws__corner:nom_fast_1p32V_m40C": 0.0,
+        "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0,
+        "timing__setup_vio__count__corner:nom_fast_1p32V_m40C": 0
+      },
+      "sta_log_sha256": "3c391c348f6f407704dfc932a0b52cf575f9539e7b2f1fccdab004616ae94582",
+      "functional_report_sha256": "631c53e60ed767b0feb2d666db0a1aa82d058c8d44d6bfc7d4047698c09cfa9b"
+    },
+    "nom_slow_1p08V_125C": {
+      "functional_setup_reserve_ns": 0.931479,
+      "hold_ws_ns": 0.69457852546613,
+      "cap_violation_count": 0,
+      "screen_first_hop_um": 49.772,
+      "fresh_metrics": {
+        "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 0,
+        "design__max_fanout_violation__count__corner:nom_slow_1p08V_125C": 0,
+        "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 0,
+        "timing__hold__ws__corner:nom_slow_1p08V_125C": 0.69457852546613,
+        "timing__setup__ws__corner:nom_slow_1p08V_125C": 0.0,
+        "timing__hold_vio__count__corner:nom_slow_1p08V_125C": 0,
+        "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 0
+      },
+      "sta_log_sha256": "f40c06e3b3099c6e3b306a03033bf31e974e89fe9656196a407af0687e2e2d24",
+      "functional_report_sha256": "43cf824b4e38fd988d72ce71da6c74f8c2823b552dada04a7b7d3c9869ab974a"
+    },
+    "nom_typ_1p20V_25C": {
+      "functional_setup_reserve_ns": 8.113281,
+      "hold_ws_ns": 0.3420523960889506,
+      "cap_violation_count": 0,
+      "screen_first_hop_um": 49.772,
+      "fresh_metrics": {
+        "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 0,
+        "design__max_fanout_violation__count__corner:nom_typ_1p20V_25C": 0,
+        "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 0,
+        "timing__hold__ws__corner:nom_typ_1p20V_25C": 0.3420523960889506,
+        "timing__setup__ws__corner:nom_typ_1p20V_25C": 0.0,
+        "timing__hold_vio__count__corner:nom_typ_1p20V_25C": 0,
+        "timing__setup_vio__count__corner:nom_typ_1p20V_25C": 0
+      },
+      "sta_log_sha256": "48303467ebc9b8a6c051732d382fe467fba60587c2ea87fc3e22f16331b595df",
+      "functional_report_sha256": "cafde9e57b58b55d355c9445ca81dc16d36b8ecd877c72974e5a6289e980e47d"
+    }
+  },
+  "antenna": {
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0
+  },
+  "route_drc": 0,
+  "preceding_full_route_overflow": 0,
+  "sram_output15": {
+    "routed_wire_length_um": 53.27,
+    "spef_total_wire_cap_pf": 0.00998003,
+    "first_load_master": "sg13cmos5l_buf_2",
+    "routed_odb_sha256": "c8d1a0b5ab9b50a3c8bed6cb95e0e53ba5787c274a9ff78ff4cd213a75b3aa9a"
+  },
+  "input_receipt_sha256": "6b606c0b0ff588e5ee11d74d8147218cbcd6f4472a3cb0967a6323eb6107699c",
+  "screen_receipt_sha256": "8931d6321593793f94e02921a62f1e9c26334a78ea73846e7daa35fd14a0b9ba",
+  "route_receipt_sha256": "5e8fe43d65e6f7357d002dff76fb1dd233944fa97885636660f95c2d0f738603",
+  "scope": "Isolated native wire100 repair on corrected-RX source. Strict extracted timing/electrical/antenna/route gates pass. Not full official GDS/precheck or physical qualification of the new BITSYNC combined source.",
+  "combined_layout_run": 47986426763,
+  "physical_qualified": false
+}

@@ -9,10 +9,18 @@ fix is inherited. These are the only three source/config differences from main.
 Main and official workflows remain unchanged; neither physical fix is accepted
 on main. [Candidate evidence](reports/phase4_bs_sram_candidate.json) binds the
 actual physical source bytes and verified local logical results. The candidate
-is published at835d8fe3 and combined pipeline47986426763 is running its explicit
-prerequisite wait for isolated wire100 run47979665871. No second physical route
-is executing concurrently. After precursor success it builds the combined source
-and performs the remaining guarded stages automatically.
+is published at835d8fe3. Isolated wire100 run47979665871 passed; combined pipeline
+47986426763 has passed its prerequisite and is now building/screening/routing the
+combined source. There was no concurrent second physical route while waiting.
+The remaining guarded stages proceed automatically.
+
+[Reviewed wire100 receipts](reports/phase4_wire100_review.json): extracted cap,
+slew/fanout and setup/hold violation counts0 at all three corners; slow actual
+functional setup reserve+0.931479ns, fast hold+0.152089901ns. Overflow/routeDRC/
+antenna0. SRAM output15 routed wire is53.27um and SPEF wire cap0.00998003pF,
+versus348.4um/0.0641921pF before repair. This demonstrates the repair on RX source
+b5909a01; combined BITSYNC-source full signoff and official qualification remain
+pending. Do not relabel the pilot as a combined-layout or official pass.
 
 Fresh results:117/117 on each pin simulator,25/25 full-chip protocol/EEPROM cases
 with independent sigrok decoding, strict top lint, all four native full/lean

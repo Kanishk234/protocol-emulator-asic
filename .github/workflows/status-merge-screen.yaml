@@ -26,6 +26,7 @@ on:
           - root-mode-b-edge-synth
           - rx-cap-margin40
           - rx-wire100
+          - bs-sram-combined
 permissions:
   contents: read
   actions: read
@@ -34,13 +35,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cap-margin:
-    if: inputs.variant == 'rx-cap-margin40' || inputs.variant == 'rx-wire100'
+    if: inputs.variant == 'rx-cap-margin40' || inputs.variant == 'rx-wire100' || inputs.variant == 'bs-sram-combined'
     uses: ./.github/workflows/rx-cap-margin-trial.yaml
     with:
-      variant: ${{ inputs.variant == 'rx-wire100' && 'wire100' || 'cap40' }}
+      variant: ${{ inputs.variant == 'rx-cap-margin40' && 'cap40' || 'wire100' }}
+      fresh_source: ${{ inputs.variant == 'bs-sram-combined' }}
       route_after_screen: true
   screen:
-    if: inputs.variant != 'rx-cap-margin40' && inputs.variant != 'rx-wire100'
+    if: inputs.variant != 'rx-cap-margin40' && inputs.variant != 'rx-wire100' && inputs.variant != 'bs-sram-combined'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:

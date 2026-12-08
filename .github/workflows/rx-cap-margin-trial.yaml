@@ -1,8 +1,11 @@
 name: rx-cap-margin-trial
-run-name: Native ${{ inputs.variant }} repair on exact RX source
+run-name: Native ${{ inputs.variant }} (fresh source ${{ inputs.fresh_source }})
 on:
   workflow_call:
     inputs:
+      fresh_source:
+        type: boolean
+        default: false
       variant:
         type: string
         default: cap40
@@ -11,6 +14,10 @@ on:
         default: true
   workflow_dispatch:
     inputs:
+      fresh_source:
+        description: Clean combined BITSYNC/wire100 candidate from the workflow revision
+        type: boolean
+        default: false
       variant:
         description: One physical target on the exact original prefix
         type: choice
@@ -29,7 +36,44 @@ concurrency:
   group: rx-cap-margin-trial-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  prerequisite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Require successful isolated wire100 repair before the combined layout
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FRESH_SOURCE: ${{ inputs.fresh_source }}
+        run: |
+          set -euo pipefail
+          if [[ "$FRESH_SOURCE" != true ]]; then exit 0; fi
+          mkdir -p build
+          while true; do
+            precursor_fetched=false
+            for query_attempt in 1 2 3; do
+              if gh api "repos/$GITHUB_REPOSITORY/actions/runs/47979665871" > build/precursor.json; then
+                precursor_fetched=true
+                break
+              fi
+              sleep 10
+            done
+            [[ "$precursor_fetched" == true ]]
+            jq -e '.head_sha == "fa59a19cfca29680c143dd4cc51ae85e5c57200d" and .path == ".github/workflows/status-merge-screen.yaml" and .event == "workflow_dispatch" and .display_title == "Physical trial rx-wire100 on 8x4"' build/precursor.json
+            if [[ "$(jq -r .status build/precursor.json)" == completed ]]; then
+              jq -e '.conclusion == "success"' build/precursor.json
+              break
+            fi
+            echo 'Waiting for the single isolated wire100 repair; combined synthesis has not started.'
+            sleep 30
+          done
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.fresh_source
+        with:
+          name: combined-precursor-${{ github.run_id }}
+          path: build/precursor.json
+          if-no-files-found: warn
   trial:
+    needs: prerequisite
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -47,8 +91,13 @@ jobs:
           jq -e '.status == "completed" and .conclusion == "success" and .path == ".github/workflows/gds.yaml" and .head_sha == "b5909a0157f89657ae3877242b12af0d1715128a"' build/timing-source.json
       - uses: actions/checkout@v6
         with:
-          ref: b5909a0157f89657ae3877242b12af0d1715128a
+          ref: ${{ inputs.fresh_source && github.sha || 'b5909a0157f89657ae3877242b12af0d1715128a' }}
           path: candidate
+      - uses: actions/checkout@v6
+        if: inputs.fresh_source
+        with:
+          ref: b5909a0157f89657ae3877242b12af0d1715128a
+          path: reference
       - name: Check out original support-tools snapshot
         uses: actions/checkout@v6
         with:
@@ -64,7 +113,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: GDS_logs
-          path: candidate
+          path: ${{ inputs.fresh_source && 'reference' || 'candidate' }}
           github-token: ${{ github.token }}
           run-id: '47890149285'
       - name: Install original PDK
@@ -84,11 +133,13 @@ jobs:
         env:
           ROUTE_AFTER_SCREEN: ${{ inputs.route_after_screen }}
           TRIAL_VARIANT: ${{ inputs.variant }}
+          FRESH_SOURCE: ${{ inputs.fresh_source }}
         run: |
           set -euo pipefail
           source .venv/bin/activate
           trial_args=()
           if [[ "$ROUTE_AFTER_SCREEN" == true ]]; then trial_args+=(--route); fi
+          if [[ "$FRESH_SOURCE" == true ]]; then trial_args+=(--fresh-source); fi
           python scripts/ci/rx_cap_margin_trial.py --variant "$TRIAL_VARIANT" "${trial_args[@]}"
       - uses: actions/upload-artifact@v7
         if: always()

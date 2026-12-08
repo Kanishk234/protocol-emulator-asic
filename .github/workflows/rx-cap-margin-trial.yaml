@@ -1,13 +1,23 @@
 name: rx-cap-margin-trial
-run-name: D-207 native capacitance headroom on exact RX source
+run-name: Native ${{ inputs.variant }} repair on exact RX source
 on:
   workflow_call:
     inputs:
+      variant:
+        type: string
+        default: cap40
       route_after_screen:
         type: boolean
         default: true
   workflow_dispatch:
     inputs:
+      variant:
+        description: One physical target on the exact original prefix
+        type: choice
+        options:
+          - cap40
+          - wire100
+        default: cap40
       route_after_screen:
         description: Continue native detailed routing only if every fresh screen gate passes
         type: boolean
@@ -73,12 +83,13 @@ jobs:
       - name: Repair, screen all corners, and conditionally route
         env:
           ROUTE_AFTER_SCREEN: ${{ inputs.route_after_screen }}
+          TRIAL_VARIANT: ${{ inputs.variant }}
         run: |
           set -euo pipefail
           source .venv/bin/activate
           trial_args=()
           if [[ "$ROUTE_AFTER_SCREEN" == true ]]; then trial_args+=(--route); fi
-          python scripts/ci/rx_cap_margin_trial.py "${trial_args[@]}"
+          python scripts/ci/rx_cap_margin_trial.py --variant "$TRIAL_VARIANT" "${trial_args[@]}"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

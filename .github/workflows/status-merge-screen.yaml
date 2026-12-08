@@ -25,6 +25,7 @@ on:
           - root-mode-synth
           - root-mode-b-edge-synth
           - rx-cap-margin40
+          - rx-wire100
 permissions:
   contents: read
   actions: read
@@ -33,12 +34,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   cap-margin:
-    if: inputs.variant == 'rx-cap-margin40'
+    if: inputs.variant == 'rx-cap-margin40' || inputs.variant == 'rx-wire100'
     uses: ./.github/workflows/rx-cap-margin-trial.yaml
     with:
+      variant: ${{ inputs.variant == 'rx-wire100' && 'wire100' || 'cap40' }}
       route_after_screen: true
   screen:
-    if: inputs.variant != 'rx-cap-margin40'
+    if: inputs.variant != 'rx-cap-margin40' && inputs.variant != 'rx-wire100'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:

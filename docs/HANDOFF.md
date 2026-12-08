@@ -41,6 +41,15 @@ fix does require fresh affected verification and physical qualification.
 
 ## Physical results and running CI
 
+Full current-layout audit: [physical inventory](reports/phase4_rx_physical_inventory.json)
+and [review](reports/PHASE4_RX_OFFICIAL_REVIEW.md). Rechecked35 required zero
+metrics, all10 prechecks, all-corner STA diagnostics and routed connectivity.
+No additional measured physical blocker beyond SRAM output capacitance. All75
+unannotated drivers per corner are unused ena plus74 no-load clock-load outputs;
+the sole disconnected pin is unused ena. BITSYNC qualification is still pending.
+Do not transfer these results onto a changed route or treat reviewed Magic/IR
+scope limits as newly completed silicon checks.
+
 D-208 successor is running from measured geometry, not another cap-margin
 sweep: [SRAM output diagnosis](reports/phase4_sram_output_geometry.json) finds
 one sink181.107um away,348.4um routed wire and0.0641921pFwire cap before pin

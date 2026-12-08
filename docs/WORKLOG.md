@@ -2399,3 +2399,25 @@ and src/info/macro plus all four official job files remain byte-identical.
 Main is unchanged. Await this run's first-hop/strict-screen decision; it can
 continue native routing/extraction automatically after acceptance. No speculative
 parallel physical trial or new official GDS was launched. No local job remains.
+
+## December 7, 2026 — Audit all current physical blockers before further changes
+
+User asked to expose other physical issues now. Independently rechecked original
+RX official47890149285 rather than infer passes from workflow color:35 required
+zero-valued final metrics, three-corner setup/hold/slew/fanout, routing DRC,
+antenna, LVS, KLayout, critical connectivity and both power grids. All10 precheck
+cases pass without skips. Current physical input bytes match reviewed source.
+
+Read actual routed ODB for every unannotated driver in all three corner reports:
+75 each, exactly unused ena plus74 clock-load outputs, all with zero loads.
+Partially unannotated count0; setup diagnostic sections emit no messages and
+unpropagated-clock reports are empty. The disconnected-pin table and ODB agree
+the sole disconnected pin is unused ena. No additional measured physical
+blocker beyond known SRAM capacitance. Preserved D-185 Magic scope and the
+uncharacterized top-level IR source placement; no silicon guarantee inferred.
+
+Saved the compact source/report-bound phase4_rx_physical_inventory.json and
+updated the existing official review. BITSYNC remains an unqualified required
+hardware fix. Current wire100 trial47979665871 remains in repair/screen/conditional
+route; no additional trial or gate change was introduced. These passes belong
+only to the current exact layout and must be repeated for revised physical inputs.

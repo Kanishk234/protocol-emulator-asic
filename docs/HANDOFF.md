@@ -20,16 +20,15 @@ unit safety/cover tasks, flag-decision safety/two covers/two real fault controls
 and768 maintained helper tests. The sandboxed decoder run and overlapping retry
 were aborted and excluded; only the single clean25-case run is accepted.
 
-The prepared `bs-sram-combined` auxiliary pipeline waits for exact isolated
+The launched `bs-sram-combined` auxiliary pipeline waits for exact isolated
 wire100 run47979665871 to succeed before combined synthesis. It then builds
 the complete source afresh, requires all strict screen/first-hop gates, and
 continues native Classic through GDS/KLayout/LVS. Missing/nonzero required
 signoff counts fail; the resulting GDS is hash-bound. This is diagnostic native
 GDS, not an official workflow/precheck pass or a Phase4 freeze. No old-source
-proof/L2 receipt is automatically relabeled. Publish the prepared groups with
-the final documentation commit marked skip-ci to avoid accidental official GDS
-on the draft source; dispatch status-merge-screen.yaml with this branch and
-variant=bs-sram-combined. Official qualification remains a deliberate next step.
+proof/L2 receipt is automatically relabeled. Publication used skip-ci to avoid
+accidental official GDS on this draft source. The manual combined run is already
+dispatched; do not duplicate it. Official qualification is a deliberate next step.
 
 The following sections preserve historical RX evidence and its running isolated
 repair; source-specific facts are not promoted by this new candidate.

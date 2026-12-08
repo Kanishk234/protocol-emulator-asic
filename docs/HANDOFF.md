@@ -8,7 +8,11 @@ reviewed one-expression BITSYNC fix and portable wire-length target100. The RX
 fix is inherited. These are the only three source/config differences from main.
 Main and official workflows remain unchanged; neither physical fix is accepted
 on main. [Candidate evidence](reports/phase4_bs_sram_candidate.json) binds the
-actual physical source bytes and verified local logical results.
+actual physical source bytes and verified local logical results. The candidate
+is published at835d8fe3 and combined pipeline47986426763 is running its explicit
+prerequisite wait for isolated wire100 run47979665871. No second physical route
+is executing concurrently. After precursor success it builds the combined source
+and performs the remaining guarded stages automatically.
 
 Fresh results:117/117 on each pin simulator,25/25 full-chip protocol/EEPROM cases
 with independent sigrok decoding, strict top lint, all four native full/lean

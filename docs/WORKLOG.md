@@ -2451,3 +2451,15 @@ All768 helper tests pass. D-209 records scope, cost, prerequisite and source-bou
 acceptance. No phase-exit box ticked; historical corrected-RX gates do not silently
 transfer. Next: publish the draft without auto-triggering official GDS and launch
 the gated combined pipeline; actual qualification awaits its physical results.
+
+Published1fcedc3f(RTL),d9b21958(physical config),30382b74(tools),4d51ae08(own CI)
+and835d8fe3(candidate evidence/docs) to fix/bs-sram-closure. The final draft
+publication intentionally skips push-triggered CI/GDS; its separate manual
+combined pipeline47986426763 is confirmed running the prerequisite wait on exact
+835d8fe3. Source835d8fe3 contains the validated RX/BITSYNC fixes and wire100
+candidate, not a runtime patch to an old layout. The prerequisite's exact metadata
+guard passes against the real API response; its stock8x4 template is verified
+as a regular file at the pinned support-tools revision. No local jobs remain.
+Main and official jobs unchanged. Next: consume isolated repair result; the
+combined run proceeds automatically only on success, then fresh screen/full
+native signoff and GDS. No physical acceptance, official green or freeze claimed.

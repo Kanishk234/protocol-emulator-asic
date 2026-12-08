@@ -90,5 +90,8 @@
   "phase4_gate_complete": false,
   "scope": "Combined source candidate. Native tests/properties retain their documented premises; full L5b, complete coverage, final physical qualification and freeze are not claimed. The sandbox-restricted/overlapping aborted chip runs are excluded; only the verified single clean decoder-enabled 25-case run is accepted.",
   "helper_tests_passed": 768,
-  "clean_native_pipeline_prepared": true
+  "clean_native_pipeline_prepared": true,
+  "candidate_commit": "835d8fe3eabacdf9387cef10ba4a9f68b605fa4f",
+  "combined_native_run": 47986426763,
+  "combined_native_state": "prerequisite wait; no physical acceptance yet"
 }

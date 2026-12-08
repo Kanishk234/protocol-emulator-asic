@@ -1,8 +1,8 @@
-"""D-207/D-208: replay native post-GRT repair with one physical-target change.
+"""D-207/D-209: native repair trials and a clean combined-source layout.
 
-This diagnostic preserves the successful official prefix, flow substitutions,
-timing constraints and acceptance gates. It cannot qualify a production source
-revision; a successful trial still requires a clean official hardening.
+Prefix trials preserve the successful official prefix. The combined source is
+synthesized afresh and runs full native signoff, with identical flow substitutions,
+timing constraints and acceptance gates. Official TT qualification remains separate.
 """
 import argparse
 import importlib.metadata
@@ -82,7 +82,7 @@ def state_views(state):
     return {str(p): sha(p) for p in paths}
 
 
-def invoke(config, output, pdk, state, *, start=None, stop=None):
+def invoke(config, output, pdk, state=None, *, start=None, stop=None):
     if output.exists():
         raise ValueError('Refusing to reuse trial output')
     # LibreLane validates --force-run-dir with exists=True before starting.
@@ -91,7 +91,9 @@ def invoke(config, output, pdk, state, *, start=None, stop=None):
     argv = [sys.executable, '-m', 'librelane', '--docker-no-tty', '--dockerized',
             '--pdk-root', str(pdk), '--pdk', 'ihp-sg13cmos5l', '--manual-pdk',
             '--run-tag', output.name, '--force-run-dir', str(output),
-            '--hide-progress-bar', '--with-initial-state', str(state)]
+            '--hide-progress-bar']
+    if state is not None:
+        argv += ['--with-initial-state', str(state)]
     if start:
         argv += ['--from', start]
     if stop:
@@ -197,23 +199,68 @@ def audit_screen(config, state, physical, output, pdk, variant='cap40'):
     return result
 
 
-def main(candidate, pdk, output, route, variant='cap40'):
+def validate_combined_source(candidate, reference, physical_inputs, bitsync_sha):
+    """Permit exactly the reviewed BITSYNC expression and portable wire target."""
+    if not {'src/config.json', 'src/trw_pin_bs.v'}.issubset(physical_inputs):
+        raise ValueError('Incomplete combined physical source inventory')
+    for name, digest in physical_inputs.items():
+        if sha(reference/name) != digest:
+            raise ValueError('Changed original physical source: ' + name)
+        if name == 'src/trw_pin_bs.v':
+            if sha(candidate/name) != bitsync_sha:
+                raise ValueError('Different BITSYNC candidate')
+        elif name == 'src/config.json':
+            original = load(reference/name)
+            if original.get(WIRE_LENGTH) != 200:
+                raise ValueError('Different original wire target')
+            if load(candidate/name) != dict(original, **{WIRE_LENGTH: 100}):
+                raise ValueError('Combined config changes more than wire length')
+        elif sha(candidate/name) != digest:
+            raise ValueError('Unreviewed combined source input: ' + name)
+
+
+def full_signoff_failures(metrics):
+    keys = ['klayout__drc_error__count', 'design__critical_disconnected_pin__count',
+            'design__power_grid_violation__count']
+    keys += ['design__lvs_' + name + '__count' for name in (
+        'device_difference', 'net_difference', 'property_fail', 'error',
+        'unmatched_device', 'unmatched_net', 'unmatched_pin')]
+    failures = []
+    for key in keys:
+        if type(metrics.get(key)) is not int or metrics[key] < 0:
+            raise ValueError('Missing/invalid full native signoff count: ' + key)
+        if metrics[key]: failures.append(key)
+    return failures
+
+
+def main(candidate, pdk, output, route, variant='cap40', fresh_source=False):
     candidate, pdk, output = [Path(p).resolve() for p in (candidate, pdk, output)]
     run = load(ROOT/'build/timing-source.json')
     if (run['id'] != RUN or run['head_sha'] != SOURCE or run['status'] != 'completed'
             or run['conclusion'] != 'success' or run['path'] != '.github/workflows/gds.yaml'):
         raise ValueError('Wrong original official run')
-    if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=candidate, text=True).strip() != SOURCE:
+    candidate_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=candidate, text=True).strip()
+    expected_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() if fresh_source else SOURCE
+    if candidate_sha != expected_sha:
         raise ValueError('Wrong candidate source')
     if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=candidate/'tt', text=True).strip() != TOOLS:
         raise ValueError('Wrong original support-tools snapshot')
     receipt = load(ROOT/'docs/reports/phase4_rx_official_review.json')
     if receipt['source_sha'] != SOURCE or receipt['official_run'] != RUN:
         raise ValueError('Different reviewed physical source')
-    for name, digest in receipt['physical_inputs'].items():
-        if sha(candidate/name) != digest:
-            raise ValueError('Changed source input: ' + name)
-    physical = candidate/'runs/wokwi'
+    reference = ROOT/'reference' if fresh_source else candidate
+    if fresh_source:
+        if variant != 'wire100': raise ValueError('Combined source requires wire100')
+        if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=reference, text=True).strip() != SOURCE:
+            raise ValueError('Wrong original source checkout')
+        bs = load(ROOT/'docs/reports/phase4_bs_flag_candidate_review.json')
+        validate_combined_source(candidate, reference, receipt['physical_inputs'],
+                                bs['candidate_inputs_sha256']['build/bs-flag-candidate/src/trw_pin_bs.v'])
+    else:
+        for name, digest in receipt['physical_inputs'].items():
+            if sha(candidate/name) != digest:
+                raise ValueError('Changed source input: ' + name)
+    physical = reference/'runs/wokwi'
     validate_metadata(run, load(physical/'final/commit_id.json'), expected_branch=run['head_branch'])
     if load(physical/'final/commit_id.json')['app'] != 'Tiny Tapeout main ' + TOOLS[:8]:
         raise ValueError('Different original support-tools app')
@@ -230,23 +277,27 @@ def main(candidate, pdk, output, route, variant='cap40'):
     def bound(value):
         return rebase(value, old_root, candidate, original['PDK_ROOT'], pdk)
     config = bound(config)
-    initial = one(physical, '*-openroad-repairdesignpostgrt/state_in.json')
-    source = bound(load(initial)); before = state_views(source)
+    initial = None if fresh_source else one(physical, '*-openroad-repairdesignpostgrt/state_in.json')
+    source = None if fresh_source else bound(load(initial))
+    before = {} if fresh_source else state_views(source)
     output.mkdir(parents=True, exist_ok=False)
-    state = output/'initial.json'; save(state, source)
+    state = None
+    if not fresh_source:
+        state = output/'initial.json'; save(state, source)
     path = output/'config.json'; save(path, config)
     key, before_target, after_target = VARIANTS[variant]
-    save(output/'inputs.json', dict(official_run=RUN, source_sha=SOURCE, pdk=PDK,
+    save(output/'inputs.json', dict(official_run=RUN, source_sha=candidate_sha,
+         reference_source_sha=SOURCE, fresh_synthesis=fresh_source, pdk=PDK,
          tools=TOOLS, engine=ENGINE, original_config_sha256=sha(physical/'resolved.json'),
-         original_state_sha256=sha(initial), initial_views_sha256=before,
+         original_state_sha256=sha(initial) if initial else None, initial_views_sha256=before,
          variant=variant, physical_override={key: {'before': before_target, 'after': after_target}},
          diagnostic_only=True, official_workflow_changed=False))
     screen = output/'screen'
-    invoke(path, screen, pdk, state, start='OpenROAD.RepairDesignPostGRT', stop='OpenROAD.STAMidPNR-3')
+    invoke(path, screen, pdk, state, start=None if fresh_source else 'OpenROAD.RepairDesignPostGRT', stop='OpenROAD.STAMidPNR-3')
     final = one(screen, '*-openroad-stamidpnr-3/state_out.json')
     audit = output/'audit'; audit.mkdir()
     audit_screen(config, final, screen, audit, pdk, variant)
-    if state_views(source) != before:
+    if not fresh_source and state_views(source) != before:
         raise ValueError('Original physical prefix changed')
     if route:
         # Admission is solely the fresh all-corner screen above. All original
@@ -254,7 +305,8 @@ def main(candidate, pdk, output, route, variant='cap40'):
         route_config = dict(config, STA_EXTRA_CORNER_TCL_FILE=str(ROOT/'scripts/ci/functional_setup_frontier.tcl'))
         path = output/'route-config.json'; save(path, route_config)
         routed = output/'route'
-        invoke(path, routed, pdk, final, start='OpenROAD.DetailedRouting', stop='OpenROAD.STAPostPNR')
+        invoke(path, routed, pdk, final, start='OpenROAD.DetailedRouting',
+               stop=None if fresh_source else 'OpenROAD.STAPostPNR')
         sta = one(routed, '*-openroad-stapostpnr')
         reports, failures, metrics = {}, [], {}
         for corner in CORNERS:
@@ -273,9 +325,20 @@ def main(candidate, pdk, output, route, variant='cap40'):
             raise ValueError('Missing/invalid detailed-routing DRC count')
         if drc[key]:
             failures.append(key)
+        full_metrics, gds_sha = None, None
+        if fresh_source:
+            full_state = load(one(routed, '*-misc-reportmanufacturability/state_out.json'))
+            full_metrics = full_state['metrics']
+            failures += full_signoff_failures(full_metrics)
+            gds = Path(full_state['gds'])
+            if not gds.is_file() or not gds.stat().st_size:
+                raise ValueError('Missing clean combined GDS output')
+            gds_sha = sha(gds)
         save(output/'route_result.json', dict(extracted_gates_passed=not failures,
              failures=failures, functional_setup=reports, metrics=metrics,
              antenna=antenna, route_drc=drc[key], physical_qualified=False,
+             full_native_signoff_performed=fresh_source, full_native_metrics=full_metrics,
+             full_native_signoff_passed=fresh_source and not failures, gds_sha256=gds_sha,
              official_gds_passed=False, scope='Native repair/routing diagnostic; clean official hardening still required'))
         if failures:
             raise ValueError('Extracted trial gates fail: ' + ', '.join(failures))
@@ -288,5 +351,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', default='build/rx-cap-margin-trial')
     parser.add_argument('--route', action='store_true')
     parser.add_argument('--variant', choices=VARIANTS, default='cap40')
+    parser.add_argument('--fresh-source', action='store_true')
     args = parser.parse_args()
-    main(args.candidate, args.pdk_root, args.output, args.route, args.variant)
+    main(args.candidate, args.pdk_root, args.output, args.route, args.variant, args.fresh_source)

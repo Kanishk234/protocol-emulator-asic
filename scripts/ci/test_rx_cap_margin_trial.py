@@ -71,6 +71,59 @@ def test_resume_command_keeps_docker_options_and_native_stage_range(tmp_path, mo
     assert len(calls) == 1
 
 
+def test_fresh_flow_has_no_inherited_state_or_skipped_synthesis(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(trial.subprocess, 'run', lambda argv, **kw: calls.append(argv))
+    trial.invoke(tmp_path/'config.json', tmp_path/'fresh', tmp_path/'pdk',
+                 stop='OpenROAD.STAMidPNR-3')
+    argv, = calls
+    assert '--with-initial-state' not in argv and '--from' not in argv
+    assert argv[argv.index('--to')+1] == 'OpenROAD.STAMidPNR-3'
+
+
+@pytest.mark.parametrize('fault', ['none', 'bitsync', 'reference', 'clock', 'wire', 'other_rtl', 'missing_inventory'])
+def test_combined_source_accepts_only_two_reviewed_changes(tmp_path, fault):
+    reference = tmp_path/'reference'; candidate = tmp_path/'candidate'
+    originals = {'src/trw_pin_bs.v': 'original', 'src/trw_pin_rx.v': 'fixed RX',
+                 'src/config.json': json.dumps({trial.WIRE_LENGTH: 200, 'CLOCK_PERIOD': 20})}
+    for name, text in originals.items():
+        for root in [reference, candidate]:
+            path = root/name; path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text)
+    inputs = {name: trial.sha(reference/name) for name in originals}
+    (candidate/'src/trw_pin_bs.v').write_text('reviewed BITSYNC fix')
+    digest = trial.sha(candidate/'src/trw_pin_bs.v')
+    config = {trial.WIRE_LENGTH: 100, 'CLOCK_PERIOD': 20}
+    if fault == 'bitsync': (candidate/'src/trw_pin_bs.v').write_text('different fix')
+    if fault == 'reference': (reference/'src/trw_pin_rx.v').write_text('different original')
+    if fault == 'clock': config['CLOCK_PERIOD'] = 25
+    if fault == 'wire': config[trial.WIRE_LENGTH] = 80
+    if fault == 'other_rtl': (candidate/'src/trw_pin_rx.v').write_text('another change')
+    if fault == 'missing_inventory': inputs.pop('src/trw_pin_bs.v')
+    trial.save(candidate/'src/config.json', config)
+    if fault == 'none':
+        trial.validate_combined_source(candidate, reference, inputs, digest)
+    else:
+        with pytest.raises(ValueError): trial.validate_combined_source(candidate, reference, inputs, digest)
+
+
+@pytest.mark.parametrize('fault', ['none', 'missing', 'bool', 'negative', 'violation'])
+def test_full_native_signoff_never_accepts_missing_or_failed_checks(fault):
+    keys = ['klayout__drc_error__count', 'design__critical_disconnected_pin__count',
+            'design__power_grid_violation__count']
+    keys += ['design__lvs_' + name + '__count' for name in (
+        'device_difference', 'net_difference', 'property_fail', 'error',
+        'unmatched_device', 'unmatched_net', 'unmatched_pin')]
+    metrics = dict.fromkeys(keys, 0)
+    if fault == 'missing': metrics.pop(keys[-1])
+    if fault == 'bool': metrics[keys[-1]] = False
+    if fault == 'negative': metrics[keys[-1]] = -1
+    if fault == 'violation': metrics[keys[-1]] = 1
+    if fault == 'none': assert trial.full_signoff_failures(metrics) == []
+    elif fault == 'violation': assert trial.full_signoff_failures(metrics) == [keys[-1]]
+    else:
+        with pytest.raises(ValueError): trial.full_signoff_failures(metrics)
+
+
 @pytest.mark.parametrize('key,value', [
     ('CLOCK_PERIOD', 25), ('PNR_SDC_FILE', 'relaxed.sdc'),
     ('SIGNOFF_SDC_FILE', 'relaxed.sdc'), ('GRT_ALLOW_CONGESTION', True),

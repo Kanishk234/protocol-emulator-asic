@@ -1,5 +1,18 @@
 # TRIPWIRE handoff — December 7, 2026
 
+## New combined candidate branch
+
+The user requested a physical layout with both required fixes. Current combined
+work is published on `fix/bs-sram-closure`, worktree
+`/tmp/tripwire-bs-sram-closure`; read that branch's HANDOFF and D-209 first.
+Source835d8fe3 adds the validated BITSYNC expression and wire100 config to the RX
+fix. Its fresh117+117 pin tests,25 decoder-enabled chip cases, native unit/flag
+proofs and768 helper tests pass. Combined pipeline47986426763 waits on this
+branch's isolated wire100 run47979665871, then builds clean combined source and
+continues strict screen/full native signoff/GDS automatically only after success.
+It is not an official GDS/precheck pass or a freeze. No duplicate physical trial
+is needed. This RX worktree/source remains unchanged as the exact reference.
+
 ## Checkout and gates
 
 Work is in `/tmp/tripwire-rx-event-phase-reset`, branch

@@ -2421,3 +2421,15 @@ updated the existing official review. BITSYNC remains an unqualified required
 hardware fix. Current wire100 trial47979665871 remains in repair/screen/conditional
 route; no additional trial or gate change was introduced. These passes belong
 only to the current exact layout and must be repeated for revised physical inputs.
+
+## December 7, 2026 — Combined candidate continues on a separate branch
+
+At the user's explicit request, staged/published the validated BITSYNC fix and
+wire100 config together on fix/bs-sram-closure, /tmp/tripwire-bs-sram-closure.
+Candidate835d8fe3 has fresh117+117 pin cases,25 clean decoder-enabled chip cases,
+native full/lean unit/flag proofs and768 helper tests. Its own D-209/HANDOFF bind
+scope and evidence. Combined run47986426763 is waiting for isolated47979665871
+before fresh synthesis/screen/full native GDS/signoff. It proceeds automatically
+only after that precursor passes. No official workflow or main input changed.
+This RX source stays intact as the exact pilot/reference; continue combined work
+from the new branch rather than modifying this source or dispatching duplicates.

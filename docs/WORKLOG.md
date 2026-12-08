@@ -2421,3 +2421,33 @@ updated the existing official review. BITSYNC remains an unqualified required
 hardware fix. Current wire100 trial47979665871 remains in repair/screen/conditional
 route; no additional trial or gate change was introduced. These passes belong
 only to the current exact layout and must be repeated for revised physical inputs.
+
+## December 7, 2026 — Prepare one clean combined BITSYNC/SRAM layout
+
+User explicitly requested a layout fixing both issues. Created isolated
+fix/bs-sram-closure at /tmp/tripwire-bs-sram-closure from64d29648. Applied only
+the reviewed !f6 BITSYNC expression and config max-wire200→100; RX is inherited.
+Against qualified main, only trw_pin_rx.v, trw_pin_bs.v and config.json differ.
+Main, macro/ports and all four official workflow files remain unchanged.
+
+Fresh native pin tests117/117 pass on each simulator. Strict top lint and
+generation check pass. Fresh unbounded flag safety, both N15 covers and actual
+old-expression/bad-reset controls pass; all four native full/lean unit safety/
+cover tasks pass. Rechecked every source/log/witness binding. The initial
+full-chip run lacked sandbox libusb access and returned empty sigrok decodes.
+Its first interrupt did not stop immediately; both overlapping runs were then
+terminated and excluded before a clean rerun. Identical captures decode outside
+the sandbox; the unchanged25-case full-chip suite passes with sigrok enabled.
+Accepted only its clean XML/log. Raw interrupted evidence remains ignored.
+
+Extended our existing native diagnostic for clean-source synthesis and complete
+Classic signoff/GDS. It verifies exact combined inputs against the reviewed
+baseline and BITSYNC digest; any unrelated source/config change is rejected.
+The combined workflow waits for exact isolated wire100 run47979665871 to succeed,
+then screens the whole combined source before routing. Full KLayout/LVS/power/
+critical-connectivity counts must exist and be zero; extracted timing/electrical/
+antenna/DRC gates stay strict. GDS is hashed, without an official-pass claim.
+All768 helper tests pass. D-209 records scope, cost, prerequisite and source-bound
+acceptance. No phase-exit box ticked; historical corrected-RX gates do not silently
+transfer. Next: publish the draft without auto-triggering official GDS and launch
+the gated combined pipeline; actual qualification awaits its physical results.

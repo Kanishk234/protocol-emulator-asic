@@ -2,6 +2,12 @@
 
 **Started December 4, 2026.** Phase 3 is complete and cleanup CI is green at `e357898`. D-197 applies the existing late-entry rule: expanded CAN is deferred, with the existing tested scenario preserved. Work begins with verification and coverage on the qualified core; optional RTL additions remain held. The original December 6 freeze date is a planning target, not permission to waive an exit requirement.
 
+**Combined candidate:** D-209 stages the required BITSYNC fix and SRAM wire100
+recipe on `fix/bs-sram-closure`. Existing checked RX receipts below still refer
+to b5909a01; they do not silently qualify the changed candidate. Its fresh unit
+and showcase checks are recorded separately, and affected exit evidence must
+be revalidated before freeze. No new exit box is ticked from candidate staging.
+
 | | |
 |---|---|
 | **Dates** | Nov 30 → Dec 6, 2026 (freeze Dec 6, before finals week) |

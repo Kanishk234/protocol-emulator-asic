@@ -1,0 +1,94 @@
+{
+  "branch": "fix/bs-sram-closure",
+  "parent_commit": "64d29648e4573f5de60282478414e960a592f932",
+  "physical_inputs": {
+    "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds": "478b0e29801c2c3d285c42b668a2e51f3326efc31c67793b77a5ee7c4ea11bf6",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib": "4cb993f5108050e09de3bd01a5bf0ad433d25380f5dd873e9903f415e1d4c1e2",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib": "cacb40bf9fd25a5fdde0493415455353c40160e25ef8aa17bcb67b29eee02df5",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/config.json": "c12106d8906fdf7cf77078702ef18b365fae659e81a3c9fdeebae2fcf0046d23",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "b6776db5eb333da0b73b1017c00d060e1e388f8f67f29ad606eb23a038f40b8b",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9"
+  },
+  "simulation": {
+    "pin_icarus": {
+      "passed": 117,
+      "selected_skips": 0,
+      "xml_sha256": "6a9bf26d987c59bb66e3115e295582c71e442fe2071462777d6850a92fa25594",
+      "log_sha256": "199098647a3787586bab04284489af1ef003a56d7a88e8ccbf2e22a26603e493"
+    },
+    "pin_verilator": {
+      "passed": 117,
+      "selected_skips": 0,
+      "xml_sha256": "5d20944d4126795214ea3c08cc27bea7e5b03051bcda5fadf536f3a8b7545b61",
+      "log_sha256": "cfa9ee55dfd63cd2bc0583c6e8e2556525356c23b4bac84302b56caa608dca2a"
+    },
+    "chip_verilator": {
+      "passed": 25,
+      "selected_skips": 0,
+      "independent_decoders_enabled": true,
+      "xml_sha256": "0f21fc7175330e224cedd76f4dc9877bdc266e93a9a0da10fac1dda4fdc2badb",
+      "log_sha256": "08b59b278e5aa0bd299944a5d23c32735fe4ed71500b5857faa3219be22170a7"
+    }
+  },
+  "strict_top_lint": {
+    "passed": true,
+    "log_sha256": "37ebf3ea662141c1927b35379e7a819081c78bc3852eda3a4156371b597bbed2"
+  },
+  "flag_proof": {
+    "positive_status": {
+      "safety": "PASS",
+      "reachable": "PASS"
+    },
+    "fault_controls": {
+      "original_due": "FAIL",
+      "bad_word_reset": "FAIL"
+    },
+    "receipt_sha256": "e352eb3f5fb7f59566a37fa2bdd015e9b6d4ce9d3eafe95dbb98d001dbd8c852"
+  },
+  "native_unit_proof": {
+    "status": {
+      "qualified": "PASS",
+      "qualified_cover": "PASS",
+      "lean_qualified": "PASS",
+      "lean_qualified_cover": "PASS"
+    },
+    "receipt_sha256": "9bb77c4bbc7d90ea7daedc1a62dce11d23a9225befb3a9ec11fbaf8029d1e23d"
+  },
+  "sram_repair_trial": 47979665871,
+  "sram_repair_extracted_result": "pending; wire100 not yet accepted",
+  "physical_qualified": false,
+  "phase4_gate_complete": false,
+  "scope": "Combined source candidate. Native tests/properties retain their documented premises; full L5b, complete coverage, final physical qualification and freeze are not claimed. The sandbox-restricted/overlapping aborted chip runs are excluded; only the verified single clean decoder-enabled 25-case run is accepted.",
+  "helper_tests_passed": 768,
+  "clean_native_pipeline_prepared": true
+}

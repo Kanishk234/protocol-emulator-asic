@@ -2391,3 +2391,39 @@ Final extracted gates remain unchanged. The setting is portable to src/config
 if successful; clean official qualification and final-source verification remain
 required. Official jobs are fixed. Evidence: phase4_sram_output_geometry.json;
 project-owned dispatcher variant rx-wire100. No parallel physical experiment.
+
+## D-209 — Build one combined BITSYNC/SRAM physical candidate
+
+December 7, 2026. The user requested a layout containing both required fixes.
+Stage the reviewed D-206 BITSYNC expression and D-208 wire100 setting together
+on `fix/bs-sram-closure`, retaining the RX fix already present. Main remains the
+qualified fallback. No new state, latency, protocol block or optional feature
+is introduced; physical buffer cost and final closure still require measurement.
+
+The combined layout is gated on successful isolated wire100 run47979665871,
+bound to its exact source revision and dispatcher variant. That prerequisite
+must clear the existing strict screen and extracted gates. If it fails, stop
+before combined synthesis; do not guess a replacement setting automatically.
+Once it passes, the combined candidate adds one reviewed RTL change to that
+measured physical recipe, retaining one new hardware change per hardening.
+
+Build from clean synthesis, not an edited old layout. The existing auxiliary
+pipeline binds the original engine/PDK/support tools and accepts only the exact
+reviewed BITSYNC source plus config200→100; all other physical files must match
+the original review. Run all fresh screen gates and the measured first-hop
+guard, then native Classic through GDS, KLayout DRC, LVS and manufacturability.
+Require all extracted timing/electrical/antenna/DRC gates and full native signoff
+counts to pass; hash the resulting GDS. No custom cell/netlist/checkpoint patch,
+SDC change, acceptance waiver or official workflow edit is permitted.
+
+Native diagnostic GDS is not an official Tiny Tapeout green or final freeze.
+The unchanged official workflow and precheck still qualify the final selected
+source. Retain historical receipts as source-specific evidence; this candidate
+does not automatically inherit the corrected-RX L2 or per-program proof gates.
+
+Fresh combined-source evidence:117/117 Icarus,117/117 Verilator,25/25 full-chip
+protocol/EEPROM cases with sigrok enabled, strict top lint, native full/lean unit
+safety/covers, unbounded flag-decision safety, two covers and two actual fault
+controls. See reports/phase4_bs_sram_candidate.json. These logical checks do not
+establish physical closure or complete L5b. The dispatcher is bs-sram-combined;
+the prerequisite wait is separate from the hardening job's350-minute budget.

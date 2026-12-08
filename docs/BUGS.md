@@ -1157,3 +1157,18 @@ single buffer load181.107um away geometrically,348.4um routed wire, and
 0.0641921pFwire capacitance before the sink pin is added. Net/instances are not
 dont-touch. D-208 tests a shorter native wire-length repair target with a measured
 first-hop admission check; no physical fix is yet accepted or adopted.
+
+### December 7 — Local sigrok initialization blocked by the execution sandbox
+
+The combined candidate's first full-chip invocation produced empty independent
+decodes. sigrok-cli returned exit0 while stderr reported libusb initialization
+failure inside the sandbox. The identical I2C capture decoded outside it.
+Protocol-level reference assertions had passed before the decoder assertions.
+
+The first interrupt did not terminate the old simulator immediately, so both
+that run and the overlapping retry were stopped and excluded. Their raw logs
+remain in build/combined-checks. Verified both processes exited; checked sigrok
+availability, then ran a single clean unchanged25-case suite with decoder access.
+All25 pass without selected skips. No RTL, oracle, capture or decoder was altered
+to obtain a pass. Future local decoder-enabled runs need this environment
+preflight and must not share capture writers. This is not a new hardware bug.

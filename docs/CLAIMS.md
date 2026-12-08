@@ -797,3 +797,10 @@ native cases and add 118 full-unit observations. Full now has 1,209 exercised
 original zeros, 36 source explanations and 228 unresolved. Frames complete up
 to 2,047 bits with exact DATA/verdict/clocks; this is general primitive coverage,
 not expanded CAN or a whole functional/matrix gate claim.
+
+The isolated combined BITSYNC/SRAM candidate has fresh117-case pin regressions
+on each simulator and25 full-chip protocol/EEPROM passes with independent
+decoders enabled. Its native full/lean unit properties and scoped flag-decision
+safety/covers/fault controls pass under their documented premises. The
+[source-bound receipt](reports/phase4_bs_sram_candidate.json) does not claim
+physical qualification, complete L5b, complete coverage or a freeze.

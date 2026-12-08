@@ -2005,3 +2005,22 @@ Wide LEVEL/GAP prescaled cursor checks are also running natively against exact
 pad/command/restart oracles; their coverage is unaccepted until the completed
 full/lean runs, exact union and checker validation are reviewed. Phase4 remains
 3/9, with qualified hardware and protected official workflow jobs unchanged.
+
+## December 8, 2026 — Publish the approved rc1 physical experiment
+
+The user explicitly approved publication after the scoped Git-rule override
+request. Publish only the separate rc1 trial workflow/helper/tests and D-210
+failure evidence. Main RTL, src/config.json, info.yaml, macro collateral and
+all four official workflows remain unchanged. The experiment checks out the
+combined candidate f4d7aba3 and requests only GRT setup repair margin0→2ns in
+an isolated checkout, using action715292c3/tools1ab70c74/LibreLane3.1.0rc1.
+Its strict checker retains all corner counts,≥50ps hold reserve and positive
+functional setup in a read-only extracted audit; no signoff gate is weakened.
+
+Official48120028489 failed slow setup−1.433854ns/eight paths; fast hold
++0.120082ns and required electrical/antenna/routeDRC/KLayout/LVS counts0.
+The older dev8 native layout is not rc1 qualification. See D-210 and
+reports/PHASE4_OFFICIAL_RC1_REGRESSION.md. Additional verification work remains
+local on fix/bs-sram-closure; it is not included in this scoped publication.
+Tool/parser tests and YAML/shell syntax pass. Next push these reviewed groups,
+dispatch phase4-rc1-setup-margin on main, and record the resulting run ID.

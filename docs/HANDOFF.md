@@ -1,4 +1,23 @@
-# TRIPWIRE handoff — December 7, 2026
+# TRIPWIRE handoff — December 8, 2026
+
+
+## December 8 rc1 physical experiment publication
+
+The approved auxiliary workflow/helper/tests and D-210 failure evidence are
+being published on main. Main hardware/config and the official workflows stay
+unchanged. The trial pins existing combined hardware f4d7aba3, action715292c3,
+support-tools1ab70c74 and LibreLane3.1.0rc1, changing only GRT setup repair
+margin0→2ns inside isolated CI. A native action pass and the additional strict
+read-only audit are required; it is not an official freeze/precheck pass.
+
+Official48120028489 failed at slow setup (−1.433854ns/eight paths), despite
+passing hold and required physical error counts. The current toolchain differs
+from the older passing dev8 diagnostic. See
+reports/PHASE4_OFFICIAL_RC1_REGRESSION.md. The remaining combined-source logical
+proof/coverage edits are local in /tmp/tripwire-bs-sram-closure, not published
+by this small workflow commit group. Continue that work on its existing branch;
+do not claim complete I2C, coverage or freeze from this experiment.
+
 
 Phase 4 is in progress: **3/9 exit items are complete**. Start with this file,
 the latest WORKLOG entry and `docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md`.

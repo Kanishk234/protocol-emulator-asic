@@ -2283,3 +2283,32 @@ one-bit responses. State relationships are proved using read-only observation
 ports in scratch copies; native functional text is unchanged. Selection,
 producer release and lane/fabric/memory delivery remain composition obligations.
 No new hardware primitive, specification exception or area cost is introduced.
+
+## D-210 — Proposed rc1 setup-repair margin experiment (December 8, 2026)
+
+Official48120028489 fails extracted slow setup: WNS−1.433854ns, eight paths.
+Seven end in U2's fractional cursor registers from fabric select; the eighth
+ends in a fabric sequence register from U0 configuration. Hold, electrical,
+antenna, routeDRC, KLayout and LVS pass. The older native diagnostic used
+LibreLane3.1.0.dev8/tools79afbe46; the official run uses3.1.0rc1/tools1ab70c74.
+PDKe73adb40 and normalized resolved physical configuration match. Toolchain
+and filesystem-path equality are not inferred from configuration equality.
+
+Test one general physical optimization target on that exact official toolchain:
+GRT_RESIZER_SETUP_SLACK_MARGIN0→2ns. This asks the stock optimizer for setup
+reserve before extraction. Keep20ns, all SDC/derate/I/O settings, existing hold
+repair targets, SRAM policy and every acceptance gate. No cell deletion,
+netlist patch, clock relaxation or RTL change is proposed. Additional sizing
+or buffers may increase area/congestion; the experiment has no guaranteed pass.
+
+The separate phase4-rc1-setup-margin workflow uses the observed official action
+715292c3, tools1ab70c74 and3.1.0rc1. It checks out f4d7aba3 at the workspace
+root, changes only that target in the isolated checkout, and checks the same
+final counts plus≥50ps hold reserve. Its helper binds every other physical
+input and all four official workflows. A separate read-only extracted STA
+audit retains positive functional flop/output setup and verifies unchanged
+corner slacks and physical input hashes. Local preparation and negative gate
+tests pass; the experiment is not published or launched. Main src/config.json
+is unchanged. Adoption requires a passing trial, source-config adoption and
+fresh unchanged official GDS/precheck/GL qualification. This is a proposal,
+not qualification, a spec change or permission to skip an existing gate.

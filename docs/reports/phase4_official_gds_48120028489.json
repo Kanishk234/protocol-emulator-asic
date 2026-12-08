@@ -1,0 +1,109 @@
+{
+  "run_id": 48120028489,
+  "source_revision": "f4d7aba31e24595519e9a364fcf554b47f7b4309",
+  "official_gds_pass": false,
+  "phase4_complete": false,
+  "setup_violations": [
+    {
+      "start": "_51154_",
+      "end": "_51660_",
+      "slack_ns": -1.433854,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[5]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51662_",
+      "slack_ns": -1.330081,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[7]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51661_",
+      "slack_ns": -1.100339,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[6]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51659_",
+      "slack_ns": -1.081141,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[4]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51658_",
+      "slack_ns": -0.515374,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[3]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51657_",
+      "slack_ns": -0.405391,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[2]"
+    },
+    {
+      "start": "_51154_",
+      "end": "_51656_",
+      "slack_ns": -0.211214,
+      "start_signal": "u_chip.u_fab.u_c6.select_mask[0]",
+      "end_signal": "u_chip.g_unit[2].u_unit.u_tx.er[1]"
+    },
+    {
+      "start": "_49101_",
+      "end": "_51294_",
+      "slack_ns": -0.192234,
+      "start_signal": "u_chip.g_unit[0].u_cfg.g_word[0].g_stored.g_bit[6].g_latch.q",
+      "end_signal": "u_chip.u_fab.u_c1.last_seq"
+    }
+  ],
+  "slow_setup_wns_ns": -1.433853965033969,
+  "fast_hold_ws_ns": 0.12008228085112808,
+  "diagnostic_engine": "3.1.0.dev8",
+  "official_engine": "3.1.0rc1",
+  "diagnostic_tools": "79afbe46fc267e44c38d2e36814ee03293078acb",
+  "official_tools": "1ab70c74e39f9212ceaacd655900aeb3f696b928",
+  "same_pdk": "e73adb4045731ddec21634146d536380057f6a26",
+  "normalized_physical_config_differences": {},
+  "required_counts": {
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 0,
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0,
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 0,
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__hold_vio__count__corner:nom_slow_1p08V_125C": 0,
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 0,
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__hold_vio__count__corner:nom_typ_1p20V_25C": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "timing__hold_vio__count": 0,
+    "route__antenna_violation__count": 0,
+    "antenna_diodes_count": 1,
+    "design__instance__count__class:antenna_cell": 1,
+    "klayout__drc_error__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "design__lvs_property_fail__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_unmatched_device__count": 0,
+    "design__lvs_unmatched_net__count": 0,
+    "design__lvs_unmatched_pin__count": 0
+  },
+  "artifact_sha256": {
+    "build/official-gds-48120028489/selected/runs/wokwi/resolved.json": "0b4bdc36d692c8b45a65c8637d960ca9a68f1fe927ba44c00d8730c1ba954bc4",
+    "build/official-gds-48120028489/selected/runs/wokwi/final/metrics.json": "ad37aa9b131482b46ecdb6a93503831f30d5e706d1d2c1ea96c654982aadf794",
+    "build/official-gds-48120028489/selected/runs/wokwi/58-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt": "eed5a2216809e5cd797be9f978c5009fc97c701a738a340eea227be03d4cc4b9",
+    "build/official-gds-48120028489/selected/runs/wokwi/final/nl/tt_um_tripwire.nl.v": "4c7e311f4b72f8b68bae9383d1586ec18829f738f1849a4e2f1abe62d4f0f7fa",
+    "build/combined-physical-47986426763/rx-cap-margin-trial/config.json": "658f01fa7c6b9be8578a52dbd618cd2094bcc2583b327b673f7da64b1eed33e9",
+    "build/combined-physical-47986426763/rx-cap-margin-trial/inputs.json": "4a3e023ef0837130cdd8704c241feecc5499e4dbcf27f88af3328e09e7817568",
+    "build/official-gds-48120028489/job.log": "41a6d82d437ce9003d13b8351e5a10972da0d692b22f208ece1e32da2ca696b5"
+  },
+  "project_config_sha256": "c12106d8906fdf7cf77078702ef18b365fae659e81a3c9fdeebae2fcf0046d23",
+  "reviewer_sha256": "c939b04bfbdd3d820e0fbbc5c7a6e325cf1d7472d5abfde768540edf68f74db6",
+  "scope": "Failed official run analysis. Normalization removes filesystem locations and engine metadata only. Matching normalized configuration is not binary/tool/SDC equivalence. Older native closure does not qualify this official run; extracted setup remains a hard failure."
+}

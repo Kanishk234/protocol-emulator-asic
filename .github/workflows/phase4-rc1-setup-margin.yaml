@@ -1,0 +1,51 @@
+name: Phase 4 rc1 setup repair margin trial
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical-trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Check out reviewed combined hardware
+        uses: actions/checkout@v6
+        with:
+          ref: f4d7aba31e24595519e9a364fcf554b47f7b4309
+          submodules: recursive
+      - name: Check out trial helper
+        uses: actions/checkout@v6
+        with:
+          path: workflow-src
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare single-target configuration experiment
+        run: |
+          python -m venv /tmp/tripwire-rc1-venv
+          source /tmp/tripwire-rc1-venv/bin/activate
+          pip install librelane==3.1.0rc1
+          python workflow-src/scripts/ci/phase4_rc1_setup_margin.py \
+            --design "$GITHUB_WORKSPACE" --output "$GITHUB_WORKSPACE/build/rc1-setup-margin" --apply
+      - name: Run unchanged Tiny Tapeout hardening action
+        uses: TinyTapeout/tt-gds-action@715292c32fb10dbb8efe8e4378e66828e6977c05
+        with:
+          pdk: ihp-sg13cmos5l
+          tools-ref: 1ab70c74e39f9212ceaacd655900aeb3f696b928
+          librelane-version: 3.1.0rc1
+      - name: Check additional unchanged project acceptance gates
+        if: always()
+        run: |
+          source /tmp/tripwire-rc1-venv/bin/activate
+          python workflow-src/scripts/ci/phase4_rc1_setup_margin.py \
+            --design "$GITHUB_WORKSPACE" --output "$GITHUB_WORKSPACE/build/rc1-setup-margin" --check
+      - name: Upload trial recipe and result
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase4-rc1-setup-margin-evidence
+          path: |
+            build/rc1-setup-margin/*.json
+            build/rc1-setup-margin/functional-audit/**/functional_setup_frontier.rpt
+            build/rc1-setup-margin/functional-audit/**/sta.log
+            build/rc1-setup-margin/functional-audit/**/state_out.json

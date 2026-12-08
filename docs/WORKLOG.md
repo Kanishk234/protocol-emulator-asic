@@ -2326,3 +2326,10 @@ prior formal47946530868 rejects changed historical RX proof dependencies.
 Neither guard is relaxed. Unit runs continue; newer formal/functional runs queue.
 Next: publish the invocation fix, relaunch D-207 and inspect its actual screen
 results. No physical result or new phase-exit check is claimed.
+
+Correction6f77228e and docsea145d4f are pushed. All746 helper tests pass in9.54s.
+Replacement trial47950474343 is confirmed queued on ea145d4f; no physical result
+yet. Repo-audit47949396276 helper-tests pass separately from its strict RX-source
+rejection. Latest main nightly/repo-audit/lint/functional/formal runs are green.
+Worktree checkpoint is clean after recording this launch; official jobs and
+production physical inputs remain unchanged.

@@ -24,6 +24,7 @@ remain in those reports; do not rehash old receipts onto new inputs.
 |100M campaign 47890247672 | All 20 shards and aggregate green; 100M clocks, 0 divergences | Independently accepted L2 gate |
 | Protocol replay 47946064978 | All four groups and aggregate green | Complementary 22-protocol exact-netlist suite; raw independent acceptance still pending |
 | D-207 capacitance trial 47949396058 | Failed before physical repair | Missing CLI output directory; helper corrected and tested for relaunch |
+| Corrected D-207 trial 47950474343 | Queued | Same physical experiment; output-directory invocation corrected |
 
 [Official review](reports/PHASE4_RX_OFFICIAL_REVIEW.md) binds source, final
 metrics and audit. Slow functional setup reserve is+0.943080 ns; fast hold is
@@ -64,6 +65,12 @@ is bound to a0721bfc and the unchanged physical sourceb5909a01. Its failure was
 an invocation-directory bug, not physical evidence. Main remains unchanged. All746 helper
 tests passed again in9.17s before this publication. Next is to inspect the trial
 screen and, if admitted, its fresh extracted results before adopting a config.
+
+Invocation fix6f77228e and reviewea145d4f are published. Replacement trial
+47950474343 is queued on ea145d4f. All746 helper tests pass in9.54s, including
+the real CLI empty-directory prerequisite and reuse rejection. Latest completed
+repo-audit helper-tests47949396276 are green; its source-qualification job remains
+correctly rejecting. Do not rerun the obsolete47949396058 revision.
 
 Candidate unit, functional, test, lint and docs CI passed at b5909a01.
 Formal channels/reaction-isolation jobs passed in47890149320, with raw

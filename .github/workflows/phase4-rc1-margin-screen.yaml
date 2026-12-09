@@ -1,6 +1,12 @@
 name: Phase 4 rc1 setup margin screen
 on:
   workflow_dispatch:
+    inputs:
+      stage:
+        description: Setup repair stage
+        type: choice
+        options: [placement, global-route]
+        default: placement
 permissions:
   contents: read
 jobs:
@@ -34,12 +40,13 @@ jobs:
       - name: Prepare pinned screen
         env:
           SETUP_MARGIN: ${{ matrix.margin }}
+          SETUP_STAGE: ${{ inputs.stage }}
         run: |
           python -m venv /tmp/tripwire-rc1-screen
           source /tmp/tripwire-rc1-screen/bin/activate
           pip install -r tt/requirements.txt librelane==3.1.0rc1
           python workflow-src/scripts/ci/phase4_rc1_setup_margin.py \
-            --design "$GITHUB_WORKSPACE" --output build/rc1-screen --apply --margin "$SETUP_MARGIN"
+            --design "$GITHUB_WORKSPACE" --output build/rc1-screen --apply --margin "$SETUP_MARGIN" --stage "$SETUP_STAGE"
           python tt/tt_tool.py --create-user-config --pdk ihp-sg13cmos5l
           docker pull ghcr.io/librelane/librelane:3.1.0rc1
       - name: Run stock flow through post-repair STA

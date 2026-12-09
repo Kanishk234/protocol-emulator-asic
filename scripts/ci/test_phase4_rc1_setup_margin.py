@@ -70,3 +70,10 @@ def test_read_only_audit_changes_only_flow_and_report_hook():
 def test_nonfinite_slack_is_rejected():
     metrics=green_metrics();metrics['timing__setup__ws__corner:'+CORNERS[1]]=float('nan')
     with pytest.raises(ValueError):failures(metrics)
+
+
+def test_placement_screen_leaves_post_route_setup_repair_at_zero():
+    original = json.loads((ROOT / 'src/config.json').read_text())
+    updated = candidate(original, 0.5, 'placement')
+    assert updated == {**original, 'PL_RESIZER_SETUP_SLACK_MARGIN': 0.5}
+    assert updated[KEY] == 0

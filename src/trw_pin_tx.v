@@ -234,7 +234,11 @@ module trw_pin_tx #(
     wire [16:0] q_sub_m1 = 17'h1ffff - {5'd0, h_d};
     wire [16:0] q_sub = w_fire ? q_sub_m1 : use_pe ? (pe_m1 ? q_sub_m1 : q_sub_zero) : q_sub_eq;                   // cursor + d * PRESC
     wire        q_uf  = (q_sub[16:15] == 2'b10);                       // below -32768 ticks (P-G3)
-    wire        late  = !q_sub[16];                                    // earlier than the earliest edge
+    // Keep the token-to-late decision off the widened subtractor's carry path.
+    // This is exactly !q_sub[16]: the selected base is -1, 0, or signed eq.
+    wire late_eq = !eq[15] && (eq >= {4'd0, h_d});
+    wire late_pe = !pe_m1 && (h_d == 12'd0);
+    wire        late  = !w_fire && (use_pe ? late_pe : late_eq);        // earlier than the earliest edge
     wire        at_m1 = (q_sub[15:0] == 16'hffff) && (r_b == presc);   // exactly the earliest edge
 
     // ------------------------------------------------------------------ take

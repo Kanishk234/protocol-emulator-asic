@@ -2312,3 +2312,12 @@ tests pass; the experiment is not published or launched. Main src/config.json
 is unchanged. Adoption requires a passing trial, source-config adoption and
 fresh unchanged official GDS/precheck/GL qualification. This is a proposal,
 not qualification, a spec change or permission to skip an existing gate.
+
+### Proposed follow-up to D-210: repair setup before global routing
+
+The 0.5, 1.0 and 2.0 ns post-global-routing targets all exhausted their
+respective budgets. Screen 0.5 and 1.0 ns in placement repair instead, with
+the post-global-routing setup margin kept at baseline zero. Each profile
+changes one optimization target on the same pinned candidate. Earlier repair
+may provide headroom, but CTS and routing can consume it. Use the same
+75-minute screen budget and inspect fresh post-repair STA before a full trial.

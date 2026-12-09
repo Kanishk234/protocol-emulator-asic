@@ -2032,3 +2032,12 @@ repair. Prepared separate 0.5 ns and 1.0 ns screens with a 75-minute
 physical budget and a stop at post-repair STA. Official workflows and
 production configuration are unchanged. Sixteen helper tests passed.
 The screen remains local and has no physical result yet.
+
+## December 9 — rc1 screen results and placement follow-up
+
+Both jobs in 48224326873 exhausted the physical invocation budget inside
+post-GRT setup repair. Both returned exit 137 and uploaded recipe artifacts,
+without post-repair STA. No full trial is justified by these results.
+Prepared a local placement-stage variant at 0.5 and 1.0 ns. Each job changes
+only the placement setup repair target and leaves the post-GRT margin at zero.
+Existing timing constraints and official jobs are unchanged. No dispatch yet.

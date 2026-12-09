@@ -1,0 +1,63 @@
+name: Phase 4 rc1 setup margin screen
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        margin: ['0.5', '1.0']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: f4d7aba31e24595519e9a364fcf554b47f7b4309
+          submodules: recursive
+      - uses: actions/checkout@v6
+        with:
+          path: workflow-src
+      - uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: 1ab70c74e39f9212ceaacd655900aeb3f696b928
+          path: tt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9
+        with:
+          packages: librsvg2-bin pngquant ghdl-llvm
+          version: tinytapeout_gds_action
+      - name: Prepare pinned screen
+        env:
+          SETUP_MARGIN: ${{ matrix.margin }}
+        run: |
+          python -m venv /tmp/tripwire-rc1-screen
+          source /tmp/tripwire-rc1-screen/bin/activate
+          pip install -r tt/requirements.txt librelane==3.1.0rc1
+          python workflow-src/scripts/ci/phase4_rc1_setup_margin.py \
+            --design "$GITHUB_WORKSPACE" --output build/rc1-screen --apply --margin "$SETUP_MARGIN"
+          python tt/tt_tool.py --create-user-config --pdk ihp-sg13cmos5l
+          docker pull ghcr.io/librelane/librelane:3.1.0rc1
+      - name: Run stock flow through post-repair STA
+        run: |
+          source /tmp/tripwire-rc1-screen/bin/activate
+          timeout --kill-after=30s 75m python -m librelane --docker-no-tty --dockerized \
+            --pdk-root /home/runner/pdk --pdk ihp-sg13cmos5l --run-tag rc1-screen \
+            --to OpenROAD.STAMidPNR-3 src/config_merged.json
+      - name: Upload pre-route evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rc1-margin-${{ matrix.margin }}
+          path: |
+            build/rc1-screen/*.json
+            src/config_merged.json
+            runs/rc1-screen/resolved.json
+            runs/rc1-screen/*/state_out.json
+            runs/rc1-screen/*-openroad-resizertimingpostgrt/*.log
+            runs/rc1-screen/*-openroad-stamidpnr-3/
+          if-no-files-found: error

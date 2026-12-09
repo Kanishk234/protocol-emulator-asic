@@ -24,13 +24,15 @@ CORNERS=['nom_fast_1p32V_m40C','nom_slow_1p08V_125C','nom_typ_1p20V_25C']
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def candidate(original):
+def candidate(original, margin=2.0):
+    if margin not in (0.5, 1.0, 2.0):
+        raise ValueError('Unreviewed setup repair target')
     if (original.get('CLOCK_PERIOD')!=20 or original.get(KEY)!=0 or
         original.get('GRT_ALLOW_CONGESTION') is not False or
         original.get('PL_RESIZER_HOLD_SLACK_MARGIN')!=0.175 or
         original.get('GRT_RESIZER_HOLD_SLACK_MARGIN')!=0.125):
         raise ValueError('Unexpected baseline physical policy')
-    updated=dict(original,**{KEY:2.0})
+    updated=dict(original,**{KEY:margin})
     if {k for k in original.keys()|updated.keys() if original.get(k)!=updated.get(k)}!={KEY}:
         raise ValueError('Trial changed more than one physical repair target')
     return updated
@@ -89,7 +91,7 @@ def functional_audit(design,output,resolved,original):
     return dict(input_sha256=before,functional_setup=reports)
 
 
-def main(design,output,apply,check):
+def main(design,output,apply,check,margin=2.0):
     design=Path(design).resolve();output=Path(output).resolve()
     if check:
         root=design/'runs/wokwi'
@@ -116,7 +118,7 @@ def main(design,output,apply,check):
     source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=design,text=True).strip()
     path=design/'src/config.json'
     if source!=BASE or sha(path)!=CONFIG_SHA:raise ValueError('Different reviewed source/configuration')
-    original=json.loads(path.read_text());updated=candidate(original)
+    original=json.loads(path.read_text());updated=candidate(original,margin)
     names={'info.yaml'}
     names|={str(p.relative_to(design)) for folder in ['src','macro']
             for p in (design/folder).rglob('*') if p.is_file()}
@@ -126,7 +128,7 @@ def main(design,output,apply,check):
     output.mkdir(parents=True,exist_ok=False)
     (output/'original-config.json').write_bytes(path.read_bytes())
     text=json.dumps(updated,indent=2)+'\n';(output/'config.json').write_text(text)
-    (output/'inputs.json').write_text(json.dumps(dict(source=source,change={KEY:[0,2.0]},
+    (output/'inputs.json').write_text(json.dumps(dict(source=source,change={KEY:[0,margin]},
         official_workflows_changed=False,unchanged_inputs_sha256=before,
         original_config_sha256=sha(path),trial_config_sha256=sha(output/'config.json')),
         indent=2)+'\n')
@@ -139,4 +141,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--design',required=True);parser.add_argument('--output',required=True)
     parser.add_argument('--apply',action='store_true');parser.add_argument('--check',action='store_true')
-    args=parser.parse_args();main(args.design,args.output,args.apply,args.check)
+    parser.add_argument('--margin',type=float,choices=[0.5,1.0,2.0],default=2.0)
+    args=parser.parse_args();main(args.design,args.output,args.apply,args.check,args.margin)

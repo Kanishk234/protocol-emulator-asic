@@ -1,5 +1,47 @@
 # TRIPWIRE handoff — December 8, 2026
 
+## December 9 candidate update
+
+The one-file D-211 candidate is now present locally in `src/trw_pin_tx.v`:
+`late` is derived from the signed cursor/delay relation rather than the widened
+subtractor's sign bit. Cursor update, underflow detection, cycle timing,
+physical configuration and official workflows are unchanged. It targets seven
+U2 cursor endpoints from official GDS failure 48120028489. Local arithmetic
+formal, lean/full pin-TX (19/19 each) and Verilator lint pass. The main test/lint/
+formal/unit/docs/repo-audit CI at 3af4d7e1 passed before this edit; no CI or
+physical run has tested D-211 yet.
+
+To qualify it, publish the source and these docs/evidence on a new revision and
+run the unchanged official `gds` workflow on that exact revision. Require GDS,
+precheck, gate-level tests and viewer plus all Phase 4 timing/electrical/route
+gates; do not use the failed margin screens as qualification. Repository policy
+requires the user to perform Git history changes. Current local top-port Icarus
+max-rate failures reproduce on baseline RTL, while the official test job was
+green at the pre-candidate revision; rerun CI on the candidate before treating
+functional coverage as current.
+
+## December 9 physical follow-up
+
+Latest main checkpoint is `3af4d7e1`; no workflow is currently running. Official
+GDS run [48120028489](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48120028489)
+is the current physical failure: slow setup WNS −1.433854 ns/eight paths, while
+hold and required electrical/antenna/route/KLayout/LVS counts pass. The auxiliary
+margin screens 48224326873 and 48358808653 did not reach post-repair STA; the
+latter was killed by its 75-minute timeout. Do not repeat setup-margin screens.
+Future physical qualification should run the unchanged official GDS workflow
+on the exact source revision; no official workflow or frozen physical config
+was modified.
+
+An equivalent direct-comparison replacement for the TX `late` predicate was
+evaluated transiently against the seven U2 cursor paths. Formal cursor
+arithmetic, lean/full pin-TX tests (19/19 each) and whole-design Verilator lint
+passed. The RTL file now matches `HEAD`; the candidate is not retained or
+physically qualified. Local top-port Icarus smoke tests fail at maximum-rate
+UART/SPI/I2C cases, but the same failures reproduce from baseline `HEAD`'s TX
+RTL; no new pass is claimed. Any renewed RTL candidate needs an unchanged
+official GDS run on its exact revision before timing can be claimed. User must
+run Git history operations under repository policy.
+
 
 ## December 8 rc1 physical experiment publication
 

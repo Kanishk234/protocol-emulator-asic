@@ -2038,6 +2038,84 @@ The screen remains local and has no physical result yet.
 Both jobs in 48224326873 exhausted the physical invocation budget inside
 post-GRT setup repair. Both returned exit 137 and uploaded recipe artifacts,
 without post-repair STA. No full trial is justified by these results.
-Prepared a local placement-stage variant at 0.5 and 1.0 ns. Each job changes
-only the placement setup repair target and leaves the post-GRT margin at zero.
-Existing timing constraints and official jobs are unchanged. No dispatch yet.
+Prepared a placement-margin variant at 0.5 and 1.0 ns. It changed the placement
+target but ran through `STAMidPNR-3`; both jobs later timed out before producing
+STA. See the December 9 result below. This was a separate diagnostic and is not
+the official acceptance flow.
+
+## December 9 — rc1 placement-margin screen failure analysis
+
+Screen run 48358808653 completed with both 0.5 ns and 1.0 ns jobs failing at
+“Run stock flow through post-repair STA.” The immediate failure is the screen's
+own GNU `timeout`: the LibreLane process ran for the configured 75 minutes and
+was killed (exit 137). In the available 0.5 ns log tail, OpenROAD was still
+printing optimizer iterations (around iteration 2,910), not reporting a timing,
+DRC, or RTL failure. Thus these jobs establish that this repair target did not
+finish inside the experiment budget; they do not establish whether repaired
+timing would pass. The 1.0 ns job failed at the same step with the same elapsed
+runtime, but a separate API log extraction was unavailable, so its exact kill
+line is not independently verified.
+
+The experiment also was not bounded to placement: dispatch input selected
+`stage=placement`, but the invocation targeted `OpenROAD.STAMidPNR-3`, running
+many later stages before stopping. This made the test expensive and obscured
+whether placement repair itself completed. The downloaded artifacts contain
+the trial configs and merged config, but no intermediate flow state or failing
+step log; the configured upload globs only selected state files and the post-GRT
+resizer log, so they did not preserve enough evidence to name the exact OpenROAD
+substep responsible for the long optimization. This is an observability gap in
+the experimental workflow, not the official GDS workflow. Neither job
+produced a timing result or qualifies a full trial. No source or signoff
+configuration changed. Do not rerun these margin tests. Per the user's
+direction, future physical qualification will use the unchanged official GDS
+workflow, not a margin-modified proxy.
+
+## December 9 — Align timing work to official GDS
+
+Compared `.github/workflows/gds.yaml`, `src/config.json`, the failed-screen
+workflow and run 48358808653. Official GDS uses its unchanged `ttihp27a` action
+and production config (20 ns clock, placement/GRT setup margins 0, existing
+hold repair and all signoff gates). The auxiliary screen changed placement
+margin and invoked standalone LibreLane through `OpenROAD.STAMidPNR-3`; its
+result cannot predict official timing. D-210 now records the failed experiments
+and the decision to stop margin screens.
+
+From the actual official report 48120028489, evaluated a transient general TX
+logic candidate: compute the `late` predicate by direct comparison rather than
+using the widened subtractor sign bit. No cycle, constraint, register, primitive
+or physical setting changed. `scripts/formal_tx_arithmetic.py` proves the native
+cursor arithmetic property including the `late` relation and detects its
+expected boundary mutant. Pin TX Icarus tests pass 19/19 for both lean and full
+units; whole-design Verilator lint passes. The source file now matches `HEAD`
+again and the candidate is not retained; no reason for that concurrent revert
+was visible in this workspace. No physical evidence exists for the candidate.
+
+The top-port Icarus suite failed at its maximum-rate UART/SPI/I2C cases. Running
+the same suite against the unmodified HEAD `trw_pin_tx.v` in an isolated source
+copy reproduced the same three failures. Thus this comparison does not isolate
+a candidate regression, but those local Icarus-12 results are not counted as a
+pass. Main's prior CI applies to the pre-candidate source. No physical evidence
+exists for this RTL candidate yet; only the unchanged official GDS workflow on
+the exact candidate revision can establish its setup, hold, route and signoff
+result. No official workflow/config was edited and no run is currently pending.
+
+## December 9 — Prepare one official-flow RTL timing candidate
+
+After confirming the worktree was still at `3af4d7e1` with no source/config
+changes and the latest main CI jobs green, reintroduced the TX late-predicate
+candidate described in D-211. It removes the widened subtractor sign bit from
+the `late` decision cone while retaining the original subtractor for cursor
+arithmetic and underflow detection. This targets seven endpoints in official
+GDS report 48120028489. The candidate remains a one-file hardware change; the
+official GDS workflow, `src/config.json`, clock and all signoff checks are
+unchanged.
+
+Validation on this candidate: `scripts/formal_tx_arithmetic.py` reports native
+proof SUCCESS and its expected `wrong_boundary` negative control FAIL; Icarus
+pin TX is 19/19 for both FULL=0 and FULL=1; whole-design Verilator lint passes.
+The local top-port Icarus max-rate failures previously observed reproduce with
+the baseline RTL, so they remain an environment/baseline discrepancy, not a
+candidate pass or failure. No exact-candidate CI or physical result exists yet.
+Next is publication of this source plus its evidence/docs and then the
+unchanged official GDS workflow on that exact source revision; only that run
+can decide whether the candidate improves setup without harming other gates.

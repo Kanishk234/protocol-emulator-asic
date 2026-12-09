@@ -2301,23 +2301,53 @@ repair targets, SRAM policy and every acceptance gate. No cell deletion,
 netlist patch, clock relaxation or RTL change is proposed. Additional sizing
 or buffers may increase area/congestion; the experiment has no guaranteed pass.
 
-The separate phase4-rc1-setup-margin workflow uses the observed official action
-715292c3, tools1ab70c74 and3.1.0rc1. It checks out f4d7aba3 at the workspace
-root, changes only that target in the isolated checkout, and checks the same
-final counts plus≥50ps hold reserve. Its helper binds every other physical
-input and all four official workflows. A separate read-only extracted STA
-audit retains positive functional flop/output setup and verifies unchanged
-corner slacks and physical input hashes. Local preparation and negative gate
-tests pass; the experiment is not published or launched. Main src/config.json
-is unchanged. Adoption requires a passing trial, source-config adoption and
-fresh unchanged official GDS/precheck/GL qualification. This is a proposal,
-not qualification, a spec change or permission to skip an existing gate.
+The separate phase4-rc1-setup-margin workflow was prepared with the observed
+official action715292c3, tools1ab70c74 and3.1.0rc1. It checked out f4d7aba3 at
+the workspace root, changed only that target in an isolated checkout, and
+retained strict final counts plus≥50ps hold reserve. Its helper bound the other
+physical inputs and all four official workflows. This diagnostic was later
+published and run; its results and disposition are below. Main `src/config.json`
+and official workflows remained unchanged. A passing diagnostic would still
+have required adoption and fresh unchanged official GDS/precheck/GL
+qualification; this experiment did not pass or qualify the design.
 
-### Proposed follow-up to D-210: repair setup before global routing
+### D-210 experiment results and disposition (December 9, 2026)
 
-The 0.5, 1.0 and 2.0 ns post-global-routing targets all exhausted their
-respective budgets. Screen 0.5 and 1.0 ns in placement repair instead, with
-the post-global-routing setup margin kept at baseline zero. Each profile
-changes one optimization target on the same pinned candidate. Earlier repair
-may provide headroom, but CTS and routing can consume it. Use the same
-75-minute screen budget and inspect fresh post-repair STA before a full trial.
+The 2.0 ns post-GRT trial (48168609766), the 0.5/1.0 ns post-GRT screen
+(48224326873), and the 0.5/1.0 ns placement-margin screen (48358808653) all
+ended inside setup optimization before producing a post-repair timing result.
+The latest pair was killed by the diagnostic's own 75-minute timeout (exit
+137). Although that screen changed the placement margin, it ran through
+`OpenROAD.STAMidPNR-3`; retained artifacts did not include enough intermediate
+state/log data to establish that placement repair had completed. These runs
+therefore do not support selecting any margin or predicting timing closure.
+
+Disposition: stop the separate setup-margin screens. They changed a physical
+setting away from the official recipe and failed to yield usable STA. Continue
+from the actual official timing report with one RTL optimization candidate at a
+time, then judge physical timing only with the unchanged official `gds`
+workflow on the exact candidate revision. No clock, margin, SDC, SRAM, official
+workflow, or acceptance gate is relaxed by this disposition.
+
+## D-211 — Shorten the TX late-cursor decision cone (December 9, 2026)
+
+**General need:** decide whether an incoming timed token is already late without
+making its selected delay traverse a widened subtractor before the decision.
+This is a general cursor-arithmetic optimization used by all protocol firmware,
+not a protocol-specific feature.
+
+**Candidate implementation:** express `late` directly from the signed cursor
+and selected delay: for the ordinary cursor, `eq` must be nonnegative and at
+least `h_d`; for a pending end-time cursor the result depends on whether its base
+is zero or −1; WAIT's −1 base is never late. The existing widened subtractor
+remains for cursor update and underflow checks. No cycle, register, ISA, pin
+primitive, constraint or physical setting changes.
+
+**Cost and evidence:** no state or latency cost; mapped area and timing impact
+are unknown until synthesis and official hardening. `formal_tx_arithmetic.py`
+proves the exact cursor relation and boundary mutant; native lean/full pin-TX
+tests pass 19/19 each and whole-design Verilator lint passes. The official
+48120028489 report identifies seven U2 fractional-cursor endpoints as the
+target. The direct predicate is only a candidate until the unchanged official
+GDS workflow measures it on the exact revision. No signoff gate or claim is
+changed.

@@ -151,7 +151,13 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        s_h  = sof < 25'd256;
     wire [24:0] tb1_ungated  = hsync_ungated ? per : rs_do_ungated ? tb_r : tb;
 
-    assign bnd = active && (hsync_ungated ? (per < 25'd256) : rs_do_ungated ? (tb_r < 25'd256) : (tb < 25'd256));
+    // Compute only the corrected boundary predicate on this late control path; do not
+    // route the full 25-bit tb_r mux through another wide comparator.
+    wire bnd_r_before = (e < sj) ? (per < 25'd256) : ((tb + sj) < 25'd256);
+    wire bnd_r_after = (tb < sj) || ((tb - sj) < 25'd256);
+    wire bnd_r = smp_done ? bnd_r_after : bnd_r_before;
+    assign bnd = active && (hsync_ungated ? (per < 25'd256) :
+                           rs_do_ungated ? bnd_r : (tb < 25'd256));
     assign smp = active && (hsync_ungated ? s_h : (!smp_done && (rs_do_ungated ? s_r : s_n)));
 
     // ------------------------------------------------------------------ tokens (P25, P28)

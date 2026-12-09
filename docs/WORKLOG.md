@@ -2126,3 +2126,71 @@ unit 48388995533, formal 48388995220, Phase4 functional 48388995331, and docs
 48388995388. No phase gate was ticked by these in-progress results. Next: review
 those CI results and the exact official GDS output; accept no timing claim until
 the official run completes all its unchanged gates.
+
+## December 9 — Review official D-211 GDS result
+
+Official run [48388995179](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48388995179)
+completed on `d59d5154` and failed the final slow-corner setup gate. Extracted
+slow setup WNS is −0.7894858324 ns with four paths, versus −1.433854 ns/eight
+paths on 48120028489: a +0.644368 ns improvement. Fast hold is +0.1213778001 ns
+with zero violations; slow hold is +0.7151315 ns with zero violations. Routing
+DRC, antenna, KLayout DRC, LVS, max slew and max capacitance checks pass with
+zero reported violations. Precheck, gate-level tests and viewer did not run
+because GDS hardening failed.
+
+The remaining four worst paths launch from U0 pin-config word 4 bit 8 (period
+bit 8) and end at fabric consumers c2/c1/c8/c3 `last_seq`, with slacks
+−0.789486/−0.246875/−0.099234/−0.018471 ns. These are now the timing target;
+the seven U2 cursor paths targeted by D-211 are no longer the reported worst
+paths. Do not false-path pin-config latches: live reconfiguration is legal and
+timed by the architecture. The retained post-GRT netlist confirms the same
+source and endpoint flops and exposes a shared launch prefix through a hold
+cell, a buffer tree and multiple logic stages, followed by consumer-specific
+logic. This structural walk is not routed delay attribution; retrieve/review
+the exact final max report before choosing another RTL change.
+
+The GDS log reports the power-grid violation checker clear, 47 `DRT-0418`
+warnings for SRAM macro terminals with no pins on the routing grid, then
+successful LVS and KLayout DRC. I compared the complete warning inventory with
+successful official run 47200778860: all 47 terminal names match exactly.
+These recurring macro pin-access warnings are not a new SRAM regression or
+reported fatal violation. Magic DRC is explicitly skipped by D-185 due to
+unsupported macro abstract markers; this run does not claim zero raw Magic
+markers. See [run evidence](reports/PHASE4_OFFICIAL_GDS_48388995179.md).
+
+Next: retrieve/review the exact routed setup report and map the remaining
+configuration-to-fabric path through RTL, then validate one focused equivalent
+candidate locally. Keep official workflow, SDC, frozen physical config, SRAM
+policy and all acceptance gates unchanged. No phase gate was closed.
+
+## December 9 — Trace setup path and prepare BITSYNC boundary candidate
+
+Reviewed the final slow-corner routed max report for official run 48388995179.
+The four failing paths share U0 PERIOD[8] as launch and end at c2/c1/c8/c3
+`last_seq`. The c2 path is 21.889063 ns against 21.099577 ns required. The
+data cone runs through the BITSYNC resync and corrected boundary predicate,
+SYNC-start status event, producer load and fabric tap update. Four inserted
+hold-delay cells on the worst path contribute 2.633 ns; their presence is
+recorded as path evidence, not a recommendation to remove hold repair.
+
+Prototyped a single rewrite in `src/trw_pin_bs.v`: compute the branch-specific
+boolean “corrected timer is below 256” instead of sending a 25-bit `tb_r` mux
+through a wide comparator. A Yosys SAT miter proves exact equivalence to the
+original predicate for all 25-bit timer and input values, including wraparound.
+Generic mapping with the top's sample-delta and level-cache parameters changes
+the pin BITSYNC module from 3350 to 3358 generic cells and reduces period-bit
+logic depth 36→31 to `bnd`, 35→33 to `smp`, and 48→46 to `rx_load`. These are
+screening numbers only, not PDK timing evidence.
+
+The candidate passed all 21 FULL-unit BITSYNC tests on Icarus 12 and Verilator
+5.053; it passed top-level UART/SPI/I2C replay on Icarus with
+`TRIPWIRE_SKIP_SIGROK=1`; whole-design Verilator lint passes. The same top-level
+tests without that flag fail their optional external decode assertions on
+baseline RTL too: this machine's `sigrok-cli` exits 0 but emits no version or
+decoder output. That local tool issue is separate from the hardware candidate.
+No official workflow, SDC, SRAM policy or physical config changed. No Phase 4
+gate closed. Latest main workflow check shows nightly run 48419685107 in
+progress; official GDS 48388995179 is completed failure. Next: review nightly,
+then publish this one-source candidate and run the unchanged official GDS flow
+on the exact revision. Treat setup as open until final PDK routed WNS is
+positive and all preexisting hold/electrical/physical gates remain green.

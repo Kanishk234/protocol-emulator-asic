@@ -1,4 +1,45 @@
-# TRIPWIRE handoff — December 8, 2026
+# TRIPWIRE handoff — December 9, 2026
+
+## Latest official physical result
+
+Official run [48388995179](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48388995179)
+used D-211 at `d59d5154` with the stock official workflow and frozen physical
+configuration. It failed slow setup at **−0.789486 ns with four paths**. This is
+0.644368 ns better than official run 48120028489 (−1.433854 ns/eight paths),
+but it is not a green GDS. Fast hold is +0.121378 ns; routing DRC, antenna,
+KLayout DRC, LVS, slew and capacitance checks pass with zero reported
+violations. Precheck, gate-level tests and viewer were skipped after hardening
+failed.
+
+The four remaining worst paths start at U0 pin-config period bit 8 and end at
+fabric consumers c2, c1, c8 and c3 `last_seq`. The seven U2 cursor paths
+targeted by D-211 are no longer the reported worst paths. The final max report
+traces the shared path through BITSYNC resync and corrected boundary logic,
+SYNC-start status event, producer load and tap-port update. A
+semantics-preserving boundary-predicate rewrite is now in `src/trw_pin_bs.v`;
+the SAT miter proved equivalence for every timer/input value, and BITSYNC tests
+pass on Icarus and Verilator. Generic Yosys depth fell five levels to `bnd` and
+two levels to `rx_load`, at +8 generic cells. UART/SPI/I2C protocol replay also
+passed with the broken local sigrok decoder disabled. This candidate remains
+physically unqualified. Keep legal live pin reconfiguration timed. Do not
+change the SDC or physical config.
+
+SRAM: LVS, KLayout DRC and the reported power-grid checks pass, so this run has
+no SRAM signoff failure. Detailed routing nevertheless logs 47 `DRT-0418`
+warnings for macro terminals without pins on the routing grid. I compared the
+47 names with successful official run 47200778860: the inventories are
+identical, so these are recurring macro pin-access warnings rather than a new
+SRAM regression. Magic DRC is intentionally skipped under D-185, so zero raw
+Magic markers are not claimed.
+Full results and caveats: [official GDS evidence](reports/PHASE4_OFFICIAL_GDS_48388995179.md).
+
+The only hardware edit since that failed run is the BITSYNC boundary-predicate
+candidate. It has focused functional and SAT evidence, but no physical evidence.
+Main has a `nightly` workflow in progress (run 48419685107); the latest official
+GDS result is the completed failure above. The next qualification is an
+unchanged official GDS run on this exact candidate revision. Do not describe it
+as timing-improved until final routed setup is positive and all previous
+hold/electrical/physical checks pass.
 
 ## December 9 candidate update
 

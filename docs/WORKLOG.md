@@ -2024,3 +2024,11 @@ reports/PHASE4_OFFICIAL_RC1_REGRESSION.md. Additional verification work remains
 local on fix/bs-sram-closure; it is not included in this scoped publication.
 Tool/parser tests and YAML/shell syntax pass. Next push these reviewed groups,
 dispatch phase4-rc1-setup-margin on main, and record the resulting run ID.
+
+## December 8 — Bounded rc1 margin screen prepared
+
+Confirmed trial 48168609766 stopped inside 2 ns post-global-routing setup
+repair. Prepared separate 0.5 ns and 1.0 ns screens with a 75-minute
+physical budget and a stop at post-repair STA. Official workflows and
+production configuration are unchanged. Sixteen helper tests passed.
+The screen remains local and has no physical result yet.

@@ -40,3 +40,16 @@ The workflow/helper and acceptance tests are prepared locally. Project
 src/config.json and official workflows are unchanged. If the trial passes,
 adopt its one configuration change and rerun official GDS on that commit.
 If it fails, inspect the new extracted paths before selecting another target.
+
+Trial [48168609766](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48168609766)
+reached post-global-routing timing repair in about 27 minutes. Its last
+hardening command was `repair_timing -setup -setup_margin 2.0`.
+The job hit its 350-minute limit inside that command, before detailed routing.
+The final metrics file was absent, so there is no extracted result to compare.
+
+The separate `phase4-rc1-margin-screen.yaml` diagnostic compares 0.5 ns and
+1.0 ns at the same repair stage on the pinned source and toolchain. Each
+hardening invocation has a 75-minute budget and stops at post-repair STA.
+Review completed reports for timing, electrical violations, antenna counts
+and overflow before choosing a full trial. A completed diagnostic run alone
+does not qualify the candidate for official GDS.

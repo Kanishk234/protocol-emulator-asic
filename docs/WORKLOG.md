@@ -2115,7 +2115,14 @@ proof SUCCESS and its expected `wrong_boundary` negative control FAIL; Icarus
 pin TX is 19/19 for both FULL=0 and FULL=1; whole-design Verilator lint passes.
 The local top-port Icarus max-rate failures previously observed reproduce with
 the baseline RTL, so they remain an environment/baseline discrepancy, not a
-candidate pass or failure. No exact-candidate CI or physical result exists yet.
-Next is publication of this source plus its evidence/docs and then the
-unchanged official GDS workflow on that exact source revision; only that run
-can decide whether the candidate improves setup without harming other gates.
+candidate pass or failure. At this checkpoint no exact-candidate CI or physical
+result existed; publication followed as recorded below.
+
+Publication checkpoint: RTL commit `347d4a8e` and evidence/docs commit
+`d59d5154` are on `origin/main`; the worktree is clean. The unchanged official
+GDS workflow is queued as run 48388995179 on `d59d5154`. Candidate CI is also
+queued or starting: test 48388995497, repo-audit 48388995239, lint 48388996044,
+unit 48388995533, formal 48388995220, Phase4 functional 48388995331, and docs
+48388995388. No phase gate was ticked by these in-progress results. Next: review
+those CI results and the exact official GDS output; accept no timing claim until
+the official run completes all its unchanged gates.

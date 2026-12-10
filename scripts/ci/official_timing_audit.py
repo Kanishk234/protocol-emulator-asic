@@ -14,6 +14,18 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def validate_engine_version(config, pdk, installed_version):
+    """Require the audit engine to match the exact official artifact."""
+    expected = pdk.get('FLOW_VERSION')
+    if not isinstance(expected, str) or not expected:
+        raise ValueError('Official artifact is missing its flow version')
+    if config.get('meta', {}).get('librelane_version') != expected:
+        raise ValueError('Extracted STA config differs from official flow version')
+    if installed_version != expected:
+        raise ValueError('Audit LibreLane version differs from official flow version')
+    return expected
+
+
 def main(candidate, pdk_root, output):
     candidate, pdk_root, output = map(lambda p: Path(p).resolve(), (candidate, pdk_root, output))
     root = Path(__file__).resolve().parents[2]
@@ -46,11 +58,8 @@ def main(candidate, pdk_root, output):
     config, state = rebase(config), rebase(state)
     if config['CLOCK_PERIOD'] != 20 or config['PNR_SDC_FILE'] is not None or config['SIGNOFF_SDC_FILE'] is not None:
         raise ValueError('Unexpected official timing constraints')
-    if config['meta']['librelane_version'] != '3.1.0.dev8':
-        raise ValueError('Unexpected official engine version')
     import importlib.metadata
-    if importlib.metadata.version('librelane') != '3.1.0.dev8':
-        raise ValueError('Different audit engine')
+    validate_engine_version(config, pdk, importlib.metadata.version('librelane'))
     paths = [Path(state['odb']), Path(state['nl']), *map(Path,state['spef'].values())]
     if not paths or any(not p.is_file() for p in paths):
         raise ValueError('Missing exact extracted input')

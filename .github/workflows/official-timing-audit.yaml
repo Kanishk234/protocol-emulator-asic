@@ -5,7 +5,7 @@ on:
       official_run:
         description: Successful official GDS run
         required: true
-        default: '47200778860'
+        default: '48423713607'
 permissions:
   contents: read
   actions: read
@@ -43,6 +43,8 @@ jobs:
         run: |
           jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
           echo "PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          FLOW_VERSION=$(jq -er '.FLOW_VERSION | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+(\\.dev[0-9]+|rc[0-9]+)?$"))' submission/tt_submission/pdk.json)
+          echo "FLOW_VERSION=$FLOW_VERSION" >> "$GITHUB_ENV"
       - uses: TinyTapeout/ciel-action@v1
         with:
           pdk_name: ihp-sg13cmos5l
@@ -58,7 +60,7 @@ jobs:
         run: |
           scripts/setup_venv.sh
           source .venv/bin/activate
-          pip install librelane==3.1.0.dev8
+          pip install "librelane==$FLOW_VERSION"
           python scripts/ci/official_timing_audit.py
       - uses: actions/upload-artifact@v7
         if: always()

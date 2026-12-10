@@ -1,6 +1,6 @@
 # TRIPWIRE worklog
 
-Current milestone: Phase 3 complete; documentation and repository review before Phase 4.
+Current milestone: Phase 4 verification. Exit checklist is 3/9 complete; see the current status and proof-chain detail in [the handoff](HANDOFF.md).
 
 Read [the baseline](BASELINE.md), [Phase 3 summary](summaries/PHASE3.md) and [evidence index](reports/README.md) for current accepted results. This file is chronological history; old pending tasks and failed candidates describe their dates. The newest session entry is at the bottom.
 
@@ -2215,3 +2215,55 @@ workflow, SDC, SRAM policy or physical configuration was changed.
 Reviewed downloaded artifacts for official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607), whose final commit receipt and source match main `63ccf2afaa0c6e50671043a945aedaaf4ad34c0e`. GDS, precheck, gate-level test and viewer succeeded; precheck is 10/10 and gate-level UART/SPI/I2C is 3/3. Final metrics: setup/hold violations 0 at all three corners; hold slack +0.160344 ns fast, +0.367798 ns typical, +0.753568 ns slow; route DRC, antenna, slew, capacitance, fanout, power grid, KLayout DRC and LVS errors all 0. The artifact BITSYNC RTL hash matches the pushed source. Current source, SRAM macro views and D-196 abstract match the reviewed artifacts; the D-185/D-196 signoff config verifier passes. Detailed route emits 47 DRT-0418 SRAM pin-grid warnings; Magic DRC remains explicitly skipped under D-185.
 
 Important limitation: ordinary setup WNS/WS is 0 ns due a same-clock register-to-latch setup path at exactly 0 ns. Setup violation/TNS counts are zero, but this does not prove positive functional flop/output setup reserve. Local read-only STA is unavailable because matching LibreLane/Docker are not installed. The existing manual audit helper/workflow was pinned to `3.1.0.dev8`, but this official artifact records `3.1.0rc1`; updated them to validate and install the version recorded in the exact official artifact. The new validator tests pass 5/5 and workflow YAML parses; an explicit check against the downloaded artifact accepts its `3.1.0rc1` config/PDK pair. The active integrated-candidate manifest's physical source hashes differ only for `src/trw_pin_bs.v` and `src/trw_pin_tx.v`; do not update it until exact-run timing and routed protocol/showcase receipts are bound and validated. No official GDS workflow, config, constraints, SRAM policy or RTL changed. Added `docs/reports/PHASE4_OFFICIAL_GDS_48423713607.md` and updated the handoff so the completed run supersedes the older failure. No phase checklist box is newly closed. Next: publish the scoped helper/workflow/docs changes, run exact-revision timing and replay workflows, then reconcile the strict manifest and resume remaining Phase 4 proof/coverage work. Remote dispatch is currently blocked: `gh auth status` reports the configured token invalid, and GitHub API calls fail. No commit/push performed.
+## December 10 — Exact-candidate timing audit passed; routed replays running
+
+After reauthentication in the GitHub-enabled environment, confirmed official GDS 48423713607 is completed success on source `63ccf2afaa0c6e50671043a945aedaaf4ad34c0e`. Published the artifact-version-aware read-only timing audit and qualification documentation as separate commits `0be62247` and `87cf9ec3`; no RTL, physical inputs, constraints, or official GDS workflow changed. The timing workflow succeeded as run [48448285080](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448285080). Downloaded and reviewed its receipt: exact official ODB/netlist/SPEF hashes, official metrics reproduced, no failures; positive functional setup reserve is +11.991773 ns fast, +0.827814 ns slow, +7.881153 ns typical over 2,435 flop-data endpoints and 24 outputs/corner. Thus the aggregate 0 ns setup WNS remains latch-limited, while the audited functional endpoint set has positive reserve. Started protocol replay [48448050845](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448050845) and showcase replay [48448054962](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448054962) on the exact official artifact; as of this entry both are still running (protocol serial/frames/debug/pulse/metamorphic/memory/personalities shards in progress, captures and peer complete; showcase groups in progress). Strict manifest remains unchanged until aggregate receipts arrive. CI repo-audit currently fails on the expected old `src/trw_pin_bs.v` physical hash; the other main workflows triggered by the documentation push are being monitored. Next: inspect both replay aggregates, bind exact receipts, update active qualification manifest, rerun repo-audit, then resume Phase 4 proof/coverage failures. No checklist item newly closed.
+
+## December 10 — Exact-run replay complete; refresh source-bound I2C evidence
+
+Verified the official artifact's read-only extracted timing audit 48448285080
+and both exact-artifact replay workflows. Protocol replay 48448050845 is
+SUCCESS, 22/22 passed, 0 failed/skipped. Showcase replay 48448054962 is
+SUCCESS, 28/28 passed, 0 failed/selected-skipped. Both bind to official GDS run
+48423713607, source 63ccf2afaa0c6e50671043a945aedaaf4ad34c0e, and final netlist
+SHA-256 2ad10eb68598d531959d22bbb7b639877afab0abb82587f232daa69f16e61a69.
+These are gate-level functional replays without SDF.
+
+Current Phase 4 checklist remains 3/9: CAN deferral, 100M-clock lockstep and
+F-SCHED-3/F-ISO-1 are complete; L5b, coverage/toggle closure, freeze commit CI
+plus Basys 3, freeze-commit GDS/runtime/AREA, tag/release and frozen Pages
+viewer remain open. On 87cf9ec3, test/docs/lint/phase4-functional passed; unit
+48448256343 later completed successfully (verified at 02:38 UTC). Formal 48448256451 failed on stale
+source guards; repo-audit 48448256391 failed on the old physical-input
+manifest. No failure indicates a positive-proof counterexample. Do not weaken
+either guard.
+
+Refreshed the actual I2C prefix-composition, first-address, first-command,
+first-read-command and first-ACK-release receipts against the current RTL.
+Positive safety/reachability proofs and endpoint covers pass; expected mutated
+fault controls each fail with witnesses. The source hashes were current in those initial five reports. At this first
+checkpoint, `formal_i2c_first_read_byte.py` was still running and the dependent
+pad-owner/native-read receipts had not yet been rebound. The later December 10
+entry below records completion and the refreshed receipt chain. The previous UART
+native RX proof and SPI sample/program/transaction proofs completed earlier in
+formal run 48448256451, but its final full-chip UART acceptance step was skipped
+after the I2C guard failure; the existing UART acceptance receipt is stale and
+must be refreshed before treating that L5b subitem as closed. No Phase 4 box
+was newly checked. No hardware, physical config, constraints or official
+workflow changed; no commit or push was made.
+
+At that checkpoint, the next actions were to finish the read-byte and dependent
+owner witnesses. The later entry below records those completions. Remaining
+work is current-source full-chip UART acceptance, strict physical-manifest
+reconciliation from exact-run evidence, and a fresh full CI run. Coverage and
+freeze gates remain outstanding. Local proof output remains in ignored `build/`;
+reproduce from `.venv` with OSS CAD Suite appended to PATH.
+
+
+## December 10 — Rebind current Phase 4 receipts and clarify remaining L5b work
+
+Updated `HANDOFF.md` with a nine-item Phase 4 table and separate UART/SPI/I2C scope. Refreshed source-bound SPI receipts from formal run 48448256451 after checking their input hashes. Rebuilt the dependent cold-I2C receipt chain in order: first address, cached reply, first command, read command, ACK release, read byte, four-unit pad ownership and native-L1 wire/memory decoder. The first-byte chain passes its safety tasks, covers and deliberate controls. Its finite native-L1 trace observes seven exact SRAM address/data returns and ends at pointer 1/cache FF/routine return. Five focused receipt-checker modules pass 110 tests. No whole-I2C L5b gate is claimed.
+
+Latest main workflow snapshot: timing audit, phase4-functional, lint, docs, test and unit pass at 87cf9ec3; formal and repo-audit fail at stale receipt/physical-manifest guards. These local receipt updates have not been pushed or checked by a new CI run. The Phase 4 checklist remains 3/9; no gate was closed. No hardware, physical configuration, constraints or official workflow changed.
+
+Next: close the profile-to-compiler timing composition and later I2C transaction/recovery cases; refresh current-source UART full-chip acceptance; resolve the strict physical manifest from exact qualified-run evidence; then rerun full CI before considering a freeze revision.

@@ -29,11 +29,15 @@ Final routed/extracted metrics report:
 
 The stock setup WNS/WS metric is `0 ns` at each corner and setup TNS and
 violation counts are zero. The reported worst setup path is a same-clock
-register-to-latch path with exactly zero slack. This is a met path, not evidence
-of positive setup margin. The project uses a separate, read-only extracted STA
-audit to report functional flop/output setup reserve; that audit has **not yet
-been run on this artifact**. Do not claim positive functional setup reserve
-from the stock WNS metric.
+register-to-latch path with exactly zero slack. A separate read-only STA audit
+on this exact official artifact passed in run
+[48448285080](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448285080).
+It reproduced the official setup/hold metrics and reported positive functional
+flop/output setup reserve at all corners: **+11.991773 ns fast, +0.827814 ns
+slow, and +7.881153 ns typical**. Each report covered 2,435 flop-data endpoints
+and 24 outputs. The stock `0 ns` WNS is therefore the latch-limited aggregate;
+it does not conceal a negative functional path in the separately audited
+endpoint set.
 
 ## BITSYNC and SRAM findings
 
@@ -61,15 +65,13 @@ reported. The SRAM warnings and Magic DRC exception remain documented policy
 items, not new failures.
 
 The repository's stricter current-candidate audit still binds the earlier
-physical source hashes and requires an exact-run extracted functional setup
-audit and routed protocol/showcase receipts. It must not be weakened or updated
-by substituting synthetic evidence. The existing read-only audit helper and
-manual workflow were pinned to LibreLane `3.1.0.dev8`, while this official
-artifact records `3.1.0rc1`. The helper/workflow are now prepared to validate
-and install the version recorded by the official artifact; this small change
-has local unit-test and YAML-parse coverage but has not yet run remotely. After
-publication, run the timing audit and protocol/showcase replay against this
-exact official run, then reconcile the strict manifest from those receipts.
+physical source hashes. Exact-run protocol and showcase replay receipts are now
+available: [protocol replay 48448050845](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448050845)
+passed 22/22 cases, and [showcase replay 48448054962](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448054962)
+passed 28/28. Together with timing audit 48448285080, these receipts bind to
+this official artifact. The manifest still needs a reviewed update from those
+exact receipts before repo-audit can pass. Do not weaken the guard or substitute
+synthetic evidence.
 Phase 4 is not complete; its proof, coverage, and freeze checklist remains
 authoritative.
 

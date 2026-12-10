@@ -1,6 +1,30 @@
 # TRIPWIRE handoff — December 9, 2026
 
-## Latest official physical result
+## Current physical checkpoint (latest)
+
+Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)
+completed successfully on `main` at `63ccf2af`. Its GDS, precheck,
+gate-level test, and viewer jobs passed. The exact report is
+[PHASE4_OFFICIAL_GDS_48423713607.md](reports/PHASE4_OFFICIAL_GDS_48423713607.md).
+The official artifact contains the pushed BITSYNC candidate and the earlier
+D-211 TX candidate. Final setup/hold violation counts, detailed-route DRC,
+antenna, slew, capacitance, fanout, power-grid, KLayout DRC and LVS counts are
+all zero. Fast/typical/slow hold slack is +0.160344/+0.367798/+0.753568 ns.
+
+Do not infer positive functional setup reserve from stock WNS: it is reported
+as 0 ns because the worst setup path is a met register-to-latch path at exactly
+0 ns. Run the existing read-only extracted functional setup audit on this exact
+official artifact before updating the stricter active candidate qualification
+manifest. The audit workflow/helper version pin has been updated locally to
+use and check the version recorded by the official artifact (`3.1.0rc1`); its
+five unit tests pass. Exact-run routed protocol/showcase receipts must also
+bind to the official netlist; do not weaken the guard or synthesize receipts.
+The D-185
+Magic-DRC exception and 47 SRAM `DRT-0418` pin-grid warnings remain documented;
+the official SRAM-related KLayout, LVS and power-grid checks pass. Phase 4
+verification and freeze gates remain open.
+
+## Prior official failure (superseded by current physical checkpoint)
 
 Official run [48388995179](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48388995179)
 used D-211 at `d59d5154` with the stock official workflow and frozen physical
@@ -40,6 +64,13 @@ GDS result is the completed failure above. The next qualification is an
 unchanged official GDS run on this exact candidate revision. Do not describe it
 as timing-improved until final routed setup is positive and all previous
 hold/electrical/physical checks pass.
+
+Historical publication checkpoint: RTL commit `aaeaeaf7` and docs commit
+`63ccf2af` are on `origin/main`. The GDS run referenced there has now completed
+successfully; see the current physical checkpoint above. Repo-audit had failed
+because its active qualification manifest still bound the earlier `trw_pin_bs`
+and `trw_pin_tx` source hashes. Keep that guard strict until exact-run
+functional-timing and routed-replay receipts have been reviewed and recorded.
 
 ## December 9 candidate update
 

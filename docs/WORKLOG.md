@@ -2194,3 +2194,24 @@ progress; official GDS 48388995179 is completed failure. Next: review nightly,
 then publish this one-source candidate and run the unchanged official GDS flow
 on the exact revision. Treat setup as open until final PDK routed WNS is
 positive and all preexisting hold/electrical/physical gates remain green.
+
+## December 9 — Candidate pushed; official GDS qualification started
+
+The user pushed RTL commit `aaeaeaf7` and documentation commit `63ccf2af` to
+main. Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)
+started on that revision and was at Build GDS when checked. Lint, unit, test,
+formal, docs and Phase4-functional runs were launched; their results were still
+pending at the check. Repo-audit 48423713633 failed at its qualified-input
+check because `scripts/ci/verify_integrated_candidate.py` intentionally pins
+the previously qualified `src/trw_pin_bs.v` hash. This is a physical
+qualification guard, not a reason to update the manifest before evidence; keep
+the audit strict until the candidate's official GDS completes. No Phase 4 gate
+is closed by a running job. Next: monitor run 48423713607 through final routed
+timing, inspect all candidate CI results, and update the qualified-input
+baseline only after a fully green official run and review. No official
+workflow, SDC, SRAM policy or physical configuration was changed.
+## December 9 — Review of official BITSYNC/SRAM candidate hardening
+
+Reviewed downloaded artifacts for official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607), whose final commit receipt and source match main `63ccf2afaa0c6e50671043a945aedaaf4ad34c0e`. GDS, precheck, gate-level test and viewer succeeded; precheck is 10/10 and gate-level UART/SPI/I2C is 3/3. Final metrics: setup/hold violations 0 at all three corners; hold slack +0.160344 ns fast, +0.367798 ns typical, +0.753568 ns slow; route DRC, antenna, slew, capacitance, fanout, power grid, KLayout DRC and LVS errors all 0. The artifact BITSYNC RTL hash matches the pushed source. Current source, SRAM macro views and D-196 abstract match the reviewed artifacts; the D-185/D-196 signoff config verifier passes. Detailed route emits 47 DRT-0418 SRAM pin-grid warnings; Magic DRC remains explicitly skipped under D-185.
+
+Important limitation: ordinary setup WNS/WS is 0 ns due a same-clock register-to-latch setup path at exactly 0 ns. Setup violation/TNS counts are zero, but this does not prove positive functional flop/output setup reserve. Local read-only STA is unavailable because matching LibreLane/Docker are not installed. The existing manual audit helper/workflow was pinned to `3.1.0.dev8`, but this official artifact records `3.1.0rc1`; updated them to validate and install the version recorded in the exact official artifact. The new validator tests pass 5/5 and workflow YAML parses; an explicit check against the downloaded artifact accepts its `3.1.0rc1` config/PDK pair. The active integrated-candidate manifest's physical source hashes differ only for `src/trw_pin_bs.v` and `src/trw_pin_tx.v`; do not update it until exact-run timing and routed protocol/showcase receipts are bound and validated. No official GDS workflow, config, constraints, SRAM policy or RTL changed. Added `docs/reports/PHASE4_OFFICIAL_GDS_48423713607.md` and updated the handoff so the completed run supersedes the older failure. No phase checklist box is newly closed. Next: publish the scoped helper/workflow/docs changes, run exact-revision timing and replay workflows, then reconcile the strict manifest and resume remaining Phase 4 proof/coverage work. Remote dispatch is currently blocked: `gh auth status` reports the configured token invalid, and GitHub API calls fail. No commit/push performed.

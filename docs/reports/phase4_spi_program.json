@@ -4,7 +4,7 @@
     "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
     "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
     "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
@@ -57,16 +57,16 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 27.996,
-      "log_sha256": "6ccc167eb2a89e0713412207fed52e5fabafa5886051704f65c76dfc64dbe1c7",
+      "seconds": 17.812,
+      "log_sha256": "ddbb9d7f0af6d33eb3a07df6a9cf4056ce467af7fec4ad0fc52b8a45b9eeecf0",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 16.799,
-      "log_sha256": "96ed0615db9de9842155e75a1e4593163d043bcced32a8190920c87b7cb710e8",
+      "seconds": 14.499,
+      "log_sha256": "f2742bab868b0d0d6f7a2a7249714fc927458df50c1fc63987f6d25ed52ecd1b",
       "engine": "smtbmc z3",
       "cover_steps": [
         13,
@@ -74,19 +74,19 @@
         48
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "f889c56d25385968c087a3323c464863b029635f1ab8f9e6ce7f0f8435fd15e7",
-        "engine_0/trace1.vcd": "56aa2b707770aae3f4299a2724d1ae70473292aa23cf8d133e477b6ad6bd9c59",
-        "engine_0/trace2.vcd": "f956d3b17c054a6fe6daa07fcfcb7e5fa8219506151fe11435908c64e97f98eb"
+        "engine_0/trace0.vcd": "999175819cfdf51c93d8efd3aa1566529f358a86fb19b750ac2768a5e9e3c72e",
+        "engine_0/trace1.vcd": "52ab884aee918909d0b4af124a6b6ce3570e3dd7bfd83205286b32a669c31f3f",
+        "engine_0/trace2.vcd": "f08048e3a9304345d9a05e40a33f9cc94788cd1ce815690ba9ceb670e989b4eb"
       }
     },
     "wrong_bit": {
       "status": "FAIL",
-      "seconds": 5.797,
-      "log_sha256": "5414c23731f421f3ca4233536f430ae2e833b5455fe7d57bee4d3e9d5f1a1fb8",
+      "seconds": 4.626,
+      "log_sha256": "621a742a3574cfa796b2ad4be342489521789ab7b05a3525e06909d38d410911",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "424909d2725031fba7bc5cacda5d77bd2f4dc6a17cd0e5383e0098a2bec57a01"
+        "engine_0/trace.vcd": "00a076b76be2cbbb8e2bee8aa78a84413a60cf16f6d8192920e3a8fdceb6cd12"
       }
     }
   },

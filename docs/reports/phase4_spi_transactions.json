@@ -10,9 +10,9 @@
     "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
-    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "programs/spi_target.trw": "ae727af295922c78099f1d12519b440e5bc162d2f8c87880199901bf92246da6",
     "formal/props/spi_transactions.sv": "67b52f151188e91ad87e69d7ce4e222b6caf32ec9a2d86beebd91cfe860d9eb4",
     "scripts/formal_spi_transactions.py": "ce966b65c3ee5ed049d9cf13090afc720a6d7f718d8712eee7b32ffdf3323b04",
@@ -61,64 +61,64 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 92.754,
-      "log_sha256": "10f20fdaa2a816551368283fc984b572b53f83e27d90f29471462d48dff2618d",
+      "seconds": 69.537,
+      "log_sha256": "1b96d4a83758dd66e6b6398f35faaba549c7ac2ee69b41ada61c91c0ce0eaec0",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 10.849,
-      "log_sha256": "e59e0259dbfe75d2275e0bbfbbf0055c75da881a06b9f1add1b51fe8b22eb5e6",
+      "seconds": 6.629,
+      "log_sha256": "9f95cb8c4337d57d82702b14989874b31ac4aa105d0ff3a52e8a193029b7ba08",
       "engine": "smtbmc z3",
       "cover_steps": [
         108,
         151
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "d2698e96e70c6c3029324ea5eb4f07fac4a65c3977869f7d719c929e61a240a7",
-        "engine_0/trace1.vcd": "d7b37f8745410887698cad50432c9e5ffbeb68f3bafcd636c108d6b1b9d82811"
+        "engine_0/trace0.vcd": "f68d1d8fb40125ecf550fc7840d8bf7c5a023289cb30f1bcda5c3517e1e1aef6",
+        "engine_0/trace1.vcd": "cf8d97b4f8672bfea59548c928ad35101e913925f399f9a6db53135e74b11603"
       }
     },
     "wrong_bit": {
       "status": "FAIL",
-      "seconds": 9.688,
-      "log_sha256": "e0cedaacf6681eae1f854968f2f88fa3b8fab71fbd88878070e4cb74f4fbd147",
+      "seconds": 5.276,
+      "log_sha256": "9236193174c0331156512b9bb716ba21a94205c9fac26a25e24544e01eb42770",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "aa36c6e56102dded224118049511cf82d0b5c63321dd2fd043dd9eb24b7e70bb"
+        "engine_0/trace.vcd": "f65f067c744ef4ed7e2a4a3ea2a68784ba33646f97c8603a7c0e6a387ecc96f8"
       }
     },
     "ignore_cs": {
       "status": "FAIL",
-      "seconds": 9.057,
-      "log_sha256": "5a7de7bb4e09af75b78be657aa31887e6cdcc8a979a01c343697a5c3ad504d23",
+      "seconds": 4.627,
+      "log_sha256": "6dfb3dae9da727dae346b6a2c5d0f5dac5fbcf9084ac291a340ffeb36ce78bcc",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "abc9091c3c84f2f79c17164e215319d245d2186467d5d4e7967b5cbc2b16e0d4"
+        "engine_0/trace.vcd": "9af08a756417ba04dd2b203c1f003b4a6db0d1ba67877f57ff17c2696a8cdb49"
       }
     },
     "early_sample": {
       "status": "FAIL",
-      "seconds": 9.965,
-      "log_sha256": "26da5bd7e29c95d4d36b4e58b1aabc2c07fae68ff75b026a124219c13c63a898",
+      "seconds": 4.674,
+      "log_sha256": "6a43110c38ba8a695140203a5859bda27d45f5719908edc1858680577c71e9ba",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "9565cb22894f9b592047dee7763a4e7a616df6581aed6d37854121696aaed3aa"
+        "engine_0/trace.vcd": "f081d7977496f940c090492b330c56d1754fc11067a92792ca133235b1b6ed52"
       }
     },
     "fast_cs_abort": {
       "status": "FAIL",
-      "seconds": 10.483,
-      "log_sha256": "320cf1cc062f82492e340efa19f771b63e3764ca02a799f628ccba1bf14b3320",
+      "seconds": 5.075,
+      "log_sha256": "fe1e0c72c8df5170599246ec1bdc9128a641e076e682a6a0eaad69e7a7cc7278",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "e04c467386b285efc67501e22f0e78955e11787782e37c4677c1135c8d569629"
+        "engine_0/trace.vcd": "aa0060b14352597947e4b0a0de4e2581683a6786566362a34b5255c941926940"
       }
     }
   },

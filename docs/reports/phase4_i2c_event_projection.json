@@ -54,46 +54,46 @@
   "proofs": {
     "safety": {
       "status": "PASS",
-      "seconds": 14.054,
-      "log_sha256": "8711814a7043b84320561cfbdc6aa0598448b341b9c44e693565d93b9a7303b2",
+      "seconds": 8.689,
+      "log_sha256": "be83a6a5ea91110408b6b00b751ba6c311b9f44190a99fbb5a0cb8f8c859756b",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 9.187,
-      "log_sha256": "24c7442235e84241f208723082fb4a6c3a87305be4b807850c3e7be9ac54a80d",
+      "seconds": 4.678,
+      "log_sha256": "51bb5428dee17591bdec53856814294d8ecf67c364d88649336bef82f9dbfa89",
       "engine": "smtbmc z3",
       "cover_steps": [
         7,
         7
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "1b3a46643b6bdd8606544bb09ca39e9183750a559c0ece41a0e42c193d5da98a",
-        "engine_0/trace1.vcd": "a403fc6cddb141c21fe7db1aeb0a7d567cd44a080db2f617cfb3b156cecafbd4"
+        "engine_0/trace0.vcd": "b662fbe74f64cb2e35cc9c91d8c01861388d2a8bd0779494253edb03e3818744",
+        "engine_0/trace1.vcd": "ec28b2fafd2c01166c39536656fbac79025e99e4e995de0700f16cfec11ffa60"
       }
     }
   },
   "mutation_controls": {
     "lose_polarity": {
       "status": "FAIL",
-      "seconds": 12.766,
-      "log_sha256": "4e4c6eecce7fffbce3c121e0a1c577998154d7fb7b13822a4c6524f26966288f",
+      "seconds": 7.282,
+      "log_sha256": "6eda8a1a062cb16dc8c583a0cb94ba65af9af539a9444d489405e2e263ed643b",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "ab7b9ca54062eb8f884dba572ac504e0fc261b5d77c8ca168deeb550fb0acb1d"
+        "engine_0/trace.vcd": "33684224b2c38effeafcf95f32b999232d31019831737580560d7de7ba1cab66"
       }
     },
     "erase_data": {
       "status": "FAIL",
-      "seconds": 14.582,
-      "log_sha256": "a8fd72905c7d6ff26f1a19706c348239a3c552ccf2c79997ab291e0e00c729ae",
+      "seconds": 7.935,
+      "log_sha256": "9f831ffa7fd1bd209c570373c51b1c33fa44a553feff7496b2f3b447e2c4e2c2",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "a9cf9c1b99f00c5f9ea7bc366f87c83177bee06f46b0dcbc24685d3124dfc9c3"
+        "engine_0/trace.vcd": "9d5e48fa263f5773f1228d7b5b4f1e750e172411592507bfeeb10d88f77eac8e"
       }
     }
   },

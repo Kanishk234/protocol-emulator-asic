@@ -1,7 +1,7 @@
 {
   "scope": "Conditional native linked TX ACK/NACK setup and hold, including native two-flop SCL synchronizer. One one-bit DATA command visible by eight clocks into the preceding high phase, idle selected/enabled TX, no competing commands or restart. Covers use the latest allowed command. Open-drain target drive intent only; no analog rise/pad delay. Lane, RX, guard and memory delivery premises remain unproved here.",
   "source_sha256": {
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
@@ -94,24 +94,24 @@
       },
       "safety": {
         "status": "PASS",
-        "seconds": 2.253,
-        "log_sha256": "9f978970500a9d73bae13116b20b49a1d14a9f849cb5e05da0bcb9eea8172328",
+        "seconds": 1.117,
+        "log_sha256": "48890cbd8b310b682446f0f5e9c5f8e32c30df24b7ca50d0e34abaa93dcd9d88",
         "engine": "abc pdr",
         "cover_steps": [],
         "witnesses_sha256": {}
       },
       "reachable": {
         "status": "PASS",
-        "seconds": 14.71,
-        "log_sha256": "6ec793e5a46342b4d77c4d878a09d46ad36aa97697046e473033261d14592e75",
+        "seconds": 8.185,
+        "log_sha256": "8b7ba7c2e55b8e11c72bf5ae4221494519a092f71090754c746768a4d8b204ec",
         "engine": "smtbmc z3",
         "cover_steps": [
           133,
           133
         ],
         "witnesses_sha256": {
-          "engine_0/trace0.vcd": "351fcdc5ffd182182de10dfc913bc9be1a15b30653646a7c50a9ab9cb2060eb4",
-          "engine_0/trace1.vcd": "1e7ab76e0677e00297eb182f98534445e1d9b3e3581b19dcb008a643324cc4b8"
+          "engine_0/trace0.vcd": "c9bed70b87149abb82899dd75655664590d881e5c67fbeea724cff3720cd74e3",
+          "engine_0/trace1.vcd": "af5f1b965c8a2a6a3b48c12111eabff84df55e4fe3f4c5467f35786b0b5a20be"
         }
       },
       "external_scl_witnesses": [
@@ -143,24 +143,24 @@
       },
       "safety": {
         "status": "PASS",
-        "seconds": 1.946,
-        "log_sha256": "cef869b01801e715594404b26f7d18d4bb0a6aafef845018612bf8dc61fc1e87",
+        "seconds": 0.966,
+        "log_sha256": "c9d8358455fd88115800225168ab27fa9e7a05fdd35538e72b957f8414915f6c",
         "engine": "abc pdr",
         "cover_steps": [],
         "witnesses_sha256": {}
       },
       "reachable": {
         "status": "PASS",
-        "seconds": 2.297,
-        "log_sha256": "c6418b1e21f48153e90aac9ed91f88f9f48058ab378341874d2558df84e6ded6",
+        "seconds": 1.518,
+        "log_sha256": "eb8cd19d1ef0a1200deab63b54b16c0945ac266e1f5d751ab817a57d5351cb16",
         "engine": "smtbmc z3",
         "cover_steps": [
           59,
           59
         ],
         "witnesses_sha256": {
-          "engine_0/trace0.vcd": "50ea1476e0ae18d9c03ca50c8990e8d24c7a8f0988e4da89ff50b8d93dab3fbe",
-          "engine_0/trace1.vcd": "50647dd26942a9bf838ebe8f6c94fd7bc95f40991a5e5d4e0a858e94295a6453"
+          "engine_0/trace0.vcd": "e73d2a9b7503c3285b11c229495f59931d61c7a0b5e17e00b17f246580ff424c",
+          "engine_0/trace1.vcd": "51a632977d5ba53e5f3108bfbc679a5084072e6a3d48f2784e99d36ffc35aee8"
         }
       },
       "external_scl_witnesses": [
@@ -188,22 +188,22 @@
   "controls": {
     "release_during_high": {
       "status": "FAIL",
-      "seconds": 2.03,
-      "log_sha256": "3596cb5611d4f3b2a4231793c6b47103ea83102f1a165b8ba14543ca999cf89b",
+      "seconds": 1.067,
+      "log_sha256": "95be06d340f9965cc335e5952fc7b205b05243a8385010c9b5f893043535dafd",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "097c2a83cc4c97ff6107850e1b1894d39a16725c7353f546bc967f928b43da01"
+        "engine_0/trace.vcd": "0dc2c9050f8324846116bb3a93ad061643841816331e55a9330d66972fc6a860"
       }
     },
     "suppress_ack": {
       "status": "FAIL",
-      "seconds": 1.434,
-      "log_sha256": "529b3ae86d4a16b38aaa888f2fa828c5e84cc6ecab6830b39078c127500a55cc",
+      "seconds": 0.716,
+      "log_sha256": "e8069e8de15505d76ae6fe93664361c8e38c57fecb82c625da38788435d3df34",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "5e523221d0de289e0e17babd7168a046a2d09a3a30a281a29262b31eb6e2a46d"
+        "engine_0/trace.vcd": "e373fcfc37b3e147f32b42d70227ed1ec8383918299401990040b7dc1a3ddbb6"
       }
     }
   },

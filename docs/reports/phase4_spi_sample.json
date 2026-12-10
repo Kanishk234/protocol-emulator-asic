@@ -1,6 +1,6 @@
 {
   "source_sha256": {
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
@@ -53,34 +53,34 @@
   "results": {
     "safety": {
       "status": "PASS",
-      "seconds": 5.679,
-      "log_sha256": "0ea0c1c6380f3090ae969fb8a4a383a04fff002d97993789c8fc601bc8e2c85a",
+      "seconds": 2.621,
+      "log_sha256": "5c91ddac73ebe2411fc952b0dfede819bd561d781698dc683fa4ebaa13ba126e",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 1.571,
-      "log_sha256": "c6b698eb6498805f5d34cb665591695775d65d641a37ffa0009a588db49c0a96",
+      "seconds": 0.816,
+      "log_sha256": "7bbee19fcd5025a60bb4f667eba702a643b3dca5dc2961c356748aaaf241d1b9",
       "engine": "smtbmc z3",
       "cover_steps": [
         41,
         41
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "7a15fd4b3c36b8563d8004eac3e61486a1d63a10da21d201d65524294c76fd51",
-        "engine_0/trace1.vcd": "8a2d9b4a32775bc738b3d54f70bd237dca1acd75be6ea419c1911422b64c4e8b"
+        "engine_0/trace0.vcd": "75635d79c65c1f7c62c378fe19c57f95b5f20ff974ad4b34d1c61120595ec1c5",
+        "engine_0/trace1.vcd": "cd9061d060a000979357e9f28bf89740a962b97b90d8fd1892374876515b4a73"
       }
     },
     "wrong_bit": {
       "status": "FAIL",
-      "seconds": 0.986,
-      "log_sha256": "ef2f8c47bd19fd7aeb888215f86f474c9e3b126d765a575c72d670eeaf1680f9",
+      "seconds": 0.415,
+      "log_sha256": "34dfae1f1b7eae366b9465988dedaba259879fa7880919eedb14dd7d75b3c5b3",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "d206fa9021ae1b7effc54eb8fa6feabd353d05721e18a020678f3f70c9344dd4"
+        "engine_0/trace.vcd": "2dd9d19fec813270864e02c14c97382e39aaa7154a954e451f8e2e705e7ceb94"
       }
     }
   },

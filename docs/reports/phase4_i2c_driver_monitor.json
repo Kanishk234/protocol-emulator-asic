@@ -5,20 +5,20 @@
     "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252"
   },
   "driver_sha256": "e2c12a726a133aa6fb4f6391238167b9ce26f810ea33257917d54c9d3ba0df37",
-  "harness_provenance_sha256": "23df16a56a4acf9540d7f5c445effa0d953421fa705f5873f15f007934f43d30",
+  "harness_provenance_sha256": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
   "proofs": {
     "safety": {
       "status": "PASS",
-      "seconds": 0.524,
-      "log_sha256": "0726e104a0f7b8b6aee0ddd718e9c689f6aaaa0b442e1ce107b3bc22b38b2e01",
+      "seconds": 0.315,
+      "log_sha256": "1afbb6e3cf03388112cc0014a869a5e56e5cc0810654471fc80bb8423c15c450",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 27.183,
-      "log_sha256": "ec2215bfcf14c2bf5a85bf228e8557026d72987e6687ab222caecb623ef6ce45",
+      "seconds": 25.982,
+      "log_sha256": "1f38844f8a0d489644e3c9523642e6a120b9a83ead7196279baf12a91d8e150a",
       "engine": "smtbmc z3",
       "cover_steps": [
         121,
@@ -32,8 +32,8 @@
   },
   "old_helper_counterexample": {
     "status": "FAIL",
-    "seconds": 3.994,
-    "log_sha256": "d62cc9634d33443df1fecf5ba7e051aa79d61c0289c121b7588d1e44a94fcea7",
+    "seconds": 3.372,
+    "log_sha256": "274b6b70da886d8804a7b48f122270c577229faea8b79a0c62cf28b7df6b320d",
     "engine": "smtbmc z3",
     "cover_steps": [],
     "witnesses_sha256": {

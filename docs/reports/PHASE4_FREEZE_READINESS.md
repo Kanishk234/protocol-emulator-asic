@@ -1,5 +1,15 @@
 # Phase 4 freeze readiness
 
+Latest checked update: official combined-fix GDS48824673378 at7c75db9e passes
+all four jobs in8270 GDS-job seconds; final instance AREA1198260um² including
+filler, fast hold+0.129576353315ns. Extracted timing audit48864969178 and
+exact-netlist protocol/showcase replays48864973874/48864979614 are pending;
+strict qualification remains unchanged. Native I2C readiness48847991491 is
+independently accepted ([scope](PHASE4_I2C_READ_READY.md)); controller unbounded
+induction remains open, corrected run48864925142 active. Phase4 remains3/9.
+The next paragraphs retain earlier checkpoint statuses as history.
+
+
 December11 latest: [conditional native-L1 cold first-byte composition](PHASE4_I2C_COLD_INTERFACE.md)
 and [native write/page-wrap component](PHASE4_I2C_WRITE_BYTE.md) now pass
 independent review. Actual controller ACK/NACK/later data, warm/repeated/write

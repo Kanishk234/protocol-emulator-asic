@@ -882,3 +882,13 @@ and a250-clock fixed-schedule diagnostic PASS. See the
 [provisional receipt](reports/phase4_i2c_controller_witness_48846256656.json).
 Pending unbounded induction and real controls are not replaced by these finite
 results; no accepted controller-delivery theorem or L5b gate is claimed.
+
+
+Native L1 return persistence and immediate supplied-ACK admission with free reply
+output are accepted under the explicit cold/read-only/grant/release premises:
+[readiness report](reports/PHASE4_I2C_READ_READY.md), cloud48847991491,
+unbounded PDR plus four independently decoded covers and two actual controls.
+Whole wire/later-transaction/compiler composition remains open. Official GDS
+[48824673378](reports/PHASE4_FIXED_OFFICIAL_GDS_48824673378.md) passes all four
+jobs on combined-fix7c75db9e; extracted functional margin and extended replay
+remain pending. This is not freeze qualification or silicon evidence.

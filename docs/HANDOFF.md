@@ -20,9 +20,15 @@ Reported route/KLayout/LVS/antenna/power-grid counts are zero but do not qualify
 setup. Read [the review](reports/PHASE4_RX_OFFICIAL_GDS_48714772345.md).
 Combined-fix official
 [48824673378](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824673378)
-is running in cloud under unchanged physical settings/SDC/official jobs.
-Do not cancel it with another hardware push or infer a pass from launch.
-The strict qualification manifest remains unchanged.
+passes all four official jobs (gds/precheck/gl_test/viewer). GDS took8270s;
+final instance AREA1198260um² including filler; fast hold+0.129576353315ns.
+Zero final reported timing/DRC/LVS/antenna/power-grid violations under unchanged
+policy. Generic setupWS0 is not functional reserve. Read
+[the source-bound review](reports/PHASE4_FIXED_OFFICIAL_GDS_48824673378.md).
+Cloud read-only timing audit48864969178 and exact-netlist protocol/showcase
+replays48864973874/48864979614 are running. The strict qualification manifest
+remains unchanged; no freeze or new gate acceptance.
+
 
 **I2C accepted progress:** queued ACK/second read/NACK component48722024561,
 [40-clock native service deadline](reports/PHASE4_I2C_CACHE_DEADLINE.md)
@@ -95,7 +101,21 @@ matching A1. This is a verification harness correction, not a chip/spec change.
 All original assertions and the20-clock requirement remain. New cloud stages
 will recheck the changed context; no previous stage is relabelled.
 
-**Next independent native obligation prepared:**
+**Native readiness accepted:** [48847991491](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48847991491)
+at12264211 passes unbounded PDR43.753s, four covers130.399s and both actual
+fault controls. Independent review checks actual SRAM/token/reply/state history
+and distinct busy-queued/idle-ready scenarios. Read
+[the accepted scope](reports/PHASE4_I2C_READ_READY.md). This does not prove wire
+controller timing or whole I2C. Both aggregate flags remain false.
+
+**Latest controller correction:**48849839635 at6cb88558 passes witness,
+diagnostic and both controls, but induction remains ERROR. Its invented initial
+history marks controller RX/L0/output events seen before first-byte completion.
+Added assertions proving these observers untouched before suffix entry; no
+assumption or hardware change. Fresh four-stage cloud run48864925142 at e319b28a
+is running. Redundant manual48864984777 was cancelled. No induction accepted.
+
+**Earlier native readiness preparation (superseded by acceptance above):**
 `scripts/formal_i2c_read_ready.py` retains all queued-read safety oracles and
 busy-queued covers while broadening unavailable heads. It asserts that the
 first native cache-return state persists with no SRAM activity until ACK is

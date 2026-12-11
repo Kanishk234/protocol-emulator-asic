@@ -1,0 +1,27 @@
+# Combined RX/BITSYNC official GDS success
+
+Official [48824673378](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824673378)
+at `7c75db9e36ae4ebc82633bd25b990f7ed64a2b21` on `fix/bs-flag-current`
+passes all four jobs: gds, precheck, gl_test and viewer. The GDS job took
+8,270 seconds (2 h 17 min 50 s), below six hours. Physical settings, constraints
+and official workflow are unchanged. The earlier RX-only setup failure remains
+historical evidence, not the current result.
+
+The [source-bound receipt](phase4_fixed_official_green_48824673378.json)
+checks all 36 physical input hashes against the exact clean candidate worktree,
+25 artifact source files, submission/run metadata and extracted artifact hashes.
+Reported setup/hold violation counts, final route/KLayout/LVS/antenna/power-grid
+and slew/cap/fanout counts are zero under the existing reviewed signoff policy.
+Fast hold is +0.129576353315 ns. Generic setup WS is zero and is not a measured
+functional setup reserve.
+
+Final metrics CSV row: `design__instance__area,1198260`. This is summed instance
+area in square micrometres including filler, not die area or logic-only area.
+PDK revision is `e73adb4045731ddec21634146d536380057f6a26`; LibreLane is3.1.0rc1.
+Functional gate simulation has no SDF; no silicon claim is made.
+
+Further cloud checks bind this exact official source/netlist: read-only
+extracted timing audit48864969178, protocol replay48864973874 (22 tests),
+and showcase replay48864979614 (28 tests). These are pending, not accepted.
+Strict qualification manifest remains unchanged until all required evidence
+passes. No freeze revision has been selected and no Phase 4 box is ticked.

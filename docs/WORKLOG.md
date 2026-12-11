@@ -2855,3 +2855,34 @@ requirement remain; no assumption added. Fault sources alone fix matching A1
 to avoid irrelevant address exploration. Frontend and801 helpers pass. New
 context requires genuine fresh stages; prior finite PASS remains named to its
 old source, no unbounded acceptance or phase box ticked. GDS unchanged/running.
+
+
+### Combined-fix official green; native readiness accepted; controller history strengthened
+
+Verified official48824673378 at7c75db9e completed SUCCESS in all four jobs.
+Bound36 physical inputs,25 artifact source files, submission identity and
+extracted hashes to the exact clean BS candidate worktree. GDS8270s, final
+instance AREA1198260um² including filler, fast hold+0.129576353315ns; all required
+reported violation counts zero under unchanged policy. Generic setupWS0 is not
+functional reserve. Launched cloud read-only timing48864969178, exact-netlist
+22-protocol48864973874 and28-showcase48864979614 checks after publishing project
+venv fixes in our separate replay workflows. No official job/config change or
+new hardening. Strict qualification manifest remains unchanged pending checks.
+
+Independently accepted native readiness48847991491 at12264211: PDR43.753s,
+four covers130.399s, actual corrupt-return FAIL5.830s and blocked-ready-take
+FAIL143.000s. Decoded14 ordered SRAM reads/four takes/two FF replies/returned
+state and actual busy versus idle-ready cases. Source-bound cover sampling
+handles the clock-only footer without inventing observations. Added13 reviewer
+tests; full814-helper suite PASS13.09s; diff check passes. Component scope only.
+
+Controller48849839635 passes finite witness/diagnostic and actual fault controls,
+but induction ERROR exposes unconstrained pre-suffix observer history, not a
+reset-reachable chip failure. Added assertions for untouched pre-entry observers
+and read-only suffix phases; no assumptions or RTL change. Published e319b28a;
+corrected push-triggered four-stage48864925142 runs. Cancelled redundant queued
+manual48864984777. No aggregate theorem or compiler flag accepted.
+
+No exit boxes ticked (3/9). Next: inspect cloud timing/replays and controller
+induction; qualify exact combined source only on complete evidence; refresh
+100M/coverage on final fixed hardware and continue later I2C composition.

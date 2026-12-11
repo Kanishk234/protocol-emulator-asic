@@ -1153,3 +1153,17 @@ negative fixtures fix matching A1 to avoid irrelevant address search. Existing
 source/oracle-preservation tests and frontend pass; unbounded rerun is pending.
 No RTL/spec/physical change or new gate acceptance. See the source-bound
 reports/phase4_i2c_controller_induction_48846256656.json.
+
+
+#### Controller induction pre-entry observer history (December 11)
+
+Run48849839635 at6cb88558 passes basecase, witnesses, diagnostic and controls,
+but unbounded induction reports ERROR. Actual induction VCD starts matching A1
+before first-byte completion with RX/L0/output observer flags already set and
+controller_age2. These observers can only update in the later suffix from reset;
+the missing history assertions admitted invented induction states. The witness
+converter also errors; no ERROR is accepted as a reset-reachable chip failure.
+Added assertions proving untouched pre-entry observers, zero pre-entry age/wait
+and read-only suffix phases. Existing source-preservation/helper checks cover
+the correction; fresh unbounded run48864925142 pending. No assumption, hardware
+or oracle change. [Failed source-bound receipt](reports/phase4_i2c_controller_induction_48849839635.json).

@@ -1,5 +1,37 @@
 # TRIPWIRE handoff — December 10, 2026
 
+## Active RX-fix candidate (read before the qualified baseline below)
+
+Work is on `fix/rx-event-phase-reset`, branched from published main
+`8d2a95c3`. The confirmed P8/P38 RX event/sample phase-reset bug was still
+present on main; it is now fixed locally by persisting `fph_b` in the sample
+branch. The default pin regression now includes twelve length/order cases.
+All 72 native test functions pass on each full/lean Icarus/Verilator build;
+reverting only the assignment causes twelve actual assertion failures.
+Current-source RX producer safety/covers/five controls and framing PDR/both
+order covers/two controls pass. See
+[the scoped acceptance report](reports/PHASE4_RX_EVENT_PHASE_RESET.md).
+
+The fixed RTL is **not physically qualified**. Official 48423713607 below is
+the unfixed baseline. Preserve the strict physical manifest: repo-audit must
+reject the changed RX until fresh official GDS, extracted timing and exact
+netlist replays pass. Physical jobs run in cloud CI, not locally. No Phase 4
+exit gate has been newly ticked; 3/9 remains the documented checklist count,
+and source-bound evidence must be checked again for the fixed revision.
+
+Main CI at `8d2a95c3`: formal 48709872398, phase4-functional 48709872435,
+test 48709872322, docs 48709872459 and lint 48709872416 pass. Unit
+48709872457 was still running at the latest check. Repo-audit 48709872349
+passed its physical/repository check but failed a helper test because the
+lean-state proof receipt still hashed the earlier TX. A genuine current-TX
+proof rerun now passes safety, both covers and all three fault controls; its
+receipt is refreshed. This is separate from the expected RX qualification gap.
+
+Affected I2C cold-composition proofs are being rerun in dependency order;
+unchanged prefix, event-projection and cache premises retain matching source
+hashes. Full I2C composition and coverage closure remain open. Historical
+coverage counts below must not be relabelled as fixed-RX coverage.
+
 ## Current physical checkpoint (latest)
 
 Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)

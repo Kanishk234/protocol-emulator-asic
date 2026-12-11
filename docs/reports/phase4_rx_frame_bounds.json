@@ -1,0 +1,99 @@
+{
+  "source_sha256": {
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "scripts/formal_rx_frame_bounds.py": "0da051f4ea6274a8c96817fbb5ec2a8cafefdd4c40f784952083c163070260f2",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da"
+  },
+  "candidate": false,
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 1.403,
+      "timeout_seconds": 900,
+      "engine": "abc pdr",
+      "log_sha256": "42514b011f9395e3fcc4834f2323ad0fed218b84a11eae8dabc45ac9597aba36",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "f4b62d4f7ca7c3369e7e40bec45bf223c79a343b22dd74ca323210424a0aed23",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "13615561694c4f51c3f62688f9b70980a3e9217eff12706111780a3912b6fac9"
+      },
+      "task_config_sha256": "f4e05346ddb766ed265de5950ac3cb19bbfccc867aa12e597a4c0d3e01084834",
+      "status_sha256": "82bc437cdb0ebaedde9abc25a1795f5b1cd22d37f1e4d1240fd300e529561df4"
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 3.336,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "6e2a21f101e17b407ae47ed011bc7d3cdf2e342df872c6b996f17dfe6bd518b0",
+      "cover_steps": [
+        17,
+        17
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "43c072e1212b2f5d5f3300e85321cbf3df7a8254e8831f22d970d3ee1b08d465",
+        "engine_0/trace1.vcd": "2db32e3179977fe2203187f84701375193b4f62437a19834e71eb476a87f7d02"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "f4b62d4f7ca7c3369e7e40bec45bf223c79a343b22dd74ca323210424a0aed23",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "13615561694c4f51c3f62688f9b70980a3e9217eff12706111780a3912b6fac9"
+      },
+      "task_config_sha256": "faa7a92578e773e777cd41e0042c16fc8e39939eebf7c5daec7c1e931fe6c015",
+      "status_sha256": "c64cd1e86b7f62337279d990860d37ca6636f5812efd86b6d24dfd010434d5f0"
+    }
+  },
+  "mutation_controls": {
+    "wrong_reset": {
+      "status": "FAIL",
+      "seconds": 0.802,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "059ff4a1a28bc65a7eb067d7b5748d3b074cc8191ac849d4b0780ecd3c655514",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "e9c2654526c12dfd252d6a524cac8e045cfda34cfb52c7cdc1b9e0080ea64fa7"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "a9eb0298019189db5e8829edefba21e0853872f22168b2c94776dc1bbaa08db1",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "13615561694c4f51c3f62688f9b70980a3e9217eff12706111780a3912b6fac9"
+      },
+      "task_config_sha256": "9206623ce1bc5cef67aa7d69f2d965522fa8ecf01e44b1d422ac4f69e98d074c",
+      "status_sha256": "54c2862151d1efdbec1fb49edb5766e6e0c15c24e532866ac1305bd25dabc02c"
+    },
+    "length17": {
+      "status": "FAIL",
+      "seconds": 0.76,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "37e8b9c5bb77208ba4e05812cec17ae0867e34f3c640958e39b529aa1d7198b7",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "ad8350c304bc11d0d9f2c51d416e0bdeea261084dea523cd9dac7850ab9a17be"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "ef60e721092795728be3969503097478e4c4099282fc308d5e29d9b09f963f44",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "13615561694c4f51c3f62688f9b70980a3e9217eff12706111780a3912b6fac9"
+      },
+      "task_config_sha256": "9206623ce1bc5cef67aa7d69f2d965522fa8ecf01e44b1d422ac4f69e98d074c",
+      "status_sha256": "54c2862151d1efdbec1fb49edb5766e6e0c15c24e532866ac1305bd25dabc02c"
+    }
+  },
+  "scope": "Native ordinary RX all modes/length encodings/orders, arbitrary pins/sample/echo/SETN/control/free/restart/reset; configuration stable outside restart/reset clearing edges. Post-reset fc/fw bit15 bounds, actual all-ones 16-bit DATA covers in both orders. No waveform, whole unit/chip/protocol or gate closure theorem.",
+  "phase4_gate_complete": false
+}

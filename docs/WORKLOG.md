@@ -2336,3 +2336,29 @@ checklist box ticked; Phase 4 remains 3/9.
 Next: after publication, confirm remote repo-audit passes on the new revision;
 then resume the I2C 9-clock window/compiler composition (L5b) and the remaining
 chip/full/lean/lane coverage review.
+
+
+## 2026-12-10: RX contract fix and cloud requalification candidate
+
+Read current main and public CI, confirmed the P8/P38 event/sample phase-reset
+bug remains in qualified RTL, and adopted the one-assignment fix on
+`fix/rx-event-phase-reset` from `8d2a95c3`. Physical config and official workflow
+jobs are unchanged. Default pin tests now include twelve length/order cases;
+72 test functions pass on each of full/lean Icarus/Verilator. Removing only the
+fix causes twelve real assertion failures. Current-source native RX producer
+safety/covers/five controls and scoped framing PDR/both-order covers/two
+controls pass. Compact source-bound receipts accompany the RX report; raw
+artifacts remain ignored. Added framing proof to our formal workflow.
+
+Inspected main repo-audit 48709872349: physical/repository audit passes, but a
+helper rejects the stale TX hash in the lean-state receipt. Reran the actual
+current-TX proof, covers and three controls, refreshed that receipt, and passed
+45 focused helper checks. Main formal and phase4-functional are green on
+`8d2a95c3`; those runs precede this RX change.
+
+Affected I2C receipt refresh is running in dependency order. Physical
+qualification is pending; the strict manifest is retained and must reject the
+changed RX until genuine new official evidence exists. GDS/screens will run in
+cloud CI per the user's instruction. No exit boxes ticked (3/9 documented).
+Next: publish candidate, inspect its CI/GDS, finish source-bound I2C refresh,
+and continue current-source coverage checks without transferring old counters.

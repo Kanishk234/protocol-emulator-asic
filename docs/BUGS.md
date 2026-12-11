@@ -1055,7 +1055,7 @@ fault controls must all pass before a new theorem can be accepted.
 
 ### December 7 — Confirmed RX EV_RESET/sample two-phase position bug
 
-**Open against the qualified RTL.** P8/P38 require an event with EV_RESET to
+**Fixed on the RX candidate branch; physical qualification pending.** P8/P38 require an event with EV_RESET to
 restart word framing at phase0 before a concurrent sample enters it. In
 `trw_pin_rx.v`, the sample branch updates word/count/taint from the reset base
 but leaves stored `fph` unchanged. If the previous phase was phase1 and the
@@ -1077,10 +1077,14 @@ unaffected. The general primitive violates the written contract and must be
 resolved before freeze.
 
 Isolated candidate patch: [persist the reset phase during sample](reports/patches/rx_event_phase_reset.patch),
-adding `fph <= fph_b` in the sample branch. Qualified `src/` is unchanged. The
-reproducer passes on both full/lean candidate Icarus builds. Candidate native RX
-unbounded PDR framing bounds and both-order full-width covers pass; both
-wrong-reset and length17 controls produce actual FAIL/VCD. Broader native pin
-regression and independent Verilator validation are in progress. Adoption would
-change a physical source and requires affected verification, source-bound
-evidence and fresh physical qualification; the old GDS is not a fixed netlist.
+adding `fph <= fph_b` in the sample branch. On December 10 this assignment
+was adopted on `fix/rx-event-phase-reset`. The expanded twelve-case regression
+passes on both full/lean Icarus and Verilator; all four native suites pass
+72 test functions each. Reverting only the fix fails all twelve cases.
+Current-source native RX producer safety/covers/five mutation controls pass.
+Unbounded PDR framing bounds and both-order full-width covers pass under the
+declared reset/configuration coupling; wrong-reset and length17 controls
+produce actual FAIL/VCD. See the source-bound
+[acceptance report](reports/PHASE4_RX_EVENT_PHASE_RESET.md).
+Affected I2C proof refresh and fresh physical qualification remain pending;
+the old official GDS is not a fixed netlist.

@@ -27,11 +27,11 @@
     "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
     "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
-    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
     "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
     "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
@@ -70,27 +70,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "aa4a2439fd19cc9c7126d69bed5d2fd7d5e13b28",
-  "qualification_source_official_run": 47246278170,
-  "showcase_replay_run": 47269784558,
+  "source_revision": "63ccf2afaa0c6e50671043a945aedaaf4ad34c0e",
+  "qualification_source_official_run": 48423713607,
+  "showcase_replay_run": 48448054962,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "Exact physical inputs qualified by successful official main GDS, fresh read-only extracted STA and both current-source/software routed replay suites. Phase3 exit accepted at main6f9c4aa with all required CI green. The input audit itself is not a replacement for official signoff.",
+  "qualification_note": "Exact physical inputs qualified by official main GDS 48423713607, read-only extracted STA 48448285080 and exact-netlist protocol/showcase replays 48448050845/48448054962. This input audit is not a replacement for official signoff.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_main_official_green_47246278170.json",
-      "sha256": "7a78092519d33364b706803dc621781205be97d6a65ca25510996ef2b0857dce"
+      "path": "docs/reports/phase3_main_official_green_48423713607.json",
+      "sha256": "7923172f9f3d5942323ecd6a31b06d942cb207f3fe796235d6ecf9eedcc8e067"
     },
     "timing": {
-      "path": "docs/reports/phase3_main_functional_timing_47268837447.json",
-      "sha256": "ab2fc59e228206df85fa87084e1da4deb39ddb23333512c24d96d005633e508b"
+      "path": "docs/reports/phase4_main_functional_timing_48448285080.json",
+      "sha256": "fbce4a4f03752d6e5bc01ea864e7c5d5b62ff0c7fc3588838adf4173c435b30c"
     },
     "protocols": {
-      "path": "docs/reports/phase3_main_protocol_replay_47269784566.json",
-      "sha256": "28f27cbc6a79fb7bbe32604f9ddd312da55bd835399ed1ff7eb7265d197060ba"
+      "path": "docs/reports/phase3_main_protocol_replay_48448050845.json",
+      "sha256": "230c3143606b723c9e7ff0a84674ffaeac35e86ee53284a2ca1517c64ccf6036"
     },
     "showcases": {
-      "path": "docs/reports/phase3_main_showcase_replay_47269784558.json",
-      "sha256": "d8dd76ee0ced3422994a151ac72e2b5b3409a10f455bf42c30af72ff39b34242"
+      "path": "docs/reports/phase3_main_showcase_replay_48448054962.json",
+      "sha256": "aab8dcd1abba4fd67324214ffd33325c62a000907b140a1921ad8cfce1760d68"
     }
-  }
+  },
+  "full_protocol_replay_run": 48448050845
 }

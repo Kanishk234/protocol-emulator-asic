@@ -1,6 +1,6 @@
 # RX event/sample phase reset — December 10, 2026
 
-The candidate branch `fix/rx-event-phase-reset` fixes the confirmed P8/P38
+The candidate branch `fix/rx-phase-reset-current` fixes the confirmed P8/P38
 framing defect with one assignment: the non-completing sample branch now
 stores `fph_b`. A concurrent EV_RESET therefore persists phase zero before
 subsequent samples select their word length. No physical configuration,

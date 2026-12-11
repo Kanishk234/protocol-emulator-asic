@@ -2,7 +2,7 @@
 
 ## Active RX-fix candidate (read before the qualified baseline below)
 
-Work is on `fix/rx-event-phase-reset`, branched from published main
+Work is on `fix/rx-phase-reset-current`, branched from published main
 `8d2a95c3`. The confirmed P8/P38 RX event/sample phase-reset bug was still
 present on main; it is now fixed locally by persisting `fph_b` in the sample
 branch. The default pin regression now includes twelve length/order cases.

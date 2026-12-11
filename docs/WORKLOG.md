@@ -2342,7 +2342,7 @@ chip/full/lean/lane coverage review.
 
 Read current main and public CI, confirmed the P8/P38 event/sample phase-reset
 bug remains in qualified RTL, and adopted the one-assignment fix on
-`fix/rx-event-phase-reset` from `8d2a95c3`. Physical config and official workflow
+`fix/rx-phase-reset-current` from `8d2a95c3`. Physical config and official workflow
 jobs are unchanged. Default pin tests now include twelve length/order cases;
 72 test functions pass on each of full/lean Icarus/Verilator. Removing only the
 fix causes twelve real assertion failures. Current-source native RX producer

@@ -1078,7 +1078,7 @@ resolved before freeze.
 
 Isolated candidate patch: [persist the reset phase during sample](reports/patches/rx_event_phase_reset.patch),
 adding `fph <= fph_b` in the sample branch. On December 10 this assignment
-was adopted on `fix/rx-event-phase-reset`. The expanded twelve-case regression
+was adopted on `fix/rx-phase-reset-current`. The expanded twelve-case regression
 passes on both full/lean Icarus and Verilator; all four native suites pass
 72 test functions each. Reverting only the fix fails all twelve cases.
 Current-source native RX producer safety/covers/five mutation controls pass.

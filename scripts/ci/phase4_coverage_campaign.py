@@ -33,13 +33,16 @@ def collect(candidate, output):
     for name in ['TESTCASE', 'COCOTB_TESTCASE', 'TRIPWIRE_SKIP_SIGROK', 'COCOTB_RESOLVE_X']:
         env.pop(name, None)
     env['PYTHONPATH'] = str(candidate / 'tools') + os.pathsep + str(candidate / 'scripts/ci')
+    # An environment value lets each Makefile append its existing required
+    # simulator flags. A command-line assignment would override those appends.
+    env['EXTRA_ARGS'] = '--coverage'
     runs = {'chip': ('chip', collector.MODULES), **collector.BLOCKS}
     for name, (directory, modules) in runs.items():
         xml, database = output / (name + '.xml'), output / (name + '.dat')
         xml.unlink(missing_ok=True)
         database.unlink(missing_ok=True)
         args = ['make', '-C', str(candidate / 'test_internal' / directory), 'SIM=verilator',
-            'COCOTB_TEST_MODULES=' + ','.join(modules), 'EXTRA_ARGS=--coverage',
+            'COCOTB_TEST_MODULES=' + ','.join(modules),
             'SIM_BUILD=' + str(output / ('compile-' + name)),
             'COCOTB_RESULTS_FILE=' + str(xml),
             'SIM_ARGS=+verilator+coverage+file+' + str(database)]

@@ -13,12 +13,33 @@ jobs:
       - run: pip install pyyaml==6.0.3 pytest==8.4.2 gdstk==0.9.60 numpy==1.26.4
       - name: Repository and qualified-input audit
         run: python scripts/ci/repo_audit.py
+
+  helper-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare helper-test venv
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install pyyaml==6.0.3 pytest==8.4.2 gdstk==0.9.60 numpy==1.26.4
       - name: Check out immutable source for historical staging helper tests
         uses: actions/checkout@v6
         with:
           ref: fc1e7a15bc669505062754cd57a57c519b94d02e
           path: build/historical-qualified-reference
+      - name: Check out immutable positive qualification fixture
+        uses: actions/checkout@v6
+        with:
+          ref: 8d2a95c3ae624690077c06562ee2ba42d78a7b0b
+          path: build/qualified-main-reference
       - name: Maintained CI helper tests
         env:
           TRIPWIRE_HISTORICAL_ROOT: ${{ github.workspace }}/build/historical-qualified-reference
-        run: PYTHONPATH=scripts/ci python -m pytest -q scripts/ci
+          TRIPWIRE_QUALIFIED_ROOT: ${{ github.workspace }}/build/qualified-main-reference
+        run: |
+          source .venv/bin/activate
+          PYTHONPATH=scripts/ci:tools python -m pytest -q scripts/ci

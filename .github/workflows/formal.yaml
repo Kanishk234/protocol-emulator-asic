@@ -137,6 +137,8 @@ jobs:
           python scripts/formal_i2c_driver_monitor.py
           python scripts/formal_i2c_first_address.py
           python scripts/formal_i2c_first_cached_reply.py
+          python scripts/formal_i2c_advance_read.py
+          python scripts/ci/phase4_i2c_advance_read.py
           python scripts/formal_lean_disabled_state.py
           python scripts/formal_i2c_prefix_composition.py
           python scripts/formal_i2c_ack_command_window.py
@@ -179,6 +181,7 @@ jobs:
             build/formal_i2c_driver_monitor/
             build/formal_i2c_first_address/
             build/formal_i2c_first_cached_reply/
+            build/formal_i2c_advance_read/
             build/formal_lean_disabled_state/
             build/formal_i2c_prefix_composition/
             build/formal_i2c_ack_command_window/

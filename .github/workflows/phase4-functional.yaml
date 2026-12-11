@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide]
+        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide, clock_full, clock_lean]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -72,6 +72,7 @@ jobs:
           export TRIPWIRE_LANE_SLOT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_LONG_PERIOD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/long-period"
           export TRIPWIRE_BS_WIDE_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/bs-wide"
+          export TRIPWIRE_CLOCK_BOUNDARY_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/clock"
           PIN_FULL=1
           TEST_DIRECTORY="$BLOCK"
           TEST_MODULE=test_functional_coverage
@@ -155,6 +156,11 @@ jobs:
             TEST_DIRECTORY=pin
             TEST_MODULE=test_pin_bs_wide_frames
           fi
+          if [ "$BLOCK" = clock_full ] || [ "$BLOCK" = clock_lean ]; then
+            TEST_DIRECTORY=pin
+            TEST_MODULE=test_pin_clock_boundaries
+            if [ "$BLOCK" = clock_lean ]; then PIN_FULL=0; fi
+          fi
           COVERAGE_ARGS=()
           if [ "$BLOCK" = host_extremes ] && [ "$SIMULATOR" = verilator ]; then
             COVERAGE_ARGS+=(EXTRA_ARGS=--coverage)
@@ -173,7 +179,11 @@ jobs:
             "SIM_BUILD=$GITHUB_WORKSPACE/build/phase4-functional/sim" \
             "COCOTB_RESULTS_FILE=$GITHUB_WORKSPACE/build/phase4-functional/results.xml" \
             > build/phase4-functional/run.log 2>&1
-          if [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ]; then
+          if [ "$BLOCK" = clock_full ] || [ "$BLOCK" = clock_lean ]; then
+            for clock_period in 1025 1283 1537; do
+              test -s "$TRIPWIRE_CLOCK_BOUNDARY_RESULT-$clock_period.json"
+            done
+          elif [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ]; then
             test -s "$TRIPWIRE_RX_WORD_RESULT-order0.json"
             test -s "$TRIPWIRE_RX_WORD_RESULT-order1.json"
           elif [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ]; then
@@ -255,6 +265,7 @@ jobs:
           name: phase4-functional-${{ matrix.block }}-${{ matrix.simulator }}
           path: |
             build/phase4-functional/coverage.json
+            build/phase4-functional/clock-*.json
             build/phase4-functional/coverage.json-routines.json
             build/phase4-functional/lane-slot-fields.dat
             build/phase4-functional/long-period*.json

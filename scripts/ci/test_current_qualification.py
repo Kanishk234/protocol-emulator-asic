@@ -21,15 +21,12 @@ def write_json(path,row):
 @pytest.fixture
 def qualification(tmp_path):
     legacy=json.loads((ROOT/MANIFEST).read_text())
+    current=json.loads((ROOT/CURRENT_MANIFEST).read_text())
     target=tmp_path/MANIFEST;target.parent.mkdir(parents=True);shutil.copyfile(ROOT/MANIFEST,target)
-    names={'official':'phase3_official_green_47200778860.json',
-           'timing':'phase3_official_functional_timing_47232256501.json',
-           'protocols':'phase3_official_full_replay_47230863512.json'}
-    data={kind:json.loads((ROOT/'docs/reports'/name).read_text()) for kind,name in names.items()}
-    # Synthetic unit-test receipt, not published workflow evidence.
-    data['showcases']=dict(passed=28,failed=0,selected_skips=0,identity=copy.deepcopy(data['protocols']['identity']))
+    data={kind:json.loads((ROOT/row['path']).read_text())
+          for kind,row in current['evidence'].items()}
     row=dict(historical_manifest_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
-             physical_inputs=copy.deepcopy(data['official']['physical_inputs']),
+             physical_inputs=copy.deepcopy(current['physical_inputs']),
              signoff_policy={'reference_config_sha256':legacy['physical_inputs']['src/config.json']},evidence={})
     for kind,value in data.items():
         name='receipts/'+kind+'.json'

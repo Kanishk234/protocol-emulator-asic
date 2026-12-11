@@ -32,6 +32,7 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_channels.py
           python scripts/formal_pin_rx.py
+          python scripts/formal_rx_frame_bounds.py
           python scripts/formal_pin_unit.py
       - name: Fabric isolation, lane decode and scheduling, SRAM rotation, and TX cursor
         run: |
@@ -78,6 +79,7 @@ jobs:
           path: |
             build/formal_channels/
             build/formal_pin_rx/
+            build/formal_rx_frame_bounds/
             build/formal_pin_unit/
             build/formal_decode/
             build/formal_host_slots/

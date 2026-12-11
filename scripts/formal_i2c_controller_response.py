@@ -14,6 +14,16 @@ from formal_i2c_first_address import S
 INVARIANTS='''
     reg controller_output_seen=0;
     always @(posedge clk) begin
+        // No later reply is requested in this context. Preserve the actual
+        // first producer and consumer state across the long read-data phase,
+        // including the interval after the earlier ACK checker has stopped.
+        if(active && first_reply_published) begin
+            assert(memory_stage==2 && address[0] && !response_due);
+            assert(memory_valid==1 && memory_seq==1 && memory_token[17:0]=={`TRW_TAG_DATA,16'hff});
+        end
+        if(active && first_cache_consumed) begin
+            assert(first_reply_published && port_last[1] && released[6] && !available[1]);
+        end
         // These observers only record the controller suffix. Prove their
         // untouched history before its entry, rather than leaving arbitrary
         // induction values that later masquerade as observed packets.

@@ -1167,3 +1167,13 @@ Added assertions proving untouched pre-entry observers, zero pre-entry age/wait
 and read-only suffix phases. Existing source-preservation/helper checks cover
 the correction; fresh unbounded run48864925142 pending. No assumption, hardware
 or oracle change. [Failed source-bound receipt](reports/phase4_i2c_controller_induction_48849839635.json).
+
+
+#### Controller first-memory-reply induction history (December 11)
+
+Run48864925142 passes basecase and finite checks, but induction ERROR162s starts
+first_cache_consumed1 with first_reply_published0/memory_stage0/invalid producer
+through a32-step read suffix entry. Earlier ACK-checker assertions no longer
+apply after its endpoint. Add asserted first-producer/consumer persistence
+through the full read phase. No premise/RTL/oracle change.814 helpers pass;
+fresh48866140231 pending. [Source-bound failure](reports/phase4_i2c_controller_induction_48864925142.json).

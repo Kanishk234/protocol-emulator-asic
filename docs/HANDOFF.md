@@ -25,10 +25,31 @@ final instance AREA1198260um² including filler; fast hold+0.129576353315ns.
 Zero final reported timing/DRC/LVS/antenna/power-grid violations under unchanged
 policy. Generic setupWS0 is not functional reserve. Read
 [the source-bound review](reports/PHASE4_FIXED_OFFICIAL_GDS_48824673378.md).
-Cloud read-only timing audit48864969178 and exact-netlist protocol/showcase
-replays48864973874/48864979614 are running. The strict qualification manifest
+Cloud read-only timing audit48864969178 PASS; independently checked report hashes
+and exact official extracted-input hashes. Functional slow setup reserve
++1.104056ns (typ+7.908010ns, fast+11.621892ns).
+[Timing receipt](reports/phase4_fixed_timing_48824673378.json).
+Exact-netlist protocol/showcase replays48864973874/48864979614 are running.
+Final combined-source100M lockstep refresh48866091242 is launched on7c75db9e. The strict qualification manifest
 remains unchanged; no freeze or new gate acceptance.
 
+
+**Latest controller research:**48864925142 at e319b28a passes finite witnesses,
+diagnostic and both controls. Induction ERROR exposes first_cache_consumed1
+with first_reply_published0/memory_stage0/invalid producer through the read
+phase: the earlier ACK checker stopped asserting those relationships before
+suffix entry. Added assertions preserving first reply/producer/consumer state
+through that interval; no environment assumption or hardware change. Fresh
+four-stage48866140231 at ed77d8c7 is running. Failed
+[source-bound receipt](reports/phase4_i2c_controller_induction_48864925142.json)
+retained; no controller theorem accepted.814 helpers pass14.30s.
+
+**Combined-source functional reuse:** all60 jobs in48824673413 pass. Downloaded
+all artifacts and checked120 JSON reports/4326 source bindings against exact
+7c75db9e; [inventory](reports/phase4_fixed_functional_inventory_48824673413.json).
+This is not a refreshed full line/toggle denominator or completed coverage gate.
+Controller48864925142 finite covers independently decode ACK0/NACK1 delivery
+in5 clocks; both actual fault FAIL/VCDs verified. [Finite-only receipt](reports/phase4_i2c_controller_finite_48864925142.json).
 
 **I2C accepted progress:** queued ACK/second read/NACK component48722024561,
 [40-clock native service deadline](reports/PHASE4_I2C_CACHE_DEADLINE.md)

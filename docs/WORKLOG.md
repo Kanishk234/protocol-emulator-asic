@@ -2886,3 +2886,40 @@ manual48864984777. No aggregate theorem or compiler flag accepted.
 No exit boxes ticked (3/9). Next: inspect cloud timing/replays and controller
 induction; qualify exact combined source only on complete evidence; refresh
 100M/coverage on final fixed hardware and continue later I2C composition.
+
+
+### Extracted functional timing accepted; controller memory history isolated
+
+Cloud read-only audit48864969178 passes on exact official7c75db9e. Reparsed all
+three source-bound reports and checked their hashes, official source/run and
+unchanged extracted input hashes: slow functional setup+1.104056ns, typ7.908010ns,
+fast11.621892ns; unchanged corner gates pass. Committed compact timing receipt;
+no physical/config/gate change. Exact-netlist replays still running. Started
+required final combined-source100M refresh48866091242; old receipt retains scope.
+
+Controller48864925142 passes witnesses/diagnostic/actual controls, induction
+ERROR162s. Actual trace invents first_cache_consumed1 but first_reply_published0,
+memory_stage0 and invalid producer for the entire read phase. Earlier ACK
+checker had stopped asserting this boundary history. Added globally asserted
+first-reply producer/consumer persistence; no assumptions/RTL/oracle changes.
+Prepare-only and814 helpers pass14.30s, diff check passes. Publisheded77d8c7;
+fresh four-stage48866140231 active. Preserved failed source-bound trace receipt.
+
+Inspected BS-source formal48824673504 logs: cold jobs correctly reject stale
+first-address BS source hash; main phase4 stops at a180s guard-prefix solver
+timeout. These are not passing proofs or demonstrated hardware failures. Fresh
+combined-source prerequisite chain remains required; do not edit old digests.
+Reusing completed functional48824673413 artifacts rather than rerunning it.
+No new exit box ticked. Next: finish exact-netlist qualification and fresh proof
+history, then continue actual later I2C service/composition and coverage closure.
+
+
+Reused all60 passing combined-source functional artifacts48824673413; independently
+checked120 JSON reports and4326 source hashes against7c75db9e, retaining raw
+counter hashes. This is inventory/source validation, not full toggle or matrix
+closure. Independently decoded48864925142 ACK0/NACK1 covers (actual delivery5
+clocks), verified both actual fault logs/status/config/VCD receipts; induction
+remains unaccepted. Cancelled superseded automatic formal/unit/functional runs
+48865497608/48864924908/48864925060/48864924950/48865497742 to free cloud slots;
+latest-revision checks, manual exact-netlist runs, corrected controller proof
+and final-hardware100M campaign remain. No local heavy job running.

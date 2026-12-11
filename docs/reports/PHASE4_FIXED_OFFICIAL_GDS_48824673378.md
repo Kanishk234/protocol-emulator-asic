@@ -22,6 +22,9 @@ Functional gate simulation has no SDF; no silicon claim is made.
 
 Further cloud checks bind this exact official source/netlist: read-only
 extracted timing audit48864969178, protocol replay48864973874 (22 tests),
-and showcase replay48864979614 (28 tests). These are pending, not accepted.
+and showcase replay48864979614 (28 tests). Timing audit now PASS: independently verified all three report hashes, parsed
+functional slack and exact extracted-input binding. Slow reserve+1.104056ns,
+typ+7.908010ns, fast+11.621892ns. [Timing receipt](phase4_fixed_timing_48824673378.json).
+Both broader replay suites are still pending.
 Strict qualification manifest remains unchanged until all required evidence
 passes. No freeze revision has been selected and no Phase 4 box is ticked.

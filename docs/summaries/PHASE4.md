@@ -1,5 +1,22 @@
 # Phase 4: verification and freeze
 
+Current checkpoint: combined RX/BITSYNC source7c75db9e passes official GDS,
+precheck, gate test and viewer (48824673378), plus read-only extracted timing
+(48864969178): slow setup reserve+1.104056ns, fast hold+0.129576353315ns.
+Exact-netlist protocol/showcase replays remain running. Final-source100M refresh
+48866091242 is queued; fresh55-chip/five-component coverage refresh48868361169
+is queued after correcting the launcher's SRAM timing flag. These are new
+source-bound campaigns, not transfers of old counters or receipts.
+
+Native I2C readiness48847991491 is independently accepted under its explicit
+cold/read-only/grant/release premises. Controller ACK/NACK finite witnesses and
+actual fault controls pass; unbounded induction remains open. Latest run
+48867733247 checks the asserted reset-cleared f2 pending invariant, guarded by
+an actual compiled-image no-writer check. No RTL or physical setting changed.
+Phase4 remains3/9. All dated status paragraphs below are historical checkpoints;
+[the handoff](../HANDOFF.md) identifies current runs and exact evidence scope.
+
+
 December11 latest: [conditional native-L1 cold first-byte composition](../reports/PHASE4_I2C_COLD_INTERFACE.md)
 and [native write/page-wrap component](../reports/PHASE4_I2C_WRITE_BYTE.md) now pass
 independent review. Actual controller ACK/NACK/later data, warm/repeated/write

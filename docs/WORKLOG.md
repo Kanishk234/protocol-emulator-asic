@@ -2923,3 +2923,52 @@ remains unaccepted. Cancelled superseded automatic formal/unit/functional runs
 48865497608/48864924908/48864925060/48864924950/48865497742 to free cloud slots;
 latest-revision checks, manual exact-netlist runs, corrected controller proof
 and final-hardware100M campaign remain. No local heavy job running.
+
+
+### Fresh fixed-source coverage launched; controller unused flag history guarded
+
+Prepared and published separate cloud-only coverage collector/workflow. It binds
+exact candidate7c75db9e, snapshots tracked inputs, runs unchanged55-case chip and
+five component inventories (60/60/7/9/1), requires exact passing XML/no skips,
+retains raw counters and uses the candidate's existing line/branch collector.
+No old baseline counters are overwritten or renamed. Workflow dispatch initially
+404 because not registered on main; branch push path trigger schedules it.
+First48867733716 failed before simulation: command-line EXTRA_ARGS overrode
+Makefile --timing. Corrected to environment assignment, verified actual expanded
+flags --coverage --timing -Wno-fatal. Fresh48868361169 queued atca2b489a. No
+coverage accepted from failed startup; BUGS records root cause and check.
+
+Controller48866140231 basecase passes but induction ERROR109s shows unused f2
+pending bit4 persisting through read phase. Compiled L0 never writes f2; added
+asserted reset-cleared zero and a compiled-image check rejecting any f2 writer.
+No assumptions/oracles/RTL changes. Prepare-only and814 helpers pass13.32s;
+new four-stage48867733247 atdfb0bf2c runs. Failed source-bound trace retained.
+Cancelled ten more superseded automatic checks; dedicated campaigns preserved.
+
+Explained final qualification as matching exact source/netlist/timing/replay/
+model/proof/coverage evidence, then required CI/Basys3 and official GDS on the
+selected freeze revision. Updated phase summary/checklist note without ticking
+any boxes. Physical build/timing accepted; wider replays progressing,100M refresh
+queued. Phase4 remains3/9. Next: inspect fresh induction and coverage startup,
+finish exact-netlist acceptance, then actual later I2C composition/coverage gaps.
+
+
+### Final qualification explained; current controller/read-address history corrected
+
+Continued actual cloud work after explaining qualification as consistent exact
+source/netlist/model/proof/coverage evidence, followed by required freeze CI,
+Basys3, unchanged official GDS and release/viewer. Physical design/timing remain
+passing, with no new hardware changes indicated. Corrected coverage48868361169
+now running;100M refresh queued. Protocol debug/serial/pulse and showcase memory/
+captures/metamorphic/peer shards pass; final frames/personality remain running.
+No aggregate acceptance inferred from individual shards.
+
+Inspected48867733247 actual failed induction VCD: nonmatching address1 starts
+with done1/read phase8/first reply/cache flags. The parent read-phase invariant
+was scoped to running before done, allowing invented halted contexts. Added
+asserted publication->matching-read and global phase>=7->read/ACK-finished.
+No assumption, RTL, physical setting or original oracle change. Prepare-only,
+814 helpers13.55s and diff check pass. Retained source-bound ERROR143s trace.
+Whole controller theorem and later L5b composition remain open. No phase gate
+ticked. Next: inspect fresh unbounded stages and coverage, accept complete
+netlist suites only after aggregate identity checks, then refresh qualification.

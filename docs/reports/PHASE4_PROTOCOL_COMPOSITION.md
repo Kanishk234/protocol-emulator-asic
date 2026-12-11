@@ -1,5 +1,15 @@
 # Native protocol composition progress
 
+Newest checkpoint: [native wait/readiness](PHASE4_I2C_READ_READY.md) is accepted;
+controller wire ACK/NACK remains unaccepted pending unbounded induction in
+48867733247. Older finite checks/controls do not replace this obligation. Actual
+later native-memory service, second wire data, warm/repeated/write/recovery and
+compiler comparison remain. Aggregate compiler flags stay false. Official
+combined-source GDS and extracted timing pass; see
+[the physical review](PHASE4_FIXED_OFFICIAL_GDS_48824673378.md). No L5b gate closes.
+The older dated run statuses below retain their original source/date scope.
+
+
 December11 latest: [conditional native-L1 cold first-byte composition](PHASE4_I2C_COLD_INTERFACE.md)
 and [native write/page-wrap component](PHASE4_I2C_WRITE_BYTE.md) now pass
 independent review. Actual controller ACK/NACK/later data, warm/repeated/write

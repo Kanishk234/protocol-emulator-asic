@@ -34,6 +34,29 @@ Final combined-source100M lockstep refresh48866091242 is launched on7c75db9e. Th
 remains unchanged; no freeze or new gate acceptance.
 
 
+**Newest controller correction prepared:**48867733247 induction ERROR143s starts
+nonmatching address1/done1/phase8 with first reply/cache history set. Added
+asserted want/read publication and global phase>=7 read/ACK-finished relation.
+All original assertions remain; no assumption or RTL change.814 helpers pass
+13.55s. [Failed trace receipt](reports/phase4_i2c_controller_induction_48867733247.json).
+Fresh corrected source will require all stages before acceptance. Earlier run
+statuses below remain historical. Corrected coverage48868361169 is now running.
+Protocol debug/serial/pulse and showcase memory/captures/metamorphic/peer shards
+pass; final frames/personality shards remain running. No aggregate replay pass
+or strict-manifest update yet.
+
+**Newest active work:** controller48867733247 atdfb0bf2c checks the reset-cleared
+unused f2 pending invariant. Earlier48866140231 induction ERROR109s starts
+lane_pending4 although compiled L0 never writes f2. Added asserted zero and a
+compiled-image no-f2-writer check; no premise/oracle/RTL change.814 helpers pass
+13.32s. [Failed trace receipt](reports/phase4_i2c_controller_induction_48866140231.json).
+Fresh exact-source coverage48868361169 atca2b489a is queued, targeting routed
+7c75db9e: same55 chip cases and five component inventories (60/60/7/9/1).
+Earlier48867733716 failed compilation because a command-line EXTRA_ARGS overrode
+the Makefile's required --timing; corrected environment assignment preserves
+existing flags. No coverage accepted from failed startup. Do not repeat these
+campaigns while queued/running. No local heavy process is running.
+
 **Latest controller research:**48864925142 at e319b28a passes finite witnesses,
 diagnostic and both controls. Induction ERROR exposes first_cache_consumed1
 with first_reply_published0/memory_stage0/invalid producer through the read

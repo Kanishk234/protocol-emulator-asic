@@ -1177,3 +1177,26 @@ through a32-step read suffix entry. Earlier ACK-checker assertions no longer
 apply after its endpoint. Add asserted first-producer/consumer persistence
 through the full read phase. No premise/RTL/oracle change.814 helpers pass;
 fresh48866140231 pending. [Source-bound failure](reports/phase4_i2c_controller_induction_48864925142.json).
+
+
+#### Coverage campaign dropped required simulator timing flags (December 11)
+
+Fresh coverage48867733716 stopped before simulation with NEEDTIMINGOPT in the
+SRAM behavioral model. The new launcher's command-line EXTRA_ARGS assignment
+overrode the Makefile append of --timing. Supply --coverage in the environment
+so the unchanged Makefile retains its required flags. Checked actual expanded
+chip flags: --coverage --timing -Wno-fatal. No source/oracle/signoff change;
+no coverage or test pass accepted from the failed startup. Fresh cloud rerun
+will validate compilation and exact inventories. Raw failure artifacts retained.
+
+
+#### Controller halted nonmatching read-history induction gap (December 11)
+
+Controller48867733247 basecase/finite diagnostic pass; induction ERROR143s starts
+nonmatching address1 with done1/phase8/first reply and cache consumed, although
+only matching reads reach read-data phases. Added assertions tying first reply
+to want/read and extending the parent's read-phase/ACK-finished relation across
+halt. No new assumptions, altered original oracles or RTL change. Fresh helpers
+814 PASS13.55s; new unbounded rerun required. Both failed trace and converter
+ERROR retained, not accepted as a reset-reachable chip counterexample.
+[Source-bound receipt](reports/phase4_i2c_controller_induction_48867733247.json).

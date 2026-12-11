@@ -61,9 +61,10 @@
 
 ## 4. Phase exit checklist (all must pass)
 
-December 10 candidate note: the documented main checkpoint remains 3/9.
-The RX fix on `fix/rx-phase-reset-current` needs fresh physical qualification,
-and a separate confirmed maximum-run BITSYNC fix is staged but not adopted.
+December 11 candidate note: the documented main checkpoint remains 3/9.
+Combined RX/BITSYNC source7c75db9e passes official GDS48824673378 and extracted
+timing audit48864969178. Full exact-netlist replays and final-source100M/coverage
+refresh remain pending; final qualification/freeze is not yet accepted.
 Completed results below retain their named source scope. Final intended fixed
 RTL must have matching evidence; refresh the 100M campaign after the intended
 hardware fixes, rather than transfer the old source receipt. Reaction/isolation

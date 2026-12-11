@@ -163,3 +163,20 @@ and GDS remain unchanged and do not contain the fix. Default I2C's stable-B
 event premise excludes this case, but general primitive freeze is blocked.
 Candidate validation and fresh affected verification/qualification must precede
 adoption and freeze. No existing receipt is relabeled as fixed-hardware evidence.
+
+
+## What final qualification still requires
+
+The successful physical build is7c75db9e, with both confirmed fixes. Its strict
+physical manifest can advance only after the already-passing official/timing
+receipts and both complete exact-netlist replay suites match the same source,
+netlist and models. This is evidence validation under unchanged signoff policy,
+not a request for speculative redesign. The fresh100M and coverage campaigns
+also target that hardware. Proof receipts must retain their actual input scope;
+cold-wire receipts involving BITSYNC require a fresh matching prerequisite chain.
+
+After L5b/compiler comparison and the full coverage/matrix gate close, select
+one freeze revision with required CI and Basys3 green. The unchanged official
+GDS must pass on that selected revision within six hours, with final AREA, then
+freeze tag/release/viewer can follow. A prior candidate's green build is useful
+qualification evidence but does not itself satisfy a different freeze revision.

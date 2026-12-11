@@ -21,7 +21,7 @@ INVARIANTS='''
         // first producer and consumer state across the long read-data phase,
         // including the interval after the earlier ACK checker has stopped.
         if(active && first_reply_published) begin
-            assert(memory_stage==2 && address[0] && !response_due);
+            assert(memory_stage==2 && want && address[0] && !response_due);
             assert(memory_valid==1 && memory_seq==1 && memory_token[17:0]=={`TRW_TAG_DATA,16'hff});
         end
         if(active && first_cache_consumed) begin
@@ -35,6 +35,7 @@ INVARIANTS='''
             assert(!controller_wait && controller_age==0 && received_controller==0);
         end
         if(active && phase>=9) assert(done && is_read);
+        if(active && phase>=7) assert(is_read && ack_finished);
         if(active && controller_done) assert(done && is_read);
         if(!active) controller_output_seen<=0;
         else if(running && done && is_read && lane_load[1]) begin

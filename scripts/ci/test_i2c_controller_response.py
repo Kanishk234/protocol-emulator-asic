@@ -42,6 +42,8 @@ def test_suffix_invariants_are_asserted_and_observation_is_read_only(tmp_path):
     assert 'if(active && first_reply_published)' in INVARIANTS
     assert 'if(active && first_cache_consumed)' in INVARIANTS
     assert 'if(active) assert(!lane_pending[2]);' in INVARIANTS
+    assert 'assert(memory_stage==2 && want && address[0] && !response_due);' in INVARIANTS
+    assert 'if(active && phase>=7) assert(is_read && ack_finished);' in INVARIANTS
     assert 'assert(!controller_wait && controller_age==0 && received_controller==0);' in INVARIANTS
     for name,removals in {
         'trw_sync.v': [('q,\n    output wire [W-1:0] formal_s1','q'),('    assign formal_s1=s1;\n','')],

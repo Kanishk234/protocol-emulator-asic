@@ -14,6 +14,8 @@ from formal_task_checkpoint import run_checkpoint
 
 EXTRA='''
     always @(posedge clk) if(active && is_read) begin
+        // START history remains true after the earlier prefix checker ends.
+        if(phase>=2) assert(start_age==31);
         if(running && done && memory_take[1]) begin
             assert(delivered_inputs==2 && ctrl_seen && direction_seen);
             assert(direction_age>=48 && input_gap>=2 && released[6]);

@@ -24,6 +24,16 @@ ENDPOINT='''
             assert(memory_debug_flags==0 && memory_debug_pending==0 && memory_debug_rpc==0);
             assert(memory_pipeline[6:0]==0 && !memory_en && !memory_we);
         end
+        if(memory_stage==2) begin
+            assert(want);
+            if(!address[0]) begin
+                // A write direction waits for its pointer; no CALL has run.
+                // Preserve this across the completed non-read wire branch.
+                assert(memory_debug_state==2 && memory_debug_flags==0);
+                assert(memory_debug_regs==64'h0000000000ff0000 && memory_debug_rpc==0);
+                assert(memory_pipeline[6:0]==0 && !memory_en && !memory_we);
+            end
+        end
         if(done && is_read) begin
             assert(memory_debug_regs==64'h000000ff00ff0001);
             assert(memory_debug_flags==0 && memory_debug_rpc==304 && !memory_debug_rir_valid);

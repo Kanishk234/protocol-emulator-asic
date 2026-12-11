@@ -14,6 +14,7 @@ def test_controller_window_preserves_native_graph_and_existing_assertions(tmp_pa
         assert 'assert('+expression+');' in b
     assert a.count('assume(')==b.count('assume(')
     assert 'assert(direction_age>=48 && input_gap>=2 && released[6]);' in b
+    assert 'if(phase>=2) assert(start_age==31);' in b
     assert 'if(prefix_running && memory_take[1])' in b
     assert 'if(running && done && memory_take[1])' in b
     assert 'assert(!available[2] && heads[71:54]' in b

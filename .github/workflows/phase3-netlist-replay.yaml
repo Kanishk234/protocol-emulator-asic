@@ -62,6 +62,8 @@ jobs:
           python-version: '3.11'
       - name: Install simulation tools
         run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
           pip install -r candidate/test/requirements.txt
           sudo apt-get update && sudo apt-get install -y sigrok-cli
           curl --fail --location -o "$RUNNER_TEMP/iverilog.deb" https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
@@ -72,6 +74,7 @@ jobs:
           GROUP: ${{ matrix.group }}
           EXPECTED_BRANCH: ${{ inputs.expected_branch }}
         run: |
+          source .venv/bin/activate
           export IVERILOG_VPI_MODULE_PATH="$RUNNER_TEMP/iverilog-13/usr/lib/ivl"
           export COMPILE_ARGS="-B $IVERILOG_VPI_MODULE_PATH -DFUNCTIONAL -DGL_TEST -DSIM"
           unset TRIPWIRE_SKIP_SIGROK TESTCASE COCOTB_TESTCASE COCOTB_RESOLVE_X
@@ -93,7 +96,11 @@ jobs:
         with:
           pattern: phase3-*
           path: build/phase3-shards
-      - run: python3 scripts/ci/phase3_replay.py aggregate --output build/phase3-replay/full-suite
+      - name: Aggregate exact-netlist replay receipts
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          python scripts/ci/phase3_replay.py aggregate --output build/phase3-replay/full-suite
       - uses: actions/upload-artifact@v7
         with:
           name: phase3-showcase-suite

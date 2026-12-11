@@ -71,8 +71,10 @@ allowing legal low-phase controller setup. This is a new stimulus domain,
 not a claimed pass of the older no-controller theorem. No RTL or protocol
 spec changes. Both controller values, actual captured input payload and real
 wrong-bit/blocked-delivery controls are required. Preparation/frontend has zero
-problems; cloud result remains unaccepted. Later actual native-L1 response/
-warm-state integration still needs proof. Helpers787 pass.
+problems; cloud run48834323721 is active and remains unaccepted. An independent decoder
+and11 positive/negative tests are prepared for actual wire framing, address ACK
+hold, FF samples, controller RX/lane/memory payload/order and20-clock delivery. Later actual native-L1 response/
+warm-state integration still needs proof. Helpers798 pass.
 
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
@@ -81,7 +83,7 @@ logs/status/VCDs and native functional text were checked against that branch;
 [receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
 Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
 identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
-claim. Root helpers **784 pass**; repo-audit correctly rejects unqualified RX.
+claim. Root helpers **798 pass**; repo-audit correctly rejects unqualified RX.
 Historical coverage/100M receipts keep their old source scope and need final
 fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 

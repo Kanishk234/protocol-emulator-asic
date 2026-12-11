@@ -2759,3 +2759,24 @@ decode controller wires/delivery, connect native queued-read consumer readiness,
 and continue later response/warm/write/recovery obligations. GDS source remains
 untouched. No Phase4 gate ticked; accepted cold composition/write checkpoints
 are committed, with no claims beyond their named premises.
+
+
+### Controller wire reviewer ready; both cloud tracks remain active
+
+Prepared independent controller decoder with11 passing tests: both ACK/NACK
+including legitimate low-tail SDA0, bad delivered/native RX payload, missing
+native take, target contention, fake endpoint, pipeline order, excessive latency,
+corrupt FF sample and early address-ACK release. The reader checks raw eighteen
+wire samples, START/SCL/address-ACK/data hold, native RX -> L0 -> memory tokens
+and actual latency; it does not rewrite tail samples to fit the older decoder's
+SDA=1 fixture. Both native mux ownership and raw proof snapshots/logs are checked
+when a completed proof package exists. No controller acceptance yet.
+
+All798 helpers pass in7.21s and diff checks pass. Active cloud controller run
+48834323721 and official GDS48824673378 remain in progress at last check.
+Both accepted cold-composition and write reports/receipts are now published in
+the same verification branch; no Phase4 gate newly complete, no protected job,
+RTL/config/signoff change. Next: inspect controller solver/covers/controls,
+connect native wait/readiness and queued response, then later/warm/write/recovery
+and final-source coverage/CI qualification. Preserve active GDS; only after its
+result decide whether the formally equivalent, unadopted timing fallback is needed.

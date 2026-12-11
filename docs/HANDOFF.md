@@ -21,9 +21,11 @@ run 48423713607. Read-only protocol replay [48448050845](https://github.com/Kani
 and Phase 3 showcase replay [48448054962](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48448054962)
 are now both green on this exact official netlist: 22/22 and 28/28 cases,
 respectively, with zero failures or selected skips. These are gate-level
-functional replays without SDF. The strict integrated-candidate manifest still
-needs refreshed, source-bound evidence before repo-audit can pass; keep its
-guard intact. The D-185 Magic-DRC exception and 47 SRAM `DRT-0418` pin-grid
+functional replays without SDF. The strict integrated-candidate manifest has
+now been refreshed locally with source-bound official, timing and replay
+receipts; the local repository audit passes. A new remote CI run is still
+needed to confirm repo-audit on the published revision. Keep its guard intact.
+The D-185 Magic-DRC exception and 47 SRAM `DRT-0418` pin-grid
 warnings remain documented; official KLayout, LVS and power-grid checks pass.
 The timing audit and evidence writer were published in `0be62247` and
 `87cf9ec3`; no RTL or physical inputs changed in those commits.
@@ -35,26 +37,32 @@ The Phase 4 exit checklist is **3/9 complete**. Item-by-item status:
 | # | Exit item | Status | Evidence / remaining work |
 |---|---|---|---|
 | 1 | CAN deferral decision | **Done** | D-197; expanded CAN is deferred. |
-| 2 | Program-specific L5b: I2C, UART RX, SPI target; match `tripc` | **Open** | SPI component/program proofs pass under stated premises; full gate needs all receipts current on one source revision and report comparison. UART native RX proof passed, but current full-chip wire/decoder acceptance must be rerun; previous acceptance receipt is stale. I2C remains the long pole; details below. |
+| 2 | Program-specific L5b: I2C, UART RX, SPI target; match `tripc` | **Open** | SPI sample/program/transaction proofs pass under their stated premises. UART RX is accepted by the current formal workflow under its documented receive-only/host-drain premises, including the full-chip 256-payload wire witness. I2C remains the long pole: component jobs pass, but its compiler-to-wire composition audit explicitly remains incomplete; details below. |
 | 3 | Functional covergroups at target; Verilator line ≥95%, gaps explained | **Open** | Several lane/pin/host/SRAM and protocol matrices are closed, and component line evidence is strong, but the combined covergroup/toggle inventory is not closed. The required all-target report is still outstanding. |
 | 4 | L2 lockstep ≥10^8 clocks, zero divergence | **Done** | Run 47367321046 and source-bound receipt `phase4_lockstep_100m.json`. |
 | 5 | F-SCHED-3 and F-ISO-1 under D-199/D-200 | **Done** | Formal run 47422478258 and reviewed receipt `phase4_reaction_isolation_acceptance.json`. |
-| 6 | Freeze revision has test/docs/gds jobs/lint/unit/formal green and Basys 3 build green | **Open** | No freeze revision selected; current main CI formal and repo-audit failed on stale source receipts. Basys 3 build is also outstanding on the eventual freeze revision. |
+| 6 | Freeze revision has test/docs/gds jobs/lint/unit/formal green and Basys 3 build green | **Open** | No freeze revision selected. Current formal CI is green; repo-audit passed locally after refreshing the qualified physical manifest, but needs a new remote run. The Basys 3 build remains outstanding on the eventual freeze revision. |
 | 7 | Official GDS on freeze revision within 6 h; record AREA | **Open** | Earlier exact candidate GDS is green, but it is not the freeze revision. Must rerun official `gds` after selecting the freeze commit and record area/runtime. |
 | 8 | Push `freeze-rtl` tag and attach GDS artifacts to release | **Open** | Depends on the freeze GDS and release package. |
 | 9 | GitHub Pages shows the frozen design | **Open** | Depends on selecting and publishing the frozen revision. |
 
-CI snapshot, all on `87cf9ec3` (last checked 02:38 UTC): no runs are active.
-`official-timing-audit` 48448285080, `phase4-functional` 48448256357, lint
-48448256402, docs 48448256359, test 48448256406 and unit 48448256343 passed.
-Formal 48448256451 and repo-audit 48448256391 failed. Local receipt refreshes
-below have not yet been exercised by a new remote run.
+Latest publication is on `5e1bc34a` at `origin/main`; no runs were active at the
+last check. On that revision, formal 48462937586, lint 48462937610, test
+48462937606, phase4-functional 48462937559, unit 48462937566 and docs
+48462937499 passed. Repo-audit 48462937555 failed only because the active
+physical manifest still hashed the older `src/trw_pin_bs.v`. The local manifest
+and its test fixture are now updated from exact official GDS 48423713607,
+timing 48448285080 and replay runs 48448050845/48448054962. Local `repo_audit.py`
+and the focused qualification tests pass; the remote repo-audit result remains
+pending publication and a fresh run. The extracted timing audit and exact-GDS
+protocol/showcase replays remain green on their source-bound official artifact;
+this manifest-only update does not require hardening.
 
 #### L5b protocol detail (do not infer gate closure from component passes)
 
-- **SPI:** the sampled-bit, one-word, two-word, and repeated-transaction formal jobs all passed in run 48448256451 before the unrelated I2C stale-receipt stop. Their inputs were checked against current hashes, and their JSON receipts have been refreshed. They establish the stated SPI subproperties under readiness, sample-timing, spacing, and complete-byte transaction premises. They do **not** close the aggregate L5b checklist item by themselves.
-- **UART RX:** `formal_uart_rx_program` passed in that run. The later full-chip acceptance stage did not run because the I2C stage stopped first; the prior source-bound full-chip acceptance receipt is stale against current TX/BITSYNC source. Rerun the full-chip pin/wire/decoder acceptance on current sources and compare its `tripc` report.
-- **I2C:** this is not one proof away. Current-source component proofs cover cold prefix/memory, first address, first command, read command, ACK release, first cached read byte, and first read-byte pad ownership, each with the listed positive properties/covers and deliberate fault controls. A finite native-L1 fixed-schedule read witness now passes after rebinding its source receipts; it checks the actual compiled SRAM read sequence, one-clock returns and pointer/cache/routine endpoint. Still missing for L5b: a source-current, accepted composition connecting the shipped I2C image/compiler timing report to both 400 kHz and 1 MHz ACK/NACK setup/hold requirements, plus later read/write data, controller ACK/NACK, queued responses, and reset/abort/repeated-transaction recovery under explicit legal-peer premises. Current cold first-byte proofs end before the controller's ACK/NACK and do not prove those later cases. No whole-I2C formal pass is claimed.
+- **SPI:** the sampled-bit, one-word, two-word, and repeated-transaction formal jobs pass in current formal run 48462937586. Their input hashes are current, and they pass under their stated readiness, sample-timing, spacing, and complete-byte transaction premises. Their embedded `tripc` reports exactly match fresh compiler output for all three program variants; see [the reconciliation report](reports/PHASE4_TRIPC_RECONCILIATION_48462937586.md). They establish the stated SPI subproperties under those premises but do **not** close the aggregate L5b checklist item by themselves.
+- **UART RX:** The current formal run’s `phase4-uart-accepted.json` sets `uart_l5b_accepted: true`: native no-overrun safety plus a full-chip finite 256-payload wire witness. This is scoped to the documented receive-only and host-drain premises; it is not a claim for arbitrary host stalls, echo or every UART mode. Fresh `tripc` still classifies general L0 service as unbounded/unclassified; this is consistent with, and not overridden by, the conditional proof. Details are in [the reconciliation report](reports/PHASE4_TRIPC_RECONCILIATION_48462937586.md). The prior stale receipt has been superseded by run 48462937586.
+- **I2C:** this is not one proof away. Current-source component proofs cover cold prefix/memory, first address, first command, read command, ACK release, first cached read byte, and first read-byte pad ownership, each with the listed positive properties/covers and deliberate fault controls. A finite native-L1 fixed-schedule read witness now passes after rebinding its source receipts; it checks the actual compiled SRAM read sequence, one-clock returns and pointer/cache/routine endpoint. Run 48462937586 now passes the I2C ACK-hold/window, native wire RX/ACK-RX, guard, prefix, first-address, first-command, first-read-command, first-read-byte and four-unit pad-owner component jobs. However, its compiler-premise audit explicitly reports `phase4_gate_complete: false`: the shipped command needs 9 clocks of availability while the original proved window covers only 8; a wider 9-clock window is covered, but its entry premises are not proven. It also reports `native_wire_rx_composed: false` and `later_transaction_memory_composed: false`. Therefore the missing work is to prove the real compiled lane/fabric/guard/memory path meets the required window at both profiles and to extend the composition across later response/ACK-NACK and recovery cases. Current cold first-byte proofs end before the controller's ACK/NACK and do not prove those later cases. No whole-I2C formal pass is claimed.
 
 ## Prior official failure (superseded by current physical checkpoint)
 

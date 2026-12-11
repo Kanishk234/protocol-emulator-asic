@@ -1,5 +1,6 @@
 """Reconcile compiler and formal endpoints without claiming missing composition."""
 import ast
+import argparse
 import json
 from pathlib import Path
 import re
@@ -91,7 +92,36 @@ def reconcile_ack_rx(receipt, required_clocks, safety_config, cover_config):
                        'Guard selection and actual lane/fabric/memory delivery remain separate.')
 
 
-def main():
+def reconcile_advance_read(proof, review, proof_hash):
+    if review.get('proof_receipt_sha256') != proof_hash or review.get('source_sha256') != proof.get('source_sha256'):
+        raise ValueError('Native advance-read review is not bound to proof')
+    if (set(proof['proofs']) != {'safety','reachable'} or
+            proof['proofs']['safety']['status'] != 'PASS' or
+            proof['proofs']['safety']['engine'] != 'abc pdr' or
+            proof['proofs']['reachable']['status'] != 'PASS' or
+            len(proof['proofs']['reachable']['witnesses_sha256']) != 2):
+        raise ValueError('Incomplete native advance-read theorem')
+    controls=proof['mutation_controls']
+    if set(controls) != {'bad_return','bad_increment'} or any(
+            r['status'] != 'FAIL' or not r['witnesses_sha256'] for r in controls.values()):
+        raise ValueError('Missing native advance-read fault witnesses')
+    covers=review['covers']
+    if set(covers) != set(proof['proofs']['reachable']['witnesses_sha256']) or {r['released'] for r in covers.values()} != {False,True}:
+        raise ValueError('Missing reviewed native advance-read covers')
+    from phase4_i2c_advance_read import READS
+    for r in covers.values():
+        if (r.get('reads') != [list(pair) for pair in READS] or r.get('pointer') != 1 or
+                r.get('cache') != 255 or r.get('state') != 'M_WAIT' or
+                r.get('routine_returned') is not True or r.get('one_clock_returns') is not True or
+                r.get('grant_spacing') != 4):
+            raise ValueError('Wrong reviewed native advance-read endpoint')
+    return dict(native_l1_first_cache_advance_proved=True,
+        caveat='Cold supplied-input/release component, one-clock read-only SRAM and four-clock grants. '
+               'Does not prove fabric delivery, wire ACK/NACK, later transactions or memory composition.')
+
+
+def main(component_root=None):
+    component_root=Path(component_root or ROOT/'build').resolve()
     inputs = ['programs/i2c_target_eeprom_guard.trw', 'programs/uart.trw',
               'programs/uart_even_parity.trw', 'programs/spi_target.trw',
               'spec/tripwire.yaml', 'tools/tripwire_spec.py',
@@ -106,10 +136,12 @@ def main():
     budget = json.loads((ROOT / 'programs/analysis/i2c_memory_linked_budget.json').read_text())
     compiler = analyze_queries(image, queries)
     paths = dict(isolated=ROOT / 'docs/reports/phase4_protocol_service.json',
-                 prefix=ROOT / 'build/formal_i2c_prefix_composition/result.json',
-                 ack=ROOT / 'build/formal_i2c_ack_command_window/result.json',
-                 wire_rx=ROOT / 'build/formal_i2c_wire_rx/result.json',
-                 ack_rx=ROOT / 'build/formal_i2c_ack_rx/result.json')
+                 prefix=component_root / 'formal_i2c_prefix_composition/result.json',
+                 ack=component_root / 'formal_i2c_ack_command_window/result.json',
+                 wire_rx=component_root / 'formal_i2c_wire_rx/result.json',
+                 ack_rx=component_root / 'formal_i2c_ack_rx/result.json',
+                 advance_read=ROOT / 'build/formal_i2c_advance_read/result.json',
+                 advance_review=ROOT / 'build/formal_i2c_advance_read/review.json')
     receipts = {name: json.loads(path.read_text()) for name, path in paths.items()}
     prerequisite_hashes = {name: sha(path) for name, path in paths.items()}
     for receipt in receipts.values():
@@ -122,7 +154,7 @@ def main():
             raise ValueError('Compiler budget unexpectedly claims full composition')
         result[name]['isolated_linked_budget'] = linked
     # Read the actual proved native snapshot, not a duplicated delivery constant.
-    snapshot = ROOT / 'build/formal_i2c_prefix_composition/guard-safety/src/service.sv'
+    snapshot = component_root / 'formal_i2c_prefix_composition/guard-safety/src/service.sv'
     limits = re.findall(r'assert\(age<(\d+)\)', snapshot.read_text())
     if len(limits) != 1:
         raise ValueError('Review changed first-ACK timing assertion')
@@ -148,7 +180,7 @@ def main():
     if len(old_limits) != 1:
         raise ValueError('Review changed original ACK command premise')
     rx_publication = result['address_ack']['isolated_linked_budget']['pipeline_clocks']['rx_publish']
-    wire_snapshots = {name: ROOT / ('build/formal_i2c_wire_rx/' + name + '/config.sby')
+    wire_snapshots = {name: component_root / ('formal_i2c_wire_rx/' + name + '/config.sby')
                       for name in ['safety', 'reachable']}
     wire_lemma = reconcile_wire_rx(receipts['wire_rx'], rx_publication,
                                   wire_snapshots['safety'].read_text(), wire_snapshots['reachable'].read_text())
@@ -156,10 +188,13 @@ def main():
     wider = window_coverage(rx_publication, delivery, ack['max_command_availability_clocks'])
     if not wider['covered']:
         raise ValueError('ACK proof window still does not cover conservative delivery')
-    ack_rx_snapshots = {name: ROOT / ('build/formal_i2c_ack_rx/' + name + '/config.sby')
+    ack_rx_snapshots = {name: component_root / ('formal_i2c_ack_rx/' + name + '/config.sby')
                         for name in ['safety', 'reachable']}
     ack_rx_lemma = reconcile_ack_rx(receipts['ack_rx'], wider['required_command_availability_clocks'],
                                   ack_rx_snapshots['safety'].read_text(), ack_rx_snapshots['reachable'].read_text())
+    if receipts['advance_review']['reviewer_sha256'] != sha(ROOT/'scripts/ci/phase4_i2c_advance_read.py'):
+        raise ValueError('Changed native advance-read reviewer')
+    advance_lemma = reconcile_advance_read(receipts['advance_read'], receipts['advance_review'], prerequisite_hashes['advance_read'])
     result.update(first_ack_delivery_bound_clocks=delivery,
                   assumed_wire_to_rx_publication_clocks=rx_publication,
                   original_ack_window=old, wider_ack_window=wider,
@@ -167,8 +202,10 @@ def main():
                   wire_rx_receive_only_lemma=wire_lemma,
                   wire_rx_config_sha256={name: sha(path) for name, path in wire_snapshots.items()},
                   native_ack_rx_lemma=ack_rx_lemma,
+                  native_l1_advance_read_lemma=advance_lemma,
                   ack_rx_config_sha256={name: sha(path) for name, path in ack_rx_snapshots.items()},
                   source_sha256=before, prerequisite_sha256=prerequisite_hashes,
+                  component_evidence_root=str(component_root),
                   native_snapshot_sha256=sha(snapshot), phase4_gate_complete=False)
     if before != {name: sha(ROOT / name) for name in inputs}:
         raise ValueError('Audit sources changed')
@@ -182,4 +219,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--component-root',type=Path,
+        help='Directory containing source-bound native prerequisite artifacts (default: build)')
+    main(parser.parse_args().component_root)

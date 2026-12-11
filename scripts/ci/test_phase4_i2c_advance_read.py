@@ -1,7 +1,10 @@
 """Reject incomplete or corrupted native advance-read witnesses."""
 import copy
+import json
 import pytest
 from phase4_i2c_advance_read import READS,validate
+from phase4_coverage import ROOT,sha
+from phase4_compiler_premises import reconcile_advance_read
 
 
 def witness():
@@ -35,3 +38,22 @@ def test_wrong_native_read_cannot_be_accepted(fault):
     elif fault=='pending':rows[-1]['debug_rir_valid']=1
     else:rows[-1]['release_mask']=None
     with pytest.raises(ValueError):validate(rows)
+
+
+@pytest.mark.parametrize('fault',['valid','hash','source','bounded','no_trace','control','covers','pointer','reads'])
+def test_compiler_audit_accepts_only_reviewed_component_proof(fault):
+    path=ROOT/'docs/reports/phase4_i2c_advance_read.json'
+    proof=json.loads(path.read_text())
+    review=json.loads((ROOT/'docs/reports/phase4_i2c_advance_read_review.json').read_text())
+    digest=sha(path)
+    if fault=='hash':digest='0'*64
+    elif fault=='source':review['source_sha256']={}
+    elif fault=='bounded':proof['proofs']['safety']['engine']='smtbmc z3'
+    elif fault=='no_trace':proof['mutation_controls']['bad_return']['witnesses_sha256']={}
+    elif fault=='control':proof['mutation_controls']['bad_increment']['status']='PASS'
+    elif fault=='covers':review['covers']={}
+    elif fault=='pointer':next(iter(review['covers'].values()))['pointer']=2
+    elif fault=='reads':next(iter(review['covers'].values()))['reads']=[]
+    if fault=='valid':assert reconcile_advance_read(proof,review,digest)['native_l1_first_cache_advance_proved']
+    else:
+        with pytest.raises(ValueError):reconcile_advance_read(proof,review,digest)

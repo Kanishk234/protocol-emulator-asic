@@ -100,7 +100,7 @@ def main(folder):
     if not proof.get('source_sha256'):raise ValueError('Missing controller proof binding')
     for n,h in proof['source_sha256'].items():
         if sha(ROOT/n)!=h:raise ValueError('Changed controller proof input: '+n)
-    if set(proof['proofs'])!={'safety','reachable'} or proof['proofs']['safety']['engine']!='abc pdr' or 'Property proved.' not in (folder/'safety.log').read_text():raise ValueError('Missing unbounded controller proof')
+    if set(proof['proofs'])!={'safety','reachable'} or proof['proofs']['safety']['engine']!='smtbmc z3' or 'successful proof by k-induction.' not in (folder/'safety.log').read_text():raise ValueError('Missing unbounded controller proof')
     if set(proof['mutation_controls'])!={'wrong_forwarded_bit','blocked_memory_take'}:raise ValueError('Missing controller controls')
     for group in ['proofs','mutation_controls']:
         for n,r in proof[group].items():

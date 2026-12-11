@@ -3,6 +3,23 @@ import argparse
 import json
 from pathlib import Path
 from phase4_coverage import ROOT,sha
+from verify_integrated_candidate import verify as verify_qualification, CURRENT_MANIFEST
+
+
+def qualified_receipts(root):
+    """Use the accepted manifest, never a hard-coded historical run alias."""
+    root=Path(root).resolve()
+    verify_qualification(root)
+    manifest_path=root/CURRENT_MANIFEST
+    manifest=json.loads(manifest_path.read_text())
+    paths=[]
+    for kind in ['official','showcases']:
+        row=manifest['evidence'][kind]
+        path=(root/row['path']).resolve()
+        if not path.is_relative_to(root) or sha(path)!=row['sha256']:
+            raise ValueError('Changed/unsafe qualified replay receipt: '+kind)
+        paths.append(path)
+    return paths
 
 
 def validate(root,netlist,pdk_root,qualification,model_identity):
@@ -35,8 +52,7 @@ def main():
     parser.add_argument('--pdk-root',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args()
-    qpath=ROOT/'docs/reports/phase3_main_official_green_47246278170.json'
-    mpath=ROOT/'docs/reports/phase3_final_showcase_result.json'
+    qpath,mpath=qualified_receipts(ROOT)
     result=validate(ROOT,args.netlist,args.pdk_root,json.loads(qpath.read_text()),
                     json.loads(mpath.read_text())['identity'])
     result['qualification_receipt_sha256']=sha(qpath)

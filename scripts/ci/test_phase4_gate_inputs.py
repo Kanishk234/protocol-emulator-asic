@@ -1,6 +1,8 @@
 import hashlib
+import json
 import pytest
 from phase4_gate_inputs import validate
+import phase4_gate_inputs as gate
 
 
 def fixture(tmp_path):
@@ -45,3 +47,25 @@ def test_physical_change_rejected(tmp_path):
 def test_incomplete_official_run_rejected(tmp_path):
     args=fixture(tmp_path);args[3]['jobs']['precheck']='failure'
     with pytest.raises(ValueError,match='qualification is incomplete'):validate(*args)
+
+
+def test_receipt_selection_uses_verified_manifest(tmp_path,monkeypatch):
+    root=tmp_path/'repo';root.mkdir()
+    reports=root/'docs/reports';reports.mkdir(parents=True)
+    paths=[reports/'new-official.json',reports/'new-showcases.json']
+    for p in paths:p.write_text('{}')
+    manifest=dict(evidence={kind:dict(path=str(p.relative_to(root)),sha256=gate.sha(p))
+        for kind,p in zip(['official','showcases'],paths)})
+    (root/gate.CURRENT_MANIFEST).write_text(json.dumps(manifest))
+    called=[]
+    monkeypatch.setattr(gate,'verify_qualification',lambda p:called.append(p))
+    assert gate.qualified_receipts(root)==paths
+    assert called==[root.resolve()]
+    paths[0].write_text('{"changed":true}')
+    with pytest.raises(ValueError,match='Changed/unsafe'):gate.qualified_receipts(root)
+
+
+def test_unqualified_source_cannot_select_receipts(tmp_path,monkeypatch):
+    def reject(root):raise ValueError('Changed qualified physical input')
+    monkeypatch.setattr(gate,'verify_qualification',reject)
+    with pytest.raises(ValueError,match='physical input'):gate.qualified_receipts(tmp_path)

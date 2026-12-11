@@ -55,14 +55,17 @@ required. Prepared/Yosys native frontend has zero problems. This new research
 remains unaccepted pending cloud results/review and checked cut mapping.
 No whole-I2C or aggregate compiler flag changes.
 
-**Running independent I2C work:** corrected native write/page-wrap
-[48826202694](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48826202694)
-uses actual compiled L1, supplied tokens/arbitrary8-bit pointer+byte, four-clock
-grants and one-clock SRAM with an asserted one-write shadow restriction.
-Preparation/Yosys reports zero problems. Covers retain stored byte and actual
-register/return endpoint; an independent decoder and nine tests are prepared.
-No write theorem accepted yet. First job48825609231 was cancelled while queued
-before execution to strengthen those cover observations; it supplies no evidence.
+**Write result and justified resume:** run48826202694 passes native write
+PDR117.961s, both covers198.179s and store-offset actual FAIL/VCD124.289s.
+Page-mask control timed out at900.032s; the overall job is red and the write
+package is unaccepted. Independent cover decoding verifies actual byte writes,
+queued service and pointer6->7 / pointer7->0 page behavior. No chip bug inferred
+from the control timeout. [Partial source-bound receipt](reports/phase4_i2c_write_attempt_48826202694.json).
+The page-mask fault fixture now fixes only legal pointer6/payloadA5/publication
+for counterexample search, leaving symbolic safety/covers unchanged. Workflow
+restores this exact raw artifact; strict config/source/log/status checkpoint
+recovery was independently verified for all three completed stages. A resumed
+cloud run will regenerate mismatches rather than relabel old evidence.
 
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s

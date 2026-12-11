@@ -2691,3 +2691,21 @@ FAIL/VCD. Production RTL/config untouched, no timing gain measured. Candidate
 is a fallback only after current GDS result, not justification for another run.
 Phase4 remains3/9. Next: review cold-cut/write cloud results and measured GDS,
 then connect the checked interface contracts before any stronger program claim.
+
+
+### Native-write positive proof succeeds; finish one fault-control search
+
+Inspected failed cloud48826202694 raw logs: safety117.961s and both covers198.179s
+PASS, bad_store_offset actual FAIL/VCD124.289s, bad_page_mask TIMEOUT900.032s.
+Independent native cover decoder verifies byte5A atpointer6 ->7 and byteA5 at7
+->0, one real SRAM write and busy-time queued service. No chip counterexample
+or complete write acceptance inferred. Saved precise partial/unaccepted receipt.
+
+Restricted only the page-mask negative search to legal pointer6/byteA5/publish1,
+which exposes mask6 vs correct7. Unbounded symbolic safety and positive covers
+are unchanged. Download/recover workflow uses old raw artifact48826202694 and
+strict checkpoint verification. Independently regenerated current configs/inputs
+and successfully recovered exact safety, covers and store-offset control;
+no blind rerun or old-source relabel. New fixture regression passes. Broader
+cold-interface48830431663 also passes cloud and is being independently reviewed;
+GDS48824673378 remains running with its source/config unchanged.

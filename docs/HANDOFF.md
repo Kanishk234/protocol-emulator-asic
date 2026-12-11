@@ -38,6 +38,17 @@ Matching40 and48 is not composition: native-L1 interface refinement, later
 wire controller traffic, writes/recovery/warm transactions and compiler-report
 comparison remain. Both aggregate compiler-composition flags remain false.
 
+**New composition work:** `scripts/formal_i2c_memory_refinement.py` compares
+actual compiled L1 against the exact producer boundary extracted from the
+accepted wire proof. It asserts identical input takes, output load/valid/sequence
+and active payload for a cold CTRL/read pair and no later input; later boundary
+responses are fixed to zero, an admissible choice of its overapproximation.
+Native routine/SRAM assertions are retained, with a40-clock actual-return bound.
+Preparation and Yosys report zero problems. Covers retain actual cache/return
+and held/released alternatives; wrong-word/blocked-take controls must fail.
+This research is unaccepted pending solver/cover/control/independent review.
+No whole-I2C or aggregate compiler flag changes.
+
 **Running independent I2C work:** corrected native write/page-wrap
 [48826202694](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48826202694)
 uses actual compiled L1, supplied tokens/arbitrary8-bit pointer+byte, four-clock

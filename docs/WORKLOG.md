@@ -2640,3 +2640,23 @@ GDS48824673378 and native-write48826202694 are still in cloud at this checkpoint
 No local solver/simulator/physical process remains. All changes are scoped;
 existing unexplained tt is preserved. Next: actual native-L1 interface refinement,
 write/GDS result review, then genuine affected-source proof/coverage refresh.
+
+
+## 2026-12-11: connect the native memory lane to the wire boundary
+
+Continued both active cloud tracks; GDS48824673378 and write48826202694 remain
+running at check. Prepared focused refinement instead of repeating the full
+native-wire PDR timeout. Actual compiled L1/one-clock read-only SRAM retains
+all existing first-advance assertions. The comparison boundary is extracted
+from the actual accepted owner/wire generator; later abstract responses choose
+zero, an allowed behavior. Same supplied CTRL/read gaps and native release:
+assert matching take/load/valid/sequence and active O0 payload forever, plus
+actual first-cache routine return within40 clocks. No equality assumed.
+
+Both covers now require actual cache/register/return endpoint and observed
+routine completion, with held/released alternatives. Wrong-boundary-word and
+blocked-boundary-take controls must produce FAIL/VCD. Two graph/extraction
+checks and upload-path regression pass; preparation/Yosys reports zero problems.
+No native RTL/config/official job change, no theorem accepted or gate ticked.
+Next: cloud refinement and write review, inspect GDS result and only then act
+on measured physical failures without cancelling its current hardware run.

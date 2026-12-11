@@ -2267,3 +2267,72 @@ Updated `HANDOFF.md` with a nine-item Phase 4 table and separate UART/SPI/I2C sc
 Latest main workflow snapshot: timing audit, phase4-functional, lint, docs, test and unit pass at 87cf9ec3; formal and repo-audit fail at stale receipt/physical-manifest guards. These local receipt updates have not been pushed or checked by a new CI run. The Phase 4 checklist remains 3/9; no gate was closed. No hardware, physical configuration, constraints or official workflow changed.
 
 Next: close the profile-to-compiler timing composition and later I2C transaction/recovery cases; refresh current-source UART full-chip acceptance; resolve the strict physical manifest from exact qualified-run evidence; then rerun full CI before considering a freeze revision.
+
+
+## December 10 — Review CI after receipt commits
+
+Confirmed the user's two documentation/evidence commits are on `origin/main` at
+`5e1bc34a`; working tree was clean before this follow-up. Latest CI is complete:
+formal 48462937586, lint 48462937610, test 48462937606, phase4-functional
+48462937559, unit 48462937566 and docs 48462937499 passed. The formal workflow
+includes the full-chip UART acceptance (`uart_l5b_accepted: true`) and all
+Phase 4 component jobs, including cold-I2C read-byte/native-owner witnesses.
+Repo-audit 48462937555 still fails because `phase3_integrated_physical_manifest.json`
+has the old `src/trw_pin_bs.v` hash. The official GDS/timing/protocol/showcase
+evidence remains green for the exact artifact; no hardening reran for these
+docs/evidence commits.
+
+Reviewed the formal artifact rather than treating the green workflow as proof of
+full I2C closure. `phase4-compiler-premise-audit.json` has
+`phase4_gate_complete: false`: required command availability is 9 clocks, the
+original proven window is 8 (uncovered), the wider 9-clock case is covered but
+its entry premises are unproven, and native wire-RX/later-memory composition
+flags remain false. Thus Phase 4 remains 3/9, and L5b remains open. Next: bind
+the real compiled/fabric/guard/memory response to the I2C timing windows, complete
+the later-transaction composition, then update the qualified-input manifest
+from the exact official GDS plus timing and replay receipts and rerun repo-audit.
+No RTL, physical configuration, official workflow or gate was changed.
+
+## December 10 — Refresh physical evidence manifest and reconcile UART/SPI compiler reports
+
+Bound the active Phase 3 physical-input manifest to exact official GDS run
+48423713607, extracted timing run 48448285080, and exact-netlist protocol and
+showcase replay runs 48448050845 and 48448054962. Added compact source-bound
+receipts for the official result and both replay aggregates. Updated the
+qualification test fixture to build from the current manifest rather than the
+older historical baseline. The manifest verifier continues to check the
+unchanged official workflow, signoff policy and all physical source hashes.
+
+Fresh local `repo_audit.py` passes, including `qualified_inputs_match` and
+`official_workflows_unchanged`. The focused qualification tests pass 27/27;
+`git diff --check` is clean. This is only local validation: the last remote
+repo-audit run 48462937555 failed against the old manifest on `5e1bc34a`, so a
+new CI result requires the user to commit/push these changes. No physical
+source, RTL, GDS workflow or signoff configuration changed, and no Phase 4
+checklist item was closed.
+
+Compared fresh `tripc` reports against formal run 48462937586. SPI's embedded
+compiler report matches fresh output exactly for one-word, two-word and
+repeated-transaction proofs. UART's fresh report keeps general L0 service
+unclassified; the current conditional receive-only UART acceptance does not
+contradict that classification because it adds explicit host-drain and
+fixed-configuration premises. Recorded the comparison and scope in
+`docs/reports/PHASE4_TRIPC_RECONCILIATION_48462937586.md` and updated the
+handoff. The same formal run still leaves aggregate L5b open: I2C's original
+8-clock proven window does not cover the 9-clock requirement, and its native
+wire-RX/later-memory composition flags remain false. Phase 4 remains 3/9.
+
+## December 10 — Clean stopping point before publication
+
+Confirmed the working tree holds only the manifest refresh, its test fixture,
+the four new evidence receipts/reports and docs; a later coverage-reviewer rerun
+wrote only ignored `build/` outputs. Re-validated before commit: focused
+qualification tests 20/20, local `repo_audit.py` all true
+(`qualified_inputs_match`, `official_workflows_unchanged`, source lists, links,
+generated files), JSON receipts parse, `git diff --check` clean. No RTL, physical
+configuration or official workflow changed, so no hardening is triggered. No
+checklist box ticked; Phase 4 remains 3/9.
+
+Next: after publication, confirm remote repo-audit passes on the new revision;
+then resume the I2C 9-clock window/compiler composition (L5b) and the remaining
+chip/full/lean/lane coverage review.

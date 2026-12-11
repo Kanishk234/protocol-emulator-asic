@@ -14,6 +14,9 @@ from formal_i2c_first_address import S
 INVARIANTS='''
     reg controller_output_seen=0;
     always @(posedge clk) begin
+        // Compiled L0 never writes f2. Its reset-cleared pending bit cannot
+        // be invented at the controller boundary after a long idle interval.
+        if(active) assert(!lane_pending[2]);
         // No later reply is requested in this context. Preserve the actual
         // first producer and consumer state across the long read-data phase,
         // including the interval after the earlier ACK checker has stopped.
@@ -163,6 +166,11 @@ SUFFIX='''
 
 def prepare(folder):
     image,report=owners(folder)
+    dfe_shift,dfe_width=S.SLOT_FIELDS['DFE'];df_shift,df_width=S.SLOT_FIELDS['DF']
+    for word in image['lanes']['L0']['slots']:
+        word=int(word,0)
+        if ((word>>dfe_shift)&((1<<dfe_width)-1)) and ((word>>df_shift)&((1<<df_width)-1))==2:
+            raise ValueError('Controller f2 pending invariant requires no compiled L0 f2 writer')
     p=folder/'service.sv';original=p.read_text()
     # Keep every old assertion scoped through its original first-byte endpoint.
     # Only live hardware and the external driver continue beyond that point.

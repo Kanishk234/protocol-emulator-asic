@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.parametrize('workflow',['i2c-composition-research','i2c-read-followup',
-    'i2c-cache-deadline','i2c-wire-memory-window','i2c-write-byte','i2c-memory-refinement','i2c-cold-interface','i2c-controller-response'])
+    'i2c-cache-deadline','i2c-wire-memory-window','i2c-write-byte','i2c-memory-refinement','i2c-cold-interface','i2c-controller-response','i2c-read-ready'])
 def test_research_upload_matches_actual_runner_output(workflow):
     data=yaml.safe_load((ROOT/f'.github/workflows/{workflow}.yaml').read_text())
     for job in data['jobs'].values():

@@ -17,6 +17,8 @@ INVARIANTS='''
         // Compiled L0 never writes f2. Its reset-cleared pending bit cannot
         // be invented at the controller boundary after a long idle interval.
         if(active) assert(!lane_pending[2]);
+        if(active) assert(port_states==90'h00000000227c1f6400f57c1 && &port_decode);
+        if(active && done && is_read) assert(phase>=8 && ack_finished);
         // No later reply is requested in this context. Preserve the actual
         // first producer and consumer state across the long read-data phase,
         // including the interval after the earlier ACK checker has stopped.

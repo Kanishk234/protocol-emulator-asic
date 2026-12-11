@@ -1,5 +1,27 @@
 # TRIPWIRE handoff — December 11, 2026
 
+## Combined RX/BITSYNC physical qualification — December 11
+
+This worktree's hardware remains7c75db9e. Official GDS48824673378 (all four
+jobs), extracted timing48864969178,22-protocol48864973874 and28-showcase
+48864979614 all pass on its exact netlist/source. Both replay aggregates were
+independently checked against raw XML/receipts and209 showcase software hashes.
+The accepted integrated physical manifest now binds these four receipts.
+Strict verify_integrated_candidate and repo_audit pass; unchanged physical
+settings, official workflow and D-185/D-196 signoff policy. Functional slow
+setup reserve+1.104056ns; fast hold+0.129576353315ns; GDS8270s; instance AREA
+1198260um² including filler. No SDF or silicon evidence.
+
+This qualifies the combined physical candidate; it is not a freeze selection
+or completion of Phase4.100M refresh48866091242 and fresh coverage48868361169
+target unchanged7c75db9e. I2C research continues in the separate RX-only
+`fix/rx-phase-reset-current` worktree; controller48869010860 and first-NACK
+48869622598 are active. Its old-source receipts must not be relabelled after
+adopting BITSYNC; a matching cold-wire prerequisite chain is still needed.
+Do not merge away either worktree or launch another hardening just for docs.
+Older run statuses below retain historical scope.
+
+
 ## Active combined-fix qualification branch
 
 This worktree is `fix/bs-flag-current` at `/tmp/tripwire-bs-flag-current`.

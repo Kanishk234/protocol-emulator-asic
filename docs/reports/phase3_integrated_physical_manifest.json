@@ -1,7 +1,7 @@
 {
   "screen_run": 47183695685,
-  "route_extraction_run": 47246278170,
-  "full_protocol_run": 47269784566,
+  "route_extraction_run": 48824673378,
+  "full_protocol_run": 48864973874,
   "physical_inputs": {
     "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
@@ -27,10 +27,10 @@
     "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
     "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
-    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
     "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
     "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
@@ -70,28 +70,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "63ccf2afaa0c6e50671043a945aedaaf4ad34c0e",
-  "qualification_source_official_run": 48423713607,
-  "showcase_replay_run": 48448054962,
+  "source_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "qualification_source_official_run": 48824673378,
+  "showcase_replay_run": 48864979614,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "Exact physical inputs qualified by official main GDS 48423713607, read-only extracted STA 48448285080 and exact-netlist protocol/showcase replays 48448050845/48448054962. This input audit is not a replacement for official signoff.",
+  "qualification_note": "Exact combined RX/BITSYNC physical inputs qualified by official GDS48824673378, read-only extracted timing48864969178 and independently reviewed exact-netlist22-protocol/28-showcase replays48864973874/48864979614. Unchanged D-185/D-196 policy; historical screen_run retained only as history. This is physical candidate qualification, not final freeze or complete I2C/coverage evidence.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_main_official_green_48423713607.json",
-      "sha256": "7923172f9f3d5942323ecd6a31b06d942cb207f3fe796235d6ecf9eedcc8e067"
+      "path": "docs/reports/phase4_fixed_official_green_48824673378.json",
+      "sha256": "a34154bdca6ec8e230aac29aaf963653cb7a40c795e98bf92aee2b07d2426e03"
     },
     "timing": {
-      "path": "docs/reports/phase4_main_functional_timing_48448285080.json",
-      "sha256": "fbce4a4f03752d6e5bc01ea864e7c5d5b62ff0c7fc3588838adf4173c435b30c"
+      "path": "docs/reports/phase4_fixed_timing_48824673378.json",
+      "sha256": "47dc175454abf2886d4f8b128ce2d314157ae944a3ace00b53ba962d1cdc1a21"
     },
     "protocols": {
-      "path": "docs/reports/phase3_main_protocol_replay_48448050845.json",
-      "sha256": "230c3143606b723c9e7ff0a84674ffaeac35e86ee53284a2ca1517c64ccf6036"
+      "path": "docs/reports/phase4_fixed_protocol_replay_48864973874.json",
+      "sha256": "51aa98cd8f4244711f60147b3bcff64de05d14978e2160adcc97b816772f8c40"
     },
     "showcases": {
-      "path": "docs/reports/phase3_main_showcase_replay_48448054962.json",
-      "sha256": "aab8dcd1abba4fd67324214ffd33325c62a000907b140a1921ad8cfce1760d68"
+      "path": "docs/reports/phase4_fixed_showcase_replay_48864979614.json",
+      "sha256": "9d3a29985afc61504b466e1cd2c90d553d4d365a929f9290d6f5c2a10e52edaa"
     }
   },
-  "full_protocol_replay_run": 48448050845
+  "full_protocol_replay_run": 48864973874
 }

@@ -1,0 +1,33 @@
+{
+  "ci_run": 48864973874,
+  "official_run": 48824673378,
+  "source_sha": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "aggregate_matches_cloud": true,
+  "reviewer_sha256": "2600f64b8fa6a8d929ae6f86e48b405e21e11d20e94674100d1d0a04bce740df",
+  "raw_sha256": {
+    "protocol-pulse/compile.json": "e5a7297769fb5bcf70e0167cd9aa9553aa4ea97813d0a9244a51fc356c760503",
+    "protocol-pulse/results_pulse.xml": "9035afeb7b45b7f81670bf18cd966966d67687bb8e034def5374c241c4e3420b",
+    "protocol-pulse/source-run.json": "ebcf84b22ad077bb27c62fcf6c7405aa466f6a6383aec460416809375666bf31",
+    "protocol-pulse/receipt_pulse.json": "ff3d43051a811f4c2c3fb409b74993a5311480feb61b9392b3c359303c644af4",
+    "protocol-pulse/identity.json": "052487c65ddb22a2ef88aac7e5fda9730cddadf867aa7d68610c3e311f0978f8",
+    "protocol-serial/compile.json": "e5a7297769fb5bcf70e0167cd9aa9553aa4ea97813d0a9244a51fc356c760503",
+    "protocol-serial/results_serial.xml": "5b0ea465f3aca9d3dfdd2e64fe03a891e2e2416c76fd5997513d00128f21dade",
+    "protocol-serial/receipt_serial.json": "3a6793a7f6dd693f7106e9ecdd3cf6a5f77b8f1b4bbe00113130395b4da8400d",
+    "protocol-serial/source-run.json": "ebcf84b22ad077bb27c62fcf6c7405aa466f6a6383aec460416809375666bf31",
+    "protocol-serial/identity.json": "052487c65ddb22a2ef88aac7e5fda9730cddadf867aa7d68610c3e311f0978f8",
+    "protocol-debug/compile.json": "e5a7297769fb5bcf70e0167cd9aa9553aa4ea97813d0a9244a51fc356c760503",
+    "protocol-debug/results_debug.xml": "16784e5b9e4965094bddca5a32c803f71ced9d8068b813373acc95a18aa4a1a1",
+    "protocol-debug/receipt_debug.json": "74f9ff9233bf5bde8c37ec8d17ad07404d8e38b0173259fa3ebf481f4ecd584d",
+    "protocol-debug/source-run.json": "ebcf84b22ad077bb27c62fcf6c7405aa466f6a6383aec460416809375666bf31",
+    "protocol-debug/identity.json": "052487c65ddb22a2ef88aac7e5fda9730cddadf867aa7d68610c3e311f0978f8",
+    "protocol-frames/compile.json": "e5a7297769fb5bcf70e0167cd9aa9553aa4ea97813d0a9244a51fc356c760503",
+    "protocol-frames/receipt_frames.json": "0de0c2436aeb9b1385614bae7441bae82ae1ae45b222f6539a84d68baa75b7ac",
+    "protocol-frames/source-run.json": "ebcf84b22ad077bb27c62fcf6c7405aa466f6a6383aec460416809375666bf31",
+    "protocol-frames/results_frames.xml": "a37f7a897a3bc1c2de814f10ef9978fbca684c73852c14486e59d439cb1c64b2",
+    "protocol-frames/identity.json": "052487c65ddb22a2ef88aac7e5fda9730cddadf867aa7d68610c3e311f0978f8"
+  },
+  "phase4_gate_complete": false
+}

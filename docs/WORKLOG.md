@@ -2583,3 +2583,22 @@ routing results, and refresh affected whole-source proof/coverage chains.
 Primary RX-only worktree continues I2C service-window induction research.
 No gate ticked; combined source remains unqualified. Never treat isolated
 L1 component proofs as the missing wire/memory composition.
+
+
+### Combined RX/BITSYNC candidate physically qualified under unchanged policy
+
+Independent review accepts22-protocol48864973874 and28-showcase48864979614
+against raw XML/receipts, same official7c75db9e/netlist/four-model/TT Icarus13/
+sigrok identity and209 matching showcase software hashes. Together with official
+GDS48824673378 all-four success and read-only timing48864969178, updated this
+combined-source worktree's strict integrated manifest only. Physical36 inputs
+match exactly; setup reserve+1.104056ns/fast hold+0.129576353315ns,8270s GDS,
+AREA1198260um² including filler. Historical manifest and signoff settings intact.
+Strict verify and repo_audit PASS (sources/workflows/docs/generated/vendor).
+No RTL change, new hardening, freeze claim or Phase4 box ticked.
+
+100M/coverage refresh remains queued/running on7c75db9e. I2C controller and
+native first-NACK cloud proofs continue on the separate RX research branch;
+final combined hardware still needs a refreshed matching wire prerequisite
+chain. Next: inspect current proof/campaign results, preserve both worktrees,
+and adopt combined-source evidence only with its bound source identities.

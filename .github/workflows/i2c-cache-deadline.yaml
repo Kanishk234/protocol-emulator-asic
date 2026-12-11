@@ -43,4 +43,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: i2c-cache-deadline-research
-          path: build/formal_i2c_read_followup/
+          path: build/formal_i2c_cache_deadline/
+          if-no-files-found: error

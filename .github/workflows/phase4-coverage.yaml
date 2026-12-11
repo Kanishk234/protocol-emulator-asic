@@ -51,6 +51,7 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          PYTHONPATH=candidate/tools python -m capture_replay --fetch
           python scripts/ci/phase4_coverage_campaign.py
       - name: Retain raw evidence and compact reports
         if: always()

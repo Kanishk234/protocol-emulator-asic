@@ -2595,3 +2595,15 @@ Preparation and Yosys frontend report zero problems. No solver/whole-L5b
 acceptance inferred. Added graph-preservation/shadow-restriction and artifact
 path checks. Next: cloud proof, independent witness decoding, and inspect
 wire-window/GDS results before any new hardware step. No gate ticked.
+
+
+### Write witness review prepared before solver execution
+
+Cancelled still-queued write run48825609231 before execution to strengthen
+cover predicates: stored payload, actual register/cache state and routine
+return must survive cover optimization. Safety assertions are unchanged.
+Prepared independent SRAM address/data/one-clock-return and native-take/queue
+reviewer with nine passing positive/negative tests, including page wrap at255,
+wrong write data, extra write, corrupt read return, fake queue and endpoint.
+No write result accepted. This avoids accepting optimized-away witness fields
+or repeating a completed solver campaign for missing review evidence.

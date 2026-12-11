@@ -2564,3 +2564,15 @@ rerun in cloud; adopt independently reproduced BITSYNC flag correction on a
 separate branch for fresh qualification while root I2C work continues.
 Formal/functional/unit/lint/docs/test at318219b6 pass; repo-audit still rejects
 unqualified RX. Phase4 remains3/9; no raw logs committed.
+
+
+### Wire-window induction continuation
+
+Preserved an unaccepted source/log/induction-trace receipt for48726955009.
+The revised harness asserts observer agreement with the existing memory_stage
+and a phase/index/age lower bound on elapsed service clocks. Original wire
+and cold-memory graph/oracles remain text-identical; no assumption added.
+Restored the parent's32-step induction depth to avoid the prior costly64-step
+base search. Preparation/source-preservation test passes; safety still requires
+unbounded induction PASS plus covers/real controls and independent review.
+No timeout/error is treated as hardware failure or proof acceptance.

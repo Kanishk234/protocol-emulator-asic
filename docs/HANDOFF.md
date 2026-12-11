@@ -21,9 +21,10 @@ The artifact-less earlier run remains unaccepted.
 Wire-memory-window **48726955009 is ERROR, unaccepted**. Its induction trace
 starts with old memory_stage=1 but the new delivery-history counter=0, an
 unreachable observer-history combination; witness conversion also errors.
-This is not a reset-reachable chip counterexample. Next: assert and prove the
-missing history/progress invariants, without adding assumptions or removing
-existing assertions. Full native-wire PDR remains an unaccepted timeout.
+This is not a reset-reachable chip counterexample. The next attempt adds asserted delivery-history equivalence to memory_stage
+and a per-wire-phase lower bound on elapsed service clocks. It retains every
+existing assertion and assumption, with the parent 32-step induction depth.
+These helper assertions still need proof; no acceptance is inferred. Full native-wire PDR remains an unaccepted timeout.
 
 At 318219b6, formal, functional, unit, lint, docs and test CI all pass.
 Repo-audit remains red because changed RX lacks physical qualification.

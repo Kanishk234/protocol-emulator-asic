@@ -1,5 +1,15 @@
 # Phase 4: verification and freeze
 
+December11 update: **3/9 gates remain documented complete**. The RX-only
+physical run failed setup; the combined RX+confirmed BITSYNC candidate is
+now in official cloud hardening with unchanged settings. Native queued-read
+and40-clock service-bound proofs pass independent review. The actual
+wire/memory integration, writes/recovery and coverage gates remain open.
+A revised wire-window proof is running; a native write/page-wrap component
+is prepared. No new gate closes and no freeze date is established. The latest
+[handoff](../HANDOFF.md) supersedes older run-status text below.
+
+
 **In progress, December 10, 2026. Three of nine documented exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). These retain their source scope;

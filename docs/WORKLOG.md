@@ -2576,3 +2576,22 @@ Restored the parent's32-step induction depth to avoid the prior costly64-step
 base search. Preparation/source-preservation test passes; safety still requires
 unbounded induction PASS plus covers/real controls and independent review.
 No timeout/error is treated as hardware failure or proof acceptance.
+
+
+### Continued independent work while cloud qualification runs
+
+Published revised wire window78febbf5: cloud48824481316 started. Combined
+RX/BITSYNC branch7c75db9e launches unchanged official GDS48824673378 and own
+formal CI. Fresh adopted-source full78/lean72 pass both simulators; no local
+physical run or duplicate GDS. Separate worktrees preserve root I2C bindings.
+
+Prepared native L1 write-byte/page-wrap research: cold CTRL/write direction,
+arbitrary8-bit pointer/payload, queued write during pointer refresh, sixteen
+exact SRAM accesses with one write and cached next pointer within8-byte page.
+Native lane/config images retained; one-write SRAM shadow restriction is
+asserted on actual address/data/count. Covers require actual queued completion
+for wrap/nonwrap; store-offset/page-mask controls are firmware mutations.
+Preparation and Yosys frontend report zero problems. No solver/whole-L5b
+acceptance inferred. Added graph-preservation/shadow-restriction and artifact
+path checks. Next: cloud proof, independent witness decoding, and inspect
+wire-window/GDS results before any new hardware step. No gate ticked.

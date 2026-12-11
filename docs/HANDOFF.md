@@ -1,5 +1,28 @@
 # TRIPWIRE handoff — December 11, 2026
 
+## Active cloud work and next component
+
+Root I2C research head is `78febbf5`: wire-window run
+[48824481316](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824481316)
+is running the asserted history/progress revision. It is not accepted yet.
+The separate `fix/bs-flag-current` branch at `7c75db9e`, worktree
+`/tmp/tripwire-bs-flag-current`, adopts the confirmed generic BITSYNC flag fix.
+Fresh full78/lean72 on both simulators all pass. Official combined-source GDS
+[48824673378](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824673378)
+is running in cloud. Do not push another hardware change onto that branch
+while it runs. Config, official jobs, timing gates and qualification manifest
+are unchanged. No passing physical result is inferred from launch.
+
+Next independent I2C research is `scripts/formal_i2c_write_byte.py`: actual
+compiled L1 pointer refresh, queued arbitrary byte, exact SRAM write and
+eight-byte page wrap for arbitrary 8-bit pointer. One-write shadow semantics
+retain all other initial words; native write count/address/data are asserted,
+not assumed. Preparation/Yosys frontend passes with zero problems. Covers
+require queued-write completion for wrap/nonwrap; firmware-offset/page-mask
+controls must yield actual failures. This is unaccepted until solver results,
+covers/controls and independent witness review exist. No wire/STOP/recovery or
+whole L5b claim. It uses isolated L1 inputs unchanged by the BS correction.
+
 ## Latest checked results — December 11
 
 Published verification head: `318219b6`, branch `fix/rx-phase-reset-current`.

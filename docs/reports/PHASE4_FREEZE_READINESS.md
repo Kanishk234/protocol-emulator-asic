@@ -1,5 +1,17 @@
 # Phase 4 freeze readiness
 
+Latest checked state (December 11): Phase4 remains3/9. RX-only official
+48714772345 **fails setup** at−0.398676658526ns; it is not qualified.
+The confirmed BITSYNC flag fix is adopted on `fix/bs-flag-current` at7c75db9e,
+with300 passing full/lean pin test-function results and fresh cloud GDS
+48824673378 running under unchanged physical settings. No green result yet.
+Native queued-read and40-clock service-deadline components are independently
+accepted, but actual wire/memory composition remains open. The revised wire
+window run48824481316 is unaccepted pending results. Both compiler aggregate
+flags remain false. Read [the latest handoff](../HANDOFF.md). Older paragraphs
+below are historical checkpoints, including superseded run-status statements.
+
+
 Current candidate note (December 10): `fix/rx-phase-reset-current` contains the
 RX event/sample fix, with source-bound native regressions and framing proofs.
 Cloud GDS 48714772345 is running; the fixed RTL is not yet qualified. A separate

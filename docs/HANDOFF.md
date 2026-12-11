@@ -81,11 +81,19 @@ queued response/warm/write/recovery integration remains open.
 
 **Current controller stage evidence:** cloud48846256656 at08989692 passes
 both witness covers76.636s and the fixed-schedule250-clock diagnostic134.906s.
-Independent raw decoding verifies eighteen wire samples, address ACK/FF data,
-controller ACK0 and NACK1, RX publications, L0 consumption and correct memory
-input in5 clocks after raw controller rise. No unbounded controller acceptance
-is inferred; induction and real controls remain running. Read
-[the provisional finite receipt](reports/phase4_i2c_controller_witness_48846256656.json).
+Independent decoding verifies controller ACK0/NACK1 reach memory in5 clocks.
+However, induction reports ERROR on an unreachable nonmatching-address history
+(done1 but RUN1, phase12/age52/lane state12), plus converter error; the first
+fault search timed out900.032s. The second fault was not run. No unbounded
+acceptance. [Finite receipt](reports/phase4_i2c_controller_witness_48846256656.json),
+[failed induction/control receipt](reports/phase4_i2c_controller_induction_48846256656.json).
+
+Corrected the bench continuation scope: done non-read branches halt as in the
+parent proof, matching reads continue, and global phase/age plus idle guard
+bounds are asserted. Positive safety stays symbolic; only fault fixtures fix
+matching A1. This is a verification harness correction, not a chip/spec change.
+All original assertions and the20-clock requirement remain. New cloud stages
+will recheck the changed context; no previous stage is relabelled.
 
 **Next independent native obligation prepared:**
 `scripts/formal_i2c_read_ready.py` retains all queued-read safety oracles and

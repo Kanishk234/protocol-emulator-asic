@@ -1134,3 +1134,22 @@ directory from its AST and checks its workflow upload path: it failed for both
 wrong paths before the fix and passes for all four research workflows after.
 The corrected deadline job must rerun to retain actual logs/inputs/witnesses;
 console PASS alone does not replace missing artifacts. No RTL change.
+
+
+### December 11 — controller proof extended non-read branches past their endpoint
+
+The first controller induction attempt48846256656 reports an unreachable
+history: nonmatching address1 already done, but model RUN stays high with
+phase12/age52 and lane state12. Native lane L7 output-free assertion then fails;
+trace conversion also errors. This is not a reset-reachable chip counterexample:
+the driver initializes phase0 and only transitions through0..10.
+
+The controller harness had continued all branches after the first-byte endpoint,
+although only matching reads have a suffix contract/invariants. Restore the
+parent's halt on done non-read branches; matching reads continue unchanged.
+Add an asserted global phase/age bound and preserve proved idle guard-state
+bounds. Positive safety retains symbolic addresses/pauses and every old oracle;
+negative fixtures fix matching A1 to avoid irrelevant address search. Existing
+source/oracle-preservation tests and frontend pass; unbounded rerun is pending.
+No RTL/spec/physical change or new gate acceptance. See the source-bound
+reports/phase4_i2c_controller_induction_48846256656.json.

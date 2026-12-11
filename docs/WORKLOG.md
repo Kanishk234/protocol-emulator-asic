@@ -2836,3 +2836,22 @@ its source/config untouched and did not launch a duplicate or adopt a timing
 fallback. No exit gate ticked. Next: inspect induction/control stages and native
 readiness, then connect controller delivery to subsequent response timing at
 the declared protocol rates; review official physical results when available.
+
+
+### Induction context defect isolated and corrected before the next run
+
+Inspected48846256656 actual failed induction VCD: starts nonmatching address1
+with done1/RUN1, phase12/age52 and lane_state12, then reaches native L7 load-full
+failure. The driver only initializes/transitions0..10; this is an invented
+induction history, not a reset-reachable chip bug. Converter also reports wrong
+sort; no ERROR treated as accepted counterexample. Controls finished before
+cancellation could act: wrong-forwarded-bit search TIMEOUT900.032s; second not
+started. Preserved both logs/source/trace/timeout hashes and BUGS entry.
+
+Restored the parent halt for completed non-read branches while keeping matching
+reads live through the controller suffix. Added global phase/age assertion and
+parent-proved idle guard-state bounds. Original data/output oracles and20-clock
+requirement remain; no assumption added. Fault sources alone fix matching A1
+to avoid irrelevant address exploration. Frontend and801 helpers pass. New
+context requires genuine fresh stages; prior finite PASS remains named to its
+old source, no unbounded acceptance or phase box ticked. GDS unchanged/running.

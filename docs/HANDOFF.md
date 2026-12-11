@@ -32,11 +32,13 @@ unchanged prefix, event-projection and cache premises retain matching source
 hashes. Full I2C composition and coverage closure remain open. Historical
 coverage counts below must not be relabelled as fixed-RX coverage.
 
-The candidate is published at `62bd4bf4`. Cloud official GDS
+The published verification checkpoint is `9be3f8cf`; physical source remains
+`62bd4bf4`. Cloud official GDS
 [48714772345](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48714772345)
 is building; do not launch a duplicate. Its strict repo-audit rejects the
 changed RX as expected. Helper tests are now separated into an independent
-job with immutable positive qualification fixtures; all 695 pass locally.
+job with immutable positive qualification fixtures; 715 passed at the published
+checkpoint, and 716 pass with the new research preparation test.
 The audit itself is unchanged. Twelve fractional CLK capacity/backpressure
 cases pass on current full/lean sources and both simulators; see
 `reports/phase4_clock_boundaries.json`. No historical toggle union is updated.
@@ -84,6 +86,25 @@ New fractional-clock CI jobs retain raw Verilator counters for later review;
 their functional passes do not revise historical denominators. A fresh 100M
 campaign should target the final intended fixed source, after the separate
 BITSYNC fix, rather than be repeated for every intermediate candidate.
+
+## Active I2C integration research
+
+The next independent proof obligation connects the actual compiled L1 to the
+first wire-read endpoint. `scripts/formal_i2c_native_read_pdr.py` retains the
+entire existing native graph and original assertions, adds pointer/cache/routine
+return requirements at completed first read, and changes only ROM lowering and
+the solver backend otherwise. It makes no RTL/configuration changes. The new
+cloud workflow `i2c-composition-research` triggers only on this candidate branch
+when its script/workflow changes, with a 1,800-second PDR resource budget.
+This is unbounded safety research, not a 1,800-clock property or accepted L5b.
+Even a safety PASS needs complete covers/controls and independent review.
+Failure/ERROR/timeout remains unaccepted and retains exact input snapshots/logs.
+
+This work does not depend on GDS completing. Later controller ACK/NACK,
+subsequent/queued responses, writes/recovery and compiler timing composition
+remain separate obligations. UART/SPI have scoped accepted results; the I2C
+integration gate is still substantial work, with no reliable completion date.
+Plan for multiple focused workdays, not a few remaining solver hours.
 
 ## Current physical checkpoint (latest)
 

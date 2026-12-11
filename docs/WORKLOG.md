@@ -2437,3 +2437,24 @@ No additional exit boxes ticked. Next: inspect fresh candidate CI and cloud
 GDS48714772345, then its exact extracted audit/netlist replays if GDS succeeds;
 qualify the separate BITSYNC fix before final-source100M/coverage and freeze.
 No local proof, simulation or watcher remains active at this checkpoint.
+
+
+### December 10 — advance I2C while cloud physical qualification runs
+
+Confirmed GDS48714772345 remains in progress and formal48719398852 is queued.
+Prepared a focused actual-L1-to-wire PDR investigation, independent of GDS.
+It preserves the original native graph and all prior assertions, adding an
+actual pointer/cache/return-at-first-wire-completion obligation. Uses the exact
+compiled read-only SRAM and native owner path; proc-norom and ABC PDR replace
+the earlier induction backend without changing hardware or protocol premises.
+The safety-only result remains explicitly unaccepted until covers/controls and
+independent review are complete. A failure/ERROR/timeout is retained as such.
+
+Added a separate cloud workflow with pinned OSS CAD Suite2026-06-29 and a
+30-minute solver resource budget (unbounded property, not a clock bound).
+No local solver/physical job launched. All716 maintained helper tests pass;
+after adding the endpoint assertion the targeted preparation test still passes
+and verifies original graph/oracle preservation. Documentation and workflow
+syntax checks pass. No gate ticked. Next: inspect the cloud integration result,
+then add its full acceptance package or diagnose the actual failure before
+proceeding to later I2C transactions/recovery and compiler reconciliation.

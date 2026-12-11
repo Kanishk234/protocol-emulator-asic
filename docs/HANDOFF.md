@@ -61,6 +61,19 @@ are decoded. Read [scope and provenance](reports/PHASE4_I2C_WRITE_BYTE.md).
 This is supplied-token, single-write/initial-memory evidence, not wire writes
 or STOP/recovery. The earlier timeout stays preserved as unaccepted.
 
+**Next active research:** `scripts/formal_i2c_controller_response.py` extends
+the native RX/L0/fabric/guard/owner context through the controller's ninth ACK/
+NACK clock and actual memory-I1 delivery, asking for a20-clock bound after
+controller sampling. Old assertions retain their first-byte endpoint scope;
+all eight FF data samples and target release remain checked. The old SDA=1
+low-tail driver restriction becomes SDA=controller-bit with bus agreement,
+allowing legal low-phase controller setup. This is a new stimulus domain,
+not a claimed pass of the older no-controller theorem. No RTL or protocol
+spec changes. Both controller values, actual captured input payload and real
+wrong-bit/blocked-delivery controls are required. Preparation/frontend has zero
+problems; cloud result remains unaccepted. Later actual native-L1 response/
+warm-state integration still needs proof. Helpers787 pass.
+
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
 and actual original-decision/bad-reset FAIL/VCD7.982/7.779s. Downloaded snapshots,

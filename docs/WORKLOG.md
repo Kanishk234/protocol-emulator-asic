@@ -2735,3 +2735,27 @@ premises. Old failed-run timeout remains separately preserved. This does not
 compose wire writes/STOP/recovery. GDS48824673378 is still active, unchanged.
 Next: actual controller ACK/NACK delivery after first read byte, connect queued/
 later native responses and write paths, then affected final-source/coverage refresh.
+
+
+### Continue through actual controller ACK/NACK delivery
+
+Prepared controller-response suffix on native RX/TX/compiled L0/fabric/guard/
+owner context. Live hardware and external clocks continue beyond the original
+first-byte endpoint while all old assertions keep that endpoint scope. SDA may
+now take the controller bit during the low tail; target release/bus agreement
+and all eight FF sample assertions remain. This generalizes a stimulus-only
+SDA=1 restriction to legal I2C ACK setup, not a weakened data/output oracle or
+spec/RTL change. Source test checks preservation of every original assertion
+with that single documented bus-input generalization.
+
+New safety asks actual native RX publication -> L0 consumption -> memory-I1
+payload delivery for both controller values, within20 clocks after raw sample.
+Covers retain captured real payload, earlier address/ACK/data witness and both
+controller choices. Wrong forwarded bit and blocked memory take must yield
+actual FAIL/VCD. Native memory response after delivery remains outside scope.
+Preparation/Yosys frontend reports zero problems; all787 helper tests pass.
+Next: inspect cloud safety/cover/control logs before acceptance, independently
+decode controller wires/delivery, connect native queued-read consumer readiness,
+and continue later response/warm/write/recovery obligations. GDS source remains
+untouched. No Phase4 gate ticked; accepted cold composition/write checkpoints
+are committed, with no claims beyond their named premises.

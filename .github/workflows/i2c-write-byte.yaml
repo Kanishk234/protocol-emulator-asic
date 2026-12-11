@@ -8,12 +8,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   native-write-byte:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
+      TRIPWIRE_WRITE_RESUME_RUN: '48826202694'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -33,6 +35,13 @@ jobs:
           tar -xzf /tmp/ocs.tgz -C ~
       - name: Prepare project venv
         run: scripts/setup_venv.sh
+      - name: Restore completed source-checked write stages
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-write-byte-research
+          run-id: ${{ env.TRIPWIRE_WRITE_RESUME_RUN }}
+          github-token: ${{ github.token }}
+          path: build/formal_i2c_write_byte/
       - name: Native queued write and page-wrap safety, covers and controls
         run: |
           source .venv/bin/activate

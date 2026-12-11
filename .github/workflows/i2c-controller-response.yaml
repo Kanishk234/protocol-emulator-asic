@@ -11,7 +11,11 @@ permissions:
 jobs:
   controller-response:
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [witness, diagnostic, induction, controls]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -37,11 +41,11 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_i2c_controller_response.py
+          python scripts/formal_i2c_controller_response.py --stage '${{ matrix.stage }}'
       - name: Retain exact inputs, diagnostics and solver evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: i2c-controller-response-research
+          name: i2c-controller-response-${{ matrix.stage }}
           path: build/formal_i2c_controller_response/
           if-no-files-found: error

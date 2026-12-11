@@ -38,6 +38,8 @@ def test_suffix_invariants_are_asserted_and_observation_is_read_only(tmp_path):
     a=tmp_path/'old';b=tmp_path/'new';owners(a);prepare(b)
     assert 'assume(' not in INVARIANTS
     assert 'assert(rx_valid && rx_seq==controller_rx_seen);' in INVARIANTS
+    assert 'if(active && !done)' in INVARIANTS
+    assert 'assert(!controller_wait && controller_age==0 && received_controller==0);' in INVARIANTS
     for name,removals in {
         'trw_sync.v': [('q,\n    output wire [W-1:0] formal_s1','q'),('    assign formal_s1=s1;\n','')],
         'trw_pin_unit.v': [('formal_timed,\n    output wire [5:0] formal_input_history','formal_timed'),

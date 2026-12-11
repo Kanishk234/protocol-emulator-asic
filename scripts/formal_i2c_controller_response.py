@@ -14,6 +14,15 @@ from formal_i2c_first_address import S
 INVARIANTS='''
     reg controller_output_seen=0;
     always @(posedge clk) begin
+        // These observers only record the controller suffix. Prove their
+        // untouched history before its entry, rather than leaving arbitrary
+        // induction values that later masquerade as observed packets.
+        if(active && !done) begin
+            assert(!controller_done && !controller_rx_seen && !controller_lane_seen && !controller_output_seen);
+            assert(!controller_wait && controller_age==0 && received_controller==0);
+        end
+        if(active && phase>=9) assert(done && is_read);
+        if(active && controller_done) assert(done && is_read);
         if(!active) controller_output_seen<=0;
         else if(running && done && is_read && lane_load[1]) begin
             assert(!controller_output_seen);

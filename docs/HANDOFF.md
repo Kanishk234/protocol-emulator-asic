@@ -1,4 +1,4 @@
-# TRIPWIRE handoff — December 10, 2026
+# TRIPWIRE handoff — December 11, 2026
 
 ## Active RX-fix candidate (read before the qualified baseline below)
 
@@ -86,6 +86,33 @@ New fractional-clock CI jobs retain raw Verilator counters for later review;
 their functional passes do not revise historical denominators. A fresh 100M
 campaign should target the final intended fixed source, after the separate
 BITSYNC fix, rather than be repeated for every intermediate candidate.
+
+## December 11 I2C continuation status
+
+The complete actual-L1 wire-read PDR attempt48720827534 timed out at1800.032s;
+no proof or counterexample is accepted. Exact source/log/native-snapshot hashes
+are recorded in `reports/phase4_i2c_native_read_pdr_48720827534.json`. Do not
+repeat the same large experiment blindly. The accepted queued-read component
+48722024561 remains valid under its own stated premises.
+
+Deadline job48724479693 printed solver PASS/control failures, but a copied
+artifact-upload path lost its raw evidence. It is **not accepted**. The deadline
+workflow now uploads its actual output directory and errors on missing files;
+a justified rerun will recover a reviewable proof package. The cross-file
+artifact regression catches both this error and the same mistake in the new
+wire-window workflow before its publication. Read the December11 BUGS entry.
+
+The next smaller composition obligation is in
+`scripts/formal_i2c_wire_memory_window.py`: retain the native wire/L0/fabric/
+guard/owners graph and existing cold-L1 reduction, assert actual CTRL3009/DATA1
+input delivery, no additional L1 input before first-read completion, monotone
+actual producer release and a48-clock observer service window. No new
+assumption is added. Covers retain actual memory-head values through their
+observer predicates; old cover memory-head bits were optimized away and were
+not treated as payload evidence. The new window proof remains unaccepted.
+It must eventually connect to the native return deadline and a checked boundary
+refinement; comparing48 and40 alone does not complete composition. Both
+aggregate compiler flags remain false.
 
 ## Active I2C integration research
 

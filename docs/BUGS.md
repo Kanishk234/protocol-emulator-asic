@@ -1117,3 +1117,20 @@ keeping time data symbolic. Access/return oracles are unchanged. Unbounded
 safety, two independently reviewed endpoint covers and bad-return/bad-increment
 controls pass; the scope retains that grant/one-clock-return premise. Raw
 counterexamples remain ignored; see PHASE4_I2C_ADVANCE_READ.md.
+
+
+### December 11 — Deadline workflow uploaded the prior runner's directory
+
+The first native cache-deadline workflow48724479693 reported solver safety,
+cover and fault-control success but retained no raw evidence. Its copied upload
+path still named build/formal_i2c_read_followup, while the invoked runner wrote
+build/formal_i2c_cache_deadline. upload-artifact only warned, leaving the job
+green. No acceptance receipt was produced from that result.
+
+The actual job log's no-files warning caught the error. Fixed the deadline path
+and the same pre-publication mistake in the new wire-window workflow; both now
+use if-no-files-found:error. A cross-file regression derives each runner's output
+directory from its AST and checks its workflow upload path: it failed for both
+wrong paths before the fix and passes for all four research workflows after.
+The corrected deadline job must rerun to retain actual logs/inputs/witnesses;
+console PASS alone does not replace missing artifacts. No RTL change.

@@ -2506,3 +2506,36 @@ All733 maintained helper tests pass in7.83s. GDS and the first full wire/native-
 PDR attempt remain running at last check. No gate ticked. Next: inspect those
 results, independently review the service deadline, then connect the actual
 wire/fabric timing and proceed to writes/recovery/compiler composition.
+
+
+## 2026-12-11: I2C integration split and artifact-retention repair
+
+Inspected full wire/native-L1 PDR48720827534: actual1800.032s TIMEOUT, no accepted
+aggregate proof or counterexample. Downloaded preserved inputs/logs and checked
+all current source and timeout-log hashes; saved compact unaccepted receipt.
+The separate reviewed queued-read component remains accepted; no hardware bug
+is inferred from timeout.
+
+Prepared a smaller actual wire/fabric premise proof: exact CTRL3009/read direction
+delivery, no later memory input before first-byte completion, actual monotone
+release, and48-clock direction-to-wire-end observer window. Original graph and
+all assertions/assumptions retained; new predicates are assertions. Cold-L1
+reduction stays explicit. A finite prior cover shows81 clocks and no extra input,
+but its unused memory-head bits were optimized away and not taken as payload
+witness. New covers keep those values through explicit observer goals. Native
+frontend/check has zero problems; preparation test passes. No window acceptance
+or matching-number composition claim is made.
+
+Deadline job48724479693's solver steps passed, but its upload path named the prior
+runner's folder and no artifact exists. Caught the actual upload warning; this
+result is unaccepted. Fixed deadline and pre-publication wire-window paths and
+made missing files an error. AST-to-workflow output-path regression failed on
+both wrong paths and passes after correction. A deadline rerun is necessary to
+recover genuine evidence, not a speculative duplicate campaign. Physical inputs
+and protected workflow jobs remain unchanged. No phase gate ticked. Next:
+inspect corrected deadline/window cloud results and independent traces, discharge
+composition premises, then continue later wire/memory/recovery obligations.
+
+All738 maintained helper tests pass; the new upload regression first failed
+on both incorrect paths and passes after repair. No raw deadline proof is
+accepted from the artifact-less run.

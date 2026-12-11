@@ -79,6 +79,25 @@ The independent controller decoder remains prepared;799 helpers pass.
 This is still unaccepted controller research. Later native-L1 readiness/
 queued response/warm/write/recovery integration remains open.
 
+**Current controller stage evidence:** cloud48846256656 at08989692 passes
+both witness covers76.636s and the fixed-schedule250-clock diagnostic134.906s.
+Independent raw decoding verifies eighteen wire samples, address ACK/FF data,
+controller ACK0 and NACK1, RX publications, L0 consumption and correct memory
+input in5 clocks after raw controller rise. No unbounded controller acceptance
+is inferred; induction and real controls remain running. Read
+[the provisional finite receipt](reports/phase4_i2c_controller_witness_48846256656.json).
+
+**Next independent native obligation prepared:**
+`scripts/formal_i2c_read_ready.py` retains all queued-read safety oracles and
+busy-queued covers while broadening unavailable heads. It asserts that the
+first native cache-return state persists with no SRAM activity until ACK is
+consumed, and that an ACK is taken immediately after return when reply output
+is free. Two additional covers require actual idle-ready wait and late ACK,
+with both final output-release choices. This closes a needed contract only if
+its unbounded proof/controls/independent review pass; no result accepted yet.
+Preparation/Yosys reports zero problems;801 helper tests pass. No hardware,
+physical configuration or official workflow job changes.
+
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
 and actual original-decision/bad-reset FAIL/VCD7.982/7.779s. Downloaded snapshots,
@@ -86,7 +105,7 @@ logs/status/VCDs and native functional text were checked against that branch;
 [receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
 Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
 identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
-claim. Root helpers **799 pass**; repo-audit correctly rejects unqualified RX.
+claim. Root helpers **801 pass**; repo-audit correctly rejects unqualified RX.
 Historical coverage/100M receipts keep their old source scope and need final
 fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 

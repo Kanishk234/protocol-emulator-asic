@@ -2808,3 +2808,31 @@ No Phase4 gate ticked. Next: inspect each new stage's actual traces/logs, fix
 any reachable issue or missing induction invariant, independently decode the
 controller path and connect native queued-read readiness; inspect final GDS
 setup/hold/DRC/LVS/precheck/gate-replay before qualification.
+
+
+### Controller witnesses decoded; native wait/readiness prepared in parallel
+
+Downloaded completed witness/diagnostic artifacts from48846256656 at08989692.
+Verified matching source manifests, raw logs/config/status/snapshot/witness
+hashes, both wire/owner contexts and actual RX -> L0 -> memory packets. Covers
+PASS76.636s; ACK0/NACK1 each deliver in5 clocks after sampling, retaining
+addressA1/ACK/FF and true low-tail controller setup. Bounded fixed-schedule
+250-clock diagnostic PASS134.906s. Neither substitutes for pending unbounded
+induction or real controls; provisional receipt explicitly leaves acceptance
+false. No reset-reachable failure or hardware defect inferred from the old
+PDR resource timeout.
+
+Prepared independent native read-return persistence/free-output ACK admission
+proof on actual compiled L1, arbitrary publication gaps/unavailable heads and
+monotone release. All prior queued-read assertions/covers remain; extra covers
+require actual idle-ready wait then late ACK for both final release choices.
+Corrupt-return and blocked-ready-take controls must produce real failures.
+Initial cover placement syntax issue was caught and fixed before publication;
+Yosys frontend now reports zero problems,801 helpers pass in8.56s. This remains
+unaccepted pending cloud proof/controls/review, not a wire-composition shortcut.
+
+GDS48824673378 still has no final artifacts/conclusion at last API check. Kept
+its source/config untouched and did not launch a duplicate or adopt a timing
+fallback. No exit gate ticked. Next: inspect induction/control stages and native
+readiness, then connect controller delivery to subsequent response timing at
+the declared protocol rates; review official physical results when available.

@@ -874,3 +874,11 @@ The [native single-write/page-wrap component](reports/PHASE4_I2C_WRITE_BYTE.md)
 48831390997 also passes independent review with both real firmware fault
 controls, exact completed-checkpoint reuse and unchanged symbolic safety.
 It does not prove actual wire write delivery or whole L5b. No gate ticked.
+
+
+Controller run48846256656 currently provides two independently decoded finite
+wire witnesses (ACK0 and NACK1) with actual RX/L0/memory delivery in5 clocks,
+and a250-clock fixed-schedule diagnostic PASS. See the
+[provisional receipt](reports/phase4_i2c_controller_witness_48846256656.json).
+Pending unbounded induction and real controls are not replaced by these finite
+results; no accepted controller-delivery theorem or L5b gate is claimed.

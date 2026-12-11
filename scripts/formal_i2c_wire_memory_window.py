@@ -18,11 +18,23 @@ PROPERTY='''
     reg ctrl_seen=0,direction_seen=0;
     reg [6:0] direction_age=0;
     reg window_previous_release=0,window_previous_seq=0;
+    // These are asserted relations, not assumptions. They preserve the
+    // existing interface observer's history across the ACK/read boundary.
+    wire [6:0] wire_phase_age=age>=3 ? 7'd3 : {1'b0,age};
+    wire [6:0] read_wire_progress={1'b0,read_index,3'b000}+
+        (phase==6 ? wire_phase_age : phase==7 ? 7'd4+wire_phase_age : 7'd8);
     always @(posedge clk) begin
         window_previous_release<=released[6];window_previous_seq<=memory_seq[0];
         if(!active) begin
             delivered_inputs<=0;ctrl_seen<=0;direction_seen<=0;direction_age<=0;
         end else if(is_read) begin
+            assert(delivered_inputs==memory_stage);
+            assert(ctrl_seen==(delivered_inputs>=1));
+            assert(direction_seen==(delivered_inputs==2));
+            if(phase>=6) begin
+                assert(ctrl_seen && direction_seen && delivered_inputs==2);
+                assert(direction_age>=read_wire_progress);
+            end
             if(running && memory_take[1]) begin
                 assert(delivered_inputs<2);
                 if(delivered_inputs==0) begin
@@ -56,8 +68,6 @@ def prepare(folder):
     text=replace_once(original,'endmodule',PROPERTY+'\nendmodule')
     if replace_once(text,PROPERTY+'\n','')!=original:raise ValueError('Changed existing wire graph/oracle')
     path.write_text(text)
-    config=folder/'proof.sby';s=config.read_text()
-    config.write_text(replace_once(s,'proof: depth 32','proof: depth 64'))
     return image,report
 
 
@@ -91,7 +101,7 @@ def main(prepare_only=False):
         ('publish_own_read','trw_pin_rx.v','wire emit  = done && (!taint || rx_echo);','wire emit  = done;')]:
         fault=out/(name+'-source');shutil.copytree(folder,fault,dirs_exist_ok=True)
         p=fault/source;p.write_text(replace_once(p.read_text(),old,new))
-        p=fault/'proof.sby';s=p.read_text().replace('proof: mode prove\nproof: depth 64','proof: mode bmc\nproof: depth 230')
+        p=fault/'proof.sby';s=p.read_text().replace('proof: mode prove\nproof: depth 32','proof: mode bmc\nproof: depth 230')
         s=replace_once(s,'proof: read -formal -sv -I.','proof: read -formal -sv -DTRW_FIRST_ADDRESS_WITNESS -I.')
         p.write_text(s)
         controls[name]=run_checkpoint('proof.sby',fault,'safety',out/name,'FAIL','smtbmc z3',timeout_seconds=900)

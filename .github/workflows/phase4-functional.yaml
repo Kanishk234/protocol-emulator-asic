@@ -168,6 +168,9 @@ jobs:
           if [ "$SIMULATOR" = verilator ] && { [ "$BLOCK" = pin_config_full ] || [ "$BLOCK" = pin_config_lean ] || [ "$BLOCK" = chip_config ] || [ "$BLOCK" = rx_words_full ] || [ "$BLOCK" = rx_words_lean ] || [ "$BLOCK" = pad_inputs_full ] || [ "$BLOCK" = pad_inputs_lean ] || [ "$BLOCK" = rx_lengths_full ] || [ "$BLOCK" = rx_lengths_lean ] || [ "$BLOCK" = lane_payloads ] || [ "$BLOCK" = chip_lane_config ] || [ "$BLOCK" = full_timers ] || [ "$BLOCK" = chip_tap ] || [ "$BLOCK" = lane_slot_fields ] || [ "$BLOCK" = long_period_full ] || [ "$BLOCK" = long_period_lean ] || [ "$BLOCK" = bs_wide ]; }; then
             export EXTRA_ARGS=--coverage
           fi
+          if [ "$SIMULATOR" = verilator ] && { [ "$BLOCK" = clock_full ] || [ "$BLOCK" = clock_lean ]; }; then
+            export EXTRA_ARGS=--coverage
+          fi
           trap 'tail -n 80 build/phase4-functional/run.log' ERR
           if [ "$SIMULATOR" = icarus ]; then
             test "$(command -v iverilog)" = /usr/bin/iverilog
@@ -215,6 +218,9 @@ jobs:
             test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
           fi
           if [ "$SIMULATOR" = verilator ]; then
+            if [ "$BLOCK" = clock_full ] || [ "$BLOCK" = clock_lean ]; then
+              mv test_internal/pin/coverage.dat build/phase4-functional/clock.dat
+            fi
             if [ "$BLOCK" = bs_wide ]; then
               mv test_internal/pin/coverage.dat build/phase4-functional/bs-wide.dat
             fi
@@ -266,6 +272,7 @@ jobs:
           path: |
             build/phase4-functional/coverage.json
             build/phase4-functional/clock-*.json
+            build/phase4-functional/clock.dat
             build/phase4-functional/coverage.json-routines.json
             build/phase4-functional/lane-slot-fields.dat
             build/phase4-functional/long-period*.json

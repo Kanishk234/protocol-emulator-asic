@@ -2458,3 +2458,27 @@ and verifies original graph/oracle preservation. Documentation and workflow
 syntax checks pass. No gate ticked. Next: inspect the cloud integration result,
 then add its full acceptance package or diagnose the actual failure before
 proceeding to later I2C transactions/recovery and compiler reconciliation.
+
+
+### December 10 — native I2C queued ACK and NACK followup
+
+User asked to continue I2C actively while GDS runs. Rechecked cloud: GDS48714772345
+is still in Build GDS; wire/native-L1 PDR research48720827534 is in its solver
+step. Prepared a separate actual compiled L1 component for CTRL/read/queued ACK,
+second reply/cache advance and NACK return. It holds pending ACK/NACK until
+native consumption, permits output backpressure, checks fourteen ordered SRAM
+accesses and final pointer2/cacheFF/M_IDLE/PC304, and requires an actual busy-time
+queued ACK in both completion covers. Uses original cold/read-only one-clock
+SRAM/four-clock grant premises; no wire delivery or recovery claim.
+
+Added a preparation test guarding native instantiation, pending-token behavior,
+the two request sequences, busy-queue covers and unbounded proof mode. Native
+Yosys frontend/check reports zero problems. No local solver/physical run was
+started. A dedicated cloud workflow will run PDR safety, completion covers and
+two real bad-return/increment fault controls; independent review remains pending.
+No phase gate ticked. Next: inspect both cloud I2C attempts and actual diagnostics,
+complete their cover/control/independent-review packages, then extend later
+transactions/writes/recovery and compiler reconciliation.
+
+All717 maintained helper tests pass in8.10s; diff checks pass. Physical inputs
+and protected workflow jobs remain unchanged.

@@ -38,7 +38,7 @@ The published verification checkpoint is `9be3f8cf`; physical source remains
 is building; do not launch a duplicate. Its strict repo-audit rejects the
 changed RX as expected. Helper tests are now separated into an independent
 job with immutable positive qualification fixtures; 715 passed at the published
-checkpoint, and 716 pass with the new research preparation test.
+checkpoint, and 717 pass with both research preparation tests.
 The audit itself is unchanged. Twelve fractional CLK capacity/backpressure
 cases pass on current full/lean sources and both simulators; see
 `reports/phase4_clock_boundaries.json`. No historical toggle union is updated.
@@ -105,6 +105,18 @@ subsequent/queued responses, writes/recovery and compiler timing composition
 remain separate obligations. UART/SPI have scoped accepted results; the I2C
 integration gate is still substantial work, with no reliable completion date.
 Plan for multiple focused workdays, not a few remaining solver hours.
+
+A second independent component attempt, `scripts/formal_i2c_read_followup.py`,
+now extends native L1 from one read to a queued ACK, second FF reply/cache
+advance, and NACK return to M_IDLE. Its input head remains pending until actual
+native take; only the initial CTRL/direction retain proved immediate service.
+Covers require the ACK actually wait while the native routine is busy, both
+held/released final output, fourteen ordered SRAM accesses and pointer/cache
+return checks. The separate cloud `i2c-read-followup` workflow runs safety,
+covers and two real fault controls. No local solver is launched. Preparation
+and native RTL frontend checks pass; solver/independent review remain pending.
+This supplied-token/read-only-SRAM component is not actual wire ACK delivery,
+arbitrary memory contents, writes/recovery or complete L5b.
 
 ## Current physical checkpoint (latest)
 

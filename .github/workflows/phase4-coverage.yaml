@@ -1,5 +1,10 @@
 name: phase4-coverage
 on:
+  push:
+    branches: [fix/rx-phase-reset-current]
+    paths:
+      - .github/workflows/phase4-coverage.yaml
+      - scripts/ci/phase4_coverage_campaign.py
   workflow_dispatch:
     inputs:
       candidate_sha:
@@ -14,15 +19,14 @@ jobs:
     timeout-minutes: 360
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || '7c75db9e36ae4ebc82633bd25b990f7ed64a2b21' }}
     steps:
       - uses: actions/checkout@v6
       - name: Validate exact source input
-        env:
-          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.candidate_sha }}
+          ref: ${{ env.CANDIDATE_SHA }}
           path: candidate
       - uses: actions/setup-python@v6
         with:

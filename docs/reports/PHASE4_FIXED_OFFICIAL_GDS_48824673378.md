@@ -28,6 +28,12 @@ typ+7.908010ns, fast+11.621892ns. [Timing receipt](phase4_fixed_timing_488246733
 Protocol48864973874 now passes22/22; independently reaggregated raw XML and
 receipts match the cloud summary and exact official source/netlist/model identity.
 [Protocol receipt](phase4_fixed_protocol_replay_48864973874.json).
-Showcase48864979614 remains pending.
-Strict qualification manifest remains unchanged until all required evidence
-passes. No freeze revision has been selected and no Phase 4 box is ticked.
+Showcase48864979614 now passes28/28; independent XML/receipt reaggregation,
+identical four-model/decoder/netlist/source and209 software hashes match.
+[Showcase receipt](phase4_fixed_showcase_replay_48864979614.json).
+Strict integrated manifest and repo_audit PASS on the combined-source branch
+checkpointd14ee188, whose hardware remains7c75db9e.
+[Qualification receipt](phase4_fixed_candidate_qualification.json).
+The accepted strict manifest was updated only in the matching combined-source
+worktree after all four required evidence sets passed; the RX-only research
+worktree still rejects its changed source. No freeze revision has been selected and no Phase 4 box is ticked.

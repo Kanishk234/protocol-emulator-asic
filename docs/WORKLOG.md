@@ -3003,3 +3003,32 @@ selection tests;816 helpers PASS13.50s, diff check passes. No manifest/signoff
 change or exit box ticked. Next: inspect queued I2C stages, current coverage/
 100M campaigns and final showcase aggregate, then bind qualification on the
 combined-source checkout and continue later wire/native-memory composition.
+
+
+### Combined-source physical qualification published; NACK observation refresh prepared
+
+Showcase48864979614 passes28/28. Independently reaggregated raw XML/receipts,
+compared cloud summary, official source/netlist/four-model/decoder identity and
+209 candidate software hashes. Copied all four passing physical evidence sets
+into matching combined-source worktree, updated its strict manifest only, and
+verified full strict validation plus repo_audit. Published combined-source
+d14ee188 (hardware remains7c75db9e); historical manifest/signoff policy untouched.
+Root RX worktree remains intentionally different/unqualified. Updated gate
+preflight also selects new manifest's official/showcase receipts correctly.
+No new hardening or Phase4 gate ticked; physical candidate is qualified, freeze
+still depends on complete verification/selected-revision CI/Basys3/GDS/release.
+
+Controller48869010860 ERROR135s invents completed controller at phase2 before
+ACK. Added asserted static port configuration and done/read endpoint history;
+no new assumptions/oracles/RTL change.816 helpers12.32s passed; published020d3f4b,
+fresh four-stage48871205442 queued. Preserved failed source-bound trace receipt.
+
+Native first-NACK48869622598 passes PDR18.069s, four covers17.064s and actual
+controls5.781s/147.052s. Independent review correctly rejects three missing
+cover observations, so no acceptance recorded. Added observation-only keep
+attributes and new reviewer with14 meaningful refusal/admission tests. Full830
+helpers PASS22.32s. Published4b6ec022; fresh48871812591 queued, unchanged actual
+logic/assertions/inputs. Old solver receipt retained explicitly provisional.
+Fresh coverage runs; final-source100M refresh queued. Next: review fresh native
+NACK traces/controls, resolve controller induction, continue later I2C/native
+memory/wire composition and inspect coverage/100M campaign results.

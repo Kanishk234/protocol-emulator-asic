@@ -1,5 +1,15 @@
 # Phase 4 freeze readiness
 
+Latest physical checkpoint: all22 protocols and28 showcases independently
+accepted on exact7c75db9e netlist. Combined-fix branchd14ee188 now passes strict
+physical qualification and repo_audit using official48824673378/timing48864969178/
+protocol48864973874/showcase48864979614. This is candidate qualification, not
+freeze selection.100M refresh queued, fresh coverage running. First-NACK solver
+run passes but independent review needs retained native observations; fresh
+48871812591 queued. Controller48871205442 queued. Phase4 remains3/9.
+Older run-status paragraphs below are historical checkpoints.
+
+
 Newest exact-netlist update: protocol48864973874 independently accepted22/22
 from all four raw XML/receipt shards; exact official7c75db9e/netlist/model identity
 matches. Showcase48864979614 remains open (only personalities shard running).

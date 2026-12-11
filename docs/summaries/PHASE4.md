@@ -1,5 +1,15 @@
 # Phase 4: verification and freeze
 
+Newest milestone: combined RX/BITSYNC hardware7c75db9e is physically qualified
+on branch checkpointd14ee188. Official GDS, extracted timing and independently
+reviewed22-protocol/28-showcase exact-netlist suites all pass; strict manifest
+and repo_audit pass under unchanged policy. First-NACK solver tasks also pass,
+but observation retention must be refreshed before independent acceptance.
+Controller induction and full later I2C composition remain open.100M refresh
+is queued, fresh coverage running. No new exit gate ticked (3/9); no freeze.
+Older paragraphs below retain their date/source scope.
+
+
 Current checkpoint: combined RX/BITSYNC source7c75db9e passes official GDS,
 precheck, gate test and viewer (48824673378), plus read-only extracted timing
 (48864969178): slow setup reserve+1.104056ns, fast hold+0.129576353315ns.

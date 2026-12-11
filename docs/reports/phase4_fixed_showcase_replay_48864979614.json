@@ -1,0 +1,435 @@
+{
+  "passed": 28,
+  "failed": 0,
+  "selected_skips": 0,
+  "groups": [
+    {
+      "group": "memory",
+      "passed": [
+        [
+          "test_ack_path",
+          "test_ack_edge_budget"
+        ],
+        [
+          "test_phase3",
+          "test_i2c_memory_eeprom"
+        ],
+        [
+          "test_phase3",
+          "test_i2c_memory_guard"
+        ],
+        [
+          "test_phase3",
+          "test_i2c_memory_recovery"
+        ]
+      ],
+      "count": 4,
+      "failed": 0,
+      "selected_skips": 0,
+      "excluded_rtl_only": [
+        [
+          "test_ack_path",
+          "test_ack_entry_path"
+        ]
+      ],
+      "xml_sha256": "b4b87de23b73c1db36af7ab21213ec761653a31a8acfd3d9c904014f66f42335"
+    },
+    {
+      "group": "personalities",
+      "passed": [
+        [
+          "test_onewire_overdrive",
+          "test_onewire_entry_required_and_presence_corners"
+        ],
+        [
+          "test_onewire_overdrive",
+          "test_onewire_speed_entry_read_and_exit"
+        ],
+        [
+          "test_ps2_framing",
+          "test_ps2_framing_and_unmodified_capture"
+        ],
+        [
+          "test_spi_flash",
+          "test_spi_memory_abort_recovery"
+        ],
+        [
+          "test_spi_flash",
+          "test_spi_memory_reads"
+        ],
+        [
+          "test_uart_bridge",
+          "test_uart_multicast_echo_capture_and_framing"
+        ]
+      ],
+      "count": 6,
+      "failed": 0,
+      "selected_skips": 0,
+      "excluded_rtl_only": [],
+      "xml_sha256": "98fd4db77adb8bd85ca8264d72e9e68df32cb66047143729b5a9d2bd9c076bfe"
+    },
+    {
+      "group": "captures",
+      "passed": [
+        [
+          "test_capture_replay",
+          "test_real_i2c_capture"
+        ],
+        [
+          "test_capture_replay",
+          "test_real_spi_capture"
+        ],
+        [
+          "test_capture_replay",
+          "test_real_uart_capture"
+        ]
+      ],
+      "count": 3,
+      "failed": 0,
+      "selected_skips": 0,
+      "excluded_rtl_only": [],
+      "xml_sha256": "eac91a99ac979eb2fff7152a2e4a8df79c1de40bb0fdef3ae72714f8a9d76986"
+    },
+    {
+      "group": "metamorphic",
+      "passed": [
+        [
+          "test_metamorphic_loop",
+          "test_i2c_two_lane_loop_and_idle"
+        ],
+        [
+          "test_metamorphic_loop",
+          "test_spi_two_lane_loop_and_idle"
+        ],
+        [
+          "test_metamorphic_loop",
+          "test_uart_two_lane_loop_and_idle"
+        ],
+        [
+          "test_metamorphic_perm",
+          "test_i2c_target_lane_and_unit_permutation"
+        ],
+        [
+          "test_metamorphic_perm",
+          "test_spi_lane_and_unit_permutation"
+        ],
+        [
+          "test_metamorphic_perm",
+          "test_uart_lane_and_unit_permutation"
+        ],
+        [
+          "test_metamorphic_tap",
+          "test_i2c_tap_is_cycle_exact"
+        ],
+        [
+          "test_metamorphic_tap",
+          "test_spi_tap_is_cycle_exact"
+        ],
+        [
+          "test_metamorphic_tap",
+          "test_uart_tap_is_cycle_exact"
+        ],
+        [
+          "test_metamorphic_timing",
+          "test_i2c_programmed_scale"
+        ],
+        [
+          "test_metamorphic_timing",
+          "test_native_routine_permutation_with_matched_phase"
+        ],
+        [
+          "test_metamorphic_timing",
+          "test_spi_programmed_scale"
+        ],
+        [
+          "test_metamorphic_timing",
+          "test_uart_programmed_scale"
+        ]
+      ],
+      "count": 13,
+      "failed": 0,
+      "selected_skips": 0,
+      "excluded_rtl_only": [],
+      "xml_sha256": "4a0a8e59195a5c4cdd778d69cb4e117307cb43bf9f7eefd93b9013e38fca3cfd"
+    },
+    {
+      "group": "peer",
+      "passed": [
+        [
+          "test_i2c_peer",
+          "test_eeprom_against_independent_controller"
+        ],
+        [
+          "test_i2c_peer",
+          "test_guard_against_independent_controller"
+        ]
+      ],
+      "count": 2,
+      "failed": 0,
+      "selected_skips": 0,
+      "excluded_rtl_only": [],
+      "xml_sha256": "7e51e791128e7be16df57b6d6b15e32e3e290703ae5587b57aba0ccaa37f1b1e"
+    }
+  ],
+  "identity": {
+    "official_run": 48824673378,
+    "source_sha": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+    "netlist_sha256": "cf10d52a4f1dfbaa59eb67378d014eafed9f115fa7d4a07bff334b291a303a66",
+    "pdk": {
+      "FLOW_NAME": "LibreLane",
+      "FLOW_VERSION": "3.1.0rc1",
+      "PDK": "ihp-sg13cmos5l",
+      "PDK_SOURCE": "IHP-Open-PDK",
+      "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+    },
+    "model_hashes": {
+      "sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+      "RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+      "RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01"
+    },
+    "suite_sha256": "bd74813354d57c16303d734ba494b4dea7a7a1e54f1840be421ebb2d884dc80f",
+    "software_tables_sha256": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "simulator": "Tiny Tapeout Icarus 13",
+    "sigrok_required": true,
+    "sdf_annotated": false,
+    "phase3_sources_sha256": {
+      "test_internal/chip/test_phase3.py": "48ad1c11d7f6455f8fcdad2518436ad799ddf0e2dfffa5f06eb639b5ff8f717c",
+      "test_internal/chip/test_ack_path.py": "44684516ec25fa5dd36a0d041e640e6f8ba58f5f11d22d4f942ef6e1f6469b61",
+      "test_internal/chip/test_spi_flash.py": "f9bde4f97785af7cb741c6250abec4aea45e96f6f81559adbe2cd7f4c0e50b74",
+      "test_internal/chip/test_uart_bridge.py": "e782633318046bc17f34063663f0f1d3c7813a88b17918e245bd63a2aad69a69",
+      "test_internal/chip/test_onewire_overdrive.py": "a1cb8591cd6412def509562064c4f40b02222243564471223cd47567b9ff481e",
+      "test_internal/chip/test_ps2_framing.py": "7634a24e5720de84a51e4ea703ccbf4a35b673fb0481d1479f5f139dcd040f87",
+      "test_internal/chip/test_capture_replay.py": "9e20884607ea7cf9decf165d1e5866fb4ce9a41ed9703114631ff10b78d397db",
+      "test_internal/chip/test_metamorphic_loop.py": "7d306cf86bac97f072c5816f684407e9c3d48680ffa5bd51e54103d49076a8a3",
+      "test_internal/chip/test_metamorphic_perm.py": "73a2f056cc6a068d19d8f52142b0374a9f63c2076b7a73ede0c9fc87aa59cff3",
+      "test_internal/chip/test_metamorphic_tap.py": "b4b011ecc8e67ce33cbd716bc6bf23a30aaed0dc2ffc0acb703561a1900d5b0f",
+      "test_internal/chip/test_metamorphic_timing.py": "449f1f87cb2bfbf5ed3c8e616a4d955341f6fcd198e19fe94142c37c17002e4d",
+      "test_internal/i2c_peer/test_i2c_peer.py": "6b1b8518a840f5ac1a74f7e9ff59da1665a708d1afc20164dd666c153539cea8",
+      "test_internal/i2c_peer/tb_i2c_peer.v": "adb9b90e404af3d732820b834c8bd51e9917d9daaffbbffe878c51c2855ff708",
+      "test_internal/vendor/verilog_i2c/i2c_master.v": "9c4e05759f356e9ddd91af6981a1fcc10466cad0af6e5afb6553787fe9ea0328",
+      "test_internal/vendor/verilog_i2c/PROVENANCE.json": "271c37a9bfbbe24a7ca4851f536dbdd7116bf6c341151ca53fa8b14f7b87f0e9",
+      "test_internal/chip/chiplib.py": "511a7fd393e0a605bbdf4e66df947a9220f066f5135b997b4717fb5f41880a4f",
+      "test_internal/chip/tb_chip_gl.v": "e8497e173d7a1fd5bc2296bbcfb729928187882082830ddbc80740d6ef67c698"
+    },
+    "software_inputs_sha256": {
+      "programs/README.md": "78f776df1f12738af4f6a6f634e32441f29f1300f0c9539b1fc69b9b825b828f",
+      "programs/analysis/i2c_memory_linked_budget.json": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
+      "programs/analysis/i2c_memory_response.json": "6186c6f450078d422fe0069471b04ef488cb84e58a3c45c70f380cb62f92f450",
+      "programs/can.trw": "3b50dfd11b0e36be5be020c34ce4e8d12cad048f6e29303ee19f47d22a835165",
+      "programs/dmx.trw": "beabbca3e064a88bf5dd9a3e4c60fb92508f223b3d39888192a2f7e60f5f38f9",
+      "programs/dshot.trw": "a034fdbb0710d54d0820131fabb2d8257c48490cf32cbe6103d29db914dfa76e",
+      "programs/hdlc.trw": "e856299c37743c9168056fdd576d3916b91a9e64c8b6c4304a36951e0eab0e5c",
+      "programs/i2c_capture.trw": "9bd382e0b5e511985c37116dca0fb9ab2ad7b987182f0c65146551ee5051e77a",
+      "programs/i2c_controller.trw": "9a8ef93c24ee874550664bb9668c9c207beef5929fcb8cb81eb71abdd3483e7c",
+      "programs/i2c_controller_arbitration.trw": "ade094849f32f1a0fbf6af4cf848d4620638a2bcf4a60fe390032b765dd1bb60",
+      "programs/i2c_target.trw": "6ef69851f0a5305e1f26c8e2bbf52428180971c5a5c2fe190c1f078ae9984146",
+      "programs/i2c_target_eeprom.trw": "c09703cddc20045ebeacaf43f58372c381f753f0e1c6238444bd567bab5b293d",
+      "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+      "programs/i2s.trw": "6bde4313f25c0461f4e2edaa35af9d78442dc7761390b71e38958eee04d31850",
+      "programs/ir_nec.trw": "aaa4e608b5c6cca43e24f2e3dae5b1437860b65e9379fa3b9cbbd3333e1afb7f",
+      "programs/jtag.trw": "d88dc2b7e60feab2c3138396e60eef78590de0daf5ea81690c69c77d258936c0",
+      "programs/lin.trw": "1c261147f427444a66b3181007da2432ab70cbbb651e6b8a7e4780ac5856d1fa",
+      "programs/onewire.trw": "f9daa0b51fd0597f2a9eda4966795a612c6594822189cb8ce8dab71d81a5efea",
+      "programs/onewire_master.trw": "2253c93fb973df5b3ef997dc8be812c1a3dd14a6dde8d0d753789c5eab556aab",
+      "programs/ps2_host.trw": "ec11272091c6fdf882d38473e35aee9cec3c1435b4756d63bbbaeb9f3e73605b",
+      "programs/servo.trw": "c1350f9e02337fccd95605245ca2da97f7ff491225823b122bc6e4d5955d02ec",
+      "programs/smbus.trw": "4e910ae40bc93fdc22387203c14780057a07fa43825aaac11348d764ddf1c42a",
+      "programs/spi_capture.trw": "710d83d3b263c10e49730c090e04f25a5190ea78b5ad32b72d979a58e2543356",
+      "programs/spi_controller.trw": "dfd7b386a55a8ac1991c09c58d7a58b41594917083ff951c8e5e9b7fcd02a792",
+      "programs/spi_controller_modes.trw": "f95778f4c01f3da7e7cdf878f3eea4b632e79b97a41ece9af6dfaf863cade1c6",
+      "programs/spi_target.trw": "ae727af295922c78099f1d12519b440e5bc162d2f8c87880199901bf92246da6",
+      "programs/spi_target_flash.trw": "1474ec2b98c94eb64b7543f1f7ff4bae0534c8e9db3966b19dea801e40746fc6",
+      "programs/swd.trw": "567e2c4e3ebd304363448a0e79d3db251381d5fbcfa11baba85476577551c77c",
+      "programs/uart.trw": "5524ad1498318ffa795de8c6d5780d0fdcb1c15722e9c12a1d6accdad40a2e00",
+      "programs/uart_bridge_capture.trw": "5f7cd77ce0531316a5e9c149643b9fe148be685b9cc739c275273142142b727a",
+      "programs/uart_even_parity.trw": "4ad247f838056a7bb6becb114fa52c45960b2d9a0941f2f5b082481f669bd072",
+      "programs/usb_ls.trw": "12ee136317bca6bcd90b608f7fc71e2d58c0d459a6153024f30bafdead61a893",
+      "programs/ws2812.trw": "7039a514d0a7cdc628b9aae554b3fdb914b4fcff235b06904e644d5b127a45b7",
+      "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+      "test_internal/captures/README.md": "937779ccede35e086aa0139a90098c54545114f570356cd81958acff838c3852",
+      "test_internal/captures/manifest.json": "c70d88298e5d1df7b082ffc180b6c31c7abc45cb080f8eb93d53f5651bcaba73",
+      "test_internal/chip/Makefile": "16df3f68179ebe6a7a04c1835fdbd7b69449cc998a0a0b26ef8d20d4fe101925",
+      "test_internal/chip/chiplib.py": "511a7fd393e0a605bbdf4e66df947a9220f066f5135b997b4717fb5f41880a4f",
+      "test_internal/chip/i2c_arbitration_reference.py": "9a67b1fb4c054bf902763a061746a85bab16cc11aa54182045bcf83df3dac7a4",
+      "test_internal/chip/i2c_timing_reference.py": "8f646a6d41daf1f4be2db401925ae9541a9d3de2789f6bd9c7c6715207f73eda",
+      "test_internal/chip/mutate.sh": "a48519ff1b5ca0c2202a6978ab182066de8354a45557169b7e4f4778e31ca0d2",
+      "test_internal/chip/spi_modes_reference.py": "d1002dc34626e9e86d67cd00f76128b8812079cf085edac85dd05d4acd06a440",
+      "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8",
+      "test_internal/chip/tb_chip_gl.v": "e8497e173d7a1fd5bc2296bbcfb729928187882082830ddbc80740d6ef67c698",
+      "test_internal/chip/test_ack_path.py": "44684516ec25fa5dd36a0d041e640e6f8ba58f5f11d22d4f942ef6e1f6469b61",
+      "test_internal/chip/test_capture_replay.py": "9e20884607ea7cf9decf165d1e5866fb4ce9a41ed9703114631ff10b78d397db",
+      "test_internal/chip/test_chip.py": "e1bdf3739241403428da07e3274fb8b3185a2e92b311e7f4e733f86b3c767be2",
+      "test_internal/chip/test_chip_config_boundaries.py": "a3f096ce953621ed31a69f6ce1a9cd037e444f82dd7cab40b9c88c57ae9d7de8",
+      "test_internal/chip/test_chip_lane_config.py": "058fbbe0bf116724c3d4f92ab797299227a95bc9f58e64b03c47fdb92b0e17e1",
+      "test_internal/chip/test_chip_tap_saturation.py": "a969cc3631f4f7cd8cf4d9f094845038ed5f5284c1af34810d82a6becc689716",
+      "test_internal/chip/test_firmware_defaults.py": "8f0950cd5ad4288b26ceeeac72d13a787a6bc1079d283425f5ca045200da20fd",
+      "test_internal/chip/test_i2c_arbitration.py": "f3d4794d94484a0f6b06d1d0c365a4cb7dcabae7ef181260a816203dd36a404f",
+      "test_internal/chip/test_i2c_arbitration_model.py": "848082b998edb9aba147d3b5a7c9765379a633d8c2b3cac9120be734c7f1a092",
+      "test_internal/chip/test_i2c_arbitration_normal.py": "9f1129dc27977451eaf74e89d1d90fbe8099f4f76260d3a406e63e2089dfcce2",
+      "test_internal/chip/test_i2c_arbitration_normal_model.py": "6bfc930f1e8811fcbbf938edde3c74dad1094c2d41c5fd3727ae5fed5ff07238",
+      "test_internal/chip/test_i2c_standard_timing.py": "0e002ec704797c64d1dde08dd0e9027c426edbf3217d766ac400fa3b5ae5c9ed",
+      "test_internal/chip/test_i2c_standard_timing_model.py": "7d41ece4fe4915146a270b5ce027d8fa63c55ff45f97061df90b8f792df8284c",
+      "test_internal/chip/test_l3.py": "bd74813354d57c16303d734ba494b4dea7a7a1e54f1840be421ebb2d884dc80f",
+      "test_internal/chip/test_metamorphic_loop.py": "7d306cf86bac97f072c5816f684407e9c3d48680ffa5bd51e54103d49076a8a3",
+      "test_internal/chip/test_metamorphic_perm.py": "73a2f056cc6a068d19d8f52142b0374a9f63c2076b7a73ede0c9fc87aa59cff3",
+      "test_internal/chip/test_metamorphic_tap.py": "b4b011ecc8e67ce33cbd716bc6bf23a30aaed0dc2ffc0acb703561a1900d5b0f",
+      "test_internal/chip/test_metamorphic_timing.py": "449f1f87cb2bfbf5ed3c8e616a4d955341f6fcd198e19fe94142c37c17002e4d",
+      "test_internal/chip/test_onewire_overdrive.py": "a1cb8591cd6412def509562064c4f40b02222243564471223cd47567b9ff481e",
+      "test_internal/chip/test_phase3.py": "48ad1c11d7f6455f8fcdad2518436ad799ddf0e2dfffa5f06eb639b5ff8f717c",
+      "test_internal/chip/test_ps2_framing.py": "7634a24e5720de84a51e4ea703ccbf4a35b673fb0481d1479f5f139dcd040f87",
+      "test_internal/chip/test_rot.py": "776e8f335c3b16dda42e089ff349e4d75d45de348bb2a76e3e92a6879dd69aee",
+      "test_internal/chip/test_rotation_coverage.py": "19f3b6aaba350e48a278fc304b15dd5f7adeaa2583717fc27177f2122a87c300",
+      "test_internal/chip/test_spi_flash.py": "f9bde4f97785af7cb741c6250abec4aea45e96f6f81559adbe2cd7f4c0e50b74",
+      "test_internal/chip/test_spi_modes.py": "7153320645671ddd46e62970d8f663ca1bddbd6eafc3ef1e64cb2f7371553ecb",
+      "test_internal/chip/test_spi_modes_model.py": "d38e763ad813cbed70ebd853c2acfcef2da61b978f8cdf9a184e40cb378d9ca2",
+      "test_internal/chip/test_uart_acceptance.py": "4c7da5d29a5854043373f2fc27a6efe300b84ea664cafb26fc530f3e77977631",
+      "test_internal/chip/test_uart_bridge.py": "e782633318046bc17f34063663f0f1d3c7813a88b17918e245bd63a2aad69a69",
+      "test_internal/chip/test_uart_parity.py": "13f5dbd0b41e321774fa9d61d11d5e08a76c535653d973e03ea7e57bd6cece98",
+      "test_internal/chip/test_uart_parity_model.py": "2658ba5b7e324cc831e86dc29ba708a05aee4c7bcf9e326d67cc7f1c59625518",
+      "test_internal/chip/test_uart_rates.py": "1205e978053d0e9d06e4b458bbf4360185a9a045ab8ea221dbab3571514f8acf",
+      "test_internal/chip/test_xprop_routed.py": "9b33f667a6ff15ca0894c683df26efdb5343eb553d86bc6f2c44f64956501f3a",
+      "test_internal/chip/uart_parity_reference.py": "39afd705f8428e89e6cbef786227697c089c322660e4e3ccdf3d2be7fc10afa6",
+      "test_internal/i2c_peer/Makefile": "fca1bb2800fa5087020b48e88d04c5e143045c4cfcbeef00b22c65cc89dea199",
+      "test_internal/i2c_peer/tb_i2c_peer.v": "adb9b90e404af3d732820b834c8bd51e9917d9daaffbbffe878c51c2855ff708",
+      "test_internal/i2c_peer/test_i2c_peer.py": "6b1b8518a840f5ac1a74f7e9ff59da1665a708d1afc20164dd666c153539cea8",
+      "test_internal/vendor/libsigrokdecode_ps2/COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "test_internal/vendor/libsigrokdecode_ps2/PROVENANCE.json": "dcb6934ae0b29658d82947e87c1a421e39cce8e973589d60ca35db4bb03c980c",
+      "test_internal/vendor/libsigrokdecode_ps2/README.md": "fc673d57b8c6af197f273ed4d2fc45b6182f565bb2b9cfba21635d1da8dffa95",
+      "test_internal/vendor/libsigrokdecode_ps2/ps2/__init__.py": "4d001bf46eaaf049818722d0d2232ba5dbb90152c8399f31d70af779f6c1bdea",
+      "test_internal/vendor/libsigrokdecode_ps2/ps2/pd.py": "c3140a2f9cbbdbbc607901967b8741de94616e1a76d4159ea05d98a7ffaaf1f8",
+      "test_internal/vendor/verilog_i2c/COPYING": "9a3d2d9df500459598f939d20f659191c73881eb8d88fd24d0f81a12438320ea",
+      "test_internal/vendor/verilog_i2c/PROVENANCE.json": "271c37a9bfbbe24a7ca4851f536dbdd7116bf6c341151ca53fa8b14f7b87f0e9",
+      "test_internal/vendor/verilog_i2c/README.md": "2cb7da029eb4cd0ef041dfda5bd59370c66bbf5732e8157a8a1c37073dcf8259",
+      "test_internal/vendor/verilog_i2c/i2c_master.v": "9c4e05759f356e9ddd91af6981a1fcc10466cad0af6e5afb6553787fe9ea0328",
+      "tools/capture_replay.py": "d54b8439f74a954c25a4ee785434f73ec36ec2c45754079b488d8106a1f1d5f7",
+      "tools/explore/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tools/explore/metrics.py": "e620e6e004d9fdbab687c4810110f33069bb48d75544db0ecc2bc9b67b79059a",
+      "tools/gen/__init__.py": "7a0936692f5ddf7bff7e25da6e42a49f0a8d37a875bc19a4cfa35cd359b48330",
+      "tools/gen/gen.py": "3bbf71891b725f84bda8d34aa14287b8176a8b24013303b88507dfc21fccd9a2",
+      "tools/gen/tests/test_gen.py": "cbc5fa84174d5e3d1fed3a9f1a701e5cf3aa67f9841bbcb001076df9bd19988c",
+      "tools/host/__init__.py": "cff61e5ab98657aa2e581a2684e86dcacc2fca666a9c8421fd8acf5e02777188",
+      "tools/host/host.py": "06fa4b7d2f2dab86815d1cd4d4eed0c7dedc5622429f69080f788afa1b847957",
+      "tools/host/tests/test_host.py": "2ada223cccc6c829386b8f536208872753fe8de6d689b5b91f766d9590c03df0",
+      "tools/kernels/__init__.py": "f1f4b5eb25f993cda4c42e6cff53d1a7bd0f55e26f18c2a5bee8d2cbd645404d",
+      "tools/kernels/ack_path.py": "9e540d9e623fbd56b12f88c911f95cde300b5199a2ec243ced4d7631e35b0a52",
+      "tools/kernels/delimiter_path.py": "e9d2204369160e34d640245d09cf3ea3574ab876170376077991154ead09ce30",
+      "tools/kernels/i2c_controller.py": "1705d2fe62b2e846fad33f08888fa8b4be83dcabd0e69ddc5974c3ac1a2a0eb4",
+      "tools/kernels/i2c_target.py": "877ec4b46de38b2b448abcbf34052a3f8f931647e2e749deb43d01649725721f",
+      "tools/kernels/metamorphic_loop.py": "a69e9dc7c03dfb3b435cb4b74940916a05800c488611a50c72a6a883cf6327d3",
+      "tools/kernels/metamorphic_perm.py": "6b6321e96961853f761545b4257424ecc714dab6b3bf57b1e6f1b69bd73865e6",
+      "tools/kernels/metamorphic_scale.py": "e5014fa1f7db7fb52aeb429f4a157db2568c4d2fe624d687fc563453735fc258",
+      "tools/kernels/metamorphic_tap.py": "317bf83091a4da04af4c4a9ff8276f5e5c1481d48f553d7d41e343cbc667bfe0",
+      "tools/kernels/ps2_checks.py": "9cb391100371f0b65af2c21c3d159ae7beccdcbfda46d180a1d8e6caecb4dcb2",
+      "tools/kernels/spi_controller.py": "9365206db6592587a8e8dbaa3c9fc361b3d330227a781cf1b17c8543317fe91f",
+      "tools/kernels/spi_target.py": "61e80d3c24137f43923c74f9827f4a246567297b71204fca608e7fbf75478a57",
+      "tools/kernels/tests/test_ack_path.py": "10ee9f5de11968fd5441e6e05a77cc911a41b19bffc052987d794077280ceb4d",
+      "tools/kernels/tests/test_ack_path_monitor.py": "d00c1e528bb919b4f0b121d2dae45ee11cec3dbb79417ed8f2df712639e3d7ca",
+      "tools/kernels/tests/test_can.py": "a7c782f25b322cca165858c5652bc0cfa852d77a2166a36d773a83f54bd12ad9",
+      "tools/kernels/tests/test_can_errors.py": "1cbde73fa997ee606e7d01023a3da2da1aed7c5b8e39f71fe7b8024c424537d7",
+      "tools/kernels/tests/test_capture_reader.py": "e1b55c5092783aee46ce529a8da4cfef8b9459a7bea48dd20674b3fb0ee4d62b",
+      "tools/kernels/tests/test_capture_replay.py": "4325d163a850c19b93e537bdb6767308dc08b9b6a3118b2c98f94977e9db13e5",
+      "tools/kernels/tests/test_delimiter_path.py": "88969d843f00266b0f14fcbec9739087b04a56906885f788ecd453755eda724e",
+      "tools/kernels/tests/test_delimiter_path_monitor.py": "92f33081f878565c03a70f8d39c6584db3d079aac3cf42afeb067b66d60afb20",
+      "tools/kernels/tests/test_hdlc.py": "80d00951afa0120b4a6b356c3bb349199d59262eaf371595ae851a531ad4952b",
+      "tools/kernels/tests/test_i2c_controller.py": "b7f69e4b433dfc5ce1c851e8c787e38437f0472daa1c57fe412c154384e5c975",
+      "tools/kernels/tests/test_i2c_recovery.py": "e2afb0cad83325f1f65b1fd0ec191c05dcd8672a411db646aa90107638c0c6f3",
+      "tools/kernels/tests/test_i2c_target.py": "341bf9127dde005a37d210ef19e59bc504142a43d89d4b0876df2d0280622475",
+      "tools/kernels/tests/test_i2c_target_eeprom.py": "4c9847528389cccb0f66d2e3e663f7ff18e087efd8f58b89f9fb76a62690766e",
+      "tools/kernels/tests/test_i2s.py": "bc425b2c094c97a966a75dcc1d8af404bbeff8157835d25e7858217b06e35025",
+      "tools/kernels/tests/test_jtag.py": "c38572cf7b28412c3393a1488c5380cb28c62f2d0354158d8ea1b5d4ebf06f51",
+      "tools/kernels/tests/test_lin.py": "9e4078ce3afddcebf0f2bf7a09a03b258a0f0793193c6174e21f2326b4e2b051",
+      "tools/kernels/tests/test_metamorphic_loop.py": "ceb2a1d4b5306aa27f6fcf69685e1552895a799bbb60210e6ad40aa9f4b4cacb",
+      "tools/kernels/tests/test_metamorphic_perm.py": "07db4769d100dc1b23dc2d487e8dbe9e93f90a84da385cca0b0c13ea145ee35e",
+      "tools/kernels/tests/test_metamorphic_scale.py": "72a805ba374e8cc2269416f76fffc18cb0c4db481356dfac4a456b3c4f68ba59",
+      "tools/kernels/tests/test_metamorphic_tap.py": "03541d3d8a970fcfdbdba3d9717331e20a6b86ea80d58b726811452d5f98b336",
+      "tools/kernels/tests/test_onewire.py": "cad516c31715046bb4372fdf9fceb159d494735264e6c3d1d3acf21025e896fb",
+      "tools/kernels/tests/test_onewire_overdrive.py": "06d9f5e9edaa7bd42a9708e73a59577ef01a24c1f0268ef1ade49a8a9668d900",
+      "tools/kernels/tests/test_ps2.py": "17e815eeb4c8b42807c6996ac26038296a15fc0a6b9215c0c558ee7c7d134c42",
+      "tools/kernels/tests/test_ps2_framing.py": "f86dee14563b7bf9efffe0e7bcedeb870775e6ff325986340f9d776611ee359f",
+      "tools/kernels/tests/test_pulse_protocols.py": "cd996d895daea2770a10d250ba9d02eb0f16a51f0938d404c6151d8a0488e737",
+      "tools/kernels/tests/test_sigrok_ps2.py": "59d4ae2f80513dae9761cd57691fa0381cfbb5a2b7de6eef55809ebfd03468ee",
+      "tools/kernels/tests/test_sigrok_support.py": "de6f88b4289634c293ea28cb3ac7d99daf20da521b2bbfb25b85ca50a9032c5b",
+      "tools/kernels/tests/test_simple_protocols.py": "a010c6675c888815fc92b6ff5e1c2f0deb8db087c6c6bcd06121da767c99a7f0",
+      "tools/kernels/tests/test_smbus.py": "952c1de40e669d887dd98cf139c596a3276b99f67c85912066e154ddb1913397",
+      "tools/kernels/tests/test_spi_capture.py": "40f7839ee3ad6c0f976a5c4ee3c07210c6680460f67203a09ebbf976fb062f34",
+      "tools/kernels/tests/test_spi_controller.py": "08b269163255c8e678469b978152f22b0633fed350f3d49beea5b97ed5749793",
+      "tools/kernels/tests/test_spi_flash.py": "81defe52f74473b4080ecd353d649008224483bc6c031e2cad0b13085c75a44b",
+      "tools/kernels/tests/test_spi_target.py": "16725f1c33fe1cf0c3395ac38e3a9e3f762032e8271bb615883d04e74884b12a",
+      "tools/kernels/tests/test_swd.py": "276e9eae55c754986316c0cf0f4ee45202e17d25d7b774fea9fec5392051e024",
+      "tools/kernels/tests/test_uart.py": "b00fa20c4584bdd3fceaa4ec863994df06a2bbb6ece7a61fd552e9b996e31108",
+      "tools/kernels/tests/test_uart_bridge.py": "03acb5f3470294d09688f7a6a9f00dbd8e0a7342e411257a5f754973772cd303",
+      "tools/kernels/tests/test_usb_ls.py": "3f1a7f17b1cb4063b843c5620f962f28a9a8502e7a5dc7c8d867021e4170a529",
+      "tools/protomodels/__init__.py": "ae9a29232453796281f25baa669637f21be660eb74e009fd0156c7d085017c82",
+      "tools/protomodels/can.py": "be35144ae3f3cd6964ffa32fc92b098b80601c6a21e2c2547fb9e980fa202df5",
+      "tools/protomodels/dmx.py": "3aabb1372d355b2ba69a94d72682b43645d036d742c2d2c4b61c1a796a580a58",
+      "tools/protomodels/hdlc.py": "6e2cac6c9b8a88ffbe62bce7df8870fb9c537603972930a312f8c998c058b04d",
+      "tools/protomodels/i2c.py": "e899ec369f138e52aee4a15ed7dcc8e54d61687a46c7be91fa23b630cc515ae3",
+      "tools/protomodels/i2c_memory.py": "9b4a87173e25cf073c04a02c0d41d258b053db606acca3062d50d638896967b9",
+      "tools/protomodels/i2c_recovery.py": "464f32036fc33f3971bb62b3f453f67d6879fb10c8d4f1b7200c8691d7becd29",
+      "tools/protomodels/i2s.py": "eb8fc5b4f67d997bca48400a41eeffaec5772c0d50a6f41231af65d73db4ef77",
+      "tools/protomodels/jtag.py": "f77f1ecd626354dce2e2337c5418a6be0f02e3e9ed975dfcec6d55849783bb61",
+      "tools/protomodels/lin.py": "723bfe1b8973dda467dc34329c0ab73761a5c2f4acf6e478d766ba575e6406db",
+      "tools/protomodels/nec.py": "05ee91f30bb6afdd036a995ad398847a71d0381ecaf600b70fee383588c47c1d",
+      "tools/protomodels/onewire.py": "5c45854bfee614b3419045615274601fc4226b25bb6b1e9d88e6a2805eef4a06",
+      "tools/protomodels/onewire_overdrive.py": "a3d23cff05e160fef2d818cd3f6277e21c397c673228d660a75912988596f558",
+      "tools/protomodels/ps2.py": "218167d8a1e841520e60fcddb187aab9521269e9d77a44bfb380a35a1870d6a4",
+      "tools/protomodels/pulse.py": "9618feacb598c412a45fbe47a44faf2a9c4adeeb71736b09dcac576b27b7e253",
+      "tools/protomodels/smbus.py": "546dc169a463a791c428189fbd0a097c2001233b41544606e023852b4ffd43d4",
+      "tools/protomodels/spi.py": "d8ab44c707343d8c8aeeff9881638e37808fdc1406c899f347ab05908203b569",
+      "tools/protomodels/spi_flash.py": "0870a742881700cfe3f968aaf9dec918b7b43c5f8a2b5806e2ff6e7ce113c3ce",
+      "tools/protomodels/swd.py": "6b2109eeadeeacb8fb800691611a8a793a234fedc6475b8d6449e50a24e2f417",
+      "tools/protomodels/uart.py": "63ac6e327896aebae4da87269eed0de24660aae366167a2f4db9744dac86c267",
+      "tools/protomodels/usb.py": "601a9fecf37a57bae698116ac0cca6bc79e776b33bf16d4804000b560ad81058",
+      "tools/sigrok_support.py": "c6120a3147b425811e3bf3b38d88d3540e9544fff04026f45b74d10a360cf652",
+      "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+      "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+      "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+      "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+      "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+      "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+      "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+      "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+      "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+      "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+      "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+      "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+      "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+      "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+      "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+      "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+      "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+      "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+      "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+      "tools/tripsim/README.md": "88a43a03496dc28171fc3d1e4dc7121912830b767e5a25db3a5044fd25d88d74",
+      "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+      "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+      "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+      "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+      "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+      "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+      "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+      "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+      "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+      "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+      "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+      "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+      "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+      "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+      "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+      "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+      "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+      "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+      "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+      "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+    },
+    "selected_cases": 28,
+    "rtl_only_exclusions": [
+      [
+        "test_ack_path",
+        "test_ack_entry_path"
+      ]
+    ]
+  },
+  "functional_gate_level_only": true
+}

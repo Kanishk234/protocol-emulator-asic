@@ -1211,3 +1211,22 @@ validation; keep receipt hash/path checks and existing netlist/physical/four-mod
 checks. Added changed-receipt and rejected-source tests. Actual accepted8d2a95c3
 reference selects matching current receipts; RX worktree still rejects changed
 physical input.816 helper tests pass. No manifest or signoff gate weakened.
+
+
+#### First-NACK cover observations optimized away (December 11)
+
+Cloud48869622598 passes unbounded safety/four covers/both real controls. The
+independent decoder rejects absent expected_reply/memory_token/memory_load:
+cover mode removes assertions and then drops unused named native observations.
+Add keep attributes to observation wires/register only. No oracle, input,
+native functional logic or timing change. Fresh full run48871812591 pending;
+old solver result retained without independent acceptance. Reviewer14 tests
+reject wrong data/extra accesses/replies/stalled ready admission.830 helpers pass.
+
+#### Controller completed-before-address induction history (December 11)
+
+Induction48869010860 ERROR135s/basecase PASS starts matching A1 at phase2 with
+both done flags set and ACK unfinished. Added asserted static port config plus
+done/read->phase>=8 and ACK-finished history. No new assumptions/oracle/RTL
+change.816 helpers passed12.32s; new48871205442 pending. Failed source-bound
+receipt retained; no reset-reachable counterexample accepted.

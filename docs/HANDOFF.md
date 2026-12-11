@@ -33,10 +33,28 @@ Exact-netlist protocol replay48864973874 PASS22/22, independently reaggregated
 from all four raw XML/receipt shards with identical source/netlist/model/decoder
 identity. [Receipt](reports/phase4_fixed_protocol_replay_48864973874.json),
 [independent review](reports/phase4_fixed_protocol_replay_review_48864973874.json).
-Showcase replay48864979614 remains running (personalities shard only).
-Final combined-source100M lockstep refresh48866091242 is launched on7c75db9e. The strict qualification manifest
-remains unchanged; no freeze or new gate acceptance.
+Showcase replay48864979614 PASS28/28, independently reaggregated against raw
+XML/receipts and209 candidate software hashes.
+[Showcase receipt](reports/phase4_fixed_showcase_replay_48864979614.json).
+Final combined-source100M lockstep refresh48866091242 is queued on7c75db9e.
+Combined-fix branch is now published atd14ee188 with the accepted strict physical
+manifest (same hardware7c75db9e); strict verifier and repo_audit PASS.
+[Qualification receipt](reports/phase4_fixed_candidate_qualification.json).
+The RX-only research worktree keeps its older manifest and correctly rejects
+qualification. No freeze or new Phase4 exit gate acceptance.
 
+
+**Latest I2C:** native first-NACK48869622598 at a7f1e719 passes PDR18.069s,
+four covers17.064s and actual controls5.781s/147.052s. Independent review is
+blocked because cover optimization omitted three actual native observations;
+no component acceptance yet. Added keep attributes only, with unchanged
+assertions/input schedules/native logic, and prepared independent reviewer with
+14 refusal/admission tests. Fresh48871812591 at4b6ec022 is queued;830 helper
+tests pass22.32s. [Preserved solver result](reports/phase4_i2c_first_nack_attempt_48869622598.json).
+Controller48869010860 induction ERROR135s starts done/controller_done1 at
+matching address161 but phase2/ACK unfinished. Added asserted static native-port
+configuration and done/read endpoint phase history. No assumptions/oracle/RTL
+change. Fresh48871205442 at020d3f4b queued. [Failed trace](reports/phase4_i2c_controller_induction_48869010860.json).
 
 **Native first-NACK component now prepared:** cloud48869622598 at a7f1e719
 is queued. Actual compiled cold L1 gets CTRL/read/first NACK with arbitrary

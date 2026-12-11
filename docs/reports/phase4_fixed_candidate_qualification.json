@@ -1,0 +1,38 @@
+{
+  "qualified_branch": "fix/bs-flag-current",
+  "qualified_checkpoint": "d14ee188",
+  "physical_source_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "official_run": 48824673378,
+  "timing_run": 48864969178,
+  "protocol_run": 48864973874,
+  "showcase_run": 48864979614,
+  "manifest_sha256": "dba3a04f99baa9a1f74a4c0f844e93681a038b73ba30bb49c54abd285a821006",
+  "evidence": {
+    "official": {
+      "path": "docs/reports/phase4_fixed_official_green_48824673378.json",
+      "sha256": "a34154bdca6ec8e230aac29aaf963653cb7a40c795e98bf92aee2b07d2426e03"
+    },
+    "timing": {
+      "path": "docs/reports/phase4_fixed_timing_48824673378.json",
+      "sha256": "47dc175454abf2886d4f8b128ce2d314157ae944a3ace00b53ba962d1cdc1a21"
+    },
+    "protocols": {
+      "path": "docs/reports/phase4_fixed_protocol_replay_48864973874.json",
+      "sha256": "51aa98cd8f4244711f60147b3bcff64de05d14978e2160adcc97b816772f8c40"
+    },
+    "showcases": {
+      "path": "docs/reports/phase4_fixed_showcase_replay_48864979614.json",
+      "sha256": "9d3a29985afc61504b466e1cd2c90d553d4d365a929f9290d6f5c2a10e52edaa"
+    }
+  },
+  "physical_candidate_qualified": true,
+  "strict_validator_passed": true,
+  "repo_audit_passed": true,
+  "phase4_gate_complete": false,
+  "scope": "Exact combined RX/BITSYNC hardware candidate physical qualification only. Root RX research worktree is intentionally different and remains unqualified. Final I2C/coverage/100M/freeze CI/GDS/release still required.",
+  "qualification_checkpoint_changes_hardware_or_policy": false,
+  "qualified_hardware_fixes": [
+    "RX event/sample phase reset",
+    "BITSYNC maximum-run flag detection"
+  ]
+}

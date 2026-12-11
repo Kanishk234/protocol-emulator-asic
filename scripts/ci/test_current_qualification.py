@@ -9,7 +9,9 @@ import pytest
 
 from verify_integrated_candidate import CURRENT_MANIFEST, MANIFEST, verify, verify_current_evidence, verify_signoff_config
 
-ROOT=Path(__file__).resolve().parents[2]
+from qualification_test_fixture import qualified_test_root
+
+ROOT=qualified_test_root()
 
 
 def write_json(path,row):

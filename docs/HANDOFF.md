@@ -38,7 +38,7 @@ The published verification checkpoint is `9be3f8cf`; physical source remains
 is building; do not launch a duplicate. Its strict repo-audit rejects the
 changed RX as expected. Helper tests are now separated into an independent
 job with immutable positive qualification fixtures; 715 passed at the published
-checkpoint, and 717 pass with both research preparation tests.
+checkpoint, and 733 pass with the followup reviewer/deadline preparation tests.
 The audit itself is unchanged. Twelve fractional CLK capacity/backpressure
 cases pass on current full/lean sources and both simulators; see
 `reports/phase4_clock_boundaries.json`. No historical toggle union is updated.
@@ -106,17 +106,23 @@ remain separate obligations. UART/SPI have scoped accepted results; the I2C
 integration gate is still substantial work, with no reliable completion date.
 Plan for multiple focused workdays, not a few remaining solver hours.
 
-A second independent component attempt, `scripts/formal_i2c_read_followup.py`,
-now extends native L1 from one read to a queued ACK, second FF reply/cache
-advance, and NACK return to M_IDLE. Its input head remains pending until actual
-native take; only the initial CTRL/direction retain proved immediate service.
-Covers require the ACK actually wait while the native routine is busy, both
-held/released final output, fourteen ordered SRAM accesses and pointer/cache
-return checks. The separate cloud `i2c-read-followup` workflow runs safety,
-covers and two real fault controls. No local solver is launched. Preparation
-and native RTL frontend checks pass; solver/independent review remain pending.
-This supplied-token/read-only-SRAM component is not actual wire ACK delivery,
-arbitrary memory contents, writes/recovery or complete L5b.
+The native queued-read component is now accepted under its stated premises:
+cloud [48722024561](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48722024561)
+passes safety, both covers and bad-return/increment controls. Independent review
+checks two actual FF replies, fourteen one-clock SRAM returns, ACK held during
+routine activity, and NACK return to M_IDLE with pointer2/cacheFF/PC304.
+Read [the result and limits](reports/PHASE4_I2C_READ_FOLLOWUP.md).
+This is a supplied-token/read-only-memory component, not wire ACK delivery or
+whole I2C. The new checker has fifteen negative/positive format/semantic tests.
+
+A separate `i2c-cache-deadline` cloud attempt now asks for actual native return
+within forty observed clocks of each consumed read request. It retains every
+underlying queued-read assertion/assumption and adds a saturating progress timer;
+a new request cannot erase an unfinished old obligation. Covers require both
+returns and queued ACK. Too-short-budget and starved-grant controls must fail.
+The native followup covers measured31/32 clocks; those finite measurements do
+not establish this bound. Preparation checks pass; no deadline theorem is yet
+accepted. This targets the service-time premise while full wire/L1 PDR runs.
 
 ## Current physical checkpoint (latest)
 

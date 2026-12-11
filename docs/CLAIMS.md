@@ -821,3 +821,14 @@ checked; fresh `tripc` reports match all three SPI program variants. The
 apply to RX candidate62bd4bf4. Overall formal CI still fails its stale cold-I2C
 parent checks. These passes are not full L5b, 100M revalidation, physical signoff
 or a freeze, and do not qualify the separate BITSYNC candidate.
+
+
+Current native memory-lane followup: [cloud48722024561](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48722024561)
+passes unbounded-time safety for cold supplied CTRL/read/ACK/NACK tokens, two FF
+replies and cache advances, then NACK return to M_IDLE. Independent source-bound
+covers verify actual busy-time ACK queueing, fourteen one-clock SRAM returns,
+response sequence/payloads and pointer2/cacheFF/PC304; two real fault controls
+fail. [Acceptance and limits](reports/PHASE4_I2C_READ_FOLLOWUP.md) retain
+read-only initial memory/four-clock grant/output-release premises. Not arbitrary
+transactions, memory payloads, wire delivery, writes/recovery, a deadline or full
+L5b. A separate40-clock service-bound attempt is unaccepted pending proof.

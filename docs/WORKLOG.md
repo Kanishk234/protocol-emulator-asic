@@ -2482,3 +2482,27 @@ transactions/writes/recovery and compiler reconciliation.
 
 All717 maintained helper tests pass in8.10s; diff checks pass. Physical inputs
 and protected workflow jobs remain unchanged.
+
+
+### December 10 — queued-read proof passes; native service deadline next
+
+Cloud48722024561 at7fb58155 passes native compiled-L1 queued ACK/second reply/
+NACK safety59.243s, covers141.887s and real bad-return/increment FAIL/VCD
+7.131/67.921s. Downloaded raw artifact without replacing local evidence;
+independent review validates two actual FF responses, fourteen ordered one-clock
+SRAM returns, busy-time queued ACK and final pointer2/cacheFF/M_IDLE/PC304.
+Fifteen reviewer tests pass, including used-bit unknown handling, consumed-head
+progression, corrupt returns and unfinished endpoints. Saved raw receipt and
+separate accepted component review; raw pending-review metadata is preserved.
+No actual wire delivery, writes/recovery or whole-L5b acceptance is inferred.
+
+Prepared the next independent timing obligation: actual return within40 observed
+clocks after each accepted read token. Existing native graph/assertions remain;
+a saturating timer cannot wrap, and a new request cannot erase unfinished work.
+Both covers require two returns; too-short-bound and starved-grant controls must
+produce real failures. Finite covers show31/32 clocks but are not a worst-case
+proof. Dedicated cloud job prepared; no local solver/physical run launched.
+All733 maintained helper tests pass in7.83s. GDS and the first full wire/native-L1
+PDR attempt remain running at last check. No gate ticked. Next: inspect those
+results, independently review the service deadline, then connect the actual
+wire/fabric timing and proceed to writes/recovery/compiler composition.

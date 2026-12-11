@@ -52,6 +52,12 @@ def prepare(folder):
         ".in_head({(pending ? token : unavailable_heads[35:18]),unavailable_heads[17:0]})")
     s=replace_once(s,'wire complete=stage==2 && reads==7 && debug_state==7 && !debug_flags[3];',
         'wire complete=stage==3 && reads==7 && debug_state==0 && !debug_flags[3];')
+    # Covers must retain the native reply/load observations for independent
+    # decoding, even when assertions are removed by cover-mode optimization.
+    s=replace_once(s,'reg due=0,expected_reply=0;', '(* keep *) reg due=0,expected_reply=0;')
+    s=replace_once(s,'wire [1:0] memory_take,memory_valid,memory_seq,memory_load;',
+        '(* keep *) wire [1:0] memory_take,memory_valid,memory_seq,memory_load;')
+    s=replace_once(s,'wire [35:0] memory_token;', '(* keep *) wire [35:0] memory_token;')
     s=replace_once(s,'endmodule',NATIVE+PROPERTY+'\nendmodule')
     for released in ['!release_mask[0]','release_mask[0]']:
         s=replace_once(s,f'cover(complete && {released});',

@@ -38,15 +38,21 @@ Matching40 and48 is not composition: native-L1 interface refinement, later
 wire controller traffic, writes/recovery/warm transactions and compiler-report
 comparison remain. Both aggregate compiler-composition flags remain false.
 
-**New composition work:** `scripts/formal_i2c_memory_refinement.py` compares
-actual compiled L1 against the exact producer boundary extracted from the
-accepted wire proof. It asserts identical input takes, output load/valid/sequence
-and active payload for a cold CTRL/read pair and no later input; later boundary
-responses are fixed to zero, an admissible choice of its overapproximation.
-Native routine/SRAM assertions are retained, with a40-clock actual-return bound.
-Preparation and Yosys report zero problems. Covers retain actual cache/return
-and held/released alternatives; wrong-word/blocked-take controls must fail.
-This research is unaccepted pending solver/cover/control/independent review.
+**New accepted composition component:**
+[48828449246](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48828449246)
+at `3533ecb5` passes unbounded native-L1 versus exact wire-boundary refinement,
+both covers and both actual fault controls. Independent review checks actual
+takes, first response timing, seven SRAM returns and pointer1/cacheFF/M_WAIT/
+PC304; both covers return in31 observed clocks. Read
+[scope and remaining cut obligations](reports/PHASE4_I2C_MEMORY_REFINEMENT.md).
+
+The next focused runner is `scripts/formal_i2c_cold_interface.py`: broader native
+refinement with arbitrary unavailable input heads and a proved equality between
+actual reset/time low bits and rotation, plus actual wire absence of L1.I0 input
+and >=2-clock CTRL/read spacing. Existing assertions remain; all new premises
+are assertions. Positive covers and actual wrong-word/erased-gap controls are
+required. Prepared/Yosys native frontend has zero problems. This new research
+remains unaccepted pending cloud results/review and checked cut mapping.
 No whole-I2C or aggregate compiler flag changes.
 
 **Running independent I2C work:** corrected native write/page-wrap
@@ -65,7 +71,7 @@ logs/status/VCDs and native functional text were checked against that branch;
 [receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
 Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
 identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
-claim. Root helpers **761 pass**; repo-audit correctly rejects unqualified RX.
+claim. Root helpers **775 pass**; repo-audit correctly rejects unqualified RX.
 Historical coverage/100M receipts keep their old source scope and need final
 fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 

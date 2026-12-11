@@ -2660,3 +2660,34 @@ checks and upload-path regression pass; preparation/Yosys reports zero problems.
 No native RTL/config/official job change, no theorem accepted or gate ticked.
 Next: cloud refinement and write review, inspect GDS result and only then act
 on measured physical failures without cancelling its current hardware run.
+
+
+## 2026-12-11: native boundary refinement accepted; finish cut premises next
+
+Cloud48828449246 at3533ecb5 passes PDR18.170s, covers9.642s and real wrong-word/
+blocked-take FAIL/VCD4.779/4.427s. Downloaded full inputs/logs/witnesses and
+independently checked hashes, two actual input takes, two-clock first response,
+seven one-clock SRAM returns and pointer1/cacheFF/M_WAIT/PC304. Both native
+returns take31 clocks; held/released alternatives are checked at actual cover
+after the first completed return. Eight reviewer tests pass, including timing,
+late return, SRAM corruption, fake completion and release-at-cover distinction.
+Boundary-only unused cover wires are not used as invented waveform evidence.
+Raw pending-review metadata stays intact; separate acceptance receipt saved.
+
+Prepared next cold-interface cut checks: arbitrary heads on unavailable native
+ports, actual time/grant phase equality, absent real L1.I0 input and >=2-clock
+CTRL/read spacing. Existing native/wire oracles remain; new premises are
+assertions, including START-history relations for induction. Both positive
+covers and wrong-word/erased-gap real controls required. Native frontend zero
+problems; all775 helper tests pass. No whole-L5b/composed compiler flag claimed.
+
+Preserved active write48826202694 and GDS48824673378. Cancelled five more
+superseded generic CI copies on unchanged hardware/workflows, freeing runners
+for focused research. No current dedicated proof/GDS was cancelled. Inspected
+earlier actual OD-to-fabric path; prepared only an unadopted owner-mux OR
+candidate. Local combinational SAT proves all NU4 owner/selector/level/OE cases,
+including invalid/unattached/A-N collisions; lost-A-priority control has actual
+FAIL/VCD. Production RTL/config untouched, no timing gain measured. Candidate
+is a fallback only after current GDS result, not justification for another run.
+Phase4 remains3/9. Next: review cold-cut/write cloud results and measured GDS,
+then connect the checked interface contracts before any stronger program claim.

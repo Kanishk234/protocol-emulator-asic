@@ -851,3 +851,13 @@ first-byte completion, monotone release and48-clock observer window; native
 wire/owners cover and real mutation failures are independently checked.
 The finite cover's81 clocks do not replace the theorem. Actual native-L1
 interface refinement and whole-I2C/L5b remain open; both aggregate flags false.
+
+
+Cloud48828449246 supplies independently reviewed
+[cold native memory-boundary refinement](reports/PHASE4_I2C_MEMORY_REFINEMENT.md):
+unbounded equality of takes/load/valid/sequence/active payload and actual native
+return within40 clocks under the supplied cold-token/read-only SRAM/grant/release
+premises. Native covers check seven SRAM returns and pointer1/cacheFF/M_WAIT;
+real boundary-word/take controls fail. This is not yet full native-wire
+composition; unavailable-head/clock/input-spacing cut premises and later
+transactions/write/recovery remain separate. Both aggregate flags stay false.

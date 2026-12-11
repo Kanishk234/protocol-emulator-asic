@@ -1,0 +1,26 @@
+{
+  "source_sha256": {
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "scripts/formal_pad_mux_candidate.py": "3e67cdb51d2177af64e4e1cb946068d34a8948016503d08bbc8f209e8340582b"
+  },
+  "candidate_sha256": "feeb7465dce84ddecc10392c19033e9958eed9f03cdc3f618d95e15a96612099",
+  "patch_sha256": "8faf532290f4a2f1d5d1337f4a4e9903be426ee3243a7ecdfaf3f3c8a8f55d5b",
+  "yosys_version": "Yosys 0.66+179 (git sha1 e74db6dea, Release, Clang /usr/bin/clang++ 18.1.8)",
+  "checks": {
+    "equivalence": {
+      "status": "PASS",
+      "log_sha256": "a6e90f7d5c20990047fe1003910fa624bdaf8da387ace33f497708d7add1f202",
+      "source_sha256": "8b6a042c370aa4b9eff95792c1c5b6361eabd9f55b1e1ca7dec03bf10815ae4b",
+      "witness_sha256": null
+    },
+    "lost_a_priority": {
+      "status": "FAIL",
+      "log_sha256": "07426594a0a727f2c59b9fdca60f42305c838ba7d5a3cf3bbedaf7ee3d7a63a7",
+      "source_sha256": "f1d791316d1494f066c67eae1fded1218d45508f181528bd3f42eecdbfff2e1c",
+      "witness_sha256": "e82deffe53ddaf2ce0f4f95d7f3d7fee78d7cdab05dfa15469143f110fffc3ae"
+    }
+  },
+  "production_rtl_unchanged": true,
+  "scope": "Combinational mux equivalence for NU=4, all owner bits/pin selectors/levels/enables, including unattached/invalid owners and A/N collisions. Common unchanged owner storage/write/reset logic is outside this combinational cut. Scratch OR-of-qualified-owner contributions instead of priority between mutually exclusive owners. No timing/area/routing improvement measured, no adoption or physical qualification.",
+  "phase4_gate_complete": false
+}

@@ -1,0 +1,18 @@
+--- a/src/trw_pins.v
++++ b/src/trw_pins.v
+@@ -59,11 +59,11 @@
+             for (u = 0; u < NU; u = u + 1)
+                 if ({29'd0, own[3*i +: 3]} == u) begin
+                     if ({27'd0, pin_a[5*u +: 5]} == i + 8) begin
+-                        pad_out[i] = a_out[u];
+-                        pad_oe[i]  = a_oe[u];
++                        pad_out[i] = pad_out[i] | a_out[u];
++                        pad_oe[i]  = pad_oe[i] | a_oe[u];
+                     end else if ({27'd0, pin_n[5*u +: 5]} == i + 8) begin
+-                        pad_out[i] = n_out[u];
+-                        pad_oe[i]  = n_oe[u];
++                        pad_out[i] = pad_out[i] | n_out[u];
++                        pad_oe[i]  = pad_oe[i] | n_oe[u];
+                     end
+                 end
+     end

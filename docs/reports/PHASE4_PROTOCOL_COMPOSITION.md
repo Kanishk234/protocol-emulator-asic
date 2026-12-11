@@ -1,5 +1,15 @@
 # Native protocol composition progress
 
+Newest accepted milestone: [controller ACK/NACK delivery](PHASE4_I2C_CONTROLLER_RESPONSE.md)
+48871205442 and [native first-NACK completion](PHASE4_I2C_FIRST_NACK.md)
+48871812591 independently pass unbounded safety, covers and actual controls.
+The former uses a cold reduced-L1 boundary; the latter supplied native inputs.
+Actual native-L1/controller and extended service-window integration is now
+implemented in separate research graphs, not yet accepted. Both aggregate
+compiler flags remain false; full L5b and Phase4 coverage gates remain open.
+Older pending status paragraphs below retain historical source/date scope.
+
+
 Newest checkpoint: [native wait/readiness](PHASE4_I2C_READ_READY.md) is accepted;
 controller wire ACK/NACK remains unaccepted pending unbounded induction in
 48867733247. Older finite checks/controls do not replace this obligation. Actual

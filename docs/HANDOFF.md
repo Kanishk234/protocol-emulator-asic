@@ -44,6 +44,29 @@ The RX-only research worktree keeps its older manifest and correctly rejects
 qualification. No freeze or new Phase4 exit gate acceptance.
 
 
+**I2C milestone now accepted:** controller48871205442 at020d3f4b passes
+unbounded induction27s, both covers70s and two actual controls101/105s.
+Exact-stage recovery and independent wire/native/owner review accept actual
+ACK0/NACK1 delivery within20 clocks (covers5 clocks), under its cold reduced
+L1 boundary. [Accepted scope](reports/PHASE4_I2C_CONTROLLER_RESPONSE.md).
+Native first-NACK48871812591 at4b6ec022 also passes independent review:
+PDR16.906s/four covers16.754s/controls4.774/130.784s, actual seven reads/one FF
+reply/three takes/M_IDLE return and output-independent ready admission.
+[Accepted scope](reports/PHASE4_I2C_FIRST_NACK.md). Older pending entries below
+are superseded by these exact source-bound acceptances.
+
+**Next integration implemented:** new actual compiled-L1/SRAM/controller-wire
+graph is cloud48873578923 at7c58fcb4. No supplied memory output/take remains;
+all earlier wire/data assertions retained, actual native ACK->M_ADVANCE and
+NACK->M_IDLE endpoints required. Original cut's no-later-reply invariant ends
+at controller take, allowing real native ACK EXEC afterward; no input premise
+added. Two graph/oracle-preservation tests and Yosys frontend pass. Separate
+controller-window source now asserts exact CTRL/read spacing, no intervening
+inputs,48 service clocks and actual release on the extended response schedule.
+This will connect readiness lemmas through checked interfaces, rather than
+matching timing numbers alone. New tests/frontend valid;833 helpers pass13.01s.
+Both integration obligations need real cloud results/review; no whole-L5b claim.
+
 **Latest I2C:** native first-NACK48869622598 at a7f1e719 passes PDR18.069s,
 four covers17.064s and actual controls5.781s/147.052s. Independent review is
 blocked because cover optimization omitted three actual native observations;

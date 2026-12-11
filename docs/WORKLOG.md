@@ -3032,3 +3032,35 @@ logic/assertions/inputs. Old solver receipt retained explicitly provisional.
 Fresh coverage runs; final-source100M refresh queued. Next: review fresh native
 NACK traces/controls, resolve controller induction, continue later I2C/native
 memory/wire composition and inspect coverage/100M campaign results.
+
+
+### Two I2C obligations accepted; actual L1/controller and cut-window graphs implemented
+
+Controller48871205442 at020d3f4b now passes unbounded SMT induction27s,
+covers70s and real controls101s/105s. Recovered exact matching witness/induction/
+control checkpoints with --assemble (config/source/log/status fingerprints;
+no new solver), then independently decoded actual address/ACK/FF/controller
+wire, RX->L0->memory packets and owner mux. ACK0/NACK1 covers deliver5 clocks;
+unbounded requirement remains20. Reduced cold L1 boundary retained, not whole
+native-L1 composition. All earlier failed/ERROR receipts preserved.
+
+Native first-NACK48871812591 at4b6ec022 passes PDR16.906s/four covers16.754s/
+actual controls4.774s/130.784s. Independently verified retained native observations,
+seven SRAM returns/one reply/three takes/idle return and distinct queued/late,
+held/released alternatives. Prior missing-observation attempt not relabelled.
+Committed accepted solver/review receipts and precise scope reports. No full
+L5b/compiler flag or exit gate changed.
+
+Implemented real compiled-L1/SRAM/controller-wire graph; no supplied memory
+output/take, preserved original wire/data oracles, actual NACK->idle/ACK->advance
+state required. Two tests guard real functional connections/identical native
+sources and unchanged assertions; frontend passes. Published7c58fcb4;
+four-stage cloud48873578923 queued. New extended controller-window graph also
+prepared: asserts CTRL/read spacing, absent intervening inputs,48-clock service
+and release on actual controller delivery; preserves all old oracles/no new
+assumptions. Frontend/shell and preservation test pass;833 helpers13.01s.
+Next publish/run this window graph, review actual-native integration results,
+then discharge the readiness cut mapping and advance later wire transactions.
+Coverage continues; final-source100M queued; physical qualification already
+published on combined branch. Phase4 still3/9; these are substantive subproof
+closures, not a whole-program acceptance shortcut.

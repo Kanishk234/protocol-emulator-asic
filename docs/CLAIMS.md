@@ -892,3 +892,14 @@ Whole wire/later-transaction/compiler composition remains open. Official GDS
 [48824673378](reports/PHASE4_FIXED_OFFICIAL_GDS_48824673378.md) passes all four
 jobs on combined-fix7c75db9e; extracted functional margin and extended replay
 remain pending. This is not freeze qualification or silicon evidence.
+
+
+Controller ACK/NACK delivery through actual synchronized RX/compiled L0/fabric/
+owners is accepted under the named cold reduced-L1 boundary: unbounded induction,
+two independently decoded covers and two actual fault controls in48871205442.
+[Precise scope](reports/PHASE4_I2C_CONTROLLER_RESPONSE.md). Native first-read
+NACK completion/no extra memory or reply is independently accepted in48871812591
+under its cold/supplied-input/read-only/grant/release premises;
+[scope](reports/PHASE4_I2C_FIRST_NACK.md). These are separate accepted obligations,
+not whole I2C or actual native-L1 controller integration. New actual-L1 and
+extended service-window graphs are research until their full evidence passes.

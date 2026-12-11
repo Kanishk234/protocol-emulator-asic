@@ -61,20 +61,23 @@ are decoded. Read [scope and provenance](reports/PHASE4_I2C_WRITE_BYTE.md).
 This is supplied-token, single-write/initial-memory evidence, not wire writes
 or STOP/recovery. The earlier timeout stays preserved as unaccepted.
 
-**Next active research:** `scripts/formal_i2c_controller_response.py` extends
-the native RX/L0/fabric/guard/owner context through the controller's ninth ACK/
-NACK clock and actual memory-I1 delivery, asking for a20-clock bound after
-controller sampling. Old assertions retain their first-byte endpoint scope;
-all eight FF data samples and target release remain checked. The old SDA=1
-low-tail driver restriction becomes SDA=controller-bit with bus agreement,
-allowing legal low-phase controller setup. This is a new stimulus domain,
-not a claimed pass of the older no-controller theorem. No RTL or protocol
-spec changes. Both controller values, actual captured input payload and real
-wrong-bit/blocked-delivery controls are required. Preparation/frontend has zero
-problems; cloud run48834323721 is active and remains unaccepted. An independent decoder
-and11 positive/negative tests are prepared for actual wire framing, address ACK
-hold, FF samples, controller RX/lane/memory payload/order and20-clock delivery. Later actual native-L1 response/
-warm-state integration still needs proof. Helpers798 pass.
+**Controller response continuation:** run48834323721 at5f6b9f0e timed out
+in ABC PDR at1800.032s, before covers/controls. No completed safety result or
+reset-reachable counterexample is accepted; partial output progress is not
+aggregate proof. [Preserved source-bound attempt](reports/phase4_i2c_controller_attempt_48834323721.json).
+The next revision adds asserted native history after first-byte completion:
+RX frame/producer and synchronized pad history, L0 pipeline/action/token/state,
+static fabric/guard state and clock-to-delivery milestones. Observation-only
+ports are reversible and native functional text is unchanged. No assumption
+is added, and all old output/data assertions remain. Four independent cloud
+stages check reachability, fixed-schedule250-clock diagnostic BMC, unbounded
+32-step induction and real fault controls. Only complete unbounded induction,
+both decoded covers and real controls can assemble into accepted evidence.
+`--assemble` only recovers exact matching checkpoints and stage source manifests;
+it never starts a solver or treats diagnostic BMC as unbounded proof.
+The independent controller decoder remains prepared;799 helpers pass.
+This is still unaccepted controller research. Later native-L1 readiness/
+queued response/warm/write/recovery integration remains open.
 
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
@@ -83,7 +86,7 @@ logs/status/VCDs and native functional text were checked against that branch;
 [receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
 Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
 identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
-claim. Root helpers **798 pass**; repo-audit correctly rejects unqualified RX.
+claim. Root helpers **799 pass**; repo-audit correctly rejects unqualified RX.
 Historical coverage/100M receipts keep their old source scope and need final
 fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 

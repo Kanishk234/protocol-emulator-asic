@@ -2780,3 +2780,31 @@ RTL/config/signoff change. Next: inspect controller solver/covers/controls,
 connect native wait/readiness and queued response, then later/warm/write/recovery
 and final-source coverage/CI qualification. Preserve active GDS; only after its
 result decide whether the formally equivalent, unadopted timing fallback is needed.
+
+
+## 2026-12-11: controller timeout diagnosed; stage the strengthened proof
+
+Actual cloud48834323721 at5f6b9f0e timed out in ABC PDR1800.032s. No aggregate
+proof or reset-reachable counterexample accepted; covers and controls had not
+run. Downloaded raw artifacts, checked source hashes against that revision and
+saved exact source/config/log/timeout receipt. Did not repeat unchanged PDR or
+infer a hardware defect from partial-output progress.
+
+Added asserted suffix invariants relating actual RX frame/producer/history,
+L0 state/action/pipeline/outputs, fabric consumers/releases, guard state and
+controller timing milestones. Read-only sync/pin history ports are reversible;
+all original functional text and prior assertions retained. No new assumptions.
+Source/extraction tests and Yosys frontend pass. Updated separate research
+workflow to independent witness,250-clock fixed-schedule diagnostic, unbounded
+induction and fault-control jobs, retaining artifacts even if another fails.
+Fail-closed assembly requires exact stage source/config/snapshot matches and
+completed unbounded induction; BMC/cover/timeout alone cannot count as safety.
+All799 helpers pass in9.21s; no RTL/config/official workflow/signoff change.
+
+Physical GDS48824673378 still builds unchanged7c75db9e at last check; closure
+is not established. Earlier RX-only setup failure remains historical evidence,
+not a reason to cancel the current run or adopt a timing fallback prematurely.
+No Phase4 gate ticked. Next: inspect each new stage's actual traces/logs, fix
+any reachable issue or missing induction invariant, independently decode the
+controller path and connect native queued-read readiness; inspect final GDS
+setup/hold/DRC/LVS/precheck/gate-replay before qualification.

@@ -1134,3 +1134,14 @@ directory from its AST and checks its workflow upload path: it failed for both
 wrong paths before the fix and passes for all four research workflows after.
 The corrected deadline job must rerun to retain actual logs/inputs/witnesses;
 console PASS alone does not replace missing artifacts. No RTL change.
+
+
+### December 11: current-source P27 flag correction adopted on candidate branch
+
+The reproduced STUFF_N15 pending flag/abort vs stuffing defect is corrected
+on `fix/bs-flag-current` by excluding f6 from s_due. Full-only width/order
+regression now runs by default; full78/lean72 pass on both simulators.
+Native pending-decision proof/covers and two actual mutation failures were
+previously established on identical candidate RTL; fresh src-bound proof
+is added to own CI. See reports/PHASE4_BS_FLAG_ADOPTION.md. Physical and
+whole-source integration acceptance remain separate and pending.

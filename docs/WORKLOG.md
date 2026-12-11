@@ -2564,3 +2564,22 @@ rerun in cloud; adopt independently reproduced BITSYNC flag correction on a
 separate branch for fresh qualification while root I2C work continues.
 Formal/functional/unit/lint/docs/test at318219b6 pass; repo-audit still rejects
 unqualified RX. Phase4 remains3/9; no raw logs committed.
+
+
+## 2026-12-11: adopt confirmed BITSYNC fix on isolated qualification branch
+
+Created fix/bs-flag-current worktree from effdb1c4. Only hardware delta is
+!f6 in generic s_due, the previously reproduced P27 STUFF_N15 flag defect.
+Adopted RTL exactly matches the isolated tested candidate. Added full-only
+flag regression to default pin suite; lean does not count disabled features.
+Fresh Icarus/OSS Verilator full78/lean72 all pass (300 function results),
+and742 helpers pass. Initial Verilator invocation found system5.020 below
+cocotb minimum; reran explicitly with OSS Verilator, preserving system Icarus
+first on PATH. Own formal workflow now checks adopted native flag source and
+retains its proof/covers/control outputs. No official job/config/SDC changes.
+
+Next: publish branch for official cloud hardening, inspect actual setup and
+routing results, and refresh affected whole-source proof/coverage chains.
+Primary RX-only worktree continues I2C service-window induction research.
+No gate ticked; combined source remains unqualified. Never treat isolated
+L1 component proofs as the missing wire/memory composition.

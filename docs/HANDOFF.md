@@ -1,5 +1,23 @@
 # TRIPWIRE handoff — December 11, 2026
 
+## Active combined-fix qualification branch
+
+This worktree is `fix/bs-flag-current` at `/tmp/tripwire-bs-flag-current`.
+The primary `/home/younix/protocol-emulator-asic` worktree remains on
+`fix/rx-phase-reset-current` for source-stable I2C research; do not confuse them.
+The BITSYNC flag fix is now adopted here: `s_due` excludes pending `f6`.
+It is the only hardware delta from the measured RX-only setup failure.
+Fresh full/lean suites pass 78/72 functions on each Icarus and OSS Verilator;
+742 helper tests pass. Read [adoption evidence](reports/PHASE4_BS_FLAG_ADOPTION.md).
+Own formal CI now runs the native flag safety/covers/real controls on `src/`.
+Official workflow jobs, physical config, constraints and qualification manifest
+are unchanged. A fresh official cloud GDS is required, not yet accepted.
+
+Full-source proof/coverage receipts below remain scoped to their older inputs.
+The changed BS file invalidates matching source-bound chains until actual
+refresh; do not rewrite receipt hashes or call aggregate formal CI green.
+Native L1-only deadline/followup inputs are unchanged. No gate ticked.
+
 ## Latest checked results — December 11
 
 Published verification head: `318219b6`, branch `fix/rx-phase-reset-current`.

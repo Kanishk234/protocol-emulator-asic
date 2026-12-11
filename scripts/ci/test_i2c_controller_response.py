@@ -17,10 +17,12 @@ def test_controller_suffix_preserves_prior_assertions_and_legal_low_tail(tmp_pat
         assert 'assert('+expression+');' in text
     assert 'assert(raw_sda && read_samples<8);' in text
     assert 'wire prefix_running=active && !done;' in text
+    assert 'wire running=active && !controller_done && (!done || is_read);' in text
     assert '.live(running)' in text and '.run(running)' in text
     assert 'phase>=8 ? controller_bit' in text
     assert '8: phase<=9;' in text and '9: phase<=10;' in text
     assert 'assert(controller_age<=20);' in SUFFIX and 'assume(' not in SUFFIX
+    assert 'if(active) assert(phase<=10 && age<=limit);' in SUFFIX
 
 
 def test_controller_faults_target_actual_delivery(tmp_path):

@@ -51,6 +51,7 @@ INVARIANTS='''
             assert(observed_tx==30'h00f00ff0);
             assert(observed_frame==(controller_rx_seen ? 23'd0 : 23'h200000));
             assert(guard_seen && guard_age==20 && guard_lows==9 && guard_level && guard_oe && !guard_take);
+            assert(guard_state[39:5]==0 && guard_state[2:0]==0);
             assert(input_history[5:4]=={2{controller_bit}} && input_history[1:0]==3);
             assert(synced_s1[0]==controller_bit && synced[0]==controller_bit);
             assert(input_history[3]==synced[1]);
@@ -103,6 +104,7 @@ SUFFIX='''
     reg [17:0] received_controller=0;
     reg controller_wait=0;
     reg [5:0] controller_age=0;
+    always @(posedge clk) if(active) assert(phase<=10 && age<=limit);
     always @(posedge clk) begin
         if(!active) begin
             controller_done<=0;controller_rx_seen<=0;controller_lane_seen<=0;
@@ -149,10 +151,10 @@ def prepare(folder):
     s=replace_once(s,'    reg done=0;', '''    reg done=0;
     reg controller_done=0;
     (* anyconst *) reg controller_bit;
-    wire running=active && !controller_done;''')
+    wire running=active && !controller_done && (!done || is_read);''')
     for old,new in [('.live(prefix_running)','.live(running)'),('.run(prefix_running)','.run(running)'),
         ('assign memory_take={prefix_running && available[3]', 'assign memory_take={running && available[3]'),
-        ('        else if(!done) begin\n            if(age<limit)', '        else if(!controller_done) begin\n            if(age<limit)'),
+        ('        else if(!done) begin\n            if(age<limit)', '        else if(running) begin\n            if(age<limit)'),
         ('advance && age>=limit && phase<8','advance && age>=limit && phase<10'),
         ('phase!=2 && phase!=4 && phase!=6 && phase!=8;', 'phase!=2 && phase!=4 && phase!=6 && phase!=8 && phase!=10;'),
         ("wire master_sda=phase==0 || phase>=4 ? 1'b1 : phase==1 ? 1'b0 : address[7-bit_index];",
@@ -228,7 +230,11 @@ def main(prepare_only=False,stage='all',assemble=False):
         ('blocked_memory_take','assign memory_take={running && available[3]', 'assign memory_take={running && !done && available[3]')]:
         if stage not in ['all','controls']:continue
         fault=out/(name+'-source');shutil.copytree(folder,fault,dirs_exist_ok=True)
-        p=fault/'service.sv';p.write_text(replace_once(p.read_text(),old,new))
+        p=fault/'service.sv';text=replace_once(p.read_text(),old,new)
+        # Counterexample controls need one legal matching read, not every
+        # nonmatching/write address. Symbolic positive safety is unchanged.
+        text=replace_once(text,'(* anyconst *) reg [7:0] address;',f"wire [7:0] address=8'd{image['lanes']['L0']['k'][1]|1};")
+        p.write_text(text)
         p=fault/'proof.sby';c=p.read_text()
         c=replace_once(c,'proof: mode prove\nproof: depth 32','proof: mode bmc\nproof: depth 280')
         c=replace_once(c,'proof: read -formal -sv -I.','proof: read -formal -sv -DTRW_FIRST_ADDRESS_WITNESS -I.')

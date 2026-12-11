@@ -1230,3 +1230,22 @@ both done flags set and ACK unfinished. Added asserted static port config plus
 done/read->phase>=8 and ACK-finished history. No new assumptions/oracle/RTL
 change.816 helpers passed12.32s; new48871205442 pending. Failed source-bound
 receipt retained; no reset-reachable counterexample accepted.
+
+
+#### Fresh coverage lacked pinned capture fixtures (December 11)
+
+48868361169 runs55 chip tests:52 pass, three capture cases fail before stimulus
+with FileNotFoundError for pinned UART/I2C/SPI captures. New launcher omitted
+candidate/tools capture_replay --fetch, which the accepted showcase flow uses.
+Added that verified fetch before coverage; no skips/oracle/RTL changes. Fresh
+48892549945 required; partial counters/failures retained without acceptance.
+
+#### Actual-L1 write-prefix and extended START induction histories (December 11)
+
+Actual-native48873578923 passes covers/diagnostic/controls but induction ERROR478s
+starts write direction with L1 in a read routine, then halts with buffered RIR.
+Assert actual write-prefix M_PTR/initial-register/no-routine history. Window
+48874501168 ERROR96s invents read phase7/start_age3/input_gap0; assert original
+START saturation31 remains true from phase2 onward. Both basecases pass;
+no reset-reachable chip defect accepted from these induction errors. Original
+oracles/premises/RTL unchanged.844 helpers pass; new cloud stages required.

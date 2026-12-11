@@ -3064,3 +3064,34 @@ then discharge the readiness cut mapping and advance later wire transactions.
 Coverage continues; final-source100M queued; physical qualification already
 published on combined branch. Phase4 still3/9; these are substantive subproof
 closures, not a whole-program acceptance shortcut.
+
+
+### Real-L1 witness review, corrected induction histories and capture-fixture setup
+
+Independently decoded actual-native48873578923 two wire/controller covers:
+full START/A1/ACK/FF/controller traces, native packet/owner paths, exactly seven
+SRAM reads/returns, routine returned before controller, real ACK->M_ADVANCE6
+and NACK->M_IDLE0/pointer1/cacheFF/RPC304. Exact historical source Git objects
+and raw configs/log/status/snapshots/VCDs checked. Finite-only receipt records
+no unbounded acceptance. Added11 refusal/endpoint tests.
+
+Actual-native induction ERROR478s invents write direction with L1 read-routine
+state; added asserted matching-address/write-prefix initial M_PTR/no-memory
+history. Window ERROR96s loses START-age history after its original prefix
+checker ends; added asserted phase>=2 START age31. No assumptions/old oracles/
+RTL/physical settings changed. Preserved source-bound ERROR traces. Published
+1d26a7b6; fresh native48892549926 and window48892550034 queued/running.
+
+Fresh coverage48868361169 failed52/55: three pinned UART/I2C/SPI capture files
+missing before stimulus; all other chip tests pass. Added candidate's existing
+verified capture fetch to cloud launcher, without skips or changed expectations.
+Fresh48892549945 running; raw failed counters retained, no complete coverage
+claim. Full844 helpers PASS12.96s; diff check passes.100M refresh still queued.
+
+Explained that no additional reachable RTL bug requiring physical changes has
+been established, without promising all bugs found. Later native queued-read
+and page-write components already exist; current work connects their wire
+interfaces. After full I2C, still require complete L5b/compiler comparison,
+coverage/matrix closure, matching final-source verification, selected-revision
+CI/Basys3/GDS, freeze release/tag and Pages/viewer. Phase4 stays3/9. Next inspect
+corrected cloud stages, then continue subsequent wire data/write/recovery.

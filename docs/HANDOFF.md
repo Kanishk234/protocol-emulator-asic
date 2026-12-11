@@ -44,6 +44,24 @@ The RX-only research worktree keeps its older manifest and correctly rejects
 qualification. No freeze or new Phase4 exit gate acceptance.
 
 
+**Newest integration/campaign update:** actual-L1 wire48873578923 has two
+independently accepted finite covers: seven actual SRAM returns, real routine
+return before controller take, ACK->M_ADVANCE and NACK->M_IDLE. Fixed250-clock
+diagnostic and controls pass. [Finite scope](reports/PHASE4_I2C_NATIVE_CONTROLLER_FINITE.md).
+Induction ERROR478s invents write-direction read-routine history; added asserted
+actual write-prefix/M_PTR state. Extended window48874501168 ERROR96s loses
+START history (start_age3 at read phase7); added asserted retained start_age31
+from phase2 onward. No premise/oracle/RTL change. Fresh actual-native48892549926
+and window48892550034 run on1d26a7b6.844 helpers pass12.96s.
+
+Fresh coverage48868361169 is FAILED52/55: exactly three required capture inputs
+absent (FileNotFoundError), no selected skips or accepted complete percentage.
+Added candidate's pinned `capture_replay --fetch` before simulation; all55 tests
+remain required. Fresh48892549945 runs with fixtures; old raw counters retained.
+[Failure receipt](reports/phase4_fixed_coverage_attempt_48868361169.json).
+Final-source100M48866091242 still queued. No new hardware/GDS change indicated
+by these failures; no claim that every possible chip bug has been found.
+
 **I2C milestone now accepted:** controller48871205442 at020d3f4b passes
 unbounded induction27s, both covers70s and two actual controls101/105s.
 Exact-stage recovery and independent wire/native/owner review accept actual

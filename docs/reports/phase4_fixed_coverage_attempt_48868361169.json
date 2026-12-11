@@ -1,0 +1,44 @@
+{
+  "ci_run": 48868361169,
+  "source_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "cases": 55,
+  "passed": 52,
+  "failed": 3,
+  "skipped": 0,
+  "failures": [
+    {
+      "module": "test_capture_replay",
+      "name": "test_real_uart_capture",
+      "error": {
+        "error_type": "FileNotFoundError",
+        "error_msg": "[Errno 2] No such file or directory: '/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/build/captures/uart/hello_world/8n1/hello_world_8n1_115200.sr'"
+      }
+    },
+    {
+      "module": "test_capture_replay",
+      "name": "test_real_i2c_capture",
+      "error": {
+        "error_type": "FileNotFoundError",
+        "error_msg": "[Errno 2] No such file or directory: '/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/build/captures/i2c/nxp_pca9571/pca9571_simple.sr'"
+      }
+    },
+    {
+      "module": "test_capture_replay",
+      "name": "test_real_spi_capture",
+      "error": {
+        "error_type": "FileNotFoundError",
+        "error_msg": "[Errno 2] No such file or directory: '/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/candidate/build/captures/spi/cc1101/cc1101-command-strobe.sr'"
+      }
+    }
+  ],
+  "artifact_sha256": {
+    "chip.xml": "5d538777bbc06856d63c8b6c3731e20ed4815d6505cab61cad35d6a2a2b006bf",
+    "chip.log": "c5acc0c37851d3740e44a55711b14935090859ea8c14e47205f9984a4a3463c1",
+    "chip.dat": "4867bc551e69e7b0bf3c2417a46a90fce0616a87d5c3e8042e692cfb17d1d95b",
+    "inputs.json": "6ecfb3ee34f82fa4eacbbd355366f63783c9fc16ed6210f84ddd9629041ea173",
+    "blocks-inputs.json": "6ecfb3ee34f82fa4eacbbd355366f63783c9fc16ed6210f84ddd9629041ea173"
+  },
+  "coverage_accepted": false,
+  "phase4_gate_complete": false,
+  "scope": "Failed campaign: three required captures absent; no RTL failure indicated by these file-not-found errors. All tests remain required; fixed launcher fetches pinned captures before rerun. Partial counters retained, not relabelled as complete coverage."
+}

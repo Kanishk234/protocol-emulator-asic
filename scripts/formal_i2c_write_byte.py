@@ -5,11 +5,19 @@ Supplied tokens and a one-write SRAM shadow; not wire/recovery composition.
 """
 import argparse
 import json
+import os
 import shutil
 from formal_channels import ROOT,sha
 from formal_i2c_first_cached_reply import prepare as cached,RTL
 from formal_i2c_prefix_composition import configuration,replace_once
 from formal_task_checkpoint import run_checkpoint
+
+
+def narrow_mask_control(text):
+    # Restrict only this counterexample search to a legal mask-sensitive case.
+    # Pointer6 advances to7; the deliberately wrong mask6 instead retains6.
+    return replace_once(text,'endmodule',
+        "    always @* assume(pointer==8'd6 && write_byte==8'ha5 && publish);\nendmodule")
 
 
 def prepare(folder):
@@ -143,7 +151,10 @@ def main(prepare_only=False):
         'scripts/formal_task_checkpoint.py','scripts/formal_task_runtime.py'}
     before={n:sha(ROOT/n) for n in sorted(names)}
     folder=out/'native';prepare(folder)
-    (out/'inputs.json').write_text(json.dumps(dict(source_sha256=before,accepted=False),indent=2)+'\n')
+    seed=os.environ.get('TRIPWIRE_WRITE_RESUME_RUN')
+    if seed is not None and not seed.isdecimal():raise ValueError('Invalid checkpoint seed run')
+    seed=int(seed) if seed is not None else None
+    (out/'inputs.json').write_text(json.dumps(dict(source_sha256=before,checkpoint_seed_ci_run=seed,accepted=False),indent=2)+'\n')
     if prepare_only:
         print('Native pointer/write/page-wrap prepared; no solver acceptance')
         return
@@ -154,11 +165,13 @@ def main(prepare_only=False):
         ('bad_store_offset',"9'd290: initial_word=16'hdc20;","9'd290: initial_word=16'hdc21;"),
         ('bad_page_mask',"9'd293: initial_word=16'h1d47;","9'd293: initial_word=16'h1d46;")]:
         fault=out/(name+'-source');shutil.copytree(folder,fault,dirs_exist_ok=True)
-        p=fault/'service.sv';p.write_text(replace_once(p.read_text(),old,new))
+        p=fault/'service.sv';text=replace_once(p.read_text(),old,new)
+        if name=='bad_page_mask':text=narrow_mask_control(text)
+        p.write_text(text)
         p=fault/'proof.sby';s=p.read_text().replace('proof: mode prove','proof: mode bmc\nproof: depth 160').replace('proof: abc pdr','proof: smtbmc z3');p.write_text(s)
         controls[name]=run_checkpoint('proof.sby',fault,'safety',out/name,'FAIL','smtbmc z3',timeout_seconds=900)
     if before!={n:sha(ROOT/n) for n in before}:raise ValueError('Changed native write inputs')
-    (out/'result.json').write_text(json.dumps(dict(source_sha256=before,proofs=proofs,
+    (out/'result.json').write_text(json.dumps(dict(source_sha256=before,checkpoint_seed_ci_run=seed,proofs=proofs,
         mutation_controls=controls,independent_review_pending=True,phase4_gate_complete=False,
         scope='Cold compiled native L1: supplied CTRL/write-direction/arbitrary 8-bit pointer/arbitrary byte, queued byte during refresh, exact sixteen SRAM accesses including one write, eight-byte page increment and cached next byte. Fixed four-clock grants and one-clock SRAM with one-write shadow whose count/address restriction is asserted. No actual wire/fabric delivery, STOP/recovery/repeated writes, arbitrary initial memory, compiler timing composition or whole L5b.'),indent=2)+'\n')
 

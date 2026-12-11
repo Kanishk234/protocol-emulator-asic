@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from formal_i2c_first_cached_reply import prepare as cached
-from formal_i2c_write_byte import prepare
+from formal_i2c_write_byte import prepare,narrow_mask_control
 
 
 def test_write_preserves_native_lane_and_asserts_memory_restrictions(tmp_path):
@@ -22,3 +22,11 @@ def test_write_preserves_native_lane_and_asserts_memory_restrictions(tmp_path):
     assert "assert(memory_addr==9'd32+{1'b0,next_pointer});" in text
     assert "cover(cover_endpoint && queued_write && pointer==7" in text
     assert "cover(cover_endpoint && queued_write && pointer==6" in text
+
+
+def test_only_mask_control_adds_legal_counterexample_restriction(tmp_path):
+    prepare(tmp_path)
+    original=(tmp_path/'service.sv').read_text()
+    text=narrow_mask_control(original)
+    assert 'assume(' not in original
+    assert text.replace("    always @* assume(pointer==8'd6 && write_byte==8'ha5 && publish);\n",'')==original

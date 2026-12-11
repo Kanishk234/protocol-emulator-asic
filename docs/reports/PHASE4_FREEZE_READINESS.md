@@ -1,5 +1,17 @@
 # Phase 4 freeze readiness
 
+Current candidate note (December 10): `fix/rx-phase-reset-current` contains the
+RX event/sample fix, with source-bound native regressions and framing proofs.
+Cloud GDS 48714772345 is running; the fixed RTL is not yet qualified. A separate
+BITSYNC STUFF_N=15 flag defect was recovered from an older branch and reproduced
+on current sources. Its staged fix has positive native/proof evidence but is
+not adopted. See [the active handoff](../HANDOFF.md),
+[RX evidence](PHASE4_RX_EVENT_PHASE_RESET.md) and
+[BITSYNC candidate](PHASE4_BS_FLAG_CANDIDATE_CURRENT.md).
+No new exit gate closes; the older coverage figures below are historical source
+results, not fixed-RX coverage. Twelve current-source fractional-clock cases
+pass, recorded in [their receipt](phase4_clock_boundaries.json).
+
 Phase 4 remains **3/9 exit gates complete**. This report describes the current
 local checkpoint; it does not authorize freeze or publication.
 

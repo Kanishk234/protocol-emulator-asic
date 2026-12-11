@@ -1,0 +1,633 @@
+{
+  "source_sha256": {
+    "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+    "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+  },
+  "artifact_sha256": {
+    "build/phase4-clock-boundaries-current/icarus-0.xml": "16874070144e8023841ff7be9036cce0cc3d5da373369feb2805503d95c8a274",
+    "build/phase4-clock-boundaries-current/icarus-0.log": "3580fa6821e6a4b84d5f84f562a38686f036101ce23c4cd014d7cc73480c517a",
+    "build/phase4-clock-boundaries-current/icarus-0-1025.json": "72e7fb27bba00a83644eb11eff7c74afd4ca0d21592b3154b4b07ce0c2b55f1f",
+    "build/phase4-clock-boundaries-current/icarus-0-1283.json": "f8fe21ca0e1009854d12cfe5bd90007e2583f4b53240a33db311bd825389a287",
+    "build/phase4-clock-boundaries-current/icarus-0-1537.json": "6edea90ae2491f288fe2e335c5a131a01a40ceda267c74a5a7108756b5d2f915",
+    "build/phase4-clock-boundaries-current/icarus-1.xml": "05d14294899346e83675bb3a107fe0225302ae4993b6cf95130c7cf7ec85e2bf",
+    "build/phase4-clock-boundaries-current/icarus-1.log": "27943778b44a56ed018f65660e2a1e267e031beaa25405e67a688edc8db7be9a",
+    "build/phase4-clock-boundaries-current/icarus-1-1025.json": "9b507bc025865ea783468bad43f8bf799a60f0fe5f0a033af4ec6f93c4a3f124",
+    "build/phase4-clock-boundaries-current/icarus-1-1283.json": "d39ec4704919c7845fc4cb297774dae0605a81aac7bddf9374d59682252e5a8b",
+    "build/phase4-clock-boundaries-current/icarus-1-1537.json": "9776e90de9cee418d995af0a8f7df52f1de54613907203c4eb5530bda6eec30f",
+    "build/phase4-clock-boundaries-current/verilator-0.xml": "1c96a01c8561a542f712d957d7725ff9dea4b9d776b37bee2bc38d40b7135280",
+    "build/phase4-clock-boundaries-current/verilator-0.log": "f65c512b40a003e61d464bdb5b99f1a2ecdbe8dadaf37cfb719a6c722874abf6",
+    "build/phase4-clock-boundaries-current/verilator-0-1025.json": "6811d92280cdd448cec1cf1cd2bc642e7aa391b0f8dd6b330db309b3d7f6f4c0",
+    "build/phase4-clock-boundaries-current/verilator-0-1283.json": "fe94795aa375e7ed9fc5f1e1fd879fcc66dfc2fad272ec5a6841b99fd591320f",
+    "build/phase4-clock-boundaries-current/verilator-0-1537.json": "5fa26610685d48542fa47f8305b2f790912546c5d8b1ba1d4f4378e323711e91",
+    "build/phase4-clock-boundaries-current/verilator-1.xml": "862984f34ac15378029ee54aaf31630a6f0070995643a15226d1a1d2a5f2f894",
+    "build/phase4-clock-boundaries-current/verilator-1.log": "7290b5327740264ce9618aa9cbc78f45d8de52a7db25fad58eb4e2ee70084324",
+    "build/phase4-clock-boundaries-current/verilator-1-1025.json": "2e472f7b0537efa12a6a64070b0f8ebbd079887163dd044b78b6b139abee8a3e",
+    "build/phase4-clock-boundaries-current/verilator-1-1283.json": "ae77b145fa99fe3bda8557a6cfc34a60968afa3111821dff0271c1ac1abf33b0",
+    "build/phase4-clock-boundaries-current/verilator-1-1537.json": "a13273ca76a55bb4298a68ab1c2cf3790021f3757af7eeec50e5392b54117fb8"
+  },
+  "cases": {
+    "icarus-0-1025": {
+      "full": false,
+      "period": 1025,
+      "cycles": 766,
+      "end": 3077,
+      "checks": 3083,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1030,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "icarus-0-1283": {
+      "full": false,
+      "period": 1283,
+      "cycles": 766,
+      "end": 3849,
+      "checks": 3855,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1287,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "icarus-0-1537": {
+      "full": false,
+      "period": 1537,
+      "cycles": 766,
+      "end": 4609,
+      "checks": 4615,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1539,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "icarus-1-1025": {
+      "full": true,
+      "period": 1025,
+      "cycles": 766,
+      "end": 3077,
+      "checks": 3083,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1030,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "icarus-1-1283": {
+      "full": true,
+      "period": 1283,
+      "cycles": 766,
+      "end": 3849,
+      "checks": 3855,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1287,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "icarus-1-1537": {
+      "full": true,
+      "period": 1537,
+      "cycles": 766,
+      "end": 4609,
+      "checks": 4615,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1539,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Icarus Verilog",
+      "simulator_version": "12.0 (stable)",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-0-1025": {
+      "full": false,
+      "period": 1025,
+      "cycles": 766,
+      "end": 3077,
+      "checks": 3083,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1030,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-0-1283": {
+      "full": false,
+      "period": 1283,
+      "cycles": 766,
+      "end": 3849,
+      "checks": 3855,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1287,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-0-1537": {
+      "full": false,
+      "period": 1537,
+      "cycles": 766,
+      "end": 4609,
+      "checks": 4615,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1539,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-1-1025": {
+      "full": true,
+      "period": 1025,
+      "cycles": 766,
+      "end": 3077,
+      "checks": 3083,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1030,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-1-1283": {
+      "full": true,
+      "period": 1283,
+      "cycles": 766,
+      "end": 3849,
+      "checks": 3855,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1287,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    },
+    "verilator-1-1537": {
+      "full": true,
+      "period": 1537,
+      "cycles": 766,
+      "end": 4609,
+      "checks": 4615,
+      "takes": [
+        [
+          10,
+          1,
+          12543
+        ],
+        [
+          11,
+          1,
+          12543
+        ],
+        [
+          12,
+          1,
+          12289
+        ],
+        [
+          1539,
+          1,
+          12543
+        ]
+      ],
+      "source_sha256": {
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "scripts/ci/promoted_rtl.vlt": "18ac92f0b1d82f9d77cfc33681bf5f967e3750ff530ec0aa3a21c1efdd77c1f9",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "simulator": "Verilator",
+      "simulator_version": "5.049 devel",
+      "scope": "Complete native fractional CLK waveform and extension capacity/backpressure, both parameter sets. No chip/physical or whole protocol timing claim."
+    }
+  },
+  "scope": "12 current-source native fractional CLK waveform/capacity/backpressure cases, both simulators and FULL parameters. Each checks 766 complete cycles, 511 capacity and the blocked fourth command. No toggle union, whole coverage gate, SDF or physical claim.",
+  "phase4_gate_complete": false
+}

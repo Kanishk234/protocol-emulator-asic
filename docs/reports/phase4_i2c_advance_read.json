@@ -1,0 +1,163 @@
+{
+  "source_sha256": {
+    "docs/reports/phase4_i2c_first_cached_reply.json": "9b0b87351e03f6410efdd0547d6eccaa2fc6dc634409e5e24b79e8ff86d2d34f",
+    "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_advance_read.py": "f572ae1f4336578d6ec184e86185b35d862f523d2732677a8562af4e54df5863",
+    "scripts/formal_i2c_first_ack.py": "cc92b21a67aa9f63583c86689eb06fba58fea66bc7a5c0c4c5b1cbe524a063d1",
+    "scripts/formal_i2c_first_address.py": "6df6eb84ed5bc38ca1eeda97f33d161f796dcd17620ead2fbc49b3b3cbcbdaa8",
+    "scripts/formal_i2c_first_cached_reply.py": "48dd996f19fcb6d7c572962349a216a106e1a71813dee0e7ab0c44901aa10823",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+  },
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 18.817,
+      "timeout_seconds": 900,
+      "engine": "abc pdr",
+      "log_sha256": "49b5826b5dda8fb6271f4a9f971e4e1fd822b41c1215fb13fc2509afd023acae",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+        "service.sv": "20779021ec7249e4b975e79afda7056e4173015d461e09ee64c9a472f5598984"
+      },
+      "task_config_sha256": "2903e1939faa17decf89f937ecce3ff151d3f522a09b635d17338f322a229d47",
+      "status_sha256": "a97e73554789a1c02de6f11ab1c9bc65ead8a1e8f0987d22c760d126a1177a05"
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 11.019,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "0d5be208cd2d5df8dc5eab1a178e1f69a0515bad70390543ac5f7b669fc090ee",
+      "cover_steps": [
+        45,
+        45
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "2ddd600f10119ff4f2f6e2de4169bc2438de935c9b27d753bd6e8f447f9a50e8",
+        "engine_0/trace1.vcd": "a99bc428f466715b103360299a737b4307baf28a1bf66ca5d223a22fc618072b"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+        "service.sv": "20779021ec7249e4b975e79afda7056e4173015d461e09ee64c9a472f5598984"
+      },
+      "task_config_sha256": "89dae85c59a5a51d25ed4c4ab99486eef9ebcd2d52bc53ce2dbe23bdb2de4c5c",
+      "status_sha256": "54fc1384741073d71a41e2e4d3b8749a11b3cdd5b5bb0e7131b5abd4db3d480e"
+    }
+  },
+  "mutation_controls": {
+    "bad_return": {
+      "status": "FAIL",
+      "seconds": 7.096,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "0e32d9490365c44339a6412db3dc9b0849996991d16a2a65407c43d45b623017",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "0666c4b42729bdc4d3b0bcfd42f70f73ebf9a779cea84d4dc0d5d7038808cdc4"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+        "service.sv": "cb34c2bbfbffa4232503a368407f09bd3d26061faf7df9da1d25abd96b6ef7d3"
+      },
+      "task_config_sha256": "f05d1a691147d764113705436b9da170511708373f495e326e74963810516cb5",
+      "status_sha256": "3483038a8f38f1bb2eb1057810967670dee9b6ab4c0ec6e30cccbffe8f7a3220"
+    },
+    "bad_increment": {
+      "status": "FAIL",
+      "seconds": 8.512,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "93ff6caec7cc6bad1cf6217e83a875e952ad2bff0e1353d55a8672a6e18bb7b3",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "cb345b335b12933cfd189d3c9e7ef9c4c2d0c828c69a10b5da1e36e64c3f503f"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+        "service.sv": "109eb0c5d30601cb2fccda182fcb43f9c96071d6927b811722e61d9e2d2de722"
+      },
+      "task_config_sha256": "f05d1a691147d764113705436b9da170511708373f495e326e74963810516cb5",
+      "status_sha256": "e49ae5e762dd29054eaf90f37eac58445d6e81b48041a9e790f74295dffc1f0e"
+    }
+  },
+  "phase4_gate_complete": false,
+  "scope": "Cold compiled native L1: CTRL3009 then read direction at arbitrary publication gaps, monotone output release; one-clock compiled read-only SRAM, one grant per four clocks and arbitrary time data. Ordered seven accesses, pointer/cache/return endpoint and no writes. Component only: no native fabric delivery, wire ACK/NACK, queued/later transactions, SRAM contention or complete I2C composition."
+}

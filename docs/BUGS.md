@@ -1088,3 +1088,32 @@ produce actual FAIL/VCD. See the source-bound
 [acceptance report](reports/PHASE4_RX_EVENT_PHASE_RESET.md).
 Affected I2C proof refresh and fresh physical qualification remain pending;
 the old official GDS is not a fixed netlist.
+
+### December 10 — BITSYNC maximum-run flag fix absent from current main
+
+Reconciled the older RX candidate branch with today's main and restored its
+P27 regression. On current sources, flag holdback passes STUFF_N 7/14 and
+fails 15 in both bit orders, with an extra DATA word and later errors. The
+run counter saturates at 15 while a flag/abort decision is pending; `s_due`
+can reassert and preempt resolution. This predates today's RX assignment.
+
+The isolated `!f6` qualification of `s_due` fixes all six cases. Current-source
+full native suites pass 78 functions on each simulator; unbounded native
+pending-decision safety, both covers and two real fault controls pass.
+[Source-bound candidate evidence](reports/PHASE4_BS_FLAG_CANDIDATE_CURRENT.md)
+is retained separately. The fix is not adopted in `src/`; affected checks and
+fresh physical qualification are pending. Current RX-only GDS is diagnostic
+for that separate change, not permission to freeze with this defect open.
+
+
+### December 10 — New native L1 harness allowed invalid consecutive SRAM grants
+
+The first cache-advance proof draft made time and `my_slot` arbitrary together,
+allowing back-to-back grants outside R1–R3's four-clock rotation. A repeated
+entry-table request violated the ordered-access oracle. ABC's witness conversion
+ended ERROR; a separate Z3 BMC supplied the actual 17-step FAIL/VCD, not a chip
+bug diagnosis. The harness now drives the real one-per-four-clock cadence while
+keeping time data symbolic. Access/return oracles are unchanged. Unbounded
+safety, two independently reviewed endpoint covers and bad-return/bad-increment
+controls pass; the scope retains that grant/one-clock-return premise. Raw
+counterexamples remain ignored; see PHASE4_I2C_ADVANCE_READ.md.

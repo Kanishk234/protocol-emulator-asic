@@ -1,5 +1,16 @@
 # TRIPWIRE claims and evidence
 
+December 10 candidate scope: `fix/rx-phase-reset-current` contains the RX
+event/sample fix; [native tests and component proofs](reports/PHASE4_RX_EVENT_PHASE_RESET.md)
+pass, but its cloud GDS 48714772345 is pending. Prior physical receipts describe
+the unfixed source. The separate maximum-run BITSYNC flag defect remains open
+in `src/`; its [staged candidate evidence](reports/PHASE4_BS_FLAG_CANDIDATE_CURRENT.md)
+is not physical qualification. No freeze or new Phase 4 gate closure is claimed.
+The new [native L1 first cache-advance theorem](reports/PHASE4_I2C_ADVANCE_READ.md)
+is unbounded component safety under cold initialization, supplied input/release
+and one-clock SRAM/four-clock grant premises, with independently decoded covers
+and two actual fault controls; it is not complete I2C composition.
+
 For current results, start with [the baseline](BASELINE.md), [main qualification receipt](reports/phase3_main_official_green_47246278170.json), [formal acceptance table](#phase-3-formal-gate-audit) and [compiler gate evidence](#phase-3-compiler-gate-evidence). Earlier rows retain their named experiment/model scope and do not become whole-chip or silicon claims. This ledger keeps details; the [evidence index](reports/README.md) is the reading guide.
 
 **Current qualification:** claim 28 and [the baseline](BASELINE.md) supersede the pending official-integration status of earlier experimental claims. Earlier rows describe the artifact and date named in each row, not additional present-day blockers.

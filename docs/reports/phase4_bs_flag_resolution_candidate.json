@@ -1,0 +1,97 @@
+{
+  "source_sha256": {
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "scripts/formal_bs_flag_resolution.py": "5c56dc5f44dbe3a36edb35313efca54c09ba79c5f9cb386ff5dcf4faabd8e487",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252"
+  },
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 3.442,
+      "timeout_seconds": 180,
+      "engine": "abc pdr",
+      "log_sha256": "3e7fb01a890e485726f9c6b99521dfd3b056f30bfcb4c47226a4ad5cb520e2a2",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "2100da8c797dbf99a900a2bd5675f60ba917eaf72a82c70bacf8d004138a0df1",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "task_config_sha256": "6ce7e236283ad00baee29ec7b45117fec2fa4ae7dfff88ad2b2e51b475b3cad9",
+      "status_sha256": "c64cd1e86b7f62337279d990860d37ca6636f5812efd86b6d24dfd010434d5f0"
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 28.183,
+      "timeout_seconds": 180,
+      "engine": "smtbmc z3",
+      "log_sha256": "7c208aa52ee5758800a16691b93c5dfe99a477915feaba0870ac82f4c679e660",
+      "cover_steps": [
+        20,
+        20
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "481d6257b8f33715264ed47de00be9bc2ca6152a2ea2555e5f92c180f2a561be",
+        "engine_0/trace1.vcd": "9b604cf40adf354f72a36dd3abf44a34b1ddac4826bb05e99cd2c6d270e762cf"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "2100da8c797dbf99a900a2bd5675f60ba917eaf72a82c70bacf8d004138a0df1",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "task_config_sha256": "adf9568d82384b512875043f26b2cd20ed82d55b86f368d5a2c79f2f30bbc079",
+      "status_sha256": "3869c6c7da3232cb8451c6c9180c45da77673813ab75615ea672a0f460335a5a"
+    }
+  },
+  "mutation_controls": {
+    "original_due": {
+      "status": "FAIL",
+      "seconds": 17.93,
+      "timeout_seconds": 180,
+      "engine": "smtbmc z3",
+      "log_sha256": "b1ebed69e757a28519967060a65462694b2ec479f4d498a6f344cc32352a2e9d",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "445761a343ba4c6839d136dcd8b88bbdf6dc6efe8dfd25cb718c625704c7023f"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "d1bfa28e4f52454a4c29b7eb3d36aab3b85ae208336a09280c14ae57d9953a50",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "task_config_sha256": "5de4dec1f899ec8478af1def21b1edee09ed8b47394be94a39d990879b3cb469",
+      "status_sha256": "e46845e2b5be1fca722d748a59ab7c223574b9b786eb227bd16d9114f5ed0b0b"
+    },
+    "bad_word_reset": {
+      "status": "FAIL",
+      "seconds": 19.116,
+      "timeout_seconds": 180,
+      "engine": "smtbmc z3",
+      "log_sha256": "080a4123e2039f4841d02424dc8a938b9999de424cd5600269722b3f4cd03402",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "c93bdb47ff37aff4232b46da981aaee3f373a39e4e1903c1535e4f91d1d33f60"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "270fb63db3e3b89c99b18f623cf77f3d31fd87f2e43372077bf9272699aff3b8",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+      },
+      "task_config_sha256": "5de4dec1f899ec8478af1def21b1edee09ed8b47394be94a39d990879b3cb469",
+      "status_sha256": "a1a5cd70b8a37214ef4e901d32d5096af9662e980e07b453dba4748045244e98"
+    }
+  },
+  "native_functional_text_unchanged": true,
+  "scope": "Native BITSYNC with static arbitrary configuration, common initial synchronous reset then arbitrary restart/active/live/sensed pins/stream/free. Unbounded pending flag/abort resolution and TX queue exclusion. Two native covers and original-due/bad-flag-reset actual controls. Storage bounds are a separate, unaccepted research task. Not a legal-wire, whole-program or physical theorem.",
+  "phase4_gate_complete": false
+}

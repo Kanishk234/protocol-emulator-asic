@@ -32,6 +32,33 @@ unchanged prefix, event-projection and cache premises retain matching source
 hashes. Full I2C composition and coverage closure remain open. Historical
 coverage counts below must not be relabelled as fixed-RX coverage.
 
+The candidate is published at `62bd4bf4`. Cloud official GDS
+[48714772345](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48714772345)
+is building; do not launch a duplicate. Its strict repo-audit rejects the
+changed RX as expected. Helper tests are now separated into an independent
+job with immutable positive qualification fixtures; all 695 pass locally.
+The audit itself is unchanged. Twelve fractional CLK capacity/backpressure
+cases pass on current full/lean sources and both simulators; see
+`reports/phase4_clock_boundaries.json`. No historical toggle union is updated.
+
+**Additional freeze blocker recovered from older branches:** the P27
+maximum-run BITSYNC flag regression fails STUFF_N=15 in both orders on
+current sources (7/14 pass). Its isolated `!f6` stuffing-decision fix passes
+78 full-unit test functions on each simulator plus unbounded pending-decision
+safety, both covers and two real fault controls. It is staged only, not
+adopted in `src/`, and needs affected checks/physical qualification separately
+from the RX-only run. Read
+[the candidate report](reports/PHASE4_BS_FLAG_CANDIDATE_CURRENT.md).
+
+New I2C progress beyond receipt refresh: the actual compiled L1 now passes
+unbounded first-cache-advance safety, both completion covers and two actual
+fault controls. Independent cover review verifies all seven SRAM returns and
+pointer=1/cache=FF/M_WAIT/PC304. This uses cold initialization, supplied input
+and release, one-clock SRAM and four-clock grant premises. Read
+[the new theorem and limits](reports/PHASE4_I2C_ADVANCE_READ.md).
+It is not a wire-to-memory composition or later-transaction proof; both
+compiler-composition flags remain false.
+
 ## Current physical checkpoint (latest)
 
 Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)

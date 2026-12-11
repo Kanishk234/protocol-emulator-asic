@@ -2362,3 +2362,42 @@ changed RX until genuine new official evidence exists. GDS/screens will run in
 cloud CI per the user's instruction. No exit boxes ticked (3/9 documented).
 Next: publish candidate, inspect its CI/GDS, finish source-bound I2C refresh,
 and continue current-source coverage checks without transferring old counters.
+
+
+### December 10 continuation — native cache advance, recovered BITSYNC blocker
+
+Published current RX candidate as `fix/rx-phase-reset-current` at `62bd4bf4`.
+The first push name collided with an older remote RX branch; inspected and
+preserved it without force-pushing. Official cloud GDS48714772345 is building;
+no local physical jobs or duplicate GDS were launched. Its repo-audit correctly
+rejects the RX hash. Candidate lint/docs/test pass; unit/formal/functional are
+still pending. Main stays on its qualified source. The decoder-enabled local
+whole-chip trial was stopped and excluded after confirming the sandbox makes
+sigrok return empty output; the same smoke passes outside the sandbox.
+
+Added a genuinely new native-L1 cache-advance theorem: ABC PDR safety18.817s,
+two covers11.019s, bad-return/bad-increment actual FAIL/VCD7.096/8.512s.
+Independent cover review checks all seven compiled one-clock SRAM returns,
+four-clock grant cadence and pointer1/cacheFF/M_WAIT/PC304 endpoint, including
+held/released output. Eleven acceptance tests pass. Initial arbitrary-grant
+harness error and real17-step diagnostic are retained, not accepted as chip
+failure. Added the proof and independent reviewer to our formal workflow.
+Both aggregate I2C compiler flags remain false. Wire-component receipt refresh
+has completed first address, first command and read command; ACK release and
+its descendants are still running.
+
+Recovered the older branch's P27 STUFF_N15 defect: current RTL passes7/14 but
+fails15 for both orders. Fresh isolated !f6 candidate passes78 full pin tests on
+each simulator and unbounded pending-decision safety/two covers/two controls.
+Saved the exact patch, sources and receipts; qualified src is unchanged for
+this second bug. It requires separate adoption/qualification, not a freeze
+claim from RX-only GDS.
+
+Twelve current-source fractional CLK extension/backpressure cases pass across
+both simulators and FULL variants. Added them to cloud functional CI without
+changing historical counters. Separated helper CI from the unchanged strict
+physical audit, with immutable positive qualification fixtures pinned to
+8d2a95c3. All706 maintained helper tests pass; official workflow hashes,
+generated files, docs links and diff checks pass. No exit boxes ticked.
+Next: finish affected wire-proof refresh; inspect cloud results; qualify RX
+before the separate BITSYNC fix, then close remaining I2C/matrix/toggle gaps.

@@ -1,0 +1,61 @@
+{
+  "source_sha256": {
+    "build/phase4-event-phase-reset/bs-candidate-src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "build/phase4-event-phase-reset/bs-candidate-src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "build/phase4-event-phase-reset/bs-candidate-src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+    "docs/reports/patches/bs_flag_max_run.patch": "f16074af80b23fe530e7b97b7dee18b2dceef001714f3dd2d04cad2463a3269b",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+    "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+    "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+    "test_internal/pin/test_pin_bs_b3.py": "ecd785a7f7fe82c14e27458b3561ea160087cd209abc9697a7ce6175c23ed983",
+    "test_internal/pin/test_pin_bs_flag_boundary.py": "834cbb04e1bd1383e032c42d32a0e6a37c62d47689a781c885aa02995cbe6978",
+    "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+    "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+    "test_internal/pin/test_pin_event_phase_reset.py": "784e57e4298745b31c061188d187da02388804428d0005e2c189ce5e6458c337",
+    "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+    "test_internal/pin/test_pin_rx.py": "f738b294e6b2b1872ab0652866a52a1628c0acaa329b074225281f0c7974fd19",
+    "test_internal/pin/test_pin_tx.py": "61a1a7720f4aca54f81db8167b0aeebb3fd0e6b33f47661f86d33bb25b2e72ca"
+  },
+  "artifact_sha256": {
+    "build/phase4-event-phase-reset/flag-fixed-suite-icarus.xml": "bb5bdfe331366945d79a1bb17ff9e97d09e0a79cb1bc82b4f5ab9a13d9eab780",
+    "build/phase4-event-phase-reset/flag-fixed-suite-icarus.log": "fea89df5e19c8e99b6131ed03a9e12634a1666a7690882795f7685aa1e04dc77",
+    "build/phase4-event-phase-reset/flag-fixed-suite-verilator.xml": "63671fa8cae3e8813f5e1014f8c31e831ae0bcda2a538c791c66784c3adbb796",
+    "build/phase4-event-phase-reset/flag-fixed-suite-verilator.log": "6bfe0e3aa34e25e9205c92b858e81a195529fcb01a259a7650fb7c0a0db7fbee",
+    "build/phase4-event-phase-reset/flag-boundary-current.xml": "ff736099f9c0af03b768ac0c975586d3165d459d65464abf08bdd538fe6d3444",
+    "build/phase4-event-phase-reset/flag-boundary-current.log": "c2d56548fe6943c4f005c3ce9ffddde9d1b0f2061cfd9c4f3419bb666608078b"
+  },
+  "passing_candidate_full_test_functions": {
+    "icarus": 78,
+    "verilator": 78
+  },
+  "current_rtl_failing_cases": [
+    "test_wide_flag_holdback_preserves_payload/stuff=15/order=0",
+    "test_wide_flag_holdback_preserves_payload/stuff=15/order=1"
+  ],
+  "proof_receipt_sha256": "fc37d593fe3ef4e86729aff6b287eb03b7ddf95839e88f1c739963ddc4ff39ab",
+  "provenance": "Regression and proof restored from remote fix/rx-event-phase-reset at 4e49ce4c1a180aed19b08ae3821b48905dabd68c; rerun on current-source staged one-expression candidate.",
+  "scope": "Isolated !f6 stuffing-decision candidate only. Qualified src remains unchanged. Native full-unit results, scoped unbounded pending-decision safety/covers and two actual mutation failures. No whole-design, physical qualification, abort wire matrix or complete coverage claim.",
+  "hardware_adopted": false,
+  "phase4_gate_complete": false
+}

@@ -4,7 +4,7 @@
 
 Work is on `fix/rx-phase-reset-current`, branched from published main
 `8d2a95c3`. The confirmed P8/P38 RX event/sample phase-reset bug was still
-present on main; it is now fixed locally by persisting `fph_b` in the sample
+present on main; the published candidate fixes it by persisting `fph_b` in the sample
 branch. The default pin regression now includes twelve length/order cases.
 All 72 native test functions pass on each full/lean Icarus/Verilator build;
 reverting only the assignment causes twelve actual assertion failures.
@@ -27,7 +27,7 @@ lean-state proof receipt still hashed the earlier TX. A genuine current-TX
 proof rerun now passes safety, both covers and all three fault controls; its
 receipt is refreshed. This is separate from the expected RX qualification gap.
 
-Affected I2C cold-composition proofs are being rerun in dependency order;
+Affected I2C cold-composition proofs have been refreshed in dependency order;
 unchanged prefix, event-projection and cache premises retain matching source
 hashes. Full I2C composition and coverage closure remain open. Historical
 coverage counts below must not be relabelled as fixed-RX coverage.
@@ -58,6 +58,32 @@ and release, one-clock SRAM and four-clock grant premises. Read
 [the new theorem and limits](reports/PHASE4_I2C_ADVANCE_READ.md).
 It is not a wire-to-memory composition or later-transaction proof; both
 compiler-composition flags remain false.
+
+Cloud artifact reuse is validated, not inferred: the passing `phase4` job in
+formal run 48714772513 supplies current-RX native wire/ACK-RX, SPI, UART and
+reaction/isolation evidence. Relevant source hashes and retained
+logs/status/VCD hashes were checked. Fresh `tripc` reports exactly match all
+three SPI program variants. See
+`reports/phase4_program_proof_refresh_48714772513.json`,
+`reports/phase4_uart_accepted_rx_current.json` and
+`reports/phase4_reaction_isolation_acceptance_rx_current.json`.
+The formal workflow overall is red because its six cold-I2C jobs rejected
+older source-bound parent receipts; actual failed logs were inspected.
+The local cold chain has refreshed first-address, command, read-command,
+ACK-release, complete read-byte and pad-owner safety/covers/all controls.
+Read-byte/owner reviews and the actual-L1 finite wire witness also pass; see
+`reports/phase4_i2c_rx_fix_refresh.json`. A local wire-RX rerun hit
+the old 180-second runtime budget and is excluded; current cloud proof results
+are used instead. No theorem or timing oracle was weakened.
+
+The compiler audit now records the independently reviewed native L1 advance
+component, while retaining both aggregate composition flags false. It accepts
+`--component-root build/cloud-rx-phase4-48714772513` to review these downloaded
+prerequisites without overwriting older local artifacts. Raw download is ignored.
+New fractional-clock CI jobs retain raw Verilator counters for later review;
+their functional passes do not revise historical denominators. A fresh 100M
+campaign should target the final intended fixed source, after the separate
+BITSYNC fix, rather than be repeated for every intermediate candidate.
 
 ## Current physical checkpoint (latest)
 
@@ -100,13 +126,13 @@ The Phase 4 exit checklist is **3/9 complete**. Item-by-item status:
 | 3 | Functional covergroups at target; Verilator line ≥95%, gaps explained | **Open** | Several lane/pin/host/SRAM and protocol matrices are closed, and component line evidence is strong, but the combined covergroup/toggle inventory is not closed. The required all-target report is still outstanding. |
 | 4 | L2 lockstep ≥10^8 clocks, zero divergence | **Done** | Run 47367321046 and source-bound receipt `phase4_lockstep_100m.json`. |
 | 5 | F-SCHED-3 and F-ISO-1 under D-199/D-200 | **Done** | Formal run 47422478258 and reviewed receipt `phase4_reaction_isolation_acceptance.json`. |
-| 6 | Freeze revision has test/docs/gds jobs/lint/unit/formal green and Basys 3 build green | **Open** | No freeze revision selected. Current formal CI is green; repo-audit passed locally after refreshing the qualified physical manifest, but needs a new remote run. The Basys 3 build remains outstanding on the eventual freeze revision. |
+| 6 | Freeze revision has test/docs/gds jobs/lint/unit/formal green and Basys 3 build green | **Open** | No freeze revision selected. Current-RX component proofs pass; overall formal needs a fresh run with the repaired parent receipts, and strict repo-audit remains blocked on physical qualification. The Basys 3 build remains outstanding on the eventual freeze revision. |
 | 7 | Official GDS on freeze revision within 6 h; record AREA | **Open** | Earlier exact candidate GDS is green, but it is not the freeze revision. Must rerun official `gds` after selecting the freeze commit and record area/runtime. |
 | 8 | Push `freeze-rtl` tag and attach GDS artifacts to release | **Open** | Depends on the freeze GDS and release package. |
 | 9 | GitHub Pages shows the frozen design | **Open** | Depends on selecting and publishing the frozen revision. |
 
-Latest publication is on `5e1bc34a` at `origin/main`; no runs were active at the
-last check. On that revision, formal 48462937586, lint 48462937610, test
+Historical publication checkpoint `5e1bc34a` had no active runs at that
+check; current source/CI status is in the candidate section above. On that revision, formal 48462937586, lint 48462937610, test
 48462937606, phase4-functional 48462937559, unit 48462937566 and docs
 48462937499 passed. Repo-audit 48462937555 failed only because the active
 physical manifest still hashed the older `src/trw_pin_bs.v`. The local manifest

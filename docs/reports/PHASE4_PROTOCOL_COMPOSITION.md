@@ -1,12 +1,14 @@
 # Native protocol composition progress
 
-December 10 update: affected cold-wire receipts are being rerun for the RX
+December 10 update: affected cold-wire receipts have been refreshed for the RX
 event/sample fix on `fix/rx-phase-reset-current`; earlier receipts retain their
 named source scope. The new
 [actual L1 cache-advance proof](PHASE4_I2C_ADVANCE_READ.md) establishes unbounded
 component safety through all seven SRAM accesses and the native return endpoint
 under cold/supplied-input/one-clock-return/four-clock-grant premises. Its two
 covers are independently decoded and both deliberate fault controls fail.
+First-byte/owner independent reviews and the finite actual-L1 wire witness
+also pass on current RX; see [the refresh receipt](phase4_i2c_rx_fix_refresh.json).
 Later wire/memory composition remains open; both aggregate flags stay false.
 
 The results below prove conditional components on unchanged RTL. The combined

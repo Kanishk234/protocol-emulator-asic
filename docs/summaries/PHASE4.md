@@ -1,9 +1,27 @@
 # Phase 4: verification and freeze
 
-**In progress, December 6, 2026. Three of nine exit items are complete:** the CAN
+**In progress, December 10, 2026. Three of nine documented exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
-reaction/isolation proofs (D-199/D-200). The qualified hardware and official
-workflows remain unchanged; these firmware/test changes do not reopen Phase 2.
+reaction/isolation proofs (D-199/D-200). These retain their source scope;
+final fixed RTL needs matching evidence. Official workflow jobs and physical
+configuration remain unchanged.
+
+The current candidate fixes the confirmed RX event/sample framing bug, with
+288 passing native pin test-function results and scoped framing/producer proofs.
+Cloud official GDS48714772345 is running. A separate maximum-run BITSYNC flag
+bug, recovered from an older branch and reproduced on current sources, still
+blocks freeze; its isolated fix passes native tests and component proof but
+has not been adopted or physically qualified.
+
+New I2C progress is an unbounded actual memory-lane cache-advance theorem,
+with seven independently decoded SRAM returns and two fault controls. It does
+not prove later wire/memory composition. Twelve fractional-clock cases pass
+on current full/lean sources and both simulators; historical coverage counters
+are preserved. Current-RX cloud artifacts also revalidate scoped SPI, default
+conditional UART and reaction/isolation. The overall formal workflow is red
+on stale cold-I2C prerequisite receipts; their complete local refresh now passes
+and awaits a fresh published CI run.
+Read [the current handoff](../HANDOFF.md) for source bindings and active jobs.
 
 ## Goal
 

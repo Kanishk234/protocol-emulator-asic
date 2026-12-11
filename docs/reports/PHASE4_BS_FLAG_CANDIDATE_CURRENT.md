@@ -2,7 +2,8 @@
 
 Inspection of the older `fix/rx-event-phase-reset` branch found a confirmed
 P27 defect and fix that are absent from current main. The restored native
-regression passes STUFF_N 7/14 but fails 15 in both bit orders on today's RX
+regression passes STUFF_N 7/14 but fails 15 in both bit orders on both native
+simulators using today's RX
 candidate sources. The pending flag/abort bit and saturated run count can
 cause another stuffing decision before the pending decision resolves.
 

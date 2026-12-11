@@ -3,9 +3,9 @@
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
-    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
@@ -94,46 +94,46 @@
   "proofs": {
     "safety": {
       "status": "PASS",
-      "seconds": 2.915,
-      "log_sha256": "c33e3fbfcd3f8734163d5638953dca019e525161131f4448a162f87c5125c0f8",
+      "seconds": 1.518,
+      "log_sha256": "1744e0a69de24c36188047f9c3dbdcfc57af305908b824c4709e45679a68d09e",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 8.254,
-      "log_sha256": "b29933eb24e83189a45cd23c12bd685819ffc57884f7c96333cec082b0dbf24b",
+      "seconds": 4.577,
+      "log_sha256": "691a967eba70ea68eec21c9adba173769abae1e8576ab7c92e39c88801c955c4",
       "engine": "smtbmc z3",
       "cover_steps": [
         190,
         190
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "fa6ae06aa9b6f12598160222eb3fd00925cd8b3122a59f25ea78b32e2f4d76da",
-        "engine_0/trace1.vcd": "1883ae62290f77e2805bf498e41e21f6a82579c5309a93a253322589255fbb5d"
+        "engine_0/trace0.vcd": "fff1c8df30d5ce6b257a6adc1a413076e9377d3edac9c503b77d741098af91bf",
+        "engine_0/trace1.vcd": "284fb43507eb21025121a1935f453d7651a5efc32ae7ffbbb843ac7621abaac0"
       }
     }
   },
   "mutation_controls": {
     "publish_own_ack": {
       "status": "FAIL",
-      "seconds": 5.385,
-      "log_sha256": "b96623133249700b0687a4041bc3562748f195b69d1c6ad65e8c697bfe756cb9",
+      "seconds": 2.772,
+      "log_sha256": "3b73f894bf0d4146456777c6e6fff77c24382062c7eaf510b03f26050f526377",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "ff5b9b7fb7282eccea06a42578ba9d66e9b3191cff8b9b615b63396841a820c8"
+        "engine_0/trace.vcd": "d17656010c0c9dece9f921c90d85cbe085807f52e48e05689a68fbc1b5e97a20"
       }
     },
     "suppress_ack": {
       "status": "FAIL",
-      "seconds": 5.236,
-      "log_sha256": "e1631ef6b8d7e3c7dca47307073a7ac9c00a5dfaec4914491070c9bb46275f89",
+      "seconds": 2.722,
+      "log_sha256": "aba1be2dab92c85fe93bf7554cb3155a9c363d0cd26e5ee77982a7bf57ab3bdb",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "68963ee7782f22eead270cf5a089f3a51a2764b5840807c33823c92cf3621533"
+        "engine_0/trace.vcd": "f1eef002ac254efec70f074919059edad958bfc7b716593728fa4e11770e78ee"
       }
     }
   },
@@ -145,8 +145,8 @@
   "native_functional_text_unchanged": true,
   "instrumentation": "Read-only state ports in scratch RX/TX/unit copies; removing exports restores original native text byte for byte. State equalities and bounds are asserted, never assumed.",
   "observed_copy_sha256": {
-    "trw_pin_rx.v": "2a9a820b0d1155ea803f73e02b48ae3eb49efdd744ea544f84c73d026a1d1e7c",
-    "trw_pin_tx.v": "b6e2072085c3bfbcecb4c256ebe951f7d2078e46fa42f27ffeb7bbb1e77b9dfe",
+    "trw_pin_rx.v": "282f93b0965df10895c6a6b6cead75b93b5e88a4e3bfb6e232d55eba3677d797",
+    "trw_pin_tx.v": "c0ae8689190c73ff916a8ac58b95dc14cae30d16e63f847ca706920c38af1cba",
     "trw_pin_unit.v": "0b348530313a889c42a3328578763316a41e16e83ee63441221e006977e496c5"
   },
   "scope": "Continuously selected and immediately drained native U0 with raw open-drain feedback. Two external bytes with two native one-bit ACK/NACK responses, independently chosen command availability at 3..9 clocks after each raw byte-end edge. Arbitrary pauses, high/low >=4 clocks, byte-ending high >=13. Protocol-specific ACK setup/hold remains separately proved. Correct byte publication and suppression of self-echo ACK samples; no extra EVENT during responses. Fixed allowed schedules only for covers/fault witnesses. No lane/guard/memory delivery or full L5b claim.",

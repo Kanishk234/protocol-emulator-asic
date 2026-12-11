@@ -2401,3 +2401,39 @@ physical audit, with immutable positive qualification fixtures pinned to
 generated files, docs links and diff checks pass. No exit boxes ticked.
 Next: finish affected wire-proof refresh; inspect cloud results; qualify RX
 before the separate BITSYNC fix, then close remaining I2C/matrix/toggle gaps.
+
+
+### December 10 publication checkpoint — complete cold-source refresh
+
+Completed current-RX first-address, first-command, first-read-command,
+ACK-release, first-read-byte and four-unit pad-owner safety/covers/all semantic
+controls. Independent read-byte/owner reviews pass. Reran and decoded the actual
+native-L1 finite cold-read wire witness: seven one-clock SRAM returns,
+pointer1/cacheFF/M_WAIT/PC304. Saved source-bound current receipts and
+phase4_i2c_rx_fix_refresh.json; none claims later transactions or whole L5b.
+
+Downloaded formal-phase4 from cloud48714772513 and checked actual source,
+log/status and waveform hashes. Its passing component job revalidates scoped
+SPI sample/one-word/two-word/repeated-byte properties, conditional default UART
+RX acceptance and reaction/isolation under D-199/D-200 on physical source62bd4bf4.
+Fresh compiler reports match all three SPI program variants. Overall formal
+CI is red: all six failed cold-job logs reject stale prerequisite receipts;
+the repaired receipts are now ready for publication. A local wire-RX rerun
+hit the existing180s runtime limit and is excluded; the matching cloud proof
+is used directly, preserving old local output and all theorem/timing gates.
+
+The compiler audit now requires the actual native first-cache-advance component
+and independently reviewed endpoints while retaining both aggregate composition
+flags false. --component-root reviews source-bound cloud prerequisites without
+overwriting local artifacts. All715 maintained helper tests pass. Clock CI now
+retains native Verilator raw counters; no historical coverage denominator or
+classification changed. Current BITSYNC maximum-run failures were independently
+reproduced on Verilator too: four passes/two STUFF_N15 failures per simulator;
+its isolated fix remains staged, not adopted. Official workflows and physical
+configuration remain fixed. Phase summary/readiness/claims/checklist notes now
+state the RX candidate, separate BITSYNC blocker and final-source100M requirement.
+
+No additional exit boxes ticked. Next: inspect fresh candidate CI and cloud
+GDS48714772345, then its exact extracted audit/netlist replays if GDS succeeds;
+qualify the separate BITSYNC fix before final-source100M/coverage and freeze.
+No local proof, simulation or watcher remains active at this checkpoint.

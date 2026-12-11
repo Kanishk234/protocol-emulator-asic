@@ -60,10 +60,20 @@
 ---
 
 ## 4. Phase exit checklist (all must pass)
+
+December 10 candidate note: the documented main checkpoint remains 3/9.
+The RX fix on `fix/rx-phase-reset-current` needs fresh physical qualification,
+and a separate confirmed maximum-run BITSYNC fix is staged but not adopted.
+Completed results below retain their named source scope. Final intended fixed
+RTL must have matching evidence; refresh the 100M campaign after the intended
+hardware fixes, rather than transfer the old source receipt. Reaction/isolation
+has a [current-RX cloud refresh](../../reports/phase4_reaction_isolation_acceptance_rx_current.json).
+No additional box is ticked by the component proofs or candidate tests.
+
 - [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
 - [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.
 - [ ] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained.
-- [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and current campaign inputs.
+- [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and that campaign's source inputs. Final fixed hardware needs its own matching campaign.
 - [x] F-SCHED-3 and F-ISO-1 completed under approved D-199/D-200 premises. Evidence: formal [47422478258](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47422478258), reaction 16-step BMC plus unbounded PDR for both polarities/all 12 positions; native lane isolation unbounded induction and 16-step invariant-assisted BMC, native fabric/rotation checks and shared-path counterexamples. [Reviewed receipt](../../reports/phase4_reaction_isolation_acceptance.json) binds sources, logs and witnesses.
 - [ ] **Freeze commit:** `test`, `docs`, `gds` (gds, precheck, gl_test, viewer), `lint`, `unit` and `formal` all green on the same commit, and the Basys 3 build (D-022) passes on it. The template's iCE40 `fpga` workflow is informational only.
 - [ ] `gds` on the freeze commit completed within the 6 h limit; final AREA row recorded.
@@ -74,5 +84,5 @@
 | Risk | Response |
 |---|---|
 | CAN eats the week | It is conditional; drop it at the first sign of slipping |
-| The freeze hardening fails or times out | Remove the last change and re-run; the previous green commit is the fallback freeze |
-| Finals week | The freeze is placed before it deliberately; nothing after Dec 6 needs RTL work |
+| The freeze hardening fails or times out | Diagnose the violation and qualify a contract-correct fix. A previously green revision is a reference; known RTL contract bugs still block freeze |
+| Finals week | The December 6 target was missed. Required bug fixes and their qualification remain necessary; optional RTL additions stay held |

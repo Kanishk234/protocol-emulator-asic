@@ -1,0 +1,195 @@
+{
+  "run_id": 48714772513,
+  "revision": "62bd4bf408d3588453a40c13ca67aeaf39a3b880",
+  "scope": "F-SCHED-3 and F-ISO-1 revalidated on current RX candidate under unchanged D-199/D-200 premises. No unconditional latency/shared-memory protection claim.",
+  "source_checked": true,
+  "downloaded_logs_and_witnesses_checked": true,
+  "evidence": {
+    "formal_pin_reaction": {
+      "receipt_sha256": "20efd2d8afbe13399e9d222e6ac19fca4a08fdded2307ab7ca1d20c85d4c867e",
+      "source_sha256": {
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "formal/props/pin_reaction.sv": "a42d39d8d08739c58e384a214194f108ffc3648a5686452abebf6e7033b8b44b",
+        "scripts/formal_pin_reaction.py": "8e98e02fcf1d386a971360dfe8b87f27a7da95b0c33f0bd4050d9b38290a5beb",
+        "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97"
+      },
+      "scope": "Both edge polarities, all 12 highest-priority EVENT reflex positions, immediate LEVEL command, idle selected TX, native full fabric/units/owner mux; no universal program claim",
+      "results": {
+        "rising": {
+          "bounded": {
+            "status": "PASS",
+            "seconds": 6.084,
+            "log_sha256": "bc587f71bd6bc8fb03f26bb85eb8a9b03bdb573fcbd577a288d83ce2ba162a0f",
+            "engine": "smtbmc z3",
+            "cover_steps": [],
+            "witnesses_sha256": {}
+          },
+          "inductive": {
+            "status": "PASS",
+            "seconds": 6.034,
+            "log_sha256": "b7fb6970260201aba614078fe79aeb9a6d007bca8b6677ae6f3134c7e7390aff",
+            "engine": "abc pdr",
+            "cover_steps": [],
+            "witnesses_sha256": {}
+          },
+          "reachable": {
+            "status": "PASS",
+            "seconds": 7.387,
+            "log_sha256": "8c25870f1ed7548c14f760f1302a1a66b8fae4532e8213d380604ed8d617824c",
+            "engine": "smtbmc z3",
+            "cover_steps": [
+              12,
+              12
+            ],
+            "witnesses_sha256": {
+              "engine_0/trace0.vcd": "b0a4d42498908215fef3c9cfd8a17bd36ea792a35de09631519bf64996757ee4",
+              "engine_0/trace1.vcd": "d84ed98da562bac1e1a75b41d14899dbc4913557d5aa73d8e29ce46d49609e6e"
+            }
+          },
+          "scheduled_delay": {
+            "status": "FAIL",
+            "seconds": 6.884,
+            "log_sha256": "c0e2fb0c00e58b2bc5bd610d1c8ea47682272ce32026361afc9536695849c71b",
+            "engine": "smtbmc z3",
+            "cover_steps": [],
+            "witnesses_sha256": {
+              "engine_0/trace.vcd": "94c5490ed0e86110598fc67b04301b83c052e292e59943ac5af6d3b3f461703e"
+            }
+          }
+        },
+        "falling": {
+          "bounded": {
+            "status": "PASS",
+            "seconds": 5.833,
+            "log_sha256": "783e85a62baafd3de72208595b9ec976028b87880948300b57f9139e87508ed8",
+            "engine": "smtbmc z3",
+            "cover_steps": [],
+            "witnesses_sha256": {}
+          },
+          "inductive": {
+            "status": "PASS",
+            "seconds": 5.034,
+            "log_sha256": "785d80c9ea9ce7d409a3f8794d5e8a6941790f87985ee969ee996ee9b78bac9b",
+            "engine": "abc pdr",
+            "cover_steps": [],
+            "witnesses_sha256": {}
+          },
+          "reachable": {
+            "status": "PASS",
+            "seconds": 7.084,
+            "log_sha256": "310c68292ee11a68e9a35408c606914bb55ed3dea95240e0243181939491cfe7",
+            "engine": "smtbmc z3",
+            "cover_steps": [
+              12,
+              12
+            ],
+            "witnesses_sha256": {
+              "engine_0/trace0.vcd": "e3b2f7a94950a5c6c06a7f306da6a39fa2ae4d8a8e87a8adbadcefb9d6ab8c2c",
+              "engine_0/trace1.vcd": "08f7a0d3597d7d71c37cd8eb11158ea0ef6cd945ec5b2e11e7b7002fbb7edef9"
+            }
+          },
+          "scheduled_delay": {
+            "status": "FAIL",
+            "seconds": 6.585,
+            "log_sha256": "425e5725e52ffb6eba1eaffd7342effd6f552c6250b558a5253e02888bee7cb9",
+            "engine": "smtbmc z3",
+            "cover_steps": [],
+            "witnesses_sha256": {
+              "engine_0/trace.vcd": "f981c23d0f96dd98755ae99bafc3dc9cae943854822c814514219384d7b02b55"
+            }
+          }
+        }
+      }
+    },
+    "formal_lane_isolation": {
+      "receipt_sha256": "fc4fa280c7efe1d4bcb91f2eecffef015e40c8d5d505017e61833573d60c0320",
+      "source_sha256": {
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "formal/props/lane_isolation_boundary.sv": "08e54b7bb49ec9b8dc6fc4db8efaf15b27d1b374b9ccd85c3c82791d91d22b1c",
+        "scripts/formal_lane_isolation.py": "a42ea91a0b45231648b13658b585db7f950bc6d84270e4268526c47cf6539665",
+        "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+        "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+        "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97"
+      },
+      "scope": "Native lane-state conditional isolation under identical own programs, channel inputs, output release, memory responses, time and host controls. Arbitrary peer traces are abstracted at these explicit boundaries; this does not prohibit shared-memory interference.",
+      "results": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 40.382,
+          "log_sha256": "fe1c1b4821314c477bacd92f90f7e4f8fd4f8b331cee0e0353f604959310b49e",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "bounded": {
+          "status": "PASS",
+          "seconds": 12.101,
+          "log_sha256": "6dfe52775c41b15d8c58bdf3cc315d80c740ae5792a064c1966818bd4c396e34",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 5.029,
+          "log_sha256": "ca70797e8d3629aa2e4f4c9121b09b1121687fe038da7d98e3eac72f69399223",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            4
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "2498b4149ac7b03fcf6182ebbc2bc5bb215517cd9b49a3e9ede6ab2db336f060"
+          }
+        },
+        "input": {
+          "status": "FAIL",
+          "seconds": 5.781,
+          "log_sha256": "535739289b1f1f38d875d3ce0179895ebc085a6097def27e66516410ea0c8082",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "3a515134d2a2e9b00cb08c8237f3e4681faafb885433a130a9baf055c9e94257"
+          }
+        },
+        "backpressure": {
+          "status": "FAIL",
+          "seconds": 6.784,
+          "log_sha256": "3138291ec345fa8e43b2a083c5fe2a88a5378fc1a54dacf5980893c8ec003a7e",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "4970557f8f5d5384bd753a4556cb2017902b2fd94705e12106b36dfb8195aeb8"
+          }
+        },
+        "memory": {
+          "status": "FAIL",
+          "seconds": 7.186,
+          "log_sha256": "73148496a51ff3eb9297a9a36be677a9512f47c7c7519b1fc0d1eddbd3b02472",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "85064613bdbf46df648aadbf25b72983e33891144381ab7037ed076b8e4a33d1"
+          }
+        }
+      }
+    }
+  }
+}

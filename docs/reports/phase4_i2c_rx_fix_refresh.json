@@ -1,0 +1,79 @@
+{
+  "physical_source_revision": "62bd4bf408d3588453a40c13ca67aeaf39a3b880",
+  "stages": {
+    "first_address": {
+      "receipt_sha256": "4a74a0543c5f654c94e604f7e8d084489df7789bfa08451780ea7a509d32b673",
+      "safety": "PASS",
+      "covers": 3,
+      "controls": {
+        "missing_guard": "FAIL",
+        "corrupt_rx": "FAIL",
+        "no_dequeue": "FAIL"
+      },
+      "scope": "Raw sampled START and one address byte through native synchronizer, full U0 RX, actual blocking producer release, compiled L0/full fabric and lean guard. START hold >=40 clocks, bit high/low >=4, arbitrary pauses. First matching ACK command available within nine observer clocks. Direct uo7 guard feedback; proved CTRL-only L1 reduction ends at first command visibility. No U0 TX command consumption/waveform, later memory, read data, recovery or complete L5b acceptance."
+    },
+    "first_command": {
+      "receipt_sha256": "f55b70c52a2f7274ae09a0421132e5022ae4620847c0e91897bd432a59573c83",
+      "safety": "PASS",
+      "covers": 3,
+      "controls": {
+        "blocked_tx": "FAIL",
+        "wrong_command": "FAIL",
+        "missing_release": "FAIL"
+      },
+      "scope": "Raw sampled START/address through synchronizers, native U0 RX/TX, compiled L0, full fabric and guard to actual first ACK DATA0 consumption and producer release. Static owners/configuration, START hold >=40 clocks, data high/low >=4; final address high >=13. Proved cold-L1 interface reduction; direct guard feedback, no full pad-owner mux. Stops before ACK wire transmission, cold cached read consumption, later SRAM, repeated transactions or recovery. Not complete L5b."
+    },
+    "first_read_command": {
+      "receipt_sha256": "d603a2f2dd66e434f41e8c9bc9992f1e30cd74eb6f85ed02f4bd78b7c0c5acf4",
+      "safety": "PASS",
+      "covers": 3,
+      "controls": {
+        "blocked_reply": "FAIL",
+        "wrong_forward": "FAIL",
+        "missing_read_release": "FAIL"
+      },
+      "scope": "Raw START/address through native U0 RX, compiled L0/full fabric/guard, proved cold L1 response boundary and native U0 TX admission. Initial cached FF becomes DATA70FF, consumed and producer released before ACK high. Static configuration, START hold >=40, data high/low >=4, final address high >=13 clocks; arbitrary pauses. Later boundary outputs unrestricted. Direct guard feedback, no full owner mux. Stops before eight-bit read transmission, later SRAM/transactions/recovery. Not complete L5b."
+    },
+    "first_ack_release": {
+      "receipt_sha256": "25d077f95066e6a467c6d62ea2a4d804bd76374948475b789c04d132b2efe17e",
+      "safety": "PASS",
+      "covers": 3,
+      "controls": {
+        "suppress_ack": "FAIL",
+        "publish_own_ack": "FAIL",
+        "wrong_forward": "FAIL"
+      },
+      "scope": "Raw START/address through native synchronized U0 RX/TX, compiled L0/full fabric/native guard, proved cold L1 response boundary, actual ACK command take/release and first wire ACK setup/hold/release. Matching read also queues DATA70FF; own ACK is not republished. Static configuration, START hold >=40 clocks, high/low >=4, final address high >=13; arbitrary pauses. Later boundary outputs unrestricted; direct guard feedback, no full owner mux. Ends after ninth-clock fall/release, before read-byte completion, later SRAM/repeated transactions/recovery. Conditional prefix theorem, not whole I2C/L5b."
+    },
+    "first_read_byte": {
+      "receipt_sha256": "23e371872f9ab7598b7bcac9513cd7811a611e4aa5813c4936cbeb67f3b35c99",
+      "safety": "PASS",
+      "covers": 3,
+      "controls": {
+        "wrong_last_bit": "FAIL",
+        "publish_own_read": "FAIL",
+        "short_read": "FAIL"
+      },
+      "scope": "Raw START/address through accepted cold native ACK graph and complete first read FF byte, eight sampled bits, native TX framing and own-read RX suppression, through data-tail release before controller ACK/NACK. Actual compiled L0/full fabric/native U0/guard; proved cold L1 interface reduction, later boundary outputs unrestricted. Static configuration/owners, START hold >=40, high/low >=4 and final address high >=13 clocks; arbitrary pauses. Direct guard feedback, no full owner mux. Initial cache FF only; no controller response, later SRAM/queued/repeated/warm transaction or recovery theorem. Not whole I2C/L5b."
+    },
+    "read_pad_owners": {
+      "receipt_sha256": "45497be86c39f16b54fdb088188d146f1fd71d160f86bbed6a241c9344a043a9",
+      "safety": "PASS",
+      "covers": 1,
+      "controls": {
+        "stolen_owner": "FAIL"
+      },
+      "scope": "Accepted cold native I2C START/address ACK and first cached FF read byte now routed through actual trw_pins NU=4 for SDA and internal guard feedback. Compiled static owner map programmed before execution; other-unit outputs/selectors symbolic. Same cold-L1 reduction/timing/static configuration, stops before controller ACK/NACK; no later SRAM/queued/warm/repeated/recovery or whole I2C theorem."
+    }
+  },
+  "review_sha256": {
+    "phase4_i2c_first_read_byte_wire_review.json": "8f113facec7a82d82b929c1427c6e0e720472c1a683d14e6ccbe0dc6614396ab",
+    "phase4_i2c_read_pad_owners_wire_review.json": "5cbb66e4f4c95787c2ef819b1a6c3ef3cc65d6d8f70f0b00712eeebfc47bf12a",
+    "phase4_i2c_native_read_wire_review.json": "8be8dc479c63e7872948076190664b191c6ab263a39cac94f4100b124ef28410",
+    "phase4_i2c_advance_read_review.json": "a2f49663a4f7dd30b25b4463a3c290ac58a98604bbde123b6693a1fbaa38a30c"
+  },
+  "scope": "Current-RX source/log/status/witness-checked cold component refresh. Native-L1 full wire witness remains finite; new cache-advance unbounded component is separate. Later wire/memory transactions, queues, controller ACK/NACK and recovery remain open. No physical or whole-L5b acceptance.",
+  "native_wire_rx_composed": false,
+  "later_transaction_memory_composed": false,
+  "phase4_gate_complete": false
+}

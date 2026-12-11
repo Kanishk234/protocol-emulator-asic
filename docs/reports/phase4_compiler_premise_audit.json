@@ -158,6 +158,10 @@
     "native_tx_rx_interaction_proved": true,
     "caveat": "Continuously selected and immediately drained, two bytes and responses. Guard selection and actual lane/fabric/memory delivery remain separate."
   },
+  "native_l1_advance_read_lemma": {
+    "native_l1_first_cache_advance_proved": true,
+    "caveat": "Cold supplied-input/release component, one-clock read-only SRAM and four-clock grants. Does not prove fabric delivery, wire ACK/NACK, later transactions or memory composition."
+  },
   "ack_rx_config_sha256": {
     "safety": "5f860ed90869e032af0221e6ce0bb680a3f09d753c4792f502bac299ad75677e",
     "reachable": "9261400fdc49adbfc88f5ba88c8699d398495cec3e019ee7a0bdb97b27b818d2"
@@ -171,7 +175,7 @@
     "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
     "programs/analysis/i2c_memory_response.json": "6186c6f450078d422fe0069471b04ef488cb84e58a3c45c70f380cb62f92f450",
     "programs/analysis/i2c_memory_linked_budget.json": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
-    "scripts/ci/phase4_compiler_premises.py": "1d7b5ae833ec96e03eedeadca8945133a05535086e43de1ad21a011aa235643d",
+    "scripts/ci/phase4_compiler_premises.py": "90832f5d060cf781adb79d5440e093ee2c8f625d01001783d320422e03279a77",
     "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
     "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
     "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
@@ -213,11 +217,14 @@
   },
   "prerequisite_sha256": {
     "isolated": "7fe3cce697916c3f03215db7e5fbb77151a6aa7b082a506ff848395993f0a0d1",
-    "prefix": "2248b24acd33ac069a865ecbefddc60a5fa8bd96c34ac6de283427667005676b",
-    "ack": "0b34a87ed29270a145843640dcb2ed053064e5b3ba79ede56a11814e58aaa1fe",
-    "wire_rx": "48fb5155e9380f73238ea54e9fd21f7d85fafb2f3aba4b4884ccd3ca4ef84c3d",
-    "ack_rx": "58d220943cb112bc39ace49abc5dd0d8e04962bcb9436ba57f7c7c53fc17dfd5"
+    "prefix": "44e2c845e691e109ae8587ebbdfc6951cb634f39b93629545e0c90e038756f05",
+    "ack": "d2be8ba915f1cf71f65d94c295269ef79bc1d19bc4880022aa00644dc498a710",
+    "wire_rx": "9243771a1e05958029ed27aaeae0eb68f188066968e63d6a785d0032a2b85f36",
+    "ack_rx": "efed386aa80e0c8dfb329ae06e9328452541818b9c6d1f503fc9811b5e2732d9",
+    "advance_read": "6b256cb527411d2f5a879a64dd0cd773d7196aa0dec76ea6a37a81f770944c91",
+    "advance_review": "a2f49663a4f7dd30b25b4463a3c290ac58a98604bbde123b6693a1fbaa38a30c"
   },
+  "component_evidence_root": "/home/younix/protocol-emulator-asic/build/cloud-rx-phase4-48714772513",
   "native_snapshot_sha256": "bd4bca000c71e5f6469cbc00e900b47db6b4bbc6cfdcce5ffba080d12e5a44b2",
   "phase4_gate_complete": false
 }

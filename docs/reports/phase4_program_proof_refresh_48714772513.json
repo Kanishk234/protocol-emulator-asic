@@ -1,0 +1,305 @@
+{
+  "ci_run": 48714772513,
+  "source_revision": "62bd4bf408d3588453a40c13ca67aeaf39a3b880",
+  "source_sha256": {
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "programs/spi_target.trw": "ae727af295922c78099f1d12519b440e5bc162d2f8c87880199901bf92246da6",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "scripts/formal_spi_sample.py": "75dbd4de7082eba4a7a77342da19468ad3f7da06292db02cea6b02b0aa715654",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
+    "scripts/ci/ack_cover_trace.py": "79ff10ec664bf953ff399fbbf901f4e3f6d5d5d46916b392181eece92542f6a5",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "scripts/formal_spi_program.py": "4a8c7b5162865fe3e05d0d4733f4e8eab93e0df2cf805aac9e3f7cb5ef94a032",
+    "scripts/formal_protocol_service.py": "b49c9ebdf4eca9c13d9bd82773b6d9ae380de5f7f283b8d9fbf816d9f358102e",
+    "formal/props/spi_burst_schedule.sv": "2706c7c9884814427afff34c947683583d5108914253ee85e367e8aa6b89e2f2",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+    "formal/props/spi_transactions.sv": "67b52f151188e91ad87e69d7ce4e222b6caf32ec9a2d86beebd91cfe860d9eb4",
+    "scripts/formal_spi_transactions.py": "ce966b65c3ee5ed049d9cf13090afc720a6d7f718d8712eee7b32ffdf3323b04"
+  },
+  "spi": {
+    "sample": {
+      "receipt_sha256": "bee188e4e033673e59e4445302d205ddf593e511550119b9b379fe5673569437",
+      "scope": "One buffered SPI target byte, native U1 TX and two-flop SCK sync. Default MISO_EDGE=rise, continuously selected, 8-clock first-sample setup, high/low >=2 clocks. All eight MSB-first bits checked at external rising samples; no analog/pad or multi-byte host-service claim.",
+      "results": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 3.125,
+          "log_sha256": "65043d988a8b71f963ec88c0ecf165076a4963e05643afab8af7ac8ad8cb04ea",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 0.767,
+          "log_sha256": "aef9026567dfe4f7d75d91d1637b6b9e33e84f334ea371c5a1e81671ef6ec71a",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            41,
+            41
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "75635d79c65c1f7c62c378fe19c57f95b5f20ff974ad4b34d1c61120595ec1c5",
+            "engine_0/trace1.vcd": "cd9061d060a000979357e9f28bf89740a962b97b90d8fd1892374876515b4a73"
+          }
+        },
+        "wrong_bit": {
+          "status": "FAIL",
+          "seconds": 0.365,
+          "log_sha256": "f2677ce1dddfc0b20a9683433a597a0a614caaea1b4bae1693936da0dc172560",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "2dd9d19fec813270864e02c14c97382e39aaa7154a954e451f8e2e705e7ceb94"
+          }
+        }
+      }
+    },
+    "program": {
+      "receipt_sha256": "a08e79d8f6f219298bb522b2af38eb225361e7515bfcd49ca3d68a78a34df1d8",
+      "scope": "Compiled SPI L0 plus native input producers/ports, native output consumer and native U1 TX/SCK synchronizer. One host byte, at most one competing RX EVENT, ready HOST_OUT, continuously selected target. First external sample >=8 clocks after HOST_IN publishes, SCK high/low >=2 clocks. Arbitrary transactions, physical host SPI, full routing/select/owner logic and analog pad timing remain separate.",
+      "results": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 18.576,
+          "log_sha256": "e5781b237f4dc7421d7c82fb2f18ad4b5c367ec0264ed644194e9791ebbbd35c",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 13.753,
+          "log_sha256": "f15dff6a33f58be3aabb49b13f07a7ac454517aa7db619ae2b96af89ec414ef1",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            13,
+            48,
+            48
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "112eb5b7c0df6c87ef8a410998218cfa520dada8728e9742a77fcbc9cfd0b489",
+            "engine_0/trace1.vcd": "15b1bb6892cc7dfbb25d0247fda3a1a136508be9e4cf6239f13f93f053af3999",
+            "engine_0/trace2.vcd": "aefa93500c5edd2e15bfa605c02b90e45e48c38a3f04c6ef6d86d3c518e64a50"
+          }
+        },
+        "wrong_bit": {
+          "status": "FAIL",
+          "seconds": 4.477,
+          "log_sha256": "24d4365e5f4693a5f42c8cd3aea640053b2a7b5994d77a2a23961fbf2f719d6b",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "77f0e10e7dc6c01fd5f93ac8296da8716afadff4d486e419cc76aa0b31cbcdea"
+          }
+        }
+      },
+      "fresh_compiler_report_matches": true
+    },
+    "program_burst": {
+      "receipt_sha256": "7e4b6e9d95165db0dad334b5d26c012dc93612af4d41ee648595ce335e6a24e6",
+      "scope": "Two host bytes publish at running clocks 2 and 12, with at most one competing RX EVENT at clock 2. Native compiled lane/input/output/TX/SCK composition checks all 16 external MISO sample bits. Continuously selected, HOST_OUT ready; first sample >=8 clocks after first HOST_IN publication, high/low phases >=2 clocks. No arbitrary-length/CS/owner/analog claim.",
+      "results": {
+        "schedule_safety": {
+          "status": "PASS",
+          "seconds": 0.215,
+          "log_sha256": "0c1c48cf44d9ae02d20f22a4c53d3189eb1db77e19b4130a650d8fadc22d0ad5",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "schedule_reachable": {
+          "status": "PASS",
+          "seconds": 0.215,
+          "log_sha256": "b8a4d3a5041b9993639613dd5006c3001ed4e8929c5ca00d8b44bc87cd586799",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            3,
+            13
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "ef0b34cb6e74afa0339a6f3da15978bcf555818ba0432a4e158df1f811a5a828",
+            "engine_0/trace1.vcd": "9809b2ebbb024ff416cc48a1254565bff579c5e967aba784784d33511b25a1e1"
+          }
+        },
+        "schedule_fault": {
+          "status": "FAIL",
+          "seconds": 0.265,
+          "log_sha256": "2e4ca58a047eecb8ebbd13a68134607ab1207d59a8d1ce819fe5cec2f51e8b79",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "cc296302cebe1efcea93fdcd15ee061085c8a527e0c1f094d354e7055ce550e9"
+          }
+        },
+        "safety": {
+          "status": "PASS",
+          "seconds": 55.182,
+          "log_sha256": "b1948122e66c099853e2c075948a2899e8e42a26f5a965b437a4a7d6f884c763",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 6.235,
+          "log_sha256": "63fdb85e6524fe2d907256df9976683c84cf6b68116d36912db624c36a7a47dd",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            80,
+            80
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "a85171616873afaf6883c2bc35dd0607c17910b2786ae04bd792603a7dee1217",
+            "engine_0/trace1.vcd": "e34258910433b63f65f805323d5917c0ad4089c893eba3b49872ae48e7fa6a49"
+          }
+        },
+        "wrong_bit": {
+          "status": "FAIL",
+          "seconds": 4.479,
+          "log_sha256": "845ba93b4a64308c1929e72156af85eda17d7debc7deafc06f97af7e08f2c46e",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "d552b78cb6cb280719eb1274789434cd28a5f4508601f39aba0f96db6d5327ec"
+          }
+        }
+      },
+      "fresh_compiler_report_matches": true
+    },
+    "transactions": {
+      "receipt_sha256": "b0504b6cca993499dc2333e0784185093b8a4a43d40ec08742b86244240dd269",
+      "scope": "Repeated mode-0 bytes, native compiled L0, U0 RX, U1 TX, channels, two-flop pad sync and owner mux. HOST_OUT always drained, arbitrary payloads and pauses, whole-byte CS boundaries, at least eight clocks from HOST_IN publication to first sample, high/low >=2 clocks, five tail plus five interbyte gap clocks. No physical host, analog timing or partial-byte abort/recovery claim.",
+      "results": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 56.328,
+          "log_sha256": "43555df5e9bf5182eb2e8beed94e6068685b4b342351b57dfdd4949cb5bda4e0",
+          "engine": "abc pdr",
+          "cover_steps": [],
+          "witnesses_sha256": {}
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 5.68,
+          "log_sha256": "f7cbe981e90dba22e0d1fcef64544fda37d6f50792478bf201a11a9eb4ab7d89",
+          "engine": "smtbmc z3",
+          "cover_steps": [
+            108,
+            151
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "f68d1d8fb40125ecf550fc7840d8bf7c5a023289cb30f1bcda5c3517e1e1aef6",
+            "engine_0/trace1.vcd": "cf8d97b4f8672bfea59548c928ad35101e913925f399f9a6db53135e74b11603"
+          }
+        },
+        "wrong_bit": {
+          "status": "FAIL",
+          "seconds": 5.279,
+          "log_sha256": "8ae4446ebf6dcdacdfca6a66cd5597bfd377164a9b939364b00e597a95bdd088",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "d98aac2fd5ec338f8a1f6e5b64b8e28c54707831a8e62457c033ebe877432c04"
+          }
+        },
+        "ignore_cs": {
+          "status": "FAIL",
+          "seconds": 4.628,
+          "log_sha256": "377d9470d7aeacb434ba61d364867b2af6b7ff094710e3a25d6c3fcef4b9e38b",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "d24d34be93af927eecbc7063a3aa77133bec7a732e995fd0d9d8df4a03309b9e"
+          }
+        },
+        "early_sample": {
+          "status": "FAIL",
+          "seconds": 4.728,
+          "log_sha256": "c8672bb43c4dd0bffa4a536f656938eec1e21b21698b337f17bc9c28cb861dd0",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "68bb972ec714a15bd30c9edf388e55f902c626a72e65484263193432972683af"
+          }
+        },
+        "fast_cs_abort": {
+          "status": "FAIL",
+          "seconds": 5.028,
+          "log_sha256": "696463e12086dbe271dba34713c54f33b622c0972155c2facc73c0ca48cf69b9",
+          "engine": "smtbmc z3",
+          "cover_steps": [],
+          "witnesses_sha256": {
+            "engine_0/trace.vcd": "623962a0b7e8e2047b3452bdca99abe002b6befb81a53e0d14d68123f3ece598"
+          }
+        }
+      },
+      "premises": {
+        "first_sample_clocks": 8,
+        "minimum_high_low_clocks": 2,
+        "tail_clocks": 5,
+        "interbyte_gap_clocks": 5,
+        "host_out_always_ready": true,
+        "arbitrary_payloads": true,
+        "arbitrary_pauses": true,
+        "repeated_transactions": true,
+        "partial_byte_abort": false
+      },
+      "fresh_compiler_report_matches": true
+    }
+  },
+  "uart_current_acceptance": "docs/reports/phase4_uart_accepted_rx_current.json",
+  "uart_acceptance_sha256": "05ac10161130286ddacc61ec7b50d7c9fae8d41bf52fc7ac6d3dae5432178364",
+  "scope": "Cloud current-RX component proofs only. SPI premises remain explicit; UART conditional default 8N1 receive-only/host drain with finite 256-frame wire witness. Formal workflow overall failed stale cold-I2C receipt checks; these passing component records do not close L5b, physical qualification or Phase 4.",
+  "phase4_gate_complete": false
+}

@@ -1,5 +1,5 @@
 {
-  "proof_receipt_sha256": "e7d9095d473d2e20444228913616bafc0836a5743a7ebfa3b35c9c5104d7356e",
+  "proof_receipt_sha256": "45497be86c39f16b54fdb088188d146f1fd71d160f86bbed6a241c9344a043a9",
   "decoder_source_sha256": {
     "scripts/ci/phase4_i2c_owner_witness.py": "31c6d51712da560a947e6c7ca217b44ac13c47f4de5f00bfb98d26c371550eda",
     "scripts/ci/phase4_i2c_read_byte_witness.py": "d488737766cfa428e54dc71cd40afb76dd65b8c28c0582c850b29ca17a914897",
@@ -7,7 +7,7 @@
   },
   "covers": {
     "engine_0/trace0.vcd": {
-      "vcd_sha256": "1975e4731444361c800f5811dc4c0f94b32b896741db0dedf0c410ac8aaf119f",
+      "vcd_sha256": "34b45573ec939842ae1288b5ec92a9a160f45b36e9c576f1d0592b1ea3ab9095",
       "wire": {
         "kind": "cold_first_read",
         "address": 161,

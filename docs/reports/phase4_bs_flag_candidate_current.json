@@ -43,7 +43,9 @@
     "build/phase4-event-phase-reset/flag-fixed-suite-verilator.xml": "63671fa8cae3e8813f5e1014f8c31e831ae0bcda2a538c791c66784c3adbb796",
     "build/phase4-event-phase-reset/flag-fixed-suite-verilator.log": "6bfe0e3aa34e25e9205c92b858e81a195529fcb01a259a7650fb7c0a0db7fbee",
     "build/phase4-event-phase-reset/flag-boundary-current.xml": "ff736099f9c0af03b768ac0c975586d3165d459d65464abf08bdd538fe6d3444",
-    "build/phase4-event-phase-reset/flag-boundary-current.log": "c2d56548fe6943c4f005c3ce9ffddde9d1b0f2061cfd9c4f3419bb666608078b"
+    "build/phase4-event-phase-reset/flag-boundary-current.log": "c2d56548fe6943c4f005c3ce9ffddde9d1b0f2061cfd9c4f3419bb666608078b",
+    "build/phase4-event-phase-reset/flag-boundary-current-verilator.xml": "d1a9efc7f0e248735f297c4be76ba06a988d59c2da9648e38947a65de719ad86",
+    "build/phase4-event-phase-reset/flag-boundary-current-verilator.log": "6781f0d55b146139ba0ccd1b2aea618b43027af8fed9aaaa7a304a0869559857"
   },
   "passing_candidate_full_test_functions": {
     "icarus": 78,
@@ -57,5 +59,15 @@
   "provenance": "Regression and proof restored from remote fix/rx-event-phase-reset at 4e49ce4c1a180aed19b08ae3821b48905dabd68c; rerun on current-source staged one-expression candidate.",
   "scope": "Isolated !f6 stuffing-decision candidate only. Qualified src remains unchanged. Native full-unit results, scoped unbounded pending-decision safety/covers and two actual mutation failures. No whole-design, physical qualification, abort wire matrix or complete coverage claim.",
   "hardware_adopted": false,
-  "phase4_gate_complete": false
+  "phase4_gate_complete": false,
+  "current_rtl_failing_cases_by_simulator": {
+    "icarus": [
+      "test_wide_flag_holdback_preserves_payload/stuff=15/order=0",
+      "test_wide_flag_holdback_preserves_payload/stuff=15/order=1"
+    ],
+    "verilator": [
+      "test_wide_flag_holdback_preserves_payload/stuff=15/order=0",
+      "test_wide_flag_holdback_preserves_payload/stuff=15/order=1"
+    ]
+  }
 }

@@ -48,3 +48,12 @@ was made from that out-of-contract counterexample.
 Source-bound evidence: [proof receipt](phase4_i2c_advance_read.json) and
 [independent cover review](phase4_i2c_advance_read_review.json). Our separate
 formal workflow runs the proof and reviewer and retains raw artifacts.
+
+
+The compiler-premise audit now requires this proof and its independently
+reviewed cover endpoints as a separate component prerequisite. Both aggregate
+composition flags remain false. Nine additional audit tests check acceptance and reject mismatched
+hashes/sources, bounded evidence, absent controls/covers and incorrect endpoints;
+there are twenty focused tests across trace decoding and audit acceptance.
+The audit can read current-source cloud prerequisites through `--component-root`,
+without rewriting old local build output.

@@ -1,8 +1,8 @@
 {
   "source_sha256": {
     "docs/reports/phase4_i2c_event_projection.json": "7f7477ef49606936812d8a8c81c85bff346947e90dd5795de22308671332cfe4",
-    "docs/reports/phase4_i2c_first_ack_release.json": "ba51cfa63b56cceea9ca54f3c5ef447bc83783f8b8399dcba404002729db58ea",
-    "docs/reports/phase4_i2c_first_address.json": "0bbe7b347922f6055470d01cdf7fcaa05c461d87020f1e5df5f6276f1e8aae61",
+    "docs/reports/phase4_i2c_first_ack_release.json": "25d077f95066e6a467c6d62ea2a4d804bd76374948475b789c04d132b2efe17e",
+    "docs/reports/phase4_i2c_first_address.json": "4a74a0543c5f654c94e604f7e8d084489df7789bfa08451780ea7a509d32b673",
     "docs/reports/phase4_i2c_first_cached_reply.json": "9b0b87351e03f6410efdd0547d6eccaa2fc6dc634409e5e24b79e8ff86d2d34f",
     "docs/reports/phase4_i2c_prefix_composition.json": "b370774b5e213730019d6e87356903d022fb7c5856f28011cc94ede47152b4b4",
     "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
@@ -33,7 +33,7 @@
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
     "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
     "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
@@ -82,19 +82,19 @@
   "proofs": {
     "safety": {
       "status": "PASS",
+      "seconds": 35.031,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 38,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "8876103552b43fcadf9c074852c2d4b97cd3bf5083d6bf5b192a7ea657809990",
+      "log_sha256": "5097b656b4fcb3aafebfc41f375dfd650f100d8b848f9ee0a5db4f3ac413be08",
       "cover_steps": [],
       "witnesses_sha256": {},
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -112,33 +112,33 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "3ddf5974c0c0577a9ee7a7765aaab8a4033b52c7ef771afdd4562026ec704783",
-      "status_sha256": "b1c35d2de40fbdd563cd8be43f02547755e25ed845c9ece08f71ce8deca7ec1a"
+      "status_sha256": "21ac375b518df08afe4ed9c8bbdd2611a9522e7841277663cdd1816c6e0d26c8"
     },
     "reachable": {
       "status": "PASS",
       "engine": "smtbmc z3",
-      "seconds": 123,
-      "log_sha256": "8d5db7a4013e818020c492aca378e9611ea0c5e18e650e4a38bca27c94b6f3b7",
+      "seconds": 137.33800000000002,
+      "log_sha256": "e1bc591f4a6a3fe1188095fb0d4b8b95837549347c3dbff33389b39a55039e89",
       "subtasks": {
         "read": {
           "status": "PASS",
+          "seconds": 58.054,
+          "timeout_seconds": 900,
           "engine": "smtbmc z3",
-          "seconds": 59,
-          "elapsed_source": "SBY elapsed clock",
-          "log_sha256": "4e57fa95d8135bef6ace0cc8476e6c2b8a9c6fdf9be9662ce254846b5e072bf8",
+          "log_sha256": "51b1cff65b10888dd8bd19ee61aa34c1204c1a023762da2fd137cd0cccfc5d2d",
           "cover_steps": [
             204
           ],
           "witnesses_sha256": {
-            "engine_0/trace0.vcd": "c44d1538ee67550f64e85f9435a5fcc61d7d41c9f80229fb6f7527ce1278ada9"
+            "engine_0/trace0.vcd": "ddc04ee789a1ee6df148b5e71ece8eb7dcceac5511182132d5f77be53c34e0ae"
           },
-          "evidence_reused": true,
+          "evidence_reused": false,
           "generated_inputs_sha256": {
             "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
             "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
             "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
             "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-            "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+            "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
             "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
             "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
             "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -156,27 +156,27 @@
             "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
           },
           "task_config_sha256": "3dad32860b8f723585a7e81528db74a7862b7e473992826791b6ca5a5000c25c",
-          "status_sha256": "b1c35d2de40fbdd563cd8be43f02547755e25ed845c9ece08f71ce8deca7ec1a"
+          "status_sha256": "21ac375b518df08afe4ed9c8bbdd2611a9522e7841277663cdd1816c6e0d26c8"
         },
         "write": {
           "status": "PASS",
+          "seconds": 38.09,
+          "timeout_seconds": 900,
           "engine": "smtbmc z3",
-          "seconds": 32,
-          "elapsed_source": "SBY elapsed clock",
-          "log_sha256": "6ca6cc19019a93c39b9fe596c9b33163519ef149033f0531427f2a667f12a5ef",
+          "log_sha256": "ed987109f67f1bba07562008689c2537389b8313799ffdee4556908c86509dea",
           "cover_steps": [
             141
           ],
           "witnesses_sha256": {
-            "engine_0/trace0.vcd": "77733f3e4da84b3045e1741f9fbeed8c3ecdff4c2566bb425cfd2dac44b0ceea"
+            "engine_0/trace0.vcd": "358d50eda9fee6c13af4440987a417d7a7488147057c05703806333a88848592"
           },
-          "evidence_reused": true,
+          "evidence_reused": false,
           "generated_inputs_sha256": {
             "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
             "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
             "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
             "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-            "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+            "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
             "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
             "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
             "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -194,27 +194,27 @@
             "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
           },
           "task_config_sha256": "3dad32860b8f723585a7e81528db74a7862b7e473992826791b6ca5a5000c25c",
-          "status_sha256": "0e536b618a93131f8a9b84ce1feb7df557912e29a26391e0b0b77e1ea9021650"
+          "status_sha256": "4f09b5ef2b0d2000dcc54b4410d3f668af30a6eae642a6067f533bc8b40b8196"
         },
         "nack": {
           "status": "PASS",
+          "seconds": 41.194,
+          "timeout_seconds": 900,
           "engine": "smtbmc z3",
-          "seconds": 32,
-          "elapsed_source": "SBY elapsed clock",
-          "log_sha256": "06d9eb488cb41e4bda0508d4e7a89dffc8d56868cfc7fda7671bba1b5a6dfc26",
+          "log_sha256": "214ceaab5082fab6573291c22a2ca7465f8240c12506c83355c0865e8b7c2361",
           "cover_steps": [
             141
           ],
           "witnesses_sha256": {
-            "engine_0/trace0.vcd": "de30d93905ddc5c3eca91aa5014fec4d0c6a25db86534c4f3b81fa7d5825bea2"
+            "engine_0/trace0.vcd": "8f252f27e47d2517aae9120289523c6add4ef4c956d6476ecbfd88d1073ef6e9"
           },
-          "evidence_reused": true,
+          "evidence_reused": false,
           "generated_inputs_sha256": {
             "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
             "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
             "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
             "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-            "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+            "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
             "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
             "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
             "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -232,7 +232,7 @@
             "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
           },
           "task_config_sha256": "3dad32860b8f723585a7e81528db74a7862b7e473992826791b6ca5a5000c25c",
-          "status_sha256": "0e536b618a93131f8a9b84ce1feb7df557912e29a26391e0b0b77e1ea9021650"
+          "status_sha256": "a9bb1f230ce68b67c6a67e07039cc7116475f45896fb44d096613a068ff42f07"
         }
       },
       "cover_addresses": {
@@ -247,30 +247,30 @@
         141
       ],
       "witnesses_sha256": {
-        "read/engine_0/trace0.vcd": "c44d1538ee67550f64e85f9435a5fcc61d7d41c9f80229fb6f7527ce1278ada9",
-        "write/engine_0/trace0.vcd": "77733f3e4da84b3045e1741f9fbeed8c3ecdff4c2566bb425cfd2dac44b0ceea",
-        "nack/engine_0/trace0.vcd": "de30d93905ddc5c3eca91aa5014fec4d0c6a25db86534c4f3b81fa7d5825bea2"
+        "read/engine_0/trace0.vcd": "ddc04ee789a1ee6df148b5e71ece8eb7dcceac5511182132d5f77be53c34e0ae",
+        "write/engine_0/trace0.vcd": "358d50eda9fee6c13af4440987a417d7a7488147057c05703806333a88848592",
+        "nack/engine_0/trace0.vcd": "8f252f27e47d2517aae9120289523c6add4ef4c956d6476ecbfd88d1073ef6e9"
       }
     }
   },
   "mutation_controls": {
     "wrong_last_bit": {
       "status": "FAIL",
+      "seconds": 149.316,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 115,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "931a44b250d1b7b4ddc63223d27a334f3713b0a5d700946ae9b0f99dd9136335",
+      "log_sha256": "889dfe8f1fd8de14c4b370fb03627915e85b6def0aba01161a6d721fa558a0ab",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "7591e5af76ef434b10b9acb49cff21424256a3eee4fa78662542cf42caf8ff86"
+        "engine_0/trace.vcd": "b53b6bbeb454b0e9ec17d4f7296944e4a2b800ebeec09ede44896bdfb96183f8"
       },
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "1745db498c8b221fec631d0bd915825eff13e19f80e1b1fb9670a33816e49ab9",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -288,25 +288,25 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "e6e869d709aeeb8aada0361da46f4848d61a6c60bfb415ab6ef05f6adc05f35b",
-      "status_sha256": "40d2d126d6f16f885c2581af882b319397fc19de6b44ee587f0433bf4e501c0a"
+      "status_sha256": "ae40da371dccb26cb5c00ef9dbe61968dc9435557b5df134bfe736feebcc3deb"
     },
     "publish_own_read": {
       "status": "FAIL",
+      "seconds": 153.647,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 131,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "d1f9937b3ed39f8c9ecc9a0e718cb2083c4830bf94b35c9e92dc318ca746ec03",
+      "log_sha256": "08d42e2981995d3c0aac4d9229fcdb9de1fdf0dbc41b6cb2912e54bb8ac74d27",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "5ff4e912c9f659ddfbb5a356e3e27df2ec1df251f9c98c5ebd1791b5bc7be9dd"
+        "engine_0/trace.vcd": "65537cbcc6b289a5ed307e680d89d0f34c54b7887f42e0bad4cba933e3d5ce46"
       },
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-        "trw_pin_rx.v": "2380d52be7f9ad03c8c4fea0f8b16e09c6a5d7fa14e8236489d697734166eb18",
+        "trw_pin_rx.v": "7499d165a1a83a0f0e7f02bea15e82159c37662649f3db7b34f3a3029e9f6a05",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -324,25 +324,25 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "e6e869d709aeeb8aada0361da46f4848d61a6c60bfb415ab6ef05f6adc05f35b",
-      "status_sha256": "47d9cdfc96d460ce386cea840c9842e0f492608061d55b9d69e6b0ef3390466a"
+      "status_sha256": "a7650b43b15d382e1cecaab229f325ee9073aa5a4ce62254ee48f3e5f525f64e"
     },
     "short_read": {
       "status": "FAIL",
+      "seconds": 54.666,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 55,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "552bff9171cd130bd907062acddf4471d4981c82eb0bc984249ad9742bd35acd",
+      "log_sha256": "526344b7d12775f669e85e52ec508ddb8377137d79633ab9f7139ffa28de5db7",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "7f524b644666ab68f5f3b5ef14f1d790835214e4b516d25908c6bbcedd42e2d9"
+        "engine_0/trace.vcd": "8a0222a2448110fc88eda76beeebdc9143d41360e092fed6bd69c4e69a3753b2"
       },
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "f0dd5153ae129ab871a9dd412b200a285f8ecb22b9130e8eeb0e594449e5ab1c",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -360,7 +360,7 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "e6e869d709aeeb8aada0361da46f4848d61a6c60bfb415ab6ef05f6adc05f35b",
-      "status_sha256": "77bea26f245a027ffe799ab8c6a91dc4aa3e23083bad990c073ea25c81e4a8a2"
+      "status_sha256": "08d6ae746409c223da16e698e11e61682789db8e3e190407799d8adf3196af8c"
     }
   },
   "safety_kind": "unbounded k-induction",

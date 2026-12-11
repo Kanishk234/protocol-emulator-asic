@@ -1,10 +1,10 @@
 {
   "source_sha256": {
     "docs/reports/phase4_i2c_event_projection.json": "7f7477ef49606936812d8a8c81c85bff346947e90dd5795de22308671332cfe4",
-    "docs/reports/phase4_i2c_first_ack_release.json": "ba51cfa63b56cceea9ca54f3c5ef447bc83783f8b8399dcba404002729db58ea",
-    "docs/reports/phase4_i2c_first_address.json": "0bbe7b347922f6055470d01cdf7fcaa05c461d87020f1e5df5f6276f1e8aae61",
+    "docs/reports/phase4_i2c_first_ack_release.json": "25d077f95066e6a467c6d62ea2a4d804bd76374948475b789c04d132b2efe17e",
+    "docs/reports/phase4_i2c_first_address.json": "4a74a0543c5f654c94e604f7e8d084489df7789bfa08451780ea7a509d32b673",
     "docs/reports/phase4_i2c_first_cached_reply.json": "9b0b87351e03f6410efdd0547d6eccaa2fc6dc634409e5e24b79e8ff86d2d34f",
-    "docs/reports/phase4_i2c_first_read_byte.json": "33e7b9b9296af3c1c4814d024a72a400da48df6d222ffb2861b62704cf4a4376",
+    "docs/reports/phase4_i2c_first_read_byte.json": "23e371872f9ab7598b7bcac9513cd7811a611e4aa5813c4936cbeb67f3b35c99",
     "docs/reports/phase4_i2c_prefix_composition.json": "b370774b5e213730019d6e87356903d022fb7c5856f28011cc94ede47152b4b4",
     "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
     "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
@@ -35,7 +35,7 @@
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
     "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
     "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
@@ -83,20 +83,20 @@
   "proofs": {
     "safety": {
       "status": "PASS",
+      "seconds": 38.918,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 29,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "9df4742fb2210478eda618b11e1946639d7320e580c8336fb0a157eae8a90035",
+      "log_sha256": "2e83c85777d2e55abcbf2afc9ab97cefc622e2add687e5df82ac7220950895bd",
       "cover_steps": [],
       "witnesses_sha256": {},
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -114,28 +114,28 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "1cdc538060b5eb28c0e1a649259b9f62712939919f0a2ef77e6703560d6e38be",
-      "status_sha256": "509639270b462f31e7034ae3f0dd0f3319631eae7e44240796bf35e9dfd8bacd"
+      "status_sha256": "5057a14e567880da6045454d54a5007379b44b5ca5c7d5814ed4d8c5369e84df"
     },
     "reachable": {
       "status": "PASS",
+      "seconds": 73.321,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 59,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "9727359512425bdfd7af9b73d27500a0edb53cf7a7397c3337077bb7f6ee55d3",
+      "log_sha256": "4020f62716661c0a1cc79a97a50a13273026c794f882e12e599c202eb9ab2c8a",
       "cover_steps": [
         204
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "59ea742f737656ebb88650fce2d863f4cf158eee468b9746249526c7b888bd23"
+        "engine_0/trace0.vcd": "34b45573ec939842ae1288b5ec92a9a160f45b36e9c576f1d0592b1ea3ab9095"
       },
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -153,28 +153,28 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "75c486342a1621c13f5c7a433f027da59ae84ae99b0e4e7bd32cfc7e93421647",
-      "status_sha256": "b1c35d2de40fbdd563cd8be43f02547755e25ed845c9ece08f71ce8deca7ec1a"
+      "status_sha256": "64f0b1d76ce937da21aa62f980dffe1448eb9098dc4c3a62eb55efe6d495a7e0"
     }
   },
   "mutation_controls": {
     "stolen_owner": {
       "status": "FAIL",
+      "seconds": 14.409,
+      "timeout_seconds": 900,
       "engine": "smtbmc z3",
-      "seconds": 12,
-      "elapsed_source": "SBY elapsed clock",
-      "log_sha256": "8d9dea326d5398340884d44f13f7e60ba24fe48b3f8b430f700b285a38b47183",
+      "log_sha256": "0e808e2f64959acf01cf667cc1c1200a4d2f0f570eda5765afbf4cf044f22e04",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "154736b736936405c0296ab05b1ea078561325b1e61e0a6b7b9f6e2f90b1e394"
+        "engine_0/trace.vcd": "ead44985f369358faf195d056f4c6654cd9792c2afc3b1ef4cc5efca73a7ac72"
       },
-      "evidence_reused": true,
+      "evidence_reused": false,
       "generated_inputs_sha256": {
         "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
         "trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
         "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
         "trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
         "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
-        "trw_pin_rx.v": "1f2d61e829909dfe2b22e12f76ccef58f238a0a3df65a23a4739bceffa705b2a",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
         "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
         "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
         "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
@@ -192,7 +192,7 @@
         "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
       },
       "task_config_sha256": "f77df744396e1a717d8ddbcb10f4bfdbfc2c00e601da877008fb05e85e4d3dc7",
-      "status_sha256": "03b971bb1ce2200e3c368ef5e59c0426f10a917a63884a34e2850efccfe1c67e"
+      "status_sha256": "f98775b28cd5577748133e6d23fc0e2c59c8146cf61f137fbc02cbc836af7316"
     }
   },
   "safety_kind": "unbounded k-induction",

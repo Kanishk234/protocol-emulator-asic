@@ -808,3 +808,16 @@ native cases and add 118 full-unit observations. Full now has 1,209 exercised
 original zeros, 36 source explanations and 228 unresolved. Frames complete up
 to 2,047 bits with exact DATA/verdict/clocks; this is general primitive coverage,
 not expanded CAN or a whole functional/matrix gate claim.
+
+
+December 10 current-RX cloud refresh: passing Phase 4 component job in formal
+run48714772513 revalidates the scoped SPI safety/covers/controls, conditional
+UART receive-only/drained 8N1 acceptance with256-frame wire witness, and
+F-SCHED-3/F-ISO-1 under D-199/D-200. Source/log/status/witness bindings were
+checked; fresh `tripc` reports match all three SPI program variants. The
+[refresh receipt](reports/phase4_program_proof_refresh_48714772513.json),
+[UART receipt](reports/phase4_uart_accepted_rx_current.json) and
+[reaction/isolation receipt](reports/phase4_reaction_isolation_acceptance_rx_current.json)
+apply to RX candidate62bd4bf4. Overall formal CI still fails its stale cold-I2C
+parent checks. These passes are not full L5b, 100M revalidation, physical signoff
+or a freeze, and do not qualify the separate BITSYNC candidate.

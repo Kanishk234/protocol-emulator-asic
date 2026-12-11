@@ -1,5 +1,12 @@
 # Phase 4 freeze readiness
 
+Newest exact-netlist update: protocol48864973874 independently accepted22/22
+from all four raw XML/receipt shards; exact official7c75db9e/netlist/model identity
+matches. Showcase48864979614 remains open (only personalities shard running).
+Strict manifest not advanced. Controller48869010860 and native first-NACK
+48869622598 are queued; full I2C/L5b remains open.
+
+
 Newest update: extracted timing audit48864969178 PASS on7c75db9e, functional
 slow reserve+1.104056ns, fast hold+0.129576353315ns; report/input hashes checked.
 Exact-netlist suites48864973874/48864979614 still pending. Required final-source

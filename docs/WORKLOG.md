@@ -2972,3 +2972,34 @@ No assumption, RTL, physical setting or original oracle change. Prepare-only,
 Whole controller theorem and later L5b composition remain open. No phase gate
 ticked. Next: inspect fresh unbounded stages and coverage, accept complete
 netlist suites only after aggregate identity checks, then refresh qualification.
+
+
+### Native first-NACK obligation launched;22 exact-netlist protocols accepted
+
+Published a7f1e719 native first-byte NACK harness and own cloud workflow; run
+48869622598 queued. Uses actual compiled cold L1, initial read-only SRAM,
+one-clock returns/four-clock grants, arbitrary publication gaps/unavailable
+heads and monotone release. Seven reads/one FF reply, immediate ready NACK
+independent of output release, idle return/no extra memory or reply are asserted.
+Four covers require busy-queued/late-idle arrivals and held/released output;
+corrupt-return and blocked-ready-take controls must give actual failures.
+Prepare-only, Yosys elaboration and workflow shell/YAML pass. No local solver or
+acceptance claim; independent witness review still required after cloud success.
+Controller48869010860 remains queued. Whole I2C/L5b/compiler flags still open.
+
+Protocol replay48864973874 now SUCCESS22/22 on official7c75db9e. Downloaded all
+four raw XML/receipt shards, independently reaggregated exact testcase inventory,
+no selected skips/failures, identical four-model/TT Icarus13/sigrok-required
+identity, same official source/netlist. Aggregate equals cloud byte-content data;
+compact receipt/review committed. Showcase48864979614 still runs personalities;
+other four shards pass. Full physical qualification remains pending that suite.
+No local matching PDK assumed or fabricated (old local path absent).
+
+Fixed gate preflight CLI's stale hard-coded historical filenames. It now loads
+manifest-selected official/showcase receipts only after full strict qualification
+validation. Actual accepted8d2a95c3 reference selects48423713607/48448054962;
+current RX worktree correctly rejects changed hardware. Two new rejection/
+selection tests;816 helpers PASS13.50s, diff check passes. No manifest/signoff
+change or exit box ticked. Next: inspect queued I2C stages, current coverage/
+100M campaigns and final showcase aggregate, then bind qualification on the
+combined-source checkout and continue later wire/native-memory composition.

@@ -25,6 +25,9 @@ extracted timing audit48864969178, protocol replay48864973874 (22 tests),
 and showcase replay48864979614 (28 tests). Timing audit now PASS: independently verified all three report hashes, parsed
 functional slack and exact extracted-input binding. Slow reserve+1.104056ns,
 typ+7.908010ns, fast+11.621892ns. [Timing receipt](phase4_fixed_timing_48824673378.json).
-Both broader replay suites are still pending.
+Protocol48864973874 now passes22/22; independently reaggregated raw XML and
+receipts match the cloud summary and exact official source/netlist/model identity.
+[Protocol receipt](phase4_fixed_protocol_replay_48864973874.json).
+Showcase48864979614 remains pending.
 Strict qualification manifest remains unchanged until all required evidence
 passes. No freeze revision has been selected and no Phase 4 box is ticked.

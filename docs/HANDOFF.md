@@ -29,10 +29,29 @@ Cloud read-only timing audit48864969178 PASS; independently checked report hashe
 and exact official extracted-input hashes. Functional slow setup reserve
 +1.104056ns (typ+7.908010ns, fast+11.621892ns).
 [Timing receipt](reports/phase4_fixed_timing_48824673378.json).
-Exact-netlist protocol/showcase replays48864973874/48864979614 are running.
+Exact-netlist protocol replay48864973874 PASS22/22, independently reaggregated
+from all four raw XML/receipt shards with identical source/netlist/model/decoder
+identity. [Receipt](reports/phase4_fixed_protocol_replay_48864973874.json),
+[independent review](reports/phase4_fixed_protocol_replay_review_48864973874.json).
+Showcase replay48864979614 remains running (personalities shard only).
 Final combined-source100M lockstep refresh48866091242 is launched on7c75db9e. The strict qualification manifest
 remains unchanged; no freeze or new gate acceptance.
 
+
+**Native first-NACK component now prepared:** cloud48869622598 at a7f1e719
+is queued. Actual compiled cold L1 gets CTRL/read/first NACK with arbitrary
+publication gaps/unavailable heads and monotone release. Checks seven reads,
+one FF reply, NACK return to idle with no extra memory/reply, and ready NACK
+admission independent of output release; four busy/late and held/released covers
+plus two actual fault controls required. Harness elaboration and workflow shell
+checks pass; no solver acceptance or whole wire composition yet.
+
+**Qualification preflight corrected:** `phase4_gate_inputs.py` now selects
+receipts from the fully verified accepted manifest rather than hard-coded old
+47246278170/alias filenames. Tested on accepted8d2a95c3 reference, selecting
+48423713607/48448054962; current RX worktree still correctly rejected as changed
+physical input.816 helpers pass13.50s. Strict manifest is not advanced until the
+remaining showcase suite passes, and a combined-source adopted checkout is used.
 
 **Newest controller correction prepared:**48867733247 induction ERROR143s starts
 nonmatching address1/done1/phase8 with first reply/cache history set. Added

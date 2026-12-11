@@ -1200,3 +1200,14 @@ halt. No new assumptions, altered original oracles or RTL change. Fresh helpers
 814 PASS13.55s; new unbounded rerun required. Both failed trace and converter
 ERROR retained, not accepted as a reset-reachable chip counterexample.
 [Source-bound receipt](reports/phase4_i2c_controller_induction_48867733247.json).
+
+
+#### Gate preflight selected obsolete qualification filenames (December 11)
+
+Source review found the CLI hard-coded official47246278170 and a showcase alias,
+although the accepted integrated manifest selects48423713607/48448054962. Load
+both receipts from the manifest only after full `verify_integrated_candidate`
+validation; keep receipt hash/path checks and existing netlist/physical/four-model
+checks. Added changed-receipt and rejected-source tests. Actual accepted8d2a95c3
+reference selects matching current receipts; RX worktree still rejects changed
+physical input.816 helper tests pass. No manifest or signoff gate weakened.

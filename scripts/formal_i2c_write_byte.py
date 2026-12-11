@@ -70,6 +70,9 @@ module native_write_byte(input wire clk);
     reg [4:0] accesses=0;
     reg queued_write=0;
     wire complete=stage==4 && accesses==16 && debug_state==4 && !debug_flags[3];
+    wire cover_endpoint=complete && written && stored=={8'd0,write_byte} &&
+        debug_regs=={16'hf8,13'd0,next_pointer[2:0],16'hff,8'd0,next_pointer} &&
+        debug_flags==0 && debug_rpc==299 && !debug_rir_valid;
     always @(posedge clk) begin
         if(!active) begin
             pending<=0;stage<=0;written<=0;stored<=0;accesses<=0;queued_write<=0;
@@ -115,8 +118,8 @@ module native_write_byte(input wire clk);
                 assert(debug_regs=={16'hf8,13'd0,next_pointer[2:0],16'hff,8'd0,next_pointer});
                 assert(debug_flags==0 && debug_rpc==299 && !debug_rir_valid);
             end
-            cover(complete && queued_write && pointer==7 && write_byte==8'ha5);
-            cover(complete && queued_write && pointer==6 && write_byte==8'h5a);
+            cover(cover_endpoint && queued_write && pointer==7 && write_byte==8'ha5);
+            cover(cover_endpoint && queued_write && pointer==6 && write_byte==8'h5a);
         end
     end
 endmodule

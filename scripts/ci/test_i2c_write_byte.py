@@ -20,5 +20,5 @@ def test_write_preserves_native_lane_and_asserts_memory_restrictions(tmp_path):
     assert 'assert(memory_we==(accesses==6));' in text
     assert 'assert(memory_wdata=={8\'d0,write_byte} && !written);' in text
     assert "assert(memory_addr==9'd32+{1'b0,next_pointer});" in text
-    assert "cover(complete && queued_write && pointer==7" in text
-    assert "cover(complete && queued_write && pointer==6" in text
+    assert "cover(cover_endpoint && queued_write && pointer==7" in text
+    assert "cover(cover_endpoint && queued_write && pointer==6" in text

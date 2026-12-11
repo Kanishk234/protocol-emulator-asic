@@ -832,3 +832,13 @@ fail. [Acceptance and limits](reports/PHASE4_I2C_READ_FOLLOWUP.md) retain
 read-only initial memory/four-clock grant/output-release premises. Not arbitrary
 transactions, memory payloads, wire delivery, writes/recovery, a deadline or full
 L5b. A separate40-clock service-bound attempt is unaccepted pending proof.
+
+
+December 11: the [native I2C service deadline](reports/PHASE4_I2C_CACHE_DEADLINE.md)
+is independently accepted from cloud48726954985: unbounded safety bounds actual
+compiled-L1 return by40 clocks after each accepted supplied read request, under
+one-clock read-only SRAM/four-clock grants and the documented cold/release
+premises. Both covers and real too-short/starved-grant controls are checked.
+This does not close actual wire delivery, writes/recovery or full L5b.
+Official RX-only GDS48714772345 fails setup at−0.398676658526ns; no physical
+qualification is claimed despite zero reported route/KLayout/LVS counts.

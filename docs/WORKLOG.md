@@ -2539,3 +2539,28 @@ composition premises, then continue later wire/memory/recovery obligations.
 All738 maintained helper tests pass; the new upload regression first failed
 on both incorrect paths and passes after repair. No raw deadline proof is
 accepted from the artifact-less run.
+
+
+## 2026-12-11: native service bound accepted; physical failure diagnosed
+
+Downloaded corrected deadline48726954985 raw artifacts. Independent reviewer
+checks native requests/returns, the full queued-read witness, exact40-clock
+bound, both completion alternatives and real too-short/starved-grant failures.
+Cover latencies30/32 are observations; unbounded PDR proves the stated bound.
+Added four reviewer tests, including delayed-return rejection, and compact
+source-bound receipts. All742 helper tests pass. The earlier missing-artifact
+run stays unaccepted; no whole-wire composition claim or phase box ticked.
+
+Downloaded official RX-only GDS48714772345. Two failing setup paths launch
+at U0 OD config and end at fabric last_seq; worst−0.398676658526ns. Reported
+route/KLayout/LVS/antenna/power-grid counts are zero under unchanged policy,
+which does not qualify setup. Preserved raw evidence and compact mapped-path
+receipt without changing the strict physical manifest or official workflows.
+
+Inspected wire-window48726955009 ERROR: induction starts from inconsistent
+observer history (memory_stage1/delivered0), not a reset-reachable bug witness;
+converter error also preserved. Next: prove history/progress invariants and
+rerun in cloud; adopt independently reproduced BITSYNC flag correction on a
+separate branch for fresh qualification while root I2C work continues.
+Formal/functional/unit/lint/docs/test at318219b6 pass; repo-audit still rejects
+unqualified RX. Phase4 remains3/9; no raw logs committed.

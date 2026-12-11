@@ -1,5 +1,38 @@
 # TRIPWIRE handoff — December 11, 2026
 
+## Latest checked results — December 11
+
+Published verification head: `318219b6`, branch `fix/rx-phase-reset-current`.
+Official RX-only GDS **48714772345 failed setup**: worst slow slack
+−0.398676658526 ns, two paths from U0 OD configuration to fabric `last_seq`.
+Reported route/KLayout/LVS/antenna/power-grid counts are zero; setup still
+blocks qualification. Read [the failed-run review](reports/PHASE4_RX_OFFICIAL_GDS_48714772345.md).
+Do not update the physical manifest or call this revision qualified.
+
+Native I2C cache deadline **48726954985 passes and is independently reviewed**:
+actual compiled L1 returns within 40 clocks after each accepted read request,
+under supplied-token, read-only initial SRAM, one-clock memory/four-clock grant
+premises. Both completion covers and real too-short/starved-grant controls pass
+review; finite cover latencies are 30/32 clocks. Read
+[the exact scope](reports/PHASE4_I2C_CACHE_DEADLINE.md). This excludes waiting
+before request acceptance and is not wire delivery or whole L5b composition.
+The artifact-less earlier run remains unaccepted.
+
+Wire-memory-window **48726955009 is ERROR, unaccepted**. Its induction trace
+starts with old memory_stage=1 but the new delivery-history counter=0, an
+unreachable observer-history combination; witness conversion also errors.
+This is not a reset-reachable chip counterexample. Next: assert and prove the
+missing history/progress invariants, without adding assumptions or removing
+existing assertions. Full native-wire PDR remains an unaccepted timeout.
+
+At 318219b6, formal, functional, unit, lint, docs and test CI all pass.
+Repo-audit remains red because changed RX lacks physical qualification.
+No local solver/physical campaign is running. No new gate ticked: Phase 4
+remains 3/9. Next hardware delta is the independently reproduced BITSYNC
+flag fix, on a separate branch so root I2C source bindings remain stable.
+Earlier sections below describe intermediate checkpoints and are history where
+these results supersede them.
+
 ## Active RX-fix candidate (read before the qualified baseline below)
 
 Work is on `fix/rx-phase-reset-current`, branched from published main

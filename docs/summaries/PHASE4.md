@@ -1,5 +1,13 @@
 # Phase 4: verification and freeze
 
+December11 latest: [conditional native-L1 cold first-byte composition](../reports/PHASE4_I2C_COLD_INTERFACE.md)
+and [native write/page-wrap component](../reports/PHASE4_I2C_WRITE_BYTE.md) now pass
+independent review. Actual controller ACK/NACK/later data, warm/repeated/write
+wire delivery/recovery and whole compiler agreement remain open. Both aggregate
+flags remain false; Phase4 stays3/9. Combined-source GDS48824673378 is still
+running; no physical pass inferred. Older run-status paragraphs below are history.
+
+
 December11 update: **3/9 gates remain documented complete**. The RX-only
 physical run failed setup; the combined RX+confirmed BITSYNC candidate is
 now in official cloud hardening with unchanged settings. Native queued-read

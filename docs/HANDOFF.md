@@ -38,34 +38,28 @@ Matching40 and48 is not composition: native-L1 interface refinement, later
 wire controller traffic, writes/recovery/warm transactions and compiler-report
 comparison remain. Both aggregate compiler-composition flags remain false.
 
-**New accepted composition component:**
-[48828449246](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48828449246)
-at `3533ecb5` passes unbounded native-L1 versus exact wire-boundary refinement,
-both covers and both actual fault controls. Independent review checks actual
-takes, first response timing, seven SRAM returns and pointer1/cacheFF/M_WAIT/
-PC304; both covers return in31 observed clocks. Read
-[scope and remaining cut obligations](reports/PHASE4_I2C_MEMORY_REFINEMENT.md).
+**New accepted native/wire composition:**
+[48830431663](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48830431663)
+at `b27916a0` passes broader native refinement and wire-premise safety, all
+covers and actual controls. Independent source/log/witness and24-port cut
+mapping review connects actual compiled L1/config/initial SRAM/one-clock
+returns/grant phase/heads/release to the wire context. This gives a conditional
+compositional cold START/address/ACK/first FF byte with actual L1 and owner
+feedback. It is not the timed-out monolithic proof or whole I2C. Read
+[precise scope](reports/PHASE4_I2C_COLD_INTERFACE.md). Whole compiler flags stay
+false. Next main proof target: actual controller ACK/NACK wire delivery, then
+queued responses/warm/repeated/write/recovery composition.
 
-The next focused runner is `scripts/formal_i2c_cold_interface.py`: broader native
-refinement with arbitrary unavailable input heads and a proved equality between
-actual reset/time low bits and rotation, plus actual wire absence of L1.I0 input
-and >=2-clock CTRL/read spacing. Existing assertions remain; all new premises
-are assertions. Positive covers and actual wrong-word/erased-gap controls are
-required. Prepared/Yosys native frontend has zero problems. This new research
-remains unaccepted pending cloud results/review and checked cut mapping.
-No whole-I2C or aggregate compiler flag changes.
-
-**Write result and justified resume:** run48826202694 passes native write
-PDR117.961s, both covers198.179s and store-offset actual FAIL/VCD124.289s.
-Page-mask control timed out at900.032s; the overall job is red and the write
-package is unaccepted. Independent cover decoding verifies actual byte writes,
-queued service and pointer6->7 / pointer7->0 page behavior. No chip bug inferred
-from the control timeout. [Partial source-bound receipt](reports/phase4_i2c_write_attempt_48826202694.json).
-The page-mask fault fixture now fixes only legal pointer6/payloadA5/publication
-for counterexample search, leaving symbolic safety/covers unchanged. Workflow
-restores this exact raw artifact; strict config/source/log/status checkpoint
-recovery was independently verified for all three completed stages. A resumed
-cloud run will regenerate mismatches rather than relabel old evidence.
+**Native write/page wrap accepted:**
+[48831390997](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48831390997)
+at `85d246f3` passes and is independently reviewed. Exact completed safety/
+cover/store-offset checkpoints from48826202694 were verified and recovered;
+the missing page-mask control now yields real FAIL/VCD9.487s with only its
+negative fixture narrowed. Symbolic safety/covers are unchanged. Actual takes,
+one SRAM write, busy-time queue and pointer6->7 /7->0 byte/cache/return endpoints
+are decoded. Read [scope and provenance](reports/PHASE4_I2C_WRITE_BYTE.md).
+This is supplied-token, single-write/initial-memory evidence, not wire writes
+or STOP/recovery. The earlier timeout stays preserved as unaccepted.
 
 **Combined-source verification:** channels job in formal48824673504 passes,
 including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
@@ -74,7 +68,7 @@ logs/status/VCDs and native functional text were checked against that branch;
 [receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
 Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
 identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
-claim. Root helpers **775 pass**; repo-audit correctly rejects unqualified RX.
+claim. Root helpers **784 pass**; repo-audit correctly rejects unqualified RX.
 Historical coverage/100M receipts keep their old source scope and need final
 fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 

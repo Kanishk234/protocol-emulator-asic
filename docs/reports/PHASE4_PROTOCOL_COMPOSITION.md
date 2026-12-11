@@ -1,5 +1,13 @@
 # Native protocol composition progress
 
+December11 latest: [conditional native-L1 cold first-byte composition](PHASE4_I2C_COLD_INTERFACE.md)
+and [native write/page-wrap component](PHASE4_I2C_WRITE_BYTE.md) now pass
+independent review. Actual controller ACK/NACK/later data, warm/repeated/write
+wire delivery/recovery and whole compiler agreement remain open. Both aggregate
+flags remain false; Phase4 stays3/9. Combined-source GDS48824673378 is still
+running; no physical pass inferred. Older run-status paragraphs below are history.
+
+
 December 10 update: affected cold-wire receipts have been refreshed for the RX
 event/sample fix on `fix/rx-phase-reset-current`; earlier receipts retain their
 named source scope. The new

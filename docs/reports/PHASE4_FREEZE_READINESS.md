@@ -1,5 +1,13 @@
 # Phase 4 freeze readiness
 
+December11 latest: [conditional native-L1 cold first-byte composition](PHASE4_I2C_COLD_INTERFACE.md)
+and [native write/page-wrap component](PHASE4_I2C_WRITE_BYTE.md) now pass
+independent review. Actual controller ACK/NACK/later data, warm/repeated/write
+wire delivery/recovery and whole compiler agreement remain open. Both aggregate
+flags remain false; Phase4 stays3/9. Combined-source GDS48824673378 is still
+running; no physical pass inferred. Older run-status paragraphs below are history.
+
+
 Latest checked state (December 11): Phase4 remains3/9. RX-only official
 48714772345 **fails setup** at−0.398676658526ns; it is not qualified.
 The confirmed BITSYNC flag fix is adopted on `fix/bs-flag-current` at7c75db9e,

@@ -2709,3 +2709,29 @@ and successfully recovered exact safety, covers and store-offset control;
 no blind rerun or old-source relabel. New fixture regression passes. Broader
 cold-interface48830431663 also passes cloud and is being independently reviewed;
 GDS48824673378 remains running with its source/config unchanged.
+
+
+## 2026-12-11: cold first-byte composition and native write accepted
+
+Reviewed cold-cut48830431663 atb27916a0: native PDR22.530s, wire induction41.673s,
+native covers12.293s, wire cover55.496s; real wrong-word/erased-gap FAIL/VCD
+6.181/12.595s. Checked all raw snapshots/logs/statuses and decoded actual native
+inputs/two-clock first response/seven SRAM returns/31-clock return, both release
+alternatives, and raw address/ACK/FF byte/owner routing. Wire cover has103
+CTRL-to-direction and81 direction-to-end clocks. These examples do not replace
+unbounded safety. Regenerated actual native-L1 context only for cut mapping:
+24 functional ports, native RTL/config/host initialization,512-word literal SRAM,
+one-clock returns, proved grant phase, unavailable-head qualification and exact
+admissible wire boundary match. Eight mapping/corruption tests pass; all784
+helpers pass. Conditional compositional first-byte result accepted; not a
+monolithic full-design or complete I2C/L5b claim. No aggregate flag or gate ticked.
+
+Resumed write48831390997 at85d246f3 passes: old completed stages recovered only
+with exact regenerated input/config/log/status checks, new page-mask firmware
+control actual FAIL/VCD9.487s. Unbounded symbolic safety/covers unchanged.
+Independent decoder verifies both actual write/page-wrap/cache/return witnesses;
+full package accepted under supplied-token/one-clock/four-clock/one-write-shadow
+premises. Old failed-run timeout remains separately preserved. This does not
+compose wire writes/STOP/recovery. GDS48824673378 is still active, unchanged.
+Next: actual controller ACK/NACK delivery after first read byte, connect queued/
+later native responses and write paths, then affected final-source/coverage refresh.

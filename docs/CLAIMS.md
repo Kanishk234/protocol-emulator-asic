@@ -861,3 +861,16 @@ premises. Native covers check seven SRAM returns and pointer1/cacheFF/M_WAIT;
 real boundary-word/take controls fail. This is not yet full native-wire
 composition; unavailable-head/clock/input-spacing cut premises and later
 transactions/write/recovery remain separate. Both aggregate flags stay false.
+
+
+December11: [conditional cold first-byte composition](reports/PHASE4_I2C_COLD_INTERFACE.md)
+48830431663 connects actual compiled L1 and native owner feedback to START/
+address/ACK/first FF wire byte by reviewed unbounded interface/wire proofs and
+checked initialization/24-port/SRAM/clock cut mapping. This is compositional,
+not the timed-out monolithic proof or full I2C. Named cold/static/read-only/
+one-clock/grant/digital timing premises remain. Later controller/warm/repeated/
+write/recovery and whole compiler agreement remain open; aggregate flags false.
+The [native single-write/page-wrap component](reports/PHASE4_I2C_WRITE_BYTE.md)
+48831390997 also passes independent review with both real firmware fault
+controls, exact completed-checkpoint reuse and unchanged symbolic safety.
+It does not prove actual wire write delivery or whole L5b. No gate ticked.

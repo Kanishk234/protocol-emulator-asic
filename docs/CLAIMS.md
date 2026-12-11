@@ -842,3 +842,12 @@ premises. Both covers and real too-short/starved-grant controls are checked.
 This does not close actual wire delivery, writes/recovery or full L5b.
 Official RX-only GDS48714772345 fails setup at−0.398676658526ns; no physical
 qualification is claimed despite zero reported route/KLayout/LVS counts.
+
+
+December11: the [wire/fabric service-window theorem](reports/PHASE4_I2C_WIRE_MEMORY_WINDOW.md)
+is accepted from48824481316 under the documented cold-L1/static/timing premises.
+Unbounded induction proves actual CTRL/read delivery, no later input before
+first-byte completion, monotone release and48-clock observer window; native
+wire/owners cover and real mutation failures are independently checked.
+The finite cover's81 clocks do not replace the theorem. Actual native-L1
+interface refinement and whole-I2C/L5b remain open; both aggregate flags false.

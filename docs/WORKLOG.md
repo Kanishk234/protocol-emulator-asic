@@ -2607,3 +2607,36 @@ reviewer with nine passing positive/negative tests, including page wrap at255,
 wrong write data, extra write, corrupt read return, fake queue and endpoint.
 No write result accepted. This avoids accepting optimized-away witness fields
 or repeating a completed solver campaign for missing review evidence.
+
+
+## 2026-12-11: wire/fabric service-window component accepted
+
+Cloud48824481316 at78febbf5 passes unbounded induction39.625s, cover53.752s,
+and actual erase_window/self-publication FAIL/VCD220.655/161.314s. Downloaded
+all raw evidence and independently checked source/log/snapshot/config/status
+hashes, actual CTRL3009/DATA1 native takes, no subsequent input, release
+monotonicity, timer consistency and81 actual direction-to-done clocks. Existing
+wire/owner decoders verify addressA1/ACK/FF and native four-unit mux feedback.
+Eight reviewer tests cover short window/fake timer, wrong input, extra available
+input, invalid release/unknown and legitimate sequence-change release reset.
+Raw pending-review field remains unchanged; separate acceptance is saved.
+
+The48-clock observer theorem and separate40-clock native return theorem still
+need checked native-L1 interface refinement; no matching-number composition
+claim. Whole I2C, controller/warm/write/recovery/compiler and coverage remain
+open. Both aggregate flags false; no exit box ticked. Combined-fix GDS remains
+running, channels formal passes; cold BS jobs fail stale-source receipt checks
+(actual log identifies src/trw_pin_bs.v). No physical gate weakened.
+
+
+### Checkpoint validation and adopted BITSYNC evidence
+
+All761 helper tests pass in7.25s; diff checks pass. Downloaded formal48824673504
+channels artifact. Adopted BS source matches native instrumented functional
+text exactly; all source/config/status/log/witness hashes check. PDR1.167s,
+both covers11.994s, original_due/bad_word_reset real FAIL/VCD7.982/7.779s.
+Saved explicit combined-branch source receipt; root BS RTL remains RX-only.
+GDS48824673378 and native-write48826202694 are still in cloud at this checkpoint.
+No local solver/simulator/physical process remains. All changes are scoped;
+existing unexplained tt is preserved. Next: actual native-L1 interface refinement,
+write/GDS result review, then genuine affected-source proof/coverage refresh.

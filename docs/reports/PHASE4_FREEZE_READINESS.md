@@ -6,8 +6,9 @@ The confirmed BITSYNC flag fix is adopted on `fix/bs-flag-current` at7c75db9e,
 with300 passing full/lean pin test-function results and fresh cloud GDS
 48824673378 running under unchanged physical settings. No green result yet.
 Native queued-read and40-clock service-deadline components are independently
-accepted, but actual wire/memory composition remains open. The revised wire
-window run48824481316 is unaccepted pending results. Both compiler aggregate
+accepted, but actual wire/memory composition remains open. Wire-window
+48824481316 now passes independent source/log/wire/owner review; native-L1
+interface refinement still remains. Both compiler aggregate
 flags remain false. Read [the latest handoff](../HANDOFF.md). Older paragraphs
 below are historical checkpoints, including superseded run-status statements.
 

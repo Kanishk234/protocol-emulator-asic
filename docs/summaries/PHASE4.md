@@ -5,8 +5,8 @@ physical run failed setup; the combined RX+confirmed BITSYNC candidate is
 now in official cloud hardening with unchanged settings. Native queued-read
 and40-clock service-bound proofs pass independent review. The actual
 wire/memory integration, writes/recovery and coverage gates remain open.
-A revised wire-window proof is running; a native write/page-wrap component
-is prepared. No new gate closes and no freeze date is established. The latest
+The wire-window proof48824481316 passes independent review; native
+write/page-wrap research48826202694 is running in cloud. No new gate closes and no freeze date is established. The latest
 [handoff](../HANDOFF.md) supersedes older run-status text below.
 
 

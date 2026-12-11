@@ -1,61 +1,69 @@
 # TRIPWIRE handoff — December 11, 2026
 
-## Active cloud work and next component
+## Current branches and checked results
 
-Root I2C research head is `78febbf5`: wire-window run
-[48824481316](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824481316)
-is running the asserted history/progress revision. It is not accepted yet.
-The separate `fix/bs-flag-current` branch at `7c75db9e`, worktree
-`/tmp/tripwire-bs-flag-current`, adopts the confirmed generic BITSYNC flag fix.
-Fresh full78/lean72 on both simulators all pass. Official combined-source GDS
+- Main remains `8d2a95c3`; it does not contain the confirmed RX/BITSYNC fixes.
+- Primary worktree `/home/younix/protocol-emulator-asic` is on
+  `fix/rx-phase-reset-current`. I2C native-write research source is `de965f19`;
+  newer review/docs commits retain that source. Revised wire-window proof
+  source is `78febbf5`. This branch is published.
+- Combined-fix branch `fix/bs-flag-current` is published at `7c75db9e`, in
+  `/tmp/tripwire-bs-flag-current`. Its only hardware delta from the measured
+  RX-only source is the confirmed generic BITSYNC `!f6` decision fix.
+  Fresh full78/lean72 native tests pass on each simulator (300 function results).
+  Preserve both worktrees; no speculative hardware/config change is pending.
+
+**Physical:** RX-only official
+[48714772345](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48714772345)
+failed setup: worst−0.398676658526ns, two OD-config-to-fabric-last_seq paths.
+Reported route/KLayout/LVS/antenna/power-grid counts are zero but do not qualify
+setup. Read [the review](reports/PHASE4_RX_OFFICIAL_GDS_48714772345.md).
+Combined-fix official
 [48824673378](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48824673378)
-is running in cloud. Do not push another hardware change onto that branch
-while it runs. Config, official jobs, timing gates and qualification manifest
-are unchanged. No passing physical result is inferred from launch.
+is running in cloud under unchanged physical settings/SDC/official jobs.
+Do not cancel it with another hardware push or infer a pass from launch.
+The strict qualification manifest remains unchanged.
 
-Next independent I2C research is `scripts/formal_i2c_write_byte.py`: actual
-compiled L1 pointer refresh, queued arbitrary byte, exact SRAM write and
-eight-byte page wrap for arbitrary 8-bit pointer. One-write shadow semantics
-retain all other initial words; native write count/address/data are asserted,
-not assumed. Preparation/Yosys frontend passes with zero problems. Covers
-require queued-write completion for wrap/nonwrap; firmware-offset/page-mask
-controls must yield actual failures. This is unaccepted until solver results,
-covers/controls and independent witness review exist. No wire/STOP/recovery or
-whole L5b claim. It uses isolated L1 inputs unchanged by the BS correction.
+**I2C accepted progress:** queued ACK/second read/NACK component48722024561,
+[40-clock native service deadline](reports/PHASE4_I2C_CACHE_DEADLINE.md)
+48726954985, and
+[actual wire/fabric service-window premises](reports/PHASE4_I2C_WIRE_MEMORY_WINDOW.md)
+48824481316 all pass independent review under their explicit premises.
+The last proves actual CTRL3009/DATA1 delivery, no later input before first-byte
+completion, monotone actual release and48 observer service clocks. Its decoded
+native FF-byte/owner cover has81 actual direction-to-done clocks. Original
+oracles are retained; history/progress relations are assertions. Earlier
+wire-window ERROR48726955009 and full-native PDR timeout remain unaccepted.
+Matching40 and48 is not composition: native-L1 interface refinement, later
+wire controller traffic, writes/recovery/warm transactions and compiler-report
+comparison remain. Both aggregate compiler-composition flags remain false.
 
-## Latest checked results — December 11
+**Running independent I2C work:** corrected native write/page-wrap
+[48826202694](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48826202694)
+uses actual compiled L1, supplied tokens/arbitrary8-bit pointer+byte, four-clock
+grants and one-clock SRAM with an asserted one-write shadow restriction.
+Preparation/Yosys reports zero problems. Covers retain stored byte and actual
+register/return endpoint; an independent decoder and nine tests are prepared.
+No write theorem accepted yet. First job48825609231 was cancelled while queued
+before execution to strengthen those cover observations; it supplies no evidence.
 
-Published verification head: `318219b6`, branch `fix/rx-phase-reset-current`.
-Official RX-only GDS **48714772345 failed setup**: worst slow slack
-−0.398676658526 ns, two paths from U0 OD configuration to fabric `last_seq`.
-Reported route/KLayout/LVS/antenna/power-grid counts are zero; setup still
-blocks qualification. Read [the failed-run review](reports/PHASE4_RX_OFFICIAL_GDS_48714772345.md).
-Do not update the physical manifest or call this revision qualified.
+**Combined-source verification:** channels job in formal48824673504 passes,
+including fresh adopted-source BITSYNC unbounded safety1.167s, covers11.994s
+and actual original-decision/bad-reset FAIL/VCD7.982/7.779s. Downloaded snapshots,
+logs/status/VCDs and native functional text were checked against that branch;
+[receipt](reports/phase4_bs_flag_resolution_adopted_cloud.json).
+Cold-I2C jobs reject older source-bound BS prerequisites (actual failed log
+identifies src/trw_pin_bs.v); genuine refresh is required. No aggregate green
+claim. Root helpers **761 pass**; repo-audit correctly rejects unqualified RX.
+Historical coverage/100M receipts keep their old source scope and need final
+fixed-source evidence. No new gate ticked: Phase4 remains **3/9**.
 
-Native I2C cache deadline **48726954985 passes and is independently reviewed**:
-actual compiled L1 returns within 40 clocks after each accepted read request,
-under supplied-token, read-only initial SRAM, one-clock memory/four-clock grant
-premises. Both completion covers and real too-short/starved-grant controls pass
-review; finite cover latencies are 30/32 clocks. Read
-[the exact scope](reports/PHASE4_I2C_CACHE_DEADLINE.md). This excludes waiting
-before request acceptance and is not wire delivery or whole L5b composition.
-The artifact-less earlier run remains unaccepted.
-
-Wire-memory-window **48726955009 is ERROR, unaccepted**. Its induction trace
-starts with old memory_stage=1 but the new delivery-history counter=0, an
-unreachable observer-history combination; witness conversion also errors.
-This is not a reset-reachable chip counterexample. The next attempt adds asserted delivery-history equivalence to memory_stage
-and a per-wire-phase lower bound on elapsed service clocks. It retains every
-existing assertion and assumption, with the parent 32-step induction depth.
-These helper assertions still need proof; no acceptance is inferred. Full native-wire PDR remains an unaccepted timeout.
-
-At 318219b6, formal, functional, unit, lint, docs and test CI all pass.
-Repo-audit remains red because changed RX lacks physical qualification.
-No local solver/physical campaign is running. No new gate ticked: Phase 4
-remains 3/9. Next hardware delta is the independently reproduced BITSYNC
-flag fix, on a separate branch so root I2C source bindings remain stable.
-Earlier sections below describe intermediate checkpoints and are history where
-these results supersede them.
+No local solver, simulation or physical campaign remains running. The existing
+unexplained `tt` symlink is untouched. Raw artifacts stay ignored. Next: inspect
+cloud write/GDS results, connect native L1 to the accepted interface premises,
+then refresh affected final-source checks and coverage without relabelling old
+receipts. The older sections below are historical where these results supersede
+them.
 
 ## Active RX-fix candidate (read before the qualified baseline below)
 

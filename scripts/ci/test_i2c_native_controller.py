@@ -24,6 +24,7 @@ def test_native_controller_replaces_only_memory_boundary(tmp_path):
     assert 'assert(memory_debug_state==(controller_bit ? 0 : 6));' in b
     assert 'assert(memory_debug_state==2 && memory_debug_flags==0);' in b
     assert 'assert(want);' in b
+    assert 'if(memory_pipeline[5]) assert(memory_operand==16\'h00ff);' in b
     assert '(* anyconst *) reg [7:0] address;' in b
     assert 'assert(controller_age<=20);' in b
     for name in ['trw_lane.v','trw_pin_unit.v','trw_fabric.v','memory_slots.hex','memory_regs.hex','memory_k.hex']:

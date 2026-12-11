@@ -18,6 +18,12 @@ ENDPOINT='''
         assert(memory_debug_regs[47:32]==0 || memory_debug_regs[47:32]==16'hff);
         assert(memory_debug_regs[15:0]<=1 && !memory_debug_rir_valid);
         assert(memory_debug_rpc==0 || (memory_debug_rpc>=299 && memory_debug_rpc<=304));
+        if(memory_pipeline[6] && !memory_pipeline[5])
+            assert(memory_operand==16'h0841 || memory_operand==16'h88ff ||
+                   memory_operand==16'h1802 || memory_operand==16'hc420 || memory_operand==16'hf100);
+        if(memory_pipeline[5]) assert(memory_operand==16'h00ff);
+        if(memory_en)
+            assert(memory_addr==9'd2 || (memory_addr>=299 && memory_addr<=303) || memory_addr==9'd33);
         if(memory_stage<2) begin
             assert(memory_debug_state=={2'd0,memory_stage});
             assert(memory_debug_regs==64'h0000000000ff0000);
@@ -26,6 +32,7 @@ ENDPOINT='''
         end
         if(memory_stage==2) begin
             assert(want);
+            if(address[0] && !controller_done) assert(memory_debug_state==6 || memory_debug_state==7);
             if(!address[0]) begin
                 // A write direction waits for its pointer; no CALL has run.
                 // Preserve this across the completed non-read wire branch.
@@ -58,7 +65,7 @@ def prepare(folder):
     actual=replace_once(actual,'.dbg_regs(),.dbg_state(),.dbg_flags(),.dbg_pend(),.dbg_rpc(),.dbg_rir_valid(),.dbg_rir(),.dbg_rz(),',
         '.dbg_regs(memory_debug_regs),.dbg_state(memory_debug_state),.dbg_flags(memory_debug_flags),.dbg_pend(memory_debug_pending),.dbg_rpc(memory_debug_rpc),.dbg_rir_valid(memory_debug_rir_valid),.dbg_rir(),.dbg_rz(),')
     actual=replace_once(actual,'.formal_action(),.formal_pipeline(),.formal_operand(),.formal_tag()',
-        '.formal_action(),.formal_pipeline(memory_pipeline),.formal_operand(),.formal_tag()')
+        '.formal_action(),.formal_pipeline(memory_pipeline),.formal_operand(memory_operand),.formal_tag()')
     p=folder/'service.sv';text=p.read_text()
     start=text.index('    // Cold native-L1 interface theorem:')
     stop=text.index('    reg prior_memory_release=0',start)
@@ -73,6 +80,7 @@ def prepare(folder):
     (* keep *) wire [8:0] memory_debug_rpc;
     wire memory_debug_rir_valid;
     wire [7:0] memory_pipeline;
+    wire [15:0] memory_operand;
     reg [15:0] memory_data;
     (* keep *) wire memory_en,memory_we;
     (* keep *) wire [8:0] memory_addr;

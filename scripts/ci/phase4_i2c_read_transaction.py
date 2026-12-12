@@ -147,7 +147,7 @@ def validate_transaction(rows):
         final_pointer=2, final_cache=255, final_lanes_idle=True)
 
 
-def main(folder):
+def main(folder, diagnostic=None, controls=None):
     folder = Path(folder)
     out = folder/'finite_review.json'
     out.unlink(missing_ok=True)
@@ -216,10 +216,61 @@ def main(folder):
         'scripts/ci/phase4_i2c_native_controller.py',
         'scripts/ci/phase4_i2c_owner_witness.py', 'scripts/ci/phase4_i2c_read_byte_witness.py',
         'scripts/ci/phase4_i2c_advance_read.py', 'scripts/ci/phase4_coverage.py']
+    bounded, faults = None, None
+    if diagnostic is not None:
+        diagnostic = Path(diagnostic)
+        p = diagnostic/'stage-diagnostic.json'
+        safety = json.loads(p.read_text())
+        if safety['source_sha256'] != proof['source_sha256'] or safety['source_revision'] != revision:
+            raise ValueError('Bounded transaction/witness sources differ')
+        task = safety['proofs']['diagnostic']
+        if task['status'] != 'PASS' or task['engine'] != 'smtbmc z3':
+            raise ValueError('Missing bounded transaction safety result')
+        verify_record(diagnostic/'diagnostic', task)
+        config = (diagnostic/'diagnostic/config.sby').read_text()
+        log = (diagnostic/'diagnostic.log').read_text()
+        if ('mode bmc\ndepth 450' not in config or '-DTRW_FIRST_ADDRESS_WITNESS' not in config
+                or 'Checking assumptions in step 449' not in log
+                or 'Checking assertions in step 449' not in log or 'Status: passed' not in log
+                or 'unsatisfiable' in log.lower()):
+            raise ValueError('Missing complete nonvacuous450-clock fixed-schedule BMC')
+        bounded = dict(receipt_sha256=sha(p), proof=task, clocks=450,
+            schedule='Fixed admissible advance=1/addressA1/initialFF read-only SRAM schedule. Not arbitrary pauses or arbitrary transaction count.')
+    if controls is not None:
+        if diagnostic is None:
+            raise ValueError('Design controls require the matching passing diagnostic')
+        controls = Path(controls)
+        p = controls/'stage-controls.json'
+        data = json.loads(p.read_text())
+        if data['source_sha256'] != proof['source_sha256'] or data['source_revision'] != revision:
+            raise ValueError('Transaction design controls use different sources')
+        changes = {
+            'wrong_second_tx_bit': ('.tx_data(heads[87:72])', ".tx_data(heads[87:72] ^ (controller_done ? 16'd1 : 16'd0))"),
+            'corrupt_later_cache': ('memory_data<=initial_word(memory_addr);', "memory_data<=initial_word(memory_addr) ^ (memory_addr==34 ? 16'd1 : 16'd0);"),
+            'blocked_second_nack': ('.in_avail(available[3:2])', '.in_avail({available[3] && !second_command_done,available[2]})'),
+            'blocked_stop_delivery': ('.in_avail(available[3:2])', '.in_avail({available[3] && !second_wire_done,available[2]})'),
+        }
+        if set(data['mutation_controls']) != set(changes):
+            raise ValueError('Incomplete actual transaction fault controls')
+        original = (diagnostic/'diagnostic/src/service.sv').read_text()
+        for name, task in data['mutation_controls'].items():
+            if task['status'] != 'FAIL' or not task['witnesses_sha256']:
+                raise ValueError('Missing actual design FAIL/VCD')
+            verify_record(controls/name, task)
+            old, new = changes[name]
+            if original.count(old) != 1 or (controls/name/'src/service.sv').read_text() != original.replace(old, new, 1):
+                raise ValueError('Changed fault anchor or unrelated harness mutation')
+            for n in task['generated_inputs_sha256']:
+                if n != 'service.sv' and sha(controls/name/'src'/n) != sha(diagnostic/'diagnostic/src'/n):
+                    raise ValueError('Unrelated design input changed in control')
+            if (controls/name/'config.sby').read_bytes() != (diagnostic/'diagnostic/config.sby').read_bytes():
+                raise ValueError('Control and baseline use different solver task settings')
+        faults = dict(receipt_sha256=sha(p), mutation_controls=data['mutation_controls'])
     out.write_text(json.dumps(dict(ci_run=proof['ci_run'], source_revision=revision,
         source_sha256=proof['source_sha256'], proof_receipt_sha256=sha(receipt),
         decoder_source_sha256={n: sha(ROOT/n) for n in sources}, covers=decoded,
-        finite_cold_read_transaction_accepted=True, unbounded_acceptance=False,
+        finite_cold_read_transaction_accepted=True, bounded_cold_read_safety_accepted=bounded is not None,
+        bounded_safety=bounded, design_controls=faults, unbounded_acceptance=False,
         phase4_gate_complete=False,
         scope='Finite cold two-FF-byte read, ACK/NACK, STOP multicast and drained idle; fourteen real SRAM returns. Preserves the proved EVENT timestamp projection, literal initial FF/read-only SRAM and named digital schedule. No generic read/write/recovery or whole L5b acceptance.'), indent=2)+'\n')
     print('Complete finite cold read/STOP transaction independently decoded; no unbounded acceptance')
@@ -228,4 +279,7 @@ def main(folder):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--folder', type=Path, required=True)
-    main(p.parse_args().folder)
+    p.add_argument('--diagnostic', type=Path)
+    p.add_argument('--controls', type=Path)
+    args = p.parse_args()
+    main(args.folder, args.diagnostic, args.controls)

@@ -3315,3 +3315,35 @@ Consolidation validation: strict repo_audit PASS (all36 qualified physical input
 official workflow jobs, source lists, docs links, generated files and vendor
 packages); all873 helpers PASS13.46s. Source matches the qualified BS parent
 exactly; no new GDS is required for this verification/documentation merge.
+
+## December12: consolidate onto qualified work branch and refresh direct proofs
+
+Resolved six documentation conflicts while preserving both histories and3/9
+checklist status. Merge d1a631e6 combines1553d1f5 research witha48d2bc0 qualified
+hardware. Strict repo_audit and873 helpers pass; hardware, physical config and
+official workflow jobs are byte-identical to the qualified BS parent. Publication
+will target fix/bs-flag-current, where the push has no SRC/info/macro/GDS-trigger
+delta. Main remains unchanged. Old RX branch retained for historical proof inputs.
+
+All four complete-read903161e2 design controls now PASS their required actual
+FAIL/VCD checks. Independent reviewer verifies exact mutations, unchanged native
+inputs/task settings, matching450-clock baseline, decoded full read/NACK/STOP/
+drained idle and eight corrupted-evidence refusals. No unbounded I2C claim.
+
+Enabled fresh direct proof runs on qualified hardware. Only the known qualified
+BS source can differ from the historical generator inventory; every other input
+must match. Strict physical validator and unchanged EVENT projection proof inputs
+are required, then the actual current direct graph is freshly solved. No cold
+interface theorem is transferred or receipt hash rewritten. Graph checks reject
+supplied L1 reply/take and extra assumptions; all original properties remain.
+Seven guard rejection checks plus four generator/native wiring checks pass.
+Next inspect fresh qualified-source cloud stages and continue complete write/
+recovery transactions on this single work branch, preserving source scope.
+
+Final consolidated checks:880 helpers PASS13.26s with the actual recorded
+historical/qualified fixtures; strict repo_audit PASS. Native-controller,
+next-command and whole-read qualified-source preparation all pass. An earlier
+helper invocation without the required fixture environment had12 historical
+staging failures; its raw log is retained, and the correctly configured full
+run passes all880 without skips or oracle changes. Publication source diff
+against the BS parent has no SRC/info/macro/official-workflow change.

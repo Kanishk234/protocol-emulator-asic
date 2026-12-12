@@ -1,5 +1,37 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Current work branch after consolidation
+
+All current work is being consolidated onto **fix/bs-flag-current**: both RX/
+BITSYNC fixes, the exact qualified physical manifest, latest I2C verification
+sources, coverage evidence and documentation. Main remains8d2a95c3. The older
+fix/rx-phase-reset-current1553d1f5 branch is retained as an RX-only proof-source
+checkpoint. Use this BS branch for new work; do not infer hardware from its
+legacy name. Phase4 remains3/9.
+
+The audited merge has all873 helpers and strict repo_audit passing. Hardware,
+physical configuration and official workflow jobs exactly match the qualified
+BS parent; publishing to that parent branch changes no GDS-trigger inputs.
+No duplicate hardening is required. Full freeze GDS still remains a later gate.
+
+Existing RX-only proof receipts retain their exact historical input scope.
+Fresh direct native first-controller/next-command/full-read proofs are enabled
+on this qualified branch. Their input check permits only the known qualified
+BS delta from the historical inventory, requires strict physical qualification
+and unchanged EVENT projection theorem inputs, and then runs a NEW solver proof
+on the actual current RTL. Native L1/fabric/pins remain real; no supplied memory
+reply/take or new assumptions are allowed. No old proof is relabelled current.
+Matching qualified-source proof acceptance remains pending actual cloud results.
+
+The historical full cold-read/STOP903161e2 result now includes the complete
+450-clock BMC, decoded transaction and all FOUR actual design FAIL/VCD controls,
+all independently checked for exact mutations and unchanged task settings.
+It remains a bounded fixed-schedule result, not generic I2C or qualified-BS
+source acceptance. Remaining program-proof work includes writes, broader reads,
+warm/repeated transactions, error recovery and compiler reconciliation.
+
+## Consolidation and parent checkpoint history
+
 ## Consolidation review — December12
 
 This isolated merge combines research1553d1f5 with qualified-hardwarea48d2bc0.

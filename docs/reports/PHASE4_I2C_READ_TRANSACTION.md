@@ -59,3 +59,10 @@ assumption checks through449 and passing assertion checks through449. This
 accepts bounded cold-read safety on that fixed admissible A1/initialFF schedule.
 It does not accept arbitrary pauses, transaction counts or whole L5b. Design
 fault-control jobs remain separate and pending; no unbounded acceptance.
+
+All four matching903161e2 design controls are now independently accepted:
+wrong second TX bit, corrupted later cache return, blocked second NACK and
+blocked STOP delivery each produce real FAIL/VCD. The reviewer checks their
+exact single mutations and unchanged native files/task config against the
+passing450-clock baseline. This completes bounded cold-transaction evidence on
+that historical RX-only source; it is not unbounded or qualified-BS acceptance.

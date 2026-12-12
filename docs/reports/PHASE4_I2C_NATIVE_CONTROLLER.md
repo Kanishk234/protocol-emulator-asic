@@ -26,7 +26,9 @@ result is [separate bounded evidence](PHASE4_I2C_READ_TRANSACTION.md).
 RX-only research source is explicit; this is not silently transferred to the
 qualified changed-BITSYNC branch. Phase4 stays3/9.
 
-Reproduce acceptance from the four downloaded artifacts without another solver:
+Reproduce this historical RX-only acceptance from checkpoint1553d1f5 and the
+four downloaded artifacts, without another solver. The verifier correctly
+rejects this old input set on the changed-BS worktree:
 
 ```sh
 source .venv/bin/activate

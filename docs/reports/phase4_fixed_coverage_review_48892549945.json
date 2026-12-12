@@ -1,0 +1,36 @@
+{
+  "ci_run": "48892549945",
+  "candidate_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "campaign_sha256": "90c22fbee6adf661fc896550088cdc938b2f0a40eaa020f9befe64a0bec42d68",
+  "report_sha256": "12535b1f22662bd5947623782fb00d969bc9ba8cd5256bc1aa261f0a2b0e0903",
+  "source_files_checked": 422,
+  "test_runs": {
+    "chip": 55,
+    "pin-full": 60,
+    "pin-lean": 60,
+    "host": 7,
+    "lane": 9,
+    "pins": 1
+  },
+  "tests": 192,
+  "raw_artifact_hashes_checked": 24,
+  "line_total": 990,
+  "line_covered": 987,
+  "line_gaps": {
+    "src/trw_pin_unit.v": [
+      117,
+      118
+    ],
+    "src/trw_pins.v": [
+      79
+    ]
+  },
+  "native_basic_block_filter_recomputed": true,
+  "raw_lcov_reaggregation_matches": true,
+  "cloud_verilator_version": "Verilator 5.049 devel rev v5.048-343-g276f2f344 (mod)",
+  "review_coverage_tool": "Verilator 5.049 devel rev v5.048-343-g276f2f344 (mod)",
+  "line_baseline_accepted": true,
+  "toggle_review_complete": false,
+  "functional_matrix_complete": false,
+  "phase4_gate_complete": false
+}

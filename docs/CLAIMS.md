@@ -1,5 +1,11 @@
 # TRIPWIRE claims and evidence
 
+December11: combined-fix [100M refresh](reports/PHASE4_FIXED_LOCKSTEP_100M.md)
+and [fresh line baseline](reports/PHASE4_FIXED_COVERAGE_48892549945.md) are
+independently reviewed. [Conditional controller composition](reports/PHASE4_I2C_CONTROLLER_COMPOSITION.md)
+is accepted only within its named cold/read-only assumptions; no complete I2C,
+toggle closure, freeze or silicon claim. Phase4 remains3/9.
+
 December 10 candidate scope: `fix/rx-phase-reset-current` contains the RX
 event/sample fix; [native tests and component proofs](reports/PHASE4_RX_EVENT_PHASE_RESET.md)
 pass, but its cloud GDS 48714772345 is pending. Prior physical receipts describe

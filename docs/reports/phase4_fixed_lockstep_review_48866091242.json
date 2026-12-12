@@ -1,0 +1,14 @@
+{
+  "ci_run": 48866091242,
+  "source_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "independently_reaggregated": true,
+  "raw_xml_and_logs_verified": true,
+  "current_combined_source_inputs_match": true,
+  "clocks_compared": 100000000,
+  "divergences": 0,
+  "aggregate_sha256": "cbbb0743bf65526294850f030fa1fc38cd7d72fbf2124a96ec9e0c45c826928f",
+  "reviewer_sha256": "386a596929a5eb0a5896f5630dbc5af27ff670f3eed1d9c7a6e93b8a2a6d4110",
+  "scope": "Twenty independent seeded RX-priority workloads, five million clocks each; not a single continuous hundred-million-clock trace, random-program verification, functional coverage closure or a whole-chip proof.",
+  "phase4_gate_complete": false,
+  "lockstep_exit_item_passed_for_bound_inputs": true
+}

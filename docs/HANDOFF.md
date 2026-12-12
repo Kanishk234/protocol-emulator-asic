@@ -1,5 +1,31 @@
 # TRIPWIRE handoff — December 11, 2026
 
+Current checked checkpoint (December 11): Phase 4 remains **3/9**. Combined
+RX/BITSYNC hardware `7c75db9e` has passing official GDS/precheck/gl_test/viewer,
+extracted timing, and independently reviewed exact-netlist protocols22/22 and
+showcases28/28. Its100M refresh48866091242 is now independently accepted:
+20×5M compared clocks, zero divergences. Fresh coverage48892549945 is also
+independently reviewed:192/192 tests,987/990 lines (99.70%); toggle and wider
+functional-matrix closure remain open. These are candidate results, not freeze.
+
+The conditional cold first-byte/controller ACK-or-NACK composition is accepted
+across five source-bound proof banks; its regenerating CI48928291464 passes.
+Full I2C/L5b remains open, including later wire bytes, warm/write/recovery and
+compiler comparison. Actual next cached reply->L0->TX work is implemented.
+Run48907155515 exposed an overstrong pre-CALL assertion: the address slot may
+still reserve O0 in state6 (pipeline0x88). The reset trace shows normal completion,
+not an established RTL defect. Corrected only that assertion; native48928291481 and next-command48928291562 on6d2aff17 now pass
+reset diagnostics, covers and controls. Induction still fails: invented O0/O1
+reservations or f0 histories survive long pauses. Added asserted no-flag-writer/
+no-O1 and completed-address-reservation history; fresh cloud checks required. No new physical/config change or GDS run is justified by this finding.
+
+Research remains on `fix/rx-phase-reset-current`; main8d2a95c3 lacks both fixes.
+The separately qualified `fix/bs-flag-current` keeps combined hardware and its
+strict physical manifest. Research repo-audit still rejects its older physical
+manifest as expected; that is not green final-revision CI. Preserve `tt`.
+
+Earlier checkpoint notes below retain their original source/date scope.
+
 ## Current branches and checked results
 
 - Main remains `8d2a95c3`; it does not contain the confirmed RX/BITSYNC fixes.

@@ -3095,3 +3095,49 @@ interfaces. After full I2C, still require complete L5b/compiler comparison,
 coverage/matrix closure, matching final-source verification, selected-revision
 CI/Basys3/GDS, freeze release/tag and Pages/viewer. Phase4 stays3/9. Next inspect
 corrected cloud stages, then continue subsequent wire data/write/recovery.
+
+## December 11: combined-fix refresh accepted; legal pre-CALL reservation corrected
+
+Independently reaggregated100M48866091242:20 distinct seeded5M shards, zero
+divergences, exact XML/log/receipt/tool/source identity, candidate inputs match.
+Accepted fresh coverage48892549945:192/192 exact tests;422 source hashes and24
+raw artifact hashes checked; pinned5.049 native filter/LCOV recomputation matches
+987/990 lines99.70%. All3 line gaps remain counted/explained. Fresh per-run
+toggle inventories retained; no historical directed hits transferred, full
+coverage/matrix gate still open. No redundant heavy campaign rerun.
+
+Accepted conditional cold first-byte/controller take across five proof banks;
+source/port/ROM/RUN/time/grant mappings and service cut checked by regenerating
+CI48928291464. It is not whole-I2C or monolithic native induction acceptance.
+Next-command graph now implements real L1 ACK reply through fabric/L0 to U0 TX.
+Run48907155515 passes covers/controls but reset diagnostic fails the added
+pre-CALL pipeline assertion: actual state6/pipeline0x88 carries a legal prior
+address O0 reservation. Corrected assertion to allow only that reservation;
+no premise, functional oracle, RTL, firmware or physical setting change.
+Native48907155326 induction hits the same overstrong assertion. Actual12 helper
+checks pass. Published corrected source/CI/receipt6d2aff17; new native48928291481
+and next-command48928291562 running, not accepted yet. Composition CI passes.
+
+Phase4 stays3/9; no new box ticked, freeze/main promotion/tag/release not done.
+Qualified BS candidate retains passing physical/timing/netlist results; main
+still lacks RX/BITSYNC fixes and research manifest audit intentionally rejects
+its stale physical binding. Next inspect corrected proof results, independently
+decode later-command witness, extend later wire data/write/recovery, and reconcile
+fresh toggles with source-bound directed evidence before freeze selection.
+
+Also independently decoded48907155515 finite next-command cover against exact
+historical Git/snapshots/log/config/VCD identities: real controller ACK, seven
+SRAM returns, native FF republication sequence1->0, actual L0 I1 FF consumption,
+third U0 TX70FF command four clocks after native ACK take. Added11 adversarial
+decoder checks. Finite-only acceptance explicitly excludes the failed diagnostic/
+induction and second wire byte. Full earlier helper suite861/861; new11/11 pass.
+
+Corrected6d2aff17 native48928291481 and next-command48928291562 now pass reset
+diagnostics, covers and controls. Induction still fails on invented persistent
+O0 reservation or f0/O1 reservation histories. Read their actual traces and
+compiled L1 slots/routine: no flag writers/O1/routine outputs in this prefix.
+Added asserted zero f/pending, no O1 reservation and cleared address O0 reservation
+after first publication, preserving all assumptions/oracles. Fresh cloud checks
+required. Updated composition binding. Full872 helper checks pass8.28s; strict
+BS repo-audit and whitespace checks pass; qualified branch9c514c62 published
+with accepted100M/coverage receipts and no source/physical delta.

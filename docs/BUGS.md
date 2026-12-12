@@ -1249,3 +1249,28 @@ Assert actual write-prefix M_PTR/initial-register/no-routine history. Window
 START saturation31 remains true from phase2 onward. Both basecases pass;
 no reset-reachable chip defect accepted from these induction errors. Original
 oracles/premises/RTL unchanged.844 helpers pass; new cloud stages required.
+
+#### Pre-CALL assertion rejected a legal address-output reservation (December 11)
+
+Next-command48907155515 diagnostic fails from reset at service.sv1219, step124.
+The preceding state6 frame has pipeline0x88, RPC0, initial registers and flags0:
+the address slot's O0 reservation is still pending, not an active routine.
+The new asserted pre-CALL `pipeline[6:0]==0` was too strong. Preserve no active
+routine/access/return through `[6:4]==0 && [2:0]==0`, allowing O0 reservation bit3.
+No assumption, functional oracle, RTL or firmware change. Native48907155326
+induction fails the same assertion; neither run is accepted as unbounded proof.
+Check: actual reset VCD and native graph helper12/12; fresh native48928291481
+and next-command48928291562 must validate the corrected property in cloud.
+
+#### Native idle history loses flag/output-reservation provenance (December 11)
+
+Corrected6d2aff17 cloud48928291481/48928291562 pass reset diagnostics, covers and
+controls; basecases also pass. Native induction starts in read WAIT with stale
+O0 reservation0x08, preventing the real controller take, then fails five-clock
+suffix/history assertions. Next-command induction starts with f0=1 and O1
+reservation0x10 and RPC303, retained across its long data pause until done.
+Compiled L1 cold-read prefix has no flag writer, O1 instruction or routine OUT;
+only the address reply reserves O0 before first publication. Added asserted
+zero f/pending, no O1 reservation, and no O0 reservation after first publication
+until controller completion. These are proof obligations, not new assumptions.
+No RTL/firmware/oracle/timing change; fresh cloud validation required.

@@ -1,5 +1,32 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Fresh qualified-source proof checkpoint
+
+Published consolidated source e6bec0ac has independently accepted native
+first-controller proof48948411856 and complete finite two-byte read/STOP
+package48948411944 on the qualified combined RX/BITSYNC hardware. Both ACK/NACK
+covers, reset BMC and two native fault controls were checked for the first
+controller. The complete read includes450-clock BMC, independently decoded
+wires/SRAM/STOP/drained idle and all four actual FAIL/VCD controls. Receipts:
+reports/phase4_i2c_native_controller_acceptance_48948411856.json and
+reports/phase4_i2c_read_transaction_finite_48948411944.json. These are actual
+fresh qualified-source runs, not transferred historical RX-only results.
+
+Next-command48948411948 is green but independent acceptance is still pending.
+Whole-read unbounded induction48948411944 fails: the earlier preserved
+induction trace48945699243 starts with total_reads14 before the first controller
+response. Added asserted native request-order/count history for a fresh run;
+no new assumptions, removed assertions or RTL changes. This fix is unproved
+until cloud stages pass. Writes/warm/repeated/recovery/general reads remain open.
+
+Other e6bec0ac CI: test/unit/lint/docs/repo-audit PASS; formal fails in six old
+cold-prefix jobs because their old source receipts reject src/trw_pin_bs.v.
+Those conditional proof chains need fresh source qualification; do not bypass
+the guard or call the complete formal workflow green. Functional fails only
+at Icarus installation in long_period_lean: Microsoft package-server403 before
+any test. All other functional jobs pass. No new logic/physical defect is
+established. No duplicate GDS was launched. Phase4 remains3/9.
+
 ## Current work branch after consolidation
 
 All current work is being consolidated onto **fix/bs-flag-current**: both RX/
@@ -9,7 +36,7 @@ fix/rx-phase-reset-current1553d1f5 branch is retained as an RX-only proof-source
 checkpoint. Use this BS branch for new work; do not infer hardware from its
 legacy name. Phase4 remains3/9.
 
-The audited merge has all873 helpers and strict repo_audit passing. Hardware,
+The audited merge has all880 helpers and strict repo_audit passing. Hardware,
 physical configuration and official workflow jobs exactly match the qualified
 BS parent; publishing to that parent branch changes no GDS-trigger inputs.
 No duplicate hardening is required. Full freeze GDS still remains a later gate.

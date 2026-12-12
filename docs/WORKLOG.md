@@ -3347,3 +3347,37 @@ helper invocation without the required fixture environment had12 historical
 staging failures; its raw log is retained, and the correctly configured full
 run passes all880 without skips or oracle changes. Publication source diff
 against the BS parent has no SRC/info/macro/official-workflow change.
+
+## December12: accept fresh proofs on combined qualified hardware
+
+Read actual public GitHub run/job metadata and failed logs for consolidated
+e6bec0ac. Independently accepted native first-controller48948411856: unbounded
+induction, both ACK/NACK covers, reset BMC and two actual fault controls.
+Regenerated native compiled graph matches every recorded input. Independently
+accepted full finite read/STOP48948411944:450-clock BMC, decoded two bytes,
+14 actual SRAM returns, STOP multicast/drained idle and four actual design
+FAIL/VCD controls. Both source-bound review receipts committed; neither claims
+whole I2C/L5b or a newly closed gate. Next-command48948411948 green, independent
+acceptance pending.
+
+Whole-read induction remains failed. Preserved trace48945699243 has an invented
+observer count14 before controller_done; added assertions tying count to the
+actual native request sequence and prefix history. All previous assertions and
+assumptions preserved. Pending fresh cloud proof; no RTL/config change.
+
+Formal48948411849 fails six historical conditional-prefix guards on the known
+BS-source mismatch; this requires fresh qualification, never a hash bypass.
+Functional48948411920 has one infrastructure failure: Microsoft apt repository
+403 during Icarus install, before tests; all other matrix jobs succeed.
+Main unchanged, Phase4 remains3/9. Primary checkout switch was blocked by an
+automatic approval-service usage limit; continued in existing consolidated
+/tmp/tripwire-phase4-merge-review checkout. No blocked switch was bypassed.
+Next publish asserted history, inspect fresh induction, refresh conditional
+proof dependencies and complete write/warm/recovery integration.
+
+Validation after the assertion-only repair: all880 CI helpers PASS9.17s;
+strict repo_audit PASS; git diff --check PASS; qualified-source preparation
+PASS without a local solver. Requested failed-job-only rerun of functional
+48948411920 after inspecting the package-server failure. Approval service
+subsequently accepted the new scoped proof commit; the blocked primary
+checkout switch remains unexecuted.

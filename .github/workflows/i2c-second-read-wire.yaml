@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 jobs:
-  next-read-command:
+  second-read-wire:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:

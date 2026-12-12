@@ -1,0 +1,477 @@
+{
+  "ci_run": "48948411948",
+  "source_revision": "e6bec0ac3467c69da3ada8c80b625c2ad2ba62fe",
+  "source_sha256": {
+    ".github/workflows/i2c-next-read-command.yaml": "60d3d4666de41f675e00c44686eac9bdb1cd0b4acb1fc67b5d8ef7ba7f44036d",
+    "docs/reports/phase3_integrated_physical_manifest.json": "dba3a04f99baa9a1f74a4c0f844e93681a038b73ba30bb49c54abd285a821006",
+    "docs/reports/phase4_fixed_official_green_48824673378.json": "a34154bdca6ec8e230aac29aaf963653cb7a40c795e98bf92aee2b07d2426e03",
+    "docs/reports/phase4_fixed_protocol_replay_48864973874.json": "51aa98cd8f4244711f60147b3bcff64de05d14978e2160adcc97b816772f8c40",
+    "docs/reports/phase4_fixed_showcase_replay_48864979614.json": "9d3a29985afc61504b466e1cd2c90d553d4d365a929f9290d6f5c2a10e52edaa",
+    "docs/reports/phase4_fixed_timing_48824673378.json": "47dc175454abf2886d4f8b128ce2d314157ae944a3ace00b53ba962d1cdc1a21",
+    "docs/reports/phase4_i2c_advance_read.json": "6b256cb527411d2f5a879a64dd0cd773d7196aa0dec76ea6a37a81f770944c91",
+    "docs/reports/phase4_i2c_cold_interface.json": "712203f932d2fc0ae6110e49724c49987cb26bac1e4a9102eeca3489256fa7b5",
+    "docs/reports/phase4_i2c_event_projection.json": "7f7477ef49606936812d8a8c81c85bff346947e90dd5795de22308671332cfe4",
+    "docs/reports/phase4_i2c_first_ack_release.json": "25d077f95066e6a467c6d62ea2a4d804bd76374948475b789c04d132b2efe17e",
+    "docs/reports/phase4_i2c_first_address.json": "4a74a0543c5f654c94e604f7e8d084489df7789bfa08451780ea7a509d32b673",
+    "docs/reports/phase4_i2c_first_cached_reply.json": "9b0b87351e03f6410efdd0547d6eccaa2fc6dc634409e5e24b79e8ff86d2d34f",
+    "docs/reports/phase4_i2c_first_read_byte.json": "23e371872f9ab7598b7bcac9513cd7811a611e4aa5813c4936cbeb67f3b35c99",
+    "docs/reports/phase4_i2c_memory_refinement.json": "99eb42ec9891b1fcb0c871a0246d0e9dbd6a0424ebb4737f1b0d4696c211af55",
+    "docs/reports/phase4_i2c_memory_refinement_review.json": "625d5b4b7317bc166a79db0f5241ed6fe403fcbacd5e9d73ed5b72b87cc576cc",
+    "docs/reports/phase4_i2c_prefix_composition.json": "b370774b5e213730019d6e87356903d022fb7c5856f28011cc94ede47152b4b4",
+    "docs/reports/phase4_i2c_read_pad_owners.json": "45497be86c39f16b54fdb088188d146f1fd71d160f86bbed6a241c9344a043a9",
+    "docs/reports/phase4_i2c_wire_memory_window.json": "afe04ded819d98019c79bdc4211ca48bd812d5d8e098c51b45687e0889e4dfd6",
+    "docs/reports/phase4_i2c_wire_memory_window_review.json": "dbf3d4972cd5392f553bbbef8c656447e901b635f788a6ad987d6acefe365069",
+    "formal/props/i2c_event_projection.sv": "7ba41654675d94d8f8f1868083d9bc4ef9fa616a34f89f550329392d222279e0",
+    "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
+    "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds": "478b0e29801c2c3d285c42b668a2e51f3326efc31c67793b77a5ee7c4ea11bf6",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib": "4cb993f5108050e09de3bd01a5bf0ad433d25380f5dd873e9903f415e1d4c1e2",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib": "cacb40bf9fd25a5fdde0493415455353c40160e25ef8aa17bcb67b29eee02df5",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "scripts/ci/phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d",
+    "scripts/ci/phase4_i2c_ack_witness.py": "8b4c8f15dbd182033e00ac3d776f42969e8e0b8880c52d98f50b7dc1e75feaad",
+    "scripts/ci/phase4_i2c_advance_read.py": "6a743569434cc45e2010f62c36dbd40a2053dbf771b25231a87509393d5b7964",
+    "scripts/ci/phase4_i2c_memory_refinement.py": "0df21161c9ffba03ffe1d37d274ebea91e0b6396c4263c4f1cf67fcd43cc0532",
+    "scripts/ci/phase4_i2c_owner_witness.py": "31c6d51712da560a947e6c7ca217b44ac13c47f4de5f00bfb98d26c371550eda",
+    "scripts/ci/phase4_i2c_read_byte_witness.py": "d488737766cfa428e54dc71cd40afb76dd65b8c28c0582c850b29ca17a914897",
+    "scripts/ci/phase4_i2c_wire_memory_window.py": "ffd39d5f8c9e1c61dd01e86ce4c15b3ceb4a913a8f6bcb9511147b32141ce54f",
+    "scripts/ci/verify_integrated_candidate.py": "8e63691300f91384b5821f614be41f9892c4430852a768ef6d3030f2f7abf02e",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_ack_hold.py": "b0b183fa124fbb8c1fbada8b6e3209b4f8eeca6020fd00c8a1fb68b9104b5559",
+    "scripts/formal_i2c_ack_rx.py": "50441e6cef9a138add3ec45345c8f3b5c25f6275a47aa0751a3bf610866ae5bb",
+    "scripts/formal_i2c_advance_read.py": "f572ae1f4336578d6ec184e86185b35d862f523d2732677a8562af4e54df5863",
+    "scripts/formal_i2c_cold_interface.py": "e0bb706131ea781750e9ee884629d53cdd81a42693e3bf2f7444c846722072b3",
+    "scripts/formal_i2c_controller_response.py": "b5f287e5fd554e542185c363e52f686c4abde9b669d201833aea77733e5fcb39",
+    "scripts/formal_i2c_delimiter_service.py": "4bbcf426cd5a2faf21b8a5a1a37812b1dd90059ad661b9723351db1bb18179e4",
+    "scripts/formal_i2c_event_projection.py": "c7ab06e52ac422ef9e1d61708894e8612cc389e23fd2c707ad5a9fe8201aa195",
+    "scripts/formal_i2c_first_ack.py": "cc92b21a67aa9f63583c86689eb06fba58fea66bc7a5c0c4c5b1cbe524a063d1",
+    "scripts/formal_i2c_first_ack_composed.py": "38e2699737b1a8bab7c35be55cc78b216ca999a4c39330c7ff3f0a8d03ec1996",
+    "scripts/formal_i2c_first_ack_release.py": "9956356385e97a9da8427994e690dd46af08acd5af67a1f114a1fc530d8de30b",
+    "scripts/formal_i2c_first_address.py": "6df6eb84ed5bc38ca1eeda97f33d161f796dcd17620ead2fbc49b3b3cbcbdaa8",
+    "scripts/formal_i2c_first_cached_reply.py": "48dd996f19fcb6d7c572962349a216a106e1a71813dee0e7ab0c44901aa10823",
+    "scripts/formal_i2c_first_read_byte.py": "ef4df9e73bb188c01fc25f242b5c5bf7b662b74d85ee219a3f2c3e387428daa6",
+    "scripts/formal_i2c_first_read_command.py": "a1e76c2549e9a671eac6768e24aacb5cc7f92429331842984e95c07d9ef17f5d",
+    "scripts/formal_i2c_memory_refinement.py": "62fb34079d27222a4c3ce7aac017be1d959573080bf1e30cc3a1141f0b45d2e2",
+    "scripts/formal_i2c_native_controller.py": "84b14316fb0031b15bdc24919a4f10dec8f2e96fc3ce5ed114a19fc8220359d1",
+    "scripts/formal_i2c_native_inputs.py": "3ffeafd8f39eda646b4ba615ce9a5675b9b75cb902ab144920e9b0a4278745ec",
+    "scripts/formal_i2c_next_read_command.py": "438d8fc1ce165171d6abe96172713346c0cee837694e0ec7ddd6016729d07d03",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_i2c_read_pad_owners.py": "0189e8024507db8067aaf57a98be0560bd596978afdcab59005d38b6c9b7b75f",
+    "scripts/formal_i2c_wire_memory_window.py": "4dd57130559363d657fee3dbc56086d70d502e97ca568ec43e91bef746c70f65",
+    "scripts/formal_i2c_wire_rx.py": "29bb8200b10c774467e71b3034a402f29221001b5b115c6093cfea2077113958",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "spikes/phase2_stock_flow/cache_final_antenna/integration_manifest.json": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669"
+  },
+  "stage_receipt_sha256": {
+    "induction": "c62dc4cf130069bee7a159f0401703056f38752024d403aefd8e817cf4ffa308",
+    "witness": "e3e06bec173c8351c87c808758b87d8a19ba8298641893512c59b1dc5ae43159",
+    "diagnostic": "62a9fe2d330186dcf31bd499282e18f973797318b2ee25507919430d559c4a87",
+    "controls": "b7338bc6e029e50c1b252e71e95e3a42d4e24bab95a5b0dc61f2e5418f748df5"
+  },
+  "finite_review_sha256": "cd5f4415de11e9f8c1400d58c97ded38a2d72665803a43c7602d9db8027bea03",
+  "covers": {
+    "engine_0/trace0.vcd": {
+      "wire": {
+        "address": 161,
+        "read_byte": 255,
+        "controller_bit": 0,
+        "delivery_clocks": 5,
+        "rx_publications": [
+          [
+            6,
+            2,
+            12
+          ],
+          [
+            106,
+            0,
+            161
+          ],
+          [
+            195,
+            0,
+            0
+          ]
+        ],
+        "lane_takes": [
+          [
+            7,
+            131072
+          ],
+          [
+            110,
+            161
+          ],
+          [
+            196,
+            0
+          ]
+        ],
+        "memory_takes": [
+          [
+            9,
+            77833
+          ],
+          [
+            112,
+            1
+          ],
+          [
+            198,
+            0
+          ]
+        ],
+        "commands": [
+          0,
+          28927
+        ]
+      },
+      "native": {
+        "reads": [
+          [
+            2,
+            299
+          ],
+          [
+            299,
+            2113
+          ],
+          [
+            300,
+            35071
+          ],
+          [
+            301,
+            6146
+          ],
+          [
+            302,
+            50208
+          ],
+          [
+            33,
+            255
+          ],
+          [
+            303,
+            61696
+          ]
+        ],
+        "pointer": 1,
+        "cache": 255,
+        "routine_returned_before_controller": true,
+        "controller_bit": 0,
+        "state": "M_ADVANCE"
+      },
+      "mux": {
+        "active_clocks": 206,
+        "owner_map": [
+          [
+            16,
+            0
+          ],
+          [
+            15,
+            1
+          ]
+        ],
+        "sda_and_guard_routed": true
+      },
+      "next_command": {
+        "controller_take_clock": 198,
+        "publication_clock": 200,
+        "l0_take_clock": 200,
+        "tx_command_clock": 202,
+        "ack_to_command_clocks": 4,
+        "commands": [
+          [
+            111,
+            0
+          ],
+          [
+            120,
+            28927
+          ],
+          [
+            202,
+            28927
+          ]
+        ]
+      }
+    }
+  },
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "seconds": 260.029,
+      "timeout_seconds": 1800,
+      "engine": "smtbmc z3",
+      "log_sha256": "7c3eb6fc7a299873a9a254da0bb14f539b5eee3f562290bbe0f8698265a1c08a",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "7f81b8c81b6b525d7f06f14aed700379ba0d38961293189383c28e35ba00653f",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "26b1604871e0db2fe7de6e9cdd2457309173ce12466142da16558619dc10f1cb",
+      "status_sha256": "8b4ba21b706962762fe5986f326a5772ef211fffa4bd537a064c74c1829a833e"
+    },
+    "reachable": {
+      "status": "PASS",
+      "seconds": 78.714,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "e0d1723d02dedfeb99a4f98b99655c7eb919a1524b7470bf64a3853a3ae7bcc1",
+      "cover_steps": [
+        214
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "5b019e3391f7808bf6785680bd7c42a25d74cc0d709c313331a3b3d79564bf01"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "afabdaa4860c23896afb650a13197a7244470111e6f5425ed8322e34f66628ec",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "b4fbe73f9e62500a53d01af211349bdcce9fb4adebf4177718fa282d2977e7a5",
+      "status_sha256": "d81ff7a311f812a7305522fc9fd2ac8b0b0abd8d29fbf5fbc0d4e4cc3a1c8722"
+    },
+    "diagnostic": {
+      "status": "PASS",
+      "seconds": 147.795,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "4bd52351dd25793e00cf8e0d7330526a6b7fb73b80d46f58307377db268b4166",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "afabdaa4860c23896afb650a13197a7244470111e6f5425ed8322e34f66628ec",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "c43ffaa1c761a47a4c7eaa27186a13db2d670324e15a4d1b2d15b6faf8d7edfb",
+      "status_sha256": "1179f0f6b91fb934ecb115b744a5910f99e4f2e7a94645f0cf7b8f622e5db02d"
+    }
+  },
+  "mutation_controls": {
+    "block_l0_reply": {
+      "status": "FAIL",
+      "seconds": 187.422,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "c035d4ff3292bdf94778a8c3838a1e5af5e3bdd4c4e56b3d494dbbaaf949ecef",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "2fa32c3e5ef3aa2ea3a37bd2282a2dd4bb4910a4b34cc4ee72c334bb3f4b71de"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "c831969cc71da40dea80abbb87eb0e39053d015967219497db5d9f7f3b9a8f1c",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "0d6f1f8c3bfcfacf7de604f9ed857efdf3ad07308269c9173da8feafb318503c",
+      "status_sha256": "277e46d82ae5f925c46ba3ec83d4330822fb138d34f8ec904afec37a41fb024a"
+    },
+    "wrong_l0_reply": {
+      "status": "FAIL",
+      "seconds": 180.388,
+      "timeout_seconds": 900,
+      "engine": "smtbmc z3",
+      "log_sha256": "01ed764a42db880af2708beef5c29f704218e74a75042caba05eb337cce27d22",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "223b0c1f5c5b634fd74643d27fe0abbb467bf86871ba834d9263af281b83d446"
+      },
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "78d77259851faa8db282c1df1ac3659378d9d04d66738822bcc5f7e4429b2705",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "0d6f1f8c3bfcfacf7de604f9ed857efdf3ad07308269c9173da8feafb318503c",
+      "status_sha256": "39446f2009a27fb8338b2c076dc31025103713d363824c9cfe4bc963c7090928"
+    }
+  },
+  "decoder_source_sha256": {
+    "scripts/ci/phase4_i2c_next_read_command.py": "bb27cd83176bbcf76cb14c595fa9cc730f1bc178f211a882289ce10dfaf696aa",
+    "scripts/ci/phase4_i2c_controller_response.py": "5031457aa63dfa1c397cf6ab7837ae0cd418bf6a7fa7096c0a9b2275f6d71140",
+    "scripts/ci/phase4_i2c_native_controller.py": "48223be5158d84a6761a36d3583066c73b56ddb5238db64e9311a70a239a4204",
+    "scripts/ci/phase4_i2c_owner_witness.py": "31c6d51712da560a947e6c7ca217b44ac13c47f4de5f00bfb98d26c371550eda",
+    "scripts/ci/phase4_i2c_read_byte_witness.py": "d488737766cfa428e54dc71cd40afb76dd65b8c28c0582c850b29ca17a914897",
+    "scripts/ci/phase4_i2c_advance_read.py": "6a743569434cc45e2010f62c36dbd40a2053dbf771b25231a87509393d5b7964",
+    "scripts/ci/phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d",
+    "scripts/ci/phase4_i2c_next_read_command_accept.py": "d3634aa5fb7e6592ad738e23ee8f5621b72c006aba14172455a3fb0fe8478e5e"
+  },
+  "unbounded_native_next_command_accepted": true,
+  "whole_i2c_accepted": false,
+  "phase4_gate_complete": false,
+  "scope": "Native compiled L1/literal read-only SRAM plus actual L0/fabric/U0/guard/owners/synchronizer through cold START/address/ACK/first FF/controller ACK and next native cached FF to U0 TX command70FF. Symbolic pauses/address under original digital schedule; no supplied memory reply/take. Initial FF, static configuration and no accepted-transfer reset. No second wire byte, STOP, warm/repeated/write/recovery or complete L5b acceptance."
+}

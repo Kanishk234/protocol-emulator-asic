@@ -1,5 +1,31 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Latest evidence review and pending induction repairs
+
+Qualified-source next-command48948411948 is now independently accepted:
+unbounded induction, reset BMC, decoded native ACK-to-next70FF command and
+both actual fault controls, with exact regenerated graph and stage snapshots.
+Receipt: reports/phase4_i2c_next_read_command_acceptance_48948411948.json.
+This ends at command admission, not the next wire byte or whole L5b.
+
+Complete native cold-write witness49005430154 on e7e81178 is independently
+decoded: A0/07/A5, target ACKs,16 actual SRAM accesses and exactly oneA5 write
+to39, page pointer7->0, cacheFF, real STOP multicast and drained idle. All native
+instrumented primitives and compiled images regenerate exactly; eight corrupt
+trace variants are rejected. Receipt: reports/phase4_i2c_write_transaction_finite_49005430154.json.
+This is finite witness acceptance only; write650-clock BMC and three formal
+controls were still running at last check. It is not unbounded write acceptance.
+
+Both whole-transaction induction trials failed, with basecase passing and a
+witness-converter sort error after induction failure; neither is accepted.
+Read49004810348 invents second_nack_age16 before second-command completion;
+write49005430154 invents three ACK commands and prior accesses before its pointer
+phase. Added asserted timer/count/STOP/terminal history, preserving all previous
+assertions and assumptions. Local debug still completes read at402 clocks and
+write at549 without assertion errors. Fresh cloud results remain required.
+Read49004810348 bounded450-clock BMC and witness pass; formal controls pending.
+No RTL/configuration change, new physical defect or additional Phase4 exit gate.
+
 ## Active whole-transaction work
 
 Whole-read assertion repair965cf0b9 and qualified-source acceptance receipts

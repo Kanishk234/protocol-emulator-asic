@@ -48,3 +48,21 @@ No new assumptions are added.
 Broader payloads, additional writes, warm/repeated START, error recovery, generic
 reads and compiler reconciliation remain open. No Phase4 gate is closed by this
 local debug case, and the full I2C compiler-composition flags remain false.
+
+## First cloud witness independently reviewed
+
+Run49005430154 on e7e81178 has its complete transaction cover PASS and an
+independently accepted wire/SRAM/STOP witness. The new reviewer regenerates
+all instrumented native primitives and compiled images exactly, checks every
+recorded source against its Git object, checks raw task snapshots/status/logs/
+VCD hashes, decodes all native pads and producer/consumer deliveries, and rejects
+eight corrupted trace variants. Read phase4_i2c_write_transaction_finite_49005430154.json.
+It directly counts actual RX publications; an unused observer RX counter was
+optimized away in the cover and is not used as a substitute for wire evidence.
+
+The initial induction fails with an invented pre-pointer counter history; it is
+not accepted. Added asserted prefix/count/STOP/terminal history, with no new
+assumptions or weakened oracles. Local debug still passes; fresh proof results
+are pending. The650-clock BMC and three formal controls from the first run were
+still in progress at the last check. The receipt currently accepts the finite
+cover only, not bounded safety, controls or unbounded writes.

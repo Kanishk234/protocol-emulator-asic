@@ -3403,3 +3403,35 @@ Read reports/PHASE4_I2C_WRITE_TRANSACTION.md. Phase4 remains3/9.
 Write checkpoint validation:881 helpers PASS10.56s, strict repo_audit PASS and
 git diff --check PASS. Read repair49004810348 witness is PASS; other stages were
 still running at the last check. No current whole-read unbounded acceptance.
+
+## December12: independently decode cloud write and accept next-command proof
+
+Accepted qualified-source next-command48948411948 after checking all four
+matched stages, actual unbounded induction log, reset BMC, independently decoded
+ACK-to-native70FF command, exact regenerated compiled/native graph and both real
+fault FAIL/VCD controls. Source-bound acceptance receipt added; this ends at
+command admission and does not close whole I2C/L5b.
+
+Complete write witness49005430154 on e7e81178 is independently decoded and
+accepted as a finite example: A0/07/A5 and three ACKs,16 actual SRAM operations,
+A5 written once to39, page pointer0/cacheFF, STOP to actual L1/guard and drained
+idle. Eight corrupted trace variants rejected. Native sources include known
+output-only formal observation ports: reviewer regenerates their exact snapshots
+and compiled images rather than confusing them with uninstrumented RTL. The
+optimized-away RX observer counter is replaced by directly checking the actual
+publication sequence, with no change to solver properties. Write BMC/controls
+remain pending; no unbounded write acceptance.
+
+Read49004810348 induction fails on a fabricated second_nack_age16 before the
+second command; write49005430154 induction fabricates prior commands/accesses
+before pointer transmission. Basecases pass; converter errors after induction
+failures remain unaccepted. Added asserted untouched prefix/timer/count and
+STOP/terminal provenance. No assumptions added or assertions removed. Local
+read replay completes402 clocks and write549 with no assertion errors. Fresh
+cloud results required. Read witness and450-clock BMC pass; controls pending.
+Phase4 stays3/9; RTL/physical configuration unchanged. Historical conditional
+prefix source guards and broader coverage/matrix work remain open.
+
+Final checkpoint validation:881 helpers PASS10.67s; strict repo_audit PASS;
+git diff --check PASS. All expensive solver reruns remain in cloud CI. No
+hardware, physical manifest, timing/signoff policy or official workflow edits.

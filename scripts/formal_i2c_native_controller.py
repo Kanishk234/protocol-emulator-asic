@@ -36,9 +36,10 @@ ENDPOINT='''
                 assert(memory_debug_state==6 || memory_debug_state==7);
                 if(memory_debug_state==6) begin
                     // Before the first CALL, ADVANCE cannot already contain
-                    // an active routine. CALL changes the state to WAIT.
+                    // an active routine. The address slot may still reserve
+                    // O0 (pipeline bit3); CALL changes the state to WAIT.
                     assert(memory_debug_flags==0 && memory_debug_regs==64'h0000000000ff0000);
-                    assert(memory_debug_rpc==0 && memory_pipeline[6:0]==0);
+                    assert(memory_debug_rpc==0 && memory_pipeline[6:4]==0 && memory_pipeline[2:0]==0);
                 end
             end
             if(!address[0]) begin

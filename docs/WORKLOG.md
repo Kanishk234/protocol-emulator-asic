@@ -3602,3 +3602,22 @@ and untouched NACK/STOP observer history, preserving the original graph and
 assumptions. All eight fixed/paused/non-read replays still pass. Final full892
 helper suite PASS10.68s; strict audit and diff checks pass. New jobs will attempt
 complete-transaction unbounded induction, not repeat the timed-out PDR graphs.
+
+## December12: inspect complete-history timeouts and exercise pending paths
+
+Downloaded49018335133 actual source/config/log/timeout artifacts: both complete
+read/write Z3 history jobs TIMEOUT2400 seconds. Read basecase reached47,
+induction still solving32; write induction solving30. Recorded source-bound
+failure receipts, no accepted proof/counterexample. Alternate Bitwuzla run
+preserves every graph/assumption/oracle and64-step depth; four preservation
+tests pass, both strict qualified-source preparations pass. No RTL change.
+
+Added three native pending-path tests: two SHIFT bit orders with future start
+and ordered SETN RX16/0 restarts plus sixteen samples, and exact P32 horizon
+backpressure/recovery. All six Icarus FULL0/FULL1 cases pass. Initial new-test
+LEVEL observation was one clock early: P3 action at4101 appears at4102;
+corrected the new expected waveform from the documented monitor convention.
+Added separate pinned cloud collector/workflow with explicit stimulus overlay;
+no old campaign/raw counters or receipt is relabelled. Coverage hit acceptance
+awaits native-counter review.892 helpers and strict repo_audit pass before
+solver selection; four graph-preservation tests pass after it. Phase4 stays3/9.

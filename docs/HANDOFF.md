@@ -32,8 +32,10 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   native/compiled sources, protocol assertions and assumptions. Only asserted
   RPC/request-count, wire-sample and completion history is added, with depth64.
   Eight actual fixed/paused/address-branch replays and preservation tests pass.
-  It still needs cloud success and independent acceptance. Read
-  reports/PHASE4_I2C_TRANSACTION_HISTORY.md; inspect that workflow next.
+  Both Z3 jobs49018335133 timed out at2400 seconds; basecase reached47
+  (read), induction was still solving32/30. No proof accepted. The next cloud
+  attempt uses Bitwuzla on byte-identical graphs and task options; four
+  preservation tests pass. Read reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
@@ -56,6 +58,11 @@ Protocol matrix remains open, including1MHz arbitration and SPI target maximum-
 rate reconciliation. PERIOD50 cannot be substituted into the existing arbitration
 image: all eight unchanged model loss/recovery tests fail. Negative probe is
 recorded; this is not a newly established RTL defect or a requirement waiver.
+
+New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
+restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.
+New cloud campaign is separate from the completed coverage baseline; no new
+hit credit until exact native counter review.
 
 ## Hardware and working rules
 

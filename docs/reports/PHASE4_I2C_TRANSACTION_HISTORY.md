@@ -42,3 +42,15 @@ A PASS requires the actual induction-success log/status; timeout/error is not
 accepted. Independent review and source/functional-oracle reconciliation are
 still required. This work targets complete cold read/write cases; generic,
 warm/repeated/recovery and full L5b/compiler acceptance remain open.
+
+## Z3 timeout and alternate solver
+
+Both read/write jobs49018335133 on6ff83d07 exhausted2400 seconds. Read
+basecase reached47 and induction was solving32; write induction was solving30.
+The timeout receipts and saved log hashes are recorded in
+[the failure record](phase4_i2c_transaction_history_timeouts_49018335133.json).
+No success or real counterexample is accepted. The next run selects Bitwuzla
+instead of Z3 for the same64-step induction graphs. Four preservation tests
+verify the native graph, assumptions and all assertions are byte-identical;
+only the proof solver line differs. Output folders identify the alternate
+solver explicitly. No unchanged Z3 or PDR attempt is restarted.

@@ -1,5 +1,20 @@
 # TRIPWIRE handoff — December 11, 2026
 
+Fresh coverage48892549945 independently reviewed:192/192 tests,422 candidate
+source hashes and24 raw artifact hashes, pinned5.049 native LCOV matches
+987/990 lines99.70%. [Source-bound review](reports/PHASE4_FIXED_COVERAGE_48892549945.md).
+Fresh toggle inventory retained separately; no transfer of old directed hits
+or full coverage gate acceptance. No hardware or physical setting changed.
+
+Latest: final-hardware100M refresh48866091242 at7c75db9e is independently
+accepted:20 distinct5M shards, zero divergences, actual XML/logs and identical
+source/tool identities checked; current combined worktree inputs match.
+[Bound receipt](reports/phase4_fixed_lockstep_100m_48866091242.json).
+Do not repeat on unchanged inputs. Fresh coverage48892549945 continues.
+Physical qualification remainsd14ee188/current hardware7c75db9e; no extra GDS
+or RTL change. Old queue statuses below retain their date/source scope.
+
+
 ## Combined RX/BITSYNC physical qualification — December 11
 
 This worktree's hardware remains7c75db9e. Official GDS48824673378 (all four

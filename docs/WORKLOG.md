@@ -2602,3 +2602,20 @@ native first-NACK cloud proofs continue on the separate RX research branch;
 final combined hardware still needs a refreshed matching wire prerequisite
 chain. Next: inspect current proof/campaign results, preserve both worktrees,
 and adopt combined-source evidence only with its bound source identities.
+
+
+### Matching combined-hardware100M refresh independently accepted
+
+48866091242 at7c75db9e completes20 distinct5M-clock seeded workloads,100M
+compared clocks/zero divergences. Independently reaggregated every XML/log/
+receipt and source/tool identity, compared cloud aggregate and current candidate
+input inventory. No source changed; old100M receipt remains historical, new
+receipt records actual fixed hardware. Existing lockstep exit item now has its
+fixed-candidate refresh; no fourth Phase4 gate ticked. Do not restart unchanged
+campaign. Coverage48892549945 continues; I2C composition work stays on the
+separate RX research branch. No RTL/physical/config changes or new hardening.
+
+Fresh coverage48892549945 independently reviewed on the exact combined-fix
+inputs:192/192 tests,987/990 lines99.70%,422 source/24 raw artifact hashes and
+matching pinned5.049 reaggregation. Retained fresh native toggle denominators;
+full coverage/matrix gate remains open. No RTL/config/GDS rerun. Phase4 stays3/9.

@@ -35,7 +35,9 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   Both Z3 jobs49018335133 timed out at2400 seconds; basecase reached47
   (read), induction was still solving32/30. No proof accepted. The next cloud
   attempt uses Bitwuzla on byte-identical graphs and task options; four
-  preservation tests pass. Read reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
+  preservation tests pass. User requested a longer budget:7200 solver seconds,
+  140-minute jobs; inspect the replacement run. Read
+  reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.

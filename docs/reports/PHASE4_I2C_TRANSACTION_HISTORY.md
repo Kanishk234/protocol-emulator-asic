@@ -54,3 +54,9 @@ instead of Z3 for the same64-step induction graphs. Four preservation tests
 verify the native graph, assumptions and all assertions are byte-identical;
 only the proof solver line differs. Output folders identify the alternate
 solver explicitly. No unchanged Z3 or PDR attempt is restarted.
+
+At the user's request the next complete-history jobs allow7200 seconds per
+solver, with140-minute job limits for setup and artifact retention. The earlier
+40-minute limit was an operational budget, not a theorem requirement. Exact
+solver budgets are recorded in inputs and success/timeout receipts. A longer
+run still requires actual induction success; elapsed time never earns a PASS.

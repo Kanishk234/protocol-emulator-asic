@@ -3621,3 +3621,9 @@ Added separate pinned cloud collector/workflow with explicit stimulus overlay;
 no old campaign/raw counters or receipt is relabelled. Coverage hit acceptance
 awaits native-counter review.892 helpers and strict repo_audit pass before
 solver selection; four graph-preservation tests pass after it. Phase4 stays3/9.
+
+User explicitly requested letting progressing proofs run longer. Raised the next
+complete-history solver budget2400->7200 seconds and job ceiling50->140 minutes,
+keeping setup/upload room and all assertions/induction acceptance unchanged.
+The just-queued40-minute alternate-solver run49041973525 will be cancelled only
+after its source-bound replacement is published; no completed proof discarded.

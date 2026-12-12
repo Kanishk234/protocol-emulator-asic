@@ -42,6 +42,29 @@ PROPERTY = '''
         end else begin
             assert(write_accesses<=16 && write_commands<=3 && write_rx_bytes<=2);
             assert(write_wire_samples<=16);
+            // Retain real prefix history across arbitrary pauses. Induction
+            // may not invent completed writes before the pointer was sent.
+            if(!write_started) begin
+                assert(write_phase==0 && write_age==0 && write_accesses==0);
+                assert(!stored_valid && stored==0 && write_rx_bytes==0);
+                assert(write_commands=={2'd0,command_seen});
+                assert(write_wire_samples==0 && write_wire_value==0);
+                assert(!write_done && !write_stop_rx && !write_stop_lane && !write_stop_memory && !write_stop_guard);
+            end
+            if(write_phase<15) assert(write_rx_bytes==0 && write_accesses==0);
+            if(write_phase<33) assert(write_rx_bytes<=1 && write_accesses<=4);
+            if(write_phase>=18 && write_phase<33)
+                assert(write_rx_bytes==1 && write_commands==2 && write_accesses==4);
+            if(write_phase<38)
+                assert(!write_stop_rx && !write_stop_lane && !write_stop_memory && !write_stop_guard);
+            if(write_stop_lane) assert(write_stop_rx);
+            if(write_stop_memory || write_stop_guard) assert(write_stop_lane);
+            if(write_done) begin
+                assert(write_phase==38 && write_age>=95 && write_accesses==16);
+                assert(write_commands==3 && write_rx_bytes==2 && stored_valid && stored==16'ha5);
+                assert(write_stop_rx && write_stop_lane && write_stop_memory && write_stop_guard);
+                assert(lane_state==0 && memory_debug_state==0 && available==0);
+            end
             if(stored_valid) assert(stored==16'ha5);
             if(running && command_take) begin
                 assert(heads[89:72]=={`TRW_TAG_DATA,16'd0});

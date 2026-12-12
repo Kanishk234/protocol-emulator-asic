@@ -38,6 +38,7 @@ PROPERTY = '''
             // the first controller response. These are assertions, not cuts.
             if(memory_stage<2) assert(total_reads==0);
             if(!controller_done) assert(total_reads<=7);
+            if(done && !controller_done) assert(total_reads==7);
             if(running && memory_en) begin
                 case(total_reads)
                     0,7: assert(memory_addr==2);
@@ -55,7 +56,9 @@ PROPERTY = '''
             if(!second_command_done) begin
                 assert(second_phase==0 && second_age==0 && second_samples==0 && second_value==0);
                 assert(!second_nack_rx && !second_nack_lane && !second_nack_taken && !second_wire_done);
+                assert(second_nack_age==0);
             end
+            if(second_phase<18) assert(second_nack_age==0);
             // Completion controls native RUN, so its retained history must
             // exclude an invented terminal flag halting the initial prefix.
             if(!second_wire_done)

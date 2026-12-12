@@ -23,6 +23,11 @@ PROPERTY='''
         end else begin
             assert(command_count<=3);
             if(!controller_done) assert(!waiting_reply && reply_age==0 && !saw_native_reply && !saw_l0_reply);
+            if(!controller_done) assert(!second_command_done);
+            if(second_command_done) begin
+                assert(controller_done && waiting_reply && command_count==3 && saw_native_reply && saw_l0_reply);
+                assert(next_command_word=={`TRW_TAG_DATA,16'h70ff});
+            end
             if(!controller_done) assert(command_count==(second_command_seen ? 3'd2 : command_seen ? 3'd1 : 3'd0));
             if(controller_done && !second_command_done) assert(waiting_reply && reply_age>=1 && reply_age<=8);
             if(running && done && !controller_done && memory_take[1]) begin
@@ -53,6 +58,7 @@ PROPERTY='''
             end
         end
         cover(second_command_done && command_count==3 && saw_native_reply && saw_l0_reply &&
+            controller_done && received_controller=={`TRW_TAG_DATA,16'd0} &&
             native_reply_word=={`TRW_TAG_DATA,16'hff} && l0_reply_word=={`TRW_TAG_DATA,16'hff} &&
             next_command_word=={`TRW_TAG_DATA,16'h70ff} &&
             read_ok && read_value==255 && commands_ok && wire_ok && wire_count==9 && wire_address==address && !wire_ack);

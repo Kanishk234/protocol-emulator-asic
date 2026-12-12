@@ -21,5 +21,6 @@ def test_next_read_preserves_first_wire_oracles_and_native_service(tmp_path):
     assert 'memory_boundary(' not in b and 'assign memory_take=' not in b
     assert b.count('.in_avail(available[1:0])')==1 and b.count('.in_head(heads[35:0])')==1
     assert 'next_command_word=={`TRW_TAG_DATA,16\'h70ff}' in b
+    assert 'if(!controller_done) assert(!second_command_done);' in b
     for p in old.iterdir():
         if p.name!='service.sv' and p.is_file():assert p.read_bytes()==(new/p.name).read_bytes()

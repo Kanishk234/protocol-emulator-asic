@@ -32,7 +32,15 @@ ENDPOINT='''
         end
         if(memory_stage==2) begin
             assert(want);
-            if(address[0] && !controller_done) assert(memory_debug_state==6 || memory_debug_state==7);
+            if(address[0] && !controller_done) begin
+                assert(memory_debug_state==6 || memory_debug_state==7);
+                if(memory_debug_state==6) begin
+                    // Before the first CALL, ADVANCE cannot already contain
+                    // an active routine. CALL changes the state to WAIT.
+                    assert(memory_debug_flags==0 && memory_debug_regs==64'h0000000000ff0000);
+                    assert(memory_debug_rpc==0 && memory_pipeline[6:0]==0);
+                end
+            end
             if(!address[0]) begin
                 // A write direction waits for its pointer; no CALL has run.
                 // Preserve this across the completed non-read wire branch.

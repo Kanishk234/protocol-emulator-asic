@@ -4,6 +4,7 @@ on:
     branches: [fix/rx-phase-reset-current]
     paths:
       - scripts/formal_i2c_next_read_command.py
+      - scripts/formal_i2c_native_controller.py
       - .github/workflows/i2c-next-read-command.yaml
   workflow_dispatch:
 permissions:

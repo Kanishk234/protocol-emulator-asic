@@ -5,10 +5,19 @@ on:
     paths:
       - .github/workflows/i2c-controller-composition-audit.yaml
       - scripts/ci/phase4_i2c_controller_composition.py
-      - docs/reports/phase4_i2c_controller_composition.json
+      - scripts/formal_i2c_*.py
+      - scripts/ci/phase4_i2c_*.py
+      - docs/reports/phase4_i2c_*.json
+      - src/**
+      - tools/**
+      - programs/**
+      - spec/**
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: i2c-controller-composition-audit-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   composition:
     runs-on: ubuntu-24.04

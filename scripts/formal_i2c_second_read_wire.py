@@ -18,8 +18,10 @@ PROPERTY = '''
     reg second_nack_rx=0,second_nack_lane=0,second_nack_taken=0;
     reg [5:0] second_nack_age=0;
     reg [4:0] total_reads=0;
-    wire [4:0] second_limit=second_phase==0 ? 5'd12 : 5'd7;
-    wire second_scl=second_phase[0];
+    // Continue the first ACK high through command delivery, then four more
+    // clocks. Its following fall must precede the first second-byte sample.
+    wire [4:0] second_limit=second_phase==0 ? 5'd3 : 5'd7;
+    wire second_scl=!second_phase[0];
     always @(posedge clk) begin
         if(!active) begin
             second_phase<=0;second_age<=0;second_samples<=0;second_value<=0;
@@ -33,20 +35,20 @@ PROPERTY = '''
                 assert(!second_nack_rx && !second_nack_lane && !second_nack_taken && !second_wire_done);
             end
             if(second_command_done && !second_wire_done) begin
-                assert(second_phase<=18 && second_age<=second_limit);
+                assert(second_phase<=19 && second_age<=second_limit);
                 assert(controller_done && command_count==3 && !command_take);
                 if(second_age<second_limit) second_age<=second_age+1'b1;
-                if(advance && second_age>=second_limit && second_phase<18) begin
+                if(advance && second_age>=second_limit && second_phase<19) begin
                     second_age<=0;second_phase<=second_phase+1'b1;
                 end
-                if(second_phase<16 && second_phase[0])
+                if(second_phase>=2 && second_phase<=16 && !second_phase[0])
                     assert(raw_sda && !target_oe && !target_low);
-                if(second_phase<16 && sample) begin
+                if(second_phase>=2 && second_phase<=16 && sample) begin
                     assert(second_samples<8 && raw_sda);
                     second_samples<=second_samples+1'b1;
                     second_value<={second_value[6:0],raw_sda};
                 end
-                if(second_phase==17 && sample) begin
+                if(second_phase==18 && sample) begin
                     assert(second_samples==8 && second_value==255 && raw_sda);
                     second_nack_age<=1;
                 end else if(second_nack_age!=0 && !second_nack_taken) begin
@@ -55,7 +57,7 @@ PROPERTY = '''
                 end
                 assert(!rx_late && !rx_overrun && !guard_late);
                 if(rx_load) begin
-                    assert(second_phase>=17 && !second_nack_rx);
+                    assert(second_phase>=18 && !second_nack_rx);
                     assert(rx_tag==`TRW_TAG_DATA && rx_data==1);
                     second_nack_rx<=1;
                 end
@@ -74,7 +76,7 @@ PROPERTY = '''
                     assert(memory_debug_state==0 && memory_debug_flags==0);
                     assert(memory_debug_regs==64'h000000ff00ff0002 && memory_debug_rpc==304);
                     assert(!memory_debug_rir_valid && !memory_en && !memory_we && total_reads==14);
-                    if(second_phase==18 && second_age>=3) second_wire_done<=1;
+                    if(second_phase==19 && second_age>=3) second_wire_done<=1;
                 end
             end
             if(second_wire_done) begin
@@ -100,8 +102,12 @@ def prepare(folder):
     text = replace_once(text,
         'wire raw_scl=phase!=2 && phase!=4 && phase!=6 && phase!=8 && phase!=10;',
         'wire raw_scl=second_command_done ? second_scl : phase!=2 && phase!=4 && phase!=6 && phase!=8 && phase!=10;')
+    text = replace_once(text, "wire [5:0] limit=phase==1 ? 6'd39 :",
+                        "wire [5:0] limit=phase==9 ? 6'd12 : phase==1 ? 6'd39 :")
+    text = replace_once(text, 'else if(first_controller_running) begin\n            if(age<limit)',
+                        'else if(active && !second_command_done) begin\n            if(age<limit)')
     text = replace_once(text, 'wire master_sda=phase>=8 ? controller_bit :',
-                        "wire master_sda=second_command_done ? 1'b1 : phase>=8 ? controller_bit :")
+                        "wire master_sda=second_command_done ? (second_phase==0 || (second_phase==1 && second_age<3) ? 1'b0 : 1'b1) : phase>=8 ? controller_bit :")
     goals = [line for line in text.splitlines() if line.strip().startswith('cover(second_command_done')]
     # The previous cover spans several lines; remove exactly that statement.
     if len(goals) != 1:
@@ -172,7 +178,7 @@ def main(stage='all', prepare_only=False):
     (out/('result.json' if stage == 'all' else 'stage-'+stage+'.json')).write_text(json.dumps(dict(
         source_sha256=before, stage=stage, proofs=proofs, mutation_controls=controls, **provenance,
         accepted=False, phase4_gate_complete=False,
-        scope='Research native cold START/address/ACK/two FF read bytes/controller ACK then NACK, fourteen real read-only SRAM requests and actual final M_IDLE. Minimum digital high/low schedule; arbitrary pauses in safety. No STOP, warm/repeated/write/recovery, arbitrary SRAM contents or whole L5b acceptance.'), indent=2)+'\n')
+        scope='Research native cold START/address/ACK/two FF read bytes/controller ACK then NACK, fourteen real read-only SRAM requests and actual final M_IDLE. First controller ACK stays high through command delivery plus four clocks; second data/NACK phases at least eight clocks, SDA release three clocks after the first fall. Arbitrary pauses in safety. No STOP, warm/repeated/write/recovery, arbitrary SRAM contents or whole L5b acceptance.'), indent=2)+'\n')
 
 
 if __name__ == '__main__':

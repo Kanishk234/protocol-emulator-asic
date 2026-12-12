@@ -33,6 +33,13 @@ ENDPOINT='''
         assert(memory_debug_regs[47:32]==0 || memory_debug_regs[47:32]==16'hff);
         assert(memory_debug_regs[15:0]<=1 && !memory_debug_rir_valid);
         assert(memory_debug_rpc==0 || (memory_debug_rpc>=299 && memory_debug_rpc<=304));
+        // The only CALL in this prefix reads entry2, whose literal value is299.
+        // Preserve return provenance rather than allowing an invented entry
+        // value to skip ADD/cache preparation across a long wire pause.
+        if(memory_pipeline[1:0]==2) assert(memory_data==299);
+        if(memory_debug_rpc>=302) begin
+            assert(memory_debug_regs[15:0]==1 && memory_debug_regs[47:32]==16'hff);
+        end
         if(memory_pipeline[6] && !memory_pipeline[5])
             assert(memory_operand==16'h0841 || memory_operand==16'h88ff ||
                    memory_operand==16'h1802 || memory_operand==16'hc420 || memory_operand==16'hf100);
@@ -110,6 +117,18 @@ def prepare(folder):
     (* keep *) wire [8:0] memory_addr;
     wire [15:0] memory_wdata;
 '''+actual+text[stop:]
+    # The outer graph already declared these ports. Retain the observation
+    # declarations above once, so both SV frontends see the same nets.
+    text=replace_once(text,'''    reg [15:0] memory_data;
+    wire memory_en,memory_we;
+    wire [8:0] memory_addr;
+    wire [15:0] memory_wdata;
+''','')
+    # An immediate assert can own an else clause in SV. Make the intended
+    # stage branch explicit instead of relying on frontend dangling-else rules.
+    text=replace_once(text,
+        'if(memory_stage==0) assert(heads[71:54]=={`TRW_TAG_CTRL,16\'h3009});\n                else begin',
+        'if(memory_stage==0) begin\n                    assert(heads[71:54]=={`TRW_TAG_CTRL,16\'h3009});\n                end else begin')
     # The prior cut's no-later-reply premise ends at actual controller take.
     # Real L1 may execute the accepted ACK reply in the following clock. Keep
     # every earlier wire/data oracle and the20-clock actual-delivery obligation.

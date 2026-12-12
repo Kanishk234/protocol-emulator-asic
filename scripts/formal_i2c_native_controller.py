@@ -43,7 +43,23 @@ ENDPOINT='''
         if(memory_pipeline[6] && !memory_pipeline[5])
             assert(memory_operand==16'h0841 || memory_operand==16'h88ff ||
                    memory_operand==16'h1802 || memory_operand==16'hc420 || memory_operand==16'hf100);
+        // Every routine EXEC belongs to its actual literal fetch position.
+        // Without this relation induction can invent RET at an earlier RPC,
+        // clear RB and retain an impossible halted history until the wire ends.
+        if(memory_pipeline[6] && !memory_pipeline[5]) begin
+            case(memory_operand)
+                16'h0841: begin assert(memory_debug_rpc==300); assert(memory_debug_regs[15:0]==0); end
+                16'h88ff: assert(memory_debug_rpc==301);
+                16'h1802: assert(memory_debug_rpc==302);
+                16'hc420: assert(memory_debug_rpc==303);
+                16'hf100: assert(memory_debug_rpc==304);
+            endcase
+        end
         if(memory_pipeline[5]) assert(memory_operand==16'h00ff);
+        if(memory_debug_state==7 && !memory_debug_flags[3] && !controller_done) begin
+            assert(memory_debug_rpc==304 && memory_debug_regs==64'h000000ff00ff0001);
+            assert(memory_pipeline[6:0]==0 && !memory_en && !memory_we);
+        end
         if(memory_en)
             assert(memory_addr==9'd2 || (memory_addr>=299 && memory_addr<=303) || memory_addr==9'd33);
         if(memory_stage<2) begin

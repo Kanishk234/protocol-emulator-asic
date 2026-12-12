@@ -21,6 +21,14 @@ ENDPOINT='''
         // The initial address reply has executed once publication is seen;
         // its O0 reservation cannot persist until the controller response.
         if(first_reply_published && !controller_done) assert(!memory_pipeline[3]);
+        // Once CTRL/direction have been consumed, their native I1 sequence
+        // acknowledgement stays zero until the later controller response.
+        // The earlier ACK checker stops before the long data-wire interval.
+        assert(!available[2]);
+        if(memory_stage==2 && !controller_done) begin
+            assert(!port_last[3]);
+            if(!done) assert(!available[3]);
+        end
         assert(memory_debug_regs[31:16]==16'hff && memory_debug_regs[63:48]==0);
         assert(memory_debug_regs[47:32]==0 || memory_debug_regs[47:32]==16'hff);
         assert(memory_debug_regs[15:0]<=1 && !memory_debug_rir_valid);

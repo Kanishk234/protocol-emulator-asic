@@ -1,0 +1,213 @@
+{
+  "ci_run": "48940158186",
+  "candidate_revisions": [
+    "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21"
+  ],
+  "baseline_receipt_sha256": "12535b1f22662bd5947623782fb00d969bc9ba8cd5256bc1aa261f0a2b0e0903",
+  "reviewer_sha256": {
+    "phase4_fixed_directed_review.py": "e6507bfb5e653866e956576b698e082f6d40c880505992bd751b1841764fe2f0",
+    "phase4_coverage.py": "b05edcc34a8a764f98d938b022ede1ebaeb811430414d095026869f71ea3629d",
+    "phase4_host_coverage_delta.py": "681dd795f92553f9e79c4ed2d2c361766f11448e2f670d5506f024a259ab8aee",
+    "phase4_component_coverage_review.py": "7e201fe7b448f98ac06a8a11ff456786828d42114ac21469ad387cd7505add53",
+    "phase4_lean_constant_review.py": "b689d78fdbc2951e86326db13cf765e92b15ba4b844135caf97e934847f9a041",
+    "phase4_full_pin_constant_review.py": "436fd3f33d2e2bf4479575fc7ac889c44daac82b21371e9577ea04b29f1254a9",
+    "phase4_lane_constant_review.py": "bd12d071e04d63210ccfbc3625f01eb98403e987f674725359b8c0f51377e2f8",
+    "phase4_lean_state_review.py": "558afef30c35d099c6787bd777648adb178dbd61a73d7a1b7e8a136c4d35e605",
+    "phase4_chip_state_review.py": "f254a13999d63c35e0f6e53126f8165aa8fedaa01b0e8650f5298c9698c0a257",
+    "phase4_chip_lean_constant_review.py": "744c6b068b18b3891c52e20a1217167ba20c85c67f9e689f397df7d0956c7a91",
+    "phase4_i2c_read_byte_witness.py": "d488737766cfa428e54dc71cd40afb76dd65b8c28c0582c850b29ca17a914897"
+  },
+  "source_rules": {
+    "pin-full": {
+      "status_alternatives": [
+        36865,
+        49153
+      ],
+      "status_constant_mask": 45055,
+      "status_high_bit": 15,
+      "ordinary_rx_tag_zero_bit": 0,
+      "boolean_diagnostics": [
+        "od_drives_high",
+        "load_not_free"
+      ]
+    },
+    "pin-lean": {
+      "core_mask": 348130129008052606776980813768455410884607,
+      "optional_widths": {
+        "carrier": 24,
+        "crc_init": 16,
+        "crc_poly": 16,
+        "crc_res": 16,
+        "crc_skip": 5,
+        "crc_width": 5,
+        "crc_xor": 16,
+        "delim": 2,
+        "idle_bits": 5,
+        "nrzi": 1,
+        "oe_auto": 1,
+        "resync": 1,
+        "sjw": 24,
+        "stuff_lvl": 2,
+        "stuff_n": 4,
+        "sym0_first": 1,
+        "sym0_t1": 12,
+        "sym0_t2": 12,
+        "sym1_first": 1,
+        "sym1_t1": 12,
+        "sym1_t2": 12
+      },
+      "no_bitsync_ties": {
+        "load_b": 1,
+        "ovr_b": 1,
+        "tag_b": 2,
+        "data_b": 16,
+        "bs_idle": 1,
+        "bs_frame": 1,
+        "bs_bnd": 1,
+        "bs_smp": 1,
+        "take_b": 1,
+        "late_b": 1,
+        "lvl_b": 1,
+        "se0_b": 1,
+        "drv_b": 1,
+        "lvl_b_next": 1,
+        "se0_b_next": 1
+      },
+      "tx_optional_fields": [
+        "carrier",
+        "sym0_first",
+        "sym0_t1",
+        "sym0_t2",
+        "sym1_first",
+        "sym1_t1",
+        "sym1_t2"
+      ],
+      "derived_constants": {
+        "tx": {
+          "m_pulse": {
+            "width": 1,
+            "value": 0
+          },
+          "car_on": {
+            "width": 1,
+            "value": 0
+          },
+          "car_out_on": {
+            "width": 1,
+            "value": 0
+          },
+          "g_level_cache.cph_next": {
+            "width": 1,
+            "value": 0
+          },
+          "pl_first": {
+            "width": 1,
+            "value": 0
+          },
+          "p_t1": {
+            "width": 12,
+            "value": 0
+          },
+          "p_t2": {
+            "width": 12,
+            "value": 0
+          },
+          "p_tn": {
+            "width": 12,
+            "value": 0
+          },
+          "p_t2one": {
+            "width": 1,
+            "value": 1
+          },
+          "p_tail": {
+            "width": 1,
+            "value": 0
+          },
+          "p_lastb": {
+            "width": 1,
+            "value": 0
+          },
+          "pb1": {
+            "width": 1,
+            "value": 0
+          },
+          "pb2": {
+            "width": 1,
+            "value": 0
+          },
+          "pb_end": {
+            "width": 1,
+            "value": 0
+          }
+        },
+        "unit": {
+          "bs_on": {
+            "width": 1,
+            "value": 0
+          },
+          "se0": {
+            "width": 1,
+            "value": 0
+          },
+          "bitsync_next": {
+            "width": 1,
+            "value": 0
+          }
+        }
+      }
+    },
+    "lane": {
+      "mask_lsb": "Always one: 0xFFFF shifted right by a four-bit amount in 0..15",
+      "diagnostics": [
+        "take_unavail",
+        "load_full"
+      ],
+      "diagnostic_scope": "Expected false in the nine passing baseline tests at checked non-reset edges; these are enabled fatal assertion predicates, not general hardware constants or a new unbounded proof"
+    }
+  },
+  "disabled_state_proof": null,
+  "runs": {
+    "host": {
+      "native_direction_points": 2936,
+      "baseline_zero_directions": 694,
+      "classifications": {
+        "fixture_constant": 128,
+        "guarded_padding": 12,
+        "observed_in_directed": 422,
+        "parameter_constant": 8,
+        "structural_or_invariant": 124
+      },
+      "structural_reasons": {
+        "constant_status_padding": 108,
+        "reserved_host_pad": 8,
+        "reserved_host_owner": 6,
+        "ownership_invariant": 2
+      },
+      "raw_previously_zero_with_new_hits": 422,
+      "raw_still_zero": 272,
+      "unresolved_by_signal": {},
+      "baseline_zero_review_complete": true,
+      "passing_directed_tests": 2
+    }
+  },
+  "evidence": {
+    "host": {
+      "receipt_sha256": "f1d999ed30ef71e2b3f513520b64ebdba7df4352c827df4a01bc618b675b841f",
+      "artifacts_sha256": {
+        "host_extremes.json": "8520b9bd7d292e81f32dd1714babe4ae421ed3e07e27a0721c099053e9e6c59c",
+        "coverage.dat": "f921b97a163a946e476782d5be88d57d5986e04bf3ed7d7140ad04745a0a4b0d",
+        "results.xml": "109223a2a7c19da758fcbc8a95290738e32c566885868dd61b073cf749ad0869",
+        "inputs.json": "6ecfb3ee34f82fa4eacbbd355366f63783c9fc16ed6210f84ddd9629041ea173",
+        "simulation.log": "b3f13b8a54a0d24cffe6ebb39c1b0ad7aad9451f0a275826299d36130399cc1b",
+        "host_transactions.json": "d57cea3a7d8e0886c479d7738b98707eb29a556fbfaa0784e72cd182035944fa"
+      },
+      "baseline_raw_sha256": "be22cd8e7d3b22a133f0bbf261b31ff70c2c3d9734f0650750cedd01c307c3f6",
+      "orchestration_revision": "b9f613d7d08f471584c51d9ac05eaacd3adf9b05",
+      "runner_sha256": "edbe0aa94e2951be128f7885fa010bb57f188f93bc7a572c59dbfc06d512a633",
+      "verilator_version": "Verilator 5.049 devel rev v5.048-343-g276f2f344 (mod)"
+    }
+  },
+  "scope": "Fresh exact native-identity comparisons on fixed hardware; original counters retained. Source/fixture explanations are not hits. No historical directed credit, pooling between benches, per-instance wildcard claim or whole coverage gate acceptance.",
+  "phase4_gate_complete": false
+}

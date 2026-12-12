@@ -1,5 +1,13 @@
 # TRIPWIRE handoff — December 11, 2026
 
+December12 fixed-source coverage checkpoint: [directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
+revalidates exact7c75db9e/native5.049 counters from48939293933 and host-only
+48940158186. Host/lane/pad-owner component-zero reviews complete; full138,
+lean48 and chip1446 remain unresolved. Source/proof explanations retain raw
+counters and do not establish per-instance wildcard hits. Broader matrix still
+open; Phase4 stays3/9. No RTL/config/physical delta. Full read/STOP proof research
+remains on the RX-only branch; no transfer to this BS source is accepted.
+
 Fresh coverage48892549945 independently reviewed:192/192 tests,422 candidate
 source hashes and24 raw artifact hashes, pinned5.049 native LCOV matches
 987/990 lines99.70%. [Source-bound review](reports/PHASE4_FIXED_COVERAGE_48892549945.md).

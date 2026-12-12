@@ -2619,3 +2619,17 @@ Fresh coverage48892549945 independently reviewed on the exact combined-fix
 inputs:192/192 tests,987/990 lines99.70%,422 source/24 raw artifact hashes and
 matching pinned5.049 reaggregation. Retained fresh native toggle denominators;
 full coverage/matrix gate remains open. No RTL/config/GDS rerun. Phase4 stays3/9.
+
+## December12: revalidate directed fixed-source coverage
+
+Accepted95-case directed48939293933 and superseding host2-case48940158186
+against exact candidate source hashes, native IDs, XML/raw/witness hashes and
+historical orchestration sources. Rechecked unchanged native lean-TX PDR inputs
+and actual logs/status/VCDs; source and reset-state explanations remain distinct
+from exercised counters. Host/lane/pad-owner component-zero reviews complete;
+full138/lean48/chip1446 directions unresolved. Wider matrix/full coverage gate
+open. Phase4 remains3/9; no checklist box newly ticked. Copied reproducible
+reviewer and compact receipts, no RTL/firmware/config/physical change. Physical
+qualification and100M/line baselines retained. Research full read/STOP witness
+belongs to separate RX-only source and is not accepted here. Next close remaining
+coverage/matrix and program proofs before final freeze selection.

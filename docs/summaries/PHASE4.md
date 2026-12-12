@@ -1,5 +1,9 @@
 # Phase 4: verification and freeze
 
+December12: refreshed fixed-source directed coverage completes host/lane/pad-owner
+zero accounting; full138/lean48/chip1446 remain unresolved. Full matrix/program
+proof gates remain open. No physical change or fourth Phase4 gate acceptance.
+
 **In progress, December 10, 2026. Three of nine documented exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). These retain their source scope;

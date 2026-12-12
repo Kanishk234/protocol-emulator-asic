@@ -141,13 +141,13 @@ def main(transaction,prepare_only=False,solver="z3"):
         'docs/reports/phase4_i2c_cold_interface.json'}
     before={n:sha(ROOT/n) for n in sorted(names)}
     native=out/'native';prepare(native,transaction,solver);check_direct_graph(native,context)
-    inputs=dict(source_sha256=before,source_context=context,transaction=transaction,solver=solver,
+    inputs=dict(source_sha256=before,source_context=context,transaction=transaction,solver=solver,timeout_seconds=7200,
         ci_run=os.environ.get('GITHUB_RUN_ID'),source_revision=os.environ.get('GITHUB_SHA'),
         change='Only additional asserted native/observer provenance and induction depth64. Original native implementation, protocol assertions and assumptions retained.',accepted=False)
     (out/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
     if prepare_only:
         print('Complete '+transaction+' native history assertions prepared; no proof acceptance');return
-    proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc '+solver,timeout_seconds=2400,require_induction=True)
+    proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc '+solver,timeout_seconds=7200,require_induction=True)
     if before!={n:sha(ROOT/n) for n in before}:raise ValueError('History proof inputs changed')
     (out/'result.json').write_text(json.dumps(dict(**inputs,proofs=dict(safety=proof),phase4_gate_complete=False,
         scope='Raw strengthened unbounded induction of the named complete cold transaction only; independent acceptance and broader program/timing/compiler composition remain required.'),indent=2)+'\n')

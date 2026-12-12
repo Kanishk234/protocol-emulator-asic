@@ -14,6 +14,13 @@ from formal_task_checkpoint import run_checkpoint
 ENDPOINT='''
     always @(posedge clk) if(active) begin
         assert(!memory_valid[1] && !memory_seq[1] && !memory_load[1]);
+        // This compiled cold-read prefix has no flag writers or O1 output.
+        // Retain that history over arbitrarily long read-wire pauses.
+        assert(memory_debug_flags[2:0]==0 && memory_debug_pending==0);
+        assert(!memory_pipeline[4]);
+        // The initial address reply has executed once publication is seen;
+        // its O0 reservation cannot persist until the controller response.
+        if(first_reply_published && !controller_done) assert(!memory_pipeline[3]);
         assert(memory_debug_regs[31:16]==16'hff && memory_debug_regs[63:48]==0);
         assert(memory_debug_regs[47:32]==0 || memory_debug_regs[47:32]==16'hff);
         assert(memory_debug_regs[15:0]<=1 && !memory_debug_rir_valid);

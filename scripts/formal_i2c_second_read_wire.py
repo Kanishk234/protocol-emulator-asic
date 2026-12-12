@@ -33,7 +33,25 @@ PROPERTY = '''
             stop_memory_seen<=0;stop_guard_seen<=0;
         end else begin
             assert(total_reads<=14 && !memory_we);
-            if(running && memory_en) total_reads<=total_reads+1'b1;
+            // Tie the observer to real native request order. An unconstrained
+            // induction state must not invent fourteen earlier reads before
+            // the first controller response. These are assertions, not cuts.
+            if(memory_stage<2) assert(total_reads==0);
+            if(!controller_done) assert(total_reads<=7);
+            if(running && memory_en) begin
+                case(total_reads)
+                    0,7: assert(memory_addr==2);
+                    1,8: assert(memory_addr==299);
+                    2,9: assert(memory_addr==300);
+                    3,10: assert(memory_addr==301);
+                    4,11: assert(memory_addr==302);
+                    5: assert(memory_addr==33);
+                    12: assert(memory_addr==34);
+                    6,13: assert(memory_addr==303);
+                    default: assert(1'b0);
+                endcase
+                total_reads<=total_reads+1'b1;
+            end
             if(!second_command_done) begin
                 assert(second_phase==0 && second_age==0 && second_samples==0 && second_value==0);
                 assert(!second_nack_rx && !second_nack_lane && !second_nack_taken && !second_wire_done);

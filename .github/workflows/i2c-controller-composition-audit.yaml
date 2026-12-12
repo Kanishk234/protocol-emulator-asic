@@ -1,0 +1,32 @@
+name: i2c-controller-composition-audit
+on:
+  push:
+    branches: [fix/rx-phase-reset-current]
+    paths:
+      - .github/workflows/i2c-controller-composition-audit.yaml
+      - scripts/ci/phase4_i2c_controller_composition.py
+      - docs/reports/phase4_i2c_controller_composition.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Regenerate native cuts and reconcile accepted proof banks
+        run: |
+          source .venv/bin/activate
+          python scripts/ci/phase4_i2c_controller_composition.py
+          cmp build/i2c_controller_composition/review.json docs/reports/phase4_i2c_controller_composition.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: i2c-controller-composition-audit
+          path: build/i2c_controller_composition/

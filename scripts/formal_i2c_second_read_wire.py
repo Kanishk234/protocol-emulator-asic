@@ -11,7 +11,8 @@ from formal_task_checkpoint import run_checkpoint
 
 
 PROPERTY = '''
-    reg second_wire_done=0;
+    reg second_wire_done=0,transaction_done=0;
+    reg stop_rx_seen=0,stop_lane_seen=0,stop_memory_seen=0,stop_guard_seen=0;
     reg [4:0] second_phase=0,second_age=0;
     reg [3:0] second_samples=0;
     reg [7:0] second_value=0;
@@ -20,13 +21,15 @@ PROPERTY = '''
     reg [4:0] total_reads=0;
     // Continue the first ACK high through command delivery, then four more
     // clocks. Its following fall must precede the first second-byte sample.
-    wire [4:0] second_limit=second_phase==0 ? 5'd3 : 5'd7;
-    wire second_scl=!second_phase[0];
+    wire [4:0] second_limit=second_phase==0 ? 5'd3 : second_phase==21 ? 5'd31 : 5'd7;
+    wire second_scl=second_phase>=20 || !second_phase[0];
     always @(posedge clk) begin
         if(!active) begin
             second_phase<=0;second_age<=0;second_samples<=0;second_value<=0;
             second_nack_rx<=0;second_nack_lane<=0;second_nack_taken<=0;
             second_nack_age<=0;second_wire_done<=0;total_reads<=0;
+            transaction_done<=0;stop_rx_seen<=0;stop_lane_seen<=0;
+            stop_memory_seen<=0;stop_guard_seen<=0;
         end else begin
             assert(total_reads<=14 && !memory_we);
             if(running && memory_en) total_reads<=total_reads+1'b1;
@@ -34,13 +37,16 @@ PROPERTY = '''
                 assert(second_phase==0 && second_age==0 && second_samples==0 && second_value==0);
                 assert(!second_nack_rx && !second_nack_lane && !second_nack_taken && !second_wire_done);
             end
+            if(second_command_done && !transaction_done) begin
+                assert(second_phase<=21 && second_age<=second_limit);
+                if(second_age<second_limit) second_age<=second_age+1'b1;
+                if(advance && second_age>=second_limit && second_phase<21) begin
+                    second_age<=0;second_phase<=second_phase+1'b1;
+                end
+            end
             if(second_command_done && !second_wire_done) begin
                 assert(second_phase<=19 && second_age<=second_limit);
                 assert(controller_done && command_count==3 && !command_take);
-                if(second_age<second_limit) second_age<=second_age+1'b1;
-                if(advance && second_age>=second_limit && second_phase<19) begin
-                    second_age<=0;second_phase<=second_phase+1'b1;
-                end
                 if(second_phase>=2 && second_phase<=16 && !second_phase[0])
                     assert(raw_sda && !target_oe && !target_low);
                 if(second_phase>=2 && second_phase<=16 && sample) begin
@@ -83,8 +89,39 @@ PROPERTY = '''
                 assert(second_samples==8 && second_value==255 && second_nack_taken);
                 assert(second_nack_rx && second_nack_lane && total_reads==14);
             end
+            if(second_wire_done && !transaction_done) begin
+                assert(!memory_we && !memory_en && !rx_late && !rx_overrun && !guard_late);
+                if(rx_load) begin
+                    assert(second_phase==21 && rx_tag==`TRW_TAG_EVENT && rx_data[15] && !stop_rx_seen);
+                    stop_rx_seen<=1;
+                end
+                if(lane_take[0]) begin
+                    assert(stop_rx_seen && !stop_lane_seen);
+                    assert(heads[17:16]==`TRW_TAG_EVENT && heads[15]);
+                    stop_lane_seen<=1;
+                end
+                if(memory_take[1]) begin
+                    assert(stop_lane_seen && !stop_memory_seen);
+                    assert(heads[71:54]=={`TRW_TAG_CTRL,16'h3002});
+                    stop_memory_seen<=1;
+                end
+                if(guard_take) begin
+                    assert(stop_lane_seen && !stop_guard_seen);
+                    assert(heads[107:90]=={`TRW_TAG_CTRL,16'h3002});
+                    stop_guard_seen<=1;
+                end
+                if(second_phase==21 && second_age>=24) begin
+                    assert(stop_rx_seen && stop_lane_seen && stop_memory_seen && stop_guard_seen);
+                    assert(raw_scl && raw_sda && !target_low && !target_oe);
+                    assert(lane_state==0 && memory_debug_state==0 && !memory_debug_flags[3]);
+                    assert(available==0 && !lane_take && !memory_take && !guard_take);
+                    assert(guard_level && guard_oe && total_reads==14 && command_count==3);
+                    transaction_done<=1;
+                end
+            end
         end
-        cover(second_wire_done && second_samples==8 && second_value==255 && total_reads==14 &&
+        cover(transaction_done && stop_rx_seen && stop_lane_seen && stop_memory_seen && stop_guard_seen &&
+            second_wire_done && second_samples==8 && second_value==255 && total_reads==14 &&
             second_nack_rx && second_nack_lane && second_nack_taken &&
             memory_debug_state==0 && memory_debug_regs==64'h000000ff00ff0002 &&
             next_command_word=={`TRW_TAG_DATA,16'h70ff} && received_controller==0 &&
@@ -98,7 +135,7 @@ def prepare(folder):
     p = folder/'service.sv'
     text = p.read_text()
     text = replace_once(text, 'wire running=active && !second_command_done && (!done || is_read);',
-                        'wire running=active && !second_wire_done && (!done || is_read);')
+                        'wire running=active && !transaction_done && (!done || is_read);')
     text = replace_once(text,
         'wire raw_scl=phase!=2 && phase!=4 && phase!=6 && phase!=8 && phase!=10;',
         'wire raw_scl=second_command_done ? second_scl : phase!=2 && phase!=4 && phase!=6 && phase!=8 && phase!=10;')
@@ -107,7 +144,7 @@ def prepare(folder):
     text = replace_once(text, 'else if(first_controller_running) begin\n            if(age<limit)',
                         'else if(active && !second_command_done) begin\n            if(age<limit)')
     text = replace_once(text, 'wire master_sda=phase>=8 ? controller_bit :',
-                        "wire master_sda=second_command_done ? (second_phase==0 || (second_phase==1 && second_age<3) ? 1'b0 : 1'b1) : phase>=8 ? controller_bit :")
+                        "wire master_sda=second_command_done ? (second_phase==0 || (second_phase==1 && second_age<3) || (second_phase==19 && second_age>=3) || second_phase==20 ? 1'b0 : 1'b1) : phase>=8 ? controller_bit :")
     goals = [line for line in text.splitlines() if line.strip().startswith('cover(second_command_done')]
     # The previous cover spans several lines; remove exactly that statement.
     if len(goals) != 1:
@@ -143,7 +180,7 @@ def main(stage='all', prepare_only=False):
     (out/'inputs.json').write_text(json.dumps(dict(source_sha256=before, stage=stage,
         accepted=False, **provenance), indent=2)+'\n')
     if prepare_only:
-        print('Native second wire FF/NACK/later prefetch prepared; no solver acceptance')
+        print('Native two-byte read/NACK/STOP/idle transaction prepared; no solver acceptance')
         return
     fixed = out/'fixed-source'
     shutil.copytree(native, fixed, dirs_exist_ok=True)
@@ -164,7 +201,8 @@ def main(stage='all', prepare_only=False):
         for name, old, new in [
             ('wrong_second_tx_bit', '.tx_data(heads[87:72])', ".tx_data(heads[87:72] ^ (controller_done ? 16'd1 : 16'd0))"),
             ('corrupt_later_cache', 'memory_data<=initial_word(memory_addr);', "memory_data<=initial_word(memory_addr) ^ (memory_addr==34 ? 16'd1 : 16'd0);"),
-            ('blocked_second_nack', '.in_avail(available[3:2])', '.in_avail({available[3] && !second_command_done,available[2]})')]:
+            ('blocked_second_nack', '.in_avail(available[3:2])', '.in_avail({available[3] && !second_command_done,available[2]})'),
+            ('blocked_stop_delivery', '.in_avail(available[3:2])', '.in_avail({available[3] && !second_wire_done,available[2]})')]:
             fault = out/(name+'-source')
             shutil.copytree(fixed, fault, dirs_exist_ok=True)
             p = fault/'service.sv'
@@ -178,7 +216,7 @@ def main(stage='all', prepare_only=False):
     (out/('result.json' if stage == 'all' else 'stage-'+stage+'.json')).write_text(json.dumps(dict(
         source_sha256=before, stage=stage, proofs=proofs, mutation_controls=controls, **provenance,
         accepted=False, phase4_gate_complete=False,
-        scope='Research native cold START/address/ACK/two FF read bytes/controller ACK then NACK, fourteen real read-only SRAM requests and actual final M_IDLE. First controller ACK stays high through command delivery plus four clocks; second data/NACK phases at least eight clocks, SDA release three clocks after the first fall. Arbitrary pauses in safety. No STOP, warm/repeated/write/recovery, arbitrary SRAM contents or whole L5b acceptance.'), indent=2)+'\n')
+        scope='Research native cold START/address/ACK/two FF read bytes/controller ACK then NACK/STOP and idle, fourteen real read-only SRAM requests, native STOP multicast to L1 and guard, actual final M_IDLE and drained inputs. First controller ACK stays high through command delivery plus four clocks; second data/NACK phases at least eight clocks, SDA release three clocks after the first fall. STOP setup/high phases eight clocks and idle deadline24 clocks. Arbitrary pauses in safety. Fixed two-byte transaction only; no warm/repeated/write/error recovery, arbitrary SRAM contents or whole L5b acceptance.'), indent=2)+'\n')
 
 
 if __name__ == '__main__':

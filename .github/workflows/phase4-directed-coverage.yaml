@@ -11,6 +11,10 @@ on:
         description: Exact hardware revision for fresh chip/component counters
         required: true
         default: '7c75db9e36ae4ebc82633bd25b990f7ed64a2b21'
+      groups_json:
+        description: JSON array of directed groups to refresh
+        required: true
+        default: '["host"]'
 permissions:
   contents: read
 jobs:
@@ -20,7 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [host, pins, lane, pin-full, pin-lean, chip]
+        # The other five groups passed48939293933 on unchanged inputs.
+        # This incremental update adds only host transaction stimulus.
+        group: ${{ fromJSON(inputs.groups_json || '["host"]') }}
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
       CANDIDATE_SHA: ${{ inputs.candidate_sha || '7c75db9e36ae4ebc82633bd25b990f7ed64a2b21' }}

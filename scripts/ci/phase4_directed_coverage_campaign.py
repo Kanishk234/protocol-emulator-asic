@@ -10,7 +10,7 @@ PIN = ['test_pin_config_boundaries', 'test_pin_rx_words', 'test_pin_pad_inputs',
        'test_pin_rx_lengths', 'test_pin_long_periods', 'test_pin_clock_boundaries',
        'test_pin_wide_cursor', 'test_pin_event_phase_reset']
 RUNS = {
-    'host': ('host', ['test_readback_extremes']),
+    'host': ('host', ['test_readback_extremes', 'test_transactions']),
     'pins': ('pins', ['test_reset_recovery']),
     'lane': ('lane', ['test_lane_slot_fields', 'test_lane_payloads']),
     'pin-full': ('pin', PIN + ['test_pin_timer_boundaries', 'test_pin_bs_wide_frames',
@@ -56,11 +56,11 @@ def collect(candidate, output, group):
         env.pop(name, None)
     env['EXTRA_ARGS'] = '--coverage'
     env['PYTHONPATH'] = str(candidate/'tools')+os.pathsep+str(candidate/'scripts/ci')
-    for name in ['HOST_EXTREMES', 'LANE_PAYLOAD', 'LANE_SLOT', 'PIN_CONFIG', 'PAD_INPUT',
+    for name in ['HOST_EXTREMES', 'HOST_TRANSACTIONS', 'LANE_PAYLOAD', 'LANE_SLOT', 'PIN_CONFIG', 'PAD_INPUT',
                  'RX_WORD', 'RX_LENGTH', 'LONG_PERIOD', 'CLOCK_BOUNDARY', 'CURSOR',
                  'TIMER', 'BS_WIDE', 'BS_QUEUE', 'CHIP_CONFIG', 'CHIP_LANE_CONFIG', 'TAP_SATURATION']:
         env['TRIPWIRE_'+name+'_RESULT'] = str(output/name.lower())+('.json' if name in
-            ['HOST_EXTREMES', 'LANE_PAYLOAD', 'LANE_SLOT', 'PIN_CONFIG', 'PAD_INPUT',
+            ['HOST_EXTREMES', 'HOST_TRANSACTIONS', 'LANE_PAYLOAD', 'LANE_SLOT', 'PIN_CONFIG', 'PAD_INPUT',
              'CHIP_CONFIG', 'CHIP_LANE_CONFIG', 'TAP_SATURATION'] else '')
     xml, database = output/'results.xml', output/'coverage.dat'
     xml.unlink(missing_ok=True)

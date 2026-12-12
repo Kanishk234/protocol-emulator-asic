@@ -47,11 +47,11 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_i2c_transaction_history.py --transaction '${{ matrix.transaction }}'
+          python scripts/formal_i2c_transaction_history.py --transaction '${{ matrix.transaction }}' --solver bitwuzla
       - name: Retain exact graph, engine config, logs and status
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: i2c-transaction-history-${{ matrix.transaction }}
-          path: build/formal_i2c_transaction_history_${{ matrix.transaction }}/
+          name: i2c-transaction-history-${{ matrix.transaction }}-bitwuzla
+          path: build/formal_i2c_transaction_history_${{ matrix.transaction }}-bitwuzla/
           if-no-files-found: error

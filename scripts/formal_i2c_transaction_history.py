@@ -111,7 +111,8 @@ WRITE_HISTORY='''
 '''
 
 
-def prepare(folder,transaction):
+def prepare(folder,transaction,solver="z3"):
+    if solver not in ["z3","bitwuzla"]:raise ValueError("Unsupported history solver")
     if transaction=='read':
         from formal_i2c_second_read_wire import prepare as original
     elif transaction=='write':
@@ -122,12 +123,13 @@ def prepare(folder,transaction):
         raise ValueError('Review changed compiled routine layout before count history')
     p=folder/'service.sv';p.write_text(replace_once(p.read_text(),'endmodule',
         (READ_HISTORY if transaction=='read' else WRITE_HISTORY)+'\nendmodule'))
-    p=folder/'proof.sby';p.write_text(replace_once(p.read_text(),'proof: depth 32','proof: depth 64'))
+    p=folder/'proof.sby';config=replace_once(p.read_text(),'proof: depth 32','proof: depth 64')
+    p.write_text(replace_once(config,'proof: smtbmc z3','proof: smtbmc '+solver))
     return image,report
 
 
-def main(transaction,prepare_only=False):
-    out=ROOT/('build/formal_i2c_transaction_history_'+transaction)
+def main(transaction,prepare_only=False,solver="z3"):
+    out=ROOT/('build/formal_i2c_transaction_history_'+transaction+('' if solver=='z3' else '-'+solver))
     out.mkdir(parents=True,exist_ok=True);(out/'result.json').unlink(missing_ok=True)
     parent=json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text());context=context_inputs(parent)
     names=set(parent['source_sha256'])|set(context['bound_input_paths'])|{
@@ -138,14 +140,14 @@ def main(transaction,prepare_only=False):
         'scripts/ci/phase4_i2c_read_scope_smoke.py','.github/workflows/i2c-transaction-history.yaml',
         'docs/reports/phase4_i2c_cold_interface.json'}
     before={n:sha(ROOT/n) for n in sorted(names)}
-    native=out/'native';prepare(native,transaction);check_direct_graph(native,context)
-    inputs=dict(source_sha256=before,source_context=context,transaction=transaction,
+    native=out/'native';prepare(native,transaction,solver);check_direct_graph(native,context)
+    inputs=dict(source_sha256=before,source_context=context,transaction=transaction,solver=solver,
         ci_run=os.environ.get('GITHUB_RUN_ID'),source_revision=os.environ.get('GITHUB_SHA'),
         change='Only additional asserted native/observer provenance and induction depth64. Original native implementation, protocol assertions and assumptions retained.',accepted=False)
     (out/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
     if prepare_only:
         print('Complete '+transaction+' native history assertions prepared; no proof acceptance');return
-    proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc z3',timeout_seconds=2400,require_induction=True)
+    proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc '+solver,timeout_seconds=2400,require_induction=True)
     if before!={n:sha(ROOT/n) for n in before}:raise ValueError('History proof inputs changed')
     (out/'result.json').write_text(json.dumps(dict(**inputs,proofs=dict(safety=proof),phase4_gate_complete=False,
         scope='Raw strengthened unbounded induction of the named complete cold transaction only; independent acceptance and broader program/timing/compiler composition remain required.'),indent=2)+'\n')
@@ -153,4 +155,5 @@ def main(transaction,prepare_only=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--transaction',choices=['read','write'],required=True)
-    p.add_argument('--prepare-only',action='store_true');a=p.parse_args();main(a.transaction,a.prepare_only)
+    p.add_argument('--solver',choices=['z3','bitwuzla'],default='z3')
+    p.add_argument('--prepare-only',action='store_true');a=p.parse_args();main(a.transaction,a.prepare_only,a.solver)

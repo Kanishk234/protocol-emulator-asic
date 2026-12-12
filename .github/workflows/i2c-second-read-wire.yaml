@@ -41,6 +41,13 @@ jobs:
           tar -xzf /tmp/ocs.tgz -C ~
       - name: Prepare project venv
         run: scripts/setup_venv.sh
+      - name: Install distribution Icarus for native RTL scope replay
+        if: matrix.stage == 'induction'
+        run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
+          sudo apt-get install -y iverilog
+          /usr/bin/iverilog -V
       - name: Check legal read, write and nonmatching address scope
         if: matrix.stage == 'induction'
         run: |

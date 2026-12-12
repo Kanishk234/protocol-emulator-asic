@@ -1,0 +1,57 @@
+name: i2c-transaction-pdr
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - scripts/formal_i2c_transaction_pdr.py
+      - scripts/formal_i2c_second_read_wire.py
+      - scripts/formal_i2c_write_transaction.py
+      - scripts/formal_i2c_native_controller.py
+      - scripts/formal_i2c_next_read_command.py
+      - scripts/formal_i2c_native_inputs.py
+      - scripts/formal_i2c_controller_response.py
+      - .github/workflows/i2c-transaction-pdr.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        transaction: [read, write]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Run unchanged complete transaction graph with ABC PDR
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_i2c_transaction_pdr.py --transaction '${{ matrix.transaction }}'
+      - name: Retain exact graph, engine config, logs and status
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: i2c-transaction-pdr-${{ matrix.transaction }}
+          path: build/formal_i2c_transaction_pdr_${{ matrix.transaction }}/
+          if-no-files-found: error

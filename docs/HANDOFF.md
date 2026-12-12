@@ -36,7 +36,7 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   (read), induction was still solving32/30. No proof accepted. The next cloud
   attempt uses Bitwuzla on byte-identical graphs and task options; four
   preservation tests pass. User requested a longer budget:7200 solver seconds,
-  140-minute jobs; inspect the replacement run. Read
+  140-minute jobs; replacement49042048189 is in progress onb9f13b21. Read
   reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
@@ -52,7 +52,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin118, lean-pin16, chip1446**. Original denominators/counters stay intact;
+**full-pin111, lean-pin9, chip1446**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -63,8 +63,10 @@ recorded; this is not a newly established RTL defect or a requirement waiver.
 
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.
-New cloud campaign is separate from the completed coverage baseline; no new
-hit credit until exact native counter review.
+Cloud49041973647 passes12/12; independent exact-counter review accepts seven
+new exercised directions per component. No chip transfer. Native RX framing
+proof is prepared for the eight remaining RX bits; pl_zero fall still needs
+source/proof derivation. No new proof/source credit accepted yet.
 
 ## Hardware and working rules
 

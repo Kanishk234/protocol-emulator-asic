@@ -15,8 +15,8 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1314 | 41 | 118 |
-| Lean pin unit | 1395 | 573 | 806 | 16 |
+| Full pin unit | 1473 | 1321 | 41 | 111 |
+| Lean pin unit | 1395 | 580 | 806 | 9 |
 | Chip native groups | 3800 | 1565 | 789 | 1446 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
@@ -64,3 +64,17 @@ The table now includes those actual hits:118 full-pin and16 lean-pin unresolved.
 Original denominators, source/proof explanations and raw counters are unchanged.
 No source/proof point is contradicted; no chip or per-instance wildcard credit
 is transferred. Chip1446 and wider functional-matrix obligations remain open.
+
+## Pending actions and cursor horizon
+
+[49041973647](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49041973647)
+passes12/12 native cases across both simulators/FULL settings. The
+[independent review](phase4_pin_pending_review_49041973647.json) reproduces the
+entire prior acceptance chain and checks422 original inputs, exact overlays,
+Git bindings, XML, raw hashes and emitted functional witnesses. Seven newly
+exercised directions in each component cover pending-command kind/arguments
+and signed cursor-horizon backpressure. Full118->111 and lean16->9; chip1446
+is unchanged. Native raw counters and original denominators remain intact.
+Lean's remaining points are eight native RX framing directions and pl_zero's
+falling direction. A new native framing-state proof is prepared but no proof
+or new source explanation is accepted yet. Matrix/coverage gate stays open.

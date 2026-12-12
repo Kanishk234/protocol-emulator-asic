@@ -3627,3 +3627,19 @@ complete-history solver budget2400->7200 seconds and job ceiling50->140 minutes,
 keeping setup/upload room and all assertions/induction acceptance unchanged.
 The just-queued40-minute alternate-solver run49041973525 will be cancelled only
 after its source-bound replacement is published; no completed proof discarded.
+
+## December12: accept pending-path coverage and launch native framing check
+
+All12 cloud cases49041973647 PASS. Independent reviewer reproduces the prior
+accepted coverage chain and verifies422 original source inputs, overlay/runner
+Git bindings, raw hashes/XML/witnesses, qualification and exact pinned counter
+identity. Seven additional exercised directions per component: full118->111,
+lean16->9. Chip1446 unchanged; raw counters/denominators intact. No gate ticked.
+
+Prepared native RX framing-state proof with arbitrary static configuration and
+arbitrary pads/events/manual samples/SETN/restarts/backpressure. Native function
+is unchanged; appended assertions relate retained frame count/word to length.
+Two covers and two actual semantic mutation controls are required in cloud.
+No unbounded acceptance or eight-point coverage explanation claimed in advance.
+Longer complete-history run49042048189 remains in progress; shorter superseded
+run49041973525 was cancelled only after replacement creation.

@@ -3381,3 +3381,25 @@ PASS without a local solver. Requested failed-job-only rerun of functional
 48948411920 after inspecting the package-server failure. Approval service
 subsequently accepted the new scoped proof commit; the blocked primary
 checkout switch remains unexecuted.
+
+## December12: continue actual complete write integration
+
+Added a direct native cold write harness and separate cloud workflow. It extends
+actual compiled lanes/fabric/pin units through pointer07/dataA5, native SRAM
+store to39, eight-byte page wrap, ACKs and STOP to drained idle. The existing
+prefix assertions retain their original endpoint; only the earlier read-only
+SRAM oracle changes to the exact single-write contract. No supplied L1 output/
+take, added assumptions, RTL changes or physical rerun.
+
+Local fixed-advance Icarus debug reaches every final assertion at clock549 with
+zero assertion errors:16 native SRAM accesses, exactly one00A5 write, pointer0,
+cacheFF/RPC299, STOP delivered to actual L1 and guard, both lanes idle. Three
+separate local design mutations each cause assertion failures. These are debug
+checks only; fresh cloud witness/BMC/induction/actual FAIL-VCD controls and
+independent evidence decoding remain required. New generator regression checks
+native source identity and preservation of earlier assertions/assumption count.
+Read reports/PHASE4_I2C_WRITE_TRANSACTION.md. Phase4 remains3/9.
+
+Write checkpoint validation:881 helpers PASS10.56s, strict repo_audit PASS and
+git diff --check PASS. Read repair49004810348 witness is PASS; other stages were
+still running at the last check. No current whole-read unbounded acceptance.

@@ -1,5 +1,20 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Active whole-transaction work
+
+Whole-read assertion repair965cf0b9 and qualified-source acceptance receipts
+are published at6566c41d. Fresh run49004810348 has its witness PASS; diagnostic,
+controls and unbounded induction remain pending as last checked. Do not claim
+induction repaired until actual matching-source results are reviewed.
+
+A complete native cold-write harness is prepared for cloud CI: A0/pointer07/
+dataA5, actual SRAM write to39, page wrap to0, ACKs and STOP/drained idle. Local
+fixed-advance debug reaches all final assertions at549 clocks without errors;
+all three separate design mutations cause assertion failures. Full881 helpers
+and strict repo_audit pass. Read reports/PHASE4_I2C_WRITE_TRANSACTION.md. This
+is a local finite debug checkpoint; cloud proofs and independent decoding remain
+pending. No RTL/configuration change, new GDS request or closed exit gate.
+
 ## Fresh qualified-source proof checkpoint
 
 Published consolidated source e6bec0ac has independently accepted native

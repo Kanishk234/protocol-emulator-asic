@@ -1,0 +1,50 @@
+# Native cold write transaction research
+
+The new `scripts/formal_i2c_write_transaction.py` continues the actual compiled
+L0/L1, full fabric, native U0 RX/TX, synchronizers, guard and pad-owner mux through
+START/addressA0, pointer07, dataA5, three target ACKs and STOP. No supplied L1
+output or consumer take remains. The literal compiled SRAM image has one mutable
+data word: address39, initiallyFF. The actual L1 write bus updates that word;
+there is no supplied write response. The real compiled store routine wraps the
+pointer from7 to0 within its eight-byte page and prefetches address32.
+
+This is research on the already-qualified combined RX/BITSYNC hardware. Its
+input guard requires unchanged EVENT projection inputs and strict physical
+qualification before fresh solver work. It does not transfer an RX-only proof.
+The SRAM service uses the same native lane grant phase and one-clock literal
+memory interface as the direct read harness; this is not a whole-chip SRAM
+arbiter or analog timing proof.
+
+## Local debug checkpoint
+
+A single fixed-advance Icarus replay reaches all final assertions at clock549:
+16 actual native SRAM operations, exactly one write of00A5 to39, final pointer0,
+cacheFF, RPC299, both lanes idle, all input ports drained, STOP delivered to
+L1 and guard, pads released. No assertion errors occur. This is a finite debug
+trace, not formal acceptance or a general write theorem. Raw ignored files are
+in `build/formal_i2c_write_transaction/debug-source/` in the consolidated checkout.
+
+Three separate debug mutations each trigger real assertion failures:
+
+- Corrupt the native lane's write bus by XOR1.
+- Change native TX ACK command bits only after the address endpoint.
+- Block actual L1 STOP delivery while leaving other native inputs enabled.
+
+The separate cloud workflow runs witness,650-clock reset BMC, symbolic-pause
+induction and all three actual FAIL/VCD controls, retaining source-bound
+snapshots. Results require independent wire/SRAM/STOP decoding and full input/
+control review before acceptance. Solver PASS is not yet recorded here.
+
+## Scope and remaining work
+
+Fixed address/pointer/data and initial FF; static configuration/owners, no reset
+inside accepted traffic. Original digital START/address schedule is retained;
+new data half-phases are at least8 clocks, last-bit highs13 clocks, final idle96
+clocks. Safety allows longer pauses; cover/BMC use fixed advance. Prior prefix
+assertions stop at their original endpoint. Only the earlier global read-only
+SRAM oracle is replaced by the exact one-store contract required for a write.
+No new assumptions are added.
+
+Broader payloads, additional writes, warm/repeated START, error recovery, generic
+reads and compiler reconciliation remain open. No Phase4 gate is closed by this
+local debug case, and the full I2C compiler-composition flags remain false.

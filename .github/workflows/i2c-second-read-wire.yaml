@@ -4,6 +4,7 @@ on:
     branches: [fix/rx-phase-reset-current, fix/bs-flag-current]
     paths:
       - scripts/formal_i2c_second_read_wire.py
+      - scripts/ci/phase4_i2c_read_scope_smoke.py
       - scripts/formal_i2c_native_controller.py
       - scripts/formal_i2c_native_inputs.py
       - scripts/formal_i2c_next_read_command.py
@@ -40,6 +41,12 @@ jobs:
           tar -xzf /tmp/ocs.tgz -C ~
       - name: Prepare project venv
         run: scripts/setup_venv.sh
+      - name: Check legal read, write and nonmatching address scope
+        if: matrix.stage == 'induction'
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          PYTHONPATH=scripts/ci:tools python scripts/ci/phase4_i2c_read_scope_smoke.py
       - name: Native second wire byte, later prefetch and controller NACK
         run: |
           source .venv/bin/activate
@@ -50,5 +57,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: i2c-second-read-wire-${{ matrix.stage }}
-          path: build/formal_i2c_second_read_wire/
+          path: |
+            build/formal_i2c_second_read_wire/
+            build/formal_i2c_read_scope_smoke/
           if-no-files-found: error

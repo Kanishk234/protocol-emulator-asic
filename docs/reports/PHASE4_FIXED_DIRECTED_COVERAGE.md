@@ -15,8 +15,8 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1299 | 36 | 138 |
-| Lean pin unit | 1395 | 558 | 789 | 48 |
+| Full pin unit | 1473 | 1299 | 41 | 133 |
+| Lean pin unit | 1395 | 558 | 806 | 31 |
 | Chip native groups | 3800 | 1565 | 789 | 1446 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
@@ -34,3 +34,17 @@ initialization limits remain. The older directed-counter totals are not imported
 Fresh line coverage remains987/990 (99.70%); these are separate checks. The wider
 functional matrix, full/lean dynamic remainder and chip review stay open. No
 complete Phase4 coverage gate or fourth exit item is accepted.
+
+## Additional exact component identity review
+
+The [source-identity addendum](phase4_pin_identity_addendum_48892549945.json)
+reproduces the accepted parent reviews, raw artifacts, native counter identities,
+XML cases, witnesses and existing disabled-state proof before adding22 source
+explanations. It changes no counts or denominators and gives no new exercised
+credit. Full-pin adds five constant-one high bits of an unsigned17-bit subtract
+of a12-bit delay. Lean adds the same five, six ordinary/no-BITSYNC tag-bit
+directions, four Boolean diagnostic directions and two disabled-carrier cached
+state directions after reset/update. Only exact component aliases are classified;
+there is no chip wildcard or per-instance transfer. Four reviewer guard tests
+check bounds, direction, hierarchy, full/lean separation and changed-source
+refusal. Remaining dynamic gaps are133 full-pin,31 lean-pin and1446 chip.

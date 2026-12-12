@@ -1327,3 +1327,22 @@ Native pending-decision proof/covers and two actual mutation failures were
 previously established on identical candidate RTL; fresh src-bound proof
 is added to own CI. See reports/PHASE4_BS_FLAG_ADOPTION.md. Physical and
 whole-source integration acceptance remain separate and pending.
+
+## December12 — verification harness read count applied to non-read addresses
+
+Symptom: whole-read induction49006867933 fails the total_reads==7 observer
+assertion with symbolic addressA0. The new assertion introduced by6f1e3f51
+checked every completed prefix, including a legal write-address or nonmatching
+address, where native L1 correctly performs no read. This is a verification
+harness bug, not an RTL defect. The32-step basecase does not reach the address
+endpoint, so its PASS did not establish that assertion's correctness.
+
+Fix: scope the seven-read invariant to done && is_read && !controller_done.
+The new scope smoke check runs actual native A1/A0/A2 traces and eight terminal
+clocks: all pass. Restoring the old oracle on A0 and A2 causes seven failures
+at that exact assertion in each case. The smoke check runs in the separate
+whole-read induction workflow and retains source/log hashes and raw evidence.
+All original protocol and native implementation assertions remain. Fresh
+unbounded acceptance is pending; no failed induction was accepted or hidden.
+
+The local [source-bound scope regression receipt](reports/phase4_i2c_read_scope_smoke.json) records all five replay/control cases; raw logs remain ignored.

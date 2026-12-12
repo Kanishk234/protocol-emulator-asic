@@ -72,3 +72,16 @@ executed cells and the earlier target/1-Wire/PS2/PULSE evidence explicitly to
 the listed matrix, preserving each source binding and scope. Expanded CAN is
 deferred by approved D-197. The combined coverage gate stays open; neither this
 inventory nor passing L5b lemmas waive its rate/error requirements.
+
+## PERIOD50 arbitration negative probe
+
+A source-bound [negative probe](phase4_i2c_arbitration_period50_probe.json)
+invokes the unchanged independent model arbitration/recovery oracle atPERIOD50
+for all eight loss positions. All eight fail: bit0 reaches the retry-data
+assertion without receiving5A; bits1–7 do not report the required ERR1 at the
+loss assertion. Raw tracebacks remain ignored in build/arbitration-period50-probe.log.
+This does not establish actual1MHz SCL operation or an RTL defect. It confirms
+that changing the parameter is insufficient to close the existing rate/error
+gap. Firmware timing and peer interaction require diagnosis, followed by model,
+both RTL simulators and matching qualified-netlist validation. The accepted
+PERIOD500/124 settings and their oracles are unchanged; no requirement is waived.

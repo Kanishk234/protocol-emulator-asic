@@ -3435,3 +3435,41 @@ prefix source guards and broader coverage/matrix work remain open.
 Final checkpoint validation:881 helpers PASS10.67s; strict repo_audit PASS;
 git diff --check PASS. All expensive solver reruns remain in cloud CI. No
 hardware, physical manifest, timing/signoff policy or official workflow edits.
+
+## December12: close additional component review gaps and fix address scope
+
+Reproduced the exact accepted full/lean directed reviews, raw artifact hashes,
+XML inventories, witnesses and unchanged disabled-state proof. New source-bound
+addendum explains22 further zero directions: full-pin138->133 and lean48->31.
+High subtract bits are proven constant by unsigned width/range; RX tag/Boolean
+identities and lean cached-carrier reset/update follow exact checked source
+anchors. No new exercised credit, denominator changes or chip wildcard transfer.
+Four reviewer guard tests pass, including changed-width refusal and exact
+hierarchy/direction/full-vs-lean boundaries. Coverage gate remains open.
+
+Inspected whole-read49006867933 induction trace. My total_reads7 invariant was
+incorrectly applied to completed non-read prefixes (addressA0 in the trace).
+Corrected its scope to is_read and logged this verification bug in BUGS. Native
+A1/A0/A2 traces plus eight terminal clocks pass; restoring the original oracle
+on both non-read cases produces seven failures at the intended assertion. Added
+that regression to the separate cloud induction workflow with source/log hashes.
+No hardware/spec/timing changes and no false proof acceptance.
+
+While the cloud proofs run, probed the existing arbitration model oracle at
+PERIOD50/all eight loss positions. All fail, preserving exact source bindings
+and ignored tracebacks. This confirms that parameter substitution is insufficient
+to close1MHz arbitration; diagnosis and new validated firmware/test evidence are
+still required. Existing qualified settings/oracles remain untouched. No new
+RTL defect is established. Whole-write49006867903 witness passes; other stages
+were pending at the last check. Phase4 remains3/9.
+
+The first whole-write650-clock BMC49005430154 has now PASSed. Independently
+accepted its matching source/snapshots/task/log/status hashes and nonvacuous
+checks through649 against the already decoded whole-write witness. Updated
+that same historical source-bound receipt with bounded_safety; no relabelling
+to a later source or whole-I2C claim. Formal controls remain pending.
+
+Validation:885 helper tests PASS10.48s; strict repo_audit PASS; all three native
+address-scope replays pass, both old-oracle controls fail only at the intended
+assertion; the fresh pin-review addendum reproduces its accepted parents and
+reconciles every additional explanation with unchanged raw zero inventories.

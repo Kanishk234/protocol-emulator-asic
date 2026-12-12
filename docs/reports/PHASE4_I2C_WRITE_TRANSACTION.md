@@ -66,3 +66,15 @@ assumptions or weakened oracles. Local debug still passes; fresh proof results
 are pending. The650-clock BMC and three formal controls from the first run were
 still in progress at the last check. The receipt currently accepts the finite
 cover only, not bounded safety, controls or unbounded writes.
+
+## Matching650-clock reset BMC accepted
+
+The diagnostic stage of49005430154 now PASSes. Independent review verifies its
+exact source inventory equals the accepted witness, all raw snapshots/status/
+log hashes match, task mode is BMC/depth650 with the fixed admissible schedule,
+and assumptions/assertions are checked through step649 without unsatisfiable
+premises. The source-bound receipt now includes bounded_safety. This extends
+the accepted finite witness with bounded safety on that same e7e81178 graph;
+it does not transfer the result to later assertion revisions or arbitrary
+pauses/transactions. Actual formal controls are still pending, and unbounded
+write acceptance remains open.

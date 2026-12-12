@@ -1,5 +1,36 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Completed bounded write review
+
+The650-clock whole-write BMC49005430154 now PASSes and is independently
+accepted against the exact e7e81178 witness/source snapshots, task settings,
+raw hashes and complete assumptions/assertions through step649. The updated
+reports/phase4_i2c_write_transaction_finite_49005430154.json retains the same
+historical source and includes this matching bounded safety result. Actual
+formal fault controls remain pending; no unbounded/generic-write claim.
+
+## Current work after the next cloud review
+
+Fresh cfc0fcd2 whole-read49006867933 witness passes; its induction fails on a
+real harness scope error: the newly added total_reads7 assertion also applies
+to legal write/nonmatching addresses. Corrected it to the read branch and added
+a native A1/A0/A2 smoke check with eight terminal clocks. All three corrected
+cases pass; restoring the old oracle gives seven intended failures for each
+non-read case. Logged in BUGS. No accepted proof is relabelled and no RTL changes.
+Whole-write49006867903 witness passes; its induction/BMC/controls were still
+running at last check. Prior pending stages remain explicitly unaccepted.
+
+Fresh coverage addendum revalidates exact parent evidence and explains22 more
+component zero directions. Full-pin remaining138->133; lean48->31. Source
+explanations are not exercised hits; chip1446 and all denominators unchanged.
+Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the source-bound addendum.
+
+The missing1MHz arbitration row cannot be closed by settingPERIOD50: all eight
+unchanged model loss/recovery checks fail. Source-bound negative-probe receipt
+and ignored raw tracebacks are retained. This is an unqualified firmware/test
+setting, not evidence of a newly found RTL defect. No tests/oracles weakened.
+Phase4 remains3/9; no new physical run is required for these verification changes.
+
 ## Latest evidence review and pending induction repairs
 
 Qualified-source next-command48948411948 is now independently accepted:

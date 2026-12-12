@@ -1,0 +1,83 @@
+{
+  "generated_inputs_sha256": {
+    "service.sv": "0c63244b79ea3acd1ab623dfc9497e4903fad2cb2f7c48b217ce84ed7fc18a4b",
+    "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+    "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+    "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+    "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+    "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+    "proof.sby": "3b8ef18adc465fa7754cc0183a5091e393af5f43719864d0b3658525986f2c6d",
+    "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+    "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+    "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+    "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+    "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+    "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+    "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+    "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+    "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c"
+  },
+  "cases": {
+    "161-current": {
+      "address": 161,
+      "old_oracle": false,
+      "assertion_errors": 0,
+      "terminal": [
+        "DONE n=409 addr=161 reads=14"
+      ],
+      "source_sha256": "871dfb779d147fda1a57e7b72712e7a7255de6fd75f1109e120874607de75286",
+      "log_sha256": "01289764e4174be789ebc00dc4000b23adc30688e7e37838ef945b71e35868e1"
+    },
+    "160-current": {
+      "address": 160,
+      "old_oracle": false,
+      "assertion_errors": 0,
+      "terminal": [
+        "DONE n=147 addr=160 reads=0"
+      ],
+      "source_sha256": "19353f83244fd68fccbe7d093cc7a1d6a851ea706e20f9065a67c2e3cc74264a",
+      "log_sha256": "8bb80bb817261b91abf79265cc5df1ec9a63cf75c7f0a77db8aea424e082ce0d"
+    },
+    "160-old-oracle": {
+      "address": 160,
+      "old_oracle": true,
+      "assertion_errors": 7,
+      "terminal": [
+        "DONE n=147 addr=160 reads=0"
+      ],
+      "source_sha256": "a7b37dec935554b472ed1dc3fef942ea2f7243cf77c55bce82d7c37911042285",
+      "log_sha256": "ca1b99191879d5b16c8b8754832f925c1d389461bd2fc22951e992db5a6b5435"
+    },
+    "162-current": {
+      "address": 162,
+      "old_oracle": false,
+      "assertion_errors": 0,
+      "terminal": [
+        "DONE n=147 addr=162 reads=0"
+      ],
+      "source_sha256": "623cdcb8908d466a72c910d4fd93c3c552e73d2bb67368c462ba27f65f8b6189",
+      "log_sha256": "9dcc12a618d9e6148dc169d13fd8b9c44ac9b87af80d3bab650153b2edbad8ce"
+    },
+    "162-old-oracle": {
+      "address": 162,
+      "old_oracle": true,
+      "assertion_errors": 7,
+      "terminal": [
+        "DONE n=147 addr=162 reads=0"
+      ],
+      "source_sha256": "023ff90737a6382e9f3ef7e7f2e200ef1267c436197b83590ebe8f4b765a4f1e",
+      "log_sha256": "3c9993b04a48b67e22b2b2c4c30bb3b05f9e69aa7e873fd731a8bfd4e8e0d866"
+    }
+  },
+  "source_sha256": {
+    "scripts/formal_i2c_second_read_wire.py": "aceb8900c4a82aa68080c2ae88cc0a736cc771b81b1dbe6694c7c31969d659a5",
+    "scripts/ci/phase4_i2c_read_scope_smoke.py": "063499a549cc45033d98eef0d27b95311e403fe4d2f5fe4e4560676e5eb4798c"
+  },
+  "scope": "Finite native legal-address regression, including eight terminal clocks and negative controls for the invalid global count oracle. Not formal acceptance or an RTL/physical qualification claim."
+}

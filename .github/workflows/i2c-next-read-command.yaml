@@ -1,10 +1,11 @@
 name: i2c-next-read-command
 on:
   push:
-    branches: [fix/rx-phase-reset-current]
+    branches: [fix/rx-phase-reset-current, fix/bs-flag-current]
     paths:
       - scripts/formal_i2c_next_read_command.py
       - scripts/formal_i2c_native_controller.py
+      - scripts/formal_i2c_native_inputs.py
       - .github/workflows/i2c-next-read-command.yaml
   workflow_dispatch:
 permissions:

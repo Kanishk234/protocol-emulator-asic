@@ -1,10 +1,11 @@
 name: i2c-second-read-wire
 on:
   push:
-    branches: [fix/rx-phase-reset-current]
+    branches: [fix/rx-phase-reset-current, fix/bs-flag-current]
     paths:
       - scripts/formal_i2c_second_read_wire.py
       - scripts/formal_i2c_native_controller.py
+      - scripts/formal_i2c_native_inputs.py
       - scripts/formal_i2c_next_read_command.py
       - .github/workflows/i2c-second-read-wire.yaml
   workflow_dispatch:

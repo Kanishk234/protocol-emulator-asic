@@ -1346,3 +1346,15 @@ All original protocol and native implementation assertions remain. Fresh
 unbounded acceptance is pending; no failed induction was accepted or hidden.
 
 The local [source-bound scope regression receipt](reports/phase4_i2c_read_scope_smoke.json) records all five replay/control cases; raw logs remain ignored.
+
+## December12 — native scope smoke selects an unsupported frontend by default
+
+Read49009177155 induction never starts its solver: the new smoke step picks OSS
+Icarus14 because the formal runner lacks system Icarus. Its frontend rejects
+forward declarations in the generated/instrumented graph that project-native
+Icarus12 accepts. This is a CI environment mismatch, not an RTL counterexample.
+The separate workflow now installs Ubuntu Icarus and retains version output;
+PATH still appends OSS tools, preserving the project's system-Icarus priority.
+Local native scope replay on system Icarus12 passes A1/A0/A2 and rejects both
+original-oracle controls at exactly their intended assertion. Formal solver
+sources and qualified RTL/configuration remain unchanged. Cloud rerun pending.

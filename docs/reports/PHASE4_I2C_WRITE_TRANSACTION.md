@@ -78,3 +78,14 @@ the accepted finite witness with bounded safety on that same e7e81178 graph;
 it does not transfer the result to later assertion revisions or arbitrary
 pauses/transactions. Actual formal controls are still pending, and unbounded
 write acceptance remains open.
+
+## All three actual write controls independently accepted
+
+Controls49005430154 have now completed. Independent review checks actual
+FAIL/VCD records for corrupt native write data, wrong post-address ACK command
+and blocked native STOP delivery. Each raw source differs from its matching
+650-clock passing baseline by exactly the intended single mutation, with every
+other native/generated file and task setting unchanged. The same historical
+source-bound receipt now records all three controls. Eight separate corrupted
+trace variants are also rejected by the evidence decoder. The package accepts
+this finite cold write and bounded safety, not an unbounded/generic write proof.

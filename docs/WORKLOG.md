@@ -3473,3 +3473,35 @@ Validation:885 helper tests PASS10.48s; strict repo_audit PASS; all three native
 address-scope replays pass, both old-oracle controls fail only at the intended
 assertion; the fresh pin-review addendum reproduces its accepted parents and
 reconciles every additional explanation with unchanged raw zero inventories.
+
+## December12: accept complete write controls and try whole-graph PDR
+
+Independently accepted all three49005430154 actual write controls: native write
+bus corruption, wrong post-address ACK command and blocked STOP delivery.
+Verified exact intended mutations, unchanged native/generated files and task
+settings, actual FAIL/VCD/log/status hashes against the matching650-clock PASS
+and independently decoded full cold write. Updated the same historical receipt;
+no claim of unbounded/generic writes or whole L5b.
+
+The current write induction49006867903 fails after basecase PASS. The newer read
+induction49009177155 never reaches a solver: cloud formal runner has no system
+Icarus and uses OSS14, which rejects declaration-after-use in instrumented
+sources. Corrected own workflow to install distribution Icarus, preserving
+project PATH priority; native scope smoke still passes locally on system12.
+Logged the environment mismatch. No qualified RTL or solver graph modifications.
+
+Added separate whole-transaction ABC PDR research on both actual read/write
+graphs. Only the safety engine changes from SMT to PDR; two regression cases
+check every native/compiled/service file and task-option/premise identity.
+Both qualified-source preparations pass. Solver jobs are cloud-only,40-minute
+budget each inside50-minute jobs, with raw snapshots/logs/status retained and
+no timeout/error acceptance. This is an alternate engine for the complete
+transaction problem; generic/warm/repeated/recovery/compiler scope remains open.
+Phase4 remains3/9. Next inspect actual PDR and refreshed read induction outcomes.
+
+Final checks:887 helpers PASS40.64s; strict repo_audit PASS; both PDR qualified-
+source preparations and exact-graph identity tests pass. Reviewed and cancelled
+four superseded general CI runs49006867945/49006867908/49005430095/49005430099
+from cfc0fcd2/e7e81178 after verifying identical hardware/config/official jobs.
+Latest18ecceaa CI and all dedicated proof/coverage/GDS/qualification campaigns
+are preserved. This frees queue capacity; no cancelled run is accepted as PASS.

@@ -1,5 +1,26 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Latest complete-write acceptance and alternate unbounded engine
+
+All three formal write controls49005430154 are independently accepted against
+the matching650-clock passing baseline and decoded complete transaction.
+The updated receipt includes exact single mutations, unchanged native inputs/
+task settings and actual FAIL/VCDs. No unbounded/generic write acceptance.
+
+Current write49006867903 induction fails after its basecase passes; converter
+sort error remains unaccepted. Read49009177155 induction never reaches a solver:
+the smoke fixture selects OSS Icarus14, rejecting forward declarations. Own
+workflow now installs distribution Icarus, matching native RTL CI; qualified
+RTL and solver graphs are unchanged. Local three-address/two-control replay
+passes. Do not describe that CI frontend failure as a new induction result.
+
+New i2c-transaction-pdr cloud research tries ABC PDR on both existing COMPLETE
+transaction graphs. Only the engine changes; bytewise source/premise identity
+is regression-checked.40-minute solver/50-minute job limits, pinned suite and
+raw checkpoint evidence; actual PDR PASS and independent acceptance still
+required. Read reports/PHASE4_I2C_PDR_RESEARCH.md. No new hardware or GDS run.
+Phase4 remains3/9; generic/warm/repeated/recovery/compiler and coverage gaps open.
+
 ## Completed bounded write review
 
 The650-clock whole-write BMC49005430154 now PASSes and is independently

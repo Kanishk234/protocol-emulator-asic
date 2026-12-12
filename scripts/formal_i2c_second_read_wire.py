@@ -37,6 +37,19 @@ PROPERTY = '''
                 assert(second_phase==0 && second_age==0 && second_samples==0 && second_value==0);
                 assert(!second_nack_rx && !second_nack_lane && !second_nack_taken && !second_wire_done);
             end
+            // Completion controls native RUN, so its retained history must
+            // exclude an invented terminal flag halting the initial prefix.
+            if(!second_wire_done)
+                assert(!transaction_done && !stop_rx_seen && !stop_lane_seen && !stop_memory_seen && !stop_guard_seen);
+            if(stop_lane_seen) assert(stop_rx_seen);
+            if(stop_memory_seen || stop_guard_seen) assert(stop_lane_seen);
+            if(transaction_done) begin
+                assert(second_wire_done && second_command_done && second_phase==21 && second_age>=25);
+                assert(stop_rx_seen && stop_lane_seen && stop_memory_seen && stop_guard_seen);
+                assert(lane_state==0 && memory_debug_state==0 && memory_debug_regs==64'h000000ff00ff0002);
+                assert(memory_debug_flags==0 && memory_debug_rpc==304 && !memory_debug_rir_valid);
+                assert(available==0 && total_reads==14 && command_count==3);
+            end
             if(second_command_done && !transaction_done) begin
                 assert(second_phase<=21 && second_age<=second_limit);
                 if(second_age<second_limit) second_age<=second_age+1'b1;

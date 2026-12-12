@@ -107,7 +107,7 @@
   },
   "proof_receipt_sha256": "071971653d628274e3285609f35aa480a599cb8f97c8ab00d4b19ff660f81149",
   "decoder_source_sha256": {
-    "scripts/ci/phase4_i2c_read_transaction.py": "756e4052184d0acef36935aadc13060c205822b80ef63aa2aef76f44daa01302",
+    "scripts/ci/phase4_i2c_read_transaction.py": "11d79f6790452a73d15fd7aa6b75286f26da73b08c66c42ac19a0921e86802e0",
     "scripts/ci/phase4_i2c_controller_response.py": "5031457aa63dfa1c397cf6ab7837ae0cd418bf6a7fa7096c0a9b2275f6d71140",
     "scripts/ci/phase4_i2c_native_controller.py": "48223be5158d84a6761a36d3583066c73b56ddb5238db64e9311a70a239a4204",
     "scripts/ci/phase4_i2c_owner_witness.py": "31c6d51712da560a947e6c7ca217b44ac13c47f4de5f00bfb98d26c371550eda",
@@ -380,6 +380,48 @@
     }
   },
   "finite_cold_read_transaction_accepted": true,
+  "bounded_cold_read_safety_accepted": true,
+  "bounded_safety": {
+    "receipt_sha256": "c89b1775ba4b6436cb51092dda0122a65f9f070b6ef1e46a3f4f2d06b5ae40a6",
+    "proof": {
+      "status": "PASS",
+      "seconds": 573.642,
+      "timeout_seconds": 1200,
+      "engine": "smtbmc z3",
+      "log_sha256": "018943c3cc31720ad53e7b544bd97418342367203bd6a1f8d309ca1df60d8e12",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": false,
+      "generated_inputs_sha256": {
+        "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+        "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+        "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+        "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+        "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+        "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+        "trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "trw_lane.v": "905e4c7db7625d64105352219b9ce3abc58684b80d1f1464410d58baea280740",
+        "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+        "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+        "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+        "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+        "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+        "service.sv": "89262f121f0b19153efdf546500b18125f05f9b698ba743c317523c4e42b6316",
+        "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+        "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+        "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+      },
+      "task_config_sha256": "df6f89e240b29435e5dd2c8a7f79a0a7a3ee907e9b292fded4d880f029fa5922",
+      "status_sha256": "16d264202414a79f6a6bcdeb81084cd9fd12605134ac97958c5bfd6cb1d79718"
+    },
+    "clocks": 450,
+    "schedule": "Fixed admissible advance=1/addressA1/initialFF read-only SRAM schedule. Not arbitrary pauses or arbitrary transaction count."
+  },
+  "design_controls": null,
   "unbounded_acceptance": false,
   "phase4_gate_complete": false,
   "scope": "Finite cold two-FF-byte read, ACK/NACK, STOP multicast and drained idle; fourteen real SRAM returns. Preserves the proved EVENT timestamp projection, literal initial FF/read-only SRAM and named digital schedule. No generic read/write/recovery or whole L5b acceptance."

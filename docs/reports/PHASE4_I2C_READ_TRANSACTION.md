@@ -1,5 +1,21 @@
 # Native cold read transaction through STOP
 
+Current matching-source result: [48943045308](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48943045308)
+on903161e2 passes whole-transaction cover and450-clock fixed-schedule BMC.
+[Independent current review](phase4_i2c_read_transaction_finite_48943045308.json)
+checks the same native sources as the accepted first-controller induction.
+All eight evidence corruptions are rejected. Actual design controls remain
+pending. The older8cac8fbd control run was superseded and stopped; its accepted
+cover/BMC records keep their historical source scope below. Neither whole
+transaction induction is accepted.
+
+Remaining induction48943045308 invents transaction_done=1 before any command
+(command_count0, native L1 initial state0), halting RUN while the original START
+checker still expects RX. The basecase passes; witness conversion also errors.
+Added asserted terminal/STOP history, preserving every earlier oracle/input
+premise; the complete450-clock debug run still passes. Fresh cloud checks are
+required for that assertion refinement. This is not an established RTL bug.
+
 Cloud [48941623281](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48941623281)
 on8cac8fbd reaches the complete finite native transaction. The independent
 [review](phase4_i2c_read_transaction_finite_48941623281.json) checks actual
@@ -35,3 +51,11 @@ eight clocks; STOP setup/high phases are eight clocks and idle is checked within
 1MHz profiles have room for these digital intervals; this does not claim
 unrestricted faster operation. The complete450-clock Icarus debug graph passes
 all assertions through STOP/idle. Formal jobs run in cloud, not locally.
+
+The matching reset diagnostic now also passes **450-clock BMC** (573.642s).
+Independent review checks exact matching witness/diagnostic sources, actual
+solver snapshots/config/status/log hashes, mode/depth/fixed-schedule define,
+assumption checks through449 and passing assertion checks through449. This
+accepts bounded cold-read safety on that fixed admissible A1/initialFF schedule.
+It does not accept arbitrary pauses, transaction counts or whole L5b. Design
+fault-control jobs remain separate and pending; no unbounded acceptance.

@@ -1,5 +1,11 @@
 # TRIPWIRE claims and evidence
 
+December12: [unbounded native cold first-controller proof](reports/PHASE4_I2C_NATIVE_CONTROLLER.md)
+48943045199 is independently accepted with matched covers/diagnostic/actual
+fault controls. Complete cold read/STOP48941623281 also has independently
+verified450-clock fixed-schedule BMC. These remain scoped results, not generic
+I2C or whole-program/compiler/L5b acceptance.
+
 December12: [fresh directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
 closes host/lane/pad-owner component-zero accounting on the fixed candidate;
 full138/lean48/chip1446 remain unresolved. [Complete finite cold read/STOP](reports/PHASE4_I2C_READ_TRANSACTION.md)

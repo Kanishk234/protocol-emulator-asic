@@ -2,7 +2,7 @@
 
 Current checkpoint — December 12. Phase4 is **3/9**; no additional exit gate
 is claimed. Hardware remains combined RX/BITSYNC7c75db9e, qualified on
-`fix/bs-flag-current` (published9c514c62 before this documentation refresh).
+`fix/bs-flag-current` (publisheda48d2bc0; same hardware).
 Official GDS/precheck/gl_test/viewer48824673378, extracted timing48864969178,
 exact-netlist protocols22/22 and showcases28/28 pass under unchanged policy.
 Final-candidate100M48866091242 and fresh192-test/99.70%-line coverage48892549945
@@ -22,18 +22,23 @@ Read [the fresh review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md).
 I2C now has an independently decoded **complete finite cold two-byte read**:
 START/A1/address ACK/FF/controller ACK/FF/controller NACK/STOP,14 native SRAM
 returns, STOP multicast to actual L1 and guard, both lanes idle and all inputs
-drained. Cloud cover48941623281 on8cac8fbd passes; [finite review](reports/PHASE4_I2C_READ_TRANSACTION.md)
+drained. Matching-source903161e2 run48943045308 cover and450-clock BMC pass; [finite review](reports/PHASE4_I2C_READ_TRANSACTION.md)
 checks actual wires, native producer sequence, tokens, SRAM and final state.
-It is not unbounded I2C acceptance. Its digital schedule and proved EVENT
+Its source-bound independent review is reports/phase4_i2c_read_transaction_finite_48943045308.json;
+fault controls remain separate/pending. Older8cac8fbd evidence stays historical. It is not unbounded I2C
+acceptance. Its digital schedule and proved EVENT
 low-timestamp projection remain explicit; initial SRAM is FF/read-only.
 
-Native48940941165 passes reset diagnostic/covers/controls but induction ERROR
-retains halted RB0/RPC300 history and then fails the expected completed RPC304.
-Its witness converter also errors; it is not accepted. Added asserted native
-opcode/fetch-position and completed-routine history in81920de2. Current research
-publication903161e2 includes that correction and the whole-transaction decoder;
-fresh cloud stages remain required. Composition audit48940941206 passed the
-preceding exact context; its receipt was regenerated for this correction.
+Native48943045199 on903161e2 is now independently accepted: unbounded SMT
+induction, both decoded ACK/NACK covers, reset BMC and two actual FAIL/VCD
+controls. [Direct native acceptance](reports/PHASE4_I2C_NATIVE_CONTROLLER.md)
+regenerates the entire current proof graph, validates exact stage/source/config/
+log/status/snapshot/witness identities and confirms seven native SRAM returns
+and real L1 controller consumption. This closes the native cold first-controller
+integration, not second/later/warm/write/recovery or complete I2C. Earlier
+RB0/RPC300/converter errors remain historical failures. Source903161e2 includes
+asserted opcode/fetch-position and completed-routine history; its exact
+composition audit48943045473 also passes. No RTL/config/physical change.
 
 Full L5b/compiler agreement still needs later/general reads, actual writes,
 warm/repeated transactions and recovery composition. The other open gates are
@@ -1058,3 +1063,9 @@ all four expected model hashes are in the preflight helper and receipts.
 No monitor/automatic workflow-launch daemon was created. Ignored scratch proof
 experiments are research history; maintained scripts and committed receipts are
 the handoff. No completed Phase 4 or silicon-testing claim is made.
+
+December12 next whole-transaction induction:48943045308 starts with invented
+transaction_done1/command_count0, halting native RUN before START; basecase and
+full450-clock fixed-schedule BMC pass. Added asserted terminal/STOP-marker history,
+not assumptions. Complete debug graph still passes through STOP/drained idle.
+Fresh cloud job required; no whole-program or physical change acceptance.

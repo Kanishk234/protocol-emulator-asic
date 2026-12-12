@@ -3192,3 +3192,39 @@ links and whitespace pass. Qualified BS full repo-audit PASS including strict
 physical inputs, official workflows, source lists, generated files and vendor
 packages. Complete finite read witness reaches STOP at observer367 and drained
 idle392; native ACK-to-next-command latency4. All8 decoder corruptions refused.
+
+Native48943045199/903161e2 now passes all four stages and is independently
+accepted: unbounded SMT induction, both ACK/NACK covers, reset diagnostic and
+real corrupt-return/blocked-native-take FAIL/VCD controls. Verified exact
+source/stage/config/log/status/snapshot/VCD identities, regenerated current
+native graph byte-for-byte, decoded both actual seven-read/L1 endpoints and
+checked controls change only their intended native input. This closes the
+cold first-controller native integration, not whole I2C/L5b. Exact composition
+CI48943045473 also passes. Complete read/STOP48941623281 matching450-clock BMC
+passes573.642s and is independently bound to its already-decoded witness;
+controls remain separate/pending, unbounded transaction induction unaccepted.
+No additional gate tick, new RTL/config change or physical rerun.
+
+Next work must extend complete actual transactions through writes and recovery,
+with mutable SRAM behavior and exact native delivery, then establish the general
+transaction/compiler contract. Do not spend another session reporting only
+first-address lemmas as if they close L5b. Keep current decoded cold read/STOP
+as a regression and preserve every named timing/payload/reset premise.
+
+Matching-source whole-read48943045308/903161e2 also passes cover and450-clock
+BMC; independently decoded/verified with the same source set as the accepted
+native first-controller run. Earlier8cac8fbd control job stopped as superseded;
+its source-scoped cover/BMC evidence remains accepted historically. Whole-read
+induction starts invented transaction_done1/command_count0 before START,
+halting native RUN; basecase passes and converter also errors. Added asserted
+terminal/STOP history and kept every earlier oracle/assumption; complete short
+debug still passes. Fresh cloud check required. No reset-reachable RTL bug
+established. Final873 helper tests pass25.43s before this terminal refinement;
+focused generator/debug checks pass afterward. Phase4 remains3/9.
+
+Publication check: all873 helpers PASS14.19s on the terminal-history revision;
+root docs links and whitespace pass. Native first-controller acceptance and both
+matching-source whole-read witness/BMC reviews execute successfully against raw
+cloud artifacts. Qualified BS checkpointa48d2bc0 is already published; no source
+or physical changes there. Latest whole-transaction controls remain pending;
+new terminal-history proof run will be published with this checkpoint.

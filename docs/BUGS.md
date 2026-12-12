@@ -1304,3 +1304,13 @@ change. Current graph continues through NACK, STOP multicast and drained idle.
 Cloud48941623281 cover PASS and independently decoded full transaction; no
 unbounded acceptance. Earlier failing controls were stopped after baseline
 failure and are not accepted as design controls.
+
+#### Whole-read induction invented completion before START (December12)
+
+48943045308 has matching-source cover/450-clock BMC PASS, but induction starts
+transaction_done1, command_count0, native L1 initial state0 and halts actual RUN.
+Original START RX-request checker then fails; basecase passes, converter also
+reports sort ERROR. Added asserted no-terminal/no-STOP-marker history before
+second-wire completion, ordered STOP markers and exact terminal state. No new
+assumption or oracle removal; complete450-clock debug still passes. Fresh cloud
+validation required; not a reset-reachable chip defect or accepted induction.

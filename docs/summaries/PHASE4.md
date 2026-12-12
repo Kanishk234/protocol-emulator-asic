@@ -1,5 +1,12 @@
 # Phase 4: verification and freeze
 
+December12 proof milestone: [direct native cold first-controller integration](../reports/PHASE4_I2C_NATIVE_CONTROLLER.md)
+48943045199 now independently accepts unbounded induction, both decoded ACK/NACK
+covers, reset BMC and two actual design fault FAIL/VCD controls. Complete cold
+two-byte read/STOP also passes450-clock fixed-schedule BMC with decoded whole
+transaction. General reads/writes/warm/repeated/recovery/compiler scope remains
+open; Phase4 stays3/9. No hardware or physical change.
+
 December12: refreshed fixed-source coverage accounts for all host/lane/pad-owner
 component zeros; full-pin138, lean48 and chip1446 directions remain unresolved.
 [Fresh review](../reports/PHASE4_FIXED_DIRECTED_COVERAGE.md). Complete finite cold read/STOP witness48941623281

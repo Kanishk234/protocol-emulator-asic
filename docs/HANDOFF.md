@@ -1,5 +1,41 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Proof-gate layout and workspace
+
+Read reports/PHASE4_PROOF_GATE_MAP.md for the full L5b work breakdown, evidence,
+remaining I2C composition/compiler/source obligations and other Phase4 gates.
+L5b is the only OPEN dedicated program-proof exit gate; reaction/isolation is
+already checked off. Coverage/matrix is still open, so the remaining work is
+not only freezing and FPGA. Basys3 is a build/timing gate, not a board test.
+
+The primary /home/younix/protocol-emulator-asic workspace is now on
+fix/bs-flag-current, fast-forwarded to published verification work. RX1553d1f5
+history, ignored evidence and the untracked tt link are preserved; main remains
+8d2a95c3. The isolated merge/review worktree remains available. No physical
+sources changed during workspace alignment.
+
+## New dynamic-coverage checks while whole-transaction proofs run
+
+Whole-transaction ABC PDR49010610866 is running for read and write. Read
+49010610683 has its witness PASS; system-Icarus scope replay passes both positive and negative controls. Its
+induction now fails again on read-count provenance, with reset basecase PASS;
+this is not accepted. Both PDR jobs remain running at the last check.
+No unbounded complete-transaction acceptance yet.
+
+Three new normative pin cases pass locally on both FULL0/FULL1, including the
+collector on an isolated exact7c75db9e candidate with separately bound test
+overlay. TX checks375 bits through a full1/256 residue carry, both orders,
+exact waveform/take clocks; RX checks simultaneous linked/manual sampling,
+one DATA publication, sticky OVERRUN and clear. Separate cloud campaign will
+run both simulators and pinned5.049 counters, without restarting the baseline.
+Read reports/PHASE4_PIN_REMAINING_PATHS.md. No new counter-hit claim until exact
+native-identity review; remaining133 full/31 lean/1446 chip stays unchanged.
+
+Temporary /tmp/tripwire-pin-remaining-candidate is exact7c75db9e with this known
+untracked test overlay, used only for source-bound native collection. The
+preserved older /tmp/tripwire-bs-flag-current snapshot is untouched.
+Phase4 stays3/9; no RTL/configuration/signoff changes or new GDS request.
+
 ## Latest complete-write acceptance and alternate unbounded engine
 
 All three formal write controls49005430154 are independently accepted against

@@ -61,15 +61,19 @@
 
 ## 4. Phase exit checklist (all must pass)
 
-December 11 candidate note: the documented main checkpoint remains 3/9.
-Combined RX/BITSYNC source7c75db9e passes official GDS48824673378 and extracted
-timing audit48864969178. Full exact-netlist replays and final-source100M/coverage
-refresh remain pending; final qualification/freeze is not yet accepted.
-Completed results below retain their named source scope. Final intended fixed
-RTL must have matching evidence; refresh the 100M campaign after the intended
-hardware fixes, rather than transfer the old source receipt. Reaction/isolation
-has a [current-RX cloud refresh](../../reports/phase4_reaction_isolation_acceptance_rx_current.json).
-No additional box is ticked by the component proofs or candidate tests.
+December12 current checkpoint: Phase4 remains3/9. Combined RX/BITSYNC source
+7c75db9e has accepted official GDS48824673378, extracted timing48864969178,
+exact-netlist protocol22/22 and showcase28/28 replays48864973874/48864979614,
+fixed-source100M48866091242 and fresh coverage48892549945. These qualification
+results do not select the freeze revision or close L5b/full coverage. Main still
+remains8d2a95c3; current consolidated work is on fix/bs-flag-current.
+
+Read the [proof-gate work map](../../reports/PHASE4_PROOF_GATE_MAP.md) for current
+scoped program proofs, complete-transaction bounded results, remaining I2C/
+compiler/source obligations and the separate non-proof exit items. Completed
+results below retain their exact source scope; final selected hardware and
+program inputs must have matching acceptance. No additional box is ticked by
+component proofs, finite transaction witnesses or source-only coverage review.
 
 - [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
 - [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.

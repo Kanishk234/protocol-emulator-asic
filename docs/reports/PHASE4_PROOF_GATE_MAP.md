@@ -1,0 +1,59 @@
+# Phase4 proof-gate work map — December12
+
+Phase4 remains3/9. L5b is the only OPEN exit gate dedicated to program proofs.
+F-SCHED-3/F-ISO-1 is a separate formal exit gate already checked off. Formal
+CI must also pass on the selected freeze revision; that is a final same-source
+acceptance requirement, not another new whole-chip theorem.
+
+## What L5b actually requires
+
+The [phase checklist](../design/phases/PHASE4_STRETCH_AND_FREEZE.md) and
+[verification contract](../design/VERIFICATION.md) require properties for the
+compiled shipped I2C target, default UART RX and SPI target, reconciled with
+tripc reports. This is conditional digital verification under documented legal
+peer/configuration/reset/drain premises, not universal protocol conformance,
+analog timing or a theorem about every possible program.
+
+| Work package | Present evidence | Still required before accepting L5b |
+|---|---|---|
+| UART RX: no OVERRUN at configured default baud with contiguous frames | Conditional default115200 8N1 acceptance combines native unbounded lemmas and a256-frame decoded full-chip witness | Audit exact final hardware/image/source and host-drain/receive-only assumptions against the maintained proof and compiler report. The separate8E1 image is outside this theorem. |
+| SPI target: owning MISO pad carries the correct bit at the sample edge | Conditional unbounded repeated-complete-byte proof with native RX traffic, compiled lane, native TX and owner mux; covers and four actual controls | Final source/image/compiler-premise review. Preserve mode0/eight-bit/rise sampling, drained HOST_OUT, publication/setup and phase/tail/interbyte constraints; partial-byte abort/zero-gap/max-rate behavior is not implied. |
+| I2C cold native integration | Qualified-source unbounded first-controller48948411856 and ACK-to-next-command48948411948 accepted | These end before a generic complete transaction. Retain their source/endpoint scope when composing later work. |
+| I2C complete current read/write cases | Complete cold two-FF-byte read/STOP bounded evidence; complete A0/07/A5 write/page-wrap/STOP has independently decoded witness,650-clock BMC and all three actual controls49005430154 | Obtain and independently accept unbounded results for the complete graphs. Read/write ABC PDR49010610866 is running; current SMT induction has not closed. These fixed cases alone still do not cover all later transaction states. |
+| I2C broader native delivery/memory paths | Finite protocol matrix and individual native components exist | Compose required ACK/SDA behavior through general read/write payloads and pointers, queued responses, later SRAM work, warm/repeated transactions and documented recovery. Use actual compiled lanes, fabric/producer release, guard and pins; matching separate latency numbers alone is insufficient. |
+| I2C400k/1M ACK/SDA timing | Native ACK setup/hold and command-window lemmas pass within declared profiles | Establish their premises from actual full-program command availability for the accepted transaction classes, including intended START/STOP changes while SCL is high. Do not replace real delivery with supplied replies/takes. |
+| Compiler/report reconciliation | Maintained premise audit deliberately has native_wire_rx_composed=False and later_transaction_memory_composed=False | Check the actual slot/register/constants/ROM image, service/guard bounds, profiles and assumptions against tripc reports. Resolve mismatches as bugs. Flip neither flag without the missing accepted composition. |
+| Final source-bound acceptance | Independent acceptance tools check snapshots/logs/status/decoders/negative controls for existing scoped results | Bind all claimed theorems to the chosen hardware and compiled program inputs; review actual engine PASS, nonvacuous covers, required actual FAIL/VCD controls and explicit premises. Refresh affected chains, including old conditional-prefix guards that reject changed BS source. No historical hash substitution or timeout/error acceptance. |
+
+The current read induction scope smoke now passes in cloud on distribution
+Icarus. Its witness/450-clock BMC pass; induction fails on observer read-count
+provenance, with a saved state RPC304/read-count0. The older declaration-order
+frontend failure is resolved. Complete-graph PDR is an independent reachability
+attempt on unchanged source/premises, not a new assumption or accepted result.
+
+Evidence details: [UART](PHASE4_UART_ACCEPTANCE.md),
+[SPI](PHASE4_SPI_TRANSACTIONS.md), [native I2C](PHASE4_I2C_NATIVE_CONTROLLER.md),
+[read](PHASE4_I2C_READ_TRANSACTION.md), [write](PHASE4_I2C_WRITE_TRANSACTION.md),
+[PDR research](PHASE4_I2C_PDR_RESEARCH.md),
+[compiler-premise audit](phase4_compiler_premise_audit.json).
+
+## What remains outside that proof exit gate
+
+| Other exit item | Status / completion requirement |
+|---|---|
+| Functional coverage and matrix | OPEN. Line coverage987/990 exceeds95%, but dynamic/toggle review and listed rate/error cells remain. Accepted unresolved totals:133 full-pin,31 lean-pin,1446 chip; new targeted native cases await pinned-counter review.1MHz arbitration and SPI target maximum-rate reconciliation remain open. Source explanations are not hits. |
+| Select freeze revision with CI and Basys3 | OPEN. All required workflows, including formal, must pass on one revision and the full Basys3 build/timing result must match it. No physical-board demonstration is required for this gate. |
+| Official freeze GDS and AREA | OPEN. Existing combined-fix hardware is qualified; final official GDS on the selected freeze revision must finish within six hours and have the final AREA row. Physical signoff checks are distinct from program proofs. |
+| freeze-rtl tag and matching release artifacts | OPEN, after the preceding evidence is accepted. |
+| Frozen Pages/viewer | OPEN. Confirm the displayed design is the frozen revision. |
+
+The other three checklist items are already checked: approved CAN deferral,
+100M compared clocks, and reaction/isolation properties. Optional Hardcaml is
+approved-deferred and does not reappear as a prerequisite. Phase5 work starts
+only after every Phase4 exit item actually passes.
+
+Working dependency order: finish/accept program proofs AND coverage/matrix;
+select one revision; pass its required CI/Basys3 and official freeze physical
+flow; publish matching tag/artifacts; verify Pages/viewer. A newly discovered
+real hardware bug would require a reviewed fix and affected requalification;
+a verification/documentation-only change does not by itself require new RTL.

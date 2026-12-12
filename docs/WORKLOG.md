@@ -3505,3 +3505,53 @@ four superseded general CI runs49006867945/49006867908/49005430095/49005430099
 from cfc0fcd2/e7e81178 after verifying identical hardware/config/official jobs.
 Latest18ecceaa CI and all dedicated proof/coverage/GDS/qualification campaigns
 are preserved. This frees queue capacity; no cancelled run is accepted as PASS.
+
+## December12: target remaining dynamic pin gaps during whole-graph proofs
+
+Whole-transaction PDR49010610866 is running on read/write; current read
+49010610683 witness PASS and induction is running past the fixed frontend
+step. No new unbounded acceptance claimed.
+
+Added three native P4/P-G11 checks. Both bit orders transmit25 fifteen-bit
+bursts at period5+1/256 with all-one/zero/mixed data;375 bits cross a full low-
+fraction carry and every waveform/take clock is checked. Coincident linked and
+manual SAMPLE at22 checks exactly oneDATA1 publication, sticky OVERRUN and
+clear. All three pass for FULL0 and FULL1 on system Icarus, zero failures/skips.
+
+New incremental collector/workflow runs only those cases, with exact qualified
+7c75db9e candidate and explicitly hashed new test overlay. All36 physical
+inputs and tracked before/after inventories are checked. Raw coverage requires
+pinned Verilator5.049; no local Verilator or baseline campaign repeated. Previous
+owned output is archived, unexplained output refused; three guard tests pass.
+Collector was validated on a separate temporary7c75db9e worktree; the preserved
+old evidence checkout was not altered. Native counters require independent
+comparison before any new hit credit;133 full/31 lean/1446 chip remains.
+No hardware, physical policy or official workflow change. Phase4 remains3/9.
+
+Latest read49010610683: both distribution-Icarus installation and legal-address
+scope checks PASS;450-clock BMC and witness PASS. Induction fails on the guarded
+read-count7 property with addressA1; saved induction state has native RPC304
+and total_reads0. The observer lacks the native completed-prefetch provenance
+needed for induction. No error/converter result is accepted. Both complete-graph
+PDR jobs remain in progress; do not restart them on a speculative graph change.
+Native tests/collector validation pass6 cases;890 helpers PASS8.80s and strict
+repo_audit PASS. Raw counters still need cloud collection and exact-identity
+review. All physical sources/configuration and official workflows unchanged.
+
+
+Added PHASE4_PROOF_GATE_MAP.md at the user's request: exact UART/SPI/I2C L5b
+properties, current scoped/bounded evidence, unbounded/general-state and timing
+composition gaps, compiler reconciliation, stale-chain refresh and final source
+acceptance. It distinguishes completed reaction/isolation from the open L5b
+gate and retains coverage/matrix plus same-head CI/Basys3/GDS/release/viewer.
+No board test or optional Hardcaml prerequisite is invented; no gate is ticked.
+
+Primary workspace is now switched to fix/bs-flag-current and fast-forwarded to
+the already published71bd43c7 work. The approval service accepted this action;
+prior quota failure did not recur. RX history, ignored raw evidence, old evidence
+checkout and untracked tt link are preserved. Main unchanged. The active
+review worktree's next publication will also be fast-forwarded into primary.
+
+Refreshed the Phase4 checklist's stale December11 candidate note: exact-netlist
+replays, fixed-source100M and fresh coverage are accepted qualification evidence
+now, not pending. Checklist boxes remain3/9 and link the new proof-gate map.

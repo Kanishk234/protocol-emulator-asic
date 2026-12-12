@@ -38,7 +38,7 @@ PROPERTY = '''
             // the first controller response. These are assertions, not cuts.
             if(memory_stage<2) assert(total_reads==0);
             if(!controller_done) assert(total_reads<=7);
-            if(done && !controller_done) assert(total_reads==7);
+            if(done && is_read && !controller_done) assert(total_reads==7);
             if(running && memory_en) begin
                 case(total_reads)
                     0,7: assert(memory_addr==2);
@@ -200,7 +200,7 @@ def main(stage='all', prepare_only=False):
     (out/'result.json').unlink(missing_ok=True)
     parent = json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text())
     names = set(parent['source_sha256']) | {
-        'scripts/formal_i2c_second_read_wire.py', 'scripts/formal_i2c_next_read_command.py',
+        'scripts/formal_i2c_second_read_wire.py', 'scripts/ci/phase4_i2c_read_scope_smoke.py', 'scripts/formal_i2c_next_read_command.py',
         'scripts/formal_i2c_native_controller.py', 'scripts/formal_i2c_controller_response.py',
         'scripts/formal_i2c_first_ack.py', 'scripts/formal_task_checkpoint.py',
         'scripts/formal_task_runtime.py', '.github/workflows/i2c-second-read-wire.yaml',

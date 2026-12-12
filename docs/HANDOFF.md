@@ -1,5 +1,17 @@
 # TRIPWIRE handoff — December 12, 2026
 
+## Consolidation review — December12
+
+This isolated merge combines research1553d1f5 with qualified-hardwarea48d2bc0.
+It has both confirmed RX/BITSYNC fixes, the exact qualified physical manifest,
+latest proof/coverage tools and preserved histories from both parents. Main
+has not moved. This is a merge review, not a freeze or newly accepted program
+proof on changed hardware. Older RX-only proof receipts retain their original
+source scope; affected chains need fresh matching-source validation. No
+physical/config change beyond adopting the already-qualified BS fix.
+
+## Parent checkpoint information (historical until consolidation is published)
+
 Current checkpoint — December 12. Phase4 is **3/9**; no additional exit gate
 is claimed. Hardware remains combined RX/BITSYNC7c75db9e, qualified on
 `fix/bs-flag-current` (publisheda48d2bc0; same hardware).
@@ -1069,3 +1081,71 @@ transaction_done1/command_count0, halting native RUN before START; basecase and
 full450-clock fixed-schedule BMC pass. Added asserted terminal/STOP-marker history,
 not assumptions. Complete debug graph still passes through STOP/drained idle.
 Fresh cloud job required; no whole-program or physical change acceptance.
+
+
+## Qualified parent checkpoint notes (historical)
+
+December12 fixed-source coverage checkpoint: [directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
+revalidates exact7c75db9e/native5.049 counters from48939293933 and host-only
+48940158186. Host/lane/pad-owner component-zero reviews complete; full138,
+lean48 and chip1446 remain unresolved. Source/proof explanations retain raw
+counters and do not establish per-instance wildcard hits. Broader matrix still
+open; Phase4 stays3/9. No RTL/config/physical delta. Full read/STOP proof research
+remains on the RX-only branch; no transfer to this BS source is accepted.
+
+Fresh coverage48892549945 independently reviewed:192/192 tests,422 candidate
+source hashes and24 raw artifact hashes, pinned5.049 native LCOV matches
+987/990 lines99.70%. [Source-bound review](reports/PHASE4_FIXED_COVERAGE_48892549945.md).
+Fresh toggle inventory retained separately; no transfer of old directed hits
+or full coverage gate acceptance. No hardware or physical setting changed.
+
+Latest: final-hardware100M refresh48866091242 at7c75db9e is independently
+accepted:20 distinct5M shards, zero divergences, actual XML/logs and identical
+source/tool identities checked; current combined worktree inputs match.
+[Bound receipt](reports/phase4_fixed_lockstep_100m_48866091242.json).
+Do not repeat on unchanged inputs. Fresh coverage48892549945 continues.
+Physical qualification remainsd14ee188/current hardware7c75db9e; no extra GDS
+or RTL change. Old queue statuses below retain their date/source scope.
+
+
+## Combined RX/BITSYNC physical qualification — December 11
+
+This worktree's hardware remains7c75db9e. Official GDS48824673378 (all four
+jobs), extracted timing48864969178,22-protocol48864973874 and28-showcase
+48864979614 all pass on its exact netlist/source. Both replay aggregates were
+independently checked against raw XML/receipts and209 showcase software hashes.
+The accepted integrated physical manifest now binds these four receipts.
+Strict verify_integrated_candidate and repo_audit pass; unchanged physical
+settings, official workflow and D-185/D-196 signoff policy. Functional slow
+setup reserve+1.104056ns; fast hold+0.129576353315ns; GDS8270s; instance AREA
+1198260um² including filler. No SDF or silicon evidence.
+
+This qualifies the combined physical candidate; it is not a freeze selection
+or completion of Phase4.100M refresh48866091242 and fresh coverage48868361169
+target unchanged7c75db9e. I2C research continues in the separate RX-only
+`fix/rx-phase-reset-current` worktree; controller48869010860 and first-NACK
+48869622598 are active. Its old-source receipts must not be relabelled after
+adopting BITSYNC; a matching cold-wire prerequisite chain is still needed.
+Do not merge away either worktree or launch another hardening just for docs.
+Older run statuses below retain historical scope.
+
+
+## Active combined-fix qualification branch
+
+This worktree is `fix/bs-flag-current` at `/tmp/tripwire-bs-flag-current`.
+The primary `/home/younix/protocol-emulator-asic` worktree remains on
+`fix/rx-phase-reset-current` for source-stable I2C research; do not confuse them.
+The BITSYNC flag fix is now adopted here: `s_due` excludes pending `f6`.
+It is the only hardware delta from the measured RX-only setup failure.
+Fresh full/lean suites pass 78/72 functions on each Icarus and OSS Verilator;
+742 helper tests pass. Read [adoption evidence](reports/PHASE4_BS_FLAG_ADOPTION.md).
+Own formal CI now runs the native flag safety/covers/real controls on `src/`.
+Official workflow jobs, physical config, constraints and qualification manifest
+are unchanged. A fresh official cloud GDS is required, not yet accepted.
+
+Full-source proof/coverage receipts below remain scoped to their older inputs.
+The changed BS file invalidates matching source-bound chains until actual
+refresh; do not rewrite receipt hashes or call aggregate formal CI green.
+Native L1-only deadline/followup inputs are unchanged. No gate ticked.
+
+## Latest checked results — December 11

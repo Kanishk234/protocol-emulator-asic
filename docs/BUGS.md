@@ -1314,3 +1314,16 @@ reports sort ERROR. Added asserted no-terminal/no-STOP-marker history before
 second-wire completion, ordered STOP markers and exact terminal state. No new
 assumption or oracle removal; complete450-clock debug still passes. Fresh cloud
 validation required; not a reset-reachable chip defect or accepted induction.
+
+
+### Qualified-branch history preserved during consolidation
+
+### December 11: current-source P27 flag correction adopted on candidate branch
+
+The reproduced STUFF_N15 pending flag/abort vs stuffing defect is corrected
+on `fix/bs-flag-current` by excluding f6 from s_due. Full-only width/order
+regression now runs by default; full78/lean72 pass on both simulators.
+Native pending-decision proof/covers and two actual mutation failures were
+previously established on identical candidate RTL; fresh src-bound proof
+is added to own CI. See reports/PHASE4_BS_FLAG_ADOPTION.md. Physical and
+whole-source integration acceptance remain separate and pending.

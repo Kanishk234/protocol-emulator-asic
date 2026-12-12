@@ -3228,3 +3228,90 @@ matching-source whole-read witness/BMC reviews execute successfully against raw
 cloud artifacts. Qualified BS checkpointa48d2bc0 is already published; no source
 or physical changes there. Latest whole-transaction controls remain pending;
 new terminal-history proof run will be published with this checkpoint.
+
+
+### Qualified-branch history preserved during consolidation
+
+## 2026-12-11: adopt confirmed BITSYNC fix on isolated qualification branch
+
+Created fix/bs-flag-current worktree from effdb1c4. Only hardware delta is
+!f6 in generic s_due, the previously reproduced P27 STUFF_N15 flag defect.
+Adopted RTL exactly matches the isolated tested candidate. Added full-only
+flag regression to default pin suite; lean does not count disabled features.
+Fresh Icarus/OSS Verilator full78/lean72 all pass (300 function results),
+and742 helpers pass. Initial Verilator invocation found system5.020 below
+cocotb minimum; reran explicitly with OSS Verilator, preserving system Icarus
+first on PATH. Own formal workflow now checks adopted native flag source and
+retains its proof/covers/control outputs. No official job/config/SDC changes.
+
+Next: publish branch for official cloud hardening, inspect actual setup and
+routing results, and refresh affected whole-source proof/coverage chains.
+Primary RX-only worktree continues I2C service-window induction research.
+No gate ticked; combined source remains unqualified. Never treat isolated
+L1 component proofs as the missing wire/memory composition.
+
+
+### Combined RX/BITSYNC candidate physically qualified under unchanged policy
+
+Independent review accepts22-protocol48864973874 and28-showcase48864979614
+against raw XML/receipts, same official7c75db9e/netlist/four-model/TT Icarus13/
+sigrok identity and209 matching showcase software hashes. Together with official
+GDS48824673378 all-four success and read-only timing48864969178, updated this
+combined-source worktree's strict integrated manifest only. Physical36 inputs
+match exactly; setup reserve+1.104056ns/fast hold+0.129576353315ns,8270s GDS,
+AREA1198260um² including filler. Historical manifest and signoff settings intact.
+Strict verify and repo_audit PASS (sources/workflows/docs/generated/vendor).
+No RTL change, new hardening, freeze claim or Phase4 box ticked.
+
+100M/coverage refresh remains queued/running on7c75db9e. I2C controller and
+native first-NACK cloud proofs continue on the separate RX research branch;
+final combined hardware still needs a refreshed matching wire prerequisite
+chain. Next: inspect current proof/campaign results, preserve both worktrees,
+and adopt combined-source evidence only with its bound source identities.
+
+
+### Matching combined-hardware100M refresh independently accepted
+
+48866091242 at7c75db9e completes20 distinct5M-clock seeded workloads,100M
+compared clocks/zero divergences. Independently reaggregated every XML/log/
+receipt and source/tool identity, compared cloud aggregate and current candidate
+input inventory. No source changed; old100M receipt remains historical, new
+receipt records actual fixed hardware. Existing lockstep exit item now has its
+fixed-candidate refresh; no fourth Phase4 gate ticked. Do not restart unchanged
+campaign. Coverage48892549945 continues; I2C composition work stays on the
+separate RX research branch. No RTL/physical/config changes or new hardening.
+
+Fresh coverage48892549945 independently reviewed on the exact combined-fix
+inputs:192/192 tests,987/990 lines99.70%,422 source/24 raw artifact hashes and
+matching pinned5.049 reaggregation. Retained fresh native toggle denominators;
+full coverage/matrix gate remains open. No RTL/config/GDS rerun. Phase4 stays3/9.
+
+## December12: revalidate directed fixed-source coverage
+
+Accepted95-case directed48939293933 and superseding host2-case48940158186
+against exact candidate source hashes, native IDs, XML/raw/witness hashes and
+historical orchestration sources. Rechecked unchanged native lean-TX PDR inputs
+and actual logs/status/VCDs; source and reset-state explanations remain distinct
+from exercised counters. Host/lane/pad-owner component-zero reviews complete;
+full138/lean48/chip1446 directions unresolved. Wider matrix/full coverage gate
+open. Phase4 remains3/9; no checklist box newly ticked. Copied reproducible
+reviewer and compact receipts, no RTL/firmware/config/physical change. Physical
+qualification and100M/line baselines retained. Research full read/STOP witness
+belongs to separate RX-only source and is not accepted here. Next close remaining
+coverage/matrix and program proofs before final freeze selection.
+
+## December12: review consolidated Phase4 tree
+
+Merged research1553d1f5 and qualifieda48d2bc0 in an isolated checkout. Resolved
+six documentation conflicts, preserving both histories and every existing
+checklist acceptance. Only RTL difference is the already-qualified !f6 BITSYNC
+fix; official workflow jobs and physical configuration match both parents.
+The qualified integrated physical manifest and default BS regression/formal
+checks are adopted from the qualified parent. No new hardware experiment or
+GDS request. Main unchanged. Proof receipts retain source scope; source-bound
+refresh remains required after adopting changed BS RTL. Validation pending.
+
+Consolidation validation: strict repo_audit PASS (all36 qualified physical inputs,
+official workflow jobs, source lists, docs links, generated files and vendor
+packages); all873 helpers PASS13.46s. Source matches the qualified BS parent
+exactly; no new GDS is required for this verification/documentation merge.

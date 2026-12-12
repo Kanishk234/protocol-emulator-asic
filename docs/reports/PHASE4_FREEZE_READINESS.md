@@ -96,6 +96,13 @@ flags remain false. Read [the latest handoff](../HANDOFF.md). Older paragraphs
 below are historical checkpoints, including superseded run-status statements.
 
 
+
+### Qualified-branch history preserved during consolidation
+
+December12: refreshed fixed-source directed coverage completes host/lane/pad-owner
+zero accounting; full138/lean48/chip1446 remain unresolved. Full matrix/program
+proof gates remain open. No physical change or fourth Phase4 gate acceptance.
+
 Current candidate note (December 10): `fix/rx-phase-reset-current` contains the
 RX event/sample fix, with source-bound native regressions and framing proofs.
 Cloud GDS 48714772345 is running; the fixed RTL is not yet qualified. A separate

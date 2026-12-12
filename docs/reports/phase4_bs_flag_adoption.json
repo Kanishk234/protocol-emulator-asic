@@ -1,0 +1,64 @@
+{
+  "source_sha256": {
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+    "test_internal/pin/Makefile": "bc029ad63c7cbf97c471960fe5960ee21516871266f6c07e8558677d8241de03",
+    "test_internal/pin/test_pin_bs_flag_boundary.py": "834cbb04e1bd1383e032c42d32a0e6a37c62d47689a781c885aa02995cbe6978"
+  },
+  "simulations": {
+    "icarus-full0": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/bs-adoption/icarus-0.log",
+      "log_sha256": "bd359a6986da7211e6dbd1a46101965ac2d6648aea4e633d85eddc0667cb6c97"
+    },
+    "icarus-full1": {
+      "tests": 78,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/bs-adoption/icarus-1.log",
+      "log_sha256": "5dba4fe96c762990d89b82b5c82d93691fa27e6255d09baaeef3aa6e81c443e3"
+    },
+    "verilator-full0": {
+      "tests": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/bs-adoption/verilator-0.log",
+      "log_sha256": "99d96babaf3939de011cd457e307b5afe5c1b4a85526beb82c73a24299d1384d"
+    },
+    "verilator-full1": {
+      "tests": 78,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/bs-adoption/verilator-1.log",
+      "log_sha256": "146b88754af37ef42c9b5e54364ce11f3c60f0ad8fbd9289b753836c273982eb"
+    }
+  },
+  "scope": "Adopted current-source RX+BITSYNC flag fix; full six flag-width tests plus prior pin suite. Lean suite excludes full-only flag tests. Source exactly matches earlier isolated candidate; existing candidate proof remains scoped to identical BS functional text, fresh adopted-source proof runs in cloud. No physical qualification or Phase4 gate completion.",
+  "phase4_gate_complete": false
+}

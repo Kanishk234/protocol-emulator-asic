@@ -230,7 +230,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
 
     // P23: a stuff bit is due after STUFF_N equal bits (of STUFF_LVL, if set)
     wire        lvl_ok   = !stuff_lvl[1] || (rl == stuff_lvl[0]);
-    wire        s_due    = (stuff_n != 4'd0) && (rc == stuff_n) && lvl_ok && (stuff_on || post);
+    wire        s_due    = !f6 && (stuff_n != 4'd0) && (rc == stuff_n) && lvl_ok && (stuff_on || post);
     wire        run_eq   = (bit_in == rl);
     wire        s_err    = fbit && s_due && run_eq && !dlf;
     wire        s_bit    = fbit && s_due && !run_eq;

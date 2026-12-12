@@ -85,6 +85,13 @@ write/page-wrap research48826202694 is running in cloud. No new gate closes and 
 [handoff](../HANDOFF.md) supersedes older run-status text below.
 
 
+
+### Qualified-branch history preserved during consolidation
+
+December12: refreshed fixed-source directed coverage completes host/lane/pad-owner
+zero accounting; full138/lean48/chip1446 remain unresolved. Full matrix/program
+proof gates remain open. No physical change or fourth Phase4 gate acceptance.
+
 **In progress, December 10, 2026. Three of nine documented exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). These retain their source scope;

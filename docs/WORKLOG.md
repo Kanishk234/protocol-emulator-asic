@@ -3555,3 +3555,50 @@ review worktree's next publication will also be fast-forwarded into primary.
 Refreshed the Phase4 checklist's stale December11 candidate note: exact-netlist
 replays, fixed-source100M and fresh coverage are accepted qualification evidence
 now, not pending. Checklist boxes remain3/9 and link the new proof-gate map.
+
+## December12: accept30 exercised directions and strengthen whole-transaction induction
+
+Independently accepted targeted49013040430 after exact parent/evidence/source/
+tool/native-key review:12/12 cases across both simulators and FULL settings,
+422 baseline inputs identical, historical overlay and runner Git objects bound,
+all artifact/XML/witness hashes checked, exact Verilator5.049. Fifteen newly
+exercised directions per component reduce full133->118 and lean31->16. Native
+source/proof explanations are not hit credit; no raw counters/denominators or
+chip wildcard/per-instance coverage are rewritten. Chip1446/matrix still open.
+
+Accepted refreshed complete-read bounded package49010610683: actual wire/native
+memory/STOP/drained-idle decoder,450-clock BMC and four exact semantic FAIL/VCD
+controls on71bd43c7. Induction remains failed on observer/native prefetch-count
+provenance. This does not establish unbounded/general I2C.
+
+Added separate complete read/write induction with pure asserted native RPC/count,
+wire-sample and completion history. Original native/compiled graph, protocol
+assertions and assumption set are retained; base/induction depth64 instead32.
+Two preservation tests and eight actual fixed/paused native replays pass. No
+parallel PDR graph change or restart. New cloud success still required.
+
+PDR write finished failure; raw artifact inspection hit GitHub core API quota,
+reset19:31:42UTC. Recorded reset once rather than repeatedly polling; continue
+independent local work and make no failure classification/acceptance without
+logs. Phase4 remains3/9, current hardware unchanged, no new GDS requested.
+
+
+After the documented quota reset, downloaded both49010610866 PDR artifacts and
+verified actual TIMEOUT receipts at2400 seconds against saved log hashes. Neither
+is accepted as PASS or a real counterexample; no unchanged rerun. Failure record
+committed with original source/config/input identities. GitHub access restored.
+Final validation:892 helpers PASS11.69s, strict repo_audit PASS, eight native
+fixed/paused complete-transaction/address-branch replays PASS, graph/oracle/
+assumption-preservation tests PASS, git diff --check PASS. New induction changes
+only added assertions and depth64; physical sources/policy and official jobs
+remain byte-identical. Next inspect actual source-bound history proof results.
+
+Condensed HANDOFF's current top section and explicitly marked all earlier
+checkpoint sections historical, so stale pending/running statements do not
+override current accepted results/timeouts. All historical records preserved.
+
+Final strengthened history also checks native framer/sample-pipeline/echo state
+and untouched NACK/STOP observer history, preserving the original graph and
+assumptions. All eight fixed/paused/non-read replays still pass. Final full892
+helper suite PASS10.68s; strict audit and diff checks pass. New jobs will attempt
+complete-transaction unbounded induction, not repeat the timed-out PDR graphs.

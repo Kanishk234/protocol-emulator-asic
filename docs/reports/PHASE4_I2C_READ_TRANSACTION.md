@@ -66,3 +66,12 @@ blocked STOP delivery each produce real FAIL/VCD. The reviewer checks their
 exact single mutations and unchanged native files/task config against the
 passing450-clock baseline. This completes bounded cold-transaction evidence on
 that historical RX-only source; it is not unbounded or qualified-BS acceptance.
+
+## Refreshed bounded package after address-scope fix
+
+49010610683 on71bd43c7 now has independently accepted complete read/STOP cover,
+450-clock reset BMC and all four exact actual design FAIL/VCD controls. Source,
+raw snapshots/log/status, decoded wire/native memory/STOP/idle, task settings and
+all control mutations are verified. Its receipt is
+phase4_i2c_read_transaction_finite_49010610683.json. Induction still fails on
+read-count provenance and is not accepted; this is a bounded transaction package.

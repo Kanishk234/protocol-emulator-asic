@@ -1,4 +1,114 @@
-# TRIPWIRE handoff — December 12, 2026
+# TRIPWIRE handoff — December12, current checkpoint
+
+## Current state
+
+Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
+**fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all
+verification work. Primary workspace is now on this branch; ignored evidence
+and the pre-existing untracked tt link are preserved. Scoped commits/pushes
+were authorized for this session; future sessions must check their authorization.
+
+Read [the proof-gate work map](reports/PHASE4_PROOF_GATE_MAP.md). L5b is the
+only OPEN dedicated program-proof gate; reaction/isolation is already checked.
+Coverage/matrix, same-head CI/Basys3 build, final freeze GDS/AREA, release/tag
+and frozen Pages/viewer remain separate open items. No board test is required
+here. Optional Hardcaml and expanded CAN remain approved-deferred.
+
+## Proof status and immediate next step
+
+- Qualified-source native first-controller48948411856 and next-command
+  48948411948 have independent unbounded acceptance within their cold scopes.
+- Full cold two-byte read/STOP49010610683 has an independently accepted
+  450-clock BMC, decoded wire/native SRAM/STOP/idle witness and four actual
+  FAIL/VCD controls on71bd43c7. Its plain induction still fails on observer
+  count provenance (native RPC304 with total_reads0); no unbounded claim.
+- Complete cold A0/07/A5 write/page-wrap/STOP49005430154 has independently
+  accepted650-clock BMC, decoded complete witness and all three exact controls
+  on e7e81178. No unbounded/generic-write claim.
+- Both complete-graph ABC PDR49010610866 trials TIMEOUT at2400 seconds.
+  Raw logs/timeout/config/source records are retained; neither is PASS or an
+  accepted real counterexample. Do not repeat unchanged attempts.
+- New **transaction-history** induction retains the complete original graph,
+  native/compiled sources, protocol assertions and assumptions. Only asserted
+  RPC/request-count, wire-sample and completion history is added, with depth64.
+  Eight actual fixed/paused/address-branch replays and preservation tests pass.
+  It still needs cloud success and independent acceptance. Read
+  reports/PHASE4_I2C_TRANSACTION_HISTORY.md; inspect that workflow next.
+
+Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
+400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
+Both aggregate compiler composition flags remain false. UART/SPI have scoped
+conditional evidence; final source/image/premise/compiler audit remains.
+Old conditional-prefix CI guards reject the changed BS source; refresh or
+prove reviewed supersession, never bypass source checks or suppress failures.
+
+## Coverage and matrix
+
+All12 targeted native cases49013040430 pass both simulators/FULL settings;
+independent review verifies422 identical baseline inputs, exact overlay/Git
+bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
+Fifteen newly exercised zero directions per component are accepted. Remaining:
+**full-pin118, lean-pin16, chip1446**. Original denominators/counters stay intact;
+no chip/per-instance wildcard credit is transferred. Line coverage987/990.
+Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
+
+Protocol matrix remains open, including1MHz arbitration and SPI target maximum-
+rate reconciliation. PERIOD50 cannot be substituted into the existing arbitration
+image: all eight unchanged model loss/recovery tests fail. Negative probe is
+recorded; this is not a newly established RTL defect or a requirement waiver.
+
+## Hardware and working rules
+
+Qualified physical source remains7c75db9e: official GDS48824673378, extracted
+signoff48864969178, exact-netlist protocols22/22 and showcases28/28, accepted
+fixed-source100M48866091242. Preserve the qualification manifest and reviewed
+SRAM/Magic policy. No new RTL/config change or GDS request in this checkpoint.
+These results do not by themselves select/accept the final freeze revision.
+
+Use project .venv; append OSS bin to PATH. Heavy solvers/sims/GDS stay in cloud.
+The read scope smoke explicitly installs distribution Icarus12; OSS Icarus14
+rejects forward declarations in the instrumented fixture, so that failure was
+a frontend mismatch. Qualified gate replay still requires matching TT Icarus13
+and the exact artifact/PDK/model inputs, validated before use.
+
+No local solver/watcher was launched. Important ignored data stays in primary
+build/cloud-* and build/transaction-history-smoke/. GitHub API quota was
+exhausted until19:31:42UTC and is restored; avoid rapid repeated polling.
+/tmp/tripwire-bs-flag-current remains the preserved a48d2bc0 evidence snapshot;
+/tmp/tripwire-pin-remaining-candidate is exact7c75db9e with the known test overlay.
+The detached merge-review worktree remains available; no unexplained files removed.
+
+## Earlier checkpoint history — historical, superseded by current state above
+
+
+## Latest accepted results and next complete-transaction proof attempt
+
+Targeted coverage49013040430 passes12/12 across FULL0/FULL1 and both simulators.
+Independent exact-identity review accepts15 additional exercised directions per
+component: full133->118, lean31->16. All422 baseline inputs and pinned5.049 tool
+match; overlay/orchestration, raw hashes, XML/witnesses and parent reviews are
+revalidated. No denominators/source explanations changed and no chip transfer;
+chip1446 and protocol matrix remain open. Read the source-bound receipt
+reports/phase4_pin_remaining_review_49013040430.json.
+
+Read49010610683 has a fully accepted refreshed bounded package: decoded complete
+read/STOP,450-clock BMC and all four actual FAIL/VCD controls. Its unbounded
+induction remains failed; source-bound receipt preserves the exact71bd43c7 scope.
+
+Separate transaction-history induction adds asserted native RPC/request-count,
+wire-sample and completion provenance, retaining every original oracle and
+assumption and increasing induction depth32->64. Eight native fixed/paused
+replays pass, including legal non-read branches and terminal tails. This is an
+attempt on COMPLETE cold read/write graphs, not another first-byte lemma.
+Read reports/PHASE4_I2C_TRANSACTION_HISTORY.md. No proof accepted until actual
+cloud success/review; parallel PDR graphs are unchanged.
+
+After GitHub quota reset, both PDR49010610866 artifacts were downloaded:
+read/write each TIMEOUT at2400 seconds, no proof or accepted real counterexample.
+Raw timeout receipts/log hashes are checked and committed as a failure record.
+No unchanged PDR rerun. New asserted-history induction is the next attempt.
+GitHub access is restored; no artifact-inspection block remains.
+Phase4 remains3/9; no hardware, physical policy or official workflow changes.
 
 ## Proof-gate layout and workspace
 

@@ -29,3 +29,13 @@ OSS Icarus14, which rejects declaration-after-use in the instrumented fixture
 and native copies. Local system Icarus12 passes all three address branches and
 both intended negative controls. No qualified RTL or formal graph is changed
 to address this frontend compatibility failure.
+
+## Actual first trial outcome
+
+Both jobs49010610866 on71bd43c7 exhausted2400-second budgets. Their raw timeout
+receipts and matching log hashes are independently checked and recorded in
+phase4_i2c_transaction_pdr_timeouts_49010610866.json. Neither is a proof or an
+accepted real counterexample; partial engine progress is not gate acceptance.
+No unchanged rerun is requested. The next experiment adds asserted native
+request/observer history for complete-transaction induction, keeping all
+original functional oracles and assumptions. See PHASE4_I2C_TRANSACTION_HISTORY.md.

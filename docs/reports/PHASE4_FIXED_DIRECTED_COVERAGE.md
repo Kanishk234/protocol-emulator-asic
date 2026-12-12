@@ -15,8 +15,8 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1299 | 41 | 133 |
-| Lean pin unit | 1395 | 558 | 806 | 31 |
+| Full pin unit | 1473 | 1314 | 41 | 118 |
+| Lean pin unit | 1395 | 573 | 806 | 16 |
 | Chip native groups | 3800 | 1565 | 789 | 1446 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
@@ -48,3 +48,19 @@ state directions after reset/update. Only exact component aliases are classified
 there is no chip wildcard or per-instance transfer. Four reviewer guard tests
 check bounds, direction, hierarchy, full/lean separation and changed-source
 refusal. Remaining dynamic gaps are133 full-pin,31 lean-pin and1446 chip.
+
+## Newly exercised native paths
+
+[49013040430](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49013040430)
+passes all12 targeted cases across both FULL settings and both native simulators.
+The [independent review](phase4_pin_remaining_review_49013040430.json) revalidates
+all accepted parent evidence,422 unchanged candidate inputs, the explicit new
+test overlay/orchestration Git objects, exact XML/witness inventories, all raw
+artifact hashes and baseline-identical Verilator5.049. Exact native identities
+show15 newly exercised formerly-zero directions per component: SAMPLE collision,
+odd fractional residue, upper shift-register bits and one pending-argument bit.
+
+The table now includes those actual hits:118 full-pin and16 lean-pin unresolved.
+Original denominators, source/proof explanations and raw counters are unchanged.
+No source/proof point is contradicted; no chip or per-instance wildcard credit
+is transferred. Chip1446 and wider functional-matrix obligations remain open.

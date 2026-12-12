@@ -40,3 +40,12 @@ Original denominators and earlier counters remain intact. Existing accepted
 source explanations must not conflict with newly observed hits. No wildcard
 per-instance or chip-hit transfer is permitted. Until that review, remaining
 counts stay133 full-pin,31 lean-pin and1446 chip. No new physical run is needed.
+
+## Cloud acceptance
+
+All four jobs of49013040430 pass:12 exact cases, no failures/skips. The independent
+review verifies matching422-input baseline inventory, actual historical overlay/
+runner Git objects, raw hashes, XML cases, functional witnesses and exact pinned
+5.049 counter identities. It accepts15 newly exercised directions per component,
+leaving118 full-pin and16 lean-pin unresolved. No chip credit is inferred.
+Read phase4_pin_remaining_review_49013040430.json for exact native identities.

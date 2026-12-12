@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 from formal_channels import ROOT,sha
+from formal_i2c_native_inputs import context_inputs,check_direct_graph
 from formal_i2c_controller_response import prepare as controller
 from formal_i2c_first_ack import generate
 from formal_i2c_prefix_composition import replace_once
@@ -167,11 +168,12 @@ def main(stage='all',prepare_only=False):
         'scripts/formal_i2c_controller_response.py','scripts/formal_i2c_first_ack.py',
         'scripts/formal_task_checkpoint.py','scripts/formal_task_runtime.py',
         '.github/workflows/i2c-native-controller.yaml','docs/reports/phase4_i2c_cold_interface.json'}
-    for n,h in parent['source_sha256'].items():
-        if sha(ROOT/n)!=h:raise ValueError('Changed native-controller prerequisite: '+n)
+    context = context_inputs(parent)
+    names.update(context['bound_input_paths'])
     before={n:sha(ROOT/n) for n in sorted(names)}
     native=out/'native';image,_=prepare(native)
-    provenance=dict(ci_run=os.environ.get('GITHUB_RUN_ID'),source_revision=os.environ.get('GITHUB_SHA'))
+    check_direct_graph(native,context)
+    provenance=dict(ci_run=os.environ.get('GITHUB_RUN_ID'),source_revision=os.environ.get('GITHUB_SHA'),source_context=context)
     (out/'inputs.json').write_text(json.dumps(dict(source_sha256=before,stage=stage,accepted=False,**provenance),indent=2)+'\n')
     if prepare_only:
         print('Actual compiled L1/SRAM/controller-wire graph prepared; no acceptance')

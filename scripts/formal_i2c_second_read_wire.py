@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 from formal_channels import ROOT, sha
+from formal_i2c_native_inputs import context_inputs, check_direct_graph
 from formal_i2c_next_read_command import prepare as next_command
 from formal_i2c_prefix_composition import replace_once
 from formal_task_checkpoint import run_checkpoint
@@ -183,13 +184,13 @@ def main(stage='all', prepare_only=False):
         'scripts/formal_i2c_first_ack.py', 'scripts/formal_task_checkpoint.py',
         'scripts/formal_task_runtime.py', '.github/workflows/i2c-second-read-wire.yaml',
         'docs/reports/phase4_i2c_cold_interface.json'}
-    for n, digest in parent['source_sha256'].items():
-        if sha(ROOT/n) != digest:
-            raise ValueError('Changed cold-wire prerequisite: '+n)
+    context = context_inputs(parent)
+    names.update(context['bound_input_paths'])
     before = {n: sha(ROOT/n) for n in sorted(names)}
     native = out/'native'
     image, _ = prepare(native)
-    provenance = dict(ci_run=os.environ.get('GITHUB_RUN_ID'), source_revision=os.environ.get('GITHUB_SHA'))
+    check_direct_graph(native, context)
+    provenance = dict(ci_run=os.environ.get('GITHUB_RUN_ID'), source_revision=os.environ.get('GITHUB_SHA'), source_context=context)
     (out/'inputs.json').write_text(json.dumps(dict(source_sha256=before, stage=stage,
         accepted=False, **provenance), indent=2)+'\n')
     if prepare_only:

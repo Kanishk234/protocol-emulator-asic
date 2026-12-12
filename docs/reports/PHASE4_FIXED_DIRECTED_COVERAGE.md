@@ -1,0 +1,36 @@
+# Fresh fixed-hardware directed coverage
+
+All groups run the exact combined-fix7c75db9e hardware with the same pinned
+Verilator5.049 as the fresh baseline. [48939293933](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48939293933)
+passes95 existing directed tests. [48940158186](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48940158186)
+refreshes only host with both existing readback/transaction tests; the five
+other passing groups are retained. Latest per-group inventories total96 tests.
+No failures or skips. [Six-group review](phase4_fixed_directed_review_48939293933.json)
+and [superseding host review](phase4_fixed_host_review_48940158186.json) check
+all candidate source hashes, exact native identities, historical orchestration
+Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
+
+| Group | Original zero directions | Newly exercised | Source/fixture/proof explanations | Unresolved |
+|---|---:|---:|---:|---:|
+| Host | 694 | 422 | 272 | 0 |
+| Lane | 677 | 672 | 5 | 0 |
+| Pad owner | 17 | 1 | 16 | 0 |
+| Full pin unit | 1473 | 1299 | 36 | 138 |
+| Lean pin unit | 1395 | 558 | 789 | 48 |
+| Chip native groups | 3800 | 1565 | 789 | 1446 |
+
+The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
+re-executes mask/encoding/fixture checks on the fresh baseline. Its explanations
+are not new hits. The final directed review also revalidates the existing native
+lean-TX reset-qualified PDR receipt, all unchanged proof inputs and raw logs/
+witnesses/statuses. This explains94 state directions in the exact component
+and exact corresponding chip aggregate groups. The chip source mapping uses
+checked FULL/cache/reset wiring and exact metadata aliases, not inferred
+per-instance hits. No duplicate credit is given to exercised/source/proof points;
+observations contradicting a proposed constant explanation are rejected.
+
+Original counters and denominators remain intact. Native wildcard groups and
+initialization limits remain. The older directed-counter totals are not imported.
+Fresh line coverage remains987/990 (99.70%); these are separate checks. The wider
+functional matrix, full/lean dynamic remainder and chip review stay open. No
+complete Phase4 coverage gate or fourth exit item is accepted.

@@ -1,5 +1,10 @@
 # TRIPWIRE claims and evidence
 
+December12: [fresh directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
+closes host/lane/pad-owner component-zero accounting on the fixed candidate;
+full138/lean48/chip1446 remain unresolved. [Complete finite cold read/STOP](reports/PHASE4_I2C_READ_TRANSACTION.md)
+is independently decoded, with no unbounded I2C or whole L5b claim. Phase4 stays3/9.
+
 December11: combined-fix [100M refresh](reports/PHASE4_FIXED_LOCKSTEP_100M.md)
 and [fresh line baseline](reports/PHASE4_FIXED_COVERAGE_48892549945.md) are
 independently reviewed. [Conditional controller composition](reports/PHASE4_I2C_CONTROLLER_COMPOSITION.md)

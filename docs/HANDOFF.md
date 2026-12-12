@@ -1,4 +1,50 @@
-# TRIPWIRE handoff — December 11, 2026
+# TRIPWIRE handoff — December 12, 2026
+
+Current checkpoint — December 12. Phase4 is **3/9**; no additional exit gate
+is claimed. Hardware remains combined RX/BITSYNC7c75db9e, qualified on
+`fix/bs-flag-current` (published9c514c62 before this documentation refresh).
+Official GDS/precheck/gl_test/viewer48824673378, extracted timing48864969178,
+exact-netlist protocols22/22 and showcases28/28 pass under unchanged policy.
+Final-candidate100M48866091242 and fresh192-test/99.70%-line coverage48892549945
+are independently accepted. No new RTL/config/GDS change in this session.
+
+Fresh directed runs48939293933 and host-only48940158186 are independently
+reviewed against exact candidate inputs and native counter identities. Latest
+per-group inventories total96 tests. Host, lane and pad-owner baseline-zero
+reviews are complete in their component scopes. Remaining unresolved directions:
+full-pin138, lean-pin48, chip1446. The unchanged native lean-TX PDR result and
+raw logs/witnesses were revalidated and mapped to exact aggregate identities;
+source/proof explanations are not exercised hits or per-instance wildcard
+coverage. The full coverage gate and wider protocol matrix remain open,
+including 1MHz arbitration and native/qualified SPI maximum-rate reconciliation.
+Read [the fresh review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md).
+
+I2C now has an independently decoded **complete finite cold two-byte read**:
+START/A1/address ACK/FF/controller ACK/FF/controller NACK/STOP,14 native SRAM
+returns, STOP multicast to actual L1 and guard, both lanes idle and all inputs
+drained. Cloud cover48941623281 on8cac8fbd passes; [finite review](reports/PHASE4_I2C_READ_TRANSACTION.md)
+checks actual wires, native producer sequence, tokens, SRAM and final state.
+It is not unbounded I2C acceptance. Its digital schedule and proved EVENT
+low-timestamp projection remain explicit; initial SRAM is FF/read-only.
+
+Native48940941165 passes reset diagnostic/covers/controls but induction ERROR
+retains halted RB0/RPC300 history and then fails the expected completed RPC304.
+Its witness converter also errors; it is not accepted. Added asserted native
+opcode/fetch-position and completed-routine history in81920de2. Current research
+publication903161e2 includes that correction and the whole-transaction decoder;
+fresh cloud stages remain required. Composition audit48940941206 passed the
+preceding exact context; its receipt was regenerated for this correction.
+
+Full L5b/compiler agreement still needs later/general reads, actual writes,
+warm/repeated transactions and recovery composition. The other open gates are
+full coverage/matrix, selected-revision CI/Basys3 build, official freeze GDS<6h
+with AREA, freeze tag/release and frozen Pages/viewer. No board/silicon evidence.
+Research branch is `fix/rx-phase-reset-current`; main8d2a95c3 still lacks both
+fixes. Preserve both worktrees and unexplained `tt`. Root research repo-audit
+continues to reject its old physical manifest; use the separately qualified BS
+checkpoint for physical acceptance. Do not transfer RX-only proofs to BS silently.
+
+## Earlier December11 checkpoint notes (historical)
 
 Current checked checkpoint (December 11): Phase 4 remains **3/9**. Combined
 RX/BITSYNC hardware `7c75db9e` has passing official GDS/precheck/gl_test/viewer,

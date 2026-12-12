@@ -1,5 +1,12 @@
 # Phase 4: verification and freeze
 
+December12: refreshed fixed-source coverage accounts for all host/lane/pad-owner
+component zeros; full-pin138, lean48 and chip1446 directions remain unresolved.
+[Fresh review](../reports/PHASE4_FIXED_DIRECTED_COVERAGE.md). Complete finite cold read/STOP witness48941623281
+is independently decoded through fourteen SRAM returns and drained idle;
+unbounded program proof remains open. No RTL/config/physical change.
+Phase4 stays3/9; the older status paragraphs below retain source/date scope.
+
 Current checked checkpoint (December 11): Phase 4 remains **3/9**. Combined
 RX/BITSYNC hardware `7c75db9e` has passing official GDS/precheck/gl_test/viewer,
 extracted timing, and independently reviewed exact-netlist protocols22/22 and

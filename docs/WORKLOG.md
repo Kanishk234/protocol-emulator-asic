@@ -3141,3 +3141,54 @@ after first publication, preserving all assumptions/oracles. Fresh cloud checks
 required. Updated composition binding. Full872 helper checks pass8.28s; strict
 BS repo-audit and whitespace checks pass; qualified branch9c514c62 published
 with accepted100M/coverage receipts and no source/physical delta.
+
+## December12: fresh component coverage closure and complete finite read/STOP integration
+
+Published483f378c directed runner and native consumed-direction history fix.
+Fresh48939293933 passes95 existing directed cases on exact7c75db9e/pinned5.049.
+Added missing host transaction module and launched only host48940158186,2/2PASS;
+other five completed groups retained. Independently checked all candidate input
+hashes, exact native counter inventories, source-bound orchestration Git objects,
+raw artifact hashes, exact XML cases and emitted source witnesses. Final host,
+lane and pad-owner zero-accounting scopes are complete. Fresh unresolved full138,
+lean48 and chip1446 remain after checked source rules and unchanged native lean
+PDR reuse (raw logs/status/VCD and proof inputs rechecked). No original counters
+rewritten, historical directed hits transferred or per-instance wildcard claim.
+The broader coverage/matrix exit gate is still open, including1MHz arbitration
+and native/qualified SPI maximum-rate reconciliation.
+
+Implemented real second-byte wire/NACK integration, then extended the same graph
+through STOP delivery to both native L1 and guard and drained idle. First attempt
+48939667381 used an invalid command/ACK-fall schedule; retained unreachable cover
+and failed diagnostic, stopped remaining invalid-baseline controls. Corrected
+external timing without RTL/firmware changes.450-clock local Icarus debug graph
+now passes every assertion,14SRAM reads,FF/FF,ACK/NACK,STOP and both lanes idle.
+Cloud48941623281 at8cac8fbd cover PASS. Independent transaction decoder checks
+historical Git/config/log/status/snapshot/VCD identities, exact wire bits/events,
+real producer sequences and heads/takes, TX commands, fourteen SRAM returns,
+STOP multicast and final pointer2/cacheFF/idle state. Eight corrupted evidence
+variants are refused. This is finite-only acceptance; no unbounded/L5b gate tick.
+
+Native48940941165 reset diagnostic/covers/controls pass but induction ERROR
+starts halted RB0/RPC300, then fails completedRPC304; converter sort error also
+retained. Added systematic opcode/fetch-position and completed-routine asserted
+history, preserving all premises/oracles. No native RTL or physical config change.
+Refreshed five-bank composition context; preceding exact audit48940941206PASS.
+Source/decoder publication903161e2 launched fresh checks. Full873 helper tests
+pass15.11s before the latest assertion refinement; focused13checks and complete
+debug graph also pass. Expensive jobs stay in cloud; only short frontend/debug/
+review work runs locally. Superseded general checks and invalid-baseline control
+run cancelled, preserving current dedicated proof/coverage evidence.
+
+Phase4 remains3/9; no exit item newly ticked. Required next work is accepted
+complete transaction safety, real write/warm/repeated/error-recovery integration,
+full compiler reconciliation and remaining dynamic toggle/matrix gaps. Physical
+candidate remains qualified; final freeze revision/CI/Basys3/GDS/tag/release/
+viewer still required. Main remains8d2a95c3; research and qualified BS branches
+are distinct. Preserve unexplainedtt and ignored raw artifacts.
+
+Final local check:873 helper tests PASS12.84s on the latest sources; root docs
+links and whitespace pass. Qualified BS full repo-audit PASS including strict
+physical inputs, official workflows, source lists, generated files and vendor
+packages. Complete finite read witness reaches STOP at observer367 and drained
+idle392; native ACK-to-next-command latency4. All8 decoder corruptions refused.

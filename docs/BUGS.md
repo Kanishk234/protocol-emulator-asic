@@ -1274,3 +1274,33 @@ only the address reply reserves O0 before first publication. Added asserted
 zero f/pending, no O1 reservation, and no O0 reservation after first publication
 until controller completion. These are proof obligations, not new assumptions.
 No RTL/firmware/oracle/timing change; fresh cloud validation required.
+
+#### Read suffix invented retained direction/routine history (December12)
+
+Native48929132484 and next-command48929132496 induction replay the consumed
+address direction: port_last3 is invented as1 during the data interval, then
+native L1 takes a duplicate1 as NACK. Reset diagnostics/covers/controls pass.
+Retain asserted post-direction acknowledgement and no-new-input history until
+the real controller response; no new assumption or RTL change.
+
+Native48939293801 induction skips routine work through an invented entry return;
+48940941165 retains RB0/RPC300 until done instead of completed RPC304. Both
+also encounter a witness-converter sort error after emitting VCD; neither is
+accepted. Added asserted entry-return299, register progress, actual opcode/RPC
+mapping and completed-routine history. Corrected duplicate observer declarations
+and explicit stage0 begin/end to remove immediate-assert dangling-else ambiguity
+between SV frontends. Actual450-clock complete read/STOP debug graph passes all
+assertions; fresh cloud checks remain required. No RTL/firmware/oracle weakening.
+
+#### Second read driver omitted its first data-launch fall (December12)
+
+48939667381 cover is unreachable and reset diagnostic fails: first controller
+ACK falls before native next TX command delivery; the driver then supplies a
+rise without the command's first launch fall. FF wire bits still look correct,
+but echo framing suppresses the later NACK. Corrected master schedule to hold
+ACK through command delivery plus four clocks, then release SDA three clocks
+into the next low phase. Native400kHz/1MHz domain has ample interval; no hardware
+change. Current graph continues through NACK, STOP multicast and drained idle.
+Cloud48941623281 cover PASS and independently decoded full transaction; no
+unbounded acceptance. Earlier failing controls were stopped after baseline
+failure and are not accepted as design controls.

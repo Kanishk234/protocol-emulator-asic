@@ -1,0 +1,47 @@
+name: i2c-admission-controls
+on:
+  push:
+    branches: [fix/rx-phase-reset-current, fix/bs-flag-current]
+    paths:
+      - scripts/formal_i2c_admission_controls.py
+      - .github/workflows/i2c-admission-controls.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  admission-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Reject wrong TX and SRAM expectations
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_i2c_admission_controls.py
+      - name: Retain exact inputs, diagnostics and solver evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: i2c-admission-controls
+          path: build/formal_i2c_admission_controls/
+          if-no-files-found: error

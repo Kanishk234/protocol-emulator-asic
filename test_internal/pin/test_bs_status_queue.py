@@ -27,3 +27,7 @@ async def test_refusal_then_sync_behind_blocked_producer(dut):
     await tb.until(380)
     assert [(tag, value) for _, tag, value in tb.loads] == [(EVENT, 0xC001)] * 3 + [(EVENT, 0x9001)]
     assert not any(row["late"] or row["ovr"] for row in tb.log)
+    # Reset clears the retained status word after both events have drained.
+    tb.pokes[385] = {"rst_n": 0}
+    await tb.until(388)
+    assert not tb.log[-1]["valid"]

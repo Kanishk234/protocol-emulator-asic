@@ -1,0 +1,70 @@
+name: phase4-spi-rate
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - test_internal/chip/test_spi_rate_boundary.py
+      - .github/workflows/phase4-spi-rate.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  spi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        simulator: [icarus, verilator]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: '7c75db9e36ae4ebc82633bd25b990f7ed64a2b21'
+          path: candidate
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-2026-06-29
+      - name: Install pinned OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          curl -sfL -o /tmp/ocs.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-06-29/oss-cad-suite-linux-x64-20260629.tgz
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Install distribution Icarus
+        if: matrix.simulator == 'icarus'
+        run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
+          sudo apt-get install -y iverilog
+
+
+      - name: Check READ and FAST_READ at 32 clocks per half-period
+        env:
+          SIM: ${{ matrix.simulator }}
+        run: |
+          set -o pipefail
+          sudo apt-get update
+          sudo apt-get install -y sigrok-cli
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/spi-rate
+          cp test_internal/chip/test_spi_rate_boundary.py candidate/test_internal/chip/
+          git -C candidate rev-parse HEAD > build/spi-rate/candidate.txt
+          sha256sum candidate/src/*.{v,vh} candidate/test_internal/chip/{Makefile,tb_chip.v,chiplib.py,test_spi_flash.py,test_spi_rate_boundary.py} candidate/programs/spi_target_flash.trw candidate/tools/protomodels/spi*.py > build/spi-rate/inputs.sha256
+          make -C candidate/test_internal/chip SIM="$SIM" COCOTB_TEST_MODULES=test_spi_rate_boundary \
+            COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/build/spi-rate/results.xml" 2>&1 | tee build/spi-rate/run.log
+          mv candidate/test_internal/chip/spi_memory_*_half32_delay*.vcd build/spi-rate/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: spi-rate-${{ matrix.simulator }}
+          path: build/spi-rate/
+          if-no-files-found: error

@@ -37,6 +37,13 @@ jobs:
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/formal_bs_status_exclusion.py
+      - name: Independently accept exact BITSYNC proof artifact
+        run: |
+          source .venv/bin/activate
+          export PYTHONPATH=scripts:scripts/ci
+          python scripts/ci/phase4_bs_status_exclusion_accept.py \
+            --artifacts build/formal_bs_status_exclusion \
+            --output build/formal_bs_status_exclusion/acceptance.json
       - name: Retain exact status proof evidence
         if: always()
         uses: actions/upload-artifact@v7

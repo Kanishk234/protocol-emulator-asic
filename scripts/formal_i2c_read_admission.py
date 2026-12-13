@@ -13,19 +13,24 @@ from formal_task_checkpoint import run_checkpoint
 
 BOUNDARY = """
     reg admission_checked=0;
+    reg entry_requested=0;
     always @(posedge clk) begin
         admission_checked <= second_command_done;
+        if(!active || !controller_done) entry_requested <= 0;
+        else if(running && memory_en) begin
+            assert(!memory_we);
+            if(!entry_requested) assert(memory_addr==2);
+            entry_requested <= 1;
+        end
         if(active && second_command_done && !admission_checked) begin
             assert(raw_scl && !raw_sda && !target_low && !target_oe);
             assert(guard_level && guard_oe && !guard_take);
             assert(native_oe && observed_frame==0 && observed_tx==30'h08700ff0);
             assert(lane_state==6 && available==0);
-            assert(memory_debug_state==7 && memory_debug_rpc==304);
             assert(memory_debug_regs==64'h000000ff00ff0001);
-            assert(memory_debug_flags==8 && memory_pipeline==4);
-            // Native service remains live at the handoff. The first request
-            // for the next prefetch is already visible on this edge.
-            assert(memory_en && !memory_we && memory_addr==2);
+            // SRAM rotation and TX admission are separate. Record whether
+            // the entry read has occurred instead of fixing their order.
+            assert(running && !memory_we);
         end
     end
 """
@@ -93,6 +98,17 @@ def main(prepare_only=False):
         "proof.sby", fixed, "reachable", out / "reachable", "PASS", "smtbmc z3",
         timeout_seconds=900,
     )
+    diagnostic_source = out / "diagnostic-source"
+    shutil.copytree(fixed, diagnostic_source, dirs_exist_ok=True)
+    config = diagnostic_source / "proof.sby"
+    bounded = replace_once(config.read_text(), "proof: mode prove\nproof: depth 32",
+                           "proof: mode bmc\nproof: depth 260")
+    config.write_text(replace_once(bounded, "proof: read -formal -sv -I.",
+                                   "proof: read -formal -sv -DTRW_FIRST_ADDRESS_WITNESS -I."))
+    diagnostic = run_checkpoint(
+        "proof.sby", diagnostic_source, "safety", out / "diagnostic", "PASS", "smtbmc z3",
+        timeout_seconds=900,
+    )
     safety = run_checkpoint(
         "proof.sby", native, "safety", out / "safety", "PASS", "smtbmc z3",
         timeout_seconds=1800, require_induction=True,
@@ -100,7 +116,7 @@ def main(prepare_only=False):
     if hashes != {path: sha(ROOT / path) for path in hashes}:
         raise ValueError("Read admission inputs changed")
     result.write_text(json.dumps(dict(
-        **inputs, cover=cover, safety=safety, phase4_gate_complete=False,
+        **inputs, cover=cover, diagnostic=diagnostic, safety=safety, phase4_gate_complete=False,
         scope="Cold second-read entry state only. Independent acceptance is required.",
     ), indent=2) + "\n")
 

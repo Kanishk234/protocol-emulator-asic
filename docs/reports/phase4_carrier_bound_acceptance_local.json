@@ -1,0 +1,48 @@
+{
+  "accepted": true,
+  "phase4_gate_complete": false,
+  "execution_environment": "local WSL; rerun in maintained formal CI remains required on freeze revision",
+  "source_sha256": {
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "scripts/formal_full_carrier_bound.py": "db835dd1341b51ddc853ce84429fabf77bdfb35f1fee4bfa6c60e0745dfd6929"
+  },
+  "result_sha256": "50ad14e8dae2f1c34666d18f4f600921923f10592ecb4d4003f559aa7d038d14",
+  "proof_log_sha256": "3f1f5faa1c4a5b26b2eb131635b7b185e2d91523c83932efe0cf733bfa952d14",
+  "control_log_sha256": "0201a996b61e248ec48b914b3091d7cfc73772b93bee217dced054a5744469e6",
+  "control_vcd_sha256": "00a32a78abd381b23d6b3a90787e5e5c371599d20a9689c13c022c39e2a5710c",
+  "regenerated_graph_sha256": {
+    "proof.sby": "4d2d65b936ea11f5b64783aad0c5a33a3b93411cbffe5373542f7aa959d0456d",
+    "service.sv": "9bab26c11620ceaafdd8ce984d37502050effb519777749834fabafe6a6c3a52",
+    "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "trw_pin_tx.v": "a854d038bbf8df9ea9c0919a5916449073a42cd701d9601c18e5f04bba1de856"
+  },
+  "native_mapping": {
+    "full_tx_instance": "tb_pin.u_unit.u_tx",
+    "FULL": 1,
+    "FRAC": 8,
+    "timer": "ct[24:0]",
+    "cached_predicate": "carrier_active == |carrier[23:9]",
+    "cfg_field_bits": "TRW_PC_CARRIER[23:0] == cfg[231:208]",
+    "exact_cfg_unit_fixture_sources": [
+      "src/trw_pin_cfg.v",
+      "src/trw_pin_unit.v",
+      "test_internal/pin/tb_pin.v",
+      "test_internal/pin/Makefile",
+      "src/trw_defs.vh"
+    ]
+  },
+  "property": "after synchronous reset, native 25-bit carrier timer ct[24] is always zero",
+  "engine": "abc pdr",
+  "tool_versions": {
+    "yosys": "Yosys 0.66+179 (git sha1 e74db6dea, Release, Clang /usr/bin/clang++ 18.1.8)",
+    "sby": "SBY v0.66-4-gd3e72d2",
+    "abc": "UC Berkeley, ABC 1.01 (compiled Jun 29 2026 05:18:09)"
+  },
+  "assumptions": [
+    "synchronous reset",
+    "coherent native cached carrier predicate; carrier otherwise arbitrary each clock"
+  ],
+  "scope": "Native full pin TX range invariant plus exact source wiring review. The receipt alone makes no raw coverage-counter change and transfers no chip-wide credit.",
+  "reviewer_sha256": "0110f01dd03d091a0d6afbd4273638cc38e2b8df78a8acf46d9c20cfb690e1e6"
+}

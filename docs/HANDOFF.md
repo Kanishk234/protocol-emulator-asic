@@ -18,17 +18,30 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published verification checkpoint is e5170198 on fix/bs-flag-current.
+Latest published checkpoint is f45ad188 on fix/bs-flag-current. A new local
+source-bound proof proves the FULL=1 TX carrier timer `ct[24]` stays zero
+under the actual cached P-G25 predicate; an independently regenerated graph,
+PDR log and reset mutation are checked. Exact raw-counter mapping explains
+two full-pin directions (17->15), with zero new hits; chip remains1367, lean0.
+The proof/mapping workflow is in local commits4f66e1bc/d745de88 but is not
+published yet; its cloud workflow has not run. Latest f45ad188 routine CI has test49144931019,
+docs49144931024 and lint49144931114 SUCCESS; unit49144931035, formal49144931077,
+phase4-functional49144931044 and repo-audit49144930983 remain queued.
+Warm-positive ABC49141224975 remains in progress. Wrong-readback recovery
+49140072091 failed only because its witness-sufficiency check hit its local
+3600s timeout after reaching frame897; the fault is known at frame1081, so this
+is no accepted/failed witness result. A measured-budget retry is prepared at
+9000s per replay phase, 330-minute cloud job. The GitHub API is intermittent.
 Corrected native status run49144281243 and its exact-snapshot independent
 acceptance prove only the
 three-source `st_third` exclusion; the coverage mapping receipt explains two
-full-pin and two U0-chip zero directions, with no new hits. Full-pin/chip
-unresolved totals are17/1367; lean remains0. Integrated verifier49143012576
+full-pin and two U0-chip zero directions, with no new hits. After the new
+carrier explanation full-pin/chip unresolved totals are15/1367; lean remains0.
+Integrated verifier49143012576
 passed PDR but its acceptance step failed because `sby` was absent from that
 step's PATH; the fix is published and corrected rerun49144281243 passed. Extended
 warm I2C ABC proof49141224975 remains active
-with its unchanged1500-frame positive graph and18000-second budget. Warm fault
-witness recovery49140072091 is still in native replay. Two-source exclusion
+with its unchanged1500-frame positive graph and18000-second budget. Two-source exclusion
 attempt49140793157 remains a real counterexample (`st_second` can overlap),
 not a chip bug finding. No RTL/GDS/FPGA work was started. The untracked root
 `tt` entry is preserved.

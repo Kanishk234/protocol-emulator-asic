@@ -4062,3 +4062,37 @@ Status PDR49141912651 completed PASS. I independently regenerated its native gra
 The49143012576 failure log is now available: the proof step passed; the read-only acceptance step raised `FileNotFoundError: sby` because it omitted `PATH="$PATH:$HOME/oss-cad-suite/bin"`. Fixed and published that workflow environment as4cc755bc; corrected rerun49144281243 is queued. This does not invalidate the independently reviewed49141912651 artifact, whose acceptance was run with the pinned tool path. At latest API check, extended warm ABC49141224975 and direct-AIG warm witness recovery49140072091 remain in progress. No exit gate ticked; next inspect corrected acceptance and continue warm I2C results.
 
 Corrected status workflow49144281243 is green end-to-end: PDR and independent artifact acceptance passed. Downloaded the artifact, reran the independent reviewer locally against its exact source snapshot, and confirmed its acceptance JSON matches the workflow-produced file byte-for-byte. Re-ran exact full-pin/U0-chip counter mapping against unchanged7c75db9e coverage artifacts; same result, full19->17 and chip1369->1367 with zero hits. Published the run491442 receipt/mapping and updated Phase4 status docs. No exit gate ticked. At last query warm ABC49141224975 and warm witness replay49140072091 still ran; current routine CI for e5170198 was queued. Next inspect their actual conclusions/artifacts and continue I2C composition and remaining coverage review.
+# 2026-12-13 UTC — Full pin carrier timer coverage bound
+
+Proved the native FULL=1 TX invariant `ct[24]==0` after synchronous reset
+using unbounded ABC PDR under `carrier_active == |carrier[23:9]`, the exact
+P-G25 predicate. The carrier value was allowed to vary arbitrarily each clock.
+A deliberate reset mutation produced a real FAIL/VCD. An independent checker
+regenerated the graph, checked the solver log/status/control and verified
+native cfg/unit/fixture wiring. Exact raw baseline and directed counters from
+48892549945/48939293933 show both `ct[24]` directions remain zero in
+`tb_pin.u_unit.u_tx`; full-pin unresolved drops17->15, with zero new hits.
+No chip credit transfers (chip1367), no counter/denominator changes and no
+Phase4 gate tick. Evidence is in PHASE4_CARRIER_BOUND.md and its two compact
+receipts. This was a local proof; a focused cloud workflow is prepared but has
+not run. The proof/CI group is committed locally as4f66e1bc. The measured
+I2C recovery-budget and independent-reviewer group is committed locally as
+d745de88. Eight targeted recovery-review tests pass; `repo_audit.py` and
+`git diff --check` pass. No RTL, FPGA, GDS or physical change. The untracked
+`tt` entry is preserved.
+
+Cloud status recovered during this session. Warm positive ABC49141224975 is
+still in progress on its unchanged all-byte graph. Recovery49140072091 ended
+without a control result: the exact AIG witness-sufficiency check timed out at
+3600s after progress through frame897, short of the known fault at frame1081.
+The checker did not refute the witness. Increased only the recovery phase
+budgets to9000s and the job window to330minutes, and added independent
+acceptance to the retry. Latest f45ad188 routine CI: test/docs/lint SUCCESS;
+unit/formal/phase4-functional/repo-audit still queued. The carrier proof remains
+local pending publication/cloud reproduction. No Phase4 exit box ticked.
+
+Next: push the two reviewed local commits, obtain their cloud artifacts, then
+inspect the still-running warm positive. If the
+positive times out, continue with boundary-checked staged proof decomposition,
+not an unchanged retry. L5b and overall coverage/matrix remain open; Phase4
+remains3/9.

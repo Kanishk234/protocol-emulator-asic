@@ -1,0 +1,53 @@
+{
+  "proof_acceptance_sha256": "9a752e65e761f700427475d22f48357c65572fd37f70366d3ac26df8c684f83e",
+  "proof_sources": {
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "scripts/formal_full_carrier_bound.py": "db835dd1341b51ddc853ce84429fabf77bdfb35f1fee4bfa6c60e0745dfd6929"
+  },
+  "coverage_candidate_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "baseline_ci_run": "48892549945",
+  "directed_ci_run": "48939293933",
+  "baseline_dat_sha256": "67444fde01e781913f616a45d1466fdf7623c9d4a17e8c6ee6919844aaf962ca",
+  "directed_dat_sha256": "acf89d5a8bf91a4349546484c9c6e905802d325f0a6f0fbc4fdf1ae6a5b19af2",
+  "matching_native_boundary_sources": {
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "test_internal/pin/Makefile": "bc029ad63c7cbf97c471960fe5960ee21516871266f6c07e8558677d8241de03",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997"
+  },
+  "explained_full_pin_directions": [
+    {
+      "f": "src/trw_pin_tx.v",
+      "h": "tb_pin.u_unit.u_tx",
+      "l": "150",
+      "n": "17",
+      "page": "v_toggle/trw_pin_tx__F1_U1",
+      "t": "toggle",
+      "o": "ct[24]:0->1"
+    },
+    {
+      "f": "src/trw_pin_tx.v",
+      "h": "tb_pin.u_unit.u_tx",
+      "l": "150",
+      "n": "17",
+      "page": "v_toggle/trw_pin_tx__F1_U1",
+      "t": "toggle",
+      "o": "ct[24]:1->0"
+    }
+  ],
+  "baseline_and_directed_hits": {
+    "ct[24]:0->1": 0,
+    "ct[24]:1->0": 0
+  },
+  "full_pin_unresolved_before": 17,
+  "full_pin_unresolved_after": 15,
+  "chip_unresolved_unchanged": 1367,
+  "newly_exercised": 0,
+  "raw_counters_modified": false,
+  "reviewer_sha256": "3e1bf9c8f07ee39c60fba1716b3c03600533b574253ac21b04b779a50b3d6818",
+  "phase4_gate_complete": false,
+  "scope": "Exact FULL=1 U0 TX component hierarchy only. The unbounded native TX invariant under the coherent P-G25 carrier predicate explains two original zero directions. No hit is added and no chip hierarchy credit is transferred; functional coverage and Phase4 remain open."
+}

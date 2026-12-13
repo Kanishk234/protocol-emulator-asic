@@ -39,8 +39,13 @@ complete Phase4 coverage gate or fourth exit item is accepted.
 
 The [native status-source PDR](PHASE4_BS_STATUS_EXCLUSION.md) and exact mapping
 receipt explain two additional full-pin and two U0-chip zero directions for
-`st_third`, with no new counter hits. Current accepted unresolved totals are
-17 full-pin,0 lean-pin and1367 chip. The two-source `st_second` exclusion is
+`st_third`, with no new counter hits. A subsequent [native carrier timer PDR]
+(PHASE4_CARRIER_BOUND.md) proves `ct[24]` zero under the coherent P-G25
+predicate; exact raw counters confirm its two full-pin directions remain
+zero. The local source-bound review moves full-pin unresolved from17 to15;
+chip remains1367 and lean0, with no new hits or denominator changes. The
+carrier proof awaits its first cloud workflow run. The two-source
+`st_second` exclusion is
 false under arbitrary static configuration (run49140793157 counterexample),
 so that signal remains dynamic/unresolved. The overall coverage and matrix
 gates remain open.

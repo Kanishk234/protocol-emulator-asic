@@ -1,5 +1,17 @@
 # Native warm repeated-START stored-data readback
 
+## Latest cloud status — December13
+
+Extended same-graph all-byte ABC positive49141224975 remains in progress at
+the latest query; no theorem or timeout is reported yet. Wrong-readback
+witness recovery49140072091 failed because its first witness-sufficiency replay
+hit a3600-second script timeout after checking assertions through frame897.
+The known violating frame is1081. This is not evidence against the witness,
+and no actual warm native FAIL/VCD was produced. A new recovery revision keeps
+the saved model, witness, constraints and RTL unchanged while allowing9000s per
+replay phase and330 minutes for the complete cloud job; independent acceptance
+runs after successful replay. Neither retry nor positive result is accepted yet.
+
 This integration now runs the actual program through a persisted-memory
 sequence, rather than stopping after an initial FF read:
 

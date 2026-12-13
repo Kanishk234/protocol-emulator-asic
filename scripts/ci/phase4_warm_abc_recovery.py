@@ -1,9 +1,11 @@
 """Replay the preserved warm ABC fault witness with pinned smtbmc."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from formal_channels import ROOT,sha
@@ -32,8 +34,15 @@ def verify_original(artifacts,scratch):
         '.github/workflows/i2c-warm-abc.yaml'}
     if set(inputs['source_sha256'])!=expected or inputs['source_context']!=context:
         raise ValueError('Different warm ABC source inventory/context')
-    if any(sha(ROOT/n)!=digest for n,digest in inputs['source_sha256'].items()):
-        raise ValueError('Warm ABC source changed')
+    revision=inputs['source_revision']
+    for name,digest in inputs['source_sha256'].items():
+        try:
+            historical=subprocess.run(['git','show',revision+':'+name],cwd=ROOT,
+                check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).stdout
+        except subprocess.CalledProcessError as exc:
+            raise ValueError('Cannot retrieve original warm ABC source: '+name) from exc
+        if hashlib.sha256(historical).hexdigest()!=digest:
+            raise ValueError('Original warm ABC source does not match its recorded revision: '+name)
     native=scratch/'native';prepare(native)
     p=native/'service.sv'
     p.write_text(replace_once(p.read_text(),

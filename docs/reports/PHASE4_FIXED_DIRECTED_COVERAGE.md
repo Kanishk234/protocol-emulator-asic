@@ -44,11 +44,21 @@ receipt explain two additional full-pin and two U0-chip zero directions for
 predicate; exact raw counters confirm its two full-pin directions remain
 zero. The local source-bound review moves full-pin unresolved from17 to15;
 chip remains1367 and lean0, with no new hits or denominator changes. The
-carrier proof awaits its first cloud workflow run. The two-source
+carrier proof and independent review passed in cloud run49147319059. The two-source
 `st_second` exclusion is
 false under arbitrary static configuration (run49140793157 counterexample),
 so that signal remains dynamic/unresolved. The overall coverage and matrix
 gates remain open.
+
+The [exact remaining inventory](phase4_full_pin_remaining_inventory.json)
+reconciles the 19-point parent with the accepted `st_third` and `ct[24]`
+explanations and confirms the other 15 directions are still zero in both raw
+counter sets. All are in the full-unit BITSYNC status logic. Four directions
+belong to the equivalent `st_second` and `st_clash` expressions. The retained
+collision witness is a starting point for a native test of those expressions.
+The remaining eleven belong to `st_d`, `st_second_data` and `st_wait_data`.
+Their review also needs to account for whether the collision reaches the status
+queue or is dropped under backpressure. This inventory gives no new credit.
 
 ## Additional exact component identity review
 

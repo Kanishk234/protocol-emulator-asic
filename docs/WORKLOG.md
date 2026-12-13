@@ -4356,3 +4356,14 @@ within their respective scopes. The remaining 52 jobs were queued during
 review. The wider protocol matrix and full-pin/chip toggle gaps remain open.
 Phase 4 stays 3/9. Next: review subsequent matrix artifacts and the separate
 native I2C admission result when available.
+
+Coverage and I2C follow-up. Reconciled all 15 unresolved full-pin directions
+against the two raw counter sets and accepted parent receipts. They are all
+BITSYNC status signals. No coverage points were reclassified. The old matrix
+49148399734 was canceled without artifacts. The newer matrix still has eight
+passing jobs and 52 queued. I2C admission49171425416 passed its cover and
+32-clock base case. The induction trace showed the entry read preceding TX
+admission, and trace reporting ended in a solver sort error. Revised the
+boundary to observe entry reads separately from TX admission and added a
+260-clock reset-reachable diagnostic. The follow-up still needs cloud results
+and does not prove the later SRAM pipeline or end-to-end I2C. Phase 4 stays 3/9.

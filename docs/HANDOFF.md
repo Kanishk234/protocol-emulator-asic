@@ -22,11 +22,13 @@ attempting induction at step 17. Write passed the depth-64 base case and
 was attempting induction at step 15. Neither returned a full proof or
 counterexample. The proof map names the next composition boundary.
 
-The candidate `i2c-read-admission` workflow checks the second TX admission
-with the continuation's SCL and native SRAM service. The retained full read
-witness shows a live SRAM request at this edge. Local graph preparation
-passed. Cloud cover and induction still need review before using any of
-these assertions as premises for the rest of the read.
+I2C read admission49171425416 reached its cover and passed the 32-clock base
+case. Induction found a trace with the entry SRAM request preceding TX
+admission, followed by an SMT sort error during trace reporting. The original
+boundary fixed their order from one witness. The follow-up keeps native
+service active and checks the first request's address and read direction
+independently of TX admission. It also adds a reset-reachable 260-clock
+diagnostic. No induction result has been accepted for either experiment.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all

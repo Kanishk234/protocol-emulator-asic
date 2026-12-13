@@ -1,0 +1,150 @@
+{
+  "candidate_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "parent_receipt_sha256": {
+    "phase4_bs_bound_review_49071933968.json": "0ace36c20615f29d92bccbe6f11441c34f52e6592a9d0d48561c1194e2d7d7cd",
+    "phase4_bs_status_coverage_review_49144281243.json": "0f83e762083ea6cfd00d9c32727dd344c0a62642f2d83a400aa88584e64e7dee",
+    "phase4_carrier_bound_coverage_review.json": "773ee189eae69df7b364d8c2421e34f7a9bb159f03dc5580af8082ba61347b3d"
+  },
+  "baseline_sha256": "67444fde01e781913f616a45d1466fdf7623c9d4a17e8c6ee6919844aaf962ca",
+  "directed_sha256": "acf89d5a8bf91a4349546484c9c6e905802d325f0a6f0fbc4fdf1ae6a5b19af2",
+  "remaining_native_points": [
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[0]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[0]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[14]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[14]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "414",
+      "n": "17",
+      "o": "st_second:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "414",
+      "n": "17",
+      "o": "st_second:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[14]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "418",
+      "n": "17",
+      "o": "st_wait_data[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "418",
+      "n": "17",
+      "o": "st_wait_data[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "430",
+      "n": "10",
+      "o": "st_clash:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "430",
+      "n": "10",
+      "o": "st_clash:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    }
+  ],
+  "newly_exercised": 0,
+  "newly_explained": 0,
+  "phase4_gate_complete": false
+}

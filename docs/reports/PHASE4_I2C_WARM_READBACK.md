@@ -56,10 +56,16 @@ probe compile omitted copied include files; it was not accepted. After supplying
 the unchanged native includes, the actual corrupted return is observed. This
 is a debug control, not a formal FAIL/VCD acceptance.
 
-The two new cloud tasks quantify all65536 pointer/data pairs at the internal
+The two cloud tasks49054413965 quantify all65536 pointer/data pairs at the internal
 schedule:1500-clock BMC, explicit completion by1490, and actual wrong-readback
 FAIL/VCD. Both solver budgets are7200 seconds, with140-minute job limits.
-Results and independent artifact acceptance remain required. Named-rate
+Both timed out at7200s: positive reached assumptions step513/1500; the
+wrong-readback control reached assertions step463. Exact regenerated graph,
+configuration and snapshots match the retained inputs; actual timeout receipts
+and logs are checked in [positive timeout](phase4_warm_timeout_bounded_49054413965.json)
+and [control timeout](phase4_warm_timeout_control_49054413965.json). Neither
+reached warm readback; no theorem or formal counterexample is accepted. Do
+not repeat these unchanged bit-level jobs. Named-rate
 profiles are prepared and debugged but not launched as symbolic proofs here.
 
 No warm/general or unbounded theorem, arbitrary queued/multiwrite/recovery
@@ -85,5 +91,25 @@ completed solver logs/status and checks the last bounded step for a positive
 result. A negative control must contain a warm native SRAM read of the actual
 previously stored address and its corrupted return on the next clock; an
 unrelated FAIL, cold read, correct return or missing prior store is rejected.
-Seven decoder/inventory regressions pass. This prepares review of the running
-cloud tasks; it does not accept a symbolic result before artifacts arrive.
+Thirteen decoder/inventory/timeout regressions pass. A separate timeout mode
+requires exact graph/config/snapshots and a real controlled termination receipt,
+records actual final solver progress and always writes accepted=false.
+
+## Actual native command windows and ACK setup
+
+[Eight finite cases](phase4_warm_command_window.json) add explicit checks of
+actual command takes before each response's raw SCL fall, ACK setup before
+the sampling rise and low hold through the entire ACK high phase. The same
+native warm graph uses pointer/data00/00,07/A5,82/04,FF/FF and shorter
+START/repeated-START holds13/30. All pass, including all existing data/SRAM/
+wire/guard/drained-idle assertions and34 calibrated warm periods per case.
+
+| Warm profile | Three ACK command leads before raw falls | ACK setup | Read-data command lead |
+|---|---:|---:|---:|
+|1MHz|18,20,18 clocks|22 clocks each, required3|47 clocks|
+|400kHz|53,55,53 clocks|62 clocks each, required5|122 clocks|
+
+Commands come from the actual compiled lanes/fabric/native SRAM path; no
+supplied response/take is introduced. These are four finite byte pairs per
+profile, with the cold initializer still accelerated. They do not establish
+general command-window premises or full-profile/unbounded L5b acceptance.

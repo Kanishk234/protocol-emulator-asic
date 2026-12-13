@@ -1377,3 +1377,29 @@ explicit endpoint/wire bridges and byte-identical native/ROM files;27 native
 replays at internal/1MHz/400kHz schedules pass. A deliberately corrupted SRAM
 return still gives actual DATA70A4/wireA4 and assertion failures. Formal warm
 BMC/control results remain pending.
+
+## December13 UTC — unsupported PERIOD50 arbitration firmware misses its own edge
+
+Symptom: the earlier all-eight-position PERIOD50 model trial fails; for loss
+bit1 only one SCL fall occurs and no ERR reply arrives. New source-bound
+diagnostic preserves unchanged firmware/model/peer and observes raw SCL rise149,
+then U1 WAIT_RISE arm160 with its previous synchronized SCL already high.
+The stream remains waiting through1600 clocks. PERIOD124 control arms170
+before rise171 and reports ERR1 after two falls. The per-bit routine contains
+26 instructions, each requiring a four-clock rotation before stalls, so this
+routine structure cannot sustain a50-clock bit period.
+
+Caught by the existing unchanged arbitration/recovery oracle, localized by
+scripts/ci/phase4_arbitration_wait_diagnostic.py; its regression also rejects
+contradictory synchronized-edge/stall/edge-count records. Not a new RTL defect
+or failure of the accepted500/124 settings. Status:1MHz firmware/matrix gap
+open. Needs a faster firmware path and actual timing/release/recovery validation;
+changing PERIOD or extending the wait horizon is insufficient.
+
+## December13 UTC — new warm timing helper omitted owned-output marker
+
+The first timing-helper rerun was correctly refused by fresh_output because
+the new runner had omitted inputs.json. The initial raw output was preserved,
+the helper now writes its source-bound input marker before running, and all
+eight cases were regenerated successfully. No stale report was accepted;
+the report is removed before a new attempt. No native hardware/proof change.

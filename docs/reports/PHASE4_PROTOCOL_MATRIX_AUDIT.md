@@ -85,3 +85,17 @@ that changing the parameter is insufficient to close the existing rate/error
 gap. Firmware timing and peer interaction require diagnosis, followed by model,
 both RTL simulators and matching qualified-netlist validation. The accepted
 PERIOD500/124 settings and their oracles are unchanged; no requirement is waived.
+
+The [new source-bound trace](phase4_arbitration_wait_diagnostic.json) localizes
+the loss-bit1 stall: raw SCL rises at149, then U1 arms WAIT_RISE at160 when
+its previous synchronized SCL is already high. It remains waiting with just
+one falling edge through the1600-clock diagnostic horizon. The accepted124
+control arms170 before rise171 and reports ERR1 after the second fall.
+Original all-eight-bit failure evidence remains separate and unchanged.
+
+The compiled `bit` routine contains26 instructions; ISA routine service is one
+instruction per four clocks before any stalls. This routine-per-bit structure
+cannot sustain a50-clock bit period. Closing1MHz arbitration needs a faster
+firmware path with actual measured bus timing, loss/release/recovery oracles,
+both RTL simulators and matching qualified replay. No RTL defect or physical
+change is established by this unsupported firmware parameter trial.

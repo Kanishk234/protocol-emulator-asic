@@ -62,9 +62,14 @@ the same mutable SRAM word stay live.27 native replays pass across nine
 byte pairs at internal, exact1MHz and400kHz warm schedules; raw SDA setup
 and high-phase transition assertions also pass. Wrong SRAM return yields
 actual native DATA70A4 and wireA4 instead ofA5 in the debug control.
-Cloud tasks will check all65536 pairs at the internal schedule with1500-clock
-BMC/completion-by1490 and a real formal readback fault control; both have
-7200-second budgets. No warm symbolic/unbounded acceptance yet. Read
+Cloud49054413965 checked all65536 pairs at the internal schedule with1500-clock
+BMC/completion-by1490 and a real formal readback fault control. Both TIMEOUT
+at7200s: positive last checks assumptions513, control assertions463. Exact
+regenerated native/config/snapshots and actual timeout log hashes are reviewed
+in phase4_warm_timeout_bounded_49054413965.json and
+phase4_warm_timeout_control_49054413965.json. Neither reaches warm readback;
+no theorem or formal fault witness is accepted. Do not repeat unchanged.
+Word-level generic comparison and Z3 history remain running. Read
 reports/PHASE4_I2C_WARM_READBACK.md.
 
 Prepared independent warm artifact reviewer checks complete source inventory,
@@ -73,6 +78,14 @@ the full bounded horizon. The fault decoder requires a native warm read of
 the previously stored word and its actual next-clock XOR1 return. Seven guards
 reject unrelated/cold/correct-return/no-store/discontinuous/stale evidence.
 No symbolic result accepted merely because this reviewer is ready.
+
+Eight additional native warm command-window cases now check actual command
+takes before response falls, ACK setup and hold throughout SCL-high, plus
+34 measured periods at exact1MHz/400kHz. With shorter START holds13/30,
+ACK command lead is18–20/53–55 clocks, ACK setup22/62 clocks, and read-data
+command lead47/122 clocks. All four byte pairs pass per profile. Cold prefix
+remains accelerated; this is finite native integration evidence, not general
+symbolic composition. Read phase4_warm_command_window.json.
 
 Eight additional source-bound native stress cases also pass at shorter warm
 START/repeated-START holds:13 clocks at1MHz and30 clocks at400kHz, preserving
@@ -117,6 +130,14 @@ Protocol matrix remains open, including1MHz arbitration and SPI target maximum-
 rate reconciliation. PERIOD50 cannot be substituted into the existing arbitration
 image: all eight unchanged model loss/recovery tests fail. Negative probe is
 recorded; this is not a newly established RTL defect or a requirement waiver.
+
+Independent-model trace now diagnoses the PERIOD50 stall at loss bit1:
+SCL rises149, U1 WAIT arms160 with synchronized SCL already high and stays
+waiting. PERIOD124 arms170 before rise171 and returns ERR1 correctly.
+The compiled bit routine has26 steps, at one step per four clocks, so this
+routine-per-bit structure cannot sustain50 clocks per bit. A faster firmware
+path and measured timing are needed; no hardware change is established.
+Read phase4_arbitration_wait_diagnostic.json and BUGS.md.
 
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.

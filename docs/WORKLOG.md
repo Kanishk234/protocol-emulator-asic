@@ -3841,3 +3841,42 @@ Word-level49060965106, warm49054413965 and Z3 history49059995479 were still
 running at the last API check; no new symbolic acceptance. Next: recover their
 actual artifacts, apply independent acceptance, and use measured solver/model
 data to choose any further representation or induction work. Phase4 stays3/9.
+
+## December13 UTC — warm timeout review, native timing windows and arbitration diagnosis
+
+Downloaded both actual49054413965 artifacts after their failed cloud steps.
+Both are controlled7200-second TIMEOUTs, not solver counterexamples or runner
+loss: bounded last checks assumptions513/1500, wrong-readback assertions463.
+Regenerated qualified native/compiled graph/config/source snapshots exactly,
+checked real timeout receipt/log hashes and recorded accepted=false reports.
+Neither reached warm readback. Added timeout reviewer guards; no unchanged
+warm retry and no theorem/control acceptance from these runs.
+
+Eight new native Icarus warm cases pass explicit actual-command-before-raw-fall,
+ACK setup and entire SCL-high hold assertions, alongside existing actual SRAM/
+wire/guard/drained-idle checks. Four pointer/data pairs at each named warm rate,
+shorter START/repeated-START holds13/30,20ns clock,34 measured periods each.
+At1MHz ACK commands lead raw response falls18/20/18 clocks, setup22 clocks
+(required3), data command lead47. At400kHz leads53/55/53, setup62(required5),
+data lead122. Cold initializer remains accelerated; these finite cases do
+not close general/full-profile symbolic composition or flip compiler flags.
+Source/snapshot/compile/run hashes recorded; raw outputs ignored. Initial
+helper omitted inputs.json; output guard correctly refused reuse. Preserved
+that initial raw directory, added owned input marker, regenerated all cases.
+
+Independent-model arbitration diagnosis localizes unsupported PERIOD50 loss-bit1
+stall: raw SCL rises149, U1 WAIT arms160 after synchronized high and remains
+waiting through1600. PERIOD124 control arms170 before rise171 and returns
+ERR1 after two falls. Compiled per-bit routine has26 instructions at one per
+four clocks before stalls, so this routine structure cannot sustain a50-clock
+bit period. Recorded firmware gap in BUGS/matrix; no RTL issue established.
+No firmware edits/oracle changes or physical rerun. A faster firmware path
+with measured timing and actual release/recovery is still needed.
+
+All951 helper tests PASS11.14s;37 diagnostic/current arbitration/normal/timing
+model tests PASS5.02s. Repo audit/diff checks PASS. No exit boxes ticked;
+Phase4 stays3/9, full97/lean0/chip1375 coverage/matrix still open.
+Remaining cloud comparisons49060965106(word-level generic) and49059995479
+(Z3 history) remain running. Next: independently review their actual models/
+logs/results before choosing a changed solver strategy; continue actual
+full-program timing/queued/recovery composition and firmware rate closure.

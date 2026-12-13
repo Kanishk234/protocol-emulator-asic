@@ -26,6 +26,17 @@ analog timing or a theorem about every possible program.
 | Compiler/report reconciliation | Maintained premise audit deliberately has native_wire_rx_composed=False and later_transaction_memory_composed=False | Check the actual slot/register/constants/ROM image, service/guard bounds, profiles and assumptions against tripc reports. Resolve mismatches as bugs. Flip neither flag without the missing accepted composition. |
 | Final source-bound acceptance | Independent acceptance tools check snapshots/logs/status/decoders/negative controls for existing scoped results | Bind all claimed theorems to the chosen hardware and compiled program inputs; review actual engine PASS, nonvacuous covers, required actual FAIL/VCD controls and explicit premises. Fresh conditional-prefix chain49044166729 is independently accepted on qualified BS source; refresh any subsequently affected chain. No historical hash substitution or timeout/error acceptance. |
 
+### BITSYNC status-event coverage probe (candidate only)
+
+The native arbitrary-static-configuration attempt49140793157 found a real
+step7 overlap of `st_second` and `st_clash` during readback while an external
+sync event competes. Therefore the proposed two-source exclusion is false in
+that harness and supplies no coverage explanation. It does not by itself show
+a chip bug or map any original zero counter. A follow-up narrows the candidate
+property to `st_third` (three simultaneous status sources); its result is
+pending. Preserve the counterexample and do not count it as exercised or
+explained coverage without a separate exact native test/counter/instance map.
+
 The current read induction scope smoke now passes in cloud on distribution
 Icarus. Its witness/450-clock BMC pass; induction fails on observer read-count
 provenance, with a saved state RPC304/read-count0. The older declaration-order

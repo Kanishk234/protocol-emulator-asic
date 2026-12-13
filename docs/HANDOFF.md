@@ -14,13 +14,17 @@ Coverage/matrix, same-head CI/Basys3 build, final freeze GDS/AREA, release/tag
 and frozen Pages/viewer remain separate open items. No board test is required
 here. Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is pending the extended warm-proof push on fix/bs-flag-current. Warm
-control recovery49140072091 remains in progress. BITSYNC status exclusion
-attempt49140502646 failed before the solver because the pinned OSS CAD download
-returned curl exit56; bounded download retries are added and rerun49140793157
-is queued. Prior accepted local regression:982 helper tests, source-bound warm
-failure review, local warm recovery provenance check, repo audit and diff
-check all pass. No GDS, RTL or FPGA work was started.
+Latest published checkpoint is e4b0ad8d on fix/bs-flag-current. Extended warm
+I2C ABC proof49141224975 is actively solving its unchanged1500-frame positive
+graph with an18000-second budget; no conclusion yet. Warm fault witness
+recovery49140072091 is still in its witness-check/native-replay step. The
+BITSYNC status attempt49140793157 completed with a real counterexample to the
+two-source exclusion: native readback and peer-sync events overlap and set
+st_second/st_clash at step7. This is not an RTL defect finding or coverage
+credit; arbitrary static configuration produced the trace. A narrowed
+three-source `st_third` exclusion follow-up is being prepared. Routine CI at
+e4b0ad8d is queued except lint, which passed. The untracked root `tt` entry is
+preserved. No GDS, RTL or FPGA work was started.
 
 ## Proof status and immediate next step
 

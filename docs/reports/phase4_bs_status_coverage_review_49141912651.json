@@ -1,0 +1,64 @@
+{
+  "proof_acceptance_sha256": "0e4bbf6bde6787099726a70e91969df21b4d7a11d7b205f91447785b8855239f",
+  "coverage_candidate_revision": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "coverage_ci_run": "48939293933",
+  "full_parent_sha256": "0ace36c20615f29d92bccbe6f11441c34f52e6592a9d0d48561c1194e2d7d7cd",
+  "chip_parent_sha256": "99b14e99d27d83427b9b7745bd64f89f58d3b5b1d3fff474727ce6adef130e00",
+  "chip_aggregate_parent_sha256": "847218d493664764e504f23ef04f94608e0628005245e2786bfbcca2d92674bb",
+  "baseline_receipt_sha256": "12535b1f22662bd5947623782fb00d969bc9ba8cd5256bc1aa261f0a2b0e0903",
+  "baseline_sha256": "eba74309e8a7e24549ea0028279ae7114b44b9067c9753333ba6c147d35430a0",
+  "directed_sha256": "0171276584904b6dc2c3f9d2874abfe133557f7e4b8909002237cf4f8f52232b",
+  "source_sha256": {
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848"
+  },
+  "reviewer_sha256": "de469a6676fa5293ab466bee10fea3946ed3afabdf7f360faa259a91d9a35413",
+  "newly_explained_full_pin": [
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    }
+  ],
+  "full_pin_unresolved": 17,
+  "newly_explained_chip": [
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    }
+  ],
+  "chip_unresolved": 1367,
+  "newly_exercised": 0,
+  "original_counters_changed": false,
+  "phase4_gate_complete": false,
+  "scope": "The accepted arbitrary-static-configuration native PDR bound proves st_third never asserts after reset. Exact FULL component hierarchy and U0 chip hierarchy are mapped; two transition directions per scope move from unresolved to proof-explained with zero new hits. No st_second exclusion, chip-wide theorem, or overall coverage/L5b closure."
+}

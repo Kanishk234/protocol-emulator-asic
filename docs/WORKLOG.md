@@ -4383,3 +4383,12 @@ four admission replays passed under system Icarus. Existing host_sel width
 warnings appeared at both lane instances. Cloud induction is pending.
 Phase 4 stays 3/9. Next check the induction trace and connect the proven
 entry states to the following wire and SRAM service interval.
+
+Parallel proof and coverage checkpoint. Added a reproducible four-alignment
+Icarus replay through the second byte, NACK and STOP. All four passed with
+14 reads. The two existing host_sel width warnings persisted. Added a blocked
+BITSYNC refusal and SYNC delivery case. An initial fixture used a one-clock
+release, corrected to sustained subscriber readiness. The final case passes
+Icarus. Cloud raw-counter review and admission induction are pending.
+Phase 4 remains 3/9. Next compare native status directions with the retained
+15-point inventory and inspect both admission runs.

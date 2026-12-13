@@ -1,6 +1,10 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
+The four cold SRAM alignments can be reproduced with
+`python scripts/ci/phase4_i2c_rotation_replay.py`. All four reached STOP
+and drained idle with 14 reads. The new BITSYNC status queue case passed
+Icarus. Review cloud counters before updating any coverage totals.
 
 The next admission experiment asserts the SRAM state for each rotation
 slot. Four finite native reset replays reached admission and completed the

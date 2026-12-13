@@ -4401,3 +4401,12 @@ the latest revision. Reviewed ten protocol jobs from49139185949 against
 58 model cases each. Both admission solvers were running. The dedicated
 status queue job was queued. Phase 4 stays 3/9. Next inspect admission
 results and compare the status counters with the retained inventory.
+
+Status queue49173594214 passed both simulators. Checked source hashes, XML
+and raw identities and credited six directions, leaving nine full-pin gaps.
+The follow-up reset case passes Icarus. Admission49172645184 passed cover
+and diagnostic, then induction failed with an invented checked marker and
+a solver sort error. Added an asserted ordering invariant. SPI model READ
+and FAST_READ from FE with four bytes failed at half31 phase2 and passed
+half32 in all four rotations. Added a cloud native half32 check. Phase 4
+remains 3/9. Next inspect the cloud induction, counters and SPI traces.

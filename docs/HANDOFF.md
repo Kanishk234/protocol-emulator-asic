@@ -1,6 +1,13 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
+
+Run 49173594214 adds six full-pin hits, leaving nine. See the
+[review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md). Admission 49172645184
+passed cover and reset diagnostic but induction started with a premature
+admission_checked marker and ended with a solver error. The new assertion
+requires the prior command acceptance. Follow-ups exercise status reset
+and SPI memory half-period 32. Earlier queue snapshots are historical.
 Ten completed protocol jobs from run 49139185949 now have a
 [partial review](reports/phase4_protocol_jobs_49139185949.json). Both
 simulators passed the same 68 RTL cases. The 1 MHz arbitration and SPI
@@ -228,7 +235,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin15, lean-pin0, chip1367**. Original denominators/counters stay intact;
+**full-pin9, lean-pin0, chip1367**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 

@@ -7,7 +7,7 @@ timing, and gate-level replay evidence. Freeze selection remains open.
 The first eight functional matrix jobs were independently reviewed. Lane,
 channel, full-pin and SRAM rotation account for 128 passing Icarus and
 Verilator test executions. Another 52 jobs were queued at the last check.
-The line result remains 987/990 (99.70%). The toggle review has 15 unresolved
+The line result remains 987/990 (99.70%). The toggle review has 9 unresolved
 full-pin and 1,367 chip directions. All lean component directions have been
 accounted for. The wider protocol matrix remains open.
 [Coverage review](../reports/PHASE4_FUNCTIONAL_COVERAGE.md)

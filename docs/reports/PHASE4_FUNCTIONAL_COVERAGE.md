@@ -25,7 +25,7 @@ I2C arbitration and timing, reset and host cases, and further lane, pin and
 chip cases. The [protocol audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) still lists
 1 MHz I2C controller arbitration and native SPI target maximum SCK as open.
 The [directed review](PHASE4_FIXED_DIRECTED_COVERAGE.md) separately tracks
-15 unresolved full-pin and 1,367 chip toggle directions in its latest
+9 unresolved full-pin and 1,367 chip toggle directions in its latest
 status-source and carrier review. These eight jobs did not collect new native
 toggle counters. The combined coverage exit item remains open.
 

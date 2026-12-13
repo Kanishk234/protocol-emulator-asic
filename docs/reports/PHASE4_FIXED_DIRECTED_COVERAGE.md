@@ -15,9 +15,9 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1321 | 55 | 97 |
+| Full pin unit | 1473 | 1399 | 65 | 9 |
 | Lean pin unit | 1395 | 580 | 815 | 0 |
-| Chip native groups | 3800 | 1565 | 860 | 1375 |
+| Chip native groups | 3800 | 1565 | 868 | 1367 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
 re-executes mask/encoding/fixture checks on the fresh baseline. Its explanations
@@ -34,6 +34,15 @@ initialization limits remain. The older directed-counter totals are not imported
 Fresh line coverage remains987/990 (99.70%); these are separate checks. The wider
 functional matrix, full/lean dynamic remainder and chip review stay open. No
 complete Phase4 coverage gate or fourth exit item is accepted.
+
+## BITSYNC status queue
+
+[Run 49173594214](phase4_status_queue_49173594214.json) passed the blocked
+refusal and SYNC delivery case on Icarus and Verilator. The candidate and
+overlay hashes, XML and native counter identities were checked against the
+15-point inventory. Rising st_d bits 0 and 12 and both directions of st_d
+bit 14 and st_wait_data bit 12 give six new hits. Nine directions remain.
+The earlier inventory below describes the parent before this run.
 
 ## Later BITSYNC status-source explanation
 

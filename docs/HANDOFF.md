@@ -16,12 +16,14 @@ sufficiency and an actual native wrong store at clock425 (pointer0/address32,
 expected0/actual1); see
 [its receipt](reports/phase4_abc_recovery_accept_49147318988.json).
 Formal49151975781 passed its channel and several cold-prefix jobs; two jobs
-remain queued. Current commit52f0fa34 has all seven routine push workflows
-queued, including the 8-job formal workflow and 60-job functional matrix. The
-prior9005bb52 docs/test/repo-audit passed; its unit run remains active. Focused
-local generator regressions pass6/6, and the recovery reviewer regression
-passes3/3. No result is accepted from an in-progress/queued status. Worktree
-contains only preserved untracked `tt`.
+remain queued. At the latest checked CI poll, all seven routine workflows were
+queued, including the 8-job formal workflow and 60-job functional matrix.
+Documentation-only status refreshes were pushed after that poll, and their
+routine CI outcomes still need checking. The prior9005bb52 docs/test/repo-
+audit passed; its unit run remained active. Focused local generator regressions
+pass6/6, and the recovery reviewer regression passes3/3. No result is accepted
+from an in-progress/queued status. Worktree contains only preserved untracked
+`tt`.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all

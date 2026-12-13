@@ -4296,3 +4296,12 @@ All seven routine workflows for52f0fa34 are queued, including formal and the
 for pre-existing untracked `tt`. Continue with the active history solvers and
 review the first completed formal/coverage artifacts; no additional proof or
 coverage gate is closed by these bounded/control results.
+
+Live-status note,2026-12-13: after those receipts were published, the latest
+successful Actions poll showed the two full-history solvers active, the warm
+positive complete/accepted, and the routine workflows queued. Further pushes
+in this checkpoint were documentation-only status refreshes; their new routine
+CI has not yet been polled. Repo audit and whitespace checks pass. The branch
+is pushed; preserve untracked `tt`. Next useful work is to review the full
+history result when it completes and collect/review functional-matrix artifacts
+when runners reach those jobs.

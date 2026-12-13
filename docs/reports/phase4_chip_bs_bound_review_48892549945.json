@@ -1,0 +1,99 @@
+{
+  "parent_receipt_sha256": "847218d493664764e504f23ef04f94608e0628005245e2786bfbcca2d92674bb",
+  "reproduced_parent_sha256": "847218d493664764e504f23ef04f94608e0628005245e2786bfbcca2d92674bb",
+  "proof_acceptance_sha256": "cf8468e8ed3268f8d436be65d78bb29a80c3ce27662026a88ad2dd71600f0608",
+  "source_sha256": {
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8"
+  },
+  "previous_unresolved": 1375,
+  "additional_explained": 6,
+  "remaining_unresolved": 1369,
+  "newly_exercised": 0,
+  "baseline_zero_directions": 3800,
+  "explained_native_points": [
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "196",
+        "n": "17",
+        "o": "w[15]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "196",
+        "n": "17",
+        "o": "w[15]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "197",
+        "n": "17",
+        "o": "wn[4]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "197",
+        "n": "17",
+        "o": "wn[4]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "431",
+        "n": "10",
+        "o": "q_clash:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_native_queue_load_dequeue_exclusion"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "431",
+        "n": "10",
+        "o": "q_clash:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_native_queue_load_dequeue_exclusion"
+    }
+  ],
+  "baseline_sha256": "eba74309e8a7e24549ea0028279ae7114b44b9067c9753333ba6c147d35430a0",
+  "directed_sha256": "0171276584904b6dc2c3f9d2874abfe133557f7e4b8909002237cf4f8f52232b",
+  "reviewer_sha256": "48a0597fbc4436f6920c7e7da4331b1c56bca8d1ba040cc3d975c748e9396cd5",
+  "phase4_gate_complete": false,
+  "scope": "Six exact native U0 chip BS counter directions follow universal reset-qualified static-configuration retained-word/count and queue-exclusion theorem. Exact full/cache/config/reset wiring checked. No component traffic imported, wildcard expansion or new hit; original counters/denominators retained. Not chip coverage closure or whole-chip theorem."
+}

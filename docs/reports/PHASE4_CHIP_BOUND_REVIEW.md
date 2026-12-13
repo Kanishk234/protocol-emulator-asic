@@ -1,9 +1,10 @@
 # Exact chip aggregate bound review
 
 The [source-bound review](phase4_chip_bound_review_48892549945.json) accounts
-for71 additional zero directions in the exact native chip aggregate. Original
-chip zeros3800 now reconcile as1565 exercised,860 source/proof explanations
-and1375 unresolved. There are zero new exercised hits and no counter rewrite.
+for71 additional zero directions in the exact native chip aggregate. A later
+exact-instance retained-BITSYNC theorem review accounts for six more. Original
+chip zeros3800 now reconcile as1565 exercised,866 source/proof explanations
+and1369 unresolved. There are zero new exercised hits and no counter rewrite.
 Full-pin97, lean-pin0 and wider protocol matrix retain their separate scope.
 Phase4 remains3/9.
 
@@ -43,3 +44,10 @@ individual-unit expansions are rejected.
 
 This is a scoped gap explanation, not additional traffic, whole-chip proof,
 full protocol conformance or closure of the coverage/matrix exit gate.
+
+The supplemental [U0 BITSYNC mapping receipt](phase4_chip_bs_bound_review_48892549945.json)
+matches only the exact U0 `trw_pin_bs` instance and checks its qualified
+FULL/cache/config/reset wiring against the retained-state proof. It maps the
+two `w[15]`, two `wn[4]`, and two `q_clash` directions. It rechecks both raw
+baseline and directed counters are zero; it transfers no component hits and
+does not broaden the theorem to the whole chip.

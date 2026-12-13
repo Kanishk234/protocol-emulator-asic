@@ -129,7 +129,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin19, lean-pin0, chip1375**. Original denominators/counters stay intact;
+**full-pin19, lean-pin0, chip1369**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -152,13 +152,18 @@ sixteen SE0 plus J. New separate cloud workflow phase4-bs-remaining uses exact
 qualified7c75db9e with explicit test overlay and pinned baseline Verilator.
 Independent reviewer reproduces the original parent chain and accepts72 new
 exact native directions: full97->25. Full totals1393 exercised/55 explained/
-25 unresolved of1473 original zeros. No chip credit transfers; chip1375 stays.
+25 unresolved of1473 original zeros. No chip credit transfers; chip1369 stays.
 Read reports/PHASE4_BS_REMAINING.md. Heavy coverage compilation stays in cloud.
 Native retained-BITSYNC proof49071933968 is independently accepted: unbounded
 PDR2.270s, both covers12.493s, bad-reset/retained-word actual FAIL/VCD controls
 3.272/3.622s. Exact source/cache/reset/instance mapping explains six further
 directions: full25->19. Full now1393 exercised/61 explained/19 unresolved of1473.
 No new hits or chip transfer. Read reports/PHASE4_BS_RETAINED_STATE.md.
+An exact U0 BITSYNC mapping review accounts for six additional chip zero
+directions (two each for w[15], wn[4], q_clash), with no new hits: chip
+unresolved1375->1369. Qualified FULL/cache/config/reset wiring is checked
+against the accepted component theorem; no component traffic is transferred.
+See phase4_chip_bs_bound_review_48892549945.json.
 I2C ABC SAT49071933979 has independently accepted650-frame positive BMC in
 990s for all65536 pointer/data pairs, actual native/compiled graph and
 completion by640. Read phase4_generic_abc_bounded_acceptance_49071933979.json.
@@ -175,17 +180,34 @@ theorem, not unbounded/warm/full L5b.
 Recovery49073447800 stopped before solving on legacy-reader ninitff metadata.
 New adapter removes only that one non-signal metadata row, keeps all semantic
 mapping rows byte-identical, rejects unknown rows, and retries native witness
-validation without rerunning ABC. Recovery not yet accepted.
+validation without rerunning ABC. Recovery49074081458 is independently
+accepted: witness constraints force the assertion failure and pinned native
+replay produces an actual decoded VCD (clock425, pointer0/address32,
+expected0/actual1). The original wrong-store ABC run remains ERROR because
+its converter crashed; the separate control recovery does not change that
+status. See phase4_abc_control_recovery_acceptance_49074081458.json.
 The demonstrated SAT improvement is now applied to the unchanged original
 1500-clock warm readback obligation, via separate i2c-warm-abc workflow with
 same all-byte quantification, native source/oracles/assumptions/deadline1490
 and wrong-readback control. No new warm proof accepted in advance.
-Published source2db85bae: witness-recovery retry49074081458 and warm SAT
-49074081502 are queued at the latest check. No local solver/watcher running.
+Published source2db85bae: witness-recovery retry49074081458 succeeded and is
+independently accepted. Warm SAT49074081502 has now completed with failure in
+both jobs (positive and wrong-readback). The positive job ran for its full
+two-hour job window; exact solver outcome and the control failure mode await
+artifact/log inspection. GitHub lists both retained artifacts, but current
+artifact/log downloads are intermittently failing. No theorem or control
+acceptance is inferred from the workflow conclusion alone. No local
+solver/watcher running.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store
 VCD for a control. Unknown engines/recipes and stale outputs are rejected.
+
+Minimum declared warm SCL-high native cases pass all8: 1MHz high13/low37 and
+400kHz high30/low95, four payload pairs per profile. ACK command lead is6-8
+clocks at1MHz and23-25 at400kHz; SDA setup is34 and92 clocks respectively.
+This is finite timing evidence, not all-payload proof or a changed formal
+premise. See phase4_minimum_warm_windows.json.
 
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.
@@ -203,8 +225,8 @@ Chip source/proof review now independently accounts for71 additional exact
 aggregate zero directions: qualified parameter/cache/reset/config mapping,
 universal ordinary RX bound, Boolean/tag/unsigned/encoding identities. Count
 each shared native record once; no per-instance hit inference or component
-traffic import. Source/proof explanations now860, exercised original chip
-zeros remain1565, unresolved1375 of3800. Read
+traffic import. Source/proof explanations now866, exercised original chip
+zeros remain1565, unresolved1369 of3800. Read
 reports/PHASE4_CHIP_BOUND_REVIEW.md.
 
 ## Hardware and working rules

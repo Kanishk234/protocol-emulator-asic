@@ -1,0 +1,111 @@
+{
+  "ci_run": "49074081458",
+  "source_revision": "2db85bae333edbb4dbdfc5b79d6f013076dd5293",
+  "original_ci_run": "49071933979",
+  "original_status": "ERROR",
+  "accepted": true,
+  "accepted_control": true,
+  "phase4_gate_complete": false,
+  "original_evidence": {
+    "original_log_sha256": "2adf38f6e23ed2155ee9ac432822a17f0e171fc4c04e5b861ffe8f8a2cfb640d",
+    "inputs_sha256": "c001e0078f5823c42814998da426dc75f8531db22bc1ce125871e9b7ce0aee4f",
+    "task_config_sha256": "832dcbb414ea9f3a8d02a49bb0ba2548a008f737448e7f346d7f3ebd7ca18a56",
+    "generated_inputs_sha256": {
+      "trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
+      "trw_sync.v": "df71177a1b396cfd22230c21a61b820d8ff60c11f04e49df3ec162137ad4e2bd",
+      "trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+      "trw_pin_unit.v": "4a09458329a1eee36d8809359bd32080101c14205bdd28d920df95af234d6d5c",
+      "trw_pin_tx.v": "7849f0325a366d43ac230c43dc9767c345f9adc8bfcac52a871009eae4b54143",
+      "trw_pin_rx.v": "14f60e16bcc7acc0a6be8365afa7d9893ee1994832c92c14e47023fdf5581355",
+      "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+      "trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+      "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+      "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+      "trw_lane.v": "87c706d7e9174de8ffa51c6995bd9dd33016c2b7b0662b261b397fdda6504ae5",
+      "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+      "trw_fabric.v": "d877fba1e6b01d0747cd9f6f7f3c98d3fca5891e1a2d6197c8cd410ddf588eca",
+      "trw_chan_port.v": "6cf8dcb5fb4d40a1433cd54b14d211169d847f7340719cdc346ca1598c8b354d",
+      "slots.hex": "50382483fe6c6eb0dd19e586f9a1825ef705508393e73662dc3ace7faab00426",
+      "regs.hex": "5f763bb4ec5509233cab82a1cc49c6e6cedf48ffdc912db5c72edba10b341ee7",
+      "k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
+      "service.sv": "c9a41fa0bfad48fc622763844bebefa6ca16f115d3a90c35c2eecb1c6a94e70d",
+      "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+      "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+      "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b"
+    },
+    "models_and_witness_sha256": {
+      "model/design_aiger.aig": "d485ef38b1470d6c2e712d8f30f870b0a21338f2ae4b426a2cd1964e5d76abd4",
+      "model/design_aiger.aim": "e3dd7d0f90848c34c350f2e33fe88087e1d38772401d04d7f21cc7477d08cb20",
+      "model/design_aiger.ywa": "9c47d253754e932dab83d3e9c9e6f56f8ee1065c77296da375ab407929b0994c",
+      "model/design_smt2.smt2": "d0b1ec84a7e1d4b3433c2b6dc55c22f63db08938337c15b884e3ed3ed1323908",
+      "engine_0/trace.aiw": "a7170eda08e5c5e1be252b8847977a1107c1689d53488ceea8ec7bf5311d2161"
+    },
+    "engine_output": 178,
+    "engine_frame": 426,
+    "engine_seconds": 362.33
+  },
+  "recovery_source_sha256": {
+    "scripts/ci/phase4_abc_witness_recovery.py": "acff87d628e2d0570f4acb067f04285294cca47a83622cf44c94b10e47a3fdd8",
+    "scripts/ci/phase4_generic_write_accept.py": "a1f02d314a668cdf1329bf34a34a9e472aaea59c60a6c17b6809522681265dbe",
+    "scripts/ci/phase4_pin_remaining_campaign.py": "5e1d5f3b67b752ca5214587e4c3e3fca9eafa77b7253c42031da3eb4f6094ddf",
+    ".github/workflows/abc-witness-recovery.yaml": "df2bbbdd79b5eef69d40224fe6784b3f45f4af109724ba37adc9442f1278d785"
+  },
+  "map_adapter": {
+    "original_sha256": "e3dd7d0f90848c34c350f2e33fe88087e1d38772401d04d7f21cc7477d08cb20",
+    "adapted_sha256": "248bd759a13b458b360d392e83375354ef4cc9075b77c4308458ea8aeab025eb",
+    "omitted_metadata": {
+      "ninitff": 1553
+    },
+    "semantic_mapping_rows_unchanged": true
+  },
+  "witness_sufficiency": {
+    "command": [
+      "yosys-smtbmc",
+      "-s",
+      "z3",
+      "--noprogress",
+      "--aig",
+      "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/build/abc-witness-recovery/legacy.aim:engine_0/trace.aiw",
+      "--aig-noheader",
+      "--check-witness",
+      "model/design_smt2.smt2"
+    ],
+    "seconds": 488.841,
+    "returncode": 0,
+    "log_sha256": "1a6cd17c2b84a3b60cad12763b052e45d4309723f9ae8434a7437a0d528f209b"
+  },
+  "native_replay": {
+    "command": [
+      "yosys-smtbmc",
+      "-s",
+      "z3",
+      "--noprogress",
+      "--aig",
+      "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/build/abc-witness-recovery/legacy.aim:engine_0/trace.aiw",
+      "--aig-noheader",
+      "--dump-vcd",
+      "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/build/abc-witness-recovery/trace.vcd",
+      "--dump-yw",
+      "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic/build/abc-witness-recovery/trace.yw",
+      "model/design_smt2.smt2"
+    ],
+    "seconds": 1017.867,
+    "returncode": 1,
+    "log_sha256": "bd2bfaeb785b4af7e0dcaa749f73c47dfd80826dcd3e3f13102a368a78799666"
+  },
+  "decoded_faults": [
+    {
+      "clock": 425,
+      "pointer": 0,
+      "expected_data": 0,
+      "actual_data": 1,
+      "address": 32
+    }
+  ],
+  "trace_sha256": "cfdfdd2fefe50ca2e54783134e35ddf27566cbae643c72333226648010f3fd99",
+  "result_sha256": "53b8b6b50a1f5fefc8fa3e9e9385a94b5b8958188be390923c22bcf15aa73382",
+  "inputs_sha256": "0a91b62629a89366581cbd2bcad73ffa953c5f9d53ab235a4e4d77bb4ea58d69",
+  "positive_acceptance_sha256": "1c86c8ca2d96b2c2077bc28266edf0da7f7e24665d0c664968176a5ea323a730",
+  "reviewer_sha256": "b69acb7de2438ba4c5cb4184ffa7736c02f6a5409d4ad8a838367a9b35558e38",
+  "scope": "Separately accepted native SMT fault witness: preserved ABC inputs independently force failure, actual unmodified original SMT model replay emits FAIL/VCD and decoded XOR1 store. Only format metadata removed, all semantic mappings preserved. Bound to same native/source/compiled obligation as accepted650-frame positive. Original SBY ERROR remains ERROR; no new positive, unbounded/warm/timing/L5b acceptance."
+}

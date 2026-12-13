@@ -4028,3 +4028,15 @@ new warm acceptance in advance. Claims/handoff/reports updated; Phase4 stays
 acceptance, then remaining unbounded/timing/compiler/general transaction work.
 All972 helper tests PASS15.50s; repository source/qualification/workflow/link/
 generated/vendor audit and diff checks PASS. No additional exit box ticked.
+
+## 2026-12-13 UTC — BITSYNC chip mapping, I2C witness recovery and minimum-window evidence
+
+Independently reviewed the exact U0 chip BITSYNC mapping against retained-state proof49071933968 and the original baseline/directed counters. Six directions are now explained (w[15], wn[4], q_clash); zero new hits and no counter edits. Chip accounting is1565 exercised,866 explained,1369 unresolved of3800. Full pin remains19 unresolved; lean remains0. Coverage exit gate stays open. Added source-bound receipt and updated coverage report, phase checklist and handoff.
+
+ABC witness recovery49074081458 succeeded and is independently accepted. Witness sufficiency passes, native replay produces the actual XOR1 store failure at clock425/pointer0/address32 (expected0, actual1). The original ABC wrong-store run49071933979 remains ERROR due to pinned witness-converter failure; the separate recovery does not relabel it. Added independent acceptance code and regression guards.
+
+Eight minimum declared warm SCL-high native windows passed: four payload pairs at1MHz high13/low37 and400kHz high30/low95. ACK command leads the response fall by6–8 and23–25 clocks respectively; SDA setup is34/92 clocks. This is finite timing evidence and does not relax proof assumptions. Added compact source-bound receipt and bench helper.
+
+Warm ABC run49074081502 had been queued/in progress at the last successful API query; a later API connection failed, so current status remains unknown. No solver or heavy simulation was run locally. Targeted acceptance guards PASS23. No Phase4 exit box ticked; proof gate, broader matrix, coverage closure and freeze tasks remain open. Next: recover actual warm campaign status/artifacts, independently accept only matching complete results, and continue I2C composition without repeating unchanged timed-out jobs.
+
+Follow-up: GitHub API now confirms warm ABC49074081502 completed FAILURE in both jobs. The positive job consumed its full two-hour window; task logs/artifacts are listed but downloads are intermittently failing. Exact solver outcome and control failure mode are not inferred from the workflow status and remain pending artifact inspection. No warm proof/control accepted and no unchanged retry launched.

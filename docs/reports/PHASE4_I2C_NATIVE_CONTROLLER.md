@@ -35,3 +35,21 @@ source .venv/bin/activate
 PYTHONPATH=scripts/ci:tools python scripts/ci/phase4_i2c_native_controller_accept.py \
   --run 48943045199 --output build/native-controller-acceptance.json
 ```
+
+## Current qualified-source acceptance — December 13
+
+Run [49152664604](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49152664604)
+on source revision `27d8e23bf806c952423b910c6470126c671274d0` has a fresh
+independent acceptance receipt:
+[phase4_i2c_native_controller_acceptance_49152664604.json](phase4_i2c_native_controller_acceptance_49152664604.json).
+The reviewer verified the exact current source inventory and regenerated graph,
+actual unbounded `smtbmc z3` induction, reset diagnostic, both decoded ACK/NACK
+covers, and actual native return/admission FAIL/VCD controls. Solver times were
+232.676s safety, 159.375s covers and 272.364s diagnostic.
+
+This refresh is source-bound to the qualified combined-fix branch. Its endpoint
+is still only cold START/address/ACK/first cached FF through actual L1 ACK or
+NACK consumption, with the explicit static/read-only/initial-FF/no-reset and
+original digital schedule premises. It ends before the second wire byte, STOP,
+warm/repeated transactions, writes or recovery. It does not complete L5b or
+Phase 4. The historical RX-only report above retains its original source scope.

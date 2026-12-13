@@ -944,3 +944,13 @@ December13 additional scoped evidence on unchanged qualified hardware:
   fault task ends converter ERROR and is not accepted as FAIL/VCD; separate
   recovery is pending. This does not close unbounded/warm/full timing/general
   I2C composition, compiler flags or the Phase4 proof gate.
+
+December13 current-source refresh: [native cold controller integration](reports/PHASE4_I2C_NATIVE_CONTROLLER.md)
+run49152664604 has an independently accepted unbounded `smtbmc z3` induction
+through actual compiled L1/SRAM and synchronized wire/fabric/owner inputs to
+controller ACK/NACK consumption. It includes both decoded endpoints, a
+reset-reachable diagnostic and actual native fault controls. The receipt binds
+qualified source revision27d8e23b. Its cold/static/read-only/initial-FF/no-reset
+premises and endpoint are explicit: it stops before a second wire byte, STOP,
+warm/repeated/write/recovery and does not establish full I2C or L5b. The
+separate next-command solver pass is pending independent acceptance.

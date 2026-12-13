@@ -4173,3 +4173,17 @@ Next: dispatch both artifact reviews when GitHub API access recovers; inspect
 and independently accept only if the strict source/config/solver/control
 checks pass. Continue monitoring complete read/write history, PDR, second-read
 wire and warm proof/recovery jobs while artifact acceptance runs.
+
+Follow-up,2026-12-13: downloaded all four artifacts for native-controller
+run49152664604 and ran `phase4_i2c_native_controller_accept.py` against their
+exact source revision27d8e23b. Independent acceptance PASS: unbounded safety
+and covers, reset diagnostic, regenerated native graph identity, both decoded
+ACK/NACK endpoints and both actual FAIL/VCD controls. Compact source-bound
+receipt is committed at
+`docs/reports/phase4_i2c_native_controller_acceptance_49152664604.json`; the
+scope stops before second-byte transmission/STOP/warm/repeated/write/recovery,
+so L5b and Phase4 stay open. Next-read-command49152676952 has all solver stages
+green but artifact download/review is pending. The second-read witness and
+diagnostic pass, induction and controls still run; history/PDR remain in
+progress at the latest API poll. Updated native-controller report, claims,
+proof-gate map, freeze-readiness and handoff. No RTL/physical/FPGA change.

@@ -1,0 +1,929 @@
+{
+  "parent_receipt_sha256": "ec3f0e4ea906809e87c73a47c3f7fe45611cf874dd03c1fca62824812f8ccedf",
+  "reproduced_parent_sha256": "2f79f8d649645faef99f7b627c542663e2bfc493cae68b6efd144c98a4292ee7",
+  "source_sha256": {
+    "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "test_internal/chip/tb_chip.v": "59ff1cd14fd50ab9a07894ef17e17a56a6a2739f6bc983bd227ca56c411c0bd8"
+  },
+  "reviewer_sha256": {
+    "phase4_chip_bound_review.py": "1c4fdcc674def767c6594992432b0814762d0e4aa1e31ad91c9c386583af6ae4",
+    "phase4_fixed_directed_review.py": "e6507bfb5e653866e956576b698e082f6d40c880505992bd751b1841764fe2f0",
+    "phase4_pin_identity_addendum.py": "48cc9f78992b49670d0474b557163ab60d2704d332217c19d9243ebcb67be3e4",
+    "phase4_pin_bound_review.py": "18932a6eb4c2f7b3ae575b23d70e4c7b9706ccdfdc3af85a376a05e764317f66",
+    "phase4_full_pin_constant_review.py": "436fd3f33d2e2bf4479575fc7ac889c44daac82b21371e9577ea04b29f1254a9",
+    "phase4_chip_lean_constant_review.py": "744c6b068b18b3891c52e20a1217167ba20c85c67f9e689f397df7d0956c7a91",
+    "phase4_chip_state_review.py": "f254a13999d63c35e0f6e53126f8165aa8fedaa01b0e8650f5298c9698c0a257",
+    "phase4_rx_framing_accept.py": "063359b4eb09e468de4e7da9f1f5808edecfdd499b8bf9e6d598522e6e1309e9"
+  },
+  "rules": {
+    "identity": {
+      "original_boolean_rules": {
+        "status_alternatives": [
+          36865,
+          49153
+        ],
+        "status_constant_mask": 45055,
+        "status_high_bit": 15,
+        "ordinary_rx_tag_zero_bit": 0,
+        "boolean_diagnostics": [
+          "od_drives_high",
+          "load_not_free"
+        ]
+      },
+      "unsigned_delay_bits": 12,
+      "subtraction_min": 126976,
+      "subtraction_max": 131071,
+      "constant_high_bits": [
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "carrier_fixture": "FULL=0 cached carrier input=0, reset-or-update writes0"
+    },
+    "bounds": {
+      "framing_acceptance_sha256": "322b47bafa55d10789ceb71c03f1483779d83c47e0b5f74f0b36184540097722",
+      "framing_configuration_epochs": "Native config writes assert restart; reset clears retained frame before next static configuration epoch. fc_b/fw_b only select retained state or zero.",
+      "zero_extended_bits": {
+        "per": 24,
+        "sof": 24,
+        "sj": 24
+      },
+      "lean_zero_inputs": {
+        "pt": 12,
+        "ps": 8
+      },
+      "lean_expression": "(pt==0)&&(ps==0)",
+      "lean_state_proof_sha256": "392a1a45f3af4299d842fe2eeb529b0a256666a7cdf5ddfa334dcafd45e18220"
+    }
+  },
+  "framing_acceptance_sha256": "322b47bafa55d10789ceb71c03f1483779d83c47e0b5f74f0b36184540097722",
+  "previous_unresolved": 1446,
+  "additional_explained": 71,
+  "remaining_unresolved": 1375,
+  "newly_exercised": 0,
+  "baseline_zero_directions": 3800,
+  "explained_native_points": [
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "131",
+        "n": "17",
+        "o": "per[24]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "131",
+        "n": "17",
+        "o": "per[24]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "132",
+        "n": "17",
+        "o": "sof[24]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "132",
+        "n": "17",
+        "o": "sof[24]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "133",
+        "n": "17",
+        "o": "sj[24]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "133",
+        "n": "17",
+        "o": "sj[24]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "explicit_zero_extension"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "404",
+        "n": "17",
+        "o": "st_nd[15]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[0]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[10]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[10]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[11]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[11]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[13]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[13]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[15]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[1]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[1]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[2]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[2]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[3]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[3]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[4]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[4]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[5]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[5]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[6]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[6]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[7]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[7]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[8]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[8]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[9]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "416",
+        "n": "17",
+        "o": "st_second_data[9]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.g_bs.u_bs",
+        "l": "418",
+        "n": "17",
+        "o": "st_wait_data[15]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "constant_status_encoding"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "134",
+        "n": "16",
+        "o": "fw[15]:0->1",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "134",
+        "n": "16",
+        "o": "fw[15]:1->0",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "135",
+        "n": "16",
+        "o": "fc[4]:0->1",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "135",
+        "n": "16",
+        "o": "fc[4]:1->0",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "144",
+        "n": "17",
+        "o": "fw_b[15]:0->1",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "144",
+        "n": "17",
+        "o": "fw_b[15]:1->0",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "145",
+        "n": "17",
+        "o": "fc_b[4]:0->1",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "145",
+        "n": "17",
+        "o": "fc_b[4]:1->0",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "proved_native_retained_framing_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "60",
+        "n": "24",
+        "o": "rx_tag[0]:0->1",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_rx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_rx",
+        "l": "60",
+        "n": "24",
+        "o": "rx_tag[0]:1->0",
+        "page": "v_toggle/trw_pin_rx",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "156",
+        "n": "9",
+        "o": "carrier_active_q:0->1",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "masked_carrier_state_after_reset"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "156",
+        "n": "9",
+        "o": "carrier_active_q:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "masked_carrier_state_after_reset"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "186",
+        "n": "17",
+        "o": "pl_zero:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "proved_pt_ps_zero_implies_pl_zero_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[12]:1->0",
+        "page": "v_toggle/trw_pin_tx__F1_U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[13]:1->0",
+        "page": "v_toggle/trw_pin_tx__F1_U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[14]:1->0",
+        "page": "v_toggle/trw_pin_tx__F1_U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[15]:1->0",
+        "page": "v_toggle/trw_pin_tx__F1_U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[16]:1->0",
+        "page": "v_toggle/trw_pin_tx__F1_U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[12]:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[13]:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[14]:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[15]:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_tx.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit.u_tx",
+        "l": "234",
+        "n": "17",
+        "o": "q_sub_m1[16]:1->0",
+        "page": "v_toggle/trw_pin_tx__U1",
+        "t": "toggle"
+      },
+      "reason": "unsigned_subtract_constant_one"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "169",
+        "n": "17",
+        "o": "tag_h[0]:0->1",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "169",
+        "n": "17",
+        "o": "tag_h[0]:1->0",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "169",
+        "n": "17",
+        "o": "tag_h[0]:0->1",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "169",
+        "n": "17",
+        "o": "tag_h[0]:1->0",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_rx_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "238",
+        "n": "10",
+        "o": "od_drives_high:0->1",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "238",
+        "n": "10",
+        "o": "od_drives_high:1->0",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "238",
+        "n": "10",
+        "o": "od_drives_high:0->1",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "238",
+        "n": "10",
+        "o": "od_drives_high:1->0",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "239",
+        "n": "10",
+        "o": "load_not_free:0->1",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "239",
+        "n": "10",
+        "o": "load_not_free:1->0",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "239",
+        "n": "10",
+        "o": "load_not_free:0->1",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[0].u_unit",
+        "l": "239",
+        "n": "10",
+        "o": "load_not_free:1->0",
+        "page": "v_toggle/trw_pin_unit__pi1",
+        "t": "toggle"
+      },
+      "reason": "boolean_diagnostic"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "51",
+        "n": "36",
+        "o": "rx_tag[0]:0->1",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_or_no_bitsync_tag_zero_bit"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_unit.v",
+        "h": "tb_chip.u_chip.g_unit[*].u_unit",
+        "l": "51",
+        "n": "36",
+        "o": "rx_tag[0]:1->0",
+        "page": "v_toggle/trw_pin_unit__UB1_U1_UC1_UD1",
+        "t": "toggle"
+      },
+      "reason": "ordinary_or_no_bitsync_tag_zero_bit"
+    }
+  ],
+  "phase4_gate_complete": false,
+  "scope": "Exact native chip aggregate source/proof explanations only. Checked FULL/cache/FRAC/reset/config mappings; universal ordinary-RX invariants apply to the shared RX aggregate. Count each wildcard native record once, infer no per-instance hits, import no component traffic and preserve all original counters/denominators. Not whole coverage closure."
+}

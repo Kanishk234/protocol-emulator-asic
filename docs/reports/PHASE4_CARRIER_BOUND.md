@@ -30,4 +30,5 @@ Evidence:
 This does not close the functional coverage gate, transfer credit to the chip
 hierarchy, close the protocol matrix or establish L5b. Hardware and physical
 configuration are unchanged. The proof and independent artifact review passed
-locally; the new cloud workflow has not yet run from this checkout.
+locally; matching cloud proof run49147319059 completed successfully, including
+independent artifact review.

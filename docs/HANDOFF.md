@@ -18,20 +18,30 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is f45ad188 on fix/bs-flag-current. A new local
+Latest published checkpoint is 682b5bff on fix/bs-flag-current. A new local
 source-bound proof proves the FULL=1 TX carrier timer `ct[24]` stays zero
 under the actual cached P-G25 predicate; an independently regenerated graph,
 PDR log and reset mutation are checked. Exact raw-counter mapping explains
 two full-pin directions (17->15), with zero new hits; chip remains1367, lean0.
-The proof/mapping workflow is in local commits4f66e1bc/d745de88 but is not
-published yet; its cloud workflow has not run. Latest f45ad188 routine CI has test49144931019,
-docs49144931024 and lint49144931114 SUCCESS; unit49144931035, formal49144931077,
-phase4-functional49144931044 and repo-audit49144930983 remain queued.
-Warm-positive ABC49141224975 remains in progress. Wrong-readback recovery
-49140072091 failed only because its witness-sufficiency check hit its local
-3600s timeout after reaching frame897; the fault is known at frame1081, so this
-is no accepted/failed witness result. A measured-budget retry is prepared at
-9000s per replay phase, 330-minute cloud job. The GitHub API is intermittent.
+The proof/mapping workflow and recovery-budget update are pushed in
+4f66e1bc/d745de88/682b5bff. Carrier proof run49147319059 passed end-to-end.
+Its exact raw-counter review explains two full-pin directions (17->15), zero
+new hits; chip remains1367 and the coverage gate stays open. Warm-positive
+ABC49141224975 is the unchanged all-byte task; its last confirmed state was
+in progress. Recovery retry49147318949 failed in its source-check step before
+replay: the checker compared two historical files with today's checkout rather
+than the recorded source commit. The preserved original ABC task ended ERROR
+during Yosys witness conversion after finding frame1081; no native replay or
+accepted fault witness exists. The checker now validates each recorded source
+hash against its exact original Git revision, and CI fetches full history.
+Local `--verify-only` accepted the archived graph/witness; cloud replay and its
+independent acceptance must still pass.
+
+On682b5bff, docs49147319067, repo-audit49147319070, lint49147318939,
+test49147318977 and carrier49147319059 succeeded. Unit49147318959 and ABC
+witness recovery49147318988 remain in progress; formal49147319053 and
+phase4-functional49147318991 are queued. Warm recovery49147318949 failed as
+described above. The GitHub API is intermittent.
 Corrected native status run49144281243 and its exact-snapshot independent
 acceptance prove only the
 three-source `st_third` exclusion; the coverage mapping receipt explains two

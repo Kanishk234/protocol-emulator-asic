@@ -4074,10 +4074,11 @@ native cfg/unit/fixture wiring. Exact raw baseline and directed counters from
 `tb_pin.u_unit.u_tx`; full-pin unresolved drops17->15, with zero new hits.
 No chip credit transfers (chip1367), no counter/denominator changes and no
 Phase4 gate tick. Evidence is in PHASE4_CARRIER_BOUND.md and its two compact
-receipts. This was a local proof; a focused cloud workflow is prepared but has
-not run. The proof/CI group is committed locally as4f66e1bc. The measured
-I2C recovery-budget and independent-reviewer group is committed locally as
-d745de88. Eight targeted recovery-review tests pass; `repo_audit.py` and
+receipts. This was a local proof; focused cloud reproduction49147319059 is
+queued. The proof/CI group is pushed as4f66e1bc. The measured I2C
+recovery-budget and independent-reviewer group is pushed as d745de88, and the
+documentation checkpoint as682b5bff. Eight targeted recovery-review tests pass;
+`repo_audit.py` and
 `git diff --check` pass. No RTL, FPGA, GDS or physical change. The untracked
 `tt` entry is preserved.
 
@@ -4087,12 +4088,31 @@ without a control result: the exact AIG witness-sufficiency check timed out at
 3600s after progress through frame897, short of the known fault at frame1081.
 The checker did not refute the witness. Increased only the recovery phase
 budgets to9000s and the job window to330minutes, and added independent
-acceptance to the retry. Latest f45ad188 routine CI: test/docs/lint SUCCESS;
-unit/formal/phase4-functional/repo-audit still queued. The carrier proof remains
-local pending publication/cloud reproduction. No Phase4 exit box ticked.
+acceptance to the retry. Latest f45ad188 routine CI: test/docs/lint/repo-audit
+SUCCESS; unit49144931035 remains in progress, formal49144931077 and
+phase4-functional49144931044 remain queued. After pushing
+4f66e1bc/d745de88/682b5bff, carrier proof49147319059 and measured-budget warm
+recovery49147318949 appeared queued. No Phase4 exit box ticked.
 
-Next: push the two reviewed local commits, obtain their cloud artifacts, then
-inspect the still-running warm positive. If the
+Next: inspect the two new cloud workflows and warm-positive49141224975. If the
 positive times out, continue with boundary-checked staged proof decomposition,
 not an unchanged retry. L5b and overall coverage/matrix remain open; Phase4
 remains3/9.
+
+2026-12-13 — Cloud acceptance caught the carrier-bound proof run49147319059
+passing with its independent reviewer; coverage stays scoped to two full-pin
+directions (17->15), with no new hits and no chip transfer. Inspected warm
+recovery49147318949: it failed before replay because its source guard compared
+historical proof inputs against current files. The original ABC result is still
+an ERROR from witness conversion at frame1081, not an accepted native trace.
+Updated recovery to validate saved hashes against the recorded original Git
+revision and configured full-history checkout. Exact archived artifact passes
+the local verification-only path. Updated HANDOFF and both evidence reports.
+Checks: six focused recovery tests pass; repo audit and diff check pass. Latest
+682b5bff routine CI: docs/repo-audit/lint/test and carrier workflow succeeded;
+unit and separate ABC recovery are in progress; formal and phase4-functional
+are queued. Warm all-byte positive49141224975 was last observed in progress.
+No Phase4 gate ticked; no RTL/physical/FPGA changes. Untracked `tt` preserved.
+Next: publish this bounded checker fix to launch the measured-budget warm
+replay; inspect its exact result and keep working the open L5b/coverage gates.
+Phase4 remains3/9.

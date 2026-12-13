@@ -2,15 +2,18 @@
 
 ## Latest cloud status — December13
 
-Extended same-graph all-byte ABC positive49141224975 remains in progress at
-the latest query; no theorem or timeout is reported yet. Wrong-readback
-witness recovery49140072091 failed because its first witness-sufficiency replay
-hit a3600-second script timeout after checking assertions through frame897.
-The known violating frame is1081. This is not evidence against the witness,
-and no actual warm native FAIL/VCD was produced. A new recovery revision keeps
-the saved model, witness, constraints and RTL unchanged while allowing9000s per
-replay phase and330 minutes for the complete cloud job; independent acceptance
-runs after successful replay. Neither retry nor positive result is accepted yet.
+Extended same-graph all-byte ABC positive49141224975 remained in progress at
+the latest successful query. Wrong-readback recovery49140072091 originally
+timed out during witness sufficiency at3600 seconds, after frame897; the known
+violation is at frame1081. Retry49147318949 failed before replay because its
+source checker compared two preserved historical files against today's
+checkout. The original warm ABC task itself ended ERROR during Yosys witness
+conversion, so no native FAIL/VCD has been accepted. The checker now verifies
+all recorded source hashes against the exact original Git revision; the
+workflow fetches full history. Local verification-only inspection of the exact
+archived graph/witness passes. The9000s-per-phase cloud replay and independent
+acceptance must still run successfully. Neither the recovery nor the positive
+is accepted yet.
 
 This integration now runs the actual program through a persisted-memory
 sequence, rather than stopping after an initial FF read:

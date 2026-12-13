@@ -43,6 +43,8 @@ lists the evidence still needed before tagging and release.
 
 | Evidence | Scope |
 |---|---|
+| [Partial functional matrix](PHASE4_FUNCTIONAL_COVERAGE.md#candidate-ci-artifact-review) | Reviewed lane, channel, full-pin and SRAM rotation jobs plus remaining coverage gaps |
+| [Phase 4 proof map](PHASE4_PROOF_GATE_MAP.md) | Accepted program-proof scopes, current I2C experiments and open exit items |
 | [Additional firmware matrix](PHASE4_FIRMWARE_MATRIX.md) | SPI modes/word sizes, UART parity, defaults and RX endpoint bursts on model, RTL and qualified netlist |
 | [UART acceptance](PHASE4_UART_ACCEPTANCE.md) | Conditional default 8N1 receive composition and 256-frame wire witness |
 | [Protocol composition](PHASE4_PROTOCOL_COMPOSITION.md) | Native SPI one/two-byte composition, I2C prefix and ACK-window lemmas, with explicit limits |

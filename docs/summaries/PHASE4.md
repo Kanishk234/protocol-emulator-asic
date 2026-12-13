@@ -1,21 +1,26 @@
 # Phase 4: verification and freeze
 
-Current December13 checkpoint: the lean pin component toggle review is
-complete:580 exercised and815 explained of1395 original zeros. Full-pin19
-and chip1375 directions plus the wider protocol matrix remain unresolved.
-[Native framing proof and exact bound review](../reports/PHASE4_PIN_BOUND_REVIEW.md)
-explain the last lean gaps; no raw counters change or chip credit transfers.
-New BITSYNC49066381695 passes both simulators and independently credits72
-exact newly exercised directions; full1393 exercised/55 explained/25 unresolved.
-No chip transfer. Native retained-BITSYNC49071933968 unbounded PDR, both covers
-and two actual semantic fault controls are independently accepted. Six further
-proof explanations leave full1393 exercised/61 explained/19 unresolved.
-Complete I2C Z3 history49059995479 and word-level generic49060965106 both
-TIMEOUT7200s with exact reviewed artifacts. Smaller SMT representation did
-not improve progress; next engine comparison uses the unchanged generic
-obligation with ABC SAT BMC. No timeout is accepted. Phase4
-remains3/9; qualified hardware is unchanged on fix/bs-flag-current, main
-remains8d2a95c3. Earlier checkpoint paragraphs below retain historical scope.
+Phase 4 is **3/9 complete**. The combined RX/BITSYNC hardware remains
+qualified on `fix/bs-flag-current`. The candidate has passing official GDS,
+timing, and gate-level replay evidence. Freeze selection remains open.
+
+The first eight functional matrix jobs were independently reviewed. Lane,
+channel, full-pin and SRAM rotation account for 128 passing Icarus and
+Verilator test executions. Another 52 jobs were queued at the last check.
+The line result remains 987/990 (99.70%). The toggle review has 15 unresolved
+full-pin and 1,367 chip directions. All lean component directions have been
+accounted for. The wider protocol matrix remains open.
+[Coverage review](../reports/PHASE4_FUNCTIONAL_COVERAGE.md)
+
+Both full I2C transaction-history jobs hit the two-hour limit. The first
+second-byte admission experiment reached its cover and passed the 32-clock
+base case, but failed induction. The follow-up tracks SRAM scheduling
+separately from TX admission and is queued. Existing bounded I2C evidence
+and the accepted conditional UART and SPI proofs retain their recorded
+scope. The L5b program-proof gate remains open.
+[Proof map](../reports/PHASE4_PROOF_GATE_MAP.md)
+
+The checkpoints below retain their historical source and date scope.
 
 December12 proof milestone: [direct native cold first-controller integration](../reports/PHASE4_I2C_NATIVE_CONTROLLER.md)
 48943045199 now independently accepts unbounded induction, both decoded ACK/NACK

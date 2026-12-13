@@ -28,7 +28,7 @@ admission, followed by an SMT sort error during trace reporting. The original
 boundary fixed their order from one witness. The follow-up keeps native
 service active and checks the first request's address and read direction
 independently of TX admission. It also adds a reset-reachable 260-clock
-diagnostic. No induction result has been accepted for either experiment.
+diagnostic. The [follow-up run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49172645184) was queued at the last check. No induction result has been accepted for either experiment.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all
@@ -211,7 +211,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin17, lean-pin0, chip1367**. Original denominators/counters stay intact;
+**full-pin15, lean-pin0, chip1367**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 

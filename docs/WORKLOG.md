@@ -4367,3 +4367,10 @@ admission, and trace reporting ended in a solver sort error. Revised the
 boundary to observe entry reads separately from TX admission and added a
 260-clock reset-reachable diagnostic. The follow-up still needs cloud results
 and does not prove the later SRAM pipeline or end-to-end I2C. Phase 4 stays 3/9.
+
+Documentation consistency review. Updated the Phase 4 summary, exit checklist,
+freeze readiness, evidence index and handoff to reflect the accepted partial
+matrix, exact toggle inventory and I2C admission follow-up49172645184. Checked
+Actions again: admission queued, matrix eight passing and 52 queued. Claims
+still match the accepted evidence. Phase 4 remains 3/9. Next: review the
+proof and coverage artifacts as their jobs finish.

@@ -1,6 +1,24 @@
 # Phase 4 freeze readiness
 
-December13 current proof update: actual qualified-source native cold controller
+## Latest checkpoint
+
+Phase 4 remains **3/9**. Both all-history Z3 jobs reached their two-hour
+limit. The native I2C second-byte admission follow-up is queued after the
+initial experiment passed its cover and base case but failed induction.
+The revised check separates SRAM rotation from TX command admission.
+[Proof status and receipts](PHASE4_PROOF_GATE_MAP.md)
+
+Eight functional matrix jobs have independently reviewed artifacts.
+The 128 passing executions exercise lane, channel, full-pin and SRAM
+rotation bins across two simulators. The other 52 jobs were queued at the
+latest check. Full-pin toggle review has 15 unresolved BITSYNC status
+directions, and chip review has 1,367 unresolved directions. The wider
+protocol matrix, L5b and freeze selection remain open.
+[Coverage review](PHASE4_FUNCTIONAL_COVERAGE.md)
+
+## Previously accepted evidence
+
+December13 proof update: actual qualified-source native cold controller
 run49152664604 now has independent acceptance for unbounded induction, decoded
 ACK/NACK consumption endpoints, reset diagnostic and two native fault
 controls; see [source-bound receipt](phase4_i2c_native_controller_acceptance_49152664604.json).

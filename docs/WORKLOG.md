@@ -3643,3 +3643,29 @@ Two covers and two actual semantic mutation controls are required in cloud.
 No unbounded acceptance or eight-point coverage explanation claimed in advance.
 Longer complete-history run49042048189 remains in progress; shorter superseded
 run49041973525 was cancelled only after replacement creation.
+
+## December12: close lean component toggle review with independently accepted bounds
+
+Native RX49042540358: unbounded ABC PDR PASS0.867s, two covers PASS0.866s;
+bad_reset and retain_completed_word actual FAIL/VCD0.566/0.565s. Independent
+review regenerates source/config/snapshots, recovers actual engine log/status
+and exact control witnesses. Cover at len16 may be EVENT, not a claimed
+decoded DATA word; fc15 is reached separately. Scope arbitrary static RX
+configuration with arbitrary samples/events/SETN/restarts/backpressure.
+
+Exact bound review reproduces all baseline/directed/pending/identity evidence
+and accepted native proof before mapping eight RX zero directions in each
+component, six explicit full-pin zero-extension directions, and the lean
+pl_zero fall derived from existing pt/ps reset-qualified state proof. Config
+restart/reset-to-native/fixture wiring checked; no chip credit transferred.
+Lean now580 exercised +815 explained =1395 original zeros, zero unresolved.
+Full1321 exercised +55 explained +97 unresolved =1473. Chip1446 and matrix
+stay open; Phase4 remains3/9. No RTL/config/physical changes.
+
+Stopped six superseded generic runs49042048256/49042048116/49042048098/
+49041973576/49041973479/49041973517 after checking original sources and
+workflow inputs. Latest4b4c00cf generic CI retained, dedicated two-hour I2C
+49042048189 preserved. Raw proof outputs stay ignored; committed
+receipts are source/config/status/witness hashes and summaries. Next review
+long I2C job results, continue full/chip toggle and wider matrix, and resolve
+stale conditional-prefix dependency checks honestly before final CI/freeze.

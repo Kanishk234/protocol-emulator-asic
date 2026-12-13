@@ -52,7 +52,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin111, lean-pin9, chip1446**. Original denominators/counters stay intact;
+**full-pin97, lean-pin0, chip1446**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -65,8 +65,13 @@ New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.
 Cloud49041973647 passes12/12; independent exact-counter review accepts seven
 new exercised directions per component. No chip transfer. Native RX framing
-proof is prepared for the eight remaining RX bits; pl_zero fall still needs
-source/proof derivation. No new proof/source credit accepted yet.
+49042540358 unbounded PDR PASS, both covers PASS and both semantic controls
+FAIL/VCD are independently accepted. Exact component mapping explains eight
+framing directions in each pin unit; existing pt/ps state proof explains the
+last lean pl_zero fall. Six explicit zero-extended BITSYNC directions are also
+explained. Lean component review is complete; full/chip/matrix gate remains
+open. These are explanations, not new hits; no chip transfer. Read
+reports/PHASE4_PIN_BOUND_REVIEW.md.
 
 ## Hardware and working rules
 

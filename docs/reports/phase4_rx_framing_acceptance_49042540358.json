@@ -1,0 +1,108 @@
+{
+  "ci_run": "49042540358",
+  "source_revision": "4b4c00cf9cc9530b7116de54882b8eede987b424",
+  "source_sha256": {
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "scripts/formal_rx_framing_state.py": "a553aabbaefa8f259497af8819b5ace5ce067ead0c4a68192d1e002b1deff8b3",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    ".github/workflows/rx-framing-state.yaml": "ca7f6df7d538a1d5519e103db045a66584ec6abf93902f084fc4788445ff262a"
+  },
+  "input_receipt_sha256": "1d035f78622881c0dbfffc74739870362f2c0980a67f66cdcb8dd998b0a35f99",
+  "result_sha256": "66f65eb98d30d4216352adc217429187b83ac972636af120e60cab62dcc1c8d5",
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "engine": "abc pdr",
+      "seconds": 0,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "0a266904833a346914659550f4cc401ba806902a27495133a12d738185a2c900",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "603feec24a020b84010922886e79faa2ecfb379bc1c51608269ee9fd74b28f3d",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "1001be3bb4dbcc6fe32b91faa4905265fdc4a6b1b7744d8f813332d8233e35c0"
+      },
+      "task_config_sha256": "7791fe6e87038e61ffb7a846a62c18c96ef7e55bbc5cfced20a0070d430b9a72",
+      "status_sha256": "4d489b9bfaac73d73a64a4023bf4d947ca1d4216d9f72864c97bfb6a2bc07d56"
+    },
+    "reachable": {
+      "status": "PASS",
+      "engine": "smtbmc z3",
+      "seconds": 0,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "39f7340b743e926ff27338a6358188a7d93583f3e1b9e8ee04274f69add394d3",
+      "cover_steps": [
+        2,
+        17
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "137b256adb6b07f57e08f4fc2c85fdbcd9a3582e161f91b44fb6e2f384f09ced",
+        "engine_0/trace1.vcd": "02edf5fdc6572e7c03dc53aa2734a30652f90edd30bf177c89014043fcee29ac"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "603feec24a020b84010922886e79faa2ecfb379bc1c51608269ee9fd74b28f3d",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "1001be3bb4dbcc6fe32b91faa4905265fdc4a6b1b7744d8f813332d8233e35c0"
+      },
+      "task_config_sha256": "2dab03dd0c6a98167db58589d0c9b7ca868cceba170aa19eda4d56c9f3a737ac",
+      "status_sha256": "4d489b9bfaac73d73a64a4023bf4d947ca1d4216d9f72864c97bfb6a2bc07d56"
+    }
+  },
+  "mutation_controls": {
+    "bad_reset": {
+      "status": "FAIL",
+      "engine": "smtbmc z3",
+      "seconds": 0,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "418c9a27315f5744f91f31ab0d35758a372b6de19fda2558830b674dc3b2e2a1",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "96c1bcda350ae4c5697881b5a37d057c17c04c4123a870aabe4902f462061af6"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "0bbefbc7c5dcf0dd489ebec34af6f69569c119754bcbf628d48bf11aebe5a2cf",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "1001be3bb4dbcc6fe32b91faa4905265fdc4a6b1b7744d8f813332d8233e35c0"
+      },
+      "task_config_sha256": "9577eafe19a05f310ee49a624b228b75f8b089db2c5cc6e7a45297a55e76fda5",
+      "status_sha256": "54c2862151d1efdbec1fb49edb5766e6e0c15c24e532866ac1305bd25dabc02c"
+    },
+    "retain_completed_word": {
+      "status": "FAIL",
+      "engine": "smtbmc z3",
+      "seconds": 0,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "97b27b4507bba7aca35a2c62977d3399396ca7998fd1ff42a4d55cba34f472c7",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "a2a3079625951f1e11b6c729be735c1d0ea519239b64a66631d1678c448d36fc"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_rx.v": "7c44c69266485611331d469740af3a272385e1e2680b3516501d9580f0834eae",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "service.sv": "1001be3bb4dbcc6fe32b91faa4905265fdc4a6b1b7744d8f813332d8233e35c0"
+      },
+      "task_config_sha256": "9577eafe19a05f310ee49a624b228b75f8b089db2c5cc6e7a45297a55e76fda5",
+      "status_sha256": "54c2862151d1efdbec1fb49edb5766e6e0c15c24e532866ac1305bd25dabc02c"
+    }
+  },
+  "proved_zero_bits": {
+    "fw": 15,
+    "fc": 4,
+    "fw_b": 15,
+    "fc_b": 4
+  },
+  "reviewer_sha256": "063359b4eb09e468de4e7da9f1f5808edecfdd499b8bf9e6d598522e6e1309e9",
+  "accepted": true,
+  "phase4_gate_complete": false,
+  "scope": "Unbounded native RX framing bounds for arbitrary static configuration and arbitrary samples/events/SETN/restarts/backpressure; two covers and two actual FAIL/VCD controls independently reproduced. Covers establish fc15 and a load at len16, which may be an EVENT. No complete I2C or whole-chip theorem. Native coverage mapping is separate."
+}

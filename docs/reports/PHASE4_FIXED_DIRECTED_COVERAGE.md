@@ -15,8 +15,8 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1321 | 41 | 111 |
-| Lean pin unit | 1395 | 580 | 806 | 9 |
+| Full pin unit | 1473 | 1321 | 55 | 97 |
+| Lean pin unit | 1395 | 580 | 815 | 0 |
 | Chip native groups | 3800 | 1565 | 789 | 1446 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
@@ -78,3 +78,14 @@ is unchanged. Native raw counters and original denominators remain intact.
 Lean's remaining points are eight native RX framing directions and pl_zero's
 falling direction. A new native framing-state proof is prepared but no proof
 or new source explanation is accepted yet. Matrix/coverage gate stays open.
+
+## Retained framing and derived bounds
+
+[Native RX49042540358](PHASE4_PIN_BOUND_REVIEW.md) independently accepts
+unbounded PDR, two covers and two actual semantic FAIL/VCD controls. Exact
+component mapping explains eight retained framing directions per component,
+not exercised hits. Six BITSYNC zero-extension directions explain full-pin
+zeros; accepted lean pt/ps state bounds imply pl_zero never falls. Final lean
+component inventory:580 exercised +815 explained =1395 original zeros, none
+unresolved. Full:1321 exercised +55 explained +97 unresolved =1473. Chip1446
+and wider protocol matrix remain open; no fourth Phase4 exit item is ticked.

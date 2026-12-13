@@ -1,5 +1,9 @@
 name: phase4-functional
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,5 +1,9 @@
 name: formal
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
 
 jobs:
   channels:

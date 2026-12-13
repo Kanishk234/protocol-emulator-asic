@@ -1,7 +1,11 @@
 name: unit
 # TRIPWIRE's own workflow (VERIFICATION.md §10): model, kernel and generator tests (pytest), and the RTL
 # suites (job `rtl`: L1, chip-level and L3 on the chip RTL).
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
 
 jobs:
   unit:

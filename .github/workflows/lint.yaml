@@ -1,6 +1,10 @@
 name: lint
 # TRIPWIRE's own workflow (VERIFICATION.md §10): L0 static checks.
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
 
 jobs:
   lint:

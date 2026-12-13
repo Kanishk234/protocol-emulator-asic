@@ -39,3 +39,14 @@ accepted real counterexample; partial engine progress is not gate acceptance.
 No unchanged rerun is requested. The next experiment adds asserted native
 request/observer history for complete-transaction induction, keeping all
 original functional oracles and assumptions. See PHASE4_I2C_TRANSACTION_HISTORY.md.
+
+## Qualified-source retry on the strengthened native graph
+
+Run49151975581 on source revision27d8e23b attempted ABC PDR for read and write
+on the complete native graphs with the newly asserted history. Both jobs
+exhausted their2400-second budgets. CI logs show `TIMEOUT` from the runtime
+wrapper, with no `PASS` or returned `FAIL`/counterexample; this is not evidence
+of a chip defect. It is a bounded resource outcome, and no unchanged PDR retry
+is planned. The longer read/write SMT induction campaign49151975600 remains
+the active unbounded attempt; its results must be inspected before choosing a
+new decomposition.

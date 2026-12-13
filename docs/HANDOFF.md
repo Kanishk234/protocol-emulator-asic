@@ -29,8 +29,10 @@ This is neither PASS nor a counterexample. The 450-clock full transaction
 decoder and all four actual controls did pass independent review; see the
 [finite receipt](reports/phase4_i2c_read_transaction_finite_49151975576.json).
 
-Current cloud I2C jobs: complete transaction-history49151975600 and unchanged
-complete-graph ABC PDR49151975581 each have read/write solver jobs in progress.
+Current cloud I2C job: complete transaction-history49151975600 has read/write
+solver jobs in progress at the last poll. The complete-graph ABC PDR read/write
+run49151975581 completed with TIMEOUT at2400s in both jobs; neither returned
+PASS or a counterexample, and no unchanged retry is planned.
 Fresh native-controller49152664604 and next-read-command49152676952 have all
 four formal stage jobs completed successfully, including unbounded induction,
 diagnostics, decoded covers and mutation controls. The native-controller

@@ -4220,3 +4220,10 @@ completion is clock392. Receipt:
 `docs/reports/phase4_i2c_read_transaction_finite_49151975576.json`. The
 1800-second unbounded induction timeout remains separately recorded and is not
 accepted. This adds current-source bounded evidence but does not close L5b.
+
+Status follow-up,2026-12-13: complete-graph ABC PDR run49151975581 finished;
+both read and write jobs exhausted2400-second budgets. Cloud logs show TIMEOUT,
+not a proof pass or counterexample. Recorded this in the PDR research report,
+proof map and handoff; no unchanged retry. Complete history49151975600 remains
+active at its last poll. The accepted finite two-byte transaction is separate
+from these unbounded attempts and does not close the program-proof gate.

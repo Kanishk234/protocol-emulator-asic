@@ -1,0 +1,56 @@
+name: warm-abc-witness-recovery
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - scripts/ci/phase4_warm_abc_recovery.py
+      - .github/workflows/warm-abc-witness-recovery.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 140
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install pinned OSS CAD Suite when cache is absent
+        run: |
+          if [ ! -x "$HOME/oss-cad-suite/bin/yosys-smtbmc" ]; then
+            D=${OSS_CAD_SUITE_TAG//-/}
+            curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+            tar -xzf /tmp/ocs.tgz -C ~
+          fi
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Download exact warm wrong-readback ERROR artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-warm-abc-wrong_readback
+          path: build/warm-abc-inputs
+          run-id: '49074081502'
+          github-token: ${{ github.token }}
+      - name: Check witness sufficiency and replay actual warm native fault
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/phase4_warm_abc_recovery.py --artifacts build/warm-abc-inputs
+      - name: Retain warm source, original ERROR and replay evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: warm-abc-witness-recovery
+          path: |
+            build/warm-abc-inputs/
+            build/warm-abc-witness-recovery/
+          if-no-files-found: error

@@ -4327,3 +4327,13 @@ workflow edits and documentation are not yet committed or pushed. No proof,
 coverage, physical or Phase4 gate status changed. Next: pass repo audit and
 whitespace checks, publish this scoped change, then verify CI when API access
 returns; independently review any finished full-history or matrix artifacts.
+
+Transaction history follow-up, 2026-12-13. Downloaded both artifacts from
+49151975600 and reproduced their native graph, config and snapshot checks.
+Both Z3 jobs timed out after 7200 seconds. Write passed its depth-64 base
+case and neither job completed induction. Recorded separate timeout receipts
+and identified the native second-command admission boundary in the proof map.
+On 5d5deb62, formal, lint, test, docs and repo-audit passed. Unit was running
+and the functional matrix had 4 completed, 3 running and 53 queued jobs.
+Phase 4 remains 3/9. Next work is to establish the native state at that
+admission boundary and review completed matrix artifacts.

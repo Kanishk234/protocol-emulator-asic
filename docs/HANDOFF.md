@@ -1,41 +1,19 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
-## Queue mitigation update
-
-Repeated documentation-only pushes had been creating duplicate runs of our
-project-owned `unit`, `lint`, `formal` and `phase4-functional` workflows. Their
-push triggers now ignore changes confined to `docs/**`, while preserving
-`workflow_dispatch`; source or workflow changes still trigger them. The official
-template workflows were not edited. This trigger change has not yet been
-published or exercised in CI. GitHub API connectivity failed during the latest
-poll, so current workflow conclusions cannot be refreshed here; do not infer
-that queued runs were canceled or that any workflow is green. Existing proof
-and coverage gate statuses below remain the last successfully observed state.
-
 ## Current state
 
-Latest checked cloud state, December13: transaction-history49151975600 still
-has both read/write solver steps active. Warm all-byte BMC49141224975 completed
-and passed independent review: all65536 pointer/data pairs under the fixed
-internal8/8-clock schedule, bounded to1500 clocks with completion by1490; see
-[its acceptance receipt](reports/phase4_warm_abc_bounded_accept_49141224975.json).
-Warm fault replay49148399984's replay step ended with runner exit143 after a
-hosted-runner shutdown; its last progress was checking assertion frame1081 and
-the artifact upload was skipped. This is neither a reproduced FAIL/VCD nor an
-accepted recovery. GitHub has now settled the run as failed. Cold wrong-store
-replay49147318988 also passed independent review, confirming witness
-sufficiency and an actual native wrong store at clock425 (pointer0/address32,
-expected0/actual1); see
-[its receipt](reports/phase4_abc_recovery_accept_49147318988.json).
-Formal49151975781 passed its channel and several cold-prefix jobs; two jobs
-remain queued. At the latest checked CI poll, all seven routine workflows were
-queued, including the 8-job formal workflow and 60-job functional matrix.
-Documentation-only status refreshes were pushed after that poll, and their
-routine CI outcomes still need checking. The prior9005bb52 docs/test/repo-
-audit passed; its unit run remained active. Focused local generator regressions
-pass6/6, and the recovery reviewer regression passes3/3. No result is accepted
-from an in-progress/queued status. Worktree contains only preserved untracked
-`tt`.
+The workflow trigger changes are published on `fix/bs-flag-current`.
+On `5d5deb62`, formal, lint, test, docs and repo-audit passed. Unit was
+running. The functional matrix had 4 completed, 3 running and 53 queued
+jobs at the latest poll. These results apply to the candidate branch.
+
+Both full I2C transaction-history jobs in
+[49151975600](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49151975600)
+hit the 7200-second solver limit. The downloaded graphs, task config and
+snapshots were independently checked. Read was checking base frame 57 and
+attempting induction at step 17. Write passed the depth-64 base case and
+was attempting induction at step 15. Neither returned a full proof or
+counterexample. The proof map names the next composition boundary.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all
@@ -64,10 +42,8 @@ This is neither PASS nor a counterexample. The 450-clock full transaction
 decoder and all four actual controls did pass independent review; see the
 [finite receipt](reports/phase4_i2c_read_transaction_finite_49151975576.json).
 
-Current cloud I2C job: complete transaction-history49151975600 has read/write
-solver jobs in progress at the last poll. The complete-graph ABC PDR read/write
-run49151975581 completed with TIMEOUT at2400s in both jobs; neither returned
-PASS or a counterexample, and no unchanged retry is planned.
+The full-graph ABC PDR run49151975581 also completed with TIMEOUT at
+2400s in both jobs. No unchanged rerun is planned.
 Fresh native-controller49152664604 and next-read-command49152676952 have all
 four formal stage jobs completed successfully, including unbounded induction,
 diagnostics, decoded covers and mutation controls. The native-controller
@@ -86,9 +62,7 @@ checking frame1081; no replay artifact was uploaded or accepted. The shutdown
 cause is not established; last resource telemetry showed roughly2.36GB memory
 available, which is not enough to attribute the shutdown to OOM. Cold wrong-store
 recovery49147318988 completed successfully and is now independently reviewed;
-prior recovery49074081458 has a separate accepted replay receipt. The complete transaction
-history49151975600 and ABC PDR49151975581 read/write jobs remain active at the
-last successful poll.
+prior recovery49074081458 has a separate accepted replay receipt.
 
 At27d8e23b, docs49151975584, lint49151975559, test49151975777 and
 repo-audit49151975649 succeeded; unit49151975662 is active, and formal

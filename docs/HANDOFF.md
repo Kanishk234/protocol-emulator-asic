@@ -40,8 +40,9 @@ repo-audit49151975649 succeeded; unit49151975662 is active, and formal
 49151975781 plus phase4-functional49151975589 are queued. Read/write history
 graphs were regenerated locally in prepare-only mode, without running a solver;
 repo audit and `git diff --check` pass. The carrier timer proof49147319059 and
-independent counter mapping remain accepted: full-pin unresolved15, chip1367,
-lean0, with no new hits. The corrected warm-recovery checker validates hashes
+independent counter mapping remain accepted: two full-pin directions are
+explained (17->15), with no new hits and no lean/chip credit. The corrected
+warm-recovery checker validates hashes
 at the recorded source revision; previous failure49147318949 was a source-check
 failure before replay. The original warm fault run ended in witness-conversion
 ERROR, not an accepted native trace. Two-source BITSYNC exclusion remains a

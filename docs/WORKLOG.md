@@ -4148,3 +4148,9 @@ independently review each source/config/log/witness/control, and use the first
 real induction result or exact failed property to guide the next proof step.
 Keep coverage and other Phase4 gates tracked separately; do not treat these
 I2C component jobs as complete L5b composition.
+
+Correction,2026-12-13: while reviewing coverage reports, found the shorthand
+"lean0" in the proof-gate map could imply zero unresolved lean coverage. The
+accepted carrier review only reclassifies two full-pin directions and grants
+no lean/chip credit. Corrected the map and handoff wording; no coverage data or
+gate status changed.

@@ -2,6 +2,14 @@
 
 ## Current state
 
+The next admission experiment asserts the SRAM state for each rotation
+slot. Four finite native reset replays reached admission and completed the
+full cold read with 14 requests each. Slot 1 issues the entry read, slot 2
+returns 299, and slots 3 and 0 have RPC 299. The earlier fixed-slot assertion
+was too strong. Run 49172645184 covers the preceding weaker check. Require
+separate induction evidence for the new assertions. The D-198 timing and
+compiler obligations remain open.
+
 The workflow trigger changes are published on `fix/bs-flag-current`.
 On `5d5deb62`, formal, lint, test, docs and repo-audit passed. Unit was
 running. The functional matrix had 4 completed, 3 running and 53 queued

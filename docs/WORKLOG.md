@@ -4374,3 +4374,12 @@ matrix, exact toggle inventory and I2C admission follow-up49172645184. Checked
 Actions again: admission queued, matrix eight passing and 52 queued. Claims
 still match the accepted evidence. Phase 4 remains 3/9. Next: review the
 proof and coverage artifacts as their jobs finish.
+
+I2C admission rotation review. Varied the initial idle delay by zero through
+three clocks in the native cold read harness. All four reset replays reached
+drained completion with fourteen SRAM requests. Added slot-dependent state,
+pipeline, entry-request and return assertions to the admission proof. All
+four admission replays passed under system Icarus. Existing host_sel width
+warnings appeared at both lane instances. Cloud induction is pending.
+Phase 4 stays 3/9. Next check the induction trace and connect the proven
+entry states to the following wire and SRAM service interval.

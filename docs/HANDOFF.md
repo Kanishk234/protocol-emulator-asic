@@ -1,5 +1,17 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
+## Queue mitigation update
+
+Repeated documentation-only pushes had been creating duplicate runs of our
+project-owned `unit`, `lint`, `formal` and `phase4-functional` workflows. Their
+push triggers now ignore changes confined to `docs/**`, while preserving
+`workflow_dispatch`; source or workflow changes still trigger them. The official
+template workflows were not edited. This trigger change has not yet been
+published or exercised in CI. GitHub API connectivity failed during the latest
+poll, so current workflow conclusions cannot be refreshed here; do not infer
+that queued runs were canceled or that any workflow is green. Existing proof
+and coverage gate statuses below remain the last successfully observed state.
+
 ## Current state
 
 Latest checked cloud state, December13: transaction-history49151975600 still

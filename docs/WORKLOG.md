@@ -4315,3 +4315,15 @@ CI has not yet been polled. Repo audit and whitespace checks pass. The branch
 is pushed; preserve untracked `tt`. Next useful work is to review the full
 history result when it completes and collect/review functional-matrix artifacts
 when runners reach those jobs.
+
+Queue mitigation,2026-12-13: added `paths-ignore: docs/**` to our own unit,
+lint, formal and phase4-functional push triggers, retaining manual dispatch.
+Official template workflows remain unchanged. This prevents future
+documentation-only pushes from adding more duplicate runs of these four
+workflows; the current workflow edits still require a run, and existing queued
+runs were not canceled. Updated HANDOFF with this scope and the fact that live
+Actions polling currently fails at the GitHub API connection layer. The
+workflow edits and documentation are not yet committed or pushed. No proof,
+coverage, physical or Phase4 gate status changed. Next: pass repo audit and
+whitespace checks, publish this scoped change, then verify CI when API access
+returns; independently review any finished full-history or matrix artifacts.

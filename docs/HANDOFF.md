@@ -1,4 +1,4 @@
-# TRIPWIRE handoff — December12, current checkpoint
+# TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
 
@@ -36,22 +36,32 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   (read), induction was still solving32/30. No proof accepted. The next cloud
   attempt uses Bitwuzla on byte-identical graphs and task options; four
   preservation tests pass. User requested a longer budget:7200 solver seconds,
-  140-minute jobs; read49042048189 remains in progress onb9f13b21. Write
-  job150850534305 was interrupted by runner shutdown/exit143 at00:05UTC,
-  not a timeout/proof result; artifact upload skipped. Job-only retry was
-  rejected while run remains active; retry once read finishes. Read
-  reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
+  140-minute jobs. Both attempt1 jobs49042048189 were interrupted by GitHub
+  runner shutdown/exit143 before returning a proof result; uploads skipped.
+  Read/write attempt2 is now in progress onb9f13b21, with both budgets7200s.
+  Neither infrastructure interruption is a timeout or accepted counterexample.
+- New generic cold-write graph quantifies all65536 pointer/data byte pairs,
+  retains original native graph/oracles, and requires actual completion by
+  clock640 in a650-clock fixed-schedule BMC. Nine native Icarus edge cases
+  PASS655 clocks, preservation test PASS. New cloud bounded/wrong-store
+  tasks still need results and independent acceptance. No unbounded claim.
+
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
-Both aggregate compiler composition flags remain false. UART/SPI have scoped
-conditional evidence; final source/image/premise/compiler audit remains.
-Fresh conditional-prefix runner is prepared for generic formal CI: it
-regenerates six original graphs byte-for-byte, admits only the qualified BS
-context delta, checks unchanged cache/EVENT abstraction theorems and retains
-all symbolic assumptions, covers, decoders and13 actual fault controls. No
-historical hardware PASS transfer. Fresh cloud results still required; read
-reports/PHASE4_I2C_COLD_REFRESH.md.
+Both aggregate compiler composition flags remain false. Fresh qualified-source
+UART/SPI audit49044166729 checks source/pin/slot/register/constants, compiler
+report and actual solver config/snapshot/log/status/controls. Maintained UART
+256-frame wire/decoder acceptance passes. Their conditional source review is
+complete at this checkpoint; no unrestricted rate/conformance/freeze claim.
+
+Formal49044166729 is green. All six original conditional-prefix stages are
+freshly regenerated; independent review accepts five unbounded inductions,
+all original covers and13 actual FAIL/VCD controls, plus the finite native
+L1 wire/SRAM witness. Only unchanged cache/EVENT abstraction theorems are
+used; historical prefix hardware PASS is not transferred. Read
+reports/PHASE4_I2C_COLD_REFRESH.md and reports/PHASE4_UART_SPI_SOURCE_AUDIT.md.
+
 
 ## Coverage and matrix
 

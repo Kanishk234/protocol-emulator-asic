@@ -1,0 +1,31 @@
+# Generic complete cold write: bounded research
+
+The new graph quantifies every8-bit pointer and data pair:65536 combinations
+through the actual compiled lanes, producers/consumers, fabric, guard, synchronized
+pins and static owner mux. It retains the original literal one-clock SRAM
+model with one mutable EEPROM word. Only the external bytes, derived expected
+addresses/data/page pointer and final register oracle become symbolic. Native
+RTL/ROM/configuration and all existing assertions remain; one completion
+deadline is added.
+
+The original proof used pointer07/dataA5. The generalized independent oracle
+requires writing32+pointer, incrementing within its eight-byte page, prefetching
+the next untouched FF word, all ACKs/STOP multicasts and drained idle. All256
+pointers stay inside the EEPROM32..287 range; next pointer differs from the
+written one and stays in the same page. The compiled initial region must be
+exactly256 FF words, leaving routines/entry table unchanged.
+
+This attempt fixes the original admissible peer schedule, proves650 clocks
+and explicitly requires completion by time640. It is bounded complete-
+transaction verification, not arbitrary-paused/unbounded proof. A separate
+native wrong-store mutation must produce actual FAIL/VCD. Both cloud tasks
+allow7200 seconds and140-minute job limits. Existing complete fixed-transaction
+induction attempts and source graphs are untouched.
+
+Nine native Icarus replays pass through655 clocks:00/00,00/FF,07/A5,08/00,
+1F/FF,7F/5A,F8/01,FE/80,FF/FF. These exercise byte extremes, upper pages and
+page wrap. They are finite debug evidence, not symbolic proof acceptance. A
+preservation test substitutes07/A5 back and recovers the entire original
+service graph byte-for-byte after removing the added completion assertion;
+all other native/ROM files are unchanged. Cloud result and independent review
+remain required. No warm/repeated/multiwrite/queued/read/recovery or L5b claim.

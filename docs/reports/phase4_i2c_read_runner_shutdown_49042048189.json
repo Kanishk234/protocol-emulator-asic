@@ -1,0 +1,14 @@
+{
+  "ci_run": "49042048189",
+  "attempt": 1,
+  "job_id": "150850534033",
+  "source_revision": "b9f13b2124ca7f4c6bcc1305e4bd2c4d53487d57",
+  "status": "RUNNER_SHUTDOWN",
+  "exit_code": 143,
+  "runtime_budget_seconds": 7200,
+  "job_log_sha256": "9a2fad5e47116ea2afd4dd44c3eba2a1c811cf001df929fba490e37f628c01c2",
+  "artifacts_retained": false,
+  "accepted": false,
+  "retry": "Both interrupted jobs retried as attempt2 after attempt1 completed; actual API confirms attempt2 in progress.",
+  "scope": "Runner shutdown before solver result. Not a timeout, proof failure or accepted counterexample. No native artifact/status receipt available for acceptance."
+}

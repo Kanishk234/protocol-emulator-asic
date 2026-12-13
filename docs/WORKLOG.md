@@ -3688,3 +3688,33 @@ runner received shutdown signal, as actual downloaded job log states; artifact
 upload was skipped. Not a timeout, proof failure or accepted counterexample.
 Saved compact failure receipt/raw log hash. Job-only retry rejected while peer
 read is active; retry after run completion, without restarting read.
+
+## December13 UTC: accept fresh conditional I2C and UART/SPI source audit; broaden write
+
+Formal49044166729 green on77788e1d. Independent reviewer regenerates all
+original graphs/configs and current qualified context, validates unchanged
+cache/EVENT abstraction theorems, recovers five unbounded inductions, original
+covers and13 actual semantic FAIL/VCD controls, and redecodes finite wire/
+mux/native-SRAM endpoints. Stale conditional-prefix source chain is repaired;
+this does not establish full I2C/L5b.
+
+Fresh UART/SPI source/compiler audit passes actual sources, strict qualification,
+compiled pins/slots/register/constants/report, solver configs/native snapshots/
+logs/statuses and witnesses. Maintained UART256-frame/sigrok acceptance passes.
+Conditional UART/SPI source review complete at this checkpoint; all declared
+drain/configuration/setup/phase/gap limitations remain. No unrestricted rate
+or whole-chip claim.914 helper tests PASS11.58s before generic-write addition.
+
+Read attempt1 job150850534033 also received runner shutdown/exit143 at00:10UTC.
+Saved actual job log hash; no proof/timeout/counterexample accepted. After run
+completed, retried both interrupted jobs as attempt2; API confirms in progress.
+Both two-hour budgets retained; no successful campaign restarted.
+
+Added independent generic cold-write BMC graph for all65536 pointer/data pairs,
+actual single-word native SRAM store/page-wrap/cache/ACK/STOP/drained endpoint.
+All original assertions retained with generalized input-dependent oracles;
+explicit completion by time640 required in650-clock fixed peer schedule.
+Nine native Icarus edge cases PASS655 clocks; specialization preservation test
+PASS. Two new cloud tasks require bounded PASS and actual wrong-store FAIL/VCD,
+with7200-second budgets. Existing fixed-induction graphs unchanged. No generic
+or unbounded acceptance yet. Phase4 remains3/9; hardware/GDS unchanged.

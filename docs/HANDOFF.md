@@ -1,6 +1,11 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
+New cloud checks exercise two wrong cold-read expectations (entry address
+and TX value) and the original four longer SPI reads at half-period 32.
+Fast-loss replay is run 49175830543. Review actual assertion locations
+and VCDs before accepting the controls.
+
 The fast loss fixture passed all eight model cases with 50-clock data
 intervals. Native replay is pending. SPI run 49174635547 passed both RTL
 simulators at 781.25 kHz for the short read pair. See the

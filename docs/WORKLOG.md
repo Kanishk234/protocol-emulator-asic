@@ -4429,3 +4429,9 @@ pre-loss intervals and retry checks. Added isolated native replay. Verified
 both SPI 49174635547 XML results, source manifests and four captures per
 simulator. No box changed (3/9). Next inspect admission 49174635414,
 native loss timing and the longer flash read sequence.
+
+December 13 UTC — Prepared two isolated depth-260 negative controls for
+cold read admission. Source generation identified the intended SRAM and TX
+assertions at lines 1343 and 1349. Extended SPI half-period 32 with four
+12-byte reads per starting delay. Preparation and repo audit passed.
+Cloud results pending including fast loss 49175830543. No gate changed.

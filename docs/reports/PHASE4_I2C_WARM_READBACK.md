@@ -113,3 +113,10 @@ Commands come from the actual compiled lanes/fabric/native SRAM path; no
 supplied response/take is introduced. These are four finite byte pairs per
 profile, with the cold initializer still accelerated. They do not establish
 general command-window premises or full-profile/unbounded L5b acceptance.
+
+After the original Z3 timeout and the accepted unchanged generic-write SAT
+result, a separate i2c-warm-abc campaign changes only the engine to ABC bmc3.
+All original native/compiled sources, internal schedule, assertions, assumptions,
+all-byte quantification,1500-clock horizon/deadline1490 and native wrong-readback
+mutation remain. Full byte-preservation regression passes. Both cloud tasks
+retain7200s budgets; no original Z3 rerun or warm acceptance in advance.

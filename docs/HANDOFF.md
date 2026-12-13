@@ -159,15 +159,27 @@ PDR2.270s, both covers12.493s, bad-reset/retained-word actual FAIL/VCD controls
 3.272/3.622s. Exact source/cache/reset/instance mapping explains six further
 directions: full25->19. Full now1393 exercised/61 explained/19 unresolved of1473.
 No new hits or chip transfer. Read reports/PHASE4_BS_RETAINED_STATE.md.
-I2C ABC SAT comparison49071933979 is running on unchanged generic650-clock
-obligation with native wrong-store control; no result accepted in advance.
-Update: its wrong-store engine finds output178 at frame426 in362.33s, but
+I2C ABC SAT49071933979 has independently accepted650-frame positive BMC in
+990s for all65536 pointer/data pairs, actual native/compiled graph and
+completion by640. Read phase4_generic_abc_bounded_acceptance_49071933979.json.
+Its wrong-store engine finds output178 at frame426 in362.33s, but
 pinned aiw2yw crashes on unmapped inputs and SBY ends ERROR/no VCD. That
-control is not accepted. Positive job remains running. Separate workflow
+control is not accepted. Original workflow conclusion is failure because of
+this converter ERROR. Separate workflow
 abc-witness-recovery will use the same pinned smtbmc direct AIG reader to
 check witness sufficiency, replay actual native FAIL/VCD and decode the store;
 no ABC search rerun, source/premise change or original ERROR relabeling.
 Read phase4_abc_converter_error_49071933979.json and BUGS.md.
+The accepted positive result remains a fixed-schedule cold single-write
+theorem, not unbounded/warm/full L5b.
+Recovery49073447800 stopped before solving on legacy-reader ninitff metadata.
+New adapter removes only that one non-signal metadata row, keeps all semantic
+mapping rows byte-identical, rejects unknown rows, and retries native witness
+validation without rerunning ABC. Recovery not yet accepted.
+The demonstrated SAT improvement is now applied to the unchanged original
+1500-clock warm readback obligation, via separate i2c-warm-abc workflow with
+same all-byte quantification, native source/oracles/assumptions/deadline1490
+and wrong-readback control. No new warm proof accepted in advance.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store

@@ -67,3 +67,29 @@ Separate recovery uses the pinned direct AIG reader to check that preserved
 constraints force native failure, then emit and decode an actual FAIL/VCD.
 No vendor patch, search rerun or original ERROR relabeling; actual recovery
 results and independent acceptance remain required.
+
+## Accepted generic bounded SAT result and next warm check
+
+The positive49071933979 task completes all650 frames in990s. Its
+[independent acceptance](phase4_generic_abc_bounded_acceptance_49071933979.json)
+regenerates native/compiled sources and exact engine-only configuration,
+recovers real source snapshots/log/status, verifies nonempty AIG445 bad
+properties and the actual650-frame completion. Actual engine log includes
+frame649 completed and no output asserted in650 frames. All65536 pointer/data
+pairs must complete the fixed cold-write schedule by clock640. No unbounded,
+warm, arbitrary queued/recovery or full-profile L5b theorem follows.
+
+The separate first witness recovery49073447800 stopped before solving because
+the pinned legacy parser rejects ninitff1553 metadata;
+[actual error receipt](phase4_abc_recovery_format_error_49073447800.json).
+A checked adapter removes only that non-signal metadata line, keeps every
+input/init/latch mapping byte-identical and rejects unknown records. The same
+native witness-sufficiency/FAIL-VCD checks remain required; no original ERROR
+is relabeled and no ABC search is repeated.
+
+The faster SAT engine is now prepared for the unchanged1500-clock warm graph:
+cold write/STOP, warm pointer restore, repeated START, actual stored-byte read,
+NACK/STOP/drained idle, all65536 pairs, internal peer schedule, completion by1490.
+Only the engine changes; preservation regression checks every prepared byte.
+Actual warm result, wrong-readback fault evidence and independent acceptance
+remain required. This is not a named-rate/unbounded/general-transaction proof.

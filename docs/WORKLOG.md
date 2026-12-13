@@ -3996,3 +3996,31 @@ ABC search rerun, positive-job interruption, premise/oracle/native change or
 original ERROR relabeling. Local verify-only provenance checks PASS; no local
 replay/proof solver launched. Actual cloud recovery and independent acceptance
 remain required; Phase4 stays3/9/full19/lean0/chip1375.
+
+## December13 UTC — generic all-byte cold write BMC accepted; warm SAT campaign prepared
+
+Positive ABC49071933979 completes650 frames in990s, independently regenerated
+and recovered with exact original native/compiled/property/schedule/bound/
+deadline graph, only engine changed. Actual nonempty AIG445 bad properties,
+frame649 completion and no output asserted in650 checked. All65536 pointer/
+data pairs require actual cold-write/STOP/drained-idle completion by640.
+New source-bound bounded acceptance published. No unbounded/warm/full timing/
+L5b gate acceptance; negative ABC converter ERROR remains explicitly separate.
+
+Recovery49073447800 failed immediately before solving on legacy-reader
+ninitff1553 metadata. Preserved actual log/input/source hashes in a separate
+error receipt. Adapter drops only that metadata line, preserves all semantic
+mapping bytes and rejects unknown/malformed records. Three guards plus actual
+artifact verify-only checks pass; retry does not rerun ABC or change native/
+oracle/assumption/source snapshots or relabel original ERROR.
+
+Applied the demonstrated engine improvement to the original unchanged warm
+graph in a separate cloud campaign:1500-clock all-byte cold-write/warm pointer/
+repeated-START/readback/NACK/STOP/deadline1490, same native wrong-readback
+control and two-hour budgets. Preservation regression checks complete prepared
+file inventory and only the engine-line difference. No local solver run or
+new warm acceptance in advance. Claims/handoff/reports updated; Phase4 stays
+3/9/full19/lean0/chip1375. Next: actual recovery/warm results and independent
+acceptance, then remaining unbounded/timing/compiler/general transaction work.
+All972 helper tests PASS15.50s; repository source/qualification/workflow/link/
+generated/vendor audit and diff checks PASS. No additional exit box ticked.

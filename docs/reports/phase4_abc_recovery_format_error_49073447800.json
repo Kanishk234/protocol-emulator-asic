@@ -1,0 +1,17 @@
+{
+  "ci_run": 49073447800,
+  "status": "ERROR",
+  "accepted": false,
+  "phase4_gate_complete": false,
+  "inputs_sha256": "5ce8293655e008cb5d24719c5a598a8f5a5c47f0dc1ce97ad08fc05e6faeeebb",
+  "recovery_source_sha256": {
+    "scripts/ci/phase4_abc_witness_recovery.py": "935bca0c86f76e4bffca87c550dd484600ecfe2f78124bf468c8d6f7010bbb7b",
+    "scripts/ci/phase4_generic_write_accept.py": "a1f02d314a668cdf1329bf34a34a9e472aaea59c60a6c17b6809522681265dbe",
+    "scripts/ci/phase4_pin_remaining_campaign.py": "5e1d5f3b67b752ca5214587e4c3e3fca9eafa77b7253c42031da3eb4f6094ddf",
+    ".github/workflows/abc-witness-recovery.yaml": "df2bbbdd79b5eef69d40224fe6784b3f45f4af109724ba37adc9442f1278d785"
+  },
+  "force_failure_log_sha256": "7c41545c3bd227a5124a3626accc6838c1e09aadfc935a8b61e5d30bd1557284",
+  "original_error_receipt_sha256": "ba81cc4c34bc9f53b263e93b1599927cc7613fac1f59f7c079bf792a578e4385",
+  "unsupported_map_metadata": "ninitff 1553",
+  "scope": "Pinned legacy AIG reader rejects ninitff record before witness solving. No native FAIL/VCD accepted. Retried format adapter removes only that metadata row, preserving all semantic input/init/latch mappings and original evidence."
+}

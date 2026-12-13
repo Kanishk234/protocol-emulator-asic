@@ -1445,3 +1445,11 @@ produce an actual native FAIL/VCD and decode the corrupt address/data. No
 converter/vendor patch, ABC search rerun, original status rewrite or native/
 oracle/assumption change. Recovery result still needs actual cloud evidence
 and independent acceptance; positive ABC job is preserved.
+
+First direct-reader recovery49073447800 stopped before solving at the pinned
+legacy AIG parser's unknown-record assertion: actual map contains ninitff1553.
+This is metadata counting initialized flops, not a signal mapping. A reviewed
+adapter now removes only that record, preserves every semantic mapping byte
+and rejects unknown/malformed rows. Three adapter guards and actual-map
+verify-only checks pass. Original map/error evidence remains preserved; new
+witness sufficiency and actual native FAIL/VCD remain required.

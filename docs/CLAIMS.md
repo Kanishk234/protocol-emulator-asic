@@ -920,3 +920,20 @@ under its cold/supplied-input/read-only/grant/release premises;
 [scope](reports/PHASE4_I2C_FIRST_NACK.md). These are separate accepted obligations,
 not whole I2C or actual native-L1 controller integration. New actual-L1 and
 extended service-window graphs are research until their full evidence passes.
+
+December13 additional scoped evidence on unchanged qualified hardware:
+
+- Native BITSYNC retained-word/count bounds and TX queue load/dequeue
+  exclusion have independently accepted unbounded PDR, two covers and two
+  actual semantic FAIL/VCD controls in49071933968. Static/coherent config,
+  real initial reset and arbitrary operational inputs/restarts/backpressure;
+  [precise component scope](reports/PHASE4_BS_RETAINED_STATE.md). Not a protocol
+  or whole-chip theorem. Six exact coverage explanations are separate from hits.
+- Generic cold native write has independently recovered650-frame ABC BMC PASS
+  in49071933979, all65536 pointer/data pairs and explicit completion by640:
+  [source-bound acceptance](reports/phase4_generic_abc_bounded_acceptance_49071933979.json).
+  Fixed peer schedule/static configuration/initial FF memory plus one mutable
+  word; native compiled lanes/fabric/pins/owners/SRAM interface. The new ABC
+  fault task ends converter ERROR and is not accepted as FAIL/VCD; separate
+  recovery is pending. This does not close unbounded/warm/full timing/general
+  I2C composition, compiler flags or the Phase4 proof gate.

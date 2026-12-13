@@ -39,3 +39,10 @@ checks the complete source inventory, task config/snapshots/log/status/VCD,
 and decodes clock425: pointer130, address162, expected data4, actual data5.
 A summary FAIL without an actual corrupt native store is rejected. Positive
 bounded proof is still in progress; this control is not theorem acceptance.
+
+Positive bit-level task49052115195 ended TIMEOUT7200s while checking step501
+of650. The [timeout record](phase4_generic_write_timeout_49052115195.json) binds
+actual original inputs/config/log/timeout receipt. Partial progress is not
+bounded acceptance. No counterexample was returned and no unchanged rerun
+is launched. [Word-level comparison](PHASE4_I2C_WORDLEVEL.md) is in progress
+with the same native sources/oracles/schedule/bound/solver.

@@ -49,8 +49,10 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   clock640 in a650-clock fixed-schedule BMC. Nine native Icarus edge cases
   PASS655 clocks, preservation test PASS. Generic49052115195 wrong-store
   control is independently accepted: actual native pointer130/address162
-  writes5 instead of4 at clock425. Positive bounded task remains in progress;
-  a passing negative control does not accept the theorem. No unbounded claim.
+  writes5 instead of4 at clock425. Positive bit-level task TIMEOUT7200s
+  while checking step501/650; no theorem accepted and no counterexample
+  returned. Word-level comparison49060965106 is running on the same
+  obligation; no unchanged bit-level rerun. No unbounded claim.
 
 
 New warm readback integration is now implemented (not just planned): cold

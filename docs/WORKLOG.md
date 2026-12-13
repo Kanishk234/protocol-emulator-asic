@@ -3819,3 +3819,10 @@ per-instance wildcard inference. Full97/lean0/matrix remain separate and
 open as applicable. Nine scope/alias/direction/feature guard regressions PASS;
 full936 helpers PASS10.96s; strict audit/diff checks PASS. Phase4 stays3/9,
 qualified RTL/physical configuration unchanged. Active proof campaigns kept.
+
+Generic positive49052115195 completed TIMEOUT7200s, actual retained log checks
+step501 of650 before termination. Downloaded and bound original inputs/config/
+log/timeout receipt; no proof or counterexample accepted. This is controlled
+solver-budget exhaustion with retained artifacts, distinct from Bitwuzla
+runner-loss incidents. No unchanged bit-level rerun. Word-level comparison
+49060965106 remains in progress for the same obligation.

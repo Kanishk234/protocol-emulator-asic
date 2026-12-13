@@ -19,6 +19,22 @@ from phase4_pin_remaining_campaign import fresh_output
 from formal_progress import monitor
 
 
+def legacy_map(source,target):
+    rows=Path(source).read_text().splitlines(keepends=True);kept=[];metadata=[]
+    for row in rows:
+        words=row.split()
+        if not words:kept.append(row);continue
+        if words[0]=='ninitff':
+            if len(words)!=2 or not words[1].isdecimal():raise ValueError('Malformed ninitff metadata')
+            metadata.append(int(words[1]));continue
+        if words[0] not in ['input','init','latch','invlatch','output','wire']:raise ValueError('Unknown AIG mapping row; refuse to drop constraints')
+        kept.append(row)
+    if len(metadata)!=1:raise ValueError('Expected one unsupported ninitff metadata record')
+    Path(target).write_text(''.join(kept))
+    return dict(original_sha256=sha(source),adapted_sha256=sha(target),omitted_metadata=dict(ninitff=metadata[0]),
+        semantic_mapping_rows_unchanged=True)
+
+
 def verify_original(artifacts,out):
     inputs=json.loads((artifacts/'inputs.json').read_text())
     if (str(inputs['ci_run'])!='49071933979' or inputs['task']!='wrong_store'
@@ -73,14 +89,15 @@ def run_phase(command,cwd,out,name):
 def main(artifacts,out,verify_only=False):
     artifacts,out=Path(artifacts).resolve(),Path(out).resolve();fresh_output(out)
     inputs,original=verify_original(artifacts,out)
+    adapted=out/'legacy.aim';adapter=legacy_map(artifacts/'safety/model/design_aiger.aim',adapted)
     recovery_sources={n:sha(ROOT/n) for n in ['scripts/ci/phase4_abc_witness_recovery.py',
         'scripts/ci/phase4_generic_write_accept.py','scripts/ci/phase4_pin_remaining_campaign.py',
         '.github/workflows/abc-witness-recovery.yaml']}
     (out/'inputs.json').write_text(json.dumps(dict(original_inputs=inputs,original_evidence=original,
-        recovery_source_sha256=recovery_sources,accepted=False),indent=2)+'\n')
+        recovery_source_sha256=recovery_sources,map_adapter=adapter,accepted=False),indent=2)+'\n')
     if verify_only:print('Original qualified graph and ERROR/witness preserved; no replay acceptance');return
     cwd=artifacts/'safety'
-    base=['yosys-smtbmc','-s','z3','--noprogress','--aig','model/design_aiger.aim:engine_0/trace.aiw','--aig-noheader']
+    base=['yosys-smtbmc','-s','z3','--noprogress','--aig',str(adapted)+':engine_0/trace.aiw','--aig-noheader']
     rc,text,check=run_phase(base+['--check-witness','model/design_smt2.smt2'],cwd,out,'force_failure')
     if rc!=0 or 'Checking witness constraints...' not in text or 'Status: PASSED' not in text:
         raise ValueError('Preserved AIG constraints do not independently force native assertion failure')
@@ -93,7 +110,7 @@ def main(artifacts,out,verify_only=False):
         raise ValueError('Original engine/model/witness evidence changed during replay')
     if recovery_sources!={n:sha(ROOT/n) for n in recovery_sources}:raise ValueError('Witness recovery source changed')
     (out/'result.json').write_text(json.dumps(dict(ci_run=os.environ.get('GITHUB_RUN_ID'),source_revision=os.environ.get('GITHUB_SHA'),
-        original_inputs=inputs,original_evidence=original,original_status='ERROR',witness_sufficiency=check,native_replay=replay,
+        original_inputs=inputs,original_evidence=original,original_status='ERROR',map_adapter=adapter,witness_sufficiency=check,native_replay=replay,
         trace_sha256=sha(trace),decoded_faults=decoded,recovery_source_sha256=recovery_sources,accepted=False,phase4_gate_complete=False,
         scope='Separate native SMT witness-sufficiency check and actual fault FAIL/VCD replay using pinned direct AIG reader. Original ABC converter ERROR remains ERROR. No rerun of ABC search, native/oracle/assumption edits, positive theorem or L5b acceptance; independent recovery acceptance still required.'),indent=2)+'\n')
     print('Preserved witness forces failure; actual native wrong store:',decoded,flush=True)

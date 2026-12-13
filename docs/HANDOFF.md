@@ -7,15 +7,14 @@ read/write solver steps active; warm all-byte BMC49141224975 remains active.
 Warm fault replay49148399984's replay step ended with runner exit143 after a
 hosted-runner shutdown; its last progress was checking assertion frame1081 and
 the artifact upload was skipped. This is neither a reproduced FAIL/VCD nor an
-accepted recovery. GitHub's run metadata remains stale as in-progress, and
-cancel requests failed while the Actions API was unavailable. Formal49151975781 has passed its
-channel and several cold-prefix jobs; two cold-prefix jobs remain queued. The
-latest Phase4 functional coverage run49156997717 is queued across its 60
-simulator/matrix jobs. Focused local generator regressions for transaction
-history, second-read and next-command pass6/6. No solver or CI result is
-accepted from an in-progress/queued status. The latest commit is616d967f;
-routine CI for it is queued. Worktree contains only the preserved untracked
-`tt` path.
+accepted recovery. GitHub has now settled the run as failed. Formal49151975781
+passed its channel and several cold-prefix jobs; two cold-prefix jobs remained
+queued at the last poll. The Phase4 functional run49156997717 is queued across
+its60 matrix jobs. Focused local generator regressions for transaction
+history, second-read and next-command pass6/6. Latest commit4f78fb6b has its
+formal and Phase4-functional workflows queued; docs/test/repo-audit succeeded
+on the previous docs checkpoint. No solver or CI result is accepted from an
+in-progress/queued status. Worktree contains only preserved untracked `tt`.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all

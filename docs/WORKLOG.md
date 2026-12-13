@@ -4254,3 +4254,17 @@ remain active. Fresh functional matrix49156997717 and formal49157699400
 remain queued. No gate changed. Next: inspect those existing runs as they
 finish; do not repeat the unchanged warm recovery until its runner/resource
 path is understood.
+
+Status correction,2026-12-13: GitHub subsequently finalized warm-recovery
+49148399984 as failed, confirming the runner shutdown; no VCD/artifact exists.
+Updated HANDOFF and PHASE4_I2C_WARM_READBACK to remove the stale in-progress
+status. Full-history49151975600 (both solvers) and warm-positive49141224975
+remain active. Formal49151975781's completed channel and prefix jobs passed,
+but two jobs remain queued; the 60-job functional matrix49156997717 is queued.
+All seven required workflow runs for current commit4f78fb6b are queued; docs,
+test and repo-audit passed on9005bb52. Attempted to cancel 28 superseded
+documentation-only CI runs to reduce runner backlog, but GitHub API connections
+failed for all requests, so none is assumed canceled. Latest repo audit and
+diff check pass. No Phase4 gate changed; no RTL/physical/FPGA changes. Continue
+reviewing live results and pursue the queued matrix/proof work without
+relaunching the failed warm replay unchanged.

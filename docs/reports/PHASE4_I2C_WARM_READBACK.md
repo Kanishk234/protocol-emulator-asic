@@ -106,9 +106,9 @@ for the original ABC wrong-readback candidate, but the hosted runner shut down
 the process with exit143 while checking frame1081. Its final sampled solver
 progress was waiting on the solver; the last resource sample showed about
 2.36GB memory available. This does not establish the shutdown cause, and no
-replayed native FAIL/VCD or uploaded receipt exists. GitHub still reports the
-run as in progress although its steps ended; cancel attempts could not reach
-the Actions API. The original converter ERROR and known candidate frame remain
+replayed native FAIL/VCD or uploaded receipt exists. GitHub now records the
+workflow as failed; earlier cancellation attempts could not reach the Actions
+API while its state was stale. The original converter ERROR and known candidate frame remain
 unaccepted as an actual native control. Do not call this recovery complete.
 
 The all-byte positive run49141224975 remains in progress with the original

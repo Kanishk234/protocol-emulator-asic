@@ -1,0 +1,39 @@
+{
+  "ci_run": "49144281243",
+  "source_revision": "4cc755bc58ebd2641c125ab92a9fc1246af2f670",
+  "source_sha256": {
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "scripts/formal_bs_status_exclusion.py": "a3ae56ce5494d7566edbde671392598054dd28e2aa77ea3efec14185b97ed05a",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    ".github/workflows/bs-status-exclusion.yaml": "37dec8df72ee726d2299d3797c7efa1b62ecfeeaaebac42919220dba0400bc6e"
+  },
+  "input_receipt_sha256": "1522e77215dc4f4d51c1c1ce0420b2f4ca1e617db2d9497c2fc7cb6b897ab3fb",
+  "result_sha256": "b529e926b36c139aa76faa58beae602f74a730008bfcaa539555580616f5b7d8",
+  "proof": {
+    "status": "PASS",
+    "engine": "abc pdr",
+    "seconds": 0,
+    "elapsed_source": "SBY elapsed clock",
+    "log_sha256": "575bf39f4240244ec6d3e5051896a5f6c199addaae0749ed949ca4db16699435",
+    "cover_steps": [],
+    "witnesses_sha256": {},
+    "evidence_reused": true,
+    "generated_inputs_sha256": {
+      "trw_pin_bs.v": "1c3af45180441a87f9d67841b2796798f3cceb71868f25baa980c0c6270d3624",
+      "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+      "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+      "service.sv": "de68459e3a7cad2c1255a5a38a14b72d9927ecec3b3db6a7f6ec42ba6f7d7bc9"
+    },
+    "task_config_sha256": "6a1dd53d27efe21b869825e8311cff38dd739eb83a68c294a286633a4325f130",
+    "status_sha256": "4d489b9bfaac73d73a64a4023bf4d947ca1d4216d9f72864c97bfb6a2bc07d56"
+  },
+  "property": "st_third (simultaneous readback, sync and refused-listen status events) is unreachable after reset under arbitrary static native configuration and arbitrary operational inputs",
+  "accepted": true,
+  "phase4_gate_complete": false,
+  "scope": "Unbounded ABC PDR proves native st_third unreachable after reset for arbitrary static configuration and arbitrary operational inputs. Does not prove st_second unreachable, protocol behavior, or whole-chip correctness; counter mapping is a separate review."
+}

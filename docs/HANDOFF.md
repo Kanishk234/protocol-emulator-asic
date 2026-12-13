@@ -14,13 +14,13 @@ Coverage/matrix, same-head CI/Basys3 build, final freeze GDS/AREA, release/tag
 and frozen Pages/viewer remain separate open items. No board test is required
 here. Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is **7097ae09** on fix/bs-flag-current, pushed
-with the warm timeout receipt and direct-AIG control-recovery workflow. Fresh
-CI run49140072091 (`warm-abc-witness-recovery`) is in progress; test/docs and
-repo-audit were also in progress and formal/lint/unit/phase4-functional were
-queued at the latest API check. Prior accepted local regression:982 helper
-tests, source-bound warm failure review, local warm recovery provenance check,
-repo audit and diff check all pass. No GDS, RTL or FPGA work was started.
+Latest published checkpoint is **767a3473** on fix/bs-flag-current. Warm
+control recovery49140072091 remains in progress. BITSYNC status exclusion
+attempt49140502646 failed before the solver because the pinned OSS CAD download
+returned curl exit56; bounded download retries are added and rerun49140793157
+is queued. Prior accepted local regression:982 helper tests, source-bound warm
+failure review, local warm recovery provenance check, repo audit and diff
+check all pass. No GDS, RTL or FPGA work was started.
 
 ## Proof status and immediate next step
 
@@ -208,7 +208,8 @@ ERROR/no VCD. Neither is accepted. Exact summary:
 phase4_warm_abc_failure_49074081502.json. A separate pinned direct-AIG replay
 recovery is running in cloud as49140072091; its original graph passes local
 verify-only provenance checks. Cloud witness sufficiency and native FAIL/VCD
-replay remain required. No local solver/watcher running.
+replay remain required. BITSYNC proof rerun49140793157 is queued after an
+infrastructure-only install failure. No local solver/watcher running.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store

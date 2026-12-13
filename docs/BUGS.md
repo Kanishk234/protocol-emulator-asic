@@ -1427,3 +1427,21 @@ Actual source bytes still match the qualified baseline and proved module.
 The complete chain regenerates; exact mapping accepts only six retained-word/
 queue directions, with emitted-word and other-instance guards. No false
 coverage report or gate acceptance was produced by the refused drafts.
+
+## December13 UTC — pinned ABC witness converter crashes on unmapped inputs
+
+Generic wrong-store49071933979 finds ABC output178 asserted at frame426 in
+362.33s. The pinned aiw2yw converter then passes an unmapped input's None key
+to WitnessValues, whose WitnessSig assertion fails; its partial JSON causes
+the following aigsmt replay to fail parsing. Actual original SBY status is
+ERROR/rc16, with no VCD. It is not accepted as a completed fault control.
+Source/config/native snapshots and AIG/model/map/witness/log hashes are bound
+in phase4_abc_converter_error_49071933979.json. The actual map has5088 unmapped
+inputs of6302. No native RTL defect is established; this is a deliberate fault.
+
+Prepared separate cloud recovery using the same pinned smtbmc's supported
+direct --aig reader: first require witness constraints to force failure, then
+produce an actual native FAIL/VCD and decode the corrupt address/data. No
+converter/vendor patch, ABC search rerun, original status rewrite or native/
+oracle/assumption change. Recovery result still needs actual cloud evidence
+and independent acceptance; positive ABC job is preserved.

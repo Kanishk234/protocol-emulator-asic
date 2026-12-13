@@ -58,3 +58,12 @@ FAIL/VCD still needs the same decoded native address/data corruption. Unknown
 engines/recipes and empty assertion models are rejected. The existing bit-level
 fault was re-reviewed unchanged using this checker. No ABC result is accepted
 merely because its checker is ready.
+
+ABC wrong-store49071933979 reports output178/frame426 in362.33s, then pinned
+aiw2yw crashes on an unmapped input and leaves partial witness JSON. Actual
+SBY status ERROR/rc16 and no VCD; [source-bound error record](phase4_abc_converter_error_49071933979.json).
+This is not an accepted control or a chip failure. The positive job continues.
+Separate recovery uses the pinned direct AIG reader to check that preserved
+constraints force native failure, then emit and decode an actual FAIL/VCD.
+No vendor patch, search rerun or original ERROR relabeling; actual recovery
+results and independent acceptance remain required.

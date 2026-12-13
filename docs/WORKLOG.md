@@ -3976,3 +3976,23 @@ recovered unchanged (clock425, pointer130/address162, expected4/actual5).
 No running proof inputs changed and no new ABC result accepted in advance.
 All968 helper tests PASS16.24s; source/qualification/official-workflow/link/
 generated/vendor audit and diff checks PASS. Phase4 remains3/9.
+
+## December13 UTC — inspect ABC fault witness-conversion ERROR and prepare cloud recovery
+
+Fresh API check found wrong-store49071933979 failed before its budget. Actual
+retained log shows ABC output178 at frame426 in362.33s, then pinned aiw2yw
+asserts on an unmapped None input and leaves partial JSON; aigsmt cannot parse
+it. SBY original ERROR/rc16/no VCD remains unaccepted. Positive job still runs.
+Regenerated qualified native/config/snapshots exactly and bound actual AIG/
+map/SMT/witness/log hashes; actual map5088 unmapped inputs of6302. Compact
+error receipt and BUGS entry published; no new unmodified-hardware issue.
+
+Prepared separate pinned direct-AIG recovery cloud job: downloads that exact
+artifact, checks original source/config/snapshots/ERROR, requires witness
+constraints to force native assertion failure, then requires actual native
+FAIL/VCD and decoded XOR1 store. Each stage has3600s, total two-hour budget,
+owned process-group cleanup and live log/resource telemetry. No vendor patch,
+ABC search rerun, positive-job interruption, premise/oracle/native change or
+original ERROR relabeling. Local verify-only provenance checks PASS; no local
+replay/proof solver launched. Actual cloud recovery and independent acceptance
+remain required; Phase4 stays3/9/full19/lean0/chip1375.

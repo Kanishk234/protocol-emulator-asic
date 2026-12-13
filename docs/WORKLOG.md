@@ -4128,3 +4128,23 @@ acceptance, actual recovery status and stale combined-baseline limitation.
 The available combined zero-counter baseline fails strict source validation
 because five inputs changed, so it was not reused or edited. No exit gate
 changed; Phase4 remains3/9.
+
+2026-12-13 — Resumed proof work on27d8e23b. GitHub status recovered: the
+second-read-wire workflow49151975576 has its reachable witness PASS, with
+induction, diagnostic and controls still running. The complete read/write
+history49151975600 and ABC PDR49151975581 matrices are also still solving.
+Fresh native-controller49152664604 has witness and controls PASS, with
+induction/diagnostic running; next-read-command49152676952 has witness and
+diagnostic PASS, with induction/controls running. Warm positive49141224975 and
+warm fault replay49148399984 remain active. These partial jobs are not accepted
+theorems. Docs/lint/test/repo-audit pass on27d8e23b; unit is active and formal/
+phase4-functional are queued. Regenerated read/write history graphs in
+prepare-only mode (no local solver); repo audit and diff check pass. Updated
+HANDOFF. No Phase4 gate ticked; Phase4 remains3/9. No RTL, physical or FPGA
+change; preserve untracked `tt`.
+
+Next: retrieve the completed solver artifacts as soon as cloud jobs finish,
+independently review each source/config/log/witness/control, and use the first
+real induction result or exact failed property to guide the next proof step.
+Keep coverage and other Phase4 gates tracked separately; do not treat these
+I2C component jobs as complete L5b composition.

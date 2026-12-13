@@ -18,52 +18,36 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is 3a1be48a on fix/bs-flag-current. The corrected
-warm-witness checker is pushed and workflow49148399984 is replaying the
-preserved witness; the all-byte positive ABC run49141224975 remains active.
-Separate cold wrong-store witness recovery49147318988 is also active. The
-current-source functional matrix run49148399734 is queued; it will produce
-directed artifacts but does not recreate the old combined toggle baseline.
-A new local
-source-bound proof proves the FULL=1 TX carrier timer `ct[24]` stays zero
-under the actual cached P-G25 predicate; an independently regenerated graph,
-PDR log and reset mutation are checked. Exact raw-counter mapping explains
-two full-pin directions (17->15), with zero new hits; chip remains1367, lean0.
-The proof/mapping workflow and recovery-budget update are pushed in
-4f66e1bc/d745de88/682b5bff. Carrier proof run49147319059 passed end-to-end.
-Its exact raw-counter review explains two full-pin directions (17->15), zero
-new hits; chip remains1367 and the coverage gate stays open. Warm-positive
-ABC49141224975 is the unchanged all-byte task; its last confirmed state was
-in progress. Recovery retry49147318949 failed in its source-check step before
-replay: the checker compared two historical files with today's checkout rather
-than the recorded source commit. The preserved original ABC task ended ERROR
-during Yosys witness conversion after finding frame1081; no native replay or
-accepted fault witness exists. The checker now validates each recorded source
-hash against its exact original Git revision, and CI fetches full history.
-Local `--verify-only` accepted the archived graph/witness; cloud replay and its
-independent acceptance must still pass.
+Latest published checkpoint is27d8e23b on fix/bs-flag-current. The new
+source-bound I2C second-read attempt adds an assertion tying the observer's
+seven initial SRAM reads to the actual native memory completion state; it adds
+no assumptions. Run49151975576 has a successful reachable witness, while its
+induction, diagnostic and mutation-control jobs are still solving. No theorem
+is accepted from that partial run.
 
-On682b5bff, docs49147319067, repo-audit49147319070, lint49147318939,
-test49147318977 and carrier49147319059 succeeded. Unit49147318959 and ABC
-witness recovery49147318988 were in progress; formal49147319053 and
-phase4-functional49147318991 were queued. On3a1be48a, docs49148399741,
-unit49148399796, formal49148399748, lint49148399822, phase4-functional49148399734,
-repo-audit49148399897 and test49148399769 were queued/in progress at last query;
-warm recovery49148399984 is at the replay step. Warm recovery49147318949 failed
-as described above. The GitHub API is intermittent.
-Corrected native status run49144281243 and its exact-snapshot independent
-acceptance prove only the
-three-source `st_third` exclusion; the coverage mapping receipt explains two
-full-pin and two U0-chip zero directions, with no new hits. After the new
-carrier explanation full-pin/chip unresolved totals are15/1367; lean remains0.
-Integrated verifier49143012576
-passed PDR but its acceptance step failed because `sby` was absent from that
-step's PATH; the fix is published and corrected rerun49144281243 passed. Extended
-warm I2C ABC proof49141224975 remains active
-with its unchanged1500-frame positive graph and18000-second budget. Two-source exclusion
-attempt49140793157 remains a real counterexample (`st_second` can overlap),
-not a chip bug finding. No RTL/GDS/FPGA work was started. The untracked root
-`tt` entry is preserved.
+Current cloud I2C jobs: complete transaction-history49151975600 and unchanged
+complete-graph ABC PDR49151975581 each have read/write solver jobs in progress.
+Fresh native-controller49152664604 has witness and mutation controls passing;
+induction and diagnostic remain in progress. Fresh next-read-command
+49152676952 has witness and diagnostic passing; induction and controls remain
+in progress. Extended all-byte warm positive49141224975 and corrected warm
+fault recovery49148399984 are still active. Cold wrong-store recovery
+49147318988 remains active. These runs provide no accepted result until their
+solver/replay and independent-review steps complete.
+
+At27d8e23b, docs49151975584, lint49151975559, test49151975777 and
+repo-audit49151975649 succeeded; unit49151975662 is active, and formal
+49151975781 plus phase4-functional49151975589 are queued. Read/write history
+graphs were regenerated locally in prepare-only mode, without running a solver;
+repo audit and `git diff --check` pass. The carrier timer proof49147319059 and
+independent counter mapping remain accepted: full-pin unresolved15, chip1367,
+lean0, with no new hits. The corrected warm-recovery checker validates hashes
+at the recorded source revision; previous failure49147318949 was a source-check
+failure before replay. The original warm fault run ended in witness-conversion
+ERROR, not an accepted native trace. Two-source BITSYNC exclusion remains a
+counterexample, while only the narrower `!st_third` property is accepted.
+No Phase4 gate has changed; Phase4 remains3/9. No RTL/physical/FPGA change.
+Untracked root `tt` is preserved.
 
 ## Proof status and immediate next step
 

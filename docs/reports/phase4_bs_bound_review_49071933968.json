@@ -1,0 +1,268 @@
+{
+  "parent_receipt_sha256": "958777b3e1a517e1360fa9a10444dafaeb2986f0f8202f71fb6bc501ed44c0fd",
+  "reproduced_parent_sha256": "958777b3e1a517e1360fa9a10444dafaeb2986f0f8202f71fb6bc501ed44c0fd",
+  "proof_acceptance_sha256": "cf8468e8ed3268f8d436be65d78bb29a80c3ce27662026a88ad2dd71600f0608",
+  "source_sha256": {
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+    "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997"
+  },
+  "previous_unresolved": 25,
+  "additional_explained": 6,
+  "remaining_unresolved": 19,
+  "newly_exercised": 0,
+  "baseline_zero_directions": 1473,
+  "explained_native_points": [
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "196",
+        "n": "17",
+        "o": "w[15]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "196",
+        "n": "17",
+        "o": "w[15]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "197",
+        "n": "17",
+        "o": "wn[4]:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "197",
+        "n": "17",
+        "o": "wn[4]:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_retained_bitsync_word_bound"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "431",
+        "n": "10",
+        "o": "q_clash:0->1",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_native_queue_load_dequeue_exclusion"
+    },
+    {
+      "native_identity": {
+        "f": "src/trw_pin_bs.v",
+        "h": "tb_pin.u_unit.g_bs.u_bs",
+        "l": "431",
+        "n": "10",
+        "o": "q_clash:1->0",
+        "page": "v_toggle/trw_pin_bs__U1_UB1",
+        "t": "toggle"
+      },
+      "reason": "proved_native_queue_load_dequeue_exclusion"
+    }
+  ],
+  "remaining_native_points": [
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[0]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[0]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[14]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "407",
+      "n": "17",
+      "o": "st_d[14]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "414",
+      "n": "17",
+      "o": "st_second:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "414",
+      "n": "17",
+      "o": "st_second:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "415",
+      "n": "17",
+      "o": "st_third:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "416",
+      "n": "17",
+      "o": "st_second_data[14]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "418",
+      "n": "17",
+      "o": "st_wait_data[12]:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "418",
+      "n": "17",
+      "o": "st_wait_data[12]:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "430",
+      "n": "10",
+      "o": "st_clash:0->1",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_bs.v",
+      "h": "tb_pin.u_unit.g_bs.u_bs",
+      "l": "430",
+      "n": "10",
+      "o": "st_clash:1->0",
+      "page": "v_toggle/trw_pin_bs__U1_UB1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_tx.v",
+      "h": "tb_pin.u_unit.u_tx",
+      "l": "150",
+      "n": "17",
+      "o": "ct[24]:0->1",
+      "page": "v_toggle/trw_pin_tx__F1_U1",
+      "t": "toggle"
+    },
+    {
+      "f": "src/trw_pin_tx.v",
+      "h": "tb_pin.u_unit.u_tx",
+      "l": "150",
+      "n": "17",
+      "o": "ct[24]:1->0",
+      "page": "v_toggle/trw_pin_tx__F1_U1",
+      "t": "toggle"
+    }
+  ],
+  "reviewer_sha256": "5b38ba6cb27e1c3f3806bda7e9ac91fb6e040a0639f849cbe21c5756870fed3a",
+  "phase4_gate_complete": false,
+  "scope": "Exact full-pin component mapping of independently accepted static-configuration native BITSYNC word/count bounds and queue exclusion. Config writes assert restart and framing resets before next static epoch; coherent native cached configuration. Six source/proof explanations, zero new hits. Emitted w1/wn1 remain dynamic. No chip/per-instance transfer or coverage/L5b gate closure."
+}

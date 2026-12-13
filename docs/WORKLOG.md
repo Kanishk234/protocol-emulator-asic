@@ -3939,3 +3939,40 @@ actual new solver/cover/control results and continue remaining status/timing/
 compiler composition and wider matrix. Qualified hardware remains unchanged.
 All958 helper tests PASS16.23s; repository source/qualification/workflow/link/
 generated/vendor audit and diff checks PASS. No additional exit box ticked.
+
+## December13 UTC — accept native BITSYNC word bounds; full-pin gaps now19
+
+Cloud49071933968 actual native unbounded PDR PASS2.270s, both covers
+PASS12.493s at step19; bad-reset and retained-completed-word mutations each
+actual FAIL/VCD3.272/3.622s. Independent acceptance rebuilds exact native
+functional text/config/snapshots, recovers real engine/log/status/covers/controls.
+Tampered native snapshot is rejected despite unchanged source receipts.
+
+The component theorem assumes arbitrary static configuration with coherent
+cached sample_delta/idle, real initial reset and arbitrary operational pads/
+commands/activity/backpressure/restarts. No state invariant assumed. Proves
+retained word/count bounds and TX queue load/dequeue exclusion; cover includes
+actual sixteen-bit DATA output with bit15 set, so emitted bits remain dynamic.
+Exact component mapping reproduces complete prior coverage/proof chain and
+checks full/cache/native/config/reset-epoch identities. Six proof explanations,
+zero new hits: full25->19,1393 exercised/61 explained/19 unresolved of1473.
+No chip transfer or gate tick; lean0/chip1375/matrix remain separate.
+
+Initial mapping draft correctly refused comment-separated and duplicate
+cross-instance anchors; final normalization removes comments and selects only
+the actual BS instance before checking cache wires. No false mapping/report
+accepted; emitted w1/wn1 and status-clash scope guards pass. Qualified hardware
+unchanged. I2C ABC SAT49071933979 remains running; no result accepted yet.
+All965 helper tests PASS16.18s; repository qualification/source/workflow/link/
+generated/vendor audit and diff checks PASS. Handoff/summary/checklist current.
+
+Prepared independent ABC acceptance while49071933979 runs. Reviewer permits
+only the exact engine-line replacement from original generic graph, checks
+full source/config/snapshot inventory and nonempty actual AIG bad properties,
+requires actual650-frame completion for positive BMC and actual decoded native
+wrong-store VCD for the control. Unknown engines/recipes and empty models are
+rejected; stale acceptance is removed. Existing bit-level control independently
+recovered unchanged (clock425, pointer130/address162, expected4/actual5).
+No running proof inputs changed and no new ABC result accepted in advance.
+All968 helper tests PASS16.24s; source/qualification/official-workflow/link/
+generated/vendor audit and diff checks PASS. Phase4 remains3/9.

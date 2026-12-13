@@ -1,14 +1,15 @@
 # Phase 4: verification and freeze
 
 Current December13 checkpoint: the lean pin component toggle review is
-complete:580 exercised and815 explained of1395 original zeros. Full-pin25
+complete:580 exercised and815 explained of1395 original zeros. Full-pin19
 and chip1375 directions plus the wider protocol matrix remain unresolved.
 [Native framing proof and exact bound review](../reports/PHASE4_PIN_BOUND_REVIEW.md)
 explain the last lean gaps; no raw counters change or chip credit transfers.
 New BITSYNC49066381695 passes both simulators and independently credits72
 exact newly exercised directions; full1393 exercised/55 explained/25 unresolved.
-No chip transfer. Native retained-BITSYNC proof preparation preserves all
-functional text; actual unbounded/cover/control results remain required.
+No chip transfer. Native retained-BITSYNC49071933968 unbounded PDR, both covers
+and two actual semantic fault controls are independently accepted. Six further
+proof explanations leave full1393 exercised/61 explained/19 unresolved.
 Complete I2C Z3 history49059995479 and word-level generic49060965106 both
 TIMEOUT7200s with exact reviewed artifacts. Smaller SMT representation did
 not improve progress; next engine comparison uses the unchanged generic

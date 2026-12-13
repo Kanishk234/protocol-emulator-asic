@@ -4,8 +4,8 @@ Five new full-pin cases pass native system Icarus12 on unchanged qualified
 RTL. Hardware/physical inputs match the integrated qualification manifest.
 The new stimulus is a separate overlay on7c75db9e; neither baseline inputs
 nor original counters are rewritten. Cloud Icarus and pinned Verilator5.049
-will retain exact source receipts, XML, functional witnesses and counters.
-No coverage reduction is accepted until independent identical-point review.
+retain exact source receipts, XML, functional witnesses and counters. The
+independent identical-point review below accepts only actual matching hits.
 
 | Case | Actual token/pad oracle |
 |---|---|
@@ -41,9 +41,12 @@ with prior source/proof explanations and inconsistent counter inventories.
 
 The remaining25 include retained word/count bounds, status-collision paths,
 dynamic status bits and the carrier timer high bit. A focused native BITSYNC
-state proof is prepared for retained-word bounds/queue exclusion, with native
+state proof was prepared for retained-word bounds/queue exclusion, with native
 functional text unchanged, arbitrary static configuration/commands/pads/
 backpressure/restarts, coherent cached settings, two covers and two semantic
 fault controls. No property is accepted until actual engine/cover/FAIL-VCD
-evidence and an independent review pass. No expanded CAN/USB or whole-chip
+evidence and an independent review pass. That subsequent
+[native proof](PHASE4_BS_RETAINED_STATE.md) is now independently accepted and
+explains six further directions, leaving19; the72 exercised directions and
+all original counters stay unchanged. No expanded CAN/USB or whole-chip
 theorem and no Phase4 exit box is ticked.

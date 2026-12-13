@@ -1,0 +1,112 @@
+{
+  "ci_run": "49071933968",
+  "source_revision": "25369063b56deb57707de3f92d18e5e7b4fd7546",
+  "source_sha256": {
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "scripts/formal_bs_retained_state.py": "3166e6675f24ef43f28ece3e114d8702e19f4119dc6ddb4b8b6d6aa70e502557",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
+    "scripts/formal_task_runtime.py": "7d021aa5c69c4535741a857aceb7cb2eaec222b3c8d5aed08138bb183cf08154",
+    ".github/workflows/bs-retained-state.yaml": "149d9830a06623f40d8bd4cf84a60a5b50ef4e00c2c6d98ec36532d25dfec68a"
+  },
+  "input_receipt_sha256": "eedab3c77e3805a9dbe28be1f7a32dbbd1f0d53214988d76f5085c6719053f84",
+  "result_sha256": "5506012346053debca2ff7cd04f2fe1e9c59f0b77b2eeb6ddfa71b2107809300",
+  "proofs": {
+    "safety": {
+      "status": "PASS",
+      "engine": "abc pdr",
+      "seconds": 2,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "96861c9afcf40ab3ebb20d80d52066bb16335f681f56310a3676e6fc7178d3bc",
+      "cover_steps": [],
+      "witnesses_sha256": {},
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "6c95bf48801e12de74e475a3f33cd093a6c727aeed5fb90f154aeda6f8558e2c",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "service.sv": "ff9c32c054df787d125a711d084dd4e08cc6e9f6fb86552558b67b99278a94aa"
+      },
+      "task_config_sha256": "ab3a667cc5fa7bb32f680d5e0853475254353cb709286b70d79c716c547cd1d0",
+      "status_sha256": "b298a94f014b41c5fa58c0b45d4f815ade79215f4fcec0dffaa5b9cc1acfa2c1"
+    },
+    "reachable": {
+      "status": "PASS",
+      "engine": "smtbmc z3",
+      "seconds": 12,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "60074644ba8e153845661a52695379a08e687f3f4d0e39025e7532eac6b4cea6",
+      "cover_steps": [
+        19,
+        19
+      ],
+      "witnesses_sha256": {
+        "engine_0/trace0.vcd": "d990d57e9045b6c58b78f3c9ae0dee8bd981a679f2ff49dd5353dc218e978529",
+        "engine_0/trace1.vcd": "2b1d39583daec18b1f95f62d6125716a197d82d5841ac98113daa408fac0d268"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "6c95bf48801e12de74e475a3f33cd093a6c727aeed5fb90f154aeda6f8558e2c",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "service.sv": "ff9c32c054df787d125a711d084dd4e08cc6e9f6fb86552558b67b99278a94aa"
+      },
+      "task_config_sha256": "0659d041391c756254522e070e1cd8be738f4be361aa0ad239e2cea67bbdc510",
+      "status_sha256": "6d5c69a22a836ce7023d1135d6a9a502ef1b10fa6153643b611dd3c12e1d618a"
+    }
+  },
+  "mutation_controls": {
+    "bad_reset": {
+      "status": "FAIL",
+      "engine": "smtbmc z3",
+      "seconds": 3,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "30d319d6a7b0f8ce8d1689c9523fa8c9c5ce8b82eec732f25bacc6b62674757c",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "1689d6e4b3b822bc98da8e8865f2481b5d2f14371109a14ed4f8784a5f660dc6"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "057089e5adb1feffcc48ff3547681319f7175762c18b908bc27dfffd73df4b6b",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "service.sv": "ff9c32c054df787d125a711d084dd4e08cc6e9f6fb86552558b67b99278a94aa"
+      },
+      "task_config_sha256": "9e06a395fe486402386315fa7d6c5ba0e648b743ce7ca2b1f3e1c20caf5cc08d",
+      "status_sha256": "bcfb342b249c96a7a47d8afd338e0b2c8fe09b72b9c2529be2270c221285ee33"
+    },
+    "retain_completed_word": {
+      "status": "FAIL",
+      "engine": "smtbmc z3",
+      "seconds": 3,
+      "elapsed_source": "SBY elapsed clock",
+      "log_sha256": "53cccc60f91d567b35aadb15514ebe084e4cfc93e3f14143e01f323d2b9e15af",
+      "cover_steps": [],
+      "witnesses_sha256": {
+        "engine_0/trace.vcd": "ba3e381a72f19646835ad8114fe62e2bf260fa2842e9578f01342ccf640db4cd"
+      },
+      "evidence_reused": true,
+      "generated_inputs_sha256": {
+        "trw_pin_bs.v": "67ad4f6de6b8ec93568f3f70cb2d9b959e90b4e6c674190bc468bff46e306c34",
+        "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "service.sv": "ff9c32c054df787d125a711d084dd4e08cc6e9f6fb86552558b67b99278a94aa"
+      },
+      "task_config_sha256": "9e06a395fe486402386315fa7d6c5ba0e648b743ce7ca2b1f3e1c20caf5cc08d",
+      "status_sha256": "bcfb342b249c96a7a47d8afd338e0b2c8fe09b72b9c2529be2270c221285ee33"
+    }
+  },
+  "proved_zero_bits": {
+    "w": 15,
+    "wn": 4
+  },
+  "proved_queue_exclusion": "!q_clash",
+  "reviewer_sha256": "e55645fc3fec6a40f8f84f7cee77efb76a55ed08d7c2a71690130d756faec92d",
+  "accepted": true,
+  "phase4_gate_complete": false,
+  "scope": "Unbounded native BITSYNC retained-word/count bounds and TX queue load/dequeue exclusion with arbitrary static configuration, coherent native cached sample_delta/idle, arbitrary operational inputs/restarts/backpressure. Two covers establish count15 and an actual sixteen-bit DATA output with bit15 set. Two actual semantic FAIL/VCD controls independently recovered. No protocol/I2C or whole-chip theorem. Native coverage mapping is separate."
+}

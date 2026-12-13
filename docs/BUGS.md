@@ -1415,3 +1415,15 @@ at310 after first in-frame sample308, then require the next four samples
 316/324/332/340 and next boundary342, with exact visible sixteen-bit response
 343–470. All five directed native Icarus cases now pass. Existing tests and
 native functional text unchanged; cloud counter comparison remains pending.
+
+## December13 UTC — retained-BITSYNC coverage mapping refused ambiguous anchors
+
+The new mapping review initially refused its BS reset anchor because a source
+comment separated the statements, then refused an idle/cache wire anchor that
+also appeared in the TX instance. These were strict reviewer matching errors,
+not native failures. Normalize comments before checking functional anchors and
+select the actual BS instance before checking its port/parameter bindings.
+Actual source bytes still match the qualified baseline and proved module.
+The complete chain regenerates; exact mapping accepts only six retained-word/
+queue directions, with emitted-word and other-instance guards. No false
+coverage report or gate acceptance was produced by the refused drafts.

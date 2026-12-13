@@ -3,8 +3,11 @@
 The lean component toggle review is complete within the recorded baseline and
 directed-campaign scope. All original1395 zero directions are accounted for:
 580 newly exercised and815 source/fixture/proof explanations. The full pin unit
-still has97 unresolved directions; chip aggregate1375 and the wider protocol
-matrix remain open. Phase4 stays3/9. No raw counters or denominators change.
+had97 unresolved directions at this bound-review checkpoint. Subsequent
+[BITSYNC traffic](PHASE4_BS_REMAINING.md) exercises72, and the
+[native retained-state proof](PHASE4_BS_RETAINED_STATE.md) explains six more,
+leaving19. Chip aggregate1375 and the wider protocol matrix remain open.
+Phase4 stays3/9. No raw counters or denominators change.
 
 ## Native RX state proof
 

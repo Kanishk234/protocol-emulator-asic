@@ -129,7 +129,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin25, lean-pin0, chip1375**. Original denominators/counters stay intact;
+**full-pin19, lean-pin0, chip1375**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -154,9 +154,17 @@ Independent reviewer reproduces the original parent chain and accepts72 new
 exact native directions: full97->25. Full totals1393 exercised/55 explained/
 25 unresolved of1473 original zeros. No chip credit transfers; chip1375 stays.
 Read reports/PHASE4_BS_REMAINING.md. Heavy coverage compilation stays in cloud.
-New native retained-BITSYNC-state proof is prepared for remaining word/count
-and queue-exclusion gaps, with covers and two actual semantic fault controls
-required before any acceptance. Native functional text is unchanged.
+Native retained-BITSYNC proof49071933968 is independently accepted: unbounded
+PDR2.270s, both covers12.493s, bad-reset/retained-word actual FAIL/VCD controls
+3.272/3.622s. Exact source/cache/reset/instance mapping explains six further
+directions: full25->19. Full now1393 exercised/61 explained/19 unresolved of1473.
+No new hits or chip transfer. Read reports/PHASE4_BS_RETAINED_STATE.md.
+I2C ABC SAT comparison49071933979 is running on unchanged generic650-clock
+obligation with native wrong-store control; no result accepted in advance.
+Its independent acceptance path now permits only the exact engine-line change,
+requires a nonempty actual AIG assertion model and full650-frame engine
+completion for positive acceptance, and decodes the same native wrong-store
+VCD for a control. Unknown engines/recipes and stale outputs are rejected.
 
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.

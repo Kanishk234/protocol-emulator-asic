@@ -49,3 +49,12 @@ deadline640 stay identical, checked by a full preservation regression. The
 same native wrong-store mutation must produce actual FAIL/VCD. Both tasks
 have7200-second cloud budgets. No performance or proof result is claimed in
 advance; this does not establish unbounded/warm/full timing or L5b acceptance.
+
+The generic-write independent reviewer now supports that exact ABC recipe,
+regenerates and compares the original graph allowing only the engine-line
+replacement, requires a nonempty actual AIG bad-property model and the actual
+650-frame completion message for positive acceptance. Actual wrong-store
+FAIL/VCD still needs the same decoded native address/data corruption. Unknown
+engines/recipes and empty assertion models are rejected. The existing bit-level
+fault was re-reviewed unchanged using this checker. No ABC result is accepted
+merely because its checker is ready.

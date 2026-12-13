@@ -4337,3 +4337,12 @@ On 5d5deb62, formal, lint, test, docs and repo-audit passed. Unit was running
 and the functional matrix had 4 completed, 3 running and 53 queued jobs.
 Phase 4 remains 3/9. Next work is to establish the native state at that
 admission boundary and review completed matrix artifacts.
+
+Read admission follow-up, 2026-12-13. Compared the accepted command and
+complete-read witnesses at the second TX take. Their SCL and SRAM enables
+differ at the handoff. Added a separate candidate check that holds the
+continuation SCL high and leaves native service live for the handoff edge.
+It checks queued TX, framing and pad/guard state, lane state and the next
+SRAM request. Local graph preparation passed. Cloud cover and induction
+are pending. No gate changed. The functional matrix last showed eight
+passes and 52 queued jobs.

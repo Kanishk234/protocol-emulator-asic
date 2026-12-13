@@ -15,6 +15,12 @@ attempting induction at step 17. Write passed the depth-64 base case and
 was attempting induction at step 15. Neither returned a full proof or
 counterexample. The proof map names the next composition boundary.
 
+The candidate `i2c-read-admission` workflow checks the second TX admission
+with the continuation's SCL and native SRAM service. The retained full read
+witness shows a live SRAM request at this edge. Local graph preparation
+passed. Cloud cover and induction still need review before using any of
+these assertions as premises for the rest of the read.
+
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all
 verification work. Primary workspace is now on this branch; ignored evidence

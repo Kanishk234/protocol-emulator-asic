@@ -120,3 +120,31 @@ arbitration image while keeping PERIOD=50. All eight existing loss and retry
 oracles passed. Counting cycles between consecutive falling SCL edges before
 loss gave 116 clocks in all 28 intervals, about 431 kHz at 50 MHz. Loss at
 bit zero provides no complete pre-loss interval. The 1 MHz cell stays open.
+
+### Fast write-side loss experiment
+
+The separate [50-clock fixture](../../test_internal/chip/fixtures/i2c_fast_loss.trw)
+uses linked one-bit transmit and receive with a falling-edge shift and rising-edge
+echo. A scheduled low after ACK prevents a 44-clock retry interval observed
+during development. The shipped image is unchanged. From the project venv run
+
+```sh
+dest=$(mktemp -d)
+python scripts/ci/phase4_fast_loss.py "$dest"
+python -m pytest -qs "$dest/test_internal/chip/test_i2c_arbitration_model.py"
+```
+
+All eight model cases passed on 7c75db9e with the fixture overlay. All 28
+complete pre-loss intervals and both seven-interval retry data groups per
+case measured 50 clocks. Loss on bit zero provides no full interval. The
+other four retry intervals measured 58, 50, 60 and 56 clocks in order.
+Unit flags remained clear at the final check. Native and qualified evidence
+remain open. This excludes stretching and general clock synchronization.
+
+### SPI flash target at 781.25 kHz
+
+[Run 49174635547](phase4_spi_rate_49174635547.json) passed Icarus and
+Verilator on 7c75db9e at 32 clocks per half-period. Each of four delays
+exercised READ and FAST_READ from 0xFE for four bytes each. The observed
+setup lower bounds were 19, 20, 21 and 22 clocks on both simulators.
+This finite RTL result leaves the exact maximum and gate replay open.

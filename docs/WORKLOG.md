@@ -4422,3 +4422,10 @@ Status reset follow-up49174635363. Both XML inventories, overlay sources and
 exact native counters reviewed. Two additional falling directions on reset
 bring the full-pin gap count to seven. Chip remains 1,259. Phase 4 stays 3/9.
 Next check the collision path, corrected admission and SPI rate evidence.
+
+December 13 UTC — Tested a separate linked TX/RX arbitration fixture on
+7c75db9e. All eight model cases passed including 28 measured 50-clock
+pre-loss intervals and retry checks. Added isolated native replay. Verified
+both SPI 49174635547 XML results, source manifests and four captures per
+simulator. No box changed (3/9). Next inspect admission 49174635414,
+native loss timing and the longer flash read sequence.

@@ -1,6 +1,11 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
+The fast loss fixture passed all eight model cases with 50-clock data
+intervals. Native replay is pending. SPI run 49174635547 passed both RTL
+simulators at 781.25 kHz for the short read pair. See the
+[matrix audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md).
+
 
 The reset extension in 49174635363 passed both simulators. Two additional
 falling directions leave seven full-pin gaps. See the

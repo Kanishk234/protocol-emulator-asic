@@ -18,17 +18,19 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is e4b0ad8d on fix/bs-flag-current. Extended warm
-I2C ABC proof49141224975 is actively solving its unchanged1500-frame positive
-graph with an18000-second budget; no conclusion yet. Warm fault witness
-recovery49140072091 is still in its witness-check/native-replay step. The
-BITSYNC status attempt49140793157 completed with a real counterexample to the
-two-source exclusion: native readback and peer-sync events overlap and set
-st_second/st_clash at step7. This is not an RTL defect finding or coverage
-credit; arbitrary static configuration produced the trace. A narrowed
-three-source `st_third` exclusion follow-up is being prepared. Routine CI at
-e4b0ad8d is queued except lint, which passed. The untracked root `tt` entry is
-preserved. No GDS, RTL or FPGA work was started.
+Latest published checkpoint is4cc755bc on fix/bs-flag-current. Native status
+PDR49141912651 and its exact-snapshot independent acceptance prove only the
+three-source `st_third` exclusion; the coverage mapping receipt explains two
+full-pin and two U0-chip zero directions, with no new hits. Full-pin/chip
+unresolved totals are17/1367; lean remains0. Integrated verifier49143012576
+passed PDR but its acceptance step failed because `sby` was absent from that
+step's PATH; the fix is published and rerun49144281243 is queued. Extended
+warm I2C ABC proof49141224975 remains active
+with its unchanged1500-frame positive graph and18000-second budget. Warm fault
+witness recovery49140072091 is still in native replay. Two-source exclusion
+attempt49140793157 remains a real counterexample (`st_second` can overlap),
+not a chip bug finding. No RTL/GDS/FPGA work was started. The untracked root
+`tt` entry is preserved.
 
 ## Proof status and immediate next step
 
@@ -145,7 +147,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin19, lean-pin0, chip1369**. Original denominators/counters stay intact;
+**full-pin17, lean-pin0, chip1367**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -179,7 +181,15 @@ An exact U0 BITSYNC mapping review accounts for six additional chip zero
 directions (two each for w[15], wn[4], q_clash), with no new hits: chip
 unresolved1375->1369. Qualified FULL/cache/config/reset wiring is checked
 against the accepted component theorem; no component traffic is transferred.
-See phase4_chip_bs_bound_review_48892549945.json.
+See phase4_chip_bs_bound_review_48892549945.json. Cloud PDR49141912651 and
+independent exact-artifact review prove native `st_third` unreachable after
+reset under arbitrary static configuration and operational inputs. This does
+not prove `st_second` unreachable: attempt49140793157 has a real two-event
+counterexample. Exact full-pin/U0-chip mapping explains two additional
+transition directions in each scope (full19->17, chip1369->1367), with zero
+new hits. Read reports/PHASE4_BS_STATUS_EXCLUSION.md. Integrated workflow
+recheck49143012576 is pending; it does not replace the reviewed49141912651
+artifact.
 I2C ABC SAT49071933979 has independently accepted650-frame positive BMC in
 990s for all65536 pointer/data pairs, actual native/compiled graph and
 completion by640. Read phase4_generic_abc_bounded_acceptance_49071933979.json.
@@ -248,8 +258,8 @@ Chip source/proof review now independently accounts for71 additional exact
 aggregate zero directions: qualified parameter/cache/reset/config mapping,
 universal ordinary RX bound, Boolean/tag/unsigned/encoding identities. Count
 each shared native record once; no per-instance hit inference or component
-traffic import. Source/proof explanations now866, exercised original chip
-zeros remain1565, unresolved1369 of3800. Read
+traffic import. Source/proof explanations now868, exercised original chip
+zeros remain1565, unresolved1367 of3800. Read
 reports/PHASE4_CHIP_BOUND_REVIEW.md.
 
 ## Hardware and working rules

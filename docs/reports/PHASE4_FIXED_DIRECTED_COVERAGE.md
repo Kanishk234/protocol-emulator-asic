@@ -35,6 +35,16 @@ Fresh line coverage remains987/990 (99.70%); these are separate checks. The wide
 functional matrix, full/lean dynamic remainder and chip review stay open. No
 complete Phase4 coverage gate or fourth exit item is accepted.
 
+## Later BITSYNC status-source explanation
+
+The [native status-source PDR](PHASE4_BS_STATUS_EXCLUSION.md) and exact mapping
+receipt explain two additional full-pin and two U0-chip zero directions for
+`st_third`, with no new counter hits. Current accepted unresolved totals are
+17 full-pin,0 lean-pin and1367 chip. The two-source `st_second` exclusion is
+false under arbitrary static configuration (run49140793157 counterexample),
+so that signal remains dynamic/unresolved. The overall coverage and matrix
+gates remain open.
+
 ## Additional exact component identity review
 
 The [source-identity addendum](phase4_pin_identity_addendum_48892549945.json)

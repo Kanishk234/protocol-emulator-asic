@@ -70,6 +70,7 @@ lists the evidence still needed before tagging and release.
 | [Warm readback ABC outcome](phase4_warm_abc_failure_49074081502.json) | All-byte positive timed out at frame1274; wrong-readback found frame1081 but converter ended ERROR; no acceptance |
 | [Minimum warm timing windows](phase4_minimum_warm_windows.json) | Eight finite native runs at the shortest declared 1MHz/400kHz SCL-high windows |
 | [U0 BITSYNC chip mapping](phase4_chip_bs_bound_review_48892549945.json) | Six exact source/proof zero explanations; zero new chip hits |
+| [BITSYNC status exclusion](PHASE4_BS_STATUS_EXCLUSION.md) | Unbounded native `st_third` exclusion; explains two full-pin and two exact U0-chip zero directions, while the broader `st_second` exclusion has a real counterexample |
 | [Lean disabled state](PHASE4_LEAN_DISABLED_STATE.md) | Reset-qualified native invariant explains 94 retained lean zero directions; no new hits |
 | [Chip aggregate state](PHASE4_CHIP_STATE_REVIEW.md) | Exact lean-specialization group proof explains 94 chip aggregate records once; no per-instance credit |
 | [Protocol matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) | Baseline inventory, added firmware evidence and remaining arbitration gap |

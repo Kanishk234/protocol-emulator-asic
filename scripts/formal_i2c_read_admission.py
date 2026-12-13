@@ -16,6 +16,9 @@ BOUNDARY = """
     reg entry_requested=0;
     always @(posedge clk) begin
         admission_checked <= second_command_done;
+        // The marker trails a sticky command acceptance. An invented marker
+        // before acceptance can suppress one native SRAM service clock.
+        if(admission_checked) assert(second_command_done);
         if(!active || !controller_done) entry_requested <= 0;
         else if(running && memory_en) begin
             assert(!memory_we);

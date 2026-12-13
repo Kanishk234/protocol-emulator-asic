@@ -79,3 +79,20 @@ seconds. It reads no command lines and stops when the proof exits. Telemetry
 adds no assumptions, assertions or solver-status acceptance rule. Original
 graph preservation and operational guard tests pass. This diagnoses resource
 problems and gives the known-progressing engine the larger budget.
+
+## Actual two-hour Z3 outcome
+
+Both49059995479 jobs TIMEOUT7200s. The exact original graph/config/snapshots,
+source inventory and actual timeout receipt/log hashes regenerate in the
+[read record](phase4_history_read_timeout_49059995479.json) and
+[write record](phase4_history_write_timeout_49059995479.json). Read last checked
+base assertions55 and tried induction23; write last checked base assertions63
+and tried induction21. Neither is accepted as an unbounded theorem or real
+counterexample. Do not repeat unchanged.
+
+The final live samples have about1.2GB RSS per solver,12–14GB available host
+memory and swap available. This does not establish memory exhaustion as the
+cause; the jobs were explicitly stopped at their solver budgets. The combined
+workflow log hash is bound in both records. A source-preserving ABC SAT BMC
+comparison is prepared for the separate generic-write obligation, while
+unbounded complete-transaction/history composition remains open.

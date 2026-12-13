@@ -30,3 +30,22 @@ difference before recovering actual config/snapshot/log/status/VCD. Word-level
 metrics must match the actual SMT file and contain nonzero assertions. The
 previous bit-level control was re-reviewed with the same native425-clock
 wrong-store decode. A ready checker is not an accepted word-level result.
+
+## Actual comparison outcome
+
+Both49060965106 tasks TIMEOUT7200s while checking assertions at step422.
+The [positive timeout](phase4_wordlevel_bounded_timeout_49060965106.json) and
+[control timeout](phase4_wordlevel_control_timeout_49060965106.json) independently
+regenerate the exact native graph/config/snapshots and validate actual timeout
+logs and SMT metrics. Models are2,290,136/2,290,514 bytes, each460 assertions.
+Despite reducing the6,782,104-byte bit-level model, this did not improve solver
+progress; no theorem or actual word-level control counterexample is accepted.
+Do not repeat unchanged.
+
+The next controlled comparison uses ABC SAT-based bmc3 on the original
+bit-level generic obligation. Its only configuration difference is the proof
+engine: source/compiled images/assertions/assumptions/schedule/depth650 and
+deadline640 stay identical, checked by a full preservation regression. The
+same native wrong-store mutation must produce actual FAIL/VCD. Both tasks
+have7200-second cloud budgets. No performance or proof result is claimed in
+advance; this does not establish unbounded/warm/full timing or L5b acceptance.

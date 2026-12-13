@@ -41,9 +41,11 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   Attempt2 also failed: both hosted runners lost communication, no proof
   artifacts retained and job log blobs unavailable. CPU/memory/network are
   possible annotation causes; actual cause unknown. No solver result accepted.
-  Next jobs use Z3 with7200s (earlier Z3 had only2400s) and a read-only
-  progress/resource snapshot every60s. Original64-step property graphs,
-  assumptions and induction-success requirements remain unchanged.
+  Z3 history49059995479 also TIMEOUT7200s on unchanged64-step graphs:
+  read base assertions55/induction23, write base assertions63/induction21.
+  Exact regenerated graph/config/snapshot timeout receipts are recorded.
+  Final live samples show about1.2GB per solver and12–14GB host memory
+  available; no memory exhaustion established. No unchanged retry.
 - New generic cold-write graph quantifies all65536 pointer/data byte pairs,
   retains original native graph/oracles, and requires actual completion by
   clock640 in a650-clock fixed-schedule BMC. Nine native Icarus edge cases
@@ -51,8 +53,13 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   control is independently accepted: actual native pointer130/address162
   writes5 instead of4 at clock425. Positive bit-level task TIMEOUT7200s
   while checking step501/650; no theorem accepted and no counterexample
-  returned. Word-level comparison49060965106 is running on the same
-  obligation; no unchanged bit-level rerun. No unbounded claim.
+  returned. Word-level comparison49060965106 on the same obligation also
+  TIMEOUT7200s at assertions422 for both tasks. Actual SMT
+  model is2.29MB/460 assertions versus6.78MB for bit-level: smaller did not
+  improve progress. Exact source/config/snapshot/metrics timeout review is
+  recorded. Next comparison uses ABC SAT bmc3, changing only the engine of
+  the original bit-level650-clock/deadline640 graph. No unchanged retry or
+  unbounded claim.
 
 
 New warm readback integration is now implemented (not just planned): cold
@@ -69,7 +76,7 @@ regenerated native/config/snapshots and actual timeout log hashes are reviewed
 in phase4_warm_timeout_bounded_49054413965.json and
 phase4_warm_timeout_control_49054413965.json. Neither reaches warm readback;
 no theorem or formal fault witness is accepted. Do not repeat unchanged.
-Word-level generic comparison and Z3 history remain running. Read
+Word-level generic comparison and Z3 history have also timed out; see above. Read
 reports/PHASE4_I2C_WARM_READBACK.md.
 
 Prepared independent warm artifact reviewer checks complete source inventory,
@@ -93,11 +100,11 @@ all actual readback/SDA/endpoint assertions. This does not relax any accepted
 formal premise; it is finite evidence for tightening the remaining40-clock
 START assumption in future profile composition.
 
-New word-level SMT comparison is prepared for the same generic cold-write
+The word-level SMT comparison used the same generic cold-write
 BMC/control. It removes only explicit techmap before SMT (native/firmware/
-assertions/assumptions/solver/bound unchanged). Current bit-level fault model
-is6,782,104 bytes with460 assertions; performance is unknown until cloud
-results. No new theorem or empty-model acceptance. Read
+assertions/assumptions/solver/bound unchanged). Both tasks49060965106 timed
+out at step422 with2.29MB/460-assertion models; no theorem or actual fault
+counterexample accepted. No empty-model acceptance. Read
 reports/PHASE4_I2C_WORDLEVEL.md.
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
@@ -122,7 +129,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin97, lean-pin0, chip1375**. Original denominators/counters stay intact;
+**full-pin25, lean-pin0, chip1375**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -139,12 +146,17 @@ routine-per-bit structure cannot sustain50 clocks per bit. A faster firmware
 path and measured timing are needed; no hardware change is established.
 Read phase4_arbitration_wait_diagnostic.json and BUGS.md.
 
-Five new full-unit BITSYNC tests pass local native Icarus:1040-bit readback
+Five new full-unit BITSYNC tests pass both cloud simulators49066381695:1040-bit readback
 statuses, real subscriber/status backpressure, longest response/armed JAM and
 sixteen SE0 plus J. New separate cloud workflow phase4-bs-remaining uses exact
 qualified7c75db9e with explicit test overlay and pinned baseline Verilator.
-No counter delta accepted yet; full97/chip1375 remain unchanged. Read
-reports/PHASE4_BS_REMAINING.md. Heavy coverage compilation stays in cloud.
+Independent reviewer reproduces the original parent chain and accepts72 new
+exact native directions: full97->25. Full totals1393 exercised/55 explained/
+25 unresolved of1473 original zeros. No chip credit transfers; chip1375 stays.
+Read reports/PHASE4_BS_REMAINING.md. Heavy coverage compilation stays in cloud.
+New native retained-BITSYNC-state proof is prepared for remaining word/count
+and queue-exclusion gaps, with covers and two actual semantic fault controls
+required before any acceptance. Native functional text is unchanged.
 
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.

@@ -23,6 +23,27 @@ sample308: four subsequent samples316/324/332/340 imply boundary342 and
 visible response343. Exact delay/length/pad oracles are retained; no native
 logic or existing oracle changes. All five final Icarus cases PASS.
 
-Full-pin97, lean0, chip1375 and the wider protocol matrix remain unchanged
-pending new cloud counters. No expanded CAN, USB, chip or per-instance
-coverage claim and no Phase4 exit box is ticked.
+## Independently accepted cloud results
+
+[Run49066381695](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49066381695)
+passes all five cases on both RTL simulators, with zero failures/skips. The
+[independent review](phase4_bs_remaining_review_49066381695.json) reproduces
+the complete baseline/directed/source/proof acceptance chain, checks exact
+qualified inputs, overlay/orchestration Git hashes, XML, artifact hashes,
+functional witness fields and baseline-pinned Verilator identities.
+
+It accepts72 newly exercised full-pin directions:97->25 unresolved. Full-pin
+now1393 exercised +55 source/proof explanations +25 unresolved =1473 original
+zero directions. Native counters/denominators are unchanged. Lean0/chip1375
+and the wider protocol matrix remain separate; no component traffic or
+per-instance credit transfers to the chip. Reviewer rejects hits conflicting
+with prior source/proof explanations and inconsistent counter inventories.
+
+The remaining25 include retained word/count bounds, status-collision paths,
+dynamic status bits and the carrier timer high bit. A focused native BITSYNC
+state proof is prepared for retained-word bounds/queue exclusion, with native
+functional text unchanged, arbitrary static configuration/commands/pads/
+backpressure/restarts, coherent cached settings, two covers and two semantic
+fault controls. No property is accepted until actual engine/cover/FAIL-VCD
+evidence and an independent review pass. No expanded CAN/USB or whole-chip
+theorem and no Phase4 exit box is ticked.

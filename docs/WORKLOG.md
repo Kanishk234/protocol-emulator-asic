@@ -3899,3 +3899,43 @@ counters. No heavy local coverage build. Source/link/generated/vendor audit
 and diff checks PASS. No coverage credit or gate tick before independent
 raw counter/source/XML/witness review; totals remain full97/lean0/chip1375,
 Phase4 remains3/9. Existing word-level/history cloud campaigns preserved.
+
+## December13 UTC — accept72 new BITSYNC directions; change solver strategy from actual results
+
+Cloud49066381695 passes all five new full-pin cases on both RTL simulators.
+Independent reviewer regenerates the complete accepted parent source/proof/
+baseline/directed chain, verifies exact7c75db9e inputs, new overlay and runner
+Git bindings, pinned Verilator, XML, raw artifact hashes and functional witness
+fields. Accept72 newly exercised exact native directions: full97->25. Full
+totals1393 exercised/55 explained/25 unresolved of1473 original zeros. Lean0
+and chip1375 remain separate, with no chip/per-instance transfer or counter
+rewrite. New guards reject unrelated/explained hits, inconsistent inventories,
+duplicate points and corrupted native status/JAM/SE0 witness records.
+
+Prepared a focused native BITSYNC retained-state PDR/cover/control campaign
+for word/count bounds and queue load/dequeue exclusion. Native functional
+bytes unchanged; arbitrary static configuration and arbitrary operational
+inputs, coherent cached sample/idle settings, covers for count15 and an actual
+sixteen-bit DATA publication with output bit15 set. Bad-reset and retained-word
+mutations must produce actual FAIL/VCD. Preparation, full functional-byte
+preservation regression and Yosys hierarchy/proc/check PASS; no local proof
+solver run, no property accepted in advance. Separate cloud workflow prepared.
+
+Reviewed actual Z3 history49059995479 TIMEOUT7200s: read last base55/induct23,
+write base63/induct21. Regenerated graphs/configs/snapshots and receipt/log
+hashes exactly. Last resource samples show about1.2GB per solver and12–14GB
+host memory available; no memory exhaustion established. Word-level generic
+49060965106 also TIMEOUT7200s, both tasks at assertions422. Actual SMT shrinks
+6.78MB->2.29MB with460 assertions but makes less progress; no theorem or
+word-level control accepted. No unchanged retry of either campaign.
+
+Next generic-write comparison changes only Z3 engine to ABC SAT bmc3 in the
+original bit-mapped graph: all native/compiled files/oracles/assumptions/schedule,
+depth650 and deadline640 remain exact, checked by byte-preservation test.
+Same actual native XOR1 wrong-store control and two-hour budgets retained;
+separate cloud workflow prepared. No unbounded/warm/timing/L5b acceptance.
+Current status/summary/phase checklist updated; Phase4 remains3/9. Next: review
+actual new solver/cover/control results and continue remaining status/timing/
+compiler composition and wider matrix. Qualified hardware remains unchanged.
+All958 helper tests PASS16.23s; repository source/qualification/workflow/link/
+generated/vendor audit and diff checks PASS. No additional exit box ticked.

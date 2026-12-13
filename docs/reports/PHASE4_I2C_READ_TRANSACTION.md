@@ -81,10 +81,14 @@ read-count provenance and is not accepted; this is a bounded transaction package
 The native second-read-wire attempt49151975576 has a source-bound timeout
 review at
 [phase4_i2c_second_read_timeout_49151975576.json](phase4_i2c_second_read_timeout_49151975576.json).
-Its reachable witness and reset-reachable diagnostic passed. The strengthened
-unbounded induction graph timed out at1800s while attempting induction step0;
-the solver returned neither PASS nor FAIL. Its mutation-control matrix was
-still running at last status check. This is a budget timeout, not a design
-counterexample or accepted theorem. The longer complete read/write history
-49151975600 and parallel ABC PDR49151975581 runs remain the next independent
-attempts; no unchanged retry of this 1800s task is accepted.
+Its reachable witness, reset-reachable 450-clock diagnostic, and all four
+actual design controls passed independent review. The complete bounded
+transaction receipt is
+[phase4_i2c_read_transaction_finite_49151975576.json](phase4_i2c_read_transaction_finite_49151975576.json).
+It decodes START/A1, two `FF` bytes, controller ACK then NACK, native STOP
+multicast, fourteen SRAM returns and drained idle; completion is at clock392.
+The strengthened unbounded induction graph timed out at1800s while attempting
+induction step0; the solver returned neither PASS nor FAIL. This timeout is
+not a design counterexample or accepted theorem. Longer complete read/write
+history49151975600 and parallel ABC PDR49151975581 remain active; no unchanged
+retry of the1800s task is accepted.

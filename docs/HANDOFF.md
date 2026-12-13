@@ -25,7 +25,9 @@ reads to actual native memory completion; it adds no assumptions.
 Run49151975576 has its reachable witness and diagnostic PASS. Its induction
 TIMED OUT at1800s on induction step0; the source/config-bound timeout review is
 in [phase4_i2c_second_read_timeout_49151975576.json](reports/phase4_i2c_second_read_timeout_49151975576.json).
-This is neither PASS nor a counterexample. Mutation controls are still running.
+This is neither PASS nor a counterexample. The 450-clock full transaction
+decoder and all four actual controls did pass independent review; see the
+[finite receipt](reports/phase4_i2c_read_transaction_finite_49151975576.json).
 
 Current cloud I2C jobs: complete transaction-history49151975600 and unchanged
 complete-graph ABC PDR49151975581 each have read/write solver jobs in progress.

@@ -958,3 +958,11 @@ independently accepted in49152676952: ACK through the next cached FF and actual
 L0/fabric to native TX admission of command70FF, with unbounded induction and
 two actual fault controls. The peer pauses before the second wire byte. This
 does not prove its transmission, STOP or full I2C/L5b.
+
+December13 qualified-source finite integration: the [two-byte cold read/STOP
+package](reports/PHASE4_I2C_READ_TRANSACTION.md) from49151975576 is independently
+accepted for its decoded complete wire trace, 450-clock reset BMC and four
+actual design FAIL/VCD controls. It checks fourteen real SRAM returns and
+drained idle on source revision27d8e23b. Its unbounded induction timed out at
+1800s with no PASS or counterexample, so this remains bounded evidence and does
+not establish full I2C/L5b.

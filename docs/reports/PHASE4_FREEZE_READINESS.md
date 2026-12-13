@@ -7,8 +7,12 @@ controls; see [source-bound receipt](phase4_i2c_native_controller_acceptance_491
 Fresh actual-L1 next-command run49152676952 is also independently accepted for
 the next cached FF through native L0/fabric to TX command70FF; see its
 [source-bound receipt](phase4_i2c_next_read_command_acceptance_49152676952.json).
-The second-read wire/history,
-warm positive/recovery and full L5b composition remain open. This does not
+The same qualified source also has an independently accepted finite two-byte
+cold-read/ACK/NACK/STOP package with fourteen SRAM returns, a 450-clock reset
+BMC and four actual controls; its unbounded induction timed out at1800s.
+See [the finite receipt](phase4_i2c_read_transaction_finite_49151975576.json)
+and [the timeout review](phase4_i2c_second_read_timeout_49151975576.json).
+Warm positive/recovery and full L5b composition remain open. This does not
 change Phase4's3/9 count.
 
 December13: carrier PDR plus independent cloud acceptance49147319059 passed.

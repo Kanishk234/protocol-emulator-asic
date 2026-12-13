@@ -4210,3 +4210,13 @@ ABC PDR49151975581 remain active; warm positive49141224975 and fault recovery
 49148399984 were also still active at the latest poll. Updated read-transaction
 report, proof map, handoff and this log. No hardware/physical changes or gate
 closures.
+
+Follow-up,2026-12-13: downloaded the witness, diagnostic and controls artifacts
+for second-read-wire49151975576. The strict finite transaction reviewer
+independently accepted the complete qualified-source cold trace: START/A1, two
+FF bytes, ACK/NACK, STOP delivery, fourteen SRAM returns and drained idle.
+The450-clock BMC passes and all four actual design controls produce FAIL/VCD;
+completion is clock392. Receipt:
+`docs/reports/phase4_i2c_read_transaction_finite_49151975576.json`. The
+1800-second unbounded induction timeout remains separately recorded and is not
+accepted. This adds current-source bounded evidence but does not close L5b.

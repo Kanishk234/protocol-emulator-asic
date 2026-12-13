@@ -1,0 +1,89 @@
+# Experimental fixed 50-clock data cadence. Linked one-bit TX/RX, no stretching.
+# SDA=uio0, SCL=uio1. EVENT 0 starts; DATA writes a byte; EVENT 0x8000 stops.
+# DATA replies contain ACK/NACK; ERR 1 means arbitration loss. After loss, wait for
+# the winning controller's STOP before accepting another START. No reads or restart.
+program i2c_controller_arbitration
+param PERIOD = 50
+const LEVEL0 = 0x1000
+const LEVEL1 = 0x1800
+const WAIT_RISE = 0x7001
+const GAP = 0x4000
+pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 txmode=shift tx_edge=fall nbits=1 rxmode=linked_rx rx_edge=rise rx_echo=true rx_nbits=1 ev_edge=both ev_qual=1
+pin U1: pin_a=uio1 pin_b=uio1 od=true idle=1 txmode=level
+own uio0 U0
+own uio1 U1
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U0.rx
+connect U0.tx <- L0.O0
+connect U1.tx <- L0.O1 accept=CTRL
+connect HOST_OUT <- L0.O1 accept=DATA|ERR
+lane L0:
+    K0 = LEVEL1 | 25
+    states IDLE BUSY BEGIN WAIT CHECK NEXT ACK LOST
+    slot: when LOST, rb == 0, I1 is EVENT, head15 == 1 do CALL recover <- I1, deq then IDLE
+    slot: when NEXT do CALL bit <- zero then WAIT
+    slot: when IDLE, rb == 0, I0 is EVENT, head15 == 0 do CALL start <- I0, deq then BUSY
+    slot: when BUSY, rb == 0, I0 is EVENT, head15 == 1 do CALL stop <- I0, deq then IDLE
+    slot: when BUSY, rb == 0, I0 is DATA do SHL r0 <- I0, 8, deq then BEGIN
+    slot: when WAIT, I1 is DATA do XOR none <- I1, r1, deq -> f0 then CHECK
+    slot: when CHECK, f0 == 0 do MOVB O1 <- zero, 1, tag ERR then LOST
+    slot: when CHECK, f0 == 1 do SUB r2 <- r2, 1 -> f0 then BEGIN
+    slot: when BEGIN, f0 == 1, rb == 0 do CALL ack <- zero then ACK
+    slot: when BEGIN, f0 == 0, rb == 0 do EXT O0 <- r0, f=0x0f, tag DATA then NEXT
+    slot: when ACK, I1 is DATA do MOV O1 <- I1, deq then BUSY
+    slot: do MOV none <- I1, deq, keep
+routine start:
+    ldi r2, 8
+    load16 r3, LEVEL0
+    out O0, r3, CTRL
+    # Let a scheduled SDA fall finish before starting SCL's hold-time timer.
+    load16 r3, 0x5000
+    out O1, r3, CTRL
+    load16 r3, GAP | PERIOD // 2
+    out O1, r3, CTRL
+    load16 r3, LEVEL0
+    ret
+routine bit:
+    out O1, r3, CTRL
+    shr r1, r0, 15
+    getk r3, K0
+    out O1, r3, CTRL
+    shl r0, r0, 1
+    # Preserve the 25-clock delay while switching from LEVEL1 to LEVEL0.
+    ldih r3, 4
+    ret
+routine ack:
+    ldi r2, 8
+    clrf 0
+    ldi r1, 1
+    out O0, r1, DATA
+    out O1, r3, CTRL
+    getk r3, K0
+    out O1, r3, CTRL
+    load16 r3, LEVEL0 | 25
+    ret
+routine stop:
+    ldi r3, 0
+    out O0, r3, DATA
+    load16 r3, LEVEL0
+    out O1, r3, CTRL
+    load16 r3, WAIT_RISE
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | 45
+    out O1, r3, CTRL
+    load16 r3, LEVEL1 | 45
+    out O0, r3, CTRL
+    # Keep a queued START behind STOP and a full bus-free interval.
+    load16 r3, GAP | PERIOD
+    out O0, r3, CTRL
+    ret
+
+routine recover:
+    # Re-anchor the old cursor, then wait for a timed release to complete.
+    load16 r3, 0x5000
+    out O0, r3, CTRL
+    load16 r3, LEVEL1 | PERIOD
+    out O0, r3, CTRL
+    load16 r3, LEVEL1
+    out O0, r3, CTRL
+    ret

@@ -10,9 +10,13 @@ were authorized for this session; future sessions must check their authorization
 
 Read [the proof-gate work map](reports/PHASE4_PROOF_GATE_MAP.md). L5b is the
 only OPEN dedicated program-proof gate; reaction/isolation is already checked.
-Coverage/matrix, same-head CI/Basys3 build, final freeze GDS/AREA, release/tag
-and frozen Pages/viewer remain separate open items. No board test is required
-here. Optional Hardcaml and expanded CAN remain approved-deferred.
+Coverage/matrix, same-head required FPGA build, final freeze GDS/AREA,
+release/tag and frozen Pages/viewer remain separate open items. FPGA work is
+deferred while proof/coverage gates are active. The current checklist and D-022
+still name a Basys 3 build; the user reports the available board is likely
+PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
+changing the target or claiming that gate passed. No board test is required.
+Optional Hardcaml and expanded CAN remain approved-deferred.
 
 Latest published checkpoint is e4b0ad8d on fix/bs-flag-current. Extended warm
 I2C ABC proof49141224975 is actively solving its unchanged1500-frame positive

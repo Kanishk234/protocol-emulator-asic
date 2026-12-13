@@ -16,3 +16,19 @@ async def test_spi_memory_half32(dut):
         if delay:
             await ClockCycles(dut.clk, delay)
         await replay(dut, pins, transfers, 32, f"half32_delay{delay}")
+
+
+@cocotb.test()
+async def test_spi_memory_half32_long(dut):
+    """Replay the four original long reads at each starting offset."""
+    transfers = [
+        (read_request(cmd, addr, 12, dummy=dummy), None)
+        for cmd, addr, dummy in [(3, 0, 0), (11, 0xFE, 0xA5),
+                                 (3, 0x12347F, 0), (11, 1, 0xFF)]
+    ]
+    for delay in range(4):
+        pins = await start(dut, ui=4, clock=delay == 0)
+        await load(pins, "spi_target_flash")
+        if delay:
+            await ClockCycles(dut.clk, delay)
+        await replay(dut, pins, transfers, 32, f"half32_delay{delay}_long")

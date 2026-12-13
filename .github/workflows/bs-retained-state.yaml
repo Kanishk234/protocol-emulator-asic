@@ -1,0 +1,48 @@
+name: bs-retained-state
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - scripts/formal_bs_retained_state.py
+      - src/trw_pin_bs.v
+      - .github/workflows/bs-retained-state.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Prove native BITSYNC retained word and queue state and exercise controls
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_bs_retained_state.py
+      - name: Retain exact graph, engine config, logs and status
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bs-retained-state
+          path: build/formal_bs_retained_state/
+          if-no-files-found: error

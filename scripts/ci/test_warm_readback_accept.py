@@ -1,7 +1,7 @@
 """A FAIL alone cannot establish the intended native warm SRAM fault."""
 import json
 import pytest
-from phase4_warm_readback_accept import bad_readback,main,FIELDS
+from phase4_warm_readback_accept import bad_readback,main,FIELDS,timeout_progress
 
 
 def witness(path,actual=5,warm=1,address=162,stored=4,gap=1):
@@ -37,3 +37,20 @@ def test_missing_cloud_inventory_removes_stale_acceptance(tmp_path):
     output=tmp_path/'accepted.json';output.write_text('{"stale":true}')
     with pytest.raises(ValueError,match='Incomplete warm source inventory'):main(tmp_path,output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize('change,extra',[
+    ({'accepted':True},''),({'status':'PASS'},''),({'log_sha256':'wrong'},''),
+    ({'seconds':300},''),({},'DONE (PASS, rc=0)')])
+def test_timeout_cannot_accept_a_pass_short_run_or_unbound_log(change,extra):
+    record=dict(status='TIMEOUT',accepted=False,timeout_seconds=7200,seconds=7200.1,
+        engine='smtbmc z3',log_sha256='actual')
+    record.update(change)
+    text='Checking assumptions in step 513..\nexternal termination signal\n'+extra
+    with pytest.raises(ValueError,match='actual controlled warm timeout'):timeout_progress(record,text,'actual')
+
+
+def test_timeout_preserves_actual_last_progress():
+    record=dict(status='TIMEOUT',accepted=False,timeout_seconds=7200,seconds=7200.1,
+        engine='smtbmc z3',log_sha256='actual')
+    assert timeout_progress(record,'Checking assertions in step 512..\nChecking assumptions in step 513..\nexternal termination signal','actual')==dict(kind='assumptions',step=513)

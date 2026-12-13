@@ -9,7 +9,7 @@ from formal_channels import ROOT,sha
 from formal_i2c_warm_readback import prepare,PROFILES
 from formal_i2c_native_inputs import context_inputs
 from formal_i2c_prefix_composition import replace_once
-from formal_task_checkpoint import dump_config,recover
+from formal_task_checkpoint import dump_config,recover,snapshot_manifest
 
 FIELDS=set('active warm_started write_done stored_valid stored write_pointer write_data memory_en memory_we memory_addr memory_data'.split())
 
@@ -53,9 +53,22 @@ def bad_readback(path):
     return bad
 
 
-def main(artifacts,output):
+def timeout_progress(record,text,log_digest):
+    if (record.get('status')!='TIMEOUT' or record.get('accepted') is not False
+            or record.get('timeout_seconds')!=7200 or record.get('engine')!='smtbmc z3'
+            or record.get('log_sha256')!=log_digest or not 7200<=record.get('seconds',0)<7230
+            or 'external termination signal' not in text or 'DONE (' in text):
+        raise ValueError('Missing actual controlled warm timeout')
+    steps=re.findall(r'Checking (assumptions|assertions) in step (\d+)',text)
+    if not steps:raise ValueError('Missing actual warm solver progress')
+    return dict(kind=steps[-1][0],step=int(steps[-1][1]))
+
+
+def main(artifacts,output,review_timeout=False):
     artifacts,output=Path(artifacts),Path(output);output.unlink(missing_ok=True)
-    report=json.loads((artifacts/'result.json').read_text());inputs=json.loads((artifacts/'inputs.json').read_text())
+    inputs=json.loads((artifacts/'inputs.json').read_text())
+    if review_timeout and (artifacts/'result.json').exists():raise ValueError('Timeout review found a completed result')
+    report=inputs if review_timeout else json.loads((artifacts/'result.json').read_text())
     if any(report.get(k)!=v for k,v in inputs.items()):raise ValueError('Warm input/result mismatch')
     if not str(report.get('ci_run','')).isdecimal() or not re.fullmatch('[0-9a-f]{40}',report.get('source_revision','')):
         raise ValueError('Missing source-bound cloud identity')
@@ -75,7 +88,7 @@ def main(artifacts,output):
     if report['timing']!=timing or report['bound_clocks']!=timing['bound']:raise ValueError('Different warm bound/timing')
     source=ROOT/'build/warm-readback-independent-review'/(profile+'-'+task)/'native'
     _,compiler=prepare(source,profile=profile)
-    if compiler!=report['compiler_report']:raise ValueError('Different warm compiler report')
+    if not review_timeout and compiler!=report['compiler_report']:raise ValueError('Different warm compiler report')
     if task=='wrong_readback':
         p=source/'service.sv';p.write_text(replace_once(p.read_text(),
             'memory_data<=(stored_valid && memory_addr==write_address) ? stored : initial_word(memory_addr);',
@@ -84,8 +97,26 @@ def main(artifacts,output):
         raise ValueError('Different warm snapshot inventory')
     for p in source.iterdir():
         if p.is_file() and p.read_bytes()!=(artifacts/'native'/p.name).read_bytes():raise ValueError('Different warm snapshot: '+p.name)
+    config=dump_config('proof.sby',source,'safety')
+    if review_timeout:
+        task_dir=artifacts/'safety';log=artifacts/'safety.log';text=log.read_text()
+        receipt=artifacts/'safety.timeout.json';record=json.loads(receipt.read_text())
+        if ((task_dir/'config.sby').read_text().strip()!=config.strip()
+                or config.split('[engines]',1)[1].split('[script]',1)[0].strip()!='smtbmc z3'):
+            raise ValueError('Different timed-out warm task configuration')
+        snapshots=snapshot_manifest(config,source)
+        if any(sha(task_dir/'src'/n)!=digest for n,digest in snapshots.items()):raise ValueError('Different timed-out warm source')
+        progress=timeout_progress(record,text,sha(log))
+        output.write_text(json.dumps(dict(ci_run=report['ci_run'],source_revision=report['source_revision'],task=task,
+            profile=profile,status='TIMEOUT',accepted=False,phase4_gate_complete=False,
+            source_sha256=report['source_sha256'],inputs_sha256=sha(artifacts/'inputs.json'),
+            timeout_receipt_sha256=sha(receipt),timeout=record,task_config_sha256=sha(task_dir/'config.sby'),
+            generated_inputs_sha256=snapshots,last_check=progress,
+            compiler_report=compiler,reviewer_sha256=sha(Path(__file__)),
+            scope='Source/config-bound controlled solver timeout only; no positive theorem or fault counterexample accepted.'),indent=2)+'\n')
+        print('Warm readback',task,'TIMEOUT; last check',progress);return
     expected='PASS' if task=='bounded' else 'FAIL'
-    result=recover(dump_config('proof.sby',source,'safety'),source,artifacts/'safety',expected,'smtbmc z3')
+    result=recover(config,source,artifacts/'safety',expected,'smtbmc z3')
     for key in ['status','engine','log_sha256','task_config_sha256','status_sha256','generated_inputs_sha256','witnesses_sha256']:
         if result[key]!=report['result'][key]:raise ValueError('Warm solver record differs: '+key)
     if task=='bounded':
@@ -102,4 +133,5 @@ def main(artifacts,output):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--artifacts',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-    a=p.parse_args();main(a.artifacts,a.output)
+    p.add_argument('--timeout',action='store_true',help='Record actual controlled timeout with accepted=false; never accept as proof')
+    a=p.parse_args();main(a.artifacts,a.output,a.timeout)

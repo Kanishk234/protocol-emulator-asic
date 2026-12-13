@@ -4,6 +4,7 @@ on:
     branches: [fix/bs-flag-current]
     paths:
       - scripts/formal_i2c_transaction_history.py
+      - scripts/ci/formal_progress.py
       - scripts/formal_i2c_second_read_wire.py
       - scripts/formal_i2c_write_transaction.py
       - scripts/formal_i2c_native_controller.py
@@ -47,11 +48,11 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_i2c_transaction_history.py --transaction '${{ matrix.transaction }}' --solver bitwuzla
+          python scripts/formal_i2c_transaction_history.py --transaction '${{ matrix.transaction }}' --solver z3
       - name: Retain exact graph, engine config, logs and status
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: i2c-transaction-history-${{ matrix.transaction }}-bitwuzla
-          path: build/formal_i2c_transaction_history_${{ matrix.transaction }}-bitwuzla/
+          name: i2c-transaction-history-${{ matrix.transaction }}-z3
+          path: build/formal_i2c_transaction_history_${{ matrix.transaction }}/
           if-no-files-found: error

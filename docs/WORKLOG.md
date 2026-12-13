@@ -4346,3 +4346,13 @@ It checks queued TX, framing and pad/guard state, lane state and the next
 SRAM request. Local graph preparation passed. Cloud cover and induction
 are pending. No gate changed. The functional matrix last showed eight
 passes and 52 queued jobs.
+
+Functional matrix partial review, 2026-12-13. Downloaded all eight completed
+artifacts from49163258475 at5d5deb62. Verified the expected XML inventories,
+zero failures/skips, matching observed bins between simulators, 183 unique
+recorded source hashes against Git, and raw XML/JSON/log hashes. Accepted
+128 passing executions across lane, channel, full-pin and SRAM rotation
+within their respective scopes. The remaining 52 jobs were queued during
+review. The wider protocol matrix and full-pin/chip toggle gaps remain open.
+Phase 4 stays 3/9. Next: review subsequent matrix artifacts and the separate
+native I2C admission result when available.

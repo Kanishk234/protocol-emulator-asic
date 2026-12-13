@@ -7,6 +7,13 @@ On `5d5deb62`, formal, lint, test, docs and repo-audit passed. Unit was
 running. The functional matrix had 4 completed, 3 running and 53 queued
 jobs at the latest poll. These results apply to the candidate branch.
 
+The first eight functional-matrix jobs from49163258475 now have reviewed
+artifacts. Both simulators agree on lane, channel, full-pin and SRAM rotation
+bins across 128 passing test executions. See the
+[partial receipt](reports/phase4_functional_partial_49163258475.json).
+The other 52 jobs were queued at that review. The wider protocol matrix and
+remaining full-pin and chip toggle reviews are still open.
+
 Both full I2C transaction-history jobs in
 [49151975600](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49151975600)
 hit the 7200-second solver limit. The downloaded graphs, task config and

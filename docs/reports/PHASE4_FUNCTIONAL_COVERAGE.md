@@ -4,6 +4,31 @@ The native lane and channel collectors credit observed RTL activity. Loaded
 instructions and configured subscriptions alone earn no execution hits.
 Every reported simulation also runs the existing native-output reference checks.
 
+## Candidate CI artifact review
+
+The first eight jobs of [49163258475](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49163258475)
+at `5d5deb62` contain 128 passing test executions across Icarus and Verilator.
+The [partial receipt](phase4_functional_partial_49163258475.json) binds 183
+unique recorded inputs to that revision and hashes the eight sets of XML,
+bin records and simulator logs. The two simulators emitted identical bin
+records within each block.
+
+| Block | Executions per simulator | Reviewed runtime coverage |
+|---|---:|---|
+| Lane | 1 | All 4,096 slot-field combinations and all five scheduler groups |
+| Channel | 1 | All 15 blocking/tap topologies, producer stall and tap drop |
+| Full pin unit | 61 | All 11 TX commands, four RX modes, both linked edges and all four event bins |
+| SRAM rotation | 1 | All eight native requester masks and each rotation slot |
+
+The other 52 jobs include SPI modes, UART parity/rates, default firmware,
+I2C arbitration and timing, reset and host cases, and further lane, pin and
+chip cases. The [protocol audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) still lists
+1 MHz I2C controller arbitration and native SPI target maximum SCK as open.
+The [directed review](PHASE4_FIXED_DIRECTED_COVERAGE.md) separately tracks
+15 unresolved full-pin and 1,367 chip toggle directions in its latest
+status-source and carrier review. These eight jobs did not collect new native
+toggle counters. The combined coverage exit item remains open.
+
 ## Functional bins
 
 | Group | Local result |

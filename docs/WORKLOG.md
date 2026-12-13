@@ -4227,3 +4227,16 @@ not a proof pass or counterexample. Recorded this in the PDR research report,
 proof map and handoff; no unchanged retry. Complete history49151975600 remains
 active at its last poll. The accepted finite two-byte transaction is separate
 from these unbounded attempts and does not close the program-proof gate.
+
+Status follow-up,2026-12-13: polled GitHub again after API access recovered.
+Complete transaction-history49151975600 still has both read/write unbounded
+solver jobs active; warm all-byte BMC49141224975 and warm fault replay
+49148399984 are also active. Formal49151975781 has channel and several
+cold-prefix jobs passing, with two cold-prefix jobs queued; it is not yet
+complete. Fresh Phase4 coverage run49156997717 is queued across its matrix.
+Focused local generator regressions for transaction-history, second-read and
+next-command pass6/6 under the project venv. Updated HANDOFF with current
+cloud state. No gate changed, no result accepted from queued/running jobs, and
+no RTL/physical/FPGA change. Next: inspect completed artifacts from these
+cloud runs, independently review exact source/config/log/witnesses, then
+continue proof and coverage closure from actual results.

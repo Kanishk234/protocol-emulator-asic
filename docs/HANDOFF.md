@@ -2,6 +2,17 @@
 
 ## Current state
 
+Latest live poll, December13: transaction-history49151975600 still has both
+read/write solver steps active; warm all-byte BMC49141224975 and warm fault
+replay49148399984 also remain in progress. Formal49151975781 has passed its
+channel and several cold-prefix jobs; two cold-prefix jobs remain queued. The
+latest Phase4 functional coverage run49156997717 is queued across its 60
+simulator/matrix jobs. Focused local generator regressions for transaction
+history, second-read and next-command pass6/6. No solver or CI result is
+accepted from an in-progress/queued status. The latest commit is616d967f;
+routine CI for it is queued. Worktree contains only the preserved untracked
+`tt` path.
+
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
 **fix/bs-flag-current**, including both qualified RX/BITSYNC fixes and all
 verification work. Primary workspace is now on this branch; ignored evidence

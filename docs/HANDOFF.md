@@ -18,7 +18,13 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is 682b5bff on fix/bs-flag-current. A new local
+Latest published checkpoint is 3a1be48a on fix/bs-flag-current. The corrected
+warm-witness checker is pushed and workflow49148399984 is replaying the
+preserved witness; the all-byte positive ABC run49141224975 remains active.
+Separate cold wrong-store witness recovery49147318988 is also active. The
+current-source functional matrix run49148399734 is queued; it will produce
+directed artifacts but does not recreate the old combined toggle baseline.
+A new local
 source-bound proof proves the FULL=1 TX carrier timer `ct[24]` stays zero
 under the actual cached P-G25 predicate; an independently regenerated graph,
 PDR log and reset mutation are checked. Exact raw-counter mapping explains
@@ -39,9 +45,12 @@ independent acceptance must still pass.
 
 On682b5bff, docs49147319067, repo-audit49147319070, lint49147318939,
 test49147318977 and carrier49147319059 succeeded. Unit49147318959 and ABC
-witness recovery49147318988 remain in progress; formal49147319053 and
-phase4-functional49147318991 are queued. Warm recovery49147318949 failed as
-described above. The GitHub API is intermittent.
+witness recovery49147318988 were in progress; formal49147319053 and
+phase4-functional49147318991 were queued. On3a1be48a, docs49148399741,
+unit49148399796, formal49148399748, lint49148399822, phase4-functional49148399734,
+repo-audit49148399897 and test49148399769 were queued/in progress at last query;
+warm recovery49148399984 is at the replay step. Warm recovery49147318949 failed
+as described above. The GitHub API is intermittent.
 Corrected native status run49144281243 and its exact-snapshot independent
 acceptance prove only the
 three-source `st_third` exclusion; the coverage mapping receipt explains two

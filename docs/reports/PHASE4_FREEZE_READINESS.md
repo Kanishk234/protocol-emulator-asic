@@ -1,13 +1,14 @@
 # Phase 4 freeze readiness
 
-December13 local verification: an unbounded native FULL=1 TX PDR proves
-`ct[24]` remains zero under the coherent cached carrier predicate; an
-independent artifact checker validates the regenerated graph, PDR log and
-reset mutation. Exact raw-counter review moves full-pin unresolved17->15 with
-zero new hits; chip remains1367. See [carrier bound evidence]
-(PHASE4_CARRIER_BOUND.md). Its cloud workflow has not run yet, so this local
-receipt is scoped evidence only; the functional coverage gate and Phase4 remain
-open. No RTL, physical or FPGA change.
+December13: carrier PDR plus independent cloud acceptance49147319059 passed.
+Its exact raw-counter review explains two full-pin directions (17->15), with no
+new hits or chip transfer; chip remains1367. See [carrier bound evidence]
+(PHASE4_CARRIER_BOUND.md). The all-byte warm I2C positive49141224975 is still
+running at last query. The original warm fault replay exposed a source-checker
+bug; the corrected replay49148399984 is now active, with a separate cold
+wrong-store recovery49147318988 also active. Functional coverage/matrix
+49148399734 is queued and the old combined baseline is stale for five changed
+inputs. Phase4 remains3/9; no RTL, physical or FPGA change.
 
 December12 proof milestone: [direct native cold first-controller integration](PHASE4_I2C_NATIVE_CONTROLLER.md)
 48943045199 now independently accepts unbounded induction, both decoded ACK/NACK

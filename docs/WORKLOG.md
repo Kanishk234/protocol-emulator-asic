@@ -4116,3 +4116,15 @@ No Phase4 gate ticked; no RTL/physical/FPGA changes. Untracked `tt` preserved.
 Next: publish this bounded checker fix to launch the measured-budget warm
 replay; inspect its exact result and keep working the open L5b/coverage gates.
 Phase4 remains3/9.
+
+Follow-up status update,2026-12-13: corrected recovery workflow49148399984
+passed the exact artifact download and entered witness replay. Cold wrong-store
+recovery49147318988 and unchanged all-byte positive49141224975 remain active.
+On pushed3a1be48a, docs49148399741 and lint49148399822 passed; unit49148399796,
+test49148399769 and repo-audit49148399897 were active; formal49148399748 and
+phase4-functional49148399734 were queued. Refreshed the proof-gate map and
+freeze-readiness summary with the carrier cloud pass, BITSYNC narrowed-property
+acceptance, actual recovery status and stale combined-baseline limitation.
+The available combined zero-counter baseline fails strict source validation
+because five inputs changed, so it was not reused or edited. No exit gate
+changed; Phase4 remains3/9.

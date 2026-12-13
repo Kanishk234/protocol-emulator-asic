@@ -40,6 +40,7 @@ jobs:
       - name: Independently accept exact BITSYNC proof artifact
         run: |
           source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
           export PYTHONPATH=scripts:scripts/ci
           python scripts/ci/phase4_bs_status_exclusion_accept.py \
             --artifacts build/formal_bs_status_exclusion \

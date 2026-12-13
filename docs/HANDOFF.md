@@ -18,22 +18,29 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is27d8e23b on fix/bs-flag-current. The new
-source-bound I2C second-read attempt adds an assertion tying the observer's
-seven initial SRAM reads to the actual native memory completion state; it adds
-no assumptions. Run49151975576 has a successful reachable witness, while its
-induction, diagnostic and mutation-control jobs are still solving. No theorem
-is accepted from that partial run.
+Latest source proof checkpoint is27d8e23b on fix/bs-flag-current; current
+published HEAD is a560928d (review tooling only). The new source-bound I2C
+second-read attempt adds an assertion tying the observer's seven initial SRAM
+reads to actual native memory completion; it adds no assumptions.
+Run49151975576 has its reachable witness and diagnostic PASS, while induction
+and mutation controls remain in progress. No theorem is accepted from that
+partial run.
 
 Current cloud I2C jobs: complete transaction-history49151975600 and unchanged
 complete-graph ABC PDR49151975581 each have read/write solver jobs in progress.
-Fresh native-controller49152664604 has witness and mutation controls passing;
-induction and diagnostic remain in progress. Fresh next-read-command
-49152676952 has witness and diagnostic passing; induction and controls remain
-in progress. Extended all-byte warm positive49141224975 and corrected warm
-fault recovery49148399984 are still active. Cold wrong-store recovery
-49147318988 remains active. These runs provide no accepted result until their
-solver/replay and independent-review steps complete.
+Fresh native-controller49152664604 and next-read-command49152676952 have all
+four formal stage jobs completed successfully, including unbounded induction,
+diagnostics, decoded covers and mutation controls. Their artifacts have not yet
+passed the independent reviewers. The manual artifact-review workflow was
+added at a560928d to accept these existing run IDs without rerunning solvers;
+dispatch attempts were blocked by intermittent GitHub API connection failures.
+Extended all-byte warm positive49141224975 and corrected warm fault recovery
+49148399984 were active at the last successful poll. Cold wrong-store recovery
+49147318988 completed successfully as a duplicate trace; its artifact still
+requires independent review, while prior recovery49074081458 has a separate
+accepted replay receipt. The complete transaction
+history49151975600 and ABC PDR49151975581 read/write jobs remain active at the
+last successful poll.
 
 At27d8e23b, docs49151975584, lint49151975559, test49151975777 and
 repo-audit49151975649 succeeded; unit49151975662 is active, and formal
@@ -47,7 +54,9 @@ at the recorded source revision; previous failure49147318949 was a source-check
 failure before replay. The original warm fault run ended in witness-conversion
 ERROR, not an accepted native trace. Two-source BITSYNC exclusion remains a
 counterexample, while only the narrower `!st_third` property is accepted.
-No Phase4 gate has changed; Phase4 remains3/9. No RTL/physical/FPGA change.
+The artifact-review workflow passed local repo audit, but has not yet been
+dispatched because the GitHub API is unavailable. No Phase4 gate has changed;
+Phase4 remains3/9. No RTL/physical/FPGA change.
 Untracked root `tt` is preserved.
 
 ## Proof status and immediate next step

@@ -3718,3 +3718,36 @@ Nine native Icarus edge cases PASS655 clocks; specialization preservation test
 PASS. Two new cloud tasks require bounded PASS and actual wrong-store FAIL/VCD,
 with7200-second budgets. Existing fixed-induction graphs unchanged. No generic
 or unbounded acceptance yet. Phase4 remains3/9; hardware/GDS unchanged.
+
+## December13 UTC: implement warm persisted-memory repeated-START readback
+
+Added new actual-native cold write/STOP -> warm A0/pointer -> repeated-START/A1
+-> stored-data read -> controller NACK/STOP/drained-idle graph. No reset or
+configuration change; same native compiled lanes/fabric/guard/sync/pad owner
+and mutable SRAM word remain live. Warm observer checks11 actual reads, seven
+RX publications, four TX commands, eight wire bits, final pointer/cache/RPC/
+flags/idle and producer release. Direct raw-SDA setup and intended high-phase
+transition checks added. No supplied cache, response/take or output value.
+
+All27 finite native cases PASS across nine byte pairs at internal, exact1MHz
+and400kHz warm schedules. Cold initializer retains the original accelerated
+schedule. Caught cold-only observer scope leak while developing extension;
+logged BUGS, froze cold counters at endpoint and added separate warm checks.
+Three preservation/profile regressions PASS. Full918 helpers PASS10.80s;
+strict audit/diff checks PASS.
+
+Wrong native SRAM return produces actual command70A4/wireA4 instead ofA5 and
+assertion failures; finite probe only, not formal FAIL/VCD. Initial probe lacked
+copied includes and was rejected; unchanged includes supplied before actual
+negative replay. New cloud tasks quantify65536 pairs on the internal schedule,
+1500-clock BMC/completion-by1490 and formal wrong-readback control,7200-second
+budgets. No warm bounded/unbounded acceptance, composition flag, physical
+change or new exit gate yet. Existing complete-history attempt2 and generic
+cold-write jobs still in progress at the last check. Phase4 stays3/9.
+
+Final warm debug calibration uses explicit1ns/1ps time units and a20ns clock.
+All27 cases pass again with34 actual consecutive SCL periods checked per
+named-rate case:1000ns for1MHz,2500ns for400kHz. Uncalibrated preliminary
+bench/logs retained separately; calibrated source/bench/log hashes are in the
+ignored summary. Cover depth now also matches each profile's proof horizon;
+three targeted preservation/profile tests PASS after this config adjustment.

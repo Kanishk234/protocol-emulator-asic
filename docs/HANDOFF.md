@@ -47,6 +47,18 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   tasks still need results and independent acceptance. No unbounded claim.
 
 
+New warm readback integration is now implemented (not just planned): cold
+write/STOP, warm A0/pointer restore, repeated-START/A1, actual stored data,
+NACK/STOP/drained idle without reset. Native L1/fabric/guard/pins/owners and
+the same mutable SRAM word stay live.27 native replays pass across nine
+byte pairs at internal, exact1MHz and400kHz warm schedules; raw SDA setup
+and high-phase transition assertions also pass. Wrong SRAM return yields
+actual native DATA70A4 and wireA4 instead ofA5 in the debug control.
+Cloud tasks will check all65536 pairs at the internal schedule with1500-clock
+BMC/completion-by1490 and a real formal readback fault control; both have
+7200-second budgets. No warm symbolic/unbounded acceptance yet. Read
+reports/PHASE4_I2C_WARM_READBACK.md.
+
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
 Both aggregate compiler composition flags remain false. Fresh qualified-source

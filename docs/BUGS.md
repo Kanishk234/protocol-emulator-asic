@@ -1358,3 +1358,22 @@ PATH still appends OSS tools, preserving the project's system-Icarus priority.
 Local native scope replay on system Icarus12 passes A1/A0/A2 and rejects both
 original-oracle controls at exactly their intended assertion. Formal solver
 sources and qualified RTL/configuration remain unchanged. Cloud rerun pending.
+
+## December13 UTC — cold-only observer counters leak into warm extension
+
+During new warm-readback harness development, native07/A5 replay completed
+the actual warm write/pointer/repeated-START/read/NACK/STOP correctly but old
+cold-only write_commands exceeded3 and its DATA0-only oracle rejected the
+warm DATA70A5 command. The new extension kept native RUN active after the cold
+endpoint, while those two cold observer updates still watched all future
+commands. This was a new verification harness scope bug, not an RTL defect
+or a defect in the historical single-transaction proof. No failing run was
+accepted or published as a proof.
+
+Fix: freeze cold command/request counters when write_done commits, check cold
+terminal idle until the next START, and use separate warm counters/assertions
+for all subsequent native events. Preservation regression checks exactly six
+explicit endpoint/wire bridges and byte-identical native/ROM files;27 native
+replays at internal/1MHz/400kHz schedules pass. A deliberately corrupted SRAM
+return still gives actual DATA70A4/wireA4 and assertion failures. Formal warm
+BMC/control results remain pending.

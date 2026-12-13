@@ -36,3 +36,24 @@ def test_acceptance_rejects_unknown_recipe_or_incomplete_sources(tmp_path,transf
     output=tmp_path/'accepted.json';output.write_text('{"stale":true}')
     with pytest.raises(ValueError,match=error):main(tmp_path,output)
     assert not output.exists()
+
+
+@pytest.mark.parametrize('engine,transformation,error',[
+    ('unreviewed solver',None,'Unknown generic proof engine'),
+    ('abc bmc3','changed depth or assumptions','Unknown ABC transformation')])
+def test_abc_acceptance_rejects_unreviewed_engine_recipe(tmp_path,engine,transformation,error):
+    import json
+    from phase4_generic_write_accept import main,ROOT
+    from formal_i2c_native_inputs import context_inputs
+    parent=json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text())
+    data=dict(engine=engine,transformation=transformation,source_sha256={},source_context=context_inputs(parent))
+    for name in ['inputs.json','result.json']:(tmp_path/name).write_text(json.dumps(data))
+    output=tmp_path/'accepted.json';output.write_text('{"stale":true}')
+    with pytest.raises(ValueError,match=error):main(tmp_path,output)
+    assert not output.exists()
+
+
+def test_empty_aig_assertion_model_is_rejected(tmp_path):
+    from phase4_generic_write_accept import aig_metrics
+    path=tmp_path/'model.aig';path.write_bytes(b'aig 1 1 0 0 0 0 0 0 0\n')
+    with pytest.raises(ValueError,match='nonempty AIG assertion'):aig_metrics(path)

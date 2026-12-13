@@ -4410,3 +4410,10 @@ a solver sort error. Added an asserted ordering invariant. SPI model READ
 and FAST_READ from FE with four bytes failed at half31 phase2 and passed
 half32 in all four rotations. Added a cloud native half32 check. Phase 4
 remains 3/9. Next inspect the cloud induction, counters and SPI traces.
+
+Chip and arbitration review. Reconstructed 1,367 chip gaps and checked 108
+host padding directions against raw counters, source and prior exclusions.
+1,259 remain. A scratch arbitration image passed eight loss/retry checks but
+measured 116 clocks per bit. Admission49173168468 passed cover and diagnostic
+and failed induction with the same premature marker. Next inspect corrected
+run49174635414 and the dedicated SPI and BITSYNC jobs. Phase 4 remains 3/9.

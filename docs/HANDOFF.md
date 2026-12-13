@@ -2,6 +2,13 @@
 
 ## Current state
 
+The [chip padding review](reports/PHASE4_CHIP_BOUND_REVIEW.md) explains 108
+directions, leaving 1,259. The [arbitration timing probe](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md)
+passed recovery but measured 116 clocks per bit. Admission 49173168468 passed
+cover and diagnostic, then hit the same premature marker in induction as
+49172645184. Review the marker correction in run 49174635414 before claiming
+admission. SPI and BITSYNC follow-ups are 49174635547 and 49174635363.
+
 Run 49173594214 adds six full-pin hits, leaving nine. See the
 [review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md). Admission 49172645184
 passed cover and reset diagnostic but induction started with a premature
@@ -235,7 +242,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin9, lean-pin0, chip1367**. Original denominators/counters stay intact;
+**full-pin9, lean-pin0, chip1259**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 

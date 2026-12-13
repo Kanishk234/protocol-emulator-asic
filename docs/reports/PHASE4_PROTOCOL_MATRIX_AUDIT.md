@@ -111,3 +111,12 @@ The [partial receipt](phase4_protocol_jobs_49139185949.json) binds 164 distinct
 recorded inputs and the raw artifact hashes. The SPI controller covered modes
 0–3 with both word sizes. I2C loss covered bits 0–7 at PERIOD 124 and 500.
 The 1 MHz loss and SPI target maximum-rate questions remain open.
+
+## Arbitration scheduling probe
+
+A [scratch model experiment](phase4_arbitration_52_probe.json) replaced
+each occurrence of `LEVEL1 | PERIOD // 2` with `LEVEL1 | 52` in a copy of the
+arbitration image while keeping PERIOD=50. All eight existing loss and retry
+oracles passed. Counting cycles between consecutive falling SCL edges before
+loss gave 116 clocks in all 28 intervals, about 431 kHz at 50 MHz. Loss at
+bit zero provides no complete pre-loss interval. The 1 MHz cell stays open.

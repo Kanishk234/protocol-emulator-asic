@@ -1,5 +1,16 @@
 # Exact chip aggregate bound review
 
+The [host padding review](phase4_chip_padding_review.json) accounts for
+108 additional directions in the native chip counters. Each of nine port
+status words has six high bits tied to zero. Both directions of each bit
+remain zero in baseline 48892549945 and directed run 48939293933. The reviewer
+checks exact native identities, source hashes and prior explanations.
+The 3,800 original zeros now comprise 1,565 exercised, 976 explained
+and 1,259 unresolved. Run `python scripts/ci/phase4_chip_padding_review.py`
+with the retained artifacts to reproduce the review.
+
+## Earlier evidence
+
 The [source-bound review](phase4_chip_bound_review_48892549945.json) accounts
 for71 additional zero directions in the exact native chip aggregate. A later
 exact-instance retained-BITSYNC theorem review accounts for six more. Original

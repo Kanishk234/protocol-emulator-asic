@@ -17,7 +17,7 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Pad owner | 17 | 1 | 16 | 0 |
 | Full pin unit | 1473 | 1399 | 65 | 9 |
 | Lean pin unit | 1395 | 580 | 815 | 0 |
-| Chip native groups | 3800 | 1565 | 868 | 1367 |
+| Chip native groups | 3800 | 1565 | 976 | 1259 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
 re-executes mask/encoding/fixture checks on the fresh baseline. Its explanations

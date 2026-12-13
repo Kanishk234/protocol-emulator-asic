@@ -12,7 +12,7 @@ Eight functional matrix jobs have independently reviewed artifacts.
 The 128 passing executions exercise lane, channel, full-pin and SRAM
 rotation bins across two simulators. The other 52 jobs were queued at the
 latest check. Full-pin toggle review has 9 unresolved BITSYNC status
-directions, and chip review has 1,367 unresolved directions. The wider
+directions, and chip review has 1,259 unresolved directions. The wider
 protocol matrix, L5b and freeze selection remain open.
 [Coverage review](PHASE4_FUNCTIONAL_COVERAGE.md)
 

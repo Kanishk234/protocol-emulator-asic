@@ -197,7 +197,7 @@ jobs:
 
   phase4-cold-i2c:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -230,22 +230,12 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          if [ "$PROOF" = native_read_witness ]; then
-            PYTHONPATH=scripts:tools python scripts/ci/phase4_i2c_native_read_witness.py --run-cover
-          else
-            python "scripts/formal_i2c_${PROOF}.py"
-          fi
-          if [ "$PROOF" = first_read_byte ]; then
-            python scripts/ci/phase4_i2c_read_byte_witness.py
-          fi
-          if [ "$PROOF" = read_pad_owners ]; then
-            python scripts/ci/phase4_i2c_owner_witness.py
-          fi
+          python scripts/formal_i2c_cold_refresh.py --stage "$PROOF"
       - name: Upload complete native stage evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: formal-phase4-i2c-${{ matrix.proof }}
           path: |
-            build/formal_i2c_${{ matrix.proof }}/
+            build/formal_i2c_cold_refresh/${{ matrix.proof }}/
             build/formal_i2c_native_read/

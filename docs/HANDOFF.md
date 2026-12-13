@@ -3,8 +3,12 @@
 ## Current state
 
 Latest live poll, December13: transaction-history49151975600 still has both
-read/write solver steps active; warm all-byte BMC49141224975 and warm fault
-replay49148399984 also remain in progress. Formal49151975781 has passed its
+read/write solver steps active; warm all-byte BMC49141224975 remains active.
+Warm fault replay49148399984's replay step ended with runner exit143 after a
+hosted-runner shutdown; its last progress was checking assertion frame1081 and
+the artifact upload was skipped. This is neither a reproduced FAIL/VCD nor an
+accepted recovery. GitHub's run metadata remains stale as in-progress, and
+cancel requests failed while the Actions API was unavailable. Formal49151975781 has passed its
 channel and several cold-prefix jobs; two cold-prefix jobs remain queued. The
 latest Phase4 functional coverage run49156997717 is queued across its 60
 simulator/matrix jobs. Focused local generator regressions for transaction
@@ -55,8 +59,11 @@ accepted; see [its compact receipt](reports/phase4_i2c_next_read_command_accepta
 The manual artifact-review workflow was added at a560928d; these two exact
 reviews were performed locally from the downloaded artifacts after cloud
 dispatch calls failed intermittently.
-Extended all-byte warm positive49141224975 and corrected warm fault recovery
-49148399984 were active at the last successful poll. Cold wrong-store recovery
+Extended all-byte warm positive49141224975 remains active. Corrected warm fault
+recovery49148399984 ended its replay step with runner shutdown/exit143 while
+checking frame1081; no replay artifact was uploaded or accepted. The shutdown
+cause is not established; last resource telemetry showed roughly2.36GB memory
+available, which is not enough to attribute the shutdown to OOM. Cold wrong-store recovery
 49147318988 completed successfully as a duplicate trace; its artifact still
 requires independent review, while prior recovery49074081458 has a separate
 accepted replay receipt. The complete transaction

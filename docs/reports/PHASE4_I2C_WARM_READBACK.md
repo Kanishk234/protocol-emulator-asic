@@ -99,6 +99,23 @@ remaining START/guard composition without launching another long campaign.
 
 ## Independent cloud-result acceptance
 
+### Latest fault-witness recovery status — December13
+
+The corrected replay workflow49148399984 reached the pinned SMT witness replay
+for the original ABC wrong-readback candidate, but the hosted runner shut down
+the process with exit143 while checking frame1081. Its final sampled solver
+progress was waiting on the solver; the last resource sample showed about
+2.36GB memory available. This does not establish the shutdown cause, and no
+replayed native FAIL/VCD or uploaded receipt exists. GitHub still reports the
+run as in progress although its steps ended; cancel attempts could not reach
+the Actions API. The original converter ERROR and known candidate frame remain
+unaccepted as an actual native control. Do not call this recovery complete.
+
+The all-byte positive run49141224975 remains in progress with the original
+1500-frame graph and18000-second solver budget. Its eventual result still needs
+independent source/config/log review; it does not subsume the failed-control
+recovery.
+
 The prepared reviewer, `scripts/ci/phase4_warm_readback_accept.py`, requires
 the complete qualified source inventory and exact regenerated native/compiled
 graph, profile, bound, compiler report and task snapshots. It recovers actual

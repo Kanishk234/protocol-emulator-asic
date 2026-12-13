@@ -4240,3 +4240,17 @@ cloud state. No gate changed, no result accepted from queued/running jobs, and
 no RTL/physical/FPGA change. Next: inspect completed artifacts from these
 cloud runs, independently review exact source/config/log/witnesses, then
 continue proof and coverage closure from actual results.
+
+Recovery follow-up,2026-12-13: inspected the Actions job log for warm fault
+replay49148399984. It reached the preserved witness check through frame1081,
+then the hosted runner sent exit143/shutdown; no VCD or uploaded artifact was
+produced. Final telemetry recorded about2.36GB available memory but does not
+establish the shutdown cause. GitHub's run/job status is stale as in-progress
+after all steps ended; cancellation requests failed at the Actions API
+connection layer. Updated the proof map and warm-readback report to record
+this as an incomplete recovery, not a native fault counterexample. The
+all-byte warm positive49141224975 and both full history solvers49151975600
+remain active. Fresh functional matrix49156997717 and formal49157699400
+remain queued. No gate changed. Next: inspect those existing runs as they
+finish; do not repeat the unchanged warm recovery until its runner/resource
+path is understood.

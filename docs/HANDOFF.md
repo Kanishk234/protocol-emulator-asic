@@ -18,13 +18,14 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is4cc755bc on fix/bs-flag-current. Native status
-PDR49141912651 and its exact-snapshot independent acceptance prove only the
+Latest published verification checkpoint is e5170198 on fix/bs-flag-current.
+Corrected native status run49144281243 and its exact-snapshot independent
+acceptance prove only the
 three-source `st_third` exclusion; the coverage mapping receipt explains two
 full-pin and two U0-chip zero directions, with no new hits. Full-pin/chip
 unresolved totals are17/1367; lean remains0. Integrated verifier49143012576
 passed PDR but its acceptance step failed because `sby` was absent from that
-step's PATH; the fix is published and rerun49144281243 is queued. Extended
+step's PATH; the fix is published and corrected rerun49144281243 passed. Extended
 warm I2C ABC proof49141224975 remains active
 with its unchanged1500-frame positive graph and18000-second budget. Warm fault
 witness recovery49140072091 is still in native replay. Two-source exclusion

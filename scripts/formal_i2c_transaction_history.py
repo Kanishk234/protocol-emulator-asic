@@ -11,6 +11,7 @@ from formal_channels import ROOT,sha
 from formal_i2c_native_inputs import context_inputs,check_direct_graph
 from formal_i2c_prefix_composition import replace_once
 from formal_task_checkpoint import run_checkpoint
+from ci.formal_progress import monitor
 
 READ_HISTORY='''
     wire [3:0] history_native_samples=second_phase<2 ? 4'd0 :
@@ -136,7 +137,7 @@ def main(transaction,prepare_only=False,solver="z3"):
         'scripts/formal_i2c_transaction_history.py','scripts/formal_i2c_second_read_wire.py',
         'scripts/formal_i2c_write_transaction.py','scripts/formal_i2c_native_controller.py',
         'scripts/formal_i2c_next_read_command.py','scripts/formal_i2c_controller_response.py',
-        'scripts/formal_task_checkpoint.py','scripts/formal_task_runtime.py',
+        'scripts/formal_task_checkpoint.py','scripts/formal_task_runtime.py','scripts/ci/formal_progress.py',
         'scripts/ci/phase4_i2c_read_scope_smoke.py','.github/workflows/i2c-transaction-history.yaml',
         'docs/reports/phase4_i2c_cold_interface.json'}
     before={n:sha(ROOT/n) for n in sorted(names)}
@@ -147,7 +148,8 @@ def main(transaction,prepare_only=False,solver="z3"):
     (out/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
     if prepare_only:
         print('Complete '+transaction+' native history assertions prepared; no proof acceptance');return
-    proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc '+solver,timeout_seconds=7200,require_induction=True)
+    with monitor(out):
+        proof=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','smtbmc '+solver,timeout_seconds=7200,require_induction=True)
     if before!={n:sha(ROOT/n) for n in before}:raise ValueError('History proof inputs changed')
     (out/'result.json').write_text(json.dumps(dict(**inputs,proofs=dict(safety=proof),phase4_gate_complete=False,
         scope='Raw strengthened unbounded induction of the named complete cold transaction only; independent acceptance and broader program/timing/compiler composition remain required.'),indent=2)+'\n')

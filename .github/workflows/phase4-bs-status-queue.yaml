@@ -1,0 +1,70 @@
+name: phase4-bs-status-queue
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - test_internal/pin/test_bs_status_queue.py
+      - .github/workflows/phase4-bs-status-queue.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        simulator: [icarus, verilator]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: '7c75db9e36ae4ebc82633bd25b990f7ed64a2b21'
+          path: candidate
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-2026-06-29
+      - name: Install pinned OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          curl -sfL -o /tmp/ocs.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-06-29/oss-cad-suite-linux-x64-20260629.tgz
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Install distribution Icarus
+        if: matrix.simulator == 'icarus'
+        run: |
+          test -f /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -o Dir::Etc::sourcelist=sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-
+          sudo apt-get install -y iverilog
+
+      - name: Exercise queued status on the qualified candidate
+        env:
+          SIM: ${{ matrix.simulator }}
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          set -o pipefail
+          mkdir -p build/status
+          cp test_internal/pin/test_bs_status_queue.py candidate/test_internal/pin/
+          git -C candidate rev-parse HEAD > build/status/candidate.txt
+          sha256sum candidate/src/*.{v,vh} candidate/test_internal/pin/{Makefile,tb_pin.v,pinlib.py,test_bs_status_queue.py} > build/status/inputs.sha256
+          if [ "$SIM" = verilator ]; then export EXTRA_ARGS=--coverage; fi
+          make -C candidate/test_internal/pin SIM="$SIM" FULL=1 COCOTB_TEST_MODULES=test_bs_status_queue \
+            COCOTB_RESULTS_FILE="$GITHUB_WORKSPACE/build/status/results.xml" 2>&1 | tee build/status/run.log
+          if [ "$SIM" = verilator ]; then
+            mv candidate/test_internal/pin/coverage.dat build/status/
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: status-queue-${{ matrix.simulator }}
+          path: build/status/
+          if-no-files-found: error

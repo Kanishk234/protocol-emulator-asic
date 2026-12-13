@@ -1,0 +1,144 @@
+name: phase4-i2c-artifact-review
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Completed native I2C proof workflow to review
+        type: choice
+        required: true
+        options: [native-controller, next-read-command]
+      run_id:
+        description: Successful workflow run ID containing the proof artifacts
+        type: string
+        required: true
+      source_sha:
+        description: Exact 40-character source commit used by that run
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TASK: ${{ inputs.task }}
+      RUN_ID: ${{ inputs.run_id }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+      - name: Confirm successful source run identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          read -r run_name run_sha run_status run_conclusion < <(
+            gh run view "$RUN_ID" --json name,headSha,status,conclusion \
+              --jq '[.name,.headSha,.status,(.conclusion // "")] | @tsv'
+          )
+          [[ "$run_name" == "i2c-$TASK" ]]
+          [[ "$run_sha" == "$SOURCE_SHA" ]]
+          [[ "$run_status" == "completed" && "$run_conclusion" == "success" ]]
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Download native-controller induction
+        if: inputs.task == 'native-controller'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-native-controller-induction
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/induction
+      - name: Download native-controller witness
+        if: inputs.task == 'native-controller'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-native-controller-witness
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/witness
+      - name: Download native-controller diagnostic
+        if: inputs.task == 'native-controller'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-native-controller-diagnostic
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/diagnostic
+      - name: Download native-controller controls
+        if: inputs.task == 'native-controller'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-native-controller-controls
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/controls
+      - name: Download next-read-command induction
+        if: inputs.task == 'next-read-command'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-next-read-command-induction
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/induction
+      - name: Download next-read-command witness
+        if: inputs.task == 'next-read-command'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-next-read-command-witness
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/witness
+      - name: Download next-read-command diagnostic
+        if: inputs.task == 'next-read-command'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-next-read-command-diagnostic
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/diagnostic
+      - name: Download next-read-command controls
+        if: inputs.task == 'next-read-command'
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-next-read-command-controls
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: /tmp/i2c-proof-artifacts/controls
+      - name: Arrange exact stage artifacts
+        run: |
+          set -euo pipefail
+          for stage in induction witness diagnostic controls; do
+            target="build/cloud-i2c-${TASK}-${stage}-${RUN_ID}"
+            mkdir -p "$target"
+            cp -a "/tmp/i2c-proof-artifacts/$stage/." "$target/"
+          done
+      - name: Independently accept native-controller evidence
+        if: inputs.task == 'native-controller'
+        run: |
+          source .venv/bin/activate
+          python scripts/ci/phase4_i2c_native_controller_accept.py \
+            --run "$RUN_ID" --artifact-root build \
+            --output "build/phase4_i2c_native_controller_accept_${RUN_ID}.json"
+      - name: Independently accept next-read-command evidence
+        if: inputs.task == 'next-read-command'
+        run: |
+          source .venv/bin/activate
+          python scripts/ci/phase4_i2c_next_read_command_accept.py \
+            --run "$RUN_ID" --artifact-root build \
+            --output "build/phase4_i2c_next_read_command_accept_${RUN_ID}.json"
+      - name: Retain compact independent receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase4-i2c-${{ inputs.task }}-acceptance-${{ inputs.run_id }}
+          path: build/phase4_i2c_*_accept_${{ inputs.run_id }}.json
+          if-no-files-found: error

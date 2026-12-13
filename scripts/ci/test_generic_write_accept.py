@@ -22,3 +22,17 @@ def test_negative_control_decodes_actual_native_wrong_store(tmp_path):
 def test_control_rejects_no_corruption_or_no_native_write(tmp_path,actual,enable,error):
     p=tmp_path/'trace.vcd';witness(p,actual,enable)
     with pytest.raises(ValueError,match=error):bad_store(p)
+
+
+@pytest.mark.parametrize('transformation,error',[('unreviewed optimization','Unknown SMT transformation'),(None,'Incomplete generic-write source inventory')])
+def test_acceptance_rejects_unknown_recipe_or_incomplete_sources(tmp_path,transformation,error):
+    import json
+    from phase4_generic_write_accept import main,ROOT
+    from formal_i2c_native_inputs import context_inputs
+    parent=json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text())
+    data=dict(source_sha256={},source_context=context_inputs(parent))
+    if transformation is not None:data['transformation']=transformation
+    for name in ['inputs.json','result.json']:(tmp_path/name).write_text(json.dumps(data))
+    output=tmp_path/'accepted.json';output.write_text('{"stale":true}')
+    with pytest.raises(ValueError,match=error):main(tmp_path,output)
+    assert not output.exists()

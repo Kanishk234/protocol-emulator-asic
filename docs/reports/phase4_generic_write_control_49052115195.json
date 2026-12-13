@@ -1,4 +1,6 @@
 {
+  "representation": "bit-mapped",
+  "model_metrics": null,
   "ci_run": "49052115195",
   "source_revision": "23d934bdabee944229ebd786000038b7a6536af3",
   "task": "wrong_store",
@@ -188,6 +190,6 @@
   },
   "accepted": true,
   "phase4_gate_complete": false,
-  "reviewer_sha256": "0aff0da03b0774415e36c3ac479adc88216e3cc7faea34e0dbd37b013e67d458",
+  "reviewer_sha256": "16598c26e29e34867b93ea609d5bb0c7706b344de2c5d74d2e9dd876ec1c97c5",
   "scope": "Actual650-clock generic cold-write BMC or named native wrong-store FAIL/VCD independently regenerated and recovered. Negative control acceptance does not imply positive theorem PASS; no unbounded/warm/complete L5b acceptance."
 }

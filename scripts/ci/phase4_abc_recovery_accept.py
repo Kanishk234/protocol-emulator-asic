@@ -26,12 +26,19 @@ def phase(record,text,name,expected_rc):
     if 'Traceback' in text or 'Keyboard interrupt' in text:raise ValueError('Incomplete native witness phase')
 
 
-def main(artifacts,output):
+def check_recovery_run(actual,expected):
+    actual,expected=str(actual),str(expected)
+    if not actual.isdecimal() or not expected.isdecimal() or actual!=expected:
+        raise ValueError('Unexpected recovery workflow run ID')
+
+
+def main(artifacts,output,expected_recovery_run='49074081458'):
     artifacts,output=Path(artifacts),Path(output);output.unlink(missing_ok=True)
     original=artifacts/'abc-witness-inputs';recovery=artifacts/'abc-witness-recovery'
     report=json.loads((recovery/'result.json').read_text());inputs=json.loads((recovery/'inputs.json').read_text())
-    if (str(report['ci_run'])!='49074081458' or report['original_status']!='ERROR'
-            or any(report.get(k)!=v for k,v in inputs.items())):raise ValueError('Different source-bound recovery result/inputs')
+    check_recovery_run(report['ci_run'],expected_recovery_run)
+    if (report['original_status']!='ERROR' or any(report.get(k)!=v for k,v in inputs.items())):
+        raise ValueError('Different source-bound recovery result/inputs')
     expected={'scripts/ci/phase4_abc_witness_recovery.py','scripts/ci/phase4_generic_write_accept.py',
         'scripts/ci/phase4_pin_remaining_campaign.py','.github/workflows/abc-witness-recovery.yaml'}
     sources=report['recovery_source_sha256']
@@ -66,4 +73,5 @@ def main(artifacts,output):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--artifacts',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-    a=p.parse_args();main(a.artifacts,a.output)
+    p.add_argument('--expected-recovery-run',default='49074081458')
+    a=p.parse_args();main(a.artifacts,a.output,a.expected_recovery_run)

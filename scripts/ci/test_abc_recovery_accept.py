@@ -1,7 +1,13 @@
 """Witness sufficiency cannot be replaced by an ordinary PASS or an ERROR."""
 from copy import deepcopy
 import pytest
-from phase4_abc_recovery_accept import phase
+from phase4_abc_recovery_accept import check_recovery_run, phase
+
+
+def test_recovery_run_id_is_explicit_and_exact():
+    check_recovery_run('49147318988','49147318988')
+    with pytest.raises(ValueError):check_recovery_run('49147318988','49074081458')
+    with pytest.raises(ValueError):check_recovery_run('not-a-run','not-a-run')
 
 
 def test_requires_real_witness_sufficiency_and_native_failure():

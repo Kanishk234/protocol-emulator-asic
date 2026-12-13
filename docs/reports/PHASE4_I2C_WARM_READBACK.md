@@ -65,3 +65,13 @@ profiles are prepared and debugged but not launched as symbolic proofs here.
 No warm/general or unbounded theorem, arbitrary queued/multiwrite/recovery
 composition, compiler flag or L5b exit is accepted by these debug results.
 Phase4 stays3/9. Hardware/physical configuration is unchanged.
+
+## Shorter START stress probes
+
+[Eight source-bound native probes](phase4_i2c_short_start_probe.json) retain
+the same warm graph and all setup/high-phase/memory/readback/idle assertions,
+changing only START/repeated-START stimulus holds from40 clocks to13 clocks
+at1MHz and30 clocks at400kHz. Pointer/data pairs00/00,07/A5,82/04,FF/FF all
+pass. The20ns bench checks34 consecutive SCL periods in each case. No formal
+result or accepted premise is changed; these finite cases help investigate
+remaining START/guard composition without launching another long campaign.

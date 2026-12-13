@@ -65,6 +65,19 @@ BMC/completion-by1490 and a real formal readback fault control; both have
 7200-second budgets. No warm symbolic/unbounded acceptance yet. Read
 reports/PHASE4_I2C_WARM_READBACK.md.
 
+Eight additional source-bound native stress cases also pass at shorter warm
+START/repeated-START holds:13 clocks at1MHz and30 clocks at400kHz, preserving
+all actual readback/SDA/endpoint assertions. This does not relax any accepted
+formal premise; it is finite evidence for tightening the remaining40-clock
+START assumption in future profile composition.
+
+New word-level SMT comparison is prepared for the same generic cold-write
+BMC/control. It removes only explicit techmap before SMT (native/firmware/
+assertions/assumptions/solver/bound unchanged). Current bit-level fault model
+is6,782,104 bytes with460 assertions; performance is unknown until cloud
+results. No new theorem or empty-model acceptance. Read
+reports/PHASE4_I2C_WORDLEVEL.md.
+
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
 Both aggregate compiler composition flags remain false. Fresh qualified-source

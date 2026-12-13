@@ -3771,3 +3771,22 @@ thread exits with proof. This does not modify shared formal runtime or any
 acceptance criterion. All924 helpers PASS10.69s; strict audit/diff checks PASS.
 Warm and generic-positive cloud jobs remain active; Phase4 stays3/9. Hardware
 and physical config unchanged.
+
+## December13 UTC: shorter START native checks and word-level SMT comparison
+
+Eight source-bound native warm probes PASS: four pointer/data pairs at1MHz
+START/repeated-START hold13 clocks and400kHz hold30, instead of40. All old
+readback/SRAM/ACK/SDA-setup/high-transition/drained-idle assertions retained;
+34 actual SCL periods checked per case with20ns system clock. Recorded compact
+source/snapshot/log hashes, raw evidence ignored. This does not relax active
+formal premises or prove a general minimum-timing theorem.
+
+Measured accepted bit-level generic-write fault model:6,782,104 SMT bytes,460
+assertions,4393.063s fault search. Prepared controlled word-level alternative
+that removes exactly techmap before SMT, retaining native/ROM/property files,
+all assumptions/oracles, bound650, deadline640 and Z3. Preservation test PASS;
+strict qualification/prepare-only/audit checks PASS. Separate positive and
+identical wrong-store tasks with7200-second budgets and live telemetry will
+measure performance. No outcome/model-equivalence/full theorem claimed in
+advance. Existing positive/warm/Z3-history jobs preserved. Phase4 stays3/9;
+no RTL, physical config, gate/oracle weakening or new GDS.

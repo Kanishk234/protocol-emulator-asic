@@ -27,7 +27,7 @@ jobs:
         run: |
           if [ ! -x "$HOME/oss-cad-suite/bin/abc" ]; then
             D=${OSS_CAD_SUITE_TAG//-/}
-            curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+            curl --retry 5 --retry-delay 5 --retry-all-errors -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
             tar -xzf /tmp/ocs.tgz -C ~
           fi
       - name: Prepare project venv

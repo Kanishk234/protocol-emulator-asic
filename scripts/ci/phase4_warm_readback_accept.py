@@ -76,6 +76,8 @@ def main(artifacts,output,review_timeout=False):
     abc=report.get('engine')=='abc bmc3'
     if report.get('engine') not in [None,'abc bmc3']:raise ValueError('Unknown warm proof engine')
     if abc and review_timeout:raise ValueError('ABC timeout is not a completed warm proof')
+    budget=report.get('timeout_seconds',7200)
+    if budget not in [7200,18000]:raise ValueError('Unknown warm ABC timeout budget')
     parent=json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text());context=context_inputs(parent)
     expected=set(parent['source_sha256'])|set(context['bound_input_paths'])|{
         'scripts/formal_i2c_warm_readback.py','scripts/formal_i2c_generic_write.py','scripts/formal_i2c_write_transaction.py',

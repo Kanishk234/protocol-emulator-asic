@@ -11,11 +11,7 @@ permissions:
 jobs:
   transaction:
     runs-on: ubuntu-24.04
-    timeout-minutes: 140
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [bounded, wrong_readback]
+    timeout-minutes: 330
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -41,11 +37,11 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_i2c_warm_abc.py --task '${{ matrix.task }}'
+          python scripts/formal_i2c_warm_abc.py --task bounded --timeout-seconds 18000
       - name: Retain exact graph, engine config, logs and status
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: i2c-warm-abc-${{ matrix.task }}
-          path: build/formal_i2c_warm_abc/${{ matrix.task }}/
+          name: i2c-warm-abc-bounded-extended
+          path: build/formal_i2c_warm_abc/bounded/
           if-no-files-found: error

@@ -14,7 +14,7 @@ Coverage/matrix, same-head CI/Basys3 build, final freeze GDS/AREA, release/tag
 and frozen Pages/viewer remain separate open items. No board test is required
 here. Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest published checkpoint is **767a3473** on fix/bs-flag-current. Warm
+Latest published checkpoint is pending the extended warm-proof push on fix/bs-flag-current. Warm
 control recovery49140072091 remains in progress. BITSYNC status exclusion
 attempt49140502646 failed before the solver because the pinned OSS CAD download
 returned curl exit56; bounded download retries are added and rerun49140793157
@@ -209,7 +209,10 @@ phase4_warm_abc_failure_49074081502.json. A separate pinned direct-AIG replay
 recovery is running in cloud as49140072091; its original graph passes local
 verify-only provenance checks. Cloud witness sufficiency and native FAIL/VCD
 replay remain required. BITSYNC proof rerun49140793157 is queued after an
-infrastructure-only install failure. No local solver/watcher running.
+infrastructure-only install failure. The warm all-byte positive is being
+retried once at the same graph/bound with a18000-second cloud budget because
+ABC was progressing near completion at the prior two-hour cutoff. No local
+solver/watcher running.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store

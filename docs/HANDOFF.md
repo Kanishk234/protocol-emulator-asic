@@ -1,6 +1,11 @@
 # TRIPWIRE handoff — December13 UTC, current checkpoint
 
 ## Current state
+Ten completed protocol jobs from run 49139185949 now have a
+[partial review](reports/phase4_protocol_jobs_49139185949.json). Both
+simulators passed the same 68 RTL cases. The 1 MHz arbitration and SPI
+target maximum-rate gaps remain open. Both admission proofs were running
+at this checkpoint. Earlier queue snapshots below are historical.
 The four cold SRAM alignments can be reproduced with
 `python scripts/ci/phase4_i2c_rotation_replay.py`. All four reached STOP
 and drained idle with 14 reads. The new BITSYNC status queue case passed

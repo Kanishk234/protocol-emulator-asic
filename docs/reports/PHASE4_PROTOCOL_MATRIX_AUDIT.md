@@ -99,3 +99,15 @@ cannot sustain a50-clock bit period. Closing1MHz arbitration needs a faster
 firmware path with actual measured bus timing, loss/release/recovery oracles,
 both RTL simulators and matching qualified replay. No RTL defect or physical
 change is established by this unsupported firmware parameter trial.
+
+## Candidate protocol job review
+
+Ten completed jobs of [49139185949](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49139185949)
+at `3b13f17e` had matching Icarus and Verilator case inventories and emitted
+JSON. Each simulator passed 17 SPI mode, nine UART parity, three UART rate,
+four default firmware and 35 I2C cases. The model jobs repeated the same 58
+cases in both simulator groups. XML contained no failures, errors or skips.
+The [partial receipt](phase4_protocol_jobs_49139185949.json) binds 164 distinct
+recorded inputs and the raw artifact hashes. The SPI controller covered modes
+0–3 with both word sizes. I2C loss covered bits 0–7 at PERIOD 124 and 500.
+The 1 MHz loss and SPI target maximum-rate questions remain open.

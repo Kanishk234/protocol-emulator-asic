@@ -4286,3 +4286,13 @@ readiness and handoff. Complete transaction-history49151975600 remains active;
 warm positive is no longer active and the warm fault replay49148399984 remains
 failed without a recovered control. Latest20b5f1a6 formal and 60-job functional
 matrix are queued. No Phase4 exit gate changed; no RTL/physical/FPGA edits.
+
+Publication follow-up,2026-12-13: committed the reviewer change as
+5668809c and the accepted reports/status as52f0fa34, then pushed both to
+fix/bs-flag-current. GitHub confirms transaction-history49151975600 still has
+both solver jobs in progress; warm BMC49141224975 completed successfully.
+All seven routine workflows for52f0fa34 are queued, including formal and the
+60-job coverage matrix. The latest poll confirms the branch is clean except
+for pre-existing untracked `tt`. Continue with the active history solvers and
+review the first completed formal/coverage artifacts; no additional proof or
+coverage gate is closed by these bounded/control results.

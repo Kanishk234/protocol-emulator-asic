@@ -1,0 +1,12 @@
+{
+  "ci_run": "49042048189",
+  "job_id": "150850534305",
+  "source_revision": "b9f13b2124ca7f4c6bcc1305e4bd2c4d53487d57",
+  "status": "RUNNER_SHUTDOWN",
+  "exit_code": 143,
+  "runtime_budget_seconds": 7200,
+  "job_log_sha256": "080593f02bfeb602a358bcf944212ad44b37d1c4f006cb6e3dc3087b7fda19cd",
+  "artifacts_retained": false,
+  "accepted": false,
+  "scope": "GitHub runner received shutdown signal during complete write Bitwuzla proof. Artifact step skipped; no actual proof status, timeout receipt or counterexample exists for acceptance. Read peer continues. Job-only retry rejected while workflow remains active; retry after read completion."
+}

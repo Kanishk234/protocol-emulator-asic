@@ -36,15 +36,22 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   (read), induction was still solving32/30. No proof accepted. The next cloud
   attempt uses Bitwuzla on byte-identical graphs and task options; four
   preservation tests pass. User requested a longer budget:7200 solver seconds,
-  140-minute jobs; replacement49042048189 is in progress onb9f13b21. Read
+  140-minute jobs; read49042048189 remains in progress onb9f13b21. Write
+  job150850534305 was interrupted by runner shutdown/exit143 at00:05UTC,
+  not a timeout/proof result; artifact upload skipped. Job-only retry was
+  rejected while run remains active; retry once read finishes. Read
   reports/PHASE4_I2C_TRANSACTION_HISTORY.md.
 
 Broader reads/writes, queued/later memory, warm/repeated/recovery composition,
 400k/1M full-program ACK/SDA premises and compiler reconciliation remain open.
 Both aggregate compiler composition flags remain false. UART/SPI have scoped
 conditional evidence; final source/image/premise/compiler audit remains.
-Old conditional-prefix CI guards reject the changed BS source; refresh or
-prove reviewed supersession, never bypass source checks or suppress failures.
+Fresh conditional-prefix runner is prepared for generic formal CI: it
+regenerates six original graphs byte-for-byte, admits only the qualified BS
+context delta, checks unchanged cache/EVENT abstraction theorems and retains
+all symbolic assumptions, covers, decoders and13 actual fault controls. No
+historical hardware PASS transfer. Fresh cloud results still required; read
+reports/PHASE4_I2C_COLD_REFRESH.md.
 
 ## Coverage and matrix
 

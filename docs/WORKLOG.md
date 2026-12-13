@@ -3669,3 +3669,22 @@ workflow inputs. Latest4b4c00cf generic CI retained, dedicated two-hour I2C
 receipts are source/config/status/witness hashes and summaries. Next review
 long I2C job results, continue full/chip toggle and wider matrix, and resolve
 stale conditional-prefix dependency checks honestly before final CI/freeze.
+
+## December13: refresh original conditional-prefix CI without transferring old PASS
+
+Added fresh conditional-prefix runner for all six generic formal matrix entries.
+Historical receipts supply only inventories; native context admits exactly the
+qualified BS delta and strict physical/projection checks. Unchanged cold-cache
+and EVENT abstraction source/image/theorem dependencies still required. All
+original native graphs, symbolic assumptions, assertions, cover roles, independent
+wire/mux/native-memory decoders and13 semantic controls retained. Twelve graph/
+source checks plus three decoder guards PASS; all six strict prepare-only runs
+and13 control preparations PASS. Full911 helpers PASS13.99s; repo_audit and
+diff check PASS. Original proof generators/reports and official workflows stay
+unchanged. Fresh cloud results required; no new theorem or gate accepted.
+
+Long read49042048189 continues. Write150850534305 exited143 because GitHub
+runner received shutdown signal, as actual downloaded job log states; artifact
+upload was skipped. Not a timeout, proof failure or accepted counterexample.
+Saved compact failure receipt/raw log hash. Job-only retry rejected while peer
+read is active; retry after run completion, without restarting read.

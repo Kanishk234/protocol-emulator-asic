@@ -1403,3 +1403,15 @@ the new runner had omitted inputs.json. The initial raw output was preserved,
 the helper now writes its source-bound input marker before running, and all
 eight cases were regenerated successfully. No stale report was accepted;
 the report is removed before a new attempt. No native hardware/proof change.
+
+## December13 UTC — new response-JAM fixture excluded idle sample points
+
+The initial new long-JAM test offered its response before the external frame
+started, but expected its four-sample delay to count only in-frame points.
+Actual native sampling continues while idle, as the general JAM command
+requires, so the response correctly began earlier. This is a test fixture
+premise error, not an RTL defect. Preserve initial4/5 log, offer the command
+at310 after first in-frame sample308, then require the next four samples
+316/324/332/340 and next boundary342, with exact visible sixteen-bit response
+343–470. All five directed native Icarus cases now pass. Existing tests and
+native functional text unchanged; cloud counter comparison remains pending.

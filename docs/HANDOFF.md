@@ -139,6 +139,13 @@ routine-per-bit structure cannot sustain50 clocks per bit. A faster firmware
 path and measured timing are needed; no hardware change is established.
 Read phase4_arbitration_wait_diagnostic.json and BUGS.md.
 
+Five new full-unit BITSYNC tests pass local native Icarus:1040-bit readback
+statuses, real subscriber/status backpressure, longest response/armed JAM and
+sixteen SE0 plus J. New separate cloud workflow phase4-bs-remaining uses exact
+qualified7c75db9e with explicit test overlay and pinned baseline Verilator.
+No counter delta accepted yet; full97/chip1375 remain unchanged. Read
+reports/PHASE4_BS_REMAINING.md. Heavy coverage compilation stays in cloud.
+
 New pending-path tests pass six native Icarus cases: future SHIFT, ordered RX
 restarts with sixteen samples and exact32768-tick cursor backpressure/recovery.
 Cloud49041973647 passes12/12; independent exact-counter review accepts seven

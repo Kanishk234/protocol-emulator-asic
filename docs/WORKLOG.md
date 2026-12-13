@@ -3880,3 +3880,22 @@ Remaining cloud comparisons49060965106(word-level generic) and49059995479
 (Z3 history) remain running. Next: independently review their actual models/
 logs/results before choosing a changed solver strategy; continue actual
 full-program timing/queued/recovery composition and firmware rate closure.
+
+## December13 UTC — targeted remaining BITSYNC coverage campaign prepared
+
+Five new exact native full-unit cases PASS on system Icarus:1040-bit readback
+status counter sequence, blocked subscriber with retained-first/dropped-later
+status delivery and sticky OVERRUN clear, sixteen-bit response JAM/four-sample
+delay, sixteen-bit armed level1 JAM after actual stuff error, and longest
+sixteen-bit SE0 then J. All have actual token/pad/timing checks and source-bound
+witness output. Qualified hardware/config inputs still match. Initial response
+fixture counted only in-frame samples despite offering its command during
+idle; recorded failed log and diagnosis, then moved stimulus after first
+in-frame sample with exact four-subsequent-sample/next-boundary oracle.
+
+Prepared separate phase4-bs-remaining cloud workflow/collector on exact7c75db9e
+with explicit new overlay, both RTL simulators and baseline-pinned Verilator
+counters. No heavy local coverage build. Source/link/generated/vendor audit
+and diff checks PASS. No coverage credit or gate tick before independent
+raw counter/source/XML/witness review; totals remain full97/lean0/chip1375,
+Phase4 remains3/9. Existing word-level/history cloud campaigns preserved.

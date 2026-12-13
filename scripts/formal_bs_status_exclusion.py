@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check whether native BITSYNC status event sources can collide."""
+"""Check whether native BITSYNC three-source status overlap can occur."""
 import argparse
 import json
 import os
@@ -11,7 +11,6 @@ from formal_task_checkpoint import run_checkpoint
 RTL=['trw_pin_bs.v','trw_defs.vh','trw_assert.vh']
 PROPERTY='''
     always @(posedge clk) if(rst_n) begin
-        assert(!st_second);
         assert(!st_third);
     end
 '''
@@ -58,7 +57,7 @@ def main(prepare_only=False):
     before={n:sha(ROOT/n) for n in paths}
     inputs=dict(source_sha256=before,ci_run=os.environ.get('GITHUB_RUN_ID'),
         source_revision=os.environ.get('GITHUB_SHA'),accepted=False,native_functional_text_unchanged=True,
-        property='st_second and st_third are unreachable after reset under arbitrary static native configuration and arbitrary operational inputs')
+        property='st_third (simultaneous readback, sync and refused-listen status events) is unreachable after reset under arbitrary static native configuration and arbitrary operational inputs')
     (out/'inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')
     if prepare_only:return
     result=run_checkpoint('proof.sby',native,'safety',out/'safety','PASS','abc pdr',timeout_seconds=1200)

@@ -60,3 +60,22 @@ solver, with140-minute job limits for setup and artifact retention. The earlier
 40-minute limit was an operational budget, not a theorem requirement. Exact
 solver budgets are recorded in inputs and success/timeout receipts. A longer
 run still requires actual induction success; elapsed time never earns a PASS.
+
+## Attempt2 lost runners; visible Z3 follow-up
+
+Both two-hour Bitwuzla jobs49042048189 attempt2 failed after the hosted runners
+lost communication. Check-run annotations list possible CPU/memory/network
+causes, but do not establish which happened. No proof artifacts were uploaded;
+job-log retrieval returns BlobNotFound. The
+[source-bound operational record](phase4_history_runner_loss_attempt2_49042048189.json)
+binds observed annotations. Neither a proof result nor a counterexample is
+accepted. No unchanged Bitwuzla retry.
+
+The follow-up uses Z3 on the original64-step strengthened graphs, still with
+7200 seconds and140-minute jobs. The earlier Z3 run had2400 seconds and made
+progress without runner loss. A read-only daemon emits proof/basecase/induction
+log tails, host available memory and the largest owned descendant RSS every60
+seconds. It reads no command lines and stops when the proof exits. Telemetry
+adds no assumptions, assertions or solver-status acceptance rule. Original
+graph preservation and operational guard tests pass. This diagnoses resource
+problems and gives the known-progressing engine the larger budget.

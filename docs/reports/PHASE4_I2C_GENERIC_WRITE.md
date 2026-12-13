@@ -29,3 +29,13 @@ preservation test substitutes07/A5 back and recovers the entire original
 service graph byte-for-byte after removing the added completion assertion;
 all other native/ROM files are unchanged. Cloud result and independent review
 remain required. No warm/repeated/multiwrite/queued/read/recovery or L5b claim.
+
+## Actual negative-control acceptance
+
+The wrong-store job49052115195 completed with the required actual FAIL/VCD
+in4393.063 seconds. The [independent review](phase4_generic_write_control_49052115195.json)
+regenerates the whole native graph and exact single native mem_wdata mutation,
+checks the complete source inventory, task config/snapshots/log/status/VCD,
+and decodes clock425: pointer130, address162, expected data4, actual data5.
+A summary FAIL without an actual corrupt native store is rejected. Positive
+bounded proof is still in progress; this control is not theorem acceptance.

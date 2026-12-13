@@ -38,13 +38,19 @@ here. Optional Hardcaml and expanded CAN remain approved-deferred.
   preservation tests pass. User requested a longer budget:7200 solver seconds,
   140-minute jobs. Both attempt1 jobs49042048189 were interrupted by GitHub
   runner shutdown/exit143 before returning a proof result; uploads skipped.
-  Read/write attempt2 is now in progress onb9f13b21, with both budgets7200s.
-  Neither infrastructure interruption is a timeout or accepted counterexample.
+  Attempt2 also failed: both hosted runners lost communication, no proof
+  artifacts retained and job log blobs unavailable. CPU/memory/network are
+  possible annotation causes; actual cause unknown. No solver result accepted.
+  Next jobs use Z3 with7200s (earlier Z3 had only2400s) and a read-only
+  progress/resource snapshot every60s. Original64-step property graphs,
+  assumptions and induction-success requirements remain unchanged.
 - New generic cold-write graph quantifies all65536 pointer/data byte pairs,
   retains original native graph/oracles, and requires actual completion by
   clock640 in a650-clock fixed-schedule BMC. Nine native Icarus edge cases
-  PASS655 clocks, preservation test PASS. New cloud bounded/wrong-store
-  tasks still need results and independent acceptance. No unbounded claim.
+  PASS655 clocks, preservation test PASS. Generic49052115195 wrong-store
+  control is independently accepted: actual native pointer130/address162
+  writes5 instead of4 at clock425. Positive bounded task remains in progress;
+  a passing negative control does not accept the theorem. No unbounded claim.
 
 
 New warm readback integration is now implemented (not just planned): cold

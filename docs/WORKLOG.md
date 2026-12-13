@@ -3751,3 +3751,23 @@ named-rate case:1000ns for1MHz,2500ns for400kHz. Uncalibrated preliminary
 bench/logs retained separately; calibrated source/bench/log hashes are in the
 ignored summary. Cover depth now also matches each profile's proof horizon;
 three targeted preservation/profile tests PASS after this config adjustment.
+
+## December13 UTC: recover real generic-write fault and diagnose lost proof runners
+
+Generic49052115195 wrong_store job passed its expected actual FAIL/VCD task
+in4393.063s. Independent source/graph/config/snapshot/log/status review and
+wire-level native store decoder show clock425 pointer130/address162, expected4
+versus actual5. Complete input inventory required; missing native write or
+uncorrupted data rejected by regressions. Positive bounded task still running.
+
+Complete read/write49042048189 attempt2 failed with hosted-runner lost
+communication annotations; no proof artifacts retained, log blobs unavailable.
+Recorded exact annotation hashes. No claim of a timeout, solver FAIL, root
+cause or accepted counterexample. No unchanged Bitwuzla retry. Follow-up
+returns to Z3 with full7200-second budget; original64-step graphs/oracles/
+assumptions unchanged. Added read-only60-second log/resource telemetry: bounded
+tails, host memory, owned process names/RSS only, no command lines; background
+thread exits with proof. This does not modify shared formal runtime or any
+acceptance criterion. All924 helpers PASS10.69s; strict audit/diff checks PASS.
+Warm and generic-positive cloud jobs remain active; Phase4 stays3/9. Hardware
+and physical config unchanged.

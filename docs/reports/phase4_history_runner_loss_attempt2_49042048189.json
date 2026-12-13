@@ -1,0 +1,26 @@
+{
+  "ci_run": "49042048189",
+  "attempt": 2,
+  "source_revision": "b9f13b2124ca7f4c6bcc1305e4bd2c4d53487d57",
+  "jobs": {
+    "write": {
+      "job_id": "150879654844",
+      "annotations_sha256": "350ff582c784cc3af411ade5701eec87ebd6994710ded049a0e127a650d485ed",
+      "messages": [
+        "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error."
+      ]
+    },
+    "read": {
+      "job_id": "150879655284",
+      "annotations_sha256": "350ff582c784cc3af411ade5701eec87ebd6994710ded049a0e127a650d485ed",
+      "messages": [
+        "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error."
+      ]
+    }
+  },
+  "status": "HOSTED_RUNNER_LOST_COMMUNICATION",
+  "proof_artifacts_retained": false,
+  "job_log_blob_available": false,
+  "accepted": false,
+  "scope": "Check-run annotations report lost runner communication and list CPU/memory/network as possible causes. Root cause is not established. No native snapshot, solver status or counterexample accepted. Do not repeat unchanged Bitwuzla attempts; next run uses known-progressing Z3 with7200s and read-only live telemetry."
+}

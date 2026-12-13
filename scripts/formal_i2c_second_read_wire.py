@@ -38,6 +38,12 @@ PROPERTY = '''
             // the first controller response. These are assertions, not cuts.
             if(memory_stage<2) assert(total_reads==0);
             if(!controller_done) assert(total_reads<=7);
+            // Native M_WAIT/RPC304 is reachable only after the seven actual
+            // SRAM reads that populate the initial byte. Assert the link at
+            // the state boundary so the induction hypothesis carries this
+            // history across the long wire interval; this is never assumed.
+            if(memory_debug_state==7 && !memory_debug_flags[3] && !controller_done)
+                assert(total_reads==7);
             if(done && is_read && !controller_done) assert(total_reads==7);
             if(running && memory_en) begin
                 case(total_reads)

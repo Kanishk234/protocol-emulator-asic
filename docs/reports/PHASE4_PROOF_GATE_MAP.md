@@ -41,7 +41,7 @@ Evidence details: [UART](PHASE4_UART_ACCEPTANCE.md),
 
 | Other exit item | Status / completion requirement |
 |---|---|
-| Functional coverage and matrix | OPEN. Line coverage987/990 exceeds95%, but dynamic/toggle review and listed rate/error cells remain. Accepted unresolved totals:97 full-pin,0 lean-pin,1446 chip; two targeted campaigns now add22 exercised directions per component.1MHz arbitration and SPI target maximum-rate reconciliation remain open. Source explanations are not hits. |
+| Functional coverage and matrix | OPEN. Line coverage987/990 exceeds95%, but dynamic/toggle review and listed rate/error cells remain. Accepted unresolved totals:97 full-pin,0 lean-pin,1375 chip; two targeted campaigns now add22 exercised directions per component.1MHz arbitration and SPI target maximum-rate reconciliation remain open. Source explanations are not hits. |
 | Select freeze revision with CI and Basys3 | OPEN. All required workflows, including formal, must pass on one revision and the full Basys3 build/timing result must match it. No physical-board demonstration is required for this gate. |
 | Official freeze GDS and AREA | OPEN. Existing combined-fix hardware is qualified; final official GDS on the selected freeze revision must finish within six hours and have the final AREA row. Physical signoff checks are distinct from program proofs. |
 | freeze-rtl tag and matching release artifacts | OPEN, after the preceding evidence is accepted. |

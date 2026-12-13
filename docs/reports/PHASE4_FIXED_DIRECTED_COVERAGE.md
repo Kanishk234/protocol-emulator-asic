@@ -17,7 +17,7 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Pad owner | 17 | 1 | 16 | 0 |
 | Full pin unit | 1473 | 1321 | 55 | 97 |
 | Lean pin unit | 1395 | 580 | 815 | 0 |
-| Chip native groups | 3800 | 1565 | 789 | 1446 |
+| Chip native groups | 3800 | 1565 | 860 | 1375 |
 
 The [source-only review](phase4_fixed_source_constant_review_48892549945.json)
 re-executes mask/encoding/fixture checks on the fresh baseline. Its explanations
@@ -89,3 +89,14 @@ zeros; accepted lean pt/ps state bounds imply pl_zero never falls. Final lean
 component inventory:580 exercised +815 explained =1395 original zeros, none
 unresolved. Full:1321 exercised +55 explained +97 unresolved =1473. Chip1446
 and wider protocol matrix remain open; no fourth Phase4 exit item is ticked.
+
+## Chip aggregate source/proof bound review
+
+The [new exact chip review](PHASE4_CHIP_BOUND_REVIEW.md) reproduces the original
+fresh chip campaign and native framing acceptance, then checks exact native
+aggregate aliases and actual FULL/cache/FRAC/reset/config wiring. It accounts
+for71 additional source/proof zero directions:1565 exercised +860 explained
++1375 unresolved =3800 original zeros. Shared records are counted once, never
+expanded to individual units; component traffic is not chip coverage credit.
+Original counters/denominators stay intact. Full97/lean0 and wider matrix
+remain separate; the overall coverage gate stays open.

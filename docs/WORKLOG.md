@@ -3802,3 +3802,20 @@ PASS10.69s; strict audit/diff checks PASS. Word-level comparison49060965106,
 generic-positive49052115195, warm49054413965 and instrumented Z3 history
 49059995479 remain in progress at the last check. No proof/Phase4 gate newly
 closed by checker preparation; Phase4 stays3/9.
+
+## December13 UTC: account for71 exact chip aggregate zero directions
+
+Independent chip bound reviewer reproduces the fresh baseline/directed/source/
+tool/XML/artifact chain and original1446 unresolved inventory, recovers actual
+native framing PDR/covers/controls, and checks FULL/cache/FRAC/reset/config
+wiring before applying exact aggregate aliases.71 additional source/proof
+explanations: six zero-extension,28 status encoding, eight native RX bounds,
+six ordinary tags, two lean carrier-state, one pl_zero, ten unsigned-subtract,
+eight Boolean diagnostics and two lean merged-tag directions.
+
+Chip now1565 exercised +860 explained +1375 unresolved =3800 original zeros.
+No new hits, raw counters/denominators unchanged, no component traffic or
+per-instance wildcard inference. Full97/lean0/matrix remain separate and
+open as applicable. Nine scope/alias/direction/feature guard regressions PASS;
+full936 helpers PASS10.96s; strict audit/diff checks PASS. Phase4 stays3/9,
+qualified RTL/physical configuration unchanged. Active proof campaigns kept.

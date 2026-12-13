@@ -2,7 +2,7 @@
 
 Current December12 checkpoint: the lean pin component toggle review is
 complete:580 exercised and815 explained of1395 original zeros. Full-pin97
-and chip1446 directions plus the wider protocol matrix remain unresolved.
+and chip1375 directions plus the wider protocol matrix remain unresolved.
 [Native framing proof and exact bound review](../reports/PHASE4_PIN_BOUND_REVIEW.md)
 explain the last lean gaps; no raw counters change or chip credit transfers.
 Complete cold I2C read/write unbounded jobs49042048189 run with two-hour

@@ -100,7 +100,7 @@ All12 targeted native cases49013040430 pass both simulators/FULL settings;
 independent review verifies422 identical baseline inputs, exact overlay/Git
 bindings, raw hashes/XML/witnesses and pinned Verilator5.049 native identities.
 Fifteen newly exercised zero directions per component are accepted. Remaining:
-**full-pin97, lean-pin0, chip1446**. Original denominators/counters stay intact;
+**full-pin97, lean-pin0, chip1375**. Original denominators/counters stay intact;
 no chip/per-instance wildcard credit is transferred. Line coverage987/990.
 Read reports/PHASE4_FIXED_DIRECTED_COVERAGE.md and the new source-bound receipt.
 
@@ -120,6 +120,14 @@ last lean pl_zero fall. Six explicit zero-extended BITSYNC directions are also
 explained. Lean component review is complete; full/chip/matrix gate remains
 open. These are explanations, not new hits; no chip transfer. Read
 reports/PHASE4_PIN_BOUND_REVIEW.md.
+
+Chip source/proof review now independently accounts for71 additional exact
+aggregate zero directions: qualified parameter/cache/reset/config mapping,
+universal ordinary RX bound, Boolean/tag/unsigned/encoding identities. Count
+each shared native record once; no per-instance hit inference or component
+traffic import. Source/proof explanations now860, exercised original chip
+zeros remain1565, unresolved1375 of3800. Read
+reports/PHASE4_CHIP_BOUND_REVIEW.md.
 
 ## Hardware and working rules
 

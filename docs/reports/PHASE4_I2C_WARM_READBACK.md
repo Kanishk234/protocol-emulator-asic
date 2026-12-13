@@ -2,18 +2,23 @@
 
 ## Latest cloud status — December13
 
-Extended same-graph all-byte ABC positive49141224975 remained in progress at
-the latest successful query. Wrong-readback recovery49140072091 originally
-timed out during witness sufficiency at3600 seconds, after frame897; the known
-violation is at frame1081. Retry49147318949 failed before replay because its
-source checker compared two preserved historical files against today's
-checkout. The original warm ABC task itself ended ERROR during Yosys witness
-conversion, so no native FAIL/VCD has been accepted. The checker now verifies
-all recorded source hashes against the exact original Git revision; the
-workflow fetches full history. Local verification-only inspection of the exact
-archived graph/witness passes. The9000s-per-phase cloud replay and independent
-acceptance must still run successfully. Neither the recovery nor the positive
-is accepted yet.
+The unchanged all-byte ABC positive49141224975 completed after11001.403 seconds.
+Its strict local reviewer regenerated the exact native graph, compared all
+source hashes/configuration/compiler report and snapshots, and independently
+accepted the actual1500-frame BMC PASS. The fixed internal schedule has SCL
+high/low phases of8 clocks,5-clock SDA setup and completion deadline at1490
+within the1500-clock horizon. The symbolic task covers all65536 pointer/data
+pairs. Its compact receipt is
+[phase4_warm_abc_bounded_accept_49141224975.json](phase4_warm_abc_bounded_accept_49141224975.json).
+This is bounded functional safety for that schedule; it is not an unbounded
+theorem, named400kHz/1MHz timing proof, arbitrary pause/queued/recovery proof,
+or complete L5b acceptance. The hosted run source revision is e4b0ad8d, and
+the reviewer confirmed its bound inputs match the current checkout.
+
+The separate wrong-readback control remains unaccepted. Its original ABC task
+ended in witness-conversion ERROR; corrected replay49148399984 failed after
+hosted-runner exit143 while checking frame1081, with no native FAIL/VCD or
+uploaded artifact. See the latest recovery status below.
 
 This integration now runs the actual program through a persisted-memory
 sequence, rather than stopping after an initial FF read:
@@ -111,10 +116,8 @@ workflow as failed; earlier cancellation attempts could not reach the Actions
 API while its state was stale. The original converter ERROR and known candidate frame remain
 unaccepted as an actual native control. Do not call this recovery complete.
 
-The all-byte positive run49141224975 remains in progress with the original
-1500-frame graph and18000-second solver budget. Its eventual result still needs
-independent source/config/log review; it does not subsume the failed-control
-recovery.
+The all-byte positive is independently accepted only as the bounded result
+above. It does not subsume or replace the failed-control recovery.
 
 The prepared reviewer, `scripts/ci/phase4_warm_readback_accept.py`, requires
 the complete qualified source inventory and exact regenerated native/compiled

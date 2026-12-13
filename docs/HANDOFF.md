@@ -2,18 +2,24 @@
 
 ## Current state
 
-Latest live poll, December13: transaction-history49151975600 still has both
-read/write solver steps active; warm all-byte BMC49141224975 remains active.
+Latest checked cloud state, December13: transaction-history49151975600 still
+has both read/write solver steps active. Warm all-byte BMC49141224975 completed
+and passed independent review: all65536 pointer/data pairs under the fixed
+internal8/8-clock schedule, bounded to1500 clocks with completion by1490; see
+[its acceptance receipt](reports/phase4_warm_abc_bounded_accept_49141224975.json).
 Warm fault replay49148399984's replay step ended with runner exit143 after a
 hosted-runner shutdown; its last progress was checking assertion frame1081 and
 the artifact upload was skipped. This is neither a reproduced FAIL/VCD nor an
-accepted recovery. GitHub has now settled the run as failed. Formal49151975781
-passed its channel and several cold-prefix jobs; two cold-prefix jobs remained
-queued at the last poll. The Phase4 functional run49156997717 is queued across
-its60 matrix jobs. Focused local generator regressions for transaction
-history, second-read and next-command pass6/6. Latest commit4f78fb6b has its
-formal and Phase4-functional workflows queued; docs/test/repo-audit succeeded
-on the previous docs checkpoint. No solver or CI result is accepted from an
+accepted recovery. GitHub has now settled the run as failed. Cold wrong-store
+replay49147318988 also passed independent review, confirming witness
+sufficiency and an actual native wrong store at clock425 (pointer0/address32,
+expected0/actual1); see
+[its receipt](reports/phase4_abc_recovery_accept_49147318988.json).
+Formal49151975781 passed its channel and several cold-prefix jobs; two jobs
+remain queued. Current commit20b5f1a6 has all seven routine push workflows
+queued, including the 8-job formal workflow and 60-job functional matrix.
+The prior9005bb52 docs/test/repo-audit passed; its unit run remains active.
+Focused local generator regressions pass6/6. No result is accepted from an
 in-progress/queued status. Worktree contains only preserved untracked `tt`.
 
 Phase4 is **3/9**. Main remains8d2a95c3. Current consolidated work is on
@@ -58,14 +64,14 @@ accepted; see [its compact receipt](reports/phase4_i2c_next_read_command_accepta
 The manual artifact-review workflow was added at a560928d; these two exact
 reviews were performed locally from the downloaded artifacts after cloud
 dispatch calls failed intermittently.
-Extended all-byte warm positive49141224975 remains active. Corrected warm fault
+Warm positive49141224975 is accepted only for the stated bounded internal
+schedule; no unbounded induction or named-rate timing is implied. Corrected warm fault
 recovery49148399984 ended its replay step with runner shutdown/exit143 while
 checking frame1081; no replay artifact was uploaded or accepted. The shutdown
 cause is not established; last resource telemetry showed roughly2.36GB memory
-available, which is not enough to attribute the shutdown to OOM. Cold wrong-store recovery
-49147318988 completed successfully as a duplicate trace; its artifact still
-requires independent review, while prior recovery49074081458 has a separate
-accepted replay receipt. The complete transaction
+available, which is not enough to attribute the shutdown to OOM. Cold wrong-store
+recovery49147318988 completed successfully and is now independently reviewed;
+prior recovery49074081458 has a separate accepted replay receipt. The complete transaction
 history49151975600 and ABC PDR49151975581 read/write jobs remain active at the
 last successful poll.
 

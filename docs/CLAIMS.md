@@ -13,6 +13,18 @@ ERROR. The [warm extension](reports/phase4_warm_abc_failure_49074081502.json)
 timed out before its1500-frame positive bound, and its control converter ended
 ERROR; no warm property is claimed. All are conditional finite-schedule evidence.
 
+December13 follow-up: the warm repeated-START readback now has an independently
+accepted fixed-schedule all-byte BMC: all65,536 pointer/data pairs complete by
+cycle1490 within a1500-cycle bound under the internal8/8-clock schedule. See
+[the source-bound receipt](reports/phase4_warm_abc_bounded_accept_49141224975.json).
+It is bounded evidence, not an unbounded or named-rate proof; the warm
+wrong-readback control still lacks an actual recovered native FAIL/VCD.
+The generic cold-write wrong-store witness also has a second independent
+native replay acceptance at run49147318988
+([receipt](reports/phase4_abc_recovery_accept_49147318988.json)); its original
+converter ERROR remains ERROR, and the replay is a negative control, not a
+positive theorem.
+
 December12: [fresh directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
 closes host/lane/pad-owner component-zero accounting on the fixed candidate;
 full138/lean48/chip1446 remain unresolved. [Complete finite cold read/STOP](reports/PHASE4_I2C_READ_TRANSACTION.md)

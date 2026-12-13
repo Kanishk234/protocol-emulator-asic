@@ -46,3 +46,19 @@ actual original inputs/config/log/timeout receipt. Partial progress is not
 bounded acceptance. No counterexample was returned and no unchanged rerun
 is launched. [Word-level comparison](PHASE4_I2C_WORDLEVEL.md) is in progress
 with the same native sources/oracles/schedule/bound/solver.
+
+## Accepted all-byte positive and recovered negative control
+
+Cloud run49071933979 later completed and its strict reviewer accepted the
+650-clock all-byte BMC for all65536 pointer/data pairs, requiring completion
+by640. Its compact receipt is
+[phase4_generic_abc_bounded_acceptance_49071933979.json](phase4_generic_abc_bounded_acceptance_49071933979.json).
+The separate native wrong-store recovery run49074081458 was independently
+accepted earlier. A second recovery, run49147318988, has now also passed the
+strict reviewer against the same original ABC ERROR witness and positive
+obligation inputs. It confirms an actual native store at clock425 to address32
+with pointer0, expected0 and corrupted actual1; receipt:
+[phase4_abc_recovery_accept_49147318988.json](phase4_abc_recovery_accept_49147318988.json).
+This is control evidence only. The original ABC converter status remains
+ERROR, and these finite cold-write results do not prove unbounded, warm,
+arbitrary-transaction or L5b behavior.

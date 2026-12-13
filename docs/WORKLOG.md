@@ -4268,3 +4268,21 @@ failed for all requests, so none is assumed canceled. Latest repo audit and
 diff check pass. No Phase4 gate changed; no RTL/physical/FPGA changes. Continue
 reviewing live results and pursue the queued matrix/proof work without
 relaunching the failed warm replay unchanged.
+
+Proof follow-up,2026-12-13: warm all-byte positive49141224975 completed
+successfully after11001.403s on ABC bmc3. Downloaded the exact artifact and
+ran the independent source/config/compiler/snapshot/status reviewer; all65536
+pointer/data pairs pass the1500-frame fixed internal8/8-clock BMC, with
+completion required by1490. Receipt:
+phase4_warm_abc_bounded_accept_49141224975.json. This is bounded-only, not
+unbounded, named-rate timing or full L5b. Also downloaded cold wrong-store
+recovery49147318988. The existing reviewer rejected it because it hard-coded
+the first recovery run ID; added explicit `--expected-recovery-run` support
+with exact-ID guard and regression tests. The strict reviewer then accepted
+the actual native FAIL/VCD: pointer0/address32 stores1 instead of0 at clock425.
+Receipt: phase4_abc_recovery_accept_49147318988.json. Targeted reviewer tests
+pass3/3. Updated claims, warm/generic-write reports, proof map, freeze
+readiness and handoff. Complete transaction-history49151975600 remains active;
+warm positive is no longer active and the warm fault replay49148399984 remains
+failed without a recovered control. Latest20b5f1a6 formal and 60-job functional
+matrix are queued. No Phase4 exit gate changed; no RTL/physical/FPGA edits.

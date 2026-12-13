@@ -12,17 +12,23 @@ cold-read/ACK/NACK/STOP package with fourteen SRAM returns, a 450-clock reset
 BMC and four actual controls; its unbounded induction timed out at1800s.
 See [the finite receipt](phase4_i2c_read_transaction_finite_49151975576.json)
 and [the timeout review](phase4_i2c_second_read_timeout_49151975576.json).
-Warm positive/recovery and full L5b composition remain open. This does not
-change Phase4's3/9 count.
+The all-byte warm readback now has independent fixed-schedule1500-frame BMC
+acceptance, completing by1490 for all65536 pointer/data pairs under an
+internal8/8-clock schedule ([receipt](phase4_warm_abc_bounded_accept_49141224975.json)).
+The corrected warm wrong-readback control still lacks an actual replayed
+FAIL/VCD; its runner shut down at frame1081. A second cold wrong-store witness
+replay is independently accepted ([receipt](phase4_abc_recovery_accept_49147318988.json)).
+These bounded/control results do not close unbounded I2C or full L5b; Phase4
+remains3/9.
 
 December13: carrier PDR plus independent cloud acceptance49147319059 passed.
 Its exact raw-counter review explains two full-pin directions (17->15), with no
 new hits or chip transfer; chip remains1367. See [carrier bound evidence]
-(PHASE4_CARRIER_BOUND.md). The all-byte warm I2C positive49141224975 is still
-running at last query. The original warm fault replay exposed a source-checker
-bug; the corrected replay49148399984 is now active, with a separate cold
-wrong-store recovery49147318988 also active. Functional coverage/matrix
-49148399734 is queued and the old combined baseline is stale for five changed
+(PHASE4_CARRIER_BOUND.md). The all-byte warm I2C positive49141224975 now has
+accepted bounded BMC evidence; the corrected warm fault replay49148399984
+ended at runner shutdown without a VCD. The duplicate cold wrong-store
+replay49147318988 is independently accepted. Current proof and coverage
+campaigns remain open; the old combined baseline is stale for five changed
 inputs. Phase4 remains3/9; no RTL, physical or FPGA change.
 
 December12 proof milestone: [direct native cold first-controller integration](PHASE4_I2C_NATIVE_CONTROLLER.md)

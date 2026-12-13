@@ -4297,6 +4297,16 @@ for pre-existing untracked `tt`. Continue with the active history solvers and
 review the first completed formal/coverage artifacts; no additional proof or
 coverage gate is closed by these bounded/control results.
 
+Queue follow-up,2026-12-13: refreshed CI and found duplicate routine runs
+queued from the earlier documentation-only checkpoints; current-revision
+formal and 60-job functional coverage are also queued. Requested cancellation
+of46 superseded routine runs to free runner capacity, but every request failed
+when the GitHub Actions API connection dropped. None is assumed canceled. The
+dedicated full-history read/write solver run49151975600 remained active at the
+last successful poll. No local formal/simulation process is running; no RTL or
+physical changes. Continue by monitoring these existing runs and accepting
+their artifacts only after source-bound review.
+
 Live-status note,2026-12-13: after those receipts were published, the latest
 successful Actions poll showed the two full-history solvers active, the warm
 positive complete/accepted, and the routine workflows queued. Further pushes

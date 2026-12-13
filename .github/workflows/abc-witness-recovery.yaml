@@ -1,0 +1,57 @@
+name: abc-witness-recovery
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - scripts/ci/phase4_abc_witness_recovery.py
+      - .github/workflows/abc-witness-recovery.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 140
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache pinned OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install pinned OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Download actual original ERROR and preserved AIG witness
+        uses: actions/download-artifact@v7
+        with:
+          name: i2c-generic-abc-wrong_store
+          path: build/abc-witness-inputs
+          run-id: '49071933979'
+          github-token: ${{ github.token }}
+      - name: Check witness sufficiency and replay actual native fault
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/phase4_abc_witness_recovery.py --artifacts build/abc-witness-inputs
+      - name: Retain original evidence, checks and actual replay trace
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: abc-witness-recovery
+          path: |
+            build/abc-witness-inputs/
+            build/abc-witness-recovery/
+          if-no-files-found: error

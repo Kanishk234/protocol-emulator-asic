@@ -3790,3 +3790,15 @@ identical wrong-store tasks with7200-second budgets and live telemetry will
 measure performance. No outcome/model-equivalence/full theorem claimed in
 advance. Existing positive/warm/Z3-history jobs preserved. Phase4 stays3/9;
 no RTL, physical config, gate/oracle weakening or new GDS.
+
+Prepared independent word-level acceptance before the cloud comparison finishes.
+It regenerates the original generic graph and explicitly verifies that removing
+techmap is the only configuration change, checks complete source/qualification
+inventories, recovers actual solver evidence, validates actual SMT metrics and
+nonzero assertions, and decodes the same native fault. Unknown transformations
+and incomplete inventories remove stale output and are rejected. Re-reviewed
+the existing bit-level wrong-store evidence unchanged. All927 helpers
+PASS10.69s; strict audit/diff checks PASS. Word-level comparison49060965106,
+generic-positive49052115195, warm49054413965 and instrumented Z3 history
+49059995479 remain in progress at the last check. No proof/Phase4 gate newly
+closed by checker preparation; Phase4 stays3/9.

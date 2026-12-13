@@ -21,3 +21,11 @@ resource output is enabled. Native hardware/physical configuration is unchanged.
 No performance improvement, semantic proof or Phase4 exit is claimed before
 results and independent artifact review. This is not another unchanged run:
 it changes the solver's input representation while retaining the obligations.
+
+The independent acceptance checker is ready for both representation types.
+It rejects unknown transformation recipes or incomplete source inventories,
+regenerates the original generic graph, and permits only the one techmap-line
+difference before recovering actual config/snapshot/log/status/VCD. Word-level
+metrics must match the actual SMT file and contain nonzero assertions. The
+previous bit-level control was re-reviewed with the same native425-clock
+wrong-store decode. A ready checker is not an accepted word-level result.

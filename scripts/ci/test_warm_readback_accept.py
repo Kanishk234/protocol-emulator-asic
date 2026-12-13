@@ -54,3 +54,14 @@ def test_timeout_preserves_actual_last_progress():
     record=dict(status='TIMEOUT',accepted=False,timeout_seconds=7200,seconds=7200.1,
         engine='smtbmc z3',log_sha256='actual')
     assert timeout_progress(record,'Checking assertions in step 512..\nChecking assumptions in step 513..\nexternal termination signal','actual')==dict(kind='assumptions',step=513)
+
+
+@pytest.mark.parametrize('engine,recipe,error',[
+    ('unreviewed',None,'Unknown warm proof engine'),
+    ('abc bmc3','changed native graph or bound','Unknown warm ABC transformation')])
+def test_warm_acceptance_rejects_unreviewed_engine_recipe(tmp_path,engine,recipe,error):
+    data=dict(ci_run='123',source_revision='a'*40,source_sha256={},engine=engine,transformation=recipe)
+    for name in ['inputs.json','result.json']:(tmp_path/name).write_text(json.dumps(data))
+    output=tmp_path/'accepted.json';output.write_text('{"stale":true}')
+    with pytest.raises(ValueError,match=error):main(tmp_path,output)
+    assert not output.exists()

@@ -10,6 +10,7 @@ from formal_i2c_warm_readback import prepare,PROFILES
 from formal_i2c_native_inputs import context_inputs
 from formal_i2c_prefix_composition import replace_once
 from formal_task_checkpoint import dump_config,recover,snapshot_manifest
+from phase4_generic_write_accept import aig_metrics
 
 FIELDS=set('active warm_started write_done stored_valid stored write_pointer write_data memory_en memory_we memory_addr memory_data'.split())
 
@@ -72,22 +73,39 @@ def main(artifacts,output,review_timeout=False):
     if any(report.get(k)!=v for k,v in inputs.items()):raise ValueError('Warm input/result mismatch')
     if not str(report.get('ci_run','')).isdecimal() or not re.fullmatch('[0-9a-f]{40}',report.get('source_revision','')):
         raise ValueError('Missing source-bound cloud identity')
+    abc=report.get('engine')=='abc bmc3'
+    if report.get('engine') not in [None,'abc bmc3']:raise ValueError('Unknown warm proof engine')
+    if abc and review_timeout:raise ValueError('ABC timeout is not a completed warm proof')
     parent=json.loads((ROOT/'docs/reports/phase4_i2c_cold_interface.json').read_text());context=context_inputs(parent)
     expected=set(parent['source_sha256'])|set(context['bound_input_paths'])|{
         'scripts/formal_i2c_warm_readback.py','scripts/formal_i2c_generic_write.py','scripts/formal_i2c_write_transaction.py',
         'scripts/formal_i2c_native_controller.py','scripts/formal_i2c_native_inputs.py',
         'scripts/formal_task_checkpoint.py','scripts/formal_task_runtime.py','docs/reports/phase4_i2c_cold_interface.json',
         '.github/workflows/i2c-warm-readback.yaml'}
+    if abc:
+        expected.discard('.github/workflows/i2c-warm-readback.yaml')
+        expected|={'scripts/formal_i2c_warm_abc.py','scripts/ci/formal_progress.py','.github/workflows/i2c-warm-abc.yaml'}
+        if report.get('transformation')!='Only replace proof engine smtbmc z3 with abc bmc3 in original bit-mapped warm-readback configuration. All native/compiled sources, assertions, assumptions, internal schedule, depth1500 and completion deadline1490 unchanged.':
+            raise ValueError('Unknown warm ABC transformation')
     if set(report['source_sha256'])!=expected:raise ValueError('Incomplete warm source inventory')
     if report['source_context']!=context:raise ValueError('Different qualified warm context')
     for name,digest in report['source_sha256'].items():
         if sha(ROOT/name)!=digest:raise ValueError('Changed warm input: '+name)
     task,profile=report['task'],report['profile']
     if task not in ['bounded','wrong_readback'] or profile not in PROFILES:raise ValueError('Unknown warm task/profile')
+    if abc and profile!='internal':raise ValueError('Unreviewed ABC warm timing profile')
     timing=PROFILES[profile]
     if report['timing']!=timing or report['bound_clocks']!=timing['bound']:raise ValueError('Different warm bound/timing')
-    source=ROOT/'build/warm-readback-independent-review'/(profile+'-'+task)/'native'
+    name=('abc-' if abc else '')+profile+'-'+task
+    source=ROOT/'build/warm-readback-independent-review'/name/'native'
     _,compiler=prepare(source,profile=profile)
+    if abc:
+        reference={p.name:p.read_bytes() for p in source.iterdir() if p.is_file()}
+        from formal_i2c_warm_abc import prepare as abc_prepare
+        abc_prepare(source)
+        for name,content in reference.items():
+            wanted=content.replace(b'proof: smtbmc z3',b'proof: abc bmc3',1) if name=='proof.sby' else content
+            if (source/name).read_bytes()!=wanted:raise ValueError('Changed ABC warm obligation: '+name)
     if not review_timeout and compiler!=report['compiler_report']:raise ValueError('Different warm compiler report')
     if task=='wrong_readback':
         p=source/'service.sv';p.write_text(replace_once(p.read_text(),
@@ -116,15 +134,20 @@ def main(artifacts,output,review_timeout=False):
             scope='Source/config-bound controlled solver timeout only; no positive theorem or fault counterexample accepted.'),indent=2)+'\n')
         print('Warm readback',task,'TIMEOUT; last check',progress);return
     expected='PASS' if task=='bounded' else 'FAIL'
-    result=recover(config,source,artifacts/'safety',expected,'smtbmc z3')
+    result=recover(config,source,artifacts/'safety',expected,'abc bmc3' if abc else 'smtbmc z3')
     for key in ['status','engine','log_sha256','task_config_sha256','status_sha256','generated_inputs_sha256','witnesses_sha256']:
         if result[key]!=report['result'][key]:raise ValueError('Warm solver record differs: '+key)
-    if task=='bounded':
+    metrics=aig_metrics(artifacts/'safety/model/design_aiger.aig') if abc else None
+    if task=='bounded' and abc:
+        if not re.search(r'No output asserted in 1500 frames\.',(artifacts/'safety.log').read_text()):
+            raise ValueError('Missing complete1500-frame ABC warm BMC')
+    if task=='bounded' and not abc:
         log=(artifacts/'safety.log').read_text();last=timing['bound']-1
         if f'Checking assertions in step {last}' not in log or f'Checking assumptions in step {last}' not in log or 'Status: passed' not in log:
             raise ValueError('Missing complete warm bounded check')
     decoded={name:bad_readback(artifacts/'safety'/name) for name in result['witnesses_sha256']} if task=='wrong_readback' else {}
     output.write_text(json.dumps(dict(ci_run=report['ci_run'],source_revision=report['source_revision'],task=task,profile=profile,
+        engine='abc bmc3' if abc else 'smtbmc z3',model_metrics=metrics,
         source_sha256=report['source_sha256'],result_sha256=sha(artifacts/'result.json'),inputs_sha256=sha(artifacts/'inputs.json'),
         proof=result,decoded_faults=decoded,accepted=True,phase4_gate_complete=False,reviewer_sha256=sha(Path(__file__)),
         scope='Named fixed-schedule all-byte warm readback BMC or actual native corrupted SRAM-return control only. No unbounded, arbitrary queued/recovery, full timing or complete L5b acceptance.'),indent=2)+'\n')

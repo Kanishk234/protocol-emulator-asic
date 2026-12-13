@@ -4,7 +4,8 @@ The accepted generic-write fault artifact contains a6,782,104-byte SMT model
 with460 assertions. Its native models are read into Yosys, then explicitly
 techmap runs before SMT export. That turns word operators into generic bit
 cells even though the SMT backend supports word operators. The fault search
-took4393.063s; the positive bit-level proof remains in progress. This motivates
+took4393.063s; the positive bit-level task timed out at7200s while checking
+step501/650, without a proof or counterexample. This motivates
 a representation comparison, not a claim that model size caused runner loss.
 
 The new comparison removes only that explicit techmap line. Every prepared

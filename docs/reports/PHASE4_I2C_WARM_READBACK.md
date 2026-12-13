@@ -75,3 +75,15 @@ at1MHz and30 clocks at400kHz. Pointer/data pairs00/00,07/A5,82/04,FF/FF all
 pass. The20ns bench checks34 consecutive SCL periods in each case. No formal
 result or accepted premise is changed; these finite cases help investigate
 remaining START/guard composition without launching another long campaign.
+
+## Independent cloud-result acceptance
+
+The prepared reviewer, `scripts/ci/phase4_warm_readback_accept.py`, requires
+the complete qualified source inventory and exact regenerated native/compiled
+graph, profile, bound, compiler report and task snapshots. It recovers actual
+completed solver logs/status and checks the last bounded step for a positive
+result. A negative control must contain a warm native SRAM read of the actual
+previously stored address and its corrupted return on the next clock; an
+unrelated FAIL, cold read, correct return or missing prior store is rejected.
+Seven decoder/inventory regressions pass. This prepares review of the running
+cloud tasks; it does not accept a symbolic result before artifacts arrive.

@@ -3826,3 +3826,18 @@ log/timeout receipt; no proof or counterexample accepted. This is controlled
 solver-budget exhaustion with retained artifacts, distinct from Bitwuzla
 runner-loss incidents. No unchanged bit-level rerun. Word-level comparison
 49060965106 remains in progress for the same obligation.
+
+Prepared independent warm readback acceptance while cloud campaigns continue.
+Reviewer requires complete qualified source inventory, exact regenerated
+native/compiled snapshot/config, profile/bound/compiler report and actual
+completed solver evidence. Positive requires the full final bounded step;
+negative requires the actual prior cold store, warm native read of that word
+and XOR1 return on the next clock. Seven regressions reject unrelated/cold/
+uncorrupted/no-store/discontinuous evidence and stale acceptance. All943
+helper tests PASS11.23s; repository audit and diff checks PASS. Updated the
+word-level report to reflect the actual old bit-level timeout. No running
+proof inputs, RTL, hardware configuration or gate requirements changed.
+Word-level49060965106, warm49054413965 and Z3 history49059995479 were still
+running at the last API check; no new symbolic acceptance. Next: recover their
+actual artifacts, apply independent acceptance, and use measured solver/model
+data to choose any further representation or induction work. Phase4 stays3/9.

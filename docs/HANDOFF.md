@@ -67,6 +67,13 @@ BMC/completion-by1490 and a real formal readback fault control; both have
 7200-second budgets. No warm symbolic/unbounded acceptance yet. Read
 reports/PHASE4_I2C_WARM_READBACK.md.
 
+Prepared independent warm artifact reviewer checks complete source inventory,
+exact regenerated graph/config/compiled inputs, actual solver completion and
+the full bounded horizon. The fault decoder requires a native warm read of
+the previously stored word and its actual next-clock XOR1 return. Seven guards
+reject unrelated/cold/correct-return/no-store/discontinuous/stale evidence.
+No symbolic result accepted merely because this reviewer is ready.
+
 Eight additional source-bound native stress cases also pass at shorter warm
 START/repeated-START holds:13 clocks at1MHz and30 clocks at400kHz, preserving
 all actual readback/SDA/endpoint assertions. This does not relax any accepted

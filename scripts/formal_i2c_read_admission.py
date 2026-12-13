@@ -31,6 +31,16 @@ BOUNDARY = """
             // SRAM rotation and TX admission are separate. Record whether
             // the entry read has occurred instead of fixing their order.
             assert(running && !memory_we);
+            assert(memory_debug_state==7 && memory_debug_flags==8);
+            // L1 owns slot 1. The entry read can be issuing, returning,
+            // or already pointing at the compiled routine's first opcode.
+            assert(memory_en==(tnow[1:0]==1));
+            assert(entry_requested==(tnow[1:0]!=1));
+            case(tnow[1:0])
+                1: assert(memory_debug_rpc==304 && memory_pipeline==4 && memory_addr==2);
+                2: assert(memory_debug_rpc==304 && memory_pipeline==2 && memory_data==299);
+                3, 0: assert(memory_debug_rpc==299 && memory_pipeline==0);
+            endcase
         end
     end
 """

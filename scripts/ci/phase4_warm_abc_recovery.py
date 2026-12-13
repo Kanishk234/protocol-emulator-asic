@@ -74,17 +74,19 @@ def main(artifacts,out,verify_only=False):
         'scripts/ci/phase4_abc_witness_recovery.py','scripts/ci/phase4_warm_readback_accept.py',
         'scripts/ci/phase4_pin_remaining_campaign.py','.github/workflows/warm-abc-witness-recovery.yaml']}
     (out/'inputs.json').write_text(json.dumps(dict(original_inputs=inputs,original_evidence=original,
-        recovery_source_sha256=sources,map_adapter=adapter,accepted=False),indent=2)+'\n')
+        recovery_source_sha256=sources,timeout_seconds=9000,
+        budget_rationale='The prior exact witness-sufficiency replay timed out at3600s after checking through frame897; the known violation is frame1081. This retry changes only replay wall-clock budget.',
+        map_adapter=adapter,accepted=False),indent=2)+'\n')
     if verify_only:
         print('Original warm native graph, converter ERROR and witness preserved; no replay run');return
     cwd=artifacts/'safety';base=['yosys-smtbmc','-s','z3','--noprogress','--aig',
         str(adapted)+':engine_0/trace.aiw','--aig-noheader']
-    rc,text,check=run_phase(base+['--check-witness','model/design_smt2.smt2'],cwd,out,'force_failure')
+    rc,text,check=run_phase(base+['--check-witness','model/design_smt2.smt2'],cwd,out,'force_failure',timeout_seconds=9000)
     if rc!=0 or 'Checking witness constraints...' not in text or 'Status: PASSED' not in text:
         raise ValueError('Warm AIG constraints do not force native assertion failure')
     trace=out/'trace.vcd'
     rc,text,replay=run_phase(base+['--dump-vcd',str(trace),'--dump-yw',str(out/'trace.yw'),
-        'model/design_smt2.smt2'],cwd,out,'native_trace')
+        'model/design_smt2.smt2'],cwd,out,'native_trace',timeout_seconds=9000)
     if rc!=1 or 'BMC failed!' not in text or 'Status: FAILED' not in text or not trace.is_file():
         raise ValueError('No actual warm native formal FAIL/VCD replay')
     decoded=bad_readback(trace)
@@ -93,8 +95,10 @@ def main(artifacts,out,verify_only=False):
     if sources!={n:sha(ROOT/n) for n in sources}:raise ValueError('Warm recovery source changed')
     (out/'result.json').write_text(json.dumps(dict(ci_run=os.environ.get('GITHUB_RUN_ID'),
         source_revision=os.environ.get('GITHUB_SHA'),original_inputs=inputs,original_evidence=original,
+        budget_rationale='The prior exact witness-sufficiency replay timed out at3600s after checking through frame897; the known violation is frame1081. This retry changes only replay wall-clock budget.',
         original_status='ERROR',map_adapter=adapter,witness_sufficiency=check,native_replay=replay,
         trace_sha256=sha(trace),decoded_faults=decoded,recovery_source_sha256=sources,
+        timeout_seconds=9000,
         accepted=False,phase4_gate_complete=False,
         scope='Separate warm native SMT witness sufficiency and actual corrupted-SRAM-return FAIL/VCD replay. Original ABC converter ERROR remains ERROR; no positive warm BMC, unbounded, arbitrary transaction, full timing or L5b acceptance.'),indent=2)+'\n')
     print('Warm corrupted-return witness replayed and decoded:',decoded,flush=True)

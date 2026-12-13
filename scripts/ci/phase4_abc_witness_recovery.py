@@ -69,21 +69,24 @@ def verify_original(artifacts,out):
         engine_output=int(failure[1]),engine_frame=int(failure[2]),engine_seconds=float(failure[3]))
 
 
-def run_phase(command,cwd,out,name):
+def run_phase(command,cwd,out,name,timeout_seconds=3600):
+    if timeout_seconds not in [3600, 9000]:
+        raise ValueError('Unreviewed witness replay timeout budget')
     log=out/(name+'.log');link=out/'safety.log'
     if link.is_symlink():link.unlink()
     elif link.exists():raise ValueError('Preserve unexplained recovery progress file')
     link.symlink_to(log.name)
-    begin=time.monotonic();print(name,'start; budget3600s',flush=True)
+    begin=time.monotonic();print(name,'start; budget'+str(timeout_seconds)+'s',flush=True)
     with log.open('w') as stream,monitor(out):
         process=subprocess.Popen(command,cwd=cwd,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
-        try:rc=process.wait(timeout=3600)
+        try:rc=process.wait(timeout=timeout_seconds)
         except subprocess.TimeoutExpired:
             stop_group(process);(out/(name+'.timeout.json')).write_text(json.dumps(dict(status='TIMEOUT',accepted=False,
-                timeout_seconds=3600,seconds=time.monotonic()-begin,log_sha256=sha(log)),indent=2)+'\n')
+                timeout_seconds=timeout_seconds,seconds=time.monotonic()-begin,log_sha256=sha(log)),indent=2)+'\n')
             raise RuntimeError('Witness recovery timeout; no acceptance') from None
         except BaseException:stop_group(process);raise
-    return rc,log.read_text(),dict(command=command,seconds=round(time.monotonic()-begin,3),returncode=rc,log_sha256=sha(log))
+    return rc,log.read_text(),dict(command=command,timeout_seconds=timeout_seconds,
+        seconds=round(time.monotonic()-begin,3),returncode=rc,log_sha256=sha(log))
 
 
 def main(artifacts,out,verify_only=False):

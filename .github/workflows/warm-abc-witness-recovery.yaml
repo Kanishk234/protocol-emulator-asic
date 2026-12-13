@@ -4,6 +4,8 @@ on:
     branches: [fix/bs-flag-current]
     paths:
       - scripts/ci/phase4_warm_abc_recovery.py
+      - scripts/ci/phase4_abc_witness_recovery.py
+      - scripts/ci/phase4_warm_abc_recovery_accept.py
       - .github/workflows/warm-abc-witness-recovery.yaml
   workflow_dispatch:
 permissions:
@@ -12,7 +14,7 @@ permissions:
 jobs:
   witness:
     runs-on: ubuntu-24.04
-    timeout-minutes: 140
+    timeout-minutes: 330
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -45,6 +47,12 @@ jobs:
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python scripts/ci/phase4_warm_abc_recovery.py --artifacts build/warm-abc-inputs
+      - name: Independently accept the warm native fault replay
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/phase4_warm_abc_recovery_accept.py \
+            --artifacts build --output build/phase4-warm-abc-recovery-accepted.json
       - name: Retain warm source, original ERROR and replay evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -53,4 +61,5 @@ jobs:
           path: |
             build/warm-abc-inputs/
             build/warm-abc-witness-recovery/
+            build/phase4-warm-abc-recovery-accepted.json
           if-no-files-found: error

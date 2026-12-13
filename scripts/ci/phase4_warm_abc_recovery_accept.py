@@ -12,7 +12,8 @@ def check_phase(record,text,name,expected_rc):
     command=record['command']
     if (command[:5]!=['yosys-smtbmc','-s','z3','--noprogress','--aig']
             or command[6]!='--aig-noheader' or record['returncode']!=expected_rc
-            or not command[5].endswith('/legacy.aim:engine_0/trace.aiw') or record['seconds']<=0):
+            or record.get('timeout_seconds')!=9000 or record['seconds']<=0
+            or not command[5].endswith('/legacy.aim:engine_0/trace.aiw')):
         raise ValueError('Wrong warm recovery command/status')
     if name=='force_failure':
         if (command[7:]!=['--check-witness','model/design_smt2.smt2']
@@ -33,6 +34,8 @@ def main(artifacts,output):
     original=artifacts/'warm-abc-inputs';recovery=artifacts/'warm-abc-witness-recovery'
     report=json.loads((recovery/'result.json').read_text());inputs=json.loads((recovery/'inputs.json').read_text())
     if (report['original_status']!='ERROR' or report.get('accepted') is not False
+            or inputs.get('timeout_seconds')!=9000 or report.get('timeout_seconds')!=9000
+            or report.get('budget_rationale')!=inputs.get('budget_rationale')
             or any(report.get(k)!=v for k,v in inputs.items())):
         raise ValueError('Different original warm recovery inputs/status')
     sources=report['recovery_source_sha256']

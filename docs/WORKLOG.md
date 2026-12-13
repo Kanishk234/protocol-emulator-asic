@@ -3940,6 +3940,10 @@ compiler composition and wider matrix. Qualified hardware remains unchanged.
 All958 helper tests PASS16.23s; repository source/qualification/workflow/link/
 generated/vendor audit and diff checks PASS. No additional exit box ticked.
 
+Published source2db85bae; verified new witness-recovery49074081458 and warm
+SAT49074081502 queued in cloud. Workspace preserves only pre-existing untracked
+tt link; no local solver/watcher running. These queued jobs are not accepted.
+
 ## December13 UTC — accept native BITSYNC word bounds; full-pin gaps now19
 
 Cloud49071933968 actual native unbounded PDR PASS2.270s, both covers

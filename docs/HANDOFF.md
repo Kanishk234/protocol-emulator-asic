@@ -180,6 +180,8 @@ The demonstrated SAT improvement is now applied to the unchanged original
 1500-clock warm readback obligation, via separate i2c-warm-abc workflow with
 same all-byte quantification, native source/oracles/assumptions/deadline1490
 and wrong-readback control. No new warm proof accepted in advance.
+Published source2db85bae: witness-recovery retry49074081458 and warm SAT
+49074081502 are queued at the latest check. No local solver/watcher running.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store

@@ -6,6 +6,13 @@ fault controls. Complete cold read/STOP48941623281 also has independently
 verified450-clock fixed-schedule BMC. These remain scoped results, not generic
 I2C or whole-program/compiler/L5b acceptance.
 
+December13: [generic cold write](reports/phase4_generic_abc_bounded_acceptance_49071933979.json)
+has independent all-byte650-frame BMC acceptance and its wrong-store AIG witness
+has a separately accepted native replay; the original converter ERROR remains
+ERROR. The [warm extension](reports/phase4_warm_abc_failure_49074081502.json)
+timed out before its1500-frame positive bound, and its control converter ended
+ERROR; no warm property is claimed. All are conditional finite-schedule evidence.
+
 December12: [fresh directed review](reports/PHASE4_FIXED_DIRECTED_COVERAGE.md)
 closes host/lane/pad-owner component-zero accounting on the fixed candidate;
 full138/lean48/chip1446 remain unresolved. [Complete finite cold read/STOP](reports/PHASE4_I2C_READ_TRANSACTION.md)

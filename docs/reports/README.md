@@ -66,6 +66,10 @@ lists the evidence still needed before tagging and release.
 | [I2C first address](PHASE4_I2C_FIRST_ADDRESS.md) | Unbounded native START/address to first ACK-command availability, with explicit reductions and endpoint |
 | [I2C first cached reply](PHASE4_I2C_FIRST_CACHED_REPLY.md) | Cold native L1 immediate delimiter/direction service and first cached response; no later SRAM theorem |
 | [I2C ACK wire witnesses](PHASE4_I2C_ACK_WITNESS.md) | Three independently decoded finite actual-L1/native-wire traces; symbolic ACK safety open |
+| [Generic write ABC recovery](phase4_abc_control_recovery_acceptance_49074081458.json) | Independently checked native wrong-store witness replay; original ABC converter ERROR remains unchanged |
+| [Warm readback ABC outcome](phase4_warm_abc_failure_49074081502.json) | All-byte positive timed out at frame1274; wrong-readback found frame1081 but converter ended ERROR; no acceptance |
+| [Minimum warm timing windows](phase4_minimum_warm_windows.json) | Eight finite native runs at the shortest declared 1MHz/400kHz SCL-high windows |
+| [U0 BITSYNC chip mapping](phase4_chip_bs_bound_review_48892549945.json) | Six exact source/proof zero explanations; zero new chip hits |
 | [Lean disabled state](PHASE4_LEAN_DISABLED_STATE.md) | Reset-qualified native invariant explains 94 retained lean zero directions; no new hits |
 | [Chip aggregate state](PHASE4_CHIP_STATE_REVIEW.md) | Exact lean-specialization group proof explains 94 chip aggregate records once; no per-instance credit |
 | [Protocol matrix audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) | Baseline inventory, added firmware evidence and remaining arbitration gap |

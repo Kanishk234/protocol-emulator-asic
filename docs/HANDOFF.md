@@ -191,13 +191,16 @@ The demonstrated SAT improvement is now applied to the unchanged original
 same all-byte quantification, native source/oracles/assumptions/deadline1490
 and wrong-readback control. No new warm proof accepted in advance.
 Published source2db85bae: witness-recovery retry49074081458 succeeded and is
-independently accepted. Warm SAT49074081502 has now completed with failure in
-both jobs (positive and wrong-readback). The positive job ran for its full
-two-hour job window; exact solver outcome and the control failure mode await
-artifact/log inspection. GitHub lists both retained artifacts, but current
-artifact/log downloads are intermittently failing. No theorem or control
-acceptance is inferred from the workflow conclusion alone. No local
-solver/watcher running.
+independently accepted. Warm SAT49074081502 completed with failure in both
+jobs. Archived artifacts are now inspected and source-reproduced: all-byte
+positive ABC BMC timed out at7200s on frame1274/1500; no theorem. The
+wrong-readback ABC task found output228 at frame1081 after4698.97s, then the
+pinned witness converter failed on unmapped legacy inputs and SBY ended
+ERROR/no VCD. Neither is accepted. Exact summary:
+phase4_warm_abc_failure_49074081502.json. A separate pinned direct-AIG replay
+recovery is prepared and its original graph passes local verify-only
+provenance checks; cloud witness sufficiency and native FAIL/VCD replay remain
+required. No local solver/watcher running.
 Its independent acceptance path now permits only the exact engine-line change,
 requires a nonempty actual AIG assertion model and full650-frame engine
 completion for positive acceptance, and decodes the same native wrong-store

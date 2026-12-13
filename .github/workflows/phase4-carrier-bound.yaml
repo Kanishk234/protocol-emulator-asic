@@ -1,0 +1,59 @@
+name: phase4-carrier-bound
+on:
+  push:
+    branches: [fix/bs-flag-current]
+    paths:
+      - src/trw_pin_tx.v
+      - src/trw_defs.vh
+      - src/trw_pin_cfg.v
+      - src/trw_pin_unit.v
+      - test_internal/pin/Makefile
+      - test_internal/pin/tb_pin.v
+      - scripts/formal_full_carrier_bound.py
+      - scripts/formal_channels.py
+      - scripts/ci/phase4_carrier_bound_accept.py
+      - .github/workflows/phase4-carrier-bound.yaml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  carrier-bound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl --retry 5 --retry-all-errors -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Prove the native full TX carrier range and accept artifacts independently
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_full_carrier_bound.py
+          python scripts/ci/phase4_carrier_bound_accept.py \
+            --output build/phase4-carrier-bound-accepted.json
+      - name: Upload proof, control and acceptance artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: phase4-carrier-bound
+          path: |
+            build/formal_full_carrier_bound/
+            build/phase4-carrier-bound-accepted.json
+          if-no-files-found: error

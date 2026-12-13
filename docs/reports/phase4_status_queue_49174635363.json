@@ -1,0 +1,40 @@
+{
+  "run": 49174635363,
+  "revision": "f160a83e5458210f98feccccffdfc78da7808eef",
+  "candidate": "7c75db9e36ae4ebc82633bd25b990f7ed64a2b21",
+  "parent_sha256": "67f33eb93635201918eec052eb2224c2d2be95b744a658d28258156ba941d1f1",
+  "artifacts": {
+    "status-queue-icarus/candidate.txt": "7b0d6af07c39ef9a10e65f67819ff008f6cda8dae399500d0bf94313ddf363e4",
+    "status-queue-icarus/inputs.sha256": "234989bdfb6380914ad2a41902bbf3279ab917f3a5438ec90bd7e971c060e5b3",
+    "status-queue-icarus/results.xml": "f936e984ebbfd02167e56b155fb78bd1b225ca05154c3296be71d0b301fe0300",
+    "status-queue-icarus/run.log": "e1ef7a91c1ab451ed033f07c73dfa2020d98c5fb0a983d09c5d51a1e99cbc16d",
+    "status-queue-verilator/coverage.dat": "66d8aab9dafa907dd8ef61421d7b7e5bb3e3b436dcb44097a536f9daf63d45b0",
+    "status-queue-verilator/candidate.txt": "7b0d6af07c39ef9a10e65f67819ff008f6cda8dae399500d0bf94313ddf363e4",
+    "status-queue-verilator/inputs.sha256": "234989bdfb6380914ad2a41902bbf3279ab917f3a5438ec90bd7e971c060e5b3",
+    "status-queue-verilator/results.xml": "13a5ed5236cfc19d77fb13b44e52add458d8d07fc3369558f875d471935baa43",
+    "status-queue-verilator/run.log": "2b14f79095491a95c0ee8ee4cd70c2f74b49e12c21fbcef0515bed587fab981f"
+  },
+  "hits": {
+    "st_d[0]:0->1": 1,
+    "st_d[0]:1->0": 1,
+    "st_d[12]:0->1": 1,
+    "st_d[12]:1->0": 1,
+    "st_d[14]:0->1": 1,
+    "st_d[14]:1->0": 1,
+    "st_second:0->1": 0,
+    "st_second:1->0": 0,
+    "st_second_data[12]:0->1": 0,
+    "st_second_data[12]:1->0": 0,
+    "st_second_data[14]:1->0": 0,
+    "st_wait_data[12]:0->1": 1,
+    "st_wait_data[12]:1->0": 1,
+    "st_clash:0->1": 0,
+    "st_clash:1->0": 0
+  },
+  "additional_hits": [
+    "st_d[0]:1->0",
+    "st_d[12]:1->0"
+  ],
+  "remaining": 7,
+  "phase4_gate_complete": false
+}

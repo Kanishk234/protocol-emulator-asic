@@ -4417,3 +4417,8 @@ host padding directions against raw counters, source and prior exclusions.
 measured 116 clocks per bit. Admission49173168468 passed cover and diagnostic
 and failed induction with the same premature marker. Next inspect corrected
 run49174635414 and the dedicated SPI and BITSYNC jobs. Phase 4 remains 3/9.
+
+Status reset follow-up49174635363. Both XML inventories, overlay sources and
+exact native counters reviewed. Two additional falling directions on reset
+bring the full-pin gap count to seven. Chip remains 1,259. Phase 4 stays 3/9.
+Next check the collision path, corrected admission and SPI rate evidence.

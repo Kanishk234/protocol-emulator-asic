@@ -15,7 +15,7 @@ Git objects, raw artifact hashes, XML inventories and emitted witness inputs.
 | Host | 694 | 422 | 272 | 0 |
 | Lane | 677 | 672 | 5 | 0 |
 | Pad owner | 17 | 1 | 16 | 0 |
-| Full pin unit | 1473 | 1399 | 65 | 9 |
+| Full pin unit | 1473 | 1401 | 65 | 7 |
 | Lean pin unit | 1395 | 580 | 815 | 0 |
 | Chip native groups | 3800 | 1565 | 976 | 1259 |
 
@@ -36,6 +36,10 @@ functional matrix, full/lean dynamic remainder and chip review stay open. No
 complete Phase4 coverage gate or fourth exit item is accepted.
 
 ## BITSYNC status queue
+
+[Reset follow-up](phase4_status_queue_49174635363.json) adds the two falling
+directions of st_d bits 0 and 12 after the queued events drain. These are
+reset transitions. Seven collision-related directions remain.
 
 [Run 49173594214](phase4_status_queue_49173594214.json) passed the blocked
 refusal and SYNC delivery case on Icarus and Verilator. The candidate and

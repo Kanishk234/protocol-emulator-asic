@@ -4187,3 +4187,26 @@ green but artifact download/review is pending. The second-read witness and
 diagnostic pass, induction and controls still run; history/PDR remain in
 progress at the latest API poll. Updated native-controller report, claims,
 proof-gate map, freeze-readiness and handoff. No RTL/physical/FPGA change.
+
+Follow-up,2026-12-13: downloaded next-read-command49152676952 artifacts after
+GitHub access recovered and ran the strict independent reviewer against the
+exact source revision27d8e23b. Acceptance PASS: unbounded safety/covers, reset
+diagnostic, regenerated source graph, decoded ACK-to-native-TX command70FF
+endpoint and both actual L0 reply FAIL/VCD controls. Compact receipt is
+`docs/reports/phase4_i2c_next_read_command_acceptance_49152676952.json`.
+Updated claims, next-command report, proof map, freeze readiness and handoff.
+Both newly accepted I2C results remain narrow cold-prefix components; no L5b
+or Phase4 box closes.
+
+Follow-up,2026-12-13: second-read-wire induction artifact49151975576 downloaded.
+Witness and reset diagnostic are PASS; the strengthened unbounded induction
+timed out at1800s while attempting step0, with no PASS or counterexample.
+Created strict source/config/snapshot timeout reviewer
+`scripts/ci/phase4_i2c_second_read_timeout_review.py`; it independently
+regenerates the graph and records TIMEOUT without accepting it. Receipt:
+`docs/reports/phase4_i2c_second_read_timeout_49151975576.json`. The four
+mutation controls remain in progress. Full read/write-history49151975600 and
+ABC PDR49151975581 remain active; warm positive49141224975 and fault recovery
+49148399984 were also still active at the latest poll. Updated read-transaction
+report, proof map, handoff and this log. No hardware/physical changes or gate
+closures.

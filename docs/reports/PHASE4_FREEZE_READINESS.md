@@ -4,8 +4,10 @@ December13 current proof update: actual qualified-source native cold controller
 run49152664604 now has independent acceptance for unbounded induction, decoded
 ACK/NACK consumption endpoints, reset diagnostic and two native fault
 controls; see [source-bound receipt](phase4_i2c_native_controller_acceptance_49152664604.json).
-Fresh actual-L1 next-command run49152676952 completed all solver stages, but
-its independent artifact review is still pending. The second-read wire/history,
+Fresh actual-L1 next-command run49152676952 is also independently accepted for
+the next cached FF through native L0/fabric to TX command70FF; see its
+[source-bound receipt](phase4_i2c_next_read_command_acceptance_49152676952.json).
+The second-read wire/history,
 warm positive/recovery and full L5b composition remain open. This does not
 change Phase4's3/9 count.
 

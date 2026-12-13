@@ -953,4 +953,8 @@ reset-reachable diagnostic and actual native fault controls. The receipt binds
 qualified source revision27d8e23b. Its cold/static/read-only/initial-FF/no-reset
 premises and endpoint are explicit: it stops before a second wire byte, STOP,
 warm/repeated/write/recovery and does not establish full I2C or L5b. The
-separate next-command solver pass is pending independent acceptance.
+[next cached command theorem](reports/PHASE4_I2C_NEXT_READ_COMMAND.md) is also
+independently accepted in49152676952: ACK through the next cached FF and actual
+L0/fabric to native TX admission of command70FF, with unbounded induction and
+two actual fault controls. The peer pauses before the second wire byte. This
+does not prove its transmission, STOP or full I2C/L5b.

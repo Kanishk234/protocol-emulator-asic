@@ -75,3 +75,16 @@ raw snapshots/log/status, decoded wire/native memory/STOP/idle, task settings an
 all control mutations are verified. Its receipt is
 phase4_i2c_read_transaction_finite_49010610683.json. Induction still fails on
 read-count provenance and is not accepted; this is a bounded transaction package.
+
+## Current qualified-source induction attempt — December 13
+
+The native second-read-wire attempt49151975576 has a source-bound timeout
+review at
+[phase4_i2c_second_read_timeout_49151975576.json](phase4_i2c_second_read_timeout_49151975576.json).
+Its reachable witness and reset-reachable diagnostic passed. The strengthened
+unbounded induction graph timed out at1800s while attempting induction step0;
+the solver returned neither PASS nor FAIL. Its mutation-control matrix was
+still running at last status check. This is a budget timeout, not a design
+counterexample or accepted theorem. The longer complete read/write history
+49151975600 and parallel ABC PDR49151975581 runs remain the next independent
+attempts; no unchanged retry of this 1800s task is accepted.

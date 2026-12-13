@@ -18,13 +18,14 @@ PYNQ-Z2. Reconcile this at the freeze gate with a DECISIONS proposal before
 changing the target or claiming that gate passed. No board test is required.
 Optional Hardcaml and expanded CAN remain approved-deferred.
 
-Latest source proof checkpoint is27d8e23b on fix/bs-flag-current; current
-published HEAD is75b39015 (review/documentation only). The new source-bound I2C
+Latest hardware/proof source checkpoint is27d8e23b on fix/bs-flag-current;
+later commits only add review tooling and evidence/docs. The new source-bound I2C
 second-read attempt adds an assertion tying the observer's seven initial SRAM
 reads to actual native memory completion; it adds no assumptions.
-Run49151975576 has its reachable witness and diagnostic PASS, while induction
-and mutation controls remain in progress. No theorem is accepted from that
-partial run.
+Run49151975576 has its reachable witness and diagnostic PASS. Its induction
+TIMED OUT at1800s on induction step0; the source/config-bound timeout review is
+in [phase4_i2c_second_read_timeout_49151975576.json](reports/phase4_i2c_second_read_timeout_49151975576.json).
+This is neither PASS nor a counterexample. Mutation controls are still running.
 
 Current cloud I2C jobs: complete transaction-history49151975600 and unchanged
 complete-graph ABC PDR49151975581 each have read/write solver jobs in progress.
@@ -34,9 +35,11 @@ diagnostics, decoded covers and mutation controls. The native-controller
 artifacts were downloaded and passed the independent source/config/log/witness
 review locally; its compact receipt is
 [phase4_i2c_native_controller_acceptance_49152664604.json](reports/phase4_i2c_native_controller_acceptance_49152664604.json).
-The next-read-command artifact is still pending review. The manual artifact
-review workflow was added at a560928d; dispatch attempts remain blocked by
-intermittent GitHub API connection failures.
+The next-read-command artifacts were also independently reviewed locally and
+accepted; see [its compact receipt](reports/phase4_i2c_next_read_command_acceptance_49152676952.json).
+The manual artifact-review workflow was added at a560928d; these two exact
+reviews were performed locally from the downloaded artifacts after cloud
+dispatch calls failed intermittently.
 Extended all-byte warm positive49141224975 and corrected warm fault recovery
 49148399984 were active at the last successful poll. Cold wrong-store recovery
 49147318988 completed successfully as a duplicate trace; its artifact still

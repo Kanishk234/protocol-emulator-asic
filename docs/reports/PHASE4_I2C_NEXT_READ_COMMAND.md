@@ -40,3 +40,20 @@ load observer removed by cover optimization. Eleven decoder tests reject wrong
 ACK/data/sequence/fabric take/command/order/latency/markers. This is finite-only;
 failed diagnostic/induction are retained separately and no second wire byte is
 accepted. It demonstrates that later integration is now connected and exercised.
+
+## Current qualified-source unbounded acceptance — December 13
+
+Run [49152676952](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49152676952)
+on source revision `27d8e23bf806c952423b910c6470126c671274d0` now has an
+independent acceptance receipt:
+[phase4_i2c_next_read_command_acceptance_49152676952.json](phase4_i2c_next_read_command_acceptance_49152676952.json).
+It verifies unbounded `smtbmc z3` induction, the actual ACK-to-next-command
+cover decoded through native L1/L0/fabric/TX, the reset-reachable diagnostic,
+the regenerated source graph, and both actual blocked/wrong L0 reply FAIL/VCD
+controls. Solver times were257.838s safety,102.520s cover and89.166s diagnostic.
+
+The accepted endpoint is native TX admission of command `70FF`, under the
+explicit cold/static/read-only/initial-FF/no-reset and digital schedule
+premises. The peer pauses before the next wire byte. This does not prove that
+the second byte is transmitted, STOP, warm/repeated transactions, writes,
+recovery or full L5b; those remain separate obligations.

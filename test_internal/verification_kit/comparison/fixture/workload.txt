@@ -1,0 +1,1 @@
+Synthetic control only: queue A, queue B, idle, queue A.

@@ -1,0 +1,8 @@
+{"schema":"tripwire.fabric.v1","start":0,"stop":10,"boundary":"drained","events":[
+  {"cycle":0,"kind":"accept","token":"a","subscribers":{"fast":"block","late":"tap"}},
+  {"cycle":2,"kind":"take","token":"a","subscriber":"fast"},
+  {"cycle":4,"kind":"miss","token":"a","subscriber":"late"},
+  {"cycle":4,"kind":"accept","token":"b","subscribers":{"fast":"block","late":"tap"}},
+  {"cycle":6,"kind":"take","token":"b","subscriber":"fast"},
+  {"cycle":8,"kind":"take","token":"b","subscriber":"late"}
+]}

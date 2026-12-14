@@ -1,0 +1,40 @@
+{
+  "arm": "baseline",
+  "context": {
+    "clock_hz": 1000000,
+    "runtime": "fixture-runtime-1",
+    "scope": "synthetic-window",
+    "seed": 11,
+    "start_inclusive": 10,
+    "stop_exclusive": 110,
+    "tool": "fixture-tool-1",
+    "workload_sha256": "6e138646b92ba85c2415404d95cf63af2c7b653f16c532babcf6b56b9ce4e441"
+  },
+  "gates": {
+    "correctness": "pass",
+    "signoff": "pass",
+    "timing": "pass"
+  },
+  "metrics": {
+    "idle": {
+      "denominator": "window",
+      "unit": "cycles",
+      "value": 0
+    },
+    "latency": {
+      "denominator": "accepted_event",
+      "unit": "cycles",
+      "value": 10
+    },
+    "throughput": {
+      "denominator": "cycle",
+      "unit": "events",
+      "value": 0.5
+    }
+  },
+  "source": {
+    "model": "synthetic-counter-v1",
+    "policy": "A"
+  },
+  "status": "complete"
+}

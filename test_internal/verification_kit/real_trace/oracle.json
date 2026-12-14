@@ -1,0 +1,8 @@
+{
+  "block-3": ["0 accept a", "2 take a fast", "3 take a late", "4 accept b", "6 take b fast", "8 take b late"],
+  "block-4": ["0 accept a", "2 take a fast", "4 take a late", "4 reject b"],
+  "block-8": ["0 accept a", "2 take a fast", "4 reject b", "8 take a late"],
+  "tap-3":   ["0 accept a", "2 take a fast", "3 take a late", "4 accept b", "6 take b fast", "8 take b late"],
+  "tap-4":   ["0 accept a", "2 take a fast", "4 take a late", "4 accept b", "6 take b fast", "8 take b late"],
+  "tap-8":   ["0 accept a", "2 take a fast", "4 miss a late", "4 accept b", "6 take b fast", "8 take b late"]
+}

@@ -382,3 +382,58 @@ do not override compiler, simulator, cocotb or Make settings.
 Decoder VCDs record bench-selected bus signals, not every internal net.
 Matching observations are not formal equivalence, complete waveform equality,
 lint closure, SDF annotation or physical timing evidence.
+
+## Suite entry point v1
+
+From this directory, use the Python interpreter from the venv of a **separate**
+disposable design checkout at `8d2a95c3ae624690077c06562ee2ba42d78a7b0b`.
+The published runner base is `905508c293cb620b6443f462c261f157324c5432`.
+Planning (the default) only reads the shipped contracts. It starts no tools,
+builds, simulator, network call, or output directory.
+
+```sh
+"$VENV/bin/python" -B suite.py                    # fast plan, JSON to stdout
+"$VENV/bin/python" -B suite.py plan --profile regression
+"$VENV/bin/python" -B suite.py plan --profile stress
+"$VENV/bin/python" -B -m unittest -v test_suite
+mkdir -m 700 "$RESULTS_PARENT"
+"$VENV/bin/python" -B suite.py run --profile smoke \
+  --repo "$TRIPWIRE_ROOT" --out "$RESULTS_PARENT/smoke-001"
+```
+
+Set `VENV`, `TRIPWIRE_ROOT` and `RESULTS_PARENT` to absolute paths; use an existing
+private output parent if already prepared. Use a fresh output for each attempt,
+and do not run two profiles against the same checkout concurrently.
+
+| Profile | Entry point and acceptance |
+| --- | --- |
+| `smoke` | Stock generator check + standalone repository audit commands only. No capture/model/RTL cases; not the historical-fixture repo-audit batch. |
+| `fast` | Stock `fast-exact`: generator/audit, exact three recorded captures, and strict six directed fabric schedules on tripsim, Icarus and Verilator. Same tool/recording prerequisites as above. |
+| `regression` | Stock `reg-exact`: fast scope and exact 1,265 non-slow software case roster (five named slow cases excluded; not skipped). Not RTL regression. |
+| `rtl` | Stock `rtl-exact`: capture prerequisites, three Icarus top cases and two independent I²C peer cases; functional RTL only. |
+| `verilator-top`, `verilator-peer` | Separate stock profiles limited to the respective Verilator top or peer target; use exact tools above. |
+| `stress` | Machine-readable 20-seed evidence-family roster; no portable native launch. Explicit `run` is blocked, starts no child and returns 2. Never equivalent to the separate official 20 × 5M campaign. |
+
+Run profiles only on Linux from the trusted venv; plan does not require
+native dependencies. When installed dependencies or captures do not qualify,
+the stock preflight is authoritative. Missing prerequisites are blocked, not
+skips. Formal proof, full-chip equivalence, whole design coverage, gate-level
+timing, physical signoff and workload power are not claimed by any profile.
+
+Use `suite.json` for grading, `stock/receipt.json` and the per-lane output
+for diagnosis. RTL acceptance rechecks the retained decoder ledger, bounded blobs, and copied source; it does not rerun the decoder. The outer result never accepts pre-existing output, a nonzero
+child as a pass, or absent, stale, duplicate or cross-lane evidence. Any
+external interruption without a final result remains unverified. Exit 0:
+requested scope passed; 1: test failure or timeout; 2: explicit block or CLI
+misuse; 3: unverified. A smoke pass is **not** an exact-case pass. The stock
+runner owns the profile lane timeouts and isolation of each process group.
+Use this with trusted design/tool checkouts, not as a sandbox or signed proof.
+Keep raw output outside version control. No team push is part of this command.
+
+## Opt-in digital gaps
+
+See [DIGITAL_GAPS.md](DIGITAL_GAPS.md) for the separate cloud replay of the mixed, warm I²C, and SRAM return cases. The default suite and CI do not run them.
+
+## Scoped coverage evidence
+
+See [COVERAGE_MAP.md](COVERAGE_MAP.md) for the separate read-only map, explicit claim denominator, and archive admission limits.

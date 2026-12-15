@@ -2336,3 +2336,32 @@ checklist box ticked; Phase 4 remains 3/9.
 Next: after publication, confirm remote repo-audit passes on the new revision;
 then resume the I2C 9-clock window/compiler composition (L5b) and the remaining
 chip/full/lean/lane coverage review.
+
+## December 15 — Suite packaging candidate
+
+Added a plan-first versioned wrapper around the public verification kit;
+the stock runner, pinned logical source, exact case contracts, RTL, CI, and
+physical configuration are unchanged. Model-free wrapper tests and native
+cloud command-only smoke are scope-limited; strict fast was blocked by a
+missing sigrok-cli prerequisite. Existing long/stress evidence is not rerun
+or imported by this package. No checklist box was ticked. Next: review the
+package independently, then launch separate digital qualification with the
+correct native toolchain.
+
+### Stage 2 private digital verification extension
+- Added a separate plan-first cloud entry point for three independently reviewed
+  fixtures on logical source 8d2a95c3. The mixed external pad replay uses an
+  independent decoder; warm I²C and SRAM return use the Tiny Tapeout RTL top.
+- No change to design source, existing suite profiles/discovery, CI or gate
+  requirements. Evidence receipts, identified scope and bounds are in the new
+  kit guide; raw output remains private and outside the checkout. No claim of
+  physical signoff, full lockstep or SRAM retention.
+
+### Stage 3 covered-requirement/evidence map
+- Added an explicit, read-only receipt checker for the exact prior local R2
+  smoke, public-pinned strict fast, and integrated Stage 2 archives. The map
+  classifies named positive witnesses, partial/untested items and separated
+  history. Controls have no positive denominator credit.
+- Separated command checks, exact recordings, distinct directed schedules and
+  gap witnesses; native lockstep/structural, whole-chip, throughput and physical
+  signoff are not represented as this stage's coverage.

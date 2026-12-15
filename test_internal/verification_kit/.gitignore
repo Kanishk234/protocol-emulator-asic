@@ -50,3 +50,15 @@
 !/readiness.py
 !/exercise_readiness.py
 !/READINESS.md
+!/suite.py
+!/test_suite.py
+!/digital_gaps.py
+!/digital_mixed_decode.py
+!/test_digital_mixed.py
+!/test_digital_i2c_recovery.py
+!/test_digital_sram_return.py
+!/DIGITAL_GAPS.md
+!/test_digital_gaps.py
+!/coverage_matrix.py
+!/test_coverage_matrix.py
+!/COVERAGE_MAP.md

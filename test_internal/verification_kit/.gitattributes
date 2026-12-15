@@ -1,0 +1,8 @@
+capture-exact.json text eol=lf
+unit-cases.json text eol=lf
+decoder_tee.py text eol=lf
+formal_evidence.py text eol=lf
+exercise_formal.py text eol=lf
+lean_tx/*.py text eol=lf
+readiness.py text eol=lf
+exercise_readiness.py text eol=lf

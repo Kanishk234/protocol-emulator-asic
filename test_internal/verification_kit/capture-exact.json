@@ -1,0 +1,129 @@
+{
+  "schema": "tripwire.capture-exact.v1",
+  "commit": "8d2a95c3ae624690077c06562ee2ba42d78a7b0b",
+  "tree": "c657c98848beaa93804d342a75cbf05d654f9a96",
+  "test_module": "tools/kernels/tests/test_capture_replay.py",
+  "test_module_sha256": "4325d163a850c19b93e537bdb6767308dc08b9b6a3118b2c98f94977e9db13e5",
+  "capture_manifest_sha256": "c70d88298e5d1df7b082ffc180b6c31c7abc45cb080f8eb93d53f5651bcaba73",
+  "tool_profile": {"python_minor": "3.11", "pytest": "8.4.2", "PyYAML": "6.0.3", "sigrok-cli": "0.7.2"},
+  "lane": "capture-oracle",
+  "profiles": {
+    "capture-exact": ["capture-oracle"],
+    "smoke-exact": ["generator", "repo-audit", "capture-oracle"],
+    "rtl-exact": ["generator", "repo-audit", "capture-oracle", "rtl-top", "rtl-i2c-peer"],
+    "reg-exact": ["generator", "repo-audit", "capture-oracle", "fabric-v2", "unit"],
+    "fast-exact": ["generator", "repo-audit", "capture-oracle", "fabric-v2"]
+  },
+  "required": [
+    ["tools.kernels.tests.test_capture_replay", "test_original_recording_matches_independent_decoder[uart]"],
+    ["tools.kernels.tests.test_capture_replay", "test_original_recording_matches_independent_decoder[i2c]"],
+    ["tools.kernels.tests.test_capture_replay", "test_original_recording_matches_independent_decoder[spi]"]
+  ],
+  "allowed_skips": [],
+  "fabric": {
+    "schema": "tripwire.fabric.strict-replay.v2",
+    "checked": [
+      "icarus",
+      "tripsim",
+      "verilator"
+    ],
+    "cases_per_backend": 6,
+    "common_samples_sha256": "3b6790ae5669e5dc9fe4f0446e7d707a63a5ab4a7b56d859a8a13b90bd9f6274",
+    "common_grade_sha256": "dcf4624b0251a9254010fd7a3ed98be2495d9137f22416995c85228698750c93",
+    "strict_inputs": {
+      "qualify.py": "444029a6397b1bcb351e6b379de7adfef690a929df81248db68a1795d15e9048",
+      "strict_grade.py": "3366b70ceddb006f9aa5490bc911ae0470f54bf205036dfe0f8e6d5302f293a7"
+    },
+    "inputs": {
+      "real_trace/run.py": "2a3b48d9a052d881648f739410dc2b77443027848772d5c264816d53ad381fd9",
+      "real_trace/oracle.json": "3b8d69201efd437e4d4cf78f4f50ab2dc8fd85f1f6eaeb9c49e3e596cad7b346",
+      "real_trace/fabric_workload.py": "a326e1b3c4d8c11f13e7cd71d95ee9e132b9df1328aa31e47bf3ddc0206fefae",
+      "real_trace/observe_native.py": "5dc41dd5a3ce3ed59971bd6ad5c3fbec3b863ceddc3d7f321e075a569fc34eef",
+      "metrics/trace_metrics.py": "72e4ef5fb07cc7f6db13faeebefe0389a544d2a3879d6bfe46641cca455baf43"
+    },
+    "cases": [
+      "block-3",
+      "block-4",
+      "block-8",
+      "tap-3",
+      "tap-4",
+      "tap-8"
+    ],
+    "seed": "4194304",
+    "sim_time_ns": "1660.0",
+    "case": [
+      "observe_native",
+      "observe_drained_routes"
+    ],
+    "python": "3.11.18",
+    "cocotb": "2.0.1",
+    "tools": {
+      "icarus": "Icarus Verilog version 12.0 (stable) ()",
+      "verilator": "Verilator 5.049 devel rev v5.048-343-g276f2f344 (mod)"
+    },
+    "runtime": {
+      "icarus": {
+        "cocotb": "2.0.1",
+        "python": "3.11.18",
+        "simulator": "Icarus Verilog",
+        "simulator_version": "12.0 (stable)"
+      },
+      "verilator": {
+        "cocotb": "2.0.1",
+        "python": "3.11.18",
+        "simulator": "Verilator",
+        "simulator_version": "5.049 devel"
+      }
+    }
+  },
+  "unit": {
+    "count": 1265,
+    "roster_sha256": "70292ee2e23af82f076d38710d12c2afe1e7cb3b0dc4f88331269275566368f6",
+    "canonical_sha256": "53476b43c4e5a7235ced3401d2dd166b6ecfb985b9330cb05eb68ac622e594c5",
+    "allowed_skips": [],
+    "workers": 6,
+    "selection": "not slow",
+    "excluded_slow": [
+      "tools/kernels/tests/test_lin.py::test_bad_checksum_and_no_response",
+      "tools/kernels/tests/test_lin.py::test_subscribe_publish_and_classic",
+      "tools/kernels/tests/test_simple_protocols.py::test_ir_nec_rx_frames_and_repeat",
+      "tools/kernels/tests/test_simple_protocols.py::test_ir_nec_tx_carrier_and_frames",
+      "tools/kernels/tests/test_simple_protocols.py::test_servo_widths_and_period"
+    ],
+    "python": "3.11.18",
+    "packages": {
+      "pytest-xdist": "3.8.0",
+      "hypothesis": "6.168.1"
+    }
+  },
+  "rtl": {
+    "seed": "4194304",
+    "backend": "icarus",
+    "python": "3.11.18",
+    "cocotb": "2.0.1",
+    "decoder_tee_sha256": "5ba36006cc713515b3fee27d4369692526b9e20c0a37a05c01412a2b4115cb69",
+    "lanes": {
+      "rtl-top": {
+        "directory": "test",
+        "top": "tb",
+        "module": "test",
+        "expected_ns": {
+          "test_uart": "5249290.0",
+          "test_spi": "2215320.0",
+          "test_i2c": "4282180.0"
+        },
+        "decodes": 12
+      },
+      "rtl-i2c-peer": {
+        "directory": "test_internal/i2c_peer",
+        "top": "tb_i2c_peer",
+        "module": "test_i2c_peer",
+        "expected_ns": {
+          "test_eeprom_against_independent_controller": "4813620.0",
+          "test_guard_against_independent_controller": "4813640.0"
+        },
+        "decodes": 4
+      }
+    }
+  }
+}

@@ -37,21 +37,25 @@ module trw_pin_io (
     wire       b_on  = (pin_b < 5'd24);
     wire       c_on  = (pin_c < 5'd24);
 
-    // A/B retain bounded indexing. C defaults mask any unattached index.
-    wire       a_pad_unmasked = pads[a_idx];
-    wire       b_pad = pads[b_on ? pin_b : 5'd0];
-    reg c_pad;
-    integer c_pi;
-    always @* begin
-        c_pad = 1'b0;
-        for (c_pi=0; c_pi<24; c_pi=c_pi+1)
-            c_pad = c_pad | (pads[c_pi] && (pin_c == c_pi));
-    end
+    function read_pad;
+        input [23:0] values;
+        input [4:0] index;
+        reg [7:0] bank;
+        begin
+            bank = (values[7:0] & {8{index[4:3] == 2'd0}}) |
+                   (values[15:8] & {8{index[4:3] == 2'd1}}) |
+                   (values[23:16] & {8{index[4:3] == 2'd2}});
+            read_pad = bank[index[2:0]];
+        end
+    endfunction
+    wire a_banked = pads[a_idx];
+    wire b_banked = pads[b_on ? pin_b : 5'd0];
+    wire c_banked = read_pad(pads, pin_c);
 
-    assign a_in = a_on ? a_pad_unmasked : idle;
-    assign b_in = b_on && b_pad;
-    assign c_in = c_on ? c_pad : c_active;
-    assign sel = !c_on || (c_pad == c_active);
+    assign a_in = a_on ? a_banked : idle;
+    assign b_in = b_on && b_banked;
+    assign c_in = c_on ? c_banked : c_active;
+    assign sel = !c_on || (c_banked == c_active);
     assign sel_fall = sel_q && !sel;
 
     always @(posedge clk) begin

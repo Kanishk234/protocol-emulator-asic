@@ -1,0 +1,91 @@
+name: Current digital regression
+
+# Evidence on this checkout, not qualification of the frozen RTL or routed netlist.
+on:
+  push:
+    branches: [tripwire-aditya]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Current RTL (${{ matrix.simulator }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        simulator: [icarus, verilator]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Ubuntu Icarus
+        if: matrix.simulator == 'icarus'
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Cache OSS CAD Suite
+        if: matrix.simulator == 'verilator'
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+
+      - name: Install pinned OSS CAD Suite
+        if: matrix.simulator == 'verilator' && steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl --fail --silent --show-error --location --retry 3 --max-time 600 \
+            -o "$RUNNER_TEMP/ocs.tgz" "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf "$RUNNER_TEMP/ocs.tgz" -C "$HOME"
+
+      - name: Prepare project venv
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -r test/requirements.txt
+
+      - name: Test the regression receipt checker
+        run: |
+          source .venv/bin/activate
+          python -m pytest -q scripts/ci/test_current_digital.py
+
+      - name: Run selected digital regression
+        env:
+          SIMULATOR: ${{ matrix.simulator }}
+        run: |
+          source .venv/bin/activate
+          if [[ "$SIMULATOR" == verilator ]]; then
+            export PATH="$PATH:$HOME/oss-cad-suite/bin"
+            verilator --version
+          else
+            iverilog -V
+          fi
+          python scripts/ci/current_digital.py --simulator "$SIMULATOR" \
+            --expected-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/current-digital"
+
+      - name: Note missing terminal receipt
+        if: always()
+        run: |
+          if [[ ! -f "$RUNNER_TEMP/current-digital/receipt.json" ]]; then
+            echo "No terminal digital receipt for $GITHUB_SHA. No lane can be credited from this job." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Upload per-lane logs and JUnit receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: current-digital-${{ matrix.simulator }}
+          path: ${{ runner.temp }}/current-digital
+          if-no-files-found: warn
+          retention-days: 14

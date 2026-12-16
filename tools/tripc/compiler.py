@@ -7,7 +7,7 @@ Language (line oriented; '#' starts a comment; blocks are indented under a 'name
     const NAME = EXPR
     pin U<n>: key=value ...      # pin-unit configuration (values: pads like uio0, names, EXPR)
     own <pad> U<n>               # output ownership
-    connect <port> <- <producer> [tap] [accept=TAG|TAG]
+    connect <port> <- <producer> [tap|require_delivery] [accept=TAG|TAG]
     lane L<n>:
         K<i> = EXPR              # per-lane constants
         r<i> = EXPR              # initial register values
@@ -74,6 +74,7 @@ class Compiler:
         self.params = []
         self.program = None
         self.pins, self.owns, self.connects = {}, [], []
+        self.required_ports = set()
         self.lanes, self.routines = {}, {}        # routines: name -> (lineno, [lines])
         self.tables = []                           # SRAM words of all tables, from address 32
         self.warnings = []
@@ -205,12 +206,15 @@ class Compiler:
     def _connect(self, line, n):
         m = re.fullmatch(r"connect\s+(\S+)\s*<-\s*(\S+)((?:\s+\S+)*)", line)
         if not m:
-            self.err("expected 'connect <port> <- <producer> [tap] [accept=TAG|TAG]'", n)
+            self.err("expected 'connect <port> <- <producer> [tap|require_delivery] [accept=TAG|TAG]'", n)
         port, prod, rest = m.groups()
         mode, accept = "blocking", 0xF
+        required = False
         for opt in rest.split():
             if opt == "tap":
                 mode = "tap"
+            elif opt == "require_delivery":
+                required = True
             elif opt.startswith("accept="):
                 accept = 0
                 for tag in opt[7:].split("|"):
@@ -224,6 +228,12 @@ class Compiler:
             self.err(f"unknown consumer port {port!r}", n)
         if prod not in legal:
             self.err(f"{port} cannot take {prod}: legal sources are {', '.join(legal)} (ARCHITECTURE.md §4.6)", n)
+        if port in self.required_ports or (required and any(c[0] == port for c in self.connects)):
+            self.err(f"{port}: require_delivery requires a unique binding", n)
+        if required:
+            if mode != "blocking" or accept != 0xF:
+                self.err("require_delivery requires a blocking binding accepting every tag", n)
+            self.required_ports.add(port)
         self.connects.append((port, prod, mode, accept))
 
     def _lane(self, name, body, n):
@@ -522,6 +532,12 @@ class Compiler:
                     guarantee = 'unknown delay'
                 L.append(f"| {l.name} slot {item['slot']} | {item['competitors_no_routine']} | "
                          f"{item['competitors_with_issuable_routine']} | {guarantee} |")
+        if self.required_ports:
+            L += ["", "## Required delivery bindings", "",
+                  "These ports block producer overwrite until they take accepted tokens.",
+                  "This does not guarantee producer admission, forward progress, or reset retention.",
+                  "Check service spacing and producer overrun separately."]
+            L += [f"- `{port}`" for port in sorted(self.required_ports)]
         L += ["", *report_channel_graph(image)]
         if self.warnings:
             L += ["", "## Warnings", ""] + [f"- {w}" for w in self.warnings]

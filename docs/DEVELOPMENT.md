@@ -41,6 +41,21 @@ The compiler is `tools/tripc`; the independent simulator is the Python library
 The host library in `tools/host` constructs register accesses and load sequences;
 an actual board still needs a transport that sends those accesses over SPI.
 
+### Required multicast readers
+
+`connect L0.I0 <- HOST_IN require_delivery` explicitly marks a subscriber
+that must receive every admitted token. The compiler rejects a tap, tag
+filter, or second binding for that port. It emits the existing blocking
+configuration, so no firmware image format or RTL changes are needed.
+Leave observers as `tap` if they may miss tokens.
+
+This only keeps an admitted token pending for the required reader while
+the binding is unchanged and the fabric is not reset. It can backpressure
+the producer; a source that cannot wait may still report an overrun.
+Use producer admission checks separately from the best-effort reader's
+saturating DROPPED count. A compile does not prove reader service or
+end-to-end delivery.
+
 ## Choose the right check
 
 | Purpose | Command |

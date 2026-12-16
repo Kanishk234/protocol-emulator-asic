@@ -133,12 +133,42 @@ class Host:
         self.write(HM["host_in"] + tag, [data])
         return True
 
+    def push_wait(self, data, tag=S.TAGS["DATA"], *, max_polls):
+        """Try one HOST_IN word with a bounded number of status polls.
+
+        False means no write was attempted; retain the word and retry later.
+        True means one write was issued, not that a consumer took the token.
+        If its consumer is blocked on HOST_OUT, drain HOST_OUT before retry.
+        Requires serialized HOST_IN access and no concurrent reset or
+        reconfiguration. The poll bound is not a wall-clock timeout.
+        Transport errors propagate: do not automatically
+        replay a write with unknown completion.
+        """
+        if type(max_polls) is not int or max_polls < 1:
+            raise ValueError("max_polls must be a positive integer")
+        for _ in range(max_polls):
+            if self.push(data, tag):
+                return True
+        return False
+
     def pop(self):
         """HOST_OUT: (tag, data), or None when it holds no token."""
         status = self.read(HM["host_status"])[0]
         if not status >> 15 & 1:
             return None
         return status & 3, self.read(HM["host_out"])[0]
+
+    def pop_burst(self):
+        """HOST_OUT: (tag, data), or None, using one contiguous SPI read.
+
+        The chip retains a token that arrives between an empty status sample and
+        the data word, so it remains visible to the next poll (BUGS #48).
+        Requires the D-046/BUGS #48 behavior; legacy users keep pop().
+        Call continuously during a receive burst if the workload needs bounded
+        service; one transaction takes at most one token.
+        """
+        status, data = self.read(HM["host_status"], 2)
+        return (status & 3, data) if status >> 15 & 1 else None
 
     def load(self, image, run=True):
         for addr, words in load_sequence(image, run):

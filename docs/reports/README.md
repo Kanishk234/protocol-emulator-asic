@@ -1,9 +1,13 @@
 # Evidence index
 
+- [Current development status](../BRANCH_STATUS.md) and [full branch audit and verification checklist](BRANCH_AUDIT_20261215.md)
+- [Live digital CI scope](CURRENT_DIGITAL_CI.md)
+- [Bounded UART service](P1_UART_BOUNDED_HOST_SERVICE.md) and [combined P2/P6 correctness](DATA_LOSS_CORRECTNESS_GATE.md)
+
 Start here for accepted results. Files in this directory also preserve older
 investigations; an old report's "next step" is not the project's current status.
 
-## Current qualification
+## Historical Phase 3 qualification
 
 | Question | Evidence |
 |---|---|

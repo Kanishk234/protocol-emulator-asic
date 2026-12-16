@@ -327,6 +327,8 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
 | `hardcaml` (ours) | L9: Hardcaml expect tests and the OCaml-model lockstep | Push to `src/`, `spec/` or `hardcaml/` |
 | `nightly` (ours) | Long L2 lockstep, L4-IMP sweeps, L7 mutation | Scheduled |
 
+See [current branch evidence](../BRANCH_STATUS.md) and the [verification issue checklist](../reports/BRANCH_AUDIT_20261215.md) for observed results and coverage limits.
+
 The template's own jobs are never edited, apart from the `gds` trigger paths. Our workflows are added as separate files.
 
 Current-commit digital results do not replace the frozen verification kit,

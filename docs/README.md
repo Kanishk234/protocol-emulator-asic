@@ -10,11 +10,11 @@ freeze are in progress. The [phase summary](summaries/PHASE3.md) records the out
 |---|---|
 | Understand the chip | [Plain-language introduction](HOW_IT_WORKS.md), [project overview](design/OVERVIEW_TRIPWIRE.md) |
 | Compile firmware or run tests | [Development guide](DEVELOPMENT.md), [firmware examples](../programs/README.md) |
-| See what passed and what did not | [Qualified baseline](BASELINE.md), [protocol scenarios](PROTOCOL_SUPPORT.md), [evidence index](reports/README.md) |
+| See what passed and what did not | [Development status](BRANCH_STATUS.md), [qualified baseline](BASELINE.md), [protocol scenarios](PROTOCOL_SUPPORT.md), [evidence index](reports/README.md) |
 | Review the hardware contract | [Architecture](design/ARCHITECTURE.md), [ISA](design/ISA.md), [encoding source](../spec/tripwire.yaml) |
 | Understand verification | [Verification plan and check IDs](design/VERIFICATION.md), [claims and limits](CLAIMS.md) |
 | Build the physical design or FPGA | [Physical flow and CI](design/PHYSICAL_DESIGN_AND_CI.md), [script map](../scripts/README.md) |
-| Find the next work | [Phase 4 checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) |
+| Find the next work | [Branch roadmap](BRANCH_STATUS.md#next-work-in-order), [branch audit and verification checklist](reports/BRANCH_AUDIT_20261215.md), [Phase 4 gates](design/phases/PHASE4_STRETCH_AND_FREEZE.md) |
 
 ## Which document is authoritative?
 
@@ -34,9 +34,11 @@ Those are useful history, but do not override the contract or current baseline.
 The [archive guide](archive/README.md) locates retired experiments without
 mixing them into build instructions.
 
-## Current evidence in one place
+## Evidence entry points
 
-Official main GDS 47246278170 passes all four jobs. Read-only audit 47268837447
+See [development status](BRANCH_STATUS.md) for current branch CI and the historical
+Phase 4 physical reference. As a historical Phase 3 checkpoint, official main
+GDS 47246278170 passed all four jobs. Read-only audit 47268837447
 measures +0.359268 ns slow functional setup reserve and +0.146527 ns fast hold.
 Protocol replay 47269784566 passes 22 cases; showcase replay 47269784558 passes
 28. The [baseline](BASELINE.md) explains the ordinary latch-limited setup result,

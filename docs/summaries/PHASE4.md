@@ -1,5 +1,9 @@
 # Phase 4: verification and freeze
 
+> See the [December 15 development checkpoint](../BRANCH_STATUS.md) for later
+> branch-only evidence. It does not change the freeze criteria or promote
+> historical results to the current development source.
+
 **In progress, December 6, 2026. Three of nine exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). The qualified hardware and official

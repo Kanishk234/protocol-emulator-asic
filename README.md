@@ -7,13 +7,19 @@ instructions react to events, timed pin units handle signal timing, and a
 multicast channel fabric connects them. Longer tasks use routines in SRAM.
 Protocol logic stays in firmware rather than dedicated UART, SPI or I2C blocks.
 
-The qualified ASIC uses two lanes, four pin units and 512×16 SRAM in **8×4 IHP
+The qualified reference ASIC uses two lanes, four pin units and 512×16 SRAM in **8×4 IHP
 CMOS5L tiles at 50 MHz**. U0 has the full PULSE/carrier/BITSYNC feature set;
 U1–U3 provide the lean pin primitives.
 
-## Current result
+## Current results
 
-**Official main GDS is green and Phase 3 is complete.**
+**Development branch:** [`tripwire-aditya` status](docs/BRANCH_STATUS.md) records
+both hosted digital simulators passing at the audited commit, the opt-in tests,
+and the work still open. The [branch audit and full checklist](docs/reports/BRANCH_AUDIT_20261215.md)
+are separate from physical qualification.
+
+**Historical main qualification:** The official run below closed Phase 3 on
+its named source. Main badges above do not describe this development branch.
 
 | Check | Accepted result |
 |---|---|
@@ -73,7 +79,7 @@ Its report lists tested rates, gate-level evidence and throughput limits.
 
 | Directory | Contents |
 |---|---|
-| `src/`, `macro/` | Qualified RTL, physical config and licensed SRAM views |
+| `src/`, `macro/` | RTL, physical config and licensed SRAM views; qualification is source-bound |
 | `spec/` | Encoding source; generated files derive from `tripwire.yaml` |
 | `tools/` | Compiler, independent chip model, protocol peers and host library |
 | `programs/` | Firmware examples and conditional analysis inputs |

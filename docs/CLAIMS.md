@@ -1,5 +1,9 @@
 # TRIPWIRE claims and evidence
 
+> For the December 15 **development branch** evidence and its scope, see
+> [branch status](BRANCH_STATUS.md) and the [bounded correctness report](reports/DATA_LOSS_CORRECTNESS_GATE.md).
+> The accepted physical claims below do not apply to changed branch inputs.
+
 For current results, start with [the baseline](BASELINE.md), [main qualification receipt](reports/phase3_main_official_green_47246278170.json), [formal acceptance table](#phase-3-formal-gate-audit) and [compiler gate evidence](#phase-3-compiler-gate-evidence). Earlier rows retain their named experiment/model scope and do not become whole-chip or silicon claims. This ledger keeps details; the [evidence index](reports/README.md) is the reading guide.
 
 **Current qualification:** claim 28 and [the baseline](BASELINE.md) supersede the pending official-integration status of earlier experimental claims. Earlier rows describe the artifact and date named in each row, not additional present-day blockers.

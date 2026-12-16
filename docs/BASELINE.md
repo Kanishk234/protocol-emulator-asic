@@ -1,5 +1,10 @@
 # Physical baseline and integration status
 
+> The physical receipts below apply only to their named inputs.
+> The [December 10 physical checkpoint](HANDOFF.md#december-10-physical-checkpoint)
+> and [development branch status](BRANCH_STATUS.md) separate newer evidence
+> and branch-only digital changes from the historical Phase 3 baseline.
+
 The integrated core and project configuration match all 36 physical inputs of
 [official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
 qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official

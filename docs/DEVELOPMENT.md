@@ -3,6 +3,16 @@
 Run these commands from the repository root. Development uses Ubuntu under WSL
 and Python 3.11 or later. No board is needed for simulation or ASIC hardening.
 
+## Choose a test entry point
+
+- [Pinned verification kit](../test_internal/verification_kit/README.md) for exact reference replay.
+- [Current RTL digital matrix](reports/CURRENT_DIGITAL_CI.md) for current-commit directed checks.
+- [Opt-in UART host-service test](reports/P1_UART_BOUNDED_HOST_SERVICE.md) for the longer correctness and overload cases.
+
+The pinned handoff was qualified on Linux, not native Windows. Use the
+[branch status](BRANCH_STATUS.md) to tell the digital evidence from physical
+qualification.
+
 ## Environment
 
 Install Git, Make, Python with venv support, Icarus Verilog and sigrok-cli.

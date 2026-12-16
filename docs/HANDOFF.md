@@ -1,6 +1,13 @@
 # TRIPWIRE handoff — December 10, 2026
 
-## Current physical checkpoint (latest)
+## December 15 development checkpoint
+
+See [current branch status](BRANCH_STATUS.md) and the
+[branch audit and checklist](reports/BRANCH_AUDIT_20261215.md) for the
+digital results, open correctness candidate and next work. Neither is a
+new physical qualification. The December 10 checkpoint below is preserved.
+
+## December 10 physical checkpoint
 
 Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)
 completed successfully on `main` at `63ccf2af`. Its GDS, precheck,

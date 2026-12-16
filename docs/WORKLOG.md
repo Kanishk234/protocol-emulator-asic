@@ -2430,3 +2430,15 @@ arms, including both loss controls and the 1,024-word fixed-48 pass. The
 P2/U1 plus P6/U0 elaboration passed 3/3 in each simulator, with identical
 protocol traces. Scope is directed digital correctness; no limits were
 relaxed to obtain the pass.
+
+## 2026-12-15: Refresh development documentation
+
+Reconciled GitHub documentation to the audited `tripwire-aditya` snapshot
+`0657108`. The [branch status](BRANCH_STATUS.md) links the green hosted digital
+matrix, the separately replayed UART test, and the next correctness and
+performance work. The [branch audit and issue checklist](reports/BRANCH_AUDIT_20261215.md)
+records all 25 remote heads and all six original verification findings. The
+README, guides, evidence index, and handoff now distinguish branch results
+from the historical qualified hardware. BITSYNC flag priority is listed
+as a candidate to reproduce, not a completed fix. Documentation only:
+no RTL, defaults, CI workflow, proof, manifest, or phase acceptance changed.

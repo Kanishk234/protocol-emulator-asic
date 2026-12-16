@@ -13,4 +13,4 @@ The policy is intended for DATA-only linked reply streams in which a complete po
 Use stable bindings and distinct simulation build/result directories for each backend and selector:
 
 - Component: `make -C test_internal/pin SIM=icarus FULL=1 RX_EVENT_TX_FENCE=1 COCOTB_TEST_MODULES=test_p6_event_fence`.
-- Chip: `make -C test_internal/chip SIM=icarus RX_EVENT_FENCE_UNIT=0 COCOTB_TEST_MODULES=test_p6_event_fence`, repeat with selector `-1` for the expected legacy gap and `SIM=verilator` for independent emulation. Use normal project cocotb dependencies. The intentional diagnostic controls are not in default CI.
+- Chip: `make -C test_internal/chip SIM=icarus RX_EVENT_FENCE_UNIT=0 COCOTB_TEST_MODULES=test_p6_event_fence`, repeat with selector `-1` for the expected legacy gap and `SIM=verilator` for independent emulation. Use normal project cocotb dependencies. The branch's [current digital workflow](CURRENT_DIGITAL_CI.md) selects the directed off/on checks. The experimental selector remains off in the production wrapper.

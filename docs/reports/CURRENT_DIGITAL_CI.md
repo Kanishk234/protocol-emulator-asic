@@ -1,5 +1,10 @@
 # Current-commit digital regressions and frozen qualification
 
+Hosted results: both backends passed [run 49726969187](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49726969187)
+at source `0657108`. The [longer UART host-service regression](P1_UART_BOUNDED_HOST_SERVICE.md)
+is a separate opt-in test; the automatic run does not select it. See
+[development status](../BRANCH_STATUS.md) for evidence and open checks.
+
 The **Current digital regression** workflow on `tripwire-aditya` runs directed
 RTL simulations on the commit being checked. It supplements the existing
 `unit` and `formal` workflows. It does not change either experimental RTL
@@ -66,5 +71,4 @@ inherited settings to verify those overrides do not select the wrong tests
 or RTL; the final Verilator run used the full sequential entry point.
 The off cases check the documented off behavior, including the known legacy
 boundary, rather than claiming that the fix is enabled by default.
-The workflow syntax and shell steps were checked locally. The hosted workflow
-itself has not yet run.
+The workflow syntax and shell steps were checked locally. This section records the local pre-publication run; the hosted result is linked above.

@@ -1095,3 +1095,14 @@ testing the deliberately corrupted copy. The current checks identify the
 default load arm by context. The channel blocking safety/order proof and the
 pin-RX safety proof accept the native RTL and reject the intended scratch
 changes with solver counterexamples. No generated or shipping RTL changed.
+
+## Candidate to reproduce: BITSYNC pending-flag priority
+
+The December 15 branch comparison found a candidate not yet present on the
+development branch: [fb57d783](https://github.com/Kanishk234/protocol-emulator-asic/commit/fb57d7835bc378d3525916524442de9ea82a9c47)
+suppresses a new stuffing decision while a flag or abort is pending. The
+side branch has six directed flag-boundary cases and scoped formal controls.
+The audit confirmed the source difference, not a fresh failing trace on
+`0657108`. Reproduce the failure and replay the isolated hunk on that source
+before marking it fixed. This is separate from the historical BITSYNC
+status-loss issue; do not count it as a new result for that older test.

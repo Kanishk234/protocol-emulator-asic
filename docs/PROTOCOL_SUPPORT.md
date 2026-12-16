@@ -1,6 +1,10 @@
 # Protocol verification evidence
 
-The current official main netlist from GDS run
+For development-branch UART buffering, optional RX staging, and optional I2C
+reply-fence tests, see [bounded digital correctness](reports/DATA_LOSS_CORRECTNESS_GATE.md).
+These do not change the supported scope of the historical routed artifact.
+
+The Phase 3 official main netlist from GDS run
 [47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170)
 passes the 22-case protocol suite in
 [47269784566](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784566)

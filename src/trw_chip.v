@@ -22,7 +22,8 @@
 
 module trw_chip #(
     // Experimental elaboration-only override, off in the delivered top.
-    parameter integer RX_EXTRA_SLOT_UNIT = -1
+    parameter integer RX_EXTRA_SLOT_UNIT = -1,
+    parameter integer RX_EVENT_FENCE_UNIT = -1
 ) (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
@@ -193,7 +194,8 @@ module trw_chip #(
             wire bitsync_next = (FULL != 0) && ((pcfg_we[u] && pcfg_waddr == 5'd0) ?
                 (rst_n && hwd[`TRW_PC_TXMODE_MSB:`TRW_PC_TXMODE_LSB] == `TRW_PCE_TXMODE_BITSYNC &&
                  hwd[`TRW_PC_RXMODE_MSB:`TRW_PC_RXMODE_LSB] == `TRW_PCE_RXMODE_BITSYNC) : bitsync_active);
-            trw_pin_unit #(.FULL (FULL), .USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1)) u_unit (
+            trw_pin_unit #(.FULL (FULL), .USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1),
+                           .RX_EVENT_TX_FENCE(u == RX_EVENT_FENCE_UNIT && u != RX_EXTRA_SLOT_UNIT)) u_unit (
                 .clk (clk), .rst_n (rst_n), .restart (restart), .live (live), .cfg (cfg), .idle_next(idle_next),
                 .carrier_active (carrier_active), .bitsync_active (bitsync_active), .bitsync_next(bitsync_next), .sample_delta (sample_delta), .pads (pads),
                 .tx_avail (avail[C_U+u]), .tx_tag (head[18*(C_U+u)+16 +: 2]), .tx_data (head[18*(C_U+u) +: 16]),

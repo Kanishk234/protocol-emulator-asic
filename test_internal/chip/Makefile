@@ -50,6 +50,17 @@ COMPILE_ARGS += -Ptb_chip.RX_EXTRA_SLOT_UNIT=$(RX_EXTRA_SLOT_UNIT)
 endif
 export RX_EXTRA_SLOT_UNIT
 endif
+ifneq ($(origin RX_EVENT_FENCE_UNIT),undefined)
+ifeq ($(GATES),yes)
+$(error RX_EVENT_FENCE_UNIT is RTL-only)
+endif
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GRX_EVENT_FENCE_UNIT=$(RX_EVENT_FENCE_UNIT)
+else
+COMPILE_ARGS += -Ptb_chip.RX_EVENT_FENCE_UNIT=$(RX_EVENT_FENCE_UNIT)
+endif
+export RX_EVENT_FENCE_UNIT
+endif
 COCOTB_TEST_MODULES ?= test_chip
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

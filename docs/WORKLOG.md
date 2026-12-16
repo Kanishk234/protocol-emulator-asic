@@ -2385,3 +2385,14 @@ review and passing results. Started the native RX proof suite on the isolated
 one-assignment candidate. The I2C SRAM induction experiment is still running.
 Automatic approval review rejected publishing the audit repair to main under
 AGENTS.md's Git rule despite explicit user authorization. Phase 4 stays 3/9.
+
+### Prepare RX fix for publication
+
+Applied the validated RX phase reset assignment to production RTL and included
+the existing pin reproducer in the default component suite. The production RX
+file matches the isolated candidate that passed 244 pin cases and the native
+RX proof with five deliberate fault controls. The previous physical manifest
+continues to identify the old qualified source. Publish the RX change alone
+as the hardware change for the next official GDS, then rebind affected proof
+and physical receipts only from fresh evidence. The SPI and I2C rate probes
+remain exploratory. Phase 4 stays 3/9.

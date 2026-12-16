@@ -2365,3 +2365,16 @@ correct native toolchain.
 - Separated command checks, exact recordings, distinct directed schedules and
   gap witnesses; native lockstep/structural, whole-chip, throughput and physical
   signoff are not represented as this stage's coverage.
+
+## 2026-12-15: P3 multicast reader contract regression
+
+At branch baseline `8fbb880`, retained best-effort taps for nonessential observers
+and the existing blocking compiler guard for required readers. No new queue or
+RTL/image-format change. With a deliberately stalled tap, the required reader
+still took the same 260 words, in order, on the same schedule as the no-tap case.
+The regression also checks counter saturation, same-edge sampling and overwrite,
+two readers sampling the same word, and the miss-versus-clear boundary.
+The channel suite including the required-delivery test passed 9/9 on Icarus
+and 9/9 on Verilator; compiler guard passed 6/6. An isolated mutation making
+a tap blocking failed at the first tap-delayed replacement. This is a local
+fabric verification, not a promise of end-to-end delivery or timing signoff.

@@ -48,6 +48,13 @@ endif
 export EXTRA_SLOT
 endif
 TOPLEVEL = tb_pin
+ifneq ($(origin RX_EVENT_TX_FENCE),undefined)
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GRX_EVENT_TX_FENCE=$(RX_EVENT_TX_FENCE)
+else
+COMPILE_ARGS += -Ptb_pin.RX_EVENT_TX_FENCE=$(RX_EVENT_TX_FENCE)
+endif
+endif
 COCOTB_TEST_MODULES ?= test_pin_tx,test_pin_rx,test_pin_full,test_pin_bs,test_pin_bs_frame,test_pin_bs_tx,test_pin_bs_b3
 export FULL
 COCOTB_RESULTS_FILE = results_full$(FULL)_frac$(FRAC).xml

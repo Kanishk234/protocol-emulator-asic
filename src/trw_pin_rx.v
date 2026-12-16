@@ -56,6 +56,7 @@ module trw_pin_rx #(
     input  wire        smp,
     // producer register
     input  wire        rx_free,
+    output wire        qualified_event,
     output wire        rx_load,
     output wire [1:0]  rx_tag,
     output wire [15:0] rx_data,
@@ -90,6 +91,7 @@ module trw_pin_rx #(
     wire qlv = (ev_qual == `TRW_PCE_EV_QUAL_1);
     wire qual_ok = !((ev_qual == `TRW_PCE_EV_QUAL_0) || qlv) || ((b_in == qlv) && !(b_rise || b_fall));
     wire ev = edge_ok && qual_ok;
+    assign qualified_event = ev;
 
     // ------------------------------------------------------------------ SHIFT_RX (P5, P15)
     localparam S_IDLE = 2'd0, S_START = 2'd1, S_SAMP = 2'd2, S_STOP = 2'd3;

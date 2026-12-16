@@ -14,7 +14,8 @@
 module tb_pin #(
     parameter FULL = 0,
     parameter FRAC = 8,
-    parameter EXTRA_SLOT = 0
+    parameter EXTRA_SLOT = 0,
+    parameter RX_EVENT_TX_FENCE = 0
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -141,10 +142,10 @@ module tb_pin #(
     wire bitsync_next = (FULL != 0) && ((we && waddr == 5'd0) ?
         (rst_n && wdata[`TRW_PC_TXMODE_MSB:`TRW_PC_TXMODE_LSB] == `TRW_PCE_TXMODE_BITSYNC &&
          wdata[`TRW_PC_RXMODE_MSB:`TRW_PC_RXMODE_LSB] == `TRW_PCE_RXMODE_BITSYNC) : bitsync_active);
-    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .USE_MERGED_LEVEL(1),
+    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .RX_EVENT_TX_FENCE(RX_EVENT_TX_FENCE), .USE_MERGED_LEVEL(1),
                   .USE_LEVEL_CACHE(1), .USE_BITSYNC_ACTIVE(1), .USE_SAMPLE_DELTA(1)) u_unit (
 `else
-    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC)) u_unit (
+    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .RX_EVENT_TX_FENCE(RX_EVENT_TX_FENCE)) u_unit (
 `endif
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live), .cfg (cfg), .pads (pads),
 `ifdef TRIPWIRE_MERGED_LEVEL

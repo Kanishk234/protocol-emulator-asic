@@ -2378,3 +2378,14 @@ The channel suite including the required-delivery test passed 9/9 on Icarus
 and 9/9 on Verilator; compiler guard passed 6/6. An isolated mutation making
 a tap blocking failed at the first tap-delayed replacement. This is a local
 fabric verification, not a promise of end-to-end delivery or timing signoff.
+
+## 2026-12-15: P6 experimental qualified-event TX fence
+
+The production default stays off. Added an opt-in one-unit linked RX event
+fence to cancel a pending linked DATA response at a qualified delimiter,
+drain old TX heads, and reopen only after an admitted delimiter and a
+complete later RX word. No new firmware, pad, or register bits. A direct
+pin test exercised a blocked delimiter and delayed stale reply; the legacy
+one-unit EEPROM recovered from the tested seven-bit address and write STOP
+cases with the fence enabled. See `docs/reports/P6_LINKED_RX_EVENT_TX_FENCE.md`
+for assumptions and remaining qualification, including upstream reply ordering.

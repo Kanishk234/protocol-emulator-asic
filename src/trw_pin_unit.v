@@ -26,6 +26,7 @@ module trw_pin_unit #(
     parameter USE_MERGED_LEVEL = 0,
     parameter USE_SAMPLE_DELTA = 0,
     parameter USE_BITSYNC_ACTIVE = 0,
+    parameter RX_EVENT_TX_FENCE = 0,  // opt-in linked RX boundary cancels pending linked DATA TX
     parameter FRAC = 8           // time fraction bits; 8 is the spec (16.8). FRAC < 8 is a measurement
                                  // variant only: it uses the top FRAC bits of the fraction fields
 ) (
@@ -129,6 +130,37 @@ module trw_pin_unit #(
     wire b_rise = b_in && !b_prev;
     wire b_fall = !b_in && b_prev;
 
+    wire qualified_event, load_h;
+    wire [1:0] tag_h;
+    wire tx_fence;
+    generate if (RX_EVENT_TX_FENCE != 0) begin : g_linked_event_fence
+        // A delimiter cancels on the qualified pad edge, even if the RX
+        // producer is occupied. Reopen only after a delivered delimiter
+        // and a subsequent published complete word; drain stale TX heads
+        // without consuming them in the shifter while fenced.
+        wire enabled = ev_reset && (rxmode == `TRW_PCE_RXMODE_LINKED_RX) &&
+                       (txmode == `TRW_PCE_TXMODE_SHIFT) &&
+                       ((tx_edge == `TRW_PCE_TX_EDGE_RISE) || (tx_edge == `TRW_PCE_TX_EDGE_FALL)) &&
+                       ((ev_qual == `TRW_PCE_EV_QUAL_0) || (ev_qual == `TRW_PCE_EV_QUAL_1));
+        wire boundary = live && enabled && qualified_event;
+        reg fenced, delivered;
+        always @(posedge clk) begin
+            if (!rst_n || restart || !live || !enabled) begin
+                fenced <= 1'b0;
+                delivered <= 1'b0;
+            end else if (boundary) begin
+                fenced <= 1'b1;
+                delivered <= load_h;
+            end else if (fenced && delivered && load_h && tag_h == `TRW_TAG_DATA) begin
+                fenced <= 1'b0;
+                delivered <= 1'b0;
+            end
+        end
+        assign tx_fence = live && enabled && (boundary || fenced);
+    end else begin : g_no_linked_event_fence
+        assign tx_fence = 1'b0;
+    end endgenerate
+
     // ------------------------------------------------------------------ TX half
     wire lvl_t, lvl_t_next, lvl_b_next, oe, echo_t, rxset, smp, late_t, take_t;
     wire [4:0] rxset_n;
@@ -139,8 +171,8 @@ module trw_pin_unit #(
         .sym0_t1 (sym0_t1), .sym0_first (sym0_first), .sym0_t2 (sym0_t2),
         .sym1_t1 (sym1_t1), .sym1_first (sym1_first), .sym1_t2 (sym1_t2), .carrier (carrier),
         .carrier_active (carrier_active),
-        .a_in (a_in), .b_rise (b_rise), .b_fall (b_fall), .sel (sel), .sel_fall (sel_fall),
-        .tx_avail (tx_avail && !bs_on), .tx_tag (tx_tag), .tx_data (tx_data), .tx_take (take_t),
+        .a_in (a_in), .b_rise (b_rise), .b_fall (b_fall), .sel (sel), .sel_fall (sel_fall || tx_fence),
+        .tx_avail (tx_avail && !bs_on && !tx_fence), .tx_tag (tx_tag), .tx_data (tx_data), .tx_take (take_t),
         .lvl (lvl_t), .lvl_next(lvl_t_next), .oe (oe), .echo (echo_t),
         .rxset (rxset), .rxset_n (rxset_n), .smp (smp), .late_set (late_t)
     );
@@ -165,8 +197,7 @@ module trw_pin_unit #(
     wire echo = bs_on ? 1'b0 : echo_t;
 
     // ------------------------------------------------------------------ RX half
-    wire ovr_set, load_h, ovr_h;
-    wire [1:0]  tag_h;
+    wire ovr_set, ovr_h;
     wire [15:0] data_h;
     trw_pin_rx #(.FRAC (FRAC)) u_rx (
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live),
@@ -177,7 +208,7 @@ module trw_pin_unit #(
         .a_in (a_in), .a_prev (a_prev), .b_in (b_in), .b_rise (b_rise), .b_fall (b_fall), .c_in (c_in), .c_prev (c_prev),
         .sel (sel),
         .echo (echo), .rxset (rxset), .rxset_n (rxset_n), .smp (smp),
-        .rx_free (rx_free), .rx_load (load_h), .rx_tag (tag_h), .rx_data (data_h), .ovr_set (ovr_h)
+        .qualified_event (qualified_event), .rx_free (rx_free), .rx_load (load_h), .rx_tag (tag_h), .rx_data (data_h), .ovr_set (ovr_h)
     );
 
     // ------------------------------------------------------------------ BITSYNC engine (FULL)
@@ -220,7 +251,7 @@ module trw_pin_unit #(
     assign ovr_set = ovr_h || ovr_b;
 
     // In BITSYNC the engine takes every token (RX commands at once, TX tokens into its queue)
-    assign tx_take  = bs_on ? take_b : take_t;
+    assign tx_take  = bs_on ? take_b : (take_t || (tx_fence && tx_avail));
     wire   late_set = late_t || late_b;
 
     // ------------------------------------------------------------------ pins out (§7.1, P15, P29)
@@ -257,5 +288,5 @@ module trw_pin_unit #(
     localparam HAS_OPT = FULL;
     /* verilator lint_on UNUSEDPARAM */
     // Alternate output implementation remains available to parameterized proofs.
-    wire _unused = &{1'b0, cfg, bs_idle, bs_frame, bs_bnd, bs_smp, lvl_t, lvl_b, se0};
+    wire _unused = &{1'b0, cfg, bs_idle, bs_frame, bs_bnd, bs_smp, lvl_t, lvl_b, se0, qualified_event};
 endmodule

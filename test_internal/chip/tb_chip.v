@@ -3,7 +3,7 @@
 `default_nettype none
 `timescale 1ns / 1ps
 
-module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1) (
+module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1, RX_EVENT_FENCE_UNIT = -1) (
     input  wire       clk,
     input  wire       rst_n,
     input  wire       ena,
@@ -17,7 +17,7 @@ module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1) (
 );
     assign ui_in = {ui_drv[7:1], loop0 ? uo_out[0] : ui_drv[0]};
 
-    trw_chip #(.RX_EXTRA_SLOT_UNIT (RX_EXTRA_SLOT_UNIT)) u_chip (
+    trw_chip #(.RX_EXTRA_SLOT_UNIT (RX_EXTRA_SLOT_UNIT), .RX_EVENT_FENCE_UNIT (RX_EVENT_FENCE_UNIT)) u_chip (
         .ui_in (ui_in), .uo_out (uo_out), .uio_in (uio_in), .uio_out (uio_out), .uio_oe (uio_oe),
         .ena (ena), .clk (clk), .rst_n (rst_n)
     );

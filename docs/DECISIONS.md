@@ -2351,3 +2351,24 @@ tests pass 19/19 each and whole-design Verilator lint passes. The official
 target. The direct predicate is only a candidate until the unchanged official
 GDS workflow measures it on the exact revision. No signoff gate or claim is
 changed.
+
+## Experimental P6 candidate — qualified-event linked TX fence (December 15, 2026)
+
+**General need:** stop a stale DATA reply from driving the wire after a
+clock-qualified receive delimiter, without a dedicated protocol block or
+another select pin unit. Keep the standard pin contract and build unchanged.
+
+**Provisional decision:** an elaboration-time, default-off selector fences
+linked DATA TX after a raw qualified event. Fence release requires an
+admitted delimiter then a completed subsequent RX word. While fenced, the
+existing linked cancel holds TX idle and discards the TX port's obsolete
+heads. This is not a transaction-id scheme: workloads with later stale
+upstream replies, independently scheduled TX control actions, or a driven
+custom idle are outside the qualified use. Same-unit extra RX staging and
+this fence are exclusive; staging wins if both selectors designate the unit.
+See [candidate contract](reports/P6_LINKED_RX_EVENT_TX_FENCE.md).
+
+**Evidence and cost:** pad-level directed tests, matched default controls,
+and a lost-delimiter mutation. The experiment adds two state bits on the
+selected pin, no ISA/image or pin-map change. No physical timing, production
+enablement, or signoff gate is implied.

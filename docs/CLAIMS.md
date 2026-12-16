@@ -978,3 +978,13 @@ actual design FAIL/VCD controls. It checks fourteen real SRAM returns and
 drained idle on source revision27d8e23b. Its unbounded induction timed out at
 1800s with no PASS or counterexample, so this remains bounded evidence and does
 not establish full I2C/L5b.
+
+December 13 — [Cold read admission](reports/phase4_i2c_admission_49174635414.json)
+passed symbolic k-induction in 49174635414 through the second command's
+TX, framing, pad and SRAM entry conditions. [336 reset simulations](reports/phase4_i2c_pause_replay.json)
+also reached STOP and drained idle with one inserted pause per trace.
+The second-byte suffix remains unproved for arbitrary pauses.
+
+December 16 — [RTL matrix review](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md)
+records within-byte 1 MHz arbitration on experimental firmware and extended
+781.25 kHz SPI reads. These finite tests leave qualified limits unchanged.

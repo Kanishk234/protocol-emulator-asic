@@ -20,7 +20,7 @@ records within each block.
 | Full pin unit | 61 | All 11 TX commands, four RX modes, both linked edges and all four event bins |
 | SRAM rotation | 1 | All eight native requester masks and each rotation slot |
 
-The other 52 jobs include SPI modes, UART parity/rates, default firmware,
+The workflow finished successfully. The other 52 jobs include SPI modes, UART parity/rates, default firmware,
 I2C arbitration and timing, reset and host cases, and further lane, pin and
 chip cases. The [protocol audit](PHASE4_PROTOCOL_MATRIX_AUDIT.md) still lists
 1 MHz I2C controller arbitration and native SPI target maximum SCK as open.

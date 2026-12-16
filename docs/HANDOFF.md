@@ -1,16 +1,24 @@
-# TRIPWIRE handoff — December13 UTC, current checkpoint
+# TRIPWIRE handoff — December 16 UTC
 
 ## Current state
-New cloud checks exercise two wrong cold-read expectations (entry address
-and TX value) and the original four longer SPI reads at half-period 32.
-Fast-loss replay is run 49175830543. Review actual assertion locations
-and VCDs before accepting the controls.
 
-The fast loss fixture passed all eight model cases with 50-clock data
-intervals. Native replay is pending. SPI run 49174635547 passed both RTL
-simulators at 781.25 kHz for the short read pair. See the
-[matrix audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md).
+Phase 4 is 3/9 on `fix/bs-flag-current`. All nine workflows on c1b30606
+passed. Check CI separately for the checkpoint containing this update.
+The qualified hardware and physical configuration are unchanged.
 
+[Cold read admission](reports/PHASE4_PROOF_GATE_MAP.md) passed induction
+in 49174635414 and both wrong expectations produced the intended assertion
+failures in 49175969079. All 336 single-pause simulations reached drained
+idle. Next prove the second byte, NACK and STOP for arbitrary pauses.
+Keep the other L5b obligations and compiler comparison open.
+
+The [matrix audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md) records the
+fast arbitration and longer SPI RTL passes. Functional runs 49139185949
+and 49163258475 finished successfully. Artifact review remains partial.
+Seven full-pin and 1,259 chip toggle directions remain unresolved.
+Finish proof and coverage before selecting a freeze revision.
+
+## Earlier checkpoints through December 13
 
 The reset extension in 49174635363 passed both simulators. Two additional
 falling directions leave seven full-pin gaps. See the

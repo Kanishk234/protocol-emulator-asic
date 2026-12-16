@@ -2,16 +2,15 @@
 
 ## Latest checkpoint
 
-Phase 4 remains **3/9**. Both all-history Z3 jobs reached their two-hour
-limit. The native I2C second-byte admission follow-up is queued after the
-initial experiment passed its cover and base case but failed induction.
-The revised check separates SRAM rotation from TX command admission.
+Phase 4 remains **3/9**. Cold read admission passed induction and both
+negative controls. The 336 single-pause replays reached STOP. The earlier
+two-hour transaction proofs remain inconclusive for arbitrary pauses.
 [Proof status and receipts](PHASE4_PROOF_GATE_MAP.md)
 
 Eight functional matrix jobs have independently reviewed artifacts.
 The 128 passing executions exercise lane, channel, full-pin and SRAM
-rotation bins across two simulators. The other 52 jobs were queued at the
-latest check. Full-pin toggle review has 9 unresolved BITSYNC status
+rotation bins across two simulators. The full workflow passed.
+Full-pin toggle review has 7 unresolved BITSYNC status
 directions, and chip review has 1,259 unresolved directions. The wider
 protocol matrix, L5b and freeze selection remain open.
 [Coverage review](PHASE4_FUNCTIONAL_COVERAGE.md)

@@ -1,4 +1,4 @@
-# Phase4 proof-gate work map — December12
+# Phase4 proof-gate work map — December 16
 
 Phase4 remains3/9. L5b is the only OPEN exit gate dedicated to program proofs.
 F-SCHED-3/F-ISO-1 is a separate formal exit gate already checked off. Formal
@@ -36,14 +36,28 @@ The [read receipt](phase4_i2c_history_read_timeout_49151975600.json) and
 [write receipt](phase4_i2c_history_write_timeout_49151975600.json) record the
 controlled timeouts.
 
-For cold read, start at the accepted native admission of the second
-`70FF` command. Extend that boundary to establish the actual TX pending
-or active state, pad ownership and framing, memory-lane state and any
-outstanding SRAM operations. The admission proof alone does not establish
-those facts. Use the resulting guarantees to prove the second byte and
-NACK, then connect NACK consumption to native STOP delivery and drained
-idle. Keep the existing protocol premises. Check each fact required by the
-suffix against the prefix before using it in a reduced proof.
+The [cold admission review](phase4_i2c_admission_49174635414.json) rebuilt
+the symbolic proof, fixed cover and 260-clock diagnostic from run 49174635414.
+The 32-step k-induction passed for the native TX, framing, owner and SRAM
+conditions at the second command. Slot 1 issues the entry read, slot 2
+returns 299 and slots 3 and 0 point at RPC 299. The witness reached cover
+at step 214. L1 took ACK at observer clock 198, L0 took the reply at 200
+and TX took 70FF at 202. [Run 49175969079](phase4_dec16_checks.json) matched the native source
+hash and produced FAIL with a VCD at each deliberately wrong expectation,
+TX at line 1349 and SRAM entry at line 1343. These controls change expected
+values only.
+
+[Single-pause replay](phase4_i2c_pause_replay.json) reached second NACK,
+STOP delivery and drained idle with 14 SRAM requests in 336 Icarus cases.
+Each case stretched one of phases 0 through 20 by 1, 2, 3 or 16 clocks,
+for each of four initial rotations. The read address was A1 and both bytes
+were FF. The harness truncates boot minus four to three host-select bits.
+Both register writes are enabled only for boot 4 through 7, where the
+selection fits. No RTL change was needed.
+
+Next prove the suffix with arbitrary pauses through NACK and STOP. Check
+every state dependency against the admission guarantees before using it.
+The reset simulations do not establish arbitrary-pause induction.
 
 ### BITSYNC status-event coverage probe (candidate only)
 

@@ -138,8 +138,7 @@ All eight model cases passed on 7c75db9e with the fixture overlay. All 28
 complete pre-loss intervals and both seven-interval retry data groups per
 case measured 50 clocks. Loss on bit zero provides no full interval. The
 other four retry intervals measured 58, 50, 60 and 56 clocks in order.
-Unit flags remained clear at the final check. Native and qualified evidence
-remain open. This excludes stretching and general clock synchronization.
+Unit flags remained clear at the final check. Native results follow below. Qualified replay remains open. This excludes stretching and general clock synchronization.
 
 ### SPI flash target at 781.25 kHz
 
@@ -148,3 +147,17 @@ Verilator on 7c75db9e at 32 clocks per half-period. Each of four delays
 exercised READ and FAST_READ from 0xFE for four bytes each. The observed
 setup lower bounds were 19, 20, 21 and 22 clocks on both simulators.
 This finite RTL result leaves the exact maximum and gate replay open.
+
+### December 16 RTL review
+
+[Results and hashes](phase4_dec16_checks.json) cover both simulators.
+Run 49175830543 passed all eight loss positions and the matrix check on
+each simulator. Each measured 28 pre-loss periods of 50 clocks and two
+seven-period groups at 50 clocks on every retry. The remaining intervals
+were 58, 976–979, 58–59 and 457–458 clocks. This demonstrates 1 MHz within
+data bytes on the experimental fixture. It does not demonstrate sustained
+1 MHz throughput or qualified netlist operation.
+
+Run 49175968963 passed the short and long SPI reads on both simulators.
+Each long case transferred 384 data bits in four reads. Setup lower bounds
+were 19–22 clocks across four delays. Exact maximum SCK remains open.

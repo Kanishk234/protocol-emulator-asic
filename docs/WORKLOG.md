@@ -4435,3 +4435,18 @@ cold read admission. Source generation identified the intended SRAM and TX
 assertions at lines 1343 and 1349. Extended SPI half-period 32 with four
 12-byte reads per starting delay. Preparation and repo audit passed.
 Cloud results pending including fast loss 49175830543. No gate changed.
+
+December 13 UTC — Rebuilt all three admission tasks from 49174635414,
+verified saved configurations and source snapshots, and decoded the cover.
+Added 336 native pause replays through NACK and STOP, all passing. The
+13 focused next-command and second-read helper tests passed. No gate
+changed. Next verify controls 49175969079 and compose the arbitrary-pause
+suffix using the reviewed SRAM rotation conditions.
+
+December 16 UTC — Verified all nine workflows on c1b30606 passed. Reviewed
+both assertion failures and VCD hashes in 49175969079 against the admission
+source. Checked 49175830543 and 49175968963 XML and timing evidence on both
+simulators. Functional runs 49139185949 and 49163258475 succeeded, with
+partial artifact review. Updated the handoff, proof map, claims, phase
+summary, matrix and readiness reports. No boxes changed (3/9). Next prove
+the arbitrary-pause cold read through STOP and finish coverage review.

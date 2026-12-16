@@ -6,18 +6,17 @@ timing, and gate-level replay evidence. Freeze selection remains open.
 
 The first eight functional matrix jobs were independently reviewed. Lane,
 channel, full-pin and SRAM rotation account for 128 passing Icarus and
-Verilator test executions. Another 52 jobs were queued at the last check.
+Verilator test executions. All 60 jobs finished successfully in run 49163258475.
 The line result remains 987/990 (99.70%). The toggle review has 7 unresolved
 full-pin and 1,259 chip directions. All lean component directions have been
 accounted for. The wider protocol matrix remains open.
 [Coverage review](../reports/PHASE4_FUNCTIONAL_COVERAGE.md)
 
-Both full I2C transaction-history jobs hit the two-hour limit. The first
-second-byte admission experiment reached its cover and passed the 32-clock
-base case, but failed induction. The follow-up tracks SRAM scheduling
-separately from TX admission and is queued. Existing bounded I2C evidence
-and the accepted conditional UART and SPI proofs retain their recorded
-scope. The L5b program-proof gate remains open.
+The cold I2C second-command handoff passed induction and both negative
+controls. All 336 single-pause simulations reached STOP and drained idle.
+Both RTL simulators passed fast arbitration and extended SPI reads.
+The two-hour transaction runs remain inconclusive for arbitrary pauses.
+L5b and coverage remain open.
 [Proof map](../reports/PHASE4_PROOF_GATE_MAP.md)
 
 The checkpoints below retain their historical source and date scope.

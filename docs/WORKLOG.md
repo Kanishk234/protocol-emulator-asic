@@ -2336,3 +2336,52 @@ checklist box ticked; Phase 4 remains 3/9.
 Next: after publication, confirm remote repo-audit passes on the new revision;
 then resume the I2C 9-clock window/compiler composition (L5b) and the remaining
 chip/full/lean/lane coverage review.
+
+## December 16 — Review pulled Phase 4 checkpoint
+
+Reviewed clean main at 8d2a95c3. It includes the qualification manifest and
+UART/SPI compiler reconciliation. Formal 48709872398, phase4-functional
+48709872435, unit 48709872457, lint 48709872416, docs 48709872459 and latest
+listed nightly 49865289284 passed on that revision. Repo-audit 48709872349
+failed on the same revision. The job log could not be retrieved during this
+review, so the cause remains unconfirmed.
+
+Phase 4 remains 3/9. The open engineering work is I2C L5b composition and
+coverage closure. The documented concurrent RX event-reset/sample bug
+still has an isolated candidate and must be resolved before freeze.
+Next: inspect the current repo-audit failure, verify candidate RX adoption
+status, and finish affected regression and coverage on the intended freeze
+source. No checklist item changed.
+
+## December 16 — Repair repo-audit receipt and validate the RX candidate
+
+The repository audit step in run 48709872349 passed. Its helper suite failed
+because the lean-state proof receipt still bound the previous TX RTL. Reran the
+native FULL=0 proof on current source. Unbounded safety and reachability passed,
+and all three deliberate fault controls failed as expected with witnesses.
+Replaced the receipt with the actual generated result. Local repository audit
+and all 694 CI helper tests passed with the immutable historical Git checkout.
+
+Applied the proposed RX repair to an isolated copy of current source under
+build/rx-current-candidate. The RX reproducer and broader pin suite passed
+61/61 each for full and lean configurations on Icarus and Verilator. The
+qualified source and its manifest remain intact pending candidate promotion.
+The existing native I2C read logic induction experiment was started on
+qualified source, with a 900 second budget. Its result is research evidence
+and cannot by itself close L5b.
+
+Phase 4 remains 3/9. Remote confirmation of the audit repair, RX promotion and
+physical qualification, I2C composition, and final coverage remain open.
+The rate-matrix audit still identifies 1 MHz arbitration and native SPI flash
+maximum-rate evidence as outstanding.
+
+### Parallel rate and RX probes
+
+Started isolated native Icarus probes in build/phase4-rate-probes using the
+existing independent wire checks. The I2C probe uses PERIOD=50 for all eight
+arbitration loss positions. The SPI flash probe uses 32, 36, 40, 45 and 50
+clocks per SCK half period. These are exploratory settings pending waveform
+review and passing results. Started the native RX proof suite on the isolated
+one-assignment candidate. The I2C SRAM induction experiment is still running.
+Automatic approval review rejected publishing the audit repair to main under
+AGENTS.md's Git rule despite explicit user authorization. Phase 4 stays 3/9.

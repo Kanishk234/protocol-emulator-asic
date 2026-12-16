@@ -20,7 +20,10 @@
 `default_nettype none
 `include "trw_defs.vh"
 
-module trw_chip (
+module trw_chip #(
+    // Experimental elaboration-only override, off in the delivered top.
+    parameter integer RX_EXTRA_SLOT_UNIT = -1
+) (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
     input  wire [7:0] uio_in,
@@ -199,7 +202,7 @@ module trw_chip (
                 .a_out (a_out[u]), .a_oe (a_oe[u]), .n_out (n_out[u]), .n_oe (n_oe[u]),
                 .late (late[u]), .overrun (overrun[u]), .clr_late (clr_late[u]), .clr_overrun (clr_overrun[u])
             );
-            trw_chan_prod u_prod (
+            trw_chan_prod #(.EXTRA_SLOT(u == RX_EXTRA_SLOT_UNIT)) u_prod (
                 .clk (clk), .rst_n (rst_n), .load_req (rx_load), .tok_in ({rx_tag, rx_data}),
                 .all_taken (all_taken[u]), .free (rx_free), .load (p_load[u]), .valid (p_valid[u]),
                 .seq (p_seq[u]), .tok (p_tok[18*u +: 18])

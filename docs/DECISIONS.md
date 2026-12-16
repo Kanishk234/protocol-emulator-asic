@@ -2351,3 +2351,18 @@ tests pass 19/19 each and whole-design Verilator lint passes. The official
 target. The direct predicate is only a candidate until the unchanged official
 GDS workflow measures it on the exact revision. No signoff gate or claim is
 changed.
+
+## D-212 — Use a banked C pad selector for the next official timing trial
+
+The RX-fixed official run 49878763989 fails slow setup at −0.398677 ns.
+Both failures pass through U0 pad feedback to fabric sequence registers.
+Bank the C input mux into three eight-bit groups selected by the high
+index bits, with the final bit selected by the low bits. This applies
+to arbitrary live configuration and preserves unattached C behavior,
+edge history, A/B input selection and cycle timing.
+
+Yosys proves interface equivalence. Generic pin input mapping drops
+from 178 to 169 cells and from 12 to 11 levels. The pad-13-to-select
+probe also drops one level. Full and lean Icarus suites pass 62/62
+each. This is the sole physical input change for the next trial.
+Qualification requires the unchanged official flow and all signoff gates.

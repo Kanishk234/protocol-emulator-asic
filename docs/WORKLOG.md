@@ -2412,3 +2412,21 @@ The final runner passed all six lanes on Icarus and Verilator (26/26 each,
 no skips); a deliberate selector mismatch produced a test failure. The local
 patches are ready for grouped publication on `tripwire-aditya`. The GitHub
 run remains to be checked after publication.
+
+## 2026-12-15: Verify bounded communication correctness
+
+Verified publication of the first green hosted current-digital simulator
+matrix on 51b77d3. Kept production RTL and selectors unchanged. Added an
+opt-in rolling-UART correctness regression and documented how to use the
+existing host setting without changing its API. The paired baseline and
+overload controls continue to report real loss, not a failed expected-result
+check. Also replayed the P2/U1 and P6/U0 options together on the published
+source; scope and deployment limits are in
+[the correctness report](reports/DATA_LOSS_CORRECTNESS_GATE.md).
+No physical-signoff or phase exit boxes ticked.
+
+Final exact-code UART regression: 2/2 in each simulator, with six matched
+arms, including both loss controls and the 1,024-word fixed-48 pass. The
+P2/U1 plus P6/U0 elaboration passed 3/3 in each simulator, with identical
+protocol traces. Scope is directed digital correctness; no limits were
+relaxed to obtain the pass.

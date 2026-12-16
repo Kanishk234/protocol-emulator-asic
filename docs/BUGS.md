@@ -1084,3 +1084,14 @@ wrong-reset and length17 controls produce actual FAIL/VCD. Broader native pin
 regression and independent Verilator validation are in progress. Adoption would
 change a physical source and requires affected verification, source-bound
 evidence and fresh physical qualification; the old GDS is not a fixed netlist.
+
+### P2 follow-up: stale producer mutation anchors in current formal checks
+
+After the opt-in RX waiting slot added a tail assignment, two scoped formal
+runners matched `tok <= tok_in` as a substring of both the default producer
+assignment and the optional tail assignment. The channel corruption control
+and two pin-RX producer controls could halt at mutation preparation, before
+testing the deliberately corrupted copy. The current checks identify the
+default load arm by context. The channel blocking safety/order proof and the
+pin-RX safety proof accept the native RTL and reject the intended scratch
+changes with solver counterexamples. No generated or shipping RTL changed.

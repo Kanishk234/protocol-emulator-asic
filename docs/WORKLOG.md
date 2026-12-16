@@ -2389,3 +2389,26 @@ pin test exercised a blocked delimiter and delayed stale reply; the legacy
 one-unit EEPROM recovered from the tested seven-bit address and write STOP
 cases with the fence enabled. See `docs/reports/P6_LINKED_RX_EVENT_TX_FENCE.md`
 for assumptions and remaining qualification, including upstream reply ordering.
+
+## 2026-12-15: Separate current digital CI from frozen qualification
+
+Added a branch-specific workflow for directed current-commit RTL simulation on
+Icarus and Verilator: default and P1 rolling UART, P2 waiting slot off/on, P3
+reader delivery, and P6 event fence off/on plus the lost-delimiter case. It
+reports each case and preserves logs and receipts. The channel and pin-RX
+formal controls now select the default producer without matching its optional
+tail. No shipping RTL, proof property, template job, manifest or historical
+evidence was updated. See [current digital CI](reports/CURRENT_DIGITAL_CI.md)
+for scope and instructions.
+
+The first three native formal harnesses (channels, RX and pin unit) passed
+15 scoped proof/cover tasks and produced actual solver counterexamples for all
+15 deliberate faults. The runner's 13 result-check tests passed. The older
+physical-input audit and cold I²C proof guard still reject drift on this
+branch; a fresh qualification run, not a digest update, is needed if adopting
+new evidence. No phase exit boxes ticked.
+
+The final runner passed all six lanes on Icarus and Verilator (26/26 each,
+no skips); a deliberate selector mismatch produced a test failure. The local
+patches are ready for grouped publication on `tripwire-aditya`. The GitHub
+run remains to be checked after publication.

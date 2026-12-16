@@ -321,12 +321,17 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
 | `fpga_basys3` or local Vivado script (ours, D-022) | Full-design Artix-7 bitstream, timing met | Manual / phase 3 |
 | `lint` (ours) | L0 checks, generated-file freshness | Every push |
 | `unit` (ours) | L1 + L2 short seeds + L4 + L6 under Verilator; the same suites under Icarus (L-XSIM); `SIM_ASSERT` on | Every push |
+| [Current digital regression](../reports/CURRENT_DIGITAL_CI.md) (ours) | Directed default-build smoke and P1/P2/P3/P6 regressions under Icarus and Verilator, with per-case receipts on the checked-out commit | Push to `tripwire-aditya` |
 | `formal` (ours) | Native L5 proofs, covers and fault controls; conditional default UART acceptance and scoped protocol composition; full L5b gate remains open | Push or manual |
 | `phase4-functional` (ours) | Runtime lane/channel/pin/rotation bins and additional firmware matrices under both RTL simulators; model and independent decoder checks where required | Push or manual |
 | `hardcaml` (ours) | L9: Hardcaml expect tests and the OCaml-model lockstep | Push to `src/`, `spec/` or `hardcaml/` |
 | `nightly` (ours) | Long L2 lockstep, L4-IMP sweeps, L7 mutation | Scheduled |
 
 The template's own jobs are never edited, apart from the `gds` trigger paths. Our workflows are added as separate files.
+
+Current-commit digital results do not replace the frozen verification kit,
+qualified physical input audit, or source-bound proof evidence. Those results
+apply to the inputs named by their own receipts.
 
 ---
 

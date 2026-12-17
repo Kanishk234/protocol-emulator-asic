@@ -55,7 +55,15 @@ else
 COMPILE_ARGS += -Ptb_pin.RX_EVENT_TX_FENCE=$(RX_EVENT_TX_FENCE)
 endif
 endif
-COCOTB_TEST_MODULES ?= test_pin_tx,test_pin_rx,test_pin_full,test_pin_bs,test_pin_bs_frame,test_pin_bs_tx,test_pin_bs_b3
+DEFAULT_PIN_TEST_MODULES = test_pin_tx,test_pin_rx,test_pin_full,test_pin_bs,test_pin_bs_frame,test_pin_bs_tx,test_pin_bs_b3
+ifeq ($(FULL),1)
+DEFAULT_PIN_TEST_MODULES += test_pin_bs_flag_priority
+endif
+# Cocotb requires a comma-separated list; keep explicit caller selectors intact.
+comma := ,
+empty :=
+space := $(empty) $(empty)
+COCOTB_TEST_MODULES ?= $(subst $(space),$(comma),$(strip $(DEFAULT_PIN_TEST_MODULES)))
 export FULL
 COCOTB_RESULTS_FILE = results_full$(FULL)_frac$(FRAC).xml
 

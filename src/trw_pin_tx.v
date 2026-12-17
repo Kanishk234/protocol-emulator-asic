@@ -286,12 +286,14 @@ module trw_pin_tx #(
     wire pb1    = m_pulse && fire && !pl_ph && (rem != 5'd0);          // PULSE: a bit starts, SYMb_FIRST
     wire pb2    = m_pulse && fire && pl_ph;                            // PULSE: its second level
     wire pb_end = m_pulse && fire && !pl_ph && (rem == 5'd0);          // PULSE: return to IDLE
-    wire d_hi   = s_bit || lk_bit || k_hi || pb1 || pb2;
-    wire d_hi_v = (s_bit || lk_bit) ? bit_o : pb1 ? pl_first : pb2 ? !pl_first : (ph ? !idle : idle);
+    wire lk_join = !lk_abort && lk_edge && lk_ret && tk && h_lk;
+    wire lk_join_bit = pay[order ? lenm1 : 4'd0];
+    wire d_hi   = lk_join || s_bit || lk_bit || k_hi || pb1 || pb2;
+    wire d_hi_v = lk_join ? lk_join_bit : (s_bit || lk_bit) ? bit_o : pb1 ? pl_first : pb2 ? !pl_first : (ph ? !idle : idle);
     wire d_lo   = s_end || lk_idle || k_rel || pb_end;
     wire [0:0] nlvx = d_hi ? (d_hi_v ^ idle) : due_lvl_v ? (due_lvl ^ idle) : d_lo ? 1'b0 : lvx;
     // P13/P40: a PULSE bit taints like a shifted one
-    wire       necho = d_hi ? (s_bit || lk_bit || pb1 || pb2) : (due_lvl_v || d_lo) ? 1'b0 : echo;
+    wire       necho = d_hi ? (lk_join || s_bit || lk_bit || pb1 || pb2) : (due_lvl_v || d_lo) ? 1'b0 : echo;
 
     // ------------------------------------------------------------------ next cursor
     reg [15:0] qn;
@@ -379,14 +381,14 @@ module trw_pin_tx #(
             // payload of a new shift (loaded at the take; it starts when due)
             if (tk && (h_shift || h_lk)) begin
                 sreg <= pay;
-                bi   <= order ? lenm1 : 4'd0;
+                bi   <= lk_join ? (order ? lenm1 - 4'd1 : 4'd1) : (order ? lenm1 : 4'd0);
             end else if (s_bit || lk_bit || pb2) begin      // PULSE: after the bit's second level
                 bi <= bi_nx;
             end
 
             // bits to drive
             if (tk && (h_shift || h_lk))
-                rem <= {1'b0, lenm1} + 5'd1;
+                rem <= lk_join ? {1'b0, lenm1} : ({1'b0, lenm1} + 5'd1);
             else if (lk_abort)
                 rem <= 5'd0;
             else if (s_bit || lk_bit || pb2)
@@ -431,7 +433,9 @@ module trw_pin_tx #(
                 lk_pre <= 1'b0;
             end else begin
                 lk_pre <= tk && h_lk && tx_preload && (rem == 5'd0) && !lk_ret;
-                if (lk_bit && (rem == 5'd1))
+                if (lk_join)
+                    lk_ret <= (lenm1 == 4'd0);
+                else if (lk_bit && (rem == 5'd1))
                     lk_ret <= 1'b1;
                 else if (lk_idle || (lk_edge && !lk_pre && (rem != 5'd0)))
                     lk_ret <= 1'b0;

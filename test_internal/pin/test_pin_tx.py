@@ -259,6 +259,26 @@ async def test_linked_preload_and_join(dut):
 
 
 @cocotb.test()
+@cocotb.parametrize(width=list(range(1, 17)), order=[0, 1])
+async def test_linked_word_taken_on_tail_edge(dut, width, order):
+    """P6/P9: a word taken on the old tail edge must drive its first bit there."""
+    tb = PinTb(dut)
+    await tb.start(encode(txmode=SHIFT, idle=1, order=order, tx_lentok=1,
+                          tx_preload=1, pin_a=UO0, pin_b=UI1,
+                          tx_edge=enum("tx_edge", "fall")), pads=0xFFFFFD)
+    falls = sck_falls(tb, UI1, 20, width + 2)
+    tb.send((DATA, 0x1003), at=5)
+    payload = 0x5AA & ((1 << min(width - 1, 12)) - 1) & ~1
+    tb.send((DATA, ((width - 1) << 12) | payload), at=falls[1])
+    await tb.until(falls[-1] + 5)
+    assert [t[0] for t in tb.takes] == [5, falls[1]]
+    bits = [(payload >> (width - 1 - i if order else i)) & 1
+            for i in range(width)]
+    actions = list(zip(falls[1:], bits + [1]))
+    check_wave(tb, UO0, waveform(actions, 1, 2, tb.n))
+
+
+@cocotb.test()
 async def test_linked_select_abort_and_c_oe(dut):
     """Pin C (P15): C_OE gates the output one clock after the synchronised change; deselect aborts
     a linked shift (pin A back to IDLE at that clock's edge); a preload made while deselected waits."""

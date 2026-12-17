@@ -1084,3 +1084,22 @@ wrong-reset and length17 controls produce actual FAIL/VCD. Broader native pin
 regression and independent Verilator validation are in progress. Adoption would
 change a physical source and requires affected verification, source-bound
 evidence and fresh physical qualification; the old GDS is not a fixed netlist.
+
+### Linked TX loses the byte boundary edge on simultaneous acceptance
+
+The native SPI flash READ probe at half period 40 reproduces a linked TX
+handoff failure at the second data byte. The synchronized falling edge
+and take of 0x705C coincide with rem=0 and lk_ret=1. The old shift takes
+its return-to-idle path, while the new shift loads eight bits without
+preloading or emitting the first bit. The subsequent controller sample
+still sees one rather than the expected zero. P6/P9 require the next
+word's first bit to replace the pending return to idle on that edge.
+The 36-clock passing control takes the next word after the tail edge
+and preloads normally. The correct byte reached the pin unit on both
+runs, ruling out the SRAM payload for this failure.
+
+An isolated candidate drives the accepted word directly at the coincident
+edge and advances the bit index and remaining count. It preserves the
+one-bit tail case explicitly. The directed SPI replay is running; broader
+semantics, timing and qualification are pending. Production sources have
+not been changed.

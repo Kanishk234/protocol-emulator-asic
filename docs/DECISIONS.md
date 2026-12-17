@@ -2366,3 +2366,15 @@ from 178 to 169 cells and from 12 to 11 levels. The pad-13-to-select
 probe also drops one level. Full and lean Icarus suites pass 62/62
 each. This is the sole physical input change for the next trial.
 Qualification requires the unchanged official flow and all signoff gates.
+
+## D-213 — Preserve the linked TX tail edge when a new word arrives
+
+The legal SPI flash reproducer and four focused baseline pin cases expose
+an existing P6/P9 violation. Accepting a new word on the old tail edge
+returns the pin to idle and delays the first bit. Route the accepted bit
+to the output on that edge and account for it in the shifter state.
+Single-bit words retain a pending tail. The change applies to general
+linked shifts and both bit orders. The 32-case isolated pin matrix and
+the previously failing exact-rate native SPI replay pass. Generic TX
+mapping grows, so require fresh official GDS, timing and affected
+functional qualification. Keep banked-C as the existing green reference.

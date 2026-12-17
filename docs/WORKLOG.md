@@ -2442,3 +2442,14 @@ README, guides, evidence index, and handoff now distinguish branch results
 from the historical qualified hardware. BITSYNC flag priority is listed
 as a candidate to reproduce, not a completed fix. Documentation only:
 no RTL, defaults, CI workflow, proof, manifest, or phase acceptance changed.
+
+## 2026-12-16: Verify BITSYNC flag priority on the current branch base
+
+Against exact `03c0692`, froze P27-derived pad stimulus before applying only
+the teammate's one-line stuffing guard. Both Icarus and Verilator return the
+same four maximum-width failures with baseline and reverse-patch RTL.
+Both pass 80/80 on the isolated full-pin candidate plus wide and new checks,
+and the normal selectors pass 72/72 full and 60/60 lean per simulator.
+[Evidence and commands](reports/BITSYNC_FLAG_PRIORITY.md). No phase gate
+ticked, no remote change, and no physical timing claim. Next: replay the
+combined data-loss profiles, then measure their bounded service performance.

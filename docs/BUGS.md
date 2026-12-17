@@ -1106,3 +1106,12 @@ The audit confirmed the source difference, not a fresh failing trace on
 `0657108`. Reproduce the failure and replay the isolated hunk on that source
 before marking it fixed. This is separate from the historical BITSYNC
 status-loss issue; do not count it as a new result for that older test.
+
+### 2026-12-16 — BITSYNC pending flag priority verified on the isolated candidate
+
+The frozen P27 stimulus on `03c0692` fails both maximum-width flag and abort
+scenarios in both word orders. At STUFF_N=15 the run count stays saturated,
+so ordinary destuffing overtakes the pending delimiter/abort update. The
+isolated `!f6` guard corrects the four cases on Icarus and Verilator; reversal
+reproduces all four failures. The full pin entry point now covers the boundary.
+See the [scope and reproduction receipt](reports/BITSYNC_FLAG_PRIORITY.md).

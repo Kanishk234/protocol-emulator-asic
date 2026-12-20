@@ -168,7 +168,14 @@ def main():
     mutations={
         'wrong_last_bit':('trw_pin_tx.v','wire        bit_o = sreg[bi];',"wire        bit_o = sreg[bi] && !(sreg[7] && bi==0);"),
         'publish_own_read':('trw_pin_rx.v','wire emit  = done && (!taint || rx_echo);','wire emit  = done && (!taint || rx_echo || !fph_b);'),
-        'short_read':('trw_pin_tx.v',"rem <= {1'b0, lenm1} + 5'd1;","rem <= lenm1==7 ? 5'd7 : {1'b0, lenm1} + 5'd1;"),
+        # Shorten the eight-bit word by one, including when the first bit
+        # is already driven on the linked TX tail edge.
+        'short_read': (
+            'trw_pin_tx.v',
+            "rem <= lk_join ? {1'b0, lenm1} : ({1'b0, lenm1} + 5'd1);",
+            "rem <= lenm1 == 4'd7 ? (lk_join ? 5'd6 : 5'd7) : "
+            "(lk_join ? {1'b0, lenm1} : ({1'b0, lenm1} + 5'd1));",
+        ),
     }
     read_address=image['lanes']['L0']['k'][1] | 1
     if not 0<=read_address<=255:raise ValueError('Invalid control read address')

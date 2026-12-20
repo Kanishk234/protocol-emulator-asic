@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Research variant: lower literal compiled SRAM lookup without inferred ROM state."""
 import json
+import shutil
 from formal_channels import ROOT,sha
 from formal_i2c_native_read import prepare as native_prepare
 from formal_i2c_prefix_composition import replace_once
@@ -16,6 +17,9 @@ def prepare(folder):
         '    assign formal_tag=a_tag;\n    assign formal_access={acc_kind,acc_addr};')
     lane.write_text(native)
     path=folder/'service.sv';text=path.read_text()
+    # A pending return can enter RIR after the harness stops lane evaluation.
+    text=replace_once(text,'assert(!memory_debug_rir_valid);',
+        'if (running) assert(!memory_debug_rir_valid);')
     text=replace_once(text,'.formal_action(),.formal_pipeline(memory_pipeline),.formal_operand(memory_operand),.formal_tag()',
         '.formal_action(),.formal_pipeline(memory_pipeline),.formal_operand(memory_operand),.formal_tag(),.formal_access(memory_access)')
     refinement="""
@@ -30,6 +34,14 @@ def prepare(folder):
             assert(memory_valid=={1'b0,first_reply_published});
             assert(memory_seq=={1'b0,first_reply_published});
             if(first_reply_published) assert(memory_token[17:0]=={`TRW_TAG_DATA,16'h00ff});
+            if (running && ack_finished && is_read) begin
+                assert(memory_stage == 2);
+                assert(!available[3]);
+            end
+            // A completed pointer increment belongs to the first read's
+            // M_WAIT state. No controller ACK is delivered by this prefix.
+            if(memory_debug_regs[15:0]==1)
+                assert(memory_debug_state==7 && first_reply_published);
             if(memory_debug_rpc==0 || memory_debug_rpc==299)
                 assert(memory_debug_regs[15:0]==0);
             if(memory_debug_rpc==300)
@@ -52,10 +64,28 @@ def prepare(folder):
     end
 """
     text=replace_once(text,'endmodule',refinement+'\nendmodule');path.write_text(text)
-    path=folder/'proof.sby' 
+    path=folder/'proof.sby'
     path.write_text(replace_once(path.read_text(),'prep -top i2c_first_ack -flatten',
         'hierarchy -top i2c_first_ack\nproc -norom\nprep -top i2c_first_ack -flatten'))
     return image,report
+
+
+def check_sram_fault(folder, out):
+    """Corrupt one cache refill on the concrete addressed read schedule."""
+    fault = out / 'wrong-sram-fixed-address-source'
+    shutil.copytree(folder, fault, dirs_exist_ok=True)
+    path = fault / 'service.sv'
+    text = replace_once(path.read_text(), "9'd33: initial_word=16'h00ff;",
+                        "9'd33: initial_word=16'h00fe;")
+    path.write_text(replace_once(text, '(* anyconst *) reg [7:0] address;',
+                                 "wire [7:0] address=8'ha1;"))
+    config = fault / 'proof.sby'
+    text = replace_once(config.read_text(), 'proof: mode prove', 'proof: mode bmc')
+    text = replace_once(text, 'proof: depth 32', 'proof: depth 230')
+    config.write_text(replace_once(text, 'proof: read -formal -sv -I.',
+                                   'proof: read -formal -sv -DTRW_FIRST_ADDRESS_WITNESS -I.'))
+    return run_checkpoint('proof.sby', fault, 'safety', out / 'wrong-sram-fixed-address',
+                          'FAIL', 'smtbmc z3', timeout_seconds=360)
 
 
 def main():
@@ -68,9 +98,12 @@ def main():
     stamp={name:sha(ROOT/name) for name in sorted(names)}
     folder=out/'native';prepare(folder)
     safety=run_checkpoint('proof.sby',folder,'safety',out/'safety','PASS','smtbmc z3',timeout_seconds=900,require_induction=True)
+    reachable=run_checkpoint('proof.sby',folder,'reachable',out/'reachable','PASS',
+                             'smtbmc z3',timeout_seconds=900)
+    wrong_sram=check_sram_fault(folder,out)
     if stamp!={name:sha(ROOT/name) for name in stamp}:raise ValueError('Changed native logic proof inputs')
-    (out/'safety_diagnostic.json').write_text(json.dumps(dict(source_sha256=stamp,safety=safety,accepted=False,
-        scope='Actual L1/one-clock compiled ROM read graph with proc -norom lowering. Research safety only; complete covers/controls and independent acceptance pending.'),indent=2)+'\n')
+    (out/'safety_diagnostic.json').write_text(json.dumps(dict(source_sha256=stamp,safety=safety,reachable=reachable,mutation_controls=dict(wrong_sram=wrong_sram),accepted=False,
+        scope='Actual L1/one-clock compiled ROM read graph with proc -norom lowering. Cold first-byte safety, reachability and SRAM fault control; later transactions are outside the endpoint.'),indent=2)+'\n')
 
 
 if __name__=='__main__':main()

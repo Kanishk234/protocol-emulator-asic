@@ -2409,3 +2409,5 @@ remain exploratory. Phase 4 stays 3/9.
 
 - Proved the warm transaction entry and final STOP state at both 1 MHz schedules for all 1,024 payload/grant-offset combinations per schedule. Rechecked the 400 kHz case. All three passes and the pause-closure limits are in the native service report.
 - Audited formal run 49947863480 and reproduced stale first-address and cold-read witness hash failures on the bundle base. The bundle bindings pass both dependency reviews. SPI repeated-byte evidence remains scoped and UART wire acceptance needs a fresh CI result. No phase boxes ticked.
+- Proved warm partial-read STOP after each of bits 1–7 at 65/60, 37/13 and 25/25 clocks, with all four starting SRAM phases. Confirmed all 8,192 parameter assignments per profile and replayed the normal warm sequence at each profile.
+- Published the verified handoff rebindings to `l5b-native` at `8420221a`. Formal CI run 50695237008 started. Local first-address k-induction, three covers and three fault controls passed with the rebound dependency evidence.

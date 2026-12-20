@@ -1,11 +1,11 @@
 {
   "source_sha256": {
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
-    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
+    "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
-    "src/trw_pin_tx.v": "b69a3fd93590bec34a5527bfbdbc5f7e62e59bf03f4669784c97625395437377",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
-    "src/trw_pin_bs.v": "1bec3818b71a1e788262842b90aea48fa8e3a18cdc1f8875d9a00d2e2c0019bd",
+    "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
@@ -93,56 +93,56 @@
   "proofs": {
     "safety": {
       "status": "PASS",
-      "seconds": 97.732,
-      "log_sha256": "3e26588fa53719ee9bf4a6a14973250fecb7f84d889727248efef4be1a7f511d",
+      "seconds": 70.26,
+      "log_sha256": "43d8ff1c6204c5af7e6ca82d4a7407d28ba41fd120c8e705dd6fb605a29349e0",
       "engine": "abc pdr",
       "cover_steps": [],
       "witnesses_sha256": {}
     },
     "reachable": {
       "status": "PASS",
-      "seconds": 5.911,
-      "log_sha256": "4fd4309ba12337b789ad803439e92eb81812030b8da03083a36b03c32a921d7f",
+      "seconds": 2.966,
+      "log_sha256": "814a467f35e8ee6e41f03786160454e8e1b2852130c02fdd33f90c23b001c676",
       "engine": "smtbmc z3",
       "cover_steps": [
         170,
         170
       ],
       "witnesses_sha256": {
-        "engine_0/trace0.vcd": "584b390c158c9e30aca33031fb773d5045bbffcf5dfaaa8adc6e90f26dd002c7",
-        "engine_0/trace1.vcd": "43f19742ca45874719a63f348d1c4cca7cfa4adf68d11a1007d4a54379c4cb7a"
+        "engine_0/trace0.vcd": "35973e624cfcd2f8e88a313ecf07bdd447522fff5ee4a143c3db781f8404ff32",
+        "engine_0/trace1.vcd": "a7aca727f974cfe91bbf46e8f90cdd7d3f52c278704de1ead8841759f00441ea"
       }
     }
   },
   "mutation_controls": {
     "wrong_order": {
       "status": "FAIL",
-      "seconds": 3.663,
-      "log_sha256": "bce1a1d71a3717d813481b0e1ffcc7b27c94a5b1802e4717abfdd3983eb7ed3d",
+      "seconds": 1.876,
+      "log_sha256": "d7b543df45608045dc0e8cccf7d15bcf1c99f72a9ec7aee1cbdb59c5afe1c0ca",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "e5fa2c4a58427f2c49cd1b12771fa69ed27b49c2a835bd2ad8cd05c7ca12fc1a"
+        "engine_0/trace.vcd": "ebf4fd90311fc49e340ce06bf6dc973850ac3b98d538d9623ddb0a7498403a00"
       }
     },
     "lose_ack_framing": {
       "status": "FAIL",
-      "seconds": 3.749,
-      "log_sha256": "f7a0a4b7fdfed3806381ce3bba8443d5c5bcc9faefd6641b74bc4831d43330fb",
+      "seconds": 1.934,
+      "log_sha256": "be9d0503c23810618b6cbadb15876f51af682b34ae9f52eef4b1a6fbbcb627ac",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "ad7a224390ab95e56f20895ba87f7ad8abfb2296551b0d23fafa574413f6cc8c"
+        "engine_0/trace.vcd": "5a33bd484b673588259b39051fb7046c5d0600443d5bc9e735307644231c1ab1"
       }
     },
     "corrupt_publication": {
       "status": "FAIL",
-      "seconds": 3.024,
-      "log_sha256": "af88ce29c9faf2044b22bd6e47e8e3fdf96ab14c9abc43f86a3d57bb7a9be661",
+      "seconds": 1.654,
+      "log_sha256": "90ee10b8aff2503a292b98b871fd2bd846b3d9a9d8b1535d6d4d0290985b9a59",
       "engine": "smtbmc z3",
       "cover_steps": [],
       "witnesses_sha256": {
-        "engine_0/trace.vcd": "a3a1aa669394f445f7a516e0628f4475a81bd62008bcf3c8bdaa4e5b0955f519"
+        "engine_0/trace.vcd": "4872f617f2592214e59c08079351b238a01da1c7a3576afe42ce0b6e36642916"
       }
     }
   },

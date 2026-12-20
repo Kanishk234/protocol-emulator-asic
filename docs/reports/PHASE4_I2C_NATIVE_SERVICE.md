@@ -75,3 +75,11 @@ done
 ```
 
 The cache runner validates the generated parent inputs against `phase4_i2c_warm_reply.json` and invokes the bundled parent generator if the warm native snapshot is absent. Its source-bound receipts include the four elaborated input sets and cover witness hashes.
+
+## L5b continuation
+
+The warm readback boundary now passes at 65/60, 37/13 and 25/25 clocks. Both 1 MHz cases vary the initial idle by 0–3 clocks, enumerating every SRAM rotation phase and written byte for 1,024 assignments each over 3,615 frames. The same 48 native and pad properties hold in each profile. The 400 kHz case retains its original cadence and 256 payload assignments. Run `python scripts/formal_i2c_native_readback_entry.py 37`, `25` or `65` to reproduce the corresponding receipt. [37/13](phase4_i2c_native_readback_entry_37_13.json), [25/25](phase4_i2c_native_readback_entry_25_25.json), [65/60](phase4_i2c_native_readback_entry.json).
+
+The response-pause closure still has two distinct solver limits. The existing partitioned join reports a possible violation of property 11 with a zero definite-violation mask. Adding native cursor, reply and pipeline state to the partition key still yields a possible violation. Retaining separate cubes reaches the 10,000-state budget after forgetting only the same upper timestamp bits. These experiments give no RTL counterexample and no arbitrary-pause acceptance.
+
+Formal CI [run 49947863480](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/49947863480) matches the bundle base. The extracted repeated SPI artifact has all 57 source hashes matching that revision, with passing safety and covers and all four expected failures. It retains the whole-byte CS and HOST service premises. UART native stages passed in that artifact, but the workflow skipped its later decoder and wire-acceptance step after the Phase 4 program job failed. The cold-read cover passed and its waveform decodes. The base's review rejects the stale owner dependency hashes for `trw_pin_io.v`, `trw_pin_rx.v` and `trw_pin_tx.v`. The first-address prerequisite also rejects the base's stale `trw_pin_tx.v` binding. Both checks accept the exact dependency updates supplied by the verified bundle. A new CI result is required for acceptance.

@@ -2404,3 +2404,8 @@ remain exploratory. Phase 4 stays 3/9.
 - No phase checklist boxes ticked. Next step is to prove the guard, queue and SRAM entry invariants through successive legal transactions on the same inputs as the wire proof.
 - Reproduced the recovery audit and checked L1 entry, queue release and cache state across the 400 kHz write, STOP, repeated START, read and NACK sequence for all 256 written bytes. The composition receipt covers 8,790 frames.
 - Passed all four 55-frame cache partitions and all 12 ACK, NACK and wrap covers. The proof checks an arbitrary coherent pointer/cache and tolerates first-reply occupancy through direction+10 while still proving cache readiness at direction+32. The L5b checklist remains open for general recovery, wire composition and formal CI.
+
+### L5b continued across profiles and CI
+
+- Proved the warm transaction entry and final STOP state at both 1 MHz schedules for all 1,024 payload/grant-offset combinations per schedule. Rechecked the 400 kHz case. All three passes and the pause-closure limits are in the native service report.
+- Audited formal run 49947863480 and reproduced stale first-address and cold-read witness hash failures on the bundle base. The bundle bindings pass both dependency reviews. SPI repeated-byte evidence remains scoped and UART wire acceptance needs a fresh CI result. No phase boxes ticked.

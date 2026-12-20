@@ -1,5 +1,6 @@
-"""Check native cache and producer entry across the bundled 400 kHz readback."""
+"""Check native cache and producer entry across 400 kHz and 1 MHz readback."""
 
+import argparse
 import json
 from pathlib import Path
 import re
@@ -40,6 +41,14 @@ MONITOR = """
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('low', type=int, choices=(65, 37, 25), nargs='?', default=65)
+    args = parser.parse_args()
+    low = args.low
+    high = {65: 60, 37: 13, 25: 25}[low]
+    setup = 5 if low == 65 else 3
+    offsets = low != 65
+    deadline = 69 * (low + high) + 160
     parent = ROOT / 'docs/reports/phase4_i2c_readback_wire_65_60.json'
     receipt = json.loads(parent.read_text())
     stamp = dict(receipt['source_sha256'])
@@ -51,7 +60,8 @@ def main():
         raise ValueError('Readback dependencies changed')
     base = ROOT / 'build/formal-i2c-readback-wire-65-60/safety'
     bundle = json.loads((ROOT / 'L5B_BUNDLE_MANIFEST.json').read_text())
-    out = ROOT / 'build/i2c-native-readback-entry'
+    out = ROOT / ('build/i2c-native-readback-entry' if low == 65 else
+                  f'build/i2c-native-readback-entry-{low}-{high}')
     for folder in ('src', 'model'):
         (out / folder).mkdir(parents=True, exist_ok=True)
         for item, digest in bundle['files'].items():
@@ -63,7 +73,16 @@ def main():
             stamp[item] = digest
             shutil.copyfile(original, out / original.relative_to(base))
     service = out / 'src/service.sv'
-    service.write_text(replace_once(service.read_text(), '\nendmodule', MONITOR + '\nendmodule'))
+    text = service.read_text()
+    if offsets:
+        text = replace_once(text, '    wire [6:0] limit=phase==1 ? 39 : phase==16 ? 64 : raw_scl ? 59 : 64;',
+                            f'''    (* anyconst *) reg [1:0] start_offset;
+    wire [6:0] limit=phase==0 ? {high-1}+start_offset : phase==1 ? 39 :
+                          phase==16 ? {low-1} : raw_scl ? {high-1} : {low-1};''')
+        text = replace_once(text, 'ACK_SETUP_START=60;', f'ACK_SETUP_START={low-setup};')
+        text = replace_once(text, 'if(tnow==8785)', f'if(tnow=={deadline})')
+    monitor = MONITOR.replace('if(tnow==8785)', f'if(tnow=={deadline})')
+    service.write_text(replace_once(text, '\nendmodule', monitor + '\nendmodule'))
     model = out / 'model'
     # Reuse the AIG lowering commands from the bounded evaluator.
     ascii_script = runner.read_text().split("aig_script.write_text('''", 1)[1].split("'''", 1)[0]
@@ -73,25 +92,32 @@ def main():
                               (model, 'ascii.ys')):
         run_logged(['yosys', '-Q', '-T', script], directory,
                    out / (Path(script).stem + '.log'), memory, 180)
-    mapping = re.findall(r'(?m)^latch (\d+) (\d+) written_byte$', (model / 'native.map').read_text())
-    indices = {int(bit): index for index, bit in mapping}
+    widths = {'written_byte': 8}
+    if offsets:
+        widths['start_offset'] = 2
+    mapping = re.findall(r'(?m)^latch (\d+) (\d+) (\w+)$',
+                         (model / 'native.map').read_text())
+    indices = {(name, int(bit)): index for index, bit, name in mapping if name in widths}
+    ids = [indices[name, bit] for name, width in widths.items() for bit in range(width)]
+    assignments = 2**len(ids)
     binary = out / 'check-aig'
     run_logged(['g++', '-std=c++17', '-O3', str(checker), '-o', str(binary)],
                out, out / 'compile.log', memory, 120)
     log = out / 'solver.log'
-    bound = 8785 + 4  # tnow is held at zero during the four reset frames.
-    run_logged([str(binary), 'native.aag', str(bound), *(indices[i] for i in range(8))],
+    bound = deadline + 4  # tnow is held at zero during the four reset frames.
+    run_logged([str(binary), 'native.aag', str(bound), *ids],
                model, log, memory//4, 600)
-    status = re.search(rf'(?m)^PASS: 256 assignments, {bound+1} frames, (\d+) properties$',
+    status = re.search(rf'(?m)^PASS: {assignments} assignments, {bound+1} frames, (\d+) properties$',
                        log.read_text())
     if not status:
         raise ValueError('Missing complete readback entry result')
     (out / 'result.json').write_text(json.dumps(dict(
-        source_sha256=stamp, status='PASS', bound=bound, assignments=256,
+        source_sha256=stamp, status='PASS', bound=bound, assignments=assignments,
+        clocks=dict(low=low, high=high, setup=setup), parameters=widths,
         properties=int(status[1]), harness_sha256=sha(service),
         model_sha256=sha(model / 'native.aag'), log_sha256=sha(log),
         phase4_gate_complete=False,
-        scope='Fixed 400 kHz write, STOP, pointer reload, repeated START, warm read, '
+        scope='Fixed-profile write, STOP, pointer reload, repeated START, warm read, '
               'controller NACK and STOP. Checks L1 cache coherence, quiescence and output '
               'availability at the monitored boundaries for all written bytes.',
     ), indent=2)+'\n')

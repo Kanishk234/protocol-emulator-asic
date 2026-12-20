@@ -1,0 +1,290 @@
+{
+  "base_commit": "0a8192f5311020712ace45a5d1524e9c5378bfb9",
+  "source_sha256": {
+    "formal/props/i2c_first_address.sv": "9d87a200b7d7c99cb50ec27cacb80eb56c5a9f7e5d6dc39551e8c35a30b47376",
+    "programs/i2c_target_eeprom_guard.trw": "de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613",
+    "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
+    "scripts/formal_i2c_first_ack.py": "cc92b21a67aa9f63583c86689eb06fba58fea66bc7a5c0c4c5b1cbe524a063d1",
+    "scripts/formal_i2c_first_address.py": "6df6eb84ed5bc38ca1eeda97f33d161f796dcd17620ead2fbc49b3b3cbcbdaa8",
+    "scripts/formal_i2c_first_cached_reply.py": "48dd996f19fcb6d7c572962349a216a106e1a71813dee0e7ab0c44901aa10823",
+    "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",
+    "scripts/formal_i2c_warm_reply.py": "83d05d2ee04e7f0e7ec8ae96847acabb76d18f67d89e9eea96690e2d7b627ca2",
+    "spec/tripwire.yaml": "5f26b4313d58d51f99d9e6d884428e5f4d66231446335671a5619ce53cdbbc97",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "tools/tripc/__init__.py": "e1533f3aba91b17bedec6c65fc2015c80e96ade0eec967e123755f055cb8cd6c",
+    "tools/tripc/__main__.py": "29ebbdd7de7decee496d29a35f32be507baf0e0f41aa48433b00c119adf84b43",
+    "tools/tripc/channel_graph.py": "058c19219b49c38eba86eceb9f163300d5c74fd87039107956e0051d26d61cb4",
+    "tools/tripc/compiler.py": "d2079953144790174c4eee51bdf38d075f5b2b6a4228d1921147cce3030cd2a1",
+    "tools/tripc/expr.py": "c8c523da9f86ca94391813bfeb5fc903e5e855a775feb67b7282e98893a152a2",
+    "tools/tripc/linked_budget.py": "217304a226484d5b150822fbe058fe46575aa23a979a0b6b2e883d33b610bd0a",
+    "tools/tripc/load.py": "5f488b900d5c79c721fe430a19aadb964582fadc9ad335da81f8adabb9b9f085",
+    "tools/tripc/periodic_channel.py": "f7fcb1cd9b03d10e477114dd3e4ebe0156e8140a116cddecc563f9448c1b7519",
+    "tools/tripc/reaction.py": "6820debb4f010344f0b5853fef611a557cdefac3ca413359d432d5ed9c634b20",
+    "tools/tripc/response.py": "127d6daa0ef3939e3d7ee9800382f88440361af35de1b04e59e6f300d940b70b",
+    "tools/tripc/service.py": "c3bda82058d0713418d796817425009183faac4ec44fa03438a9d20f385ce7fc",
+    "tools/tripc/tests/test_channel_graph.py": "3f888ad21c9d4b0f33e9175fac049b4e093ffcddb66b9f50aae1a8206dc78e4a",
+    "tools/tripc/tests/test_delimiter_service.py": "85293fcefd55f11168c66f87ca9fd273a66b31377a6a7889f357f4aaf2c2b60f",
+    "tools/tripc/tests/test_linked_budget.py": "b8388a56f720629aa4121d16d6abbfe62a90ef1482c1a27cda223163fcfa9202",
+    "tools/tripc/tests/test_periodic_channel.py": "12136383ff0b8ab813e94a90ae2ec4855503fc00b7e9190a15147c807631fcb9",
+    "tools/tripc/tests/test_reaction.py": "133b890068ded15380855ed3fc9f48ce654ae935130aee97de56423b782bddf3",
+    "tools/tripc/tests/test_response.py": "a08ea4fd06d1612d031db9b1ac136c68aca4314be64ecc6bb2f3f1f535231b6f",
+    "tools/tripc/tests/test_service.py": "9c9ca6be11061ff646ca9e1d35bdd9332652a786ce89619e939f13baef2240e9",
+    "tools/tripc/tests/test_tripc.py": "431ece64f1aab04280b33d53611cafd8929d5bd94dbd532c16bd35eb6431e07d",
+    "tools/tripsim/__init__.py": "3e1e734a7942a22f384554ad055c3c886703d8f5afaa491a875c8e1fcf2481a4",
+    "tools/tripsim/asm.py": "998b066466a063222909b2a20ed727a364c1714fd52214f041cd6e74b2671033",
+    "tools/tripsim/bitsync.py": "44a79a4e677f1b7914b0a1d3dd43176b99c6c10ba06a49c8ab3c4c06f4dad0de",
+    "tools/tripsim/chip.py": "74072712a3fb67c6cc2bdbcaf070f05c7a65a8162a02fe6e7965a2223c27adda",
+    "tools/tripsim/fabric.py": "c4fb09e476212ba1e7309ef2d1ff5d7462b9f37c7e03b6bb08e81e2a586f5a61",
+    "tools/tripsim/isa.py": "64ea90e8f1e8b1db9ad2379424a38c01a809f71d041a4c2781f4a80a1ca84d59",
+    "tools/tripsim/lane.py": "31051668c62844040c973be6031ffe1a55156d2116ffb5b195b96007024c3ece",
+    "tools/tripsim/lockstep.py": "802fb1deab53cdae2944b2da61ba7372b84b952e2ea0ca571fb8bab85a4ad667",
+    "tools/tripsim/pinregs.py": "e74744202616c7c1851831ed746108119a698d941ec5bbdefd839359db84e7eb",
+    "tools/tripsim/pinunit.py": "6d3cc740b7539b2db3a5b0f397931cad618b947218d4bcd90a5ce5c27a99b22a",
+    "tools/tripsim/tests/test_bitsync.py": "466913ebbe9476904fb1ab07652d41476b22431f469fe182e796f52e11047b37",
+    "tools/tripsim/tests/test_fabric.py": "4981adc6132f28f5c256ef93c134b1015ce928295debe90fa594f375850b4efe",
+    "tools/tripsim/tests/test_isa.py": "1655e258ae0326767f5d72e63efb8df242ed4366f2a9d3e91b5c878f84235077",
+    "tools/tripsim/tests/test_lane.py": "afe860515991a944ceef3c4b043f7fd7560a771b64ca7cd9e258343668d4a7f5",
+    "tools/tripsim/tests/test_lockstep.py": "aac7c8df365029390fb7ec10d83b62dd0c98bbe79d84c3564b21cdb544e73888",
+    "tools/tripsim/tests/test_pinregs.py": "25848ddea8ed654f401b987ad49ed22345f1964c40395aafc3dd53248a9fb92c",
+    "tools/tripsim/tests/test_pins.py": "9455b9254c711d80fff3107b5ab42b55d9ddf00a2a5ecf00c9afadb23d796ac7",
+    "tools/tripsim/tests/test_semantics.py": "e55fac4ccdbabd7d15de819ad9909074b5cd5350b8dc4fb97f53a5f8c62b21a7",
+    "tools/tripsim/vcd.py": "27c8ce2eefb62083e92f868e797af0780c685dd213a57cb5eb3f2c8ef965dc61",
+    "tools/tripwire_spec.py": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
+    "docs/reports/phase4_i2c_warm_reply.json": "1a6371c3bd48e842e2d6a23cf19baa3d21811048e99ad2f14a35bafa9190c2e5",
+    "scripts/formal_i2c_l1_idle_retention.py": "75be8037b32e5e65772407447a49629d0c8e1a55714be862f4ddb7f483c720d2",
+    "scripts/formal_i2c_native_cache_address.py": "055c5b4912c1e9c897483d6faa3deeea0bc63c872e2e8f9d563006ba1f25901f"
+  },
+  "frames": 55,
+  "deadline_clocks": 32,
+  "phase4_gate_complete": false,
+  "scope": "Bounded native L1 with arbitrary coherent initial cache, pointer and successor byte. All four grant offsets and one-clock SRAM return. Checks the single successor read address and cache by clock 32, including FF-to-00 wrap. First output can remain occupied until clock 10. ACK or NACK is injected at clock 32.",
+  "partitions": [
+    {
+      "offset": 0,
+      "proofs": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 14.537,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "67bbbbdcd6dae97717280dace44932c12c4d7863e5a2536a937f2aca1d156de8",
+          "cover_steps": [],
+          "witnesses_sha256": {},
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "86ff5d78272d2a63773862327237fab36a99449a5349089fca2dbef1f9df1b2c"
+          },
+          "task_config_sha256": "a6ed512d64c46e257af1462d59caa8116d1401360d295e07afa8b5756709bebd",
+          "status_sha256": "56b86c52dce3fef734a32832cc5b19d04faa57ac4498c867e92f26341fb5e6f9"
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 15.516,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "9d42d6d72b721c193614c084e7e718fc5f9b5d9adcc41f82fb9c2e4327d759c2",
+          "cover_steps": [
+            50,
+            50,
+            50
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "9719fb3130a9da9e2fbdaa16dc1cbcabea5ebc2180d6b7a268400a4499280366",
+            "engine_0/trace1.vcd": "64eef7dd0ca358e723ee229a048ee6b9645a911a266081b480673307e00c2732"
+          },
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "86ff5d78272d2a63773862327237fab36a99449a5349089fca2dbef1f9df1b2c"
+          },
+          "task_config_sha256": "2cc108e68c1cc731faf632a0fa631ba184854562c1697971934023f2d2c9b022",
+          "status_sha256": "0921db9ce6de92d4664af0d92613217d9294d481e65c412c8e31f0fd89935bed"
+        }
+      }
+    },
+    {
+      "offset": 1,
+      "proofs": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 15.114,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "6ad6179715ef8f3fb620a7ba14ada0aba0aeb2893918202d361a8c16ebc986fa",
+          "cover_steps": [],
+          "witnesses_sha256": {},
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "2d162293b67cb1db8f3831bd11cbf59d643d17dce4291fbb1f91c532c0110b73"
+          },
+          "task_config_sha256": "a6ed512d64c46e257af1462d59caa8116d1401360d295e07afa8b5756709bebd",
+          "status_sha256": "457b80d6f7a2536b96d56dff265993f0d47bd372a336a03686ed6c23a0d81097"
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 15.536,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "2f44ce573f0c32b886d93f781fd82cb84a185617c692323271ad7e9286cdbd36",
+          "cover_steps": [
+            51,
+            51,
+            51
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "d812a8343ecdadf07cb5f9ee0a08169d65d4dc533a9d01952a0fc204e96bdaec",
+            "engine_0/trace1.vcd": "ce4b1f2cd1fcb18edf58f23b67c055e93b0fc0ee8b6daf41693606f17ad7c41d"
+          },
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "2d162293b67cb1db8f3831bd11cbf59d643d17dce4291fbb1f91c532c0110b73"
+          },
+          "task_config_sha256": "2cc108e68c1cc731faf632a0fa631ba184854562c1697971934023f2d2c9b022",
+          "status_sha256": "0921db9ce6de92d4664af0d92613217d9294d481e65c412c8e31f0fd89935bed"
+        }
+      }
+    },
+    {
+      "offset": 2,
+      "proofs": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 14.545,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "d9c34dac8b362b5ab19df07c1636e76fb73483ce5e296767d988e9a6d8ab2350",
+          "cover_steps": [],
+          "witnesses_sha256": {},
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "f63492179049e323ec41d97cef30a8fd925407fc3f9b2093a8b7d71d45dcecd4"
+          },
+          "task_config_sha256": "a6ed512d64c46e257af1462d59caa8116d1401360d295e07afa8b5756709bebd",
+          "status_sha256": "457b80d6f7a2536b96d56dff265993f0d47bd372a336a03686ed6c23a0d81097"
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 15.46,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "9d3ab3506179080e84d0424889da34bc56afc94393cbcff403dbbc6ee2762ef6",
+          "cover_steps": [
+            52,
+            52,
+            52
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "1be50498176b3974cb2929bc082acf0bc21926d7d95e968a57fbf8d885e4267f",
+            "engine_0/trace1.vcd": "333217dd4a514b7be7506d7fc1a7f4f4931f64ac95016f8ff2fbec4a5037d54b"
+          },
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "f63492179049e323ec41d97cef30a8fd925407fc3f9b2093a8b7d71d45dcecd4"
+          },
+          "task_config_sha256": "2cc108e68c1cc731faf632a0fa631ba184854562c1697971934023f2d2c9b022",
+          "status_sha256": "0921db9ce6de92d4664af0d92613217d9294d481e65c412c8e31f0fd89935bed"
+        }
+      }
+    },
+    {
+      "offset": 3,
+      "proofs": {
+        "safety": {
+          "status": "PASS",
+          "seconds": 14.936,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "9334f4563924975c4f7667449a71ca7bf65a1d3220589b11899800e8cae9869c",
+          "cover_steps": [],
+          "witnesses_sha256": {},
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "6c529ec2ce098d9dafa7dcb02a17b9e52547ce80c9c8e8c829dc276477eca456"
+          },
+          "task_config_sha256": "a6ed512d64c46e257af1462d59caa8116d1401360d295e07afa8b5756709bebd",
+          "status_sha256": "457b80d6f7a2536b96d56dff265993f0d47bd372a336a03686ed6c23a0d81097"
+        },
+        "reachable": {
+          "status": "PASS",
+          "seconds": 15.645,
+          "timeout_seconds": 300,
+          "engine": "smtbmc z3",
+          "log_sha256": "f654a4d1c5ba01f03461a5ffde6ecc8ed998e5b0e8efc76840a3b34dc5c213bb",
+          "cover_steps": [
+            53,
+            53,
+            53
+          ],
+          "witnesses_sha256": {
+            "engine_0/trace0.vcd": "168a65c9f742e998e863bc25dd0524fd5bc83405251a0386322c2480eacb0815",
+            "engine_0/trace1.vcd": "bb824ede300bd0c6aa8401544d21903dd290e2b123a3345c310a6469f2b7db6c"
+          },
+          "evidence_reused": false,
+          "generated_inputs_sha256": {
+            "trw_lane.v": "073384691ef0c03e345226000758a5208b3d147d7a9f06b2d4ec626bbb3c1300",
+            "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+            "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+            "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+            "memory_slots.hex": "90da1c4150817d314a347ec591f607f5bd1854487926fd4c76b064dd0f3b9d26",
+            "memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
+            "memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
+            "service.sv": "6c529ec2ce098d9dafa7dcb02a17b9e52547ce80c9c8e8c829dc276477eca456"
+          },
+          "task_config_sha256": "2cc108e68c1cc731faf632a0fa631ba184854562c1697971934023f2d2c9b022",
+          "status_sha256": "0921db9ce6de92d4664af0d92613217d9294d481e65c412c8e31f0fd89935bed"
+        }
+      }
+    }
+  ]
+}

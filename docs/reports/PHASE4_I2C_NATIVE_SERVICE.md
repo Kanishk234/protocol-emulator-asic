@@ -1,0 +1,61 @@
+# Phase 4 I2C native service interface
+
+The native checkout starts at `0a8192f5311020712ace45a5d1524e9c5378bfb9`. All 601 entries in `L5B_BUNDLE_MANIFEST.json` matched after extraction. The firmware is `programs/i2c_target_eeprom_guard.trw` (SHA-256 `de605e839863f6115c821cd344e06bb66e7334812c5f15a4ae9c77ef4ac36613`). Each linked receipt binds its sources and available generated inputs. The lane-only harnesses stub SRAM with a registered read return and use the compiled slot, register and constant images.
+
+| Trigger and endpoint | Clocks and spacing | Entry and environment | Exit and evidence |
+| --- | --- | --- | --- |
+| `memory_load[0]` to `released[6]` | The first post-publication sample is age 0. The limit of age 7 permits up to 8 rising-edge intervals from the load edge. | Initialized read at the fixture address. Compiled L0/L1, native fabric and guard. L1 gets SRAM at `tnow[1:0]==1` and the read return is registered. Fixed 65/60, 37/13 and 25/25 timings, plus 0–3 added clocks in each controller response phase of the offset fixture. These are finite schedules. Both loads are observed in a running native schedule. A replacement load requires the older reply to be released. | Valid while outstanding, one release on NACK, two on ACK. Release means producer reuse is permitted and valid may remain asserted. [Bounded offset receipt](phase4_i2c_read_reply_pause_offsets.json) and [fixed 400 kHz receipt](phase4_i2c_read_reply_service_65_60.json). |
+| `age==direction`, DATA 1 with `memory_take==2'b10`, to `age==direction+32` | 32 edge intervals. CTRL precedes direction by 4 clocks. ACK/NACK arrives 32–48 clocks after direction. | Compiled L1 initial image, all four delimiter offsets relative to the one-in-four grant, one-clock SRAM return, release mask held at `2'b11`. The fixture initializes the current byte to FF and SRAM address 33 to A5. | First reply DATA FF by direction+2. By direction+32 state 7, clear busy flag, pointer 1 and cached A5 through the response edge. ACK publishes DATA A5 by response+2. NACK changes state to idle without another publication. [Bounded proof and four covers](phase4_i2c_warm_prefetch.json), [quiescent entry](phase4_i2c_l1_idle_entry.json), and [inductive retention with no input](phase4_i2c_l1_idle_retention.json). |
+| Warm two-write STOP sequence to post-STOP idle, then any input-free idle interval | STOP follows the fixture's final write token by a symbolic 4–7 clocks. Retention is unbounded after entry. | Arbitrary written bytes, four independent grant phases, one-clock SRAM returns and the fixture's output release premise. | State 0 with inactive execution, pending and reservation state. Architectural registers remain stable, with no SRAM access or reply publication throughout the idle interval. [Bounded entry and inductive retention](phase4_i2c_post_stop_retention.json). |
+
+The prefetch fixture relies on release availability at publication. The native fabric proof must establish release independently from the L0 state, subscriber cursor and allowed timing for the previous reply. The wire side must supply the legal delimiter, direction and controller-response token sequence, including the earliest response time and exclusion of incompatible events during a pause. With matching scopes, publication by direction+2 and release within eight edge intervals put first-reply producer reuse by direction+10, ahead of the earliest response at direction+32. A general composition still needs the L0 receive state independently and a prefetch proof allowing the producer to remain occupied until that release.
+
+## Transaction composition
+
+The [audited recovery matrix](phase4_i2c_wire_receipt_audit.json) covers partial addresses and writes at one through seven received bits for STOP and repeated START across the three fixed profiles. The proof progress report identifies the separate cold partial-read STOP partitions and a warm bit-seven STOP case. Their coverage does not establish a uniform post-delimiter entry state with a queued reply or pending SRAM operation. The two-write [all-grant-phase proof](phase4_i2c_warm_write_grants_all_offsets.json) checks wrap and readback for symbolic bytes, pointer reload and ACK/NACK on the supplied schedule. The retention theorem gives later START a stable register state after quiescence. The transition from the actual delimiter fan-out and partial RX state to that quiescent entry remains open, particularly for an immediate repeated START and an outstanding reply.
+
+Fresh compilation with `tripc.compiler.compile_file` and `tripc.response.analyze_queries` using `programs/analysis/i2c_memory_response.json` reports 4 clocks for L0 address ACK and 2 for L0 data-write ACK. Those queries run from eligibility to response visibility. The 8-edge producer-reuse and 32-edge prefetch windows have different endpoints. The compiler queries contain neither window.
+
+## Reproduction
+
+Use the isolated checkout with the verified bundle extracted at its root. Run the memory-capped jobs sequentially.
+
+```sh
+source .venv/bin/activate
+export PATH="$PATH:$HOME/oss-cad-suite/bin"
+export PYTHONPATH=tools
+python scripts/formal_i2c_native_reply_delivery.py
+python scripts/formal_i2c_native_reply_delivery.py --fault
+python scripts/formal_i2c_warm_prefetch.py
+```
+
+The first two commands use the bundled AIG offset fixture. The monitor compares tag and payload at the actual L0 `lane_take[1]`, checks sequence and token stability until release, and requires the take to precede the release. L1 publishes DATA with a zero high byte. The 0x70 command prefix is added by L0 only after consumption. The fault control changes the expected first byte from FF to FE. Raw results and solver output stay under `build/i2c-native-reply-delivery`.
+
+L5b remains unchecked pending native and wire composition on the same sources and required formal CI evidence.
+
+The new [native reply receipt](phase4_i2c_native_reply_delivery.json) passes 42 properties over 1,492 frames for all 8,192 held parameter assignments. Both reply paths share the same token stability, L0 ownership and producer-reuse assertions. The contents differ by path. The first reply is FF, controller ACK enables the symbolic successor reply, and controller NACK exits with only the first reply released. Existing [pause endpoint witnesses](phase4_i2c_read_reply_pause_witnesses.json) exercise ACK and NACK. The deliberate FF-to-FE expectation change produces a definite violation at frame 461 in every member of the first 64-assignment group. This is a monitor fault control. The first checker run incorrectly expected L0's 0x70 command prefix on the raw L1 token and failed at the same take. The monitor now checks the raw L1 token.
+
+The [component delimiter receipt](phase4_i2c_delimiter_service.json) proves L1's same-EVAL CTRL take under routine activity and output backpressure. The [bounded readback guard receipt](phase4_i2c_readback_guard_delivery.json) connects five L0 CTRL publications to both L1 and guard takes in the first post-load sample and to producer release in the following sample. Its guard premise measures a 20-clock gap after START and a 6-clock gap after STOP. The [STOP spacing receipt](phase4_i2c_stop_spacing.json) checks at least 13 clocks from accepted write DATA to STOP in its wire-RX fixture. That spacing must still be transported through L0 and multicast before it can discharge the L1 STOP-entry premise.
+
+To regenerate the linked compiler budgets and compiled image:
+
+```sh
+mkdir -p build/i2c-native-tripc
+python -m tripc programs/i2c_target_eeprom_guard.trw \
+  --response-queries programs/analysis/i2c_memory_response.json \
+  --linked-budget programs/analysis/i2c_memory_linked_budget.json \
+  --response-results build/i2c-native-tripc/results.json \
+  -o build/i2c-native-tripc/image.json -r build/i2c-native-tripc/report.md
+```
+
+The image SHA-256 is `ba8efc73ab0998dc836e914195deac74a8e11cef3a948b267cba5a4d2afad403`. The response results SHA-256 is `dd36f1d003b3a93125c341890f748d89791ac55d95c558682cba4b1d4a689e5c`. The linked budgets conditionally predict address/data arming in 8/6 clocks, with target-low setup of 61 clocks at 400 kHz and 21 at 1 MHz. Those figures inherit the eligible-EVAL, free-producers and idle linked-TX premises.
+
+`tripc` also predicts up to 31 clocks for `advance_read` from CALL EVAL through RET observation. The 32-clock native prefetch receipt starts at the earlier direction-token take and ends at the cache and lane-state assertions. Both use one slot per four clocks. The different event pairs keep the compiler number from serving as a substitute for the native check.
+
+The fresh recovery audit reproduces the bundled receipt byte for byte (SHA-256 `3224c69432cfcb792cd98852a82772db3671d149dc1521cb96d50e246f74fee0`). Run `python scripts/ci/phase4_i2c_wire_receipt_audit.py` to repeat the 42 address, 42 partial-write and 21 partial-read STOP partition checks.
+
+## Connected warm readback boundary
+
+Run `python scripts/formal_i2c_native_readback_entry.py` against the verified 65/60 snapshot. The [bounded composition receipt](phase4_i2c_native_readback_entry.json) passes 48 properties over 8,790 frames for all 256 written bytes. At the first STOP bus-idle interval, L1 is in state 0 with no routine, pipeline, reservation or pending operation, pointer 0x20 and cache FF. The delimiter and reply producers are reusable. After pointer reload and repeated START, the real DATA 1 direction take sees state 1, a quiescent pipeline, pointer 0x27, the cached written byte and free reply output. The later DATA 1 NACK sees state 7, pointer 0x28, cache FF and the previous reply released. Terminal STOP returns to quiescent state 0 with the pointer and cache preserved. The input phase distinguishes direction and NACK even though both are DATA 1. Icarus reproduced the initial monitor failure caused by counting NACK as a second direction token.
+
+This covers the compiled warm sequence at 400 kHz. A queued reply surviving into a legal delimiter, arbitrary partial-read recovery, and earlier STOP with pending SRAM outside that schedule still require composition. The bounded matrix and inductive retention give separate prerequisites for those transitions.

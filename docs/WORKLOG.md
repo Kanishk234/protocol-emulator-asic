@@ -2396,3 +2396,10 @@ continues to identify the old qualified source. Publish the RX change alone
 as the hardware change for the next official GDS, then rebind affected proof
 and physical receipts only from fresh evidence. The SPI and I2C rate probes
 remain exploratory. Phase 4 stays 3/9.
+
+### L5b native I2C service proof
+
+- Verified all 601 handoff inputs in an isolated `l5b-native` checkout from `0a8192f5311020712ace45a5d1524e9c5378bfb9`.
+- Checked native L1 token stability, L0 take and release on 8,192 initialized-read offset assignments over 1,492 frames. The changed first-byte expectation failed at frame 461. Recorded trigger and endpoint conventions, source hashes, prefetch and post-STOP premises, compiler comparison and recovery scope in [the native integration report](reports/PHASE4_I2C_NATIVE_SERVICE.md).
+- No phase checklist boxes ticked. Next step is to prove the guard, queue and SRAM entry invariants through successive legal transactions on the same inputs as the wire proof.
+- Reproduced the recovery audit and checked L1 entry, queue release and cache state across the 400 kHz write, STOP, repeated START, read and NACK sequence for all 256 written bytes. The composition receipt covers 8,790 frames.

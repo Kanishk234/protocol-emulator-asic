@@ -1,0 +1,60 @@
+{
+  "run_id": 50695237008,
+  "url": "https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50695237008",
+  "revision": "8420221af079e37ea9aa5acb14b434eb97bf112e",
+  "branch": "l5b-native",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "phase4",
+      "id": 156431385510,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (first_ack_release)",
+      "id": 156431385653,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (first_command)",
+      "id": 156431385662,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (first_read_byte)",
+      "id": 156431385693,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (read_pad_owners)",
+      "id": 156431385710,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (native_read_witness)",
+      "id": 156431385733,
+      "conclusion": "success"
+    },
+    {
+      "name": "phase4-cold-i2c (first_read_command)",
+      "id": 156431385757,
+      "conclusion": "success"
+    },
+    {
+      "name": "channels",
+      "id": 156431385786,
+      "conclusion": "success"
+    }
+  ],
+  "reviewed_report_sha256": {
+    "phase4-uart-accepted.json": "024b0c78cbdbc19df5f45dc8973aad8f2b36ee9e41c5156c6a5d34279d93ecae",
+    "phase4-compiler-premise-audit.json": "182c9e6995d14d48097f39c4f2b02b495dc2b51796d9d7ccfe5f4888e10d2f98",
+    "formal_spi_transactions/result.json": "7949aae1765138fe8e2b5fb7bb28e341f48de5dfe562c9282034dbb66f22ea80",
+    "formal_i2c_first_read_byte/wire_review.json": "ddcf632db7163d992bfc378bef1d4e5c6459250cb672eea531aba3cd29b25057",
+    "formal_i2c_read_pad_owners/wire_review.json": "2bab7b072c5aa0d89e747c95ad9d179539972813af56395955e81a0ea60cb786",
+    "formal_i2c_native_read/native_wire_review.json": "6d99ac75f9e2d08f5310f23cafc20ea5b258a27cd1d8adf5996620c06132dce4"
+  },
+  "review": "Reproduced default UART acceptance, I2C compiler premise audit and three cold-wire reviews from downloaded CI artifacts. Matched all repeated-SPI reported source, log and witness hashes.",
+  "phase4_gate_complete": false,
+  "scope": "Existing formal workflow on the branch with exact handoff source bindings. New local warm/pause closure receipts and full recovery composition are outside this workflow."
+}

@@ -119,7 +119,7 @@
     "scripts/formal_i2c_native_recovery_pause.py": "08d50a393c13ba851af810038b5c248411a67ee319ab1c3e8b53d1eec8fc8819",
     "scripts/formal_i2c_recovery_guard_delivery.py": "d0405e71a6d4a84fe486e231fe7c7fb938e02c0f2942ff23993e78b47d1931ca",
     "scripts/formal_i2c_zero_delay_cursor.py": "e88bd5df550bb1240fce3152d245357bf6263d58ef3d619177d983fd164ef5d0",
-    "scripts/formal_i2c_native_recovery_restart.py": "cb50e99ced8a4aa8a17eb65cf24d691e8873ab11bd10c7c5cdd9e58801759a16",
+    "scripts/formal_i2c_native_recovery_restart.py": "1f814fa215392d314b52acb717318cab8dca7f3fe0cd3c25d29ec6a20d2e8a48",
     "docs/reports/phase4_i2c_native_recovery_pause_37_13.json": "628a5cc766ab081533d53d5e24f95eaf885b79db718f2180316c4db563cc7071"
   },
   "status": "PASS",
@@ -127,6 +127,7 @@
     37,
     13
   ],
+  "evidence_reused": true,
   "properties": 65,
   "assignments": 4096,
   "parent_model_sha256": "5d61e1fc27036b6a1c245e444916254ad246616294d5f332e4c1b4cd4e7dcfd3",

@@ -92,7 +92,7 @@
     "docs/reports/phase4_i2c_read_reply_service_37_13.json": "281f6863e91672d159f6557522f5701200bd825339b34aa1a4be12607e8eee85",
     "scripts/formal_i2c_read_reply_pause_offsets.py": "3e8096948e334cf8ec5538d03bef8ea5d6b920e0142584ce1f343c0f43e701ca",
     "scripts/check_aig_bounded.cpp": "38f7f2fee7934d5640c02d7b06c94425330c8b1903c5af1475b5ef50b52e1237",
-    "scripts/formal_i2c_aig_bounded.py": "5615c9f04de8bf2392e4cb9fc09c1170d1733c00eb54a64db7f902dc85ef4890",
+    "scripts/formal_i2c_aig_bounded.py": "c2fab1cd49b640925554a841f9176d443cf3cf35e7246395d4a7438cc9f77874",
     "build/formal-i2c-read-reply-pause-offsets/safety/config.sby": "13c83cde9364f32a11495c4d1f4d1761c3b5de233948761780aa823141b66ce9",
     "build/formal-i2c-read-reply-pause-offsets/safety/model/design.ys": "7e41b6bef13b1b575bd7867f09cf7495c254d9bc93709058b9e173560f5f8222",
     "build/formal-i2c-read-reply-pause-offsets/safety/model/design_prep.ys": "abcf60f098f7b719abe488ff60cc4d5190f09fdcacb3f47666bd2cd0d07181cb",
@@ -117,7 +117,7 @@
     "build/formal-i2c-read-reply-pause-offsets/safety/src/trw_pin_unit.v": "e4b9f3d6540198913622cd47547b061c5c219a0921a649f24c5cdf26470cca12",
     "build/formal-i2c-read-reply-pause-offsets/safety/src/trw_pins.v": "aebb6c9b2ab5b796c4aa34ca8a9d82c4ee0ec05dd42e6e8cf20004dc8dc0f8bd",
     "build/formal-i2c-read-reply-pause-offsets/safety/src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
-    "docs/reports/phase4_i2c_read_reply_pause_offsets.json": "f3927a1cb6283ca63d49890ff25c581d60f953f2d1c0c60b2640c81dfa8e0d63",
+    "docs/reports/phase4_i2c_read_reply_pause_offsets.json": "4a6cc75c44e681a6d9ebfd6d0d827321930bde08ded0719be109edafaa0d73e0",
     "scripts/formal_i2c_native_reply_delivery.py": "6fe98a145fc17b2bb064781ddfc528afa81425c6020090cdca66d49445e47702"
   },
   "engine": "memory-capped bit-parallel AIG bounded evaluation",
@@ -130,12 +130,12 @@
       "extra_low": 2,
       "extra_high": 2
     },
-    "model_sha256": "1844bc9b73f29f8056898c226b8d63b9ee8ee8d8c88ed4e2bab90fbe76bf7439",
+    "model_sha256": "7c905d87fbd7731c3950744de939b19a2f564706801853bc19978b3731a3660f",
     "harness_sha256": "6a5740714f2226c58333c6ba7e804046d1249d6935a1f78711c3e158bc227b26",
     "log_sha256": "8a86d5fa330e205cbae76de36fbe57eeda6d48fc854459070ea5c0987df7b270",
     "status": "PASS",
-    "frames": 1492,
     "assignments": 8192,
+    "frames": 1492,
     "properties": 42
   },
   "fault": {
@@ -146,14 +146,13 @@
       "extra_low": 2,
       "extra_high": 2
     },
-    "model_sha256": "0ce8c96eda200027b22b7573270393743610f44bfb664a44b7abecd608482dcb",
+    "model_sha256": "49757f395105c131f8892bada61fab5751b39cc9fa4ce750601534ca8be1372b",
     "harness_sha256": "afbb8b866930c972e5b17a6d2b0c0b3845ebdd22870bb50fadf0053fd971b9e9",
     "log_sha256": "1404c95b7fc32dda3a84e15da6b9f0851f577923c21724cf03e590384e6c2d66",
     "status": "EXPECTED_VIOLATION",
     "frame": 461,
     "property_index": 15,
-    "assignment_group": 0,
-    "definitely_bad_mask": "ffffffffffffffff"
+    "assignment_group": 0
   },
   "scope": "Initialized 37/13 read, symbolic next byte, ACK/NACK and 0\u20133 extra clocks in each response phase. Checks native L1 sequence, valid and token through L0 consumption and release. Release bound is 7 post-publication elapsed clocks or 8 edge intervals from the load edge."
 }

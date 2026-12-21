@@ -1,0 +1,1218 @@
+{
+  "compiler_budget_sha256": "f3139250499cecc1d0d195b5ecba15a54cf4a38baba45764c66aaf6f9e3fcc4c",
+  "checked_receipts": [
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_1.json",
+      "sha256": "1448720f4875d01b9d2d9babb60b2a8f13c2d566e7ea6c2852325601d172166e",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_2.json",
+      "sha256": "e53d8c85e90a0e8963c2ad1206259c6f2f82a8c00fe00b46e077434083005e0d",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_3.json",
+      "sha256": "38fa9c3a016611caa7bd6d05d38428b268fa2cafe02ad2105118a7d30dd9b34e",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_4.json",
+      "sha256": "d275cf7e07e35189800f07be9b845942ff160c84868037052658cda39e76c775",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_5.json",
+      "sha256": "23854c9c8b1960e9ec9ead0e3fb5929afb5273acf58f356fc965bfcde2be8b5f",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_6.json",
+      "sha256": "b7aefaaebbae8ac888211487a7f4cb46258405fc850a41a84d1a51c7d94a85c9",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_7.json",
+      "sha256": "d9d132d74562305b1734f219267728b7ca3f0976d145f6114e3f97d0908f0ec7",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_1.json",
+      "sha256": "0b46aac6462eb5a9522c91527f59379a30573ecc54a48144190e9130742c5a24",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_2.json",
+      "sha256": "ba2cff7cb912fd4143f6b7baac9368fc6a650fbc5d7e6f7c68e1f5dda9dad77e",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_3.json",
+      "sha256": "415741c3f36505c5b87d87ac5a9c36f456aa6275c2a9d8bb14390523ac33902d",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_4.json",
+      "sha256": "f6dfbc5f12159b12bc521ddd22d0c33ea8003647eb3f55ebebb33ebb2f9a1ecd",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_5.json",
+      "sha256": "c8018975e3c12c0f3a8098ebbe89aeedccce771a4c4e789fff08f90118ba01d2",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_6.json",
+      "sha256": "795984b9805addb48ccdcf90bd9c7f69104fc5a820beb651691b2f05e193b3d9",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_7.json",
+      "sha256": "b3dc9ddfadf76c6260cbf9a083d60405b2c23f0b62acb8eaa1f3728061302205",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_1.json",
+      "sha256": "5b532d89a68ba48aa2f15df630358e10d9483729b49fdcd1d32cb2412a17b5fd",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_2.json",
+      "sha256": "2401e06152f171153fa08380ecec5fecf701d7e3221743e45c08f404f6f63caf",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_3.json",
+      "sha256": "040cbd7542b1e245a70e91af58555df11eb5d0aabf9b98aae4e186fad6fe8ae4",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_4.json",
+      "sha256": "e5db496ae54d6e15615ee0be32bb27144665d48cb0918bcbea3539f22af16d68",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_5.json",
+      "sha256": "0cd3c211299e17a22516b58758bd62f73b5af981508841ad4b14de835dee88eb",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_6.json",
+      "sha256": "5dfc4ebcc7efb2f22517bfde557cc75ac0dacbb4daa7cdd1ea05d94a32bdad5a",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_read_stop_fast_plus_even_7.json",
+      "sha256": "bd6fd4840d2ad7a03fa5da1d0e1e83087f3ab77481f1156ea7bef75fce5bba7e",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_1.json",
+      "sha256": "463c2f08bcfca5292076edb80dd88c513fd33a72d323e272a6a75adf29dcca2f",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_2.json",
+      "sha256": "7039341eaf9b1e0417965471932300f4e0d5b462679466c75a2a0b18620b37cc",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_3.json",
+      "sha256": "4bcfb7475b8a1a0df77e4aa70abb2f61bda1563225758fed63c30a7a1065c551",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_4.json",
+      "sha256": "8b3f28e5afcc943eb905215aa4cde5db2cb4f4c967433c65b1ba58b5c118a331",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_5.json",
+      "sha256": "5101590f3e72cb980b5c07c9cbcd7c78bfa3a3373a749897d6fa1f6f304e9fef",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_6.json",
+      "sha256": "99106a5baa414775e1076d43669d867ad8d2f056bb35be902e1f68ef61d6e344",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_7.json",
+      "sha256": "001607e6955a147a3d5cb29944cb517a8833609bf4e75bf81779e589a8731a10",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_1.json",
+      "sha256": "0e286d1a484f6a42379796bd96596ba2251f2aa61f03325c98ac2814f924710d",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_2.json",
+      "sha256": "fcedd3119e702771f29b9192611180fb5bb959843475eaad9b551b9ffd3c90ea",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_3.json",
+      "sha256": "931afea12d55648b06fddf74cb484f7189e0488f76061dd3a0506a2365e45b0f",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_4.json",
+      "sha256": "350c88a5e723fd82c8a9db7c432c8213294edd942a43013c20ddc35125fcaca5",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_5.json",
+      "sha256": "a2efc05f6755c909ef9c6fc48bd34eb3b2b081fff4beaa5cf5fc69c3f3979f28",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_6.json",
+      "sha256": "49ec9bfc86a3de1baeb6e92480f96bad4100aa3b3d373859fcde0f2d6d2f93ab",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_7.json",
+      "sha256": "f1dc8f448e1b1a7c50118f8ac787f5e0519360da6b7865c5a03910d52ed47622",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_1.json",
+      "sha256": "4abd3c47bec9fef581b7f18e04f21c3def347dac78805a7ca29d11de4bea5e76",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_2.json",
+      "sha256": "118c46dd6628f3f866fc4342405b19c0dfeedf99a8e0f550fa0507f2eb1c19ac",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_3.json",
+      "sha256": "e450efa3c2f258339a1d5f59f11689aacfebb267fd253e99ce4dcdb9b2cdcd86",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_4.json",
+      "sha256": "74cb8c56e3eec8b016241d6429b67d55076c8ce4a43bde2d1bcf37563183d694",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_5.json",
+      "sha256": "26ceb4beccc970940bb506caa6561ad94bca15c31edf4f39fe7e476df1cf4e65",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_6.json",
+      "sha256": "4a65693a643bf4b82655c4fa1734d95816e79e60e2ebc1e5c2a6af9510e46707",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_restart_fast_plus_even_7.json",
+      "sha256": "7fd0a2c60795da5ce65fe16300353c5a739aa17e8d00ac7da1a3a3d1f985e7e1",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_1.json",
+      "sha256": "3aac5fb60cde1a21264f5e8abda5758a2be29127fd68a8aae56e34629545e0ec",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_2.json",
+      "sha256": "8d59a566cd3661165b2aaf3d1d60bd758ae4776c6d13d29363b3d68359b837f1",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_3.json",
+      "sha256": "b41a38caba56fd7fa5b958fe73a0609a6857ea77f00c9ee8b0ebe3973ec7d090",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_4.json",
+      "sha256": "64e8a4f2ae66d48783f5c014768353a5cdaeaae5617eac5325b8374d9e423960",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_5.json",
+      "sha256": "7f7dd6d5976644d8e68a60a27ef9a4399f61648257915c7cf800e5e9e228d8b2",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_6.json",
+      "sha256": "e7e4bd955da385aabe76faf6c8e552394244716febffdd526fba018762333822",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_7.json",
+      "sha256": "aaa94d8ad2b60c72498733a828b1bdec7cb0799a9bca77b526cb306ea6f7cb84",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_1.json",
+      "sha256": "a92d80ae9ee4f0021f76554d84b4c56462d4eecc3bee239aa6338112b97a3cd3",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_2.json",
+      "sha256": "6e7af26d17550a32b637ce94c9bef617b7658af3e9f4e91a6f5f13743ebd0290",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_3.json",
+      "sha256": "111722a03e2d8f9fe004f792c07c00030f30d4f755f9aa36b64818cd5e4fd0f9",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_4.json",
+      "sha256": "d9ef6d0b7a22a125d06a14548ec30a33cb6a4e025fd58943477d57e6823a606e",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_5.json",
+      "sha256": "2a4c5b70dbdd17486c30bc7e48f741e72eeb97e463dee40a343b4a68805e3a87",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_6.json",
+      "sha256": "c3dc7d9538b5f0fdb4c70bf62d7972bb86b91151d6ff6b56675ba3601043039f",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_7.json",
+      "sha256": "5f798d7cabfe0e239bacb8d2f8f44b9c4f5b01e5a9be5617f4163ca6d5a85760",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_1.json",
+      "sha256": "43ed82f4495da5c51c794f3b6be8bb64af43cec759ae38f8521a9990acd1d8a7",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_2.json",
+      "sha256": "66e5caf2d584b8fee66c10c3bc561fe17c0d1d76d19ff44403b8406733465b8e",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_3.json",
+      "sha256": "b3606839e7a567434e09e990f753828b5974ab4f1b74e6bcf14f0615ede518c8",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_4.json",
+      "sha256": "37575f02396de6b5cf450df92178da64871de0b71a2e742ea1f70eb2dca8e35b",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_5.json",
+      "sha256": "30055889fb20706379f3fefd0348b09e6d15b65cd46f9cc5fbbea4aa9ebd2516",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_6.json",
+      "sha256": "d3887ba687b48f30d46f968db9c8dce3c919973e9505748d4b3abc8a7d4421d9",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_partial_write_wire_stop_fast_plus_even_7.json",
+      "sha256": "2573222d5a5336236f738770765872e61df0a5cf940227b651862765b2de2dd9",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_continue_wire_25_25.json",
+      "sha256": "a58ab8d7c0b3c510df0e1cc86e935c25d827d862633ce5aac975ea48ed5ec04e",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_continue_wire_37_13.json",
+      "sha256": "aa4f79e57fb1b5a36041026e7833ecef8a93b53e4cecf321da43cbdd91ef7e91",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_continue_wire_65_60.json",
+      "sha256": "de4c83f63f505468ab6e011e0294c1c180054feab1405af7cb41d51641d3c1f0",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_pause_offsets.json",
+      "sha256": "4a6cc75c44e681a6d9ebfd6d0d827321930bde08ded0719be109edafaa0d73e0",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_payload_wire_closure.json",
+      "sha256": "4f8b9764eb6672d2b14ad5c6248fa72569588efa441992507037e61a6564cfcd",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_read-from-ack_wire_closure.json",
+      "sha256": "b335f3b908e85a59d3d7a399e4dde2afb6a540b834ed7700a7158be556a142c1",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_read_wire_closure.json",
+      "sha256": "9a6d3a815fab0c4f2df6ba1364d48aa2803c5473d02e345fe9be4697b76f81e4",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_response_wire_closure.json",
+      "sha256": "b3892abac8980e9f1342630775862e2a2f4d90e94f9702e5d7d839d722d7f277",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_service_25_25.json",
+      "sha256": "c4515869da118af4fe1d5e65c1558127355fe65cfe915a7426f003501bbb8455",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_service_37_13.json",
+      "sha256": "281f6863e91672d159f6557522f5701200bd825339b34aa1a4be12607e8eee85",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_read_reply_service_65_60.json",
+      "sha256": "518ec426854aa4d760fde0e4527fd6017ac3809e4cecb9827effb8cc4c165091",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_readback_guard_delivery.json",
+      "sha256": "908286cf5b5d59299f01986f68b5d40ccfffed8c1635ad8e15aebdec4bb8e579",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_readback_wire_25_25.json",
+      "sha256": "aa6a1c32b1414ef1fd34272ac09794f98f8681efb40f053cff5dc3aeea54bab7",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_readback_wire_37_13.json",
+      "sha256": "a1afbfbda29e2ec63f61a124e1f16e2b69f9d1e9f2302de9d4138f6e3983d4c0",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_readback_wire_65_60.json",
+      "sha256": "46ed31d41834b2eca9ef9096e05f3b0d757e804585a1b0b02c2ee38475b66b61",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_1.json",
+      "sha256": "43dfdb3d4008dee66d0684d78f1b61d7faae81aff8a8addf9915144ff267b5ae",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_2.json",
+      "sha256": "6b5afc11c1eda654dc9273b0f4e9251dc4c1497910ff9a58609aa9a51d3194b6",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_3.json",
+      "sha256": "039c2fe8d5e249ef0fcbe0e3a0b1c2bfe7592cf6ff552890fbdda03a1132093e",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_4.json",
+      "sha256": "37e26fb42e3d9b61505fb81fb4335352ac1c5a5947907f44a04e947f2b29aade",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_5.json",
+      "sha256": "0ccc479956ced05e3c20d6e4274c5360e527b253275ddfa335fc26dc58898349",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_6.json",
+      "sha256": "be1397b4232fc4e650a50b506db3ac07c74c11beac185fe9465237e7c8a0493f",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_7.json",
+      "sha256": "b2eae0dbdb64eb95df88357a19c9bb583da9173cc997249a40aa60cd2e7bb8af",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_1.json",
+      "sha256": "d7351e8d8d3f72bff21e5cff1d740eeab8bda9482ec2123444eeaac7cc2af3b0",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_2.json",
+      "sha256": "74ec24d214e1dd876ee1e56164fb60311a2891b97006262b5c9b3aaf0729767e",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_3.json",
+      "sha256": "a05b40087ce3483e7a52072779bff1625b1b7a538bd993b1b296bf3460ce3f9c",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_4.json",
+      "sha256": "0c37f1f3d24b59f969565fbf2cb9d332a3bd44c0b344ca02b8c7bfbf76432ebe",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_5.json",
+      "sha256": "db4311b569e066b124cdff5a6acaf0182e320311c96c5fdb5550137e39cdd568",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_6.json",
+      "sha256": "3e8452c956eef39904befb493ef89833a21e6048cfcd24373a8ff8b00fe9b439",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_7.json",
+      "sha256": "69a53317b92c36bab1cf1c28b046c7ff97acd3ad1eb4858109e777911ab01236",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_1.json",
+      "sha256": "551152b302016e6b69aa9e7c4a08fce81b974d0929157bed9d9fef2089cfbe41",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_2.json",
+      "sha256": "8de7711153eb2d5422922ceb1fefb827f5bb3342993a8aaf71f46da5cbde7691",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_3.json",
+      "sha256": "95436b51d6cd4c50ec93835d33bef0feb56541510967154f607e7aa2e33e24cb",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_4.json",
+      "sha256": "54548a1904e7cdd7082e95e2b699680ed06b8d69f960a4c674d25a4c68ea84f9",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_5.json",
+      "sha256": "f944aa1f050709c728f2195455bf78e8ddbd75a050a3ae1a521ab111e2754fb1",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_6.json",
+      "sha256": "3c9fdcabcf5b2b517e15c75aaa542ad6de01aff14b981e2231fcf30e030f2e18",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_restart_fast_plus_even_7.json",
+      "sha256": "879633c4b876c6846f78b06549945af2eb03aa61d5980f436ce0e888368c5c48",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_1.json",
+      "sha256": "47e58cc78f8053fd4a6b0fba471fb8f5dc56fa545cfd1d975b1a4e0105af72e6",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_2.json",
+      "sha256": "d70ff7cffb54fe90a788fc2b2dc30b4d1ae1625f36289c0750de2185ab303b3c",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_3.json",
+      "sha256": "d9e1633a7960b29955568faba956393857ea72e4757062e18c92b6ca6790edc1",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_4.json",
+      "sha256": "b1ef19ba2a19c2210a2f8eb2cb7225d86ac05ec8caf97603f7721124b346e6fe",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_5.json",
+      "sha256": "02d6e273e2ec38780f53c0f880fabc87ba7ab1a3e91f562c7c808246faccba98",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_6.json",
+      "sha256": "43fa2d47a4e7430399f4ba3426064e25d0b168a1235563fb29d23055d9ecbe0a",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_7.json",
+      "sha256": "32b043a6b0d1dce411e759a3c83829b99a054392a47bef441a340a3446f6df51",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_1.json",
+      "sha256": "dd2dd5c7a156ee34551a8a3fd22aa7f5959bd7a77866729ab2a4446184d31bb2",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_2.json",
+      "sha256": "b1597dc5a4e4200d2ba00fdde55d132ab871c860bbfc7e1fcc08baff3f8fd86c",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_3.json",
+      "sha256": "c454b7b2aba753a1865279f8bd07376194885316f30740983bd0ff0042632b99",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_4.json",
+      "sha256": "e0a774ede7cf2639ba048cdf9e2a3600cb04ff95d271af6020d58d62d37b19eb",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_5.json",
+      "sha256": "4094ef36a75db1aa004ae87ab39c06e88364897ec7475336223d521db25193de",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_6.json",
+      "sha256": "c554a5c8fd7c8e796b8550afab0a808ae392e094b5236ea7f30cab19e5a0bfcd",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_7.json",
+      "sha256": "2276f24839f49b802485b0af78cebda889c036fbe171f61e39e0fe5dddae822f",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_1.json",
+      "sha256": "ed91417ab4ddd01466656ee5358c2bab523fa72cf2288a88a086224910730d5d",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_2.json",
+      "sha256": "a819a16ef0462edf37ee7bc473634d3766cc6f6f9d985cc0cd5a3787ff9a8045",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_3.json",
+      "sha256": "de9823507861a8afa562212936ec32387e03d1f4947eb99b5392ce996bef94b2",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_4.json",
+      "sha256": "f4b0434fb0f363511da2227ef4e2a3c32e1a941f8532fc99725d091382a42e84",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_5.json",
+      "sha256": "ddb2d1a6417ce6bf66a2de6e76ffd5d17e1a6df24bf5aebc131d5702a64632a2",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_6.json",
+      "sha256": "c5614023f334c1cfdc08f0d34c92f1207e0fecabf2c4575f8a24842211858009",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_symbolic_stop_fast_plus_even_7.json",
+      "sha256": "45e7485f586890a7c7f33fc824a114336db89d5c26fb898d61e6c46c196438bd",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_restart_fast.json",
+      "sha256": "9746f85ec2e88bd0121fd6ddf3342cd7c976ad07b007ac6fc3aa63fd9731b295",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_restart_fast_plus.json",
+      "sha256": "a2744d6d728035af8144368d649f25362b8b72290a8accdd27a8a1cefd3a5071",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_restart_fast_plus_even.json",
+      "sha256": "410834d3ea09d1f1a44b073607b4ccab8fd76e382aac2ee1c0c54157bf13082b",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_stop_fast.json",
+      "sha256": "0f3cca9098ee95db3e9295a62bcc5eb6c14040b6d0a32b8399d86e06b1d39862",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_stop_fast_plus.json",
+      "sha256": "2ded00a5df39e813c79c8d1849b70f914104496bba3358a7af95a21f48c53bcc",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_recovery_wire_stop_fast_plus_even.json",
+      "sha256": "1e4cdb6e244d1e43c159fc2fba4ad2ccb47584238551aa27d381a86deca01eab",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_warm_read_stop.json",
+      "sha256": "f9377aae196f63500689e50b7a508060133fdd79e34c326298378d6d085ab0ee",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_write_wire_25_25.json",
+      "sha256": "214722b037212ede8b170ef954cca79842224939beb13c172fc3503078e3addc",
+      "profile": "fast-plus-even",
+      "low_clocks": 25,
+      "high_clocks": 25,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_write_wire_37_13.json",
+      "sha256": "528f3314a9324fed1db22d5d4f0209dede04b8503befbdc8239a287cd01a8b13",
+      "profile": "fast-plus",
+      "low_clocks": 37,
+      "high_clocks": 13,
+      "setup_clocks": 3,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_write_wire_65_60.json",
+      "sha256": "6fbf9508e0f8c4e7a580cda9ff6075e0b6d772c8eaa77344ceba73d061fa6cd6",
+      "profile": "fast",
+      "low_clocks": 65,
+      "high_clocks": 60,
+      "setup_clocks": 5,
+      "compiler_profile": "fast_at_20ns"
+    }
+  ],
+  "checked_component_receipts": [
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_address_prefix.json",
+      "sha256": "47e5cebc99cf59c3fd75b0b250a66ab2195b5c54ef61d3b8089c9e85c386f9c8"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_guard_release.json",
+      "sha256": "85eba375b558e5b07e3b86a7176dd63e2f4c01c37b50d22ef899deca75fc09f9"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_two_read_bytes.json",
+      "sha256": "5a7f61f42ce2d4c519ebe05602204935669b8aebae9b84212ac160d36163f255"
+    }
+  ],
+  "checked_native_offer_receipts": [
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_native_offer_65_60.json",
+      "sha256": "25c130d755275bac36da80ae8f28529ae075c3ecc4e89f37cce1630678b15b39",
+      "offer_edge_bound": 12,
+      "compiler_profile": "fast_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_native_offer_37_13.json",
+      "sha256": "a8a2b66f8a545e1be39b982d6bcc06d2558c4f7e00302c485f8b06f401bc6e95",
+      "offer_edge_bound": 12,
+      "compiler_profile": "fast_plus_at_20ns"
+    },
+    {
+      "receipt": "docs/reports/phase4_i2c_wire_native_offer_25_25.json",
+      "sha256": "076eec4d6b31f3f24a42d46cb6a901b6a699833f9262166e9196cefa77704868",
+      "offer_edge_bound": 12,
+      "compiler_profile": "fast_plus_at_20ns"
+    }
+  ],
+  "fault_receipt_sha256": "d00e0c11df1d1870a4f92219516b8078d863ba6dfc7c87c06742de09d1b1fd54",
+  "completed_recovery_partitions": 42,
+  "missing_recovery_partitions": [],
+  "completed_partial_write_partitions": 42,
+  "missing_partial_write_partitions": [],
+  "completed_partial_read_stop_partitions": 21,
+  "missing_partial_read_stop_partitions": [],
+  "phase4_gate_complete": false,
+  "scope": "Source hashes and clock-window consistency for bounded proof receipts. General firmware service delivery and transaction composition remain open."
+}

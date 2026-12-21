@@ -1,0 +1,30 @@
+{
+  "source_sha256": {
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "docs/reports/phase4_i2c_warm_prefetch.json": "bcd529459df7acf4f9dbfc954080f1e290dc15643759c80eb71cdba94de98fd4",
+    "scripts/formal_i2c_l1_idle_retention.py": "75be8037b32e5e65772407447a49629d0c8e1a55714be862f4ddb7f483c720d2"
+  },
+  "proof": {
+    "status": "PASS",
+    "seconds": 1.573,
+    "timeout_seconds": 30,
+    "engine": "smtbmc z3",
+    "log_sha256": "8252995793ad4b105058dce04030080c563e391a91cd93d5a97f94a4ddd61172",
+    "cover_steps": [],
+    "witnesses_sha256": {},
+    "evidence_reused": false,
+    "generated_inputs_sha256": {
+      "trw_lane.v": "6c345e0c5d7cef5acc650fdcef17b62e17abf25bc62c967395ab3a4c493eceec",
+      "trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+      "trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+      "trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9"
+    },
+    "task_config_sha256": "ce4c7fd4401af13a0f8e69cab860bec899381f8a3480f2f878897e42a9c29292",
+    "status_sha256": "82bc437cdb0ebaedde9abc25a1795f5b1cd22d37f1e4d1240fd300e529561df4"
+  },
+  "phase4_gate_complete": false,
+  "scope": "Conditional unbounded native lane retention from state 7 with all executing, reserved, and pending state cleared. The compiled program must independently establish the entry invariant and absence of input."
+}

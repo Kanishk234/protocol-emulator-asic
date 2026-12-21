@@ -2428,3 +2428,13 @@ remain exploratory. Phase 4 stays 3/9.
 - Proved a general native reply-delivery cut point with the actual compiled read XFER and blocking cursor. The older L0 TX output may stay busy through load+6. L0 takes as soon as it is free and releases the L1 producer within seven edge intervals, with the exact pin command.
 - Connected the arbitrary-placement 64-clock SRAM drain proof to the exact predicate of the k-inductive late-delimiter retention proof. Both pass. The earlier monolithic PDR attempt timed out and carries no acceptance.
 - Completed direct repeated START after each of the first seven warm read bits with 4,096 assignments at all three profiles. Finalized the native-to-wire table. Native deliverables are ready with the recorded boundaries. No L5b checklist box was ticked.
+
+### Integrate native and wire I2C evidence locally
+
+Verified all five standalone native CI artifacts on the partner tip.
+Reproduced the three initialized-read, warm read, STOP and direct
+restart profiles and the repeated warm transaction on the combined
+tree. Repo audit and the wire receipt audit passed with the qualified
+GDS evidence. See [the integration report](reports/PHASE4_I2C_WIRE_INTEGRATION.md).
+L5b remains open pending CI and evidence review on the combined remote
+revision.

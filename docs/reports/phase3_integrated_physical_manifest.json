@@ -29,9 +29,9 @@
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
     "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
     "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
-    "src/trw_pin_io.v": "9b0ab13139d8383b8c5d86162dc5acdec73396fcd252138356ae8d14d0901145",
-    "src/trw_pin_rx.v": "a002a5cd03fa8f3d3db4476cc77f927f94792013504ee5ae3b427b35ef970a49",
-    "src/trw_pin_tx.v": "938429829daa928f6f0a518bcce20011ed12a2d6a05a9916fe765a5ec125e560",
+    "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+    "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+    "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
     "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
     "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
     "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
@@ -70,28 +70,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "63ccf2afaa0c6e50671043a945aedaaf4ad34c0e",
-  "qualification_source_official_run": 48423713607,
-  "showcase_replay_run": 48448054962,
+  "source_revision": "0a8192f5311020712ace45a5d1524e9c5378bfb9",
+  "qualification_source_official_run": 49947863209,
+  "showcase_replay_run": 49984948069,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "Exact physical inputs qualified by official main GDS 48423713607, read-only extracted STA 48448285080 and exact-netlist protocol/showcase replays 48448050845/48448054962. This input audit is not a replacement for official signoff.",
+  "qualification_note": "Exact inputs qualified by official GDS 49947863209, extracted STA audit 49984941005, and replays 49984944539/49984948069.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_main_official_green_48423713607.json",
-      "sha256": "7923172f9f3d5942323ecd6a31b06d942cb207f3fe796235d6ecf9eedcc8e067"
+      "path": "docs/reports/phase3_main_official_green_49947863209.json",
+      "sha256": "37d21732c22bb6f88253c1c0e12ef81d1664d2abfcde6477a68b1cc3acf5cc5a"
     },
     "timing": {
-      "path": "docs/reports/phase4_main_functional_timing_48448285080.json",
-      "sha256": "fbce4a4f03752d6e5bc01ea864e7c5d5b62ff0c7fc3588838adf4173c435b30c"
+      "path": "docs/reports/phase4_main_functional_timing_49984941005.json",
+      "sha256": "ffc3ac74ae1cb0a264600e52626d4cf179ac388054d1d5846c298cbcbf3e1af4"
     },
     "protocols": {
-      "path": "docs/reports/phase3_main_protocol_replay_48448050845.json",
-      "sha256": "230c3143606b723c9e7ff0a84674ffaeac35e86ee53284a2ca1517c64ccf6036"
+      "path": "docs/reports/phase3_main_protocol_replay_49984944539.json",
+      "sha256": "fdcf5c24fa5570974893a9f17ae6f67bd98c0db675ac198522f62f2a0284d2cc"
     },
     "showcases": {
-      "path": "docs/reports/phase3_main_showcase_replay_48448054962.json",
-      "sha256": "aab8dcd1abba4fd67324214ffd33325c62a000907b140a1921ad8cfce1760d68"
+      "path": "docs/reports/phase3_main_showcase_replay_49984948069.json",
+      "sha256": "0c3df09040c48cc8b5ae445ea805421cb8af429881f933a96e4478b121a0a400"
     }
   },
-  "full_protocol_replay_run": 48448050845
+  "full_protocol_replay_run": 49984944539
 }

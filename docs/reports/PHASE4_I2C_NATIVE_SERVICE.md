@@ -154,3 +154,9 @@ Run `python scripts/formal_i2c_native_recovery_pause.py 37` after the bounded wa
 The [25/25 recovery closure](phase4_i2c_native_recovery_pause_25_25.json) passes the same 65 properties for 4,096 assignments. It uses the corresponding balanced 1 MHz minimum phases and checks the same L0, L1 and pin framing conditions.
 
 The [65/60 recovery closure](phase4_i2c_native_recovery_pause_65_60.json) passes the same 65 properties for 4,096 assignments. Warm partial-read STOP recovery with arbitrary holds from the preceding repeated START is now covered at 400 kHz and both 1 MHz timings for the defined matching and representative nonmatching addresses.
+
+## Steady-state native read iteration
+
+The [read-step receipt](phase4_i2c_native_cache_cycle.json) checks the repeated controller ACK path directly from coherent, idle `M_WAIT`. The reply producer can retain arbitrary prior valid and sequence bits, provided it is reusable. Across all four SRAM phases, the current byte is published in two clocks, the next pointer wraps at 0xFF, and L1 returns to idle `M_WAIT` with its successor cached by clock 32. The proof admits delayed producer reuse and checks the next ACK and NACK with twelve reachability covers. Together with the idle-retention lemma, this supplies the native recurrence for longer reads. Wire composition still has to establish that each response reaches L1 with that ready state and that each emitted reply is taken before the next incompatible event.
+
+Run `python scripts/formal_i2c_native_cache_cycle.py 0` through offsets 1, 2 and 3 after preparing the corresponding symbolic cache-address partitions.

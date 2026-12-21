@@ -12,10 +12,15 @@ from tripsim.isa import TAG_EVENT,TAG_DATA,TAG_ERR
 from i2c_arbitration_reference import Rival
 
 
-@pytest.mark.parametrize('period',[500,124])
+@pytest.mark.parametrize(('program', 'period'), [
+    ('i2c_controller_arbitration', 500),
+    ('i2c_controller_arbitration', 124),
+    ('i2c_controller_arbitration_1mhz', 50),
+])
 @pytest.mark.parametrize('loss_bit',range(8))
-def test_arbitration_model(period,loss_bit):
-    image,_=compile_file(ROOT/'programs/i2c_controller_arbitration.trw',{'PERIOD':period})
+def test_arbitration_model(program, period, loss_bit):
+    params = None if period == 50 else {'PERIOD': period}
+    image,_=compile_file(ROOT/'programs'/f'{program}.trw', params)
     chip=Chip();chip.settle_inputs(uio=255);load(chip,image)
     peer=Rival(loss_bit,period);ext=255;trace=[]
     def tick():
@@ -50,3 +55,10 @@ def test_arbitration_model(period,loss_bit):
         if trace[t][0] and trace[t-1][0] and trace[t][1]!=trace[t-1][1]]
     assert [kind for _,kind in events]==['START','STOP','START','STOP'],events
     assert events[2][0]-events[1][0]>=period,events
+    if period == 50:
+        rises = [t for t in range(events[2][0] + 1, events[3][0])
+                 if trace[t][0] and not trace[t - 1][0]]
+        assert len(rises) == 19, rises
+        for offset in (0, 9):
+            byte_rises = rises[offset:offset + 9]
+            assert [b - a for a, b in zip(byte_rises, byte_rises[1:])] == [period] * 8

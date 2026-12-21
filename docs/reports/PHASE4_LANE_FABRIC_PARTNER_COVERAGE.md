@@ -32,6 +32,10 @@ root and resolved path components. Every other metadata field had to match
 exactly. The original executable and raw archive were retained. All 207
 bundle hashes and 220 baseline source hashes matched. The archive's hardware
 source revision is `0a8192f5311020712ace45a5d1524e9c5378bfb9`.
+The optional disposable-checkout replay reproduced the same 586 exact
+pre-review directions. Three regenerated receipt hashes differ from their
+archived counterparts: lane take constant, lane alias groups and pin alias
+groups. The full gap list matched.
 
 ## Explained directions
 

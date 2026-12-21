@@ -1,4 +1,4 @@
-"""1 MHz write-side arbitration and recovery through host and bus pins."""
+"""400 kHz and 1 MHz write-side arbitration and recovery through host and bus pins."""
 import hashlib
 import json
 import os
@@ -9,7 +9,7 @@ from cocotb.triggers import ClockCycles
 from chiplib import ROOT, S, Wire, load, sigrok, start, write_vcd
 from i2c_arbitration_reference import Rival
 
-PERIOD = 50
+LOW_CLOCKS = {50: 26, 125: 65}
 RESULTS = []
 
 
@@ -23,11 +23,12 @@ HASHES={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in INPUTS}
 
 
 @cocotb.test()
-@cocotb.parametrize(loss_bit=list(range(8)))
-async def test_arbitration_release_and_recovery(dut, loss_bit):
-    period = PERIOD
+@cocotb.parametrize(period=list(LOW_CLOCKS), loss_bit=list(range(8)))
+async def test_arbitration_release_and_recovery(dut, period, loss_bit):
+    low = LOW_CLOCKS[period]
+    high = period - low
     p=await start(dut,uio=255)
-    await load(p, "i2c_controller_arbitration_1mhz")
+    await load(p, "i2c_controller_arbitration_1mhz", PERIOD=period, LOW=low)
     peer=Rival(loss_bit,period)
     drive = []
     def step(uo, out, oe, bus):
@@ -75,7 +76,7 @@ async def test_arbitration_release_and_recovery(dut, loss_bit):
     assert len(contested_edges) == 2 * (loss_bit + 1), loss_edges
     loss_rise = contested_edges[-1]
     assert [b - a for a, b in zip(contested_edges, contested_edges[1:])] == (
-        [26, 24] * loss_bit + [26]
+        [low, high] * loss_bit + [low]
     ), contested_edges
     assert not any(drive[loss_rise:events[1][0] + 1]), ("drive after loss", loss_bit)
     retry_edges = clock_edges(scl, events[2][0], events[3][0])
@@ -83,13 +84,25 @@ async def test_arbitration_release_and_recovery(dut, loss_bit):
     for offset in (0, 18):
         byte_edges = retry_edges[offset:offset + 18]
         widths = [b - a for a, b in zip(byte_edges, byte_edges[1:])]
-        assert widths == [26, 24] * 8 + [26], byte_edges
+        assert widths == [low, high] * 8 + [low], byte_edges
+    if period == 125:
+        start_clock, stop_clock = events[2][0], events[3][0]
+        assert retry_edges[0] - start_clock >= 30
+        assert stop_clock - retry_edges[-1] >= 30
+        assert retry_edges[-1] - retry_edges[-2] >= 65
+        last_change = start_clock
+        sda = w.rec["sda"]
+        for clock in range(start_clock + 1, stop_clock):
+            if sda[clock] != sda[clock - 1]:
+                last_change = clock
+            if scl[clock] and not scl[clock - 1]:
+                assert clock - last_change >= 5, ("Fast-mode data setup", clock)
     write_vcd(path,w.rec)
     decoded=sigrok(path,'i2c:scl=scl:sda=sda','i2c')
     assert decoded is not None and 'Data write: 5A' in decoded,decoded
     RESULTS.append(dict(period=period,loss_bit=loss_bit,loss_tag='ERR',loss_data=1,
         winner_clocks_checked=peer.checked,recovery_byte=0x5A,bus_free_clocks=free_clocks,
-        scl_low_clocks=26,scl_high_clocks=24,
+        scl_low_clocks=low,scl_high_clocks=high,
         vcd_sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
 
 
@@ -100,7 +113,7 @@ def clock_edges(scl, start, stop):
 
 @cocotb.test(stage=99)
 async def test_accept_arbitration_matrix(dut):
-    assert {(r['period'],r['loss_bit']) for r in RESULTS}=={(PERIOD, b) for b in range(8)}
+    assert {(r['period'],r['loss_bit']) for r in RESULTS}=={(period, bit) for period in LOW_CLOCKS for bit in range(8)}
     assert HASHES=={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in INPUTS}
     result=dict(cases=RESULTS,source_sha256=HASHES,gate_level=os.environ.get('GATES')=='yes',
         scope='Write-side loss on each data bit; stay released through winning byte, '

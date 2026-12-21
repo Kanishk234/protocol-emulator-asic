@@ -16,10 +16,14 @@ from i2c_arbitration_reference import Rival
     ('i2c_controller_arbitration', 500),
     ('i2c_controller_arbitration', 124),
     ('i2c_controller_arbitration_1mhz', 50),
+    ('i2c_controller_arbitration_1mhz', 125),
 ])
 @pytest.mark.parametrize('loss_bit',range(8))
 def test_arbitration_model(program, period, loss_bit):
-    params = None if period == 50 else {'PERIOD': period}
+    params = {'PERIOD': period}
+    exact_profile = program == 'i2c_controller_arbitration_1mhz'
+    if exact_profile:
+        params['LOW'] = {50: 26, 125: 65}[period]
     image,_=compile_file(ROOT/'programs'/f'{program}.trw', params)
     chip=Chip();chip.settle_inputs(uio=255);load(chip,image)
     peer=Rival(loss_bit,period);ext=255;trace=[]
@@ -55,7 +59,7 @@ def test_arbitration_model(program, period, loss_bit):
         if trace[t][0] and trace[t-1][0] and trace[t][1]!=trace[t-1][1]]
     assert [kind for _,kind in events]==['START','STOP','START','STOP'],events
     assert events[2][0]-events[1][0]>=period,events
-    if period == 50:
+    if exact_profile:
         rises = [t for t in range(events[2][0] + 1, events[3][0])
                  if trace[t][0] and not trace[t - 1][0]]
         assert len(rises) == 19, rises

@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        block: [lane, chan, pin, rotation, spi_modes, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide]
+        block: [lane, chan, pin, rotation, spi_modes, spi_flash_rate, uart_parity, uart_rates, firmware_defaults, i2c_arbitration, pad_reset, host_extremes, pin_config_full, pin_config_lean, chip_config, rx_words_full, rx_words_lean, pad_inputs_full, pad_inputs_lean, rx_lengths_full, rx_lengths_lean, lane_payloads, chip_lane_config, full_timers, chip_tap, lane_slot_fields, long_period_full, long_period_lean, bs_wide]
         simulator: [icarus, verilator]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
@@ -35,7 +35,7 @@ jobs:
         if: matrix.simulator == 'icarus'
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Install independent protocol decoder
-        if: matrix.block == 'spi_modes' || matrix.block == 'uart_parity' || matrix.block == 'uart_rates' || matrix.block == 'firmware_defaults' || matrix.block == 'i2c_arbitration'
+        if: matrix.block == 'spi_flash_rate' || matrix.block == 'spi_modes' || matrix.block == 'uart_parity' || matrix.block == 'uart_rates' || matrix.block == 'firmware_defaults' || matrix.block == 'i2c_arbitration'
         run: sudo apt-get update && sudo apt-get install -y sigrok-cli
       - name: Prepare project venv
         run: scripts/setup_venv.sh
@@ -79,6 +79,10 @@ jobs:
           if [ "$BLOCK" = rotation ]; then
             TEST_DIRECTORY=chip
             TEST_MODULE=test_rotation_coverage
+          fi
+          if [ "$BLOCK" = spi_flash_rate ]; then
+            TEST_DIRECTORY=chip
+            TEST_MODULE=test_spi_flash_rate
           fi
           if [ "$BLOCK" = spi_modes ] || [ "$BLOCK" = uart_parity ] || [ "$BLOCK" = i2c_arbitration ]; then
             TEST_DIRECTORY=chip
@@ -194,7 +198,7 @@ jobs:
             for timer_case in carrier16777215 carrier11184810 carrier5592405 carrier512 pulse4095 pulse4094 pulse2730; do
               test -s "$TRIPWIRE_TIMER_RESULT-$timer_case.json"
             done
-          elif [ "$BLOCK" != pad_reset ]; then
+          elif [ "$BLOCK" != pad_reset ] && [ "$BLOCK" != spi_flash_rate ]; then
             test -s "$FUNCTIONAL_COVERAGE_JSON"
           fi
           if [ "$BLOCK" = lane_slot_fields ]; then

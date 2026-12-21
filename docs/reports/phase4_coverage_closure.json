@@ -1,0 +1,67 @@
+{
+  "revision": "80410e6e825e31e2bfd36f0d2683af2894f34d0f",
+  "functional_ci": 50904420272,
+  "ci_jobs_passed": 58,
+  "artifacts": {
+    "icarus": {
+      "i2c": {
+        "passed": 52,
+        "filtered_out": 0,
+        "xml_sha256": "9dd9a8dceef1128904b6d56c68cccfd262e4079d1eece59a2fc1bc8bedcc2ef9"
+      },
+      "model": {
+        "passed": 52,
+        "filtered_out": 0,
+        "xml_sha256": "e2687a071448884886ef3127e0e1f483b2b22ed81bf523f2c2d10e9afa9f997b"
+      },
+      "i2c_collector_sha256": "d3ff566e54eeaccbfacdebc476eba42258a6acfab72d620b4379d5594ae6515b",
+      "local_i2c": {
+        "passed": 17,
+        "filtered_out": 0,
+        "xml_sha256": "2dba1d91593645c8f2f6bb0a816a377e00367c9598d7b91969da4e5abd2c096a"
+      },
+      "spi_flash": {
+        "passed": 1,
+        "filtered_out": 0,
+        "xml_sha256": "6ba65fb371771f57860f862b6362fb27583ac8098af575549280f58e95455f1f",
+        "log_sha256": "3705752eadfb1123e19cc27fcf8406c9ecd56d7003b1511d5f6e89a3d55e8222",
+        "half_period_clocks": 32,
+        "rotation_offsets": 4
+      }
+    },
+    "verilator": {
+      "i2c": {
+        "passed": 52,
+        "filtered_out": 0,
+        "xml_sha256": "6c921483329d453b9b8579fbc949265f284b7c1329d1adf9b3622c3240eae7be"
+      },
+      "model": {
+        "passed": 52,
+        "filtered_out": 0,
+        "xml_sha256": "a6f6f74b377e73278ef12b7fe4002f6c23eef90eb3ed52b42d5898165ecd9650"
+      },
+      "i2c_collector_sha256": "d3ff566e54eeaccbfacdebc476eba42258a6acfab72d620b4379d5594ae6515b",
+      "local_i2c": {
+        "passed": 17,
+        "filtered_out": 0,
+        "xml_sha256": "9872b8518ed1128b7141f0360aa3f51319a8f32b25eae35f86b727aa36e43306"
+      },
+      "spi_flash": {
+        "passed": 1,
+        "filtered_out": 0,
+        "xml_sha256": "94cfba7fa0bff9020588d0fe655273abebab7f2effbd91829be5397c8c8852db",
+        "log_sha256": "6b9d1e99781e7f7860768a5b34a86247e5cbb8e542de2e9ddbeed17ed60f8850",
+        "half_period_clocks": 32,
+        "rotation_offsets": 4
+      }
+    }
+  },
+  "gate_replay": {
+    "passed": 8,
+    "filtered_out": 9,
+    "xml_sha256": "06947147365da28a90912f6e0a7d7887b3163313c641efab9643cd1843caa390",
+    "official_run": 49947863209,
+    "netlist_sha256": "d8ed2821b1ed58f90569d52da245a47a96c9e50b6885b6ea564ae7b27be24b16",
+    "captures_match_ci_and_local_rtl": true
+  }
+}

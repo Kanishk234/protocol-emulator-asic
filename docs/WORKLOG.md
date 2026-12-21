@@ -2541,3 +2541,13 @@ phase offsets in Verilator and is wired into the separate coverage CI.
 Icarus and the qualified gate replay are still running locally. No exit
 checkbox or physical input changed. See the top of HANDOFF for run paths
 and what to verify before publication.
+
+### Close the Phase 4 coverage gate
+
+Functional CI 50904420272 passed all 58 jobs on 80410e6e. Reviewed the four
+I2C arbitration and SPI flash rate artifacts, including JUnit counts, source
+hashes and capture identities. The official 49947863209 netlist passed all
+eight exact 400 kHz arbitration positions and reproduced the RTL and CI
+captures byte for byte. The existing line result is 99.70%, and all 586 reviewed
+toggle counters are resolved. Ticked the coverage exit item with the reviewed
+receipt. Next is the Phase 4 freeze checklist on a single qualified revision.

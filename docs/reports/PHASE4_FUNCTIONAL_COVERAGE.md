@@ -1,5 +1,16 @@
 # Phase 4 functional and toggle coverage
 
+## Coverage closeout
+
+[Functional CI 50904420272](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50904420272)
+passed all 58 jobs on `80410e6e`. The [reviewed receipt](phase4_coverage_closure.json)
+binds both simulator artifacts. Each I2C job passed 52 native and 52 model
+tests. Both SPI flash jobs passed the four-offset 781.25 kHz test. The eight
+400 kHz arbitration captures match exactly between CI, the local RTL
+simulators and the qualified official netlist. These close the remaining
+[protocol matrix](PHASE4_PROTOCOL_MATRIX_AUDIT.md) cases. The line and toggle
+results below apply to the same RTL.
+
 ## Coverage on the integrated revision
 
 [Functional CI 50865325111](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50865325111)
@@ -25,7 +36,7 @@ Two uncovered lines are the inactive uncached BITSYNC decode in
 `trw_pins.v`, where the owner mux gates drive to a valid pin unit.
 All three stay in the denominator.
 
-The protocol matrix remains open. The 1 MHz image replaces the earlier
+The 1 MHz image replaces the earlier
 463 kHz recovery diagnostic with a measured 1 MHz waveform on the RTL and
 qualified official netlist. The [SPI flash rate diagnostic](PHASE4_PROTOCOL_MATRIX_AUDIT.md#spi-flash-rate-diagnostic)
 adds a checked endpoint for the tested fixture.

@@ -1,5 +1,15 @@
 # Phase 4 protocol matrix audit
 
+The final matrix review combines the baseline and the extended UART/SPI
+controller cases with the exact 400 kHz and 1 MHz I2C arbitration profiles
+and the SPI flash 781.25 kHz endpoint. The I2C target evidence includes the
+[pinned third-party controller](PHASE3_I2C_PEER.md); the
+[1-Wire](PHASE3_ONEWIRE_OVERDRIVE.md) and [PS/2](PHASE3_PS2_FRAMING.md) reports
+cover their listed waveform and recovery cases. The baseline supplies the
+PULSE timing checks and D-197 defines the retained CAN scope. The
+[coverage receipt](phase4_coverage_closure.json) binds the final I2C/SPI
+checks. The earlier baseline observations below retain their original scope.
+
 The passing full-chip baseline is 55/55 cases, with no failures or skips.
 The protocol rows below identify what those tests exercise. This is an evidence
 review, not a runtime functional-bin collector or a claim that the entire
@@ -103,6 +113,6 @@ profile with 65-clock lows and 60-clock highs. The new model and Verilator
 results pass all eight loss positions and verify the 400 kHz waveform.
 The pin check measures the complete in-byte clock pattern including ACK,
 release through the winner's STOP, queued retry and correct payload, plus
-Fast-mode START hold, STOP setup, low time and retry data setup. The broader
-coverage gate still needs the current Icarus and qualified netlist evidence
-and main CI.
+Fast-mode START hold, STOP setup, low time and retry data setup. Icarus and Verilator each passed 17/17 locally. The qualified official netlist
+passed all eight 400 kHz positions, with captures identical to CI and both RTL
+simulators. The matching functional CI run passed all 58 jobs.

@@ -1,6 +1,16 @@
 # TRIPWIRE handoff — December 10, 2026
 
-## December 21 coverage completion work
+## December 21 coverage closure
+
+The Phase 4 coverage checkbox is complete. Functional CI 50904420272
+passed all 58 jobs on `80410e6e`. The
+[source-bound receipt](reports/phase4_coverage_closure.json) binds the I2C and
+SPI CI artifacts and the eight matching 400 kHz gate-level captures from the
+official 49947863209 netlist. Line coverage is 99.70%; all 586 reviewed toggle
+counters are accounted for. The remaining Phase 4 checklist items concern
+same-revision freeze qualification, final AREA and runtime, release and Pages.
+
+## December 21 coverage completion checkpoint (historical)
 
 Remote main `5b559c3a` contains the accepted 1 MHz arbitration evidence.
 [Functional CI 50903543163](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50903543163)

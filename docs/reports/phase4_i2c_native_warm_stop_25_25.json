@@ -91,7 +91,7 @@
     "scripts/check_aig_bounded.cpp": "38f7f2fee7934d5640c02d7b06c94425330c8b1903c5af1475b5ef50b52e1237",
     "scripts/formal_i2c_aig_bounded.py": "5615c9f04de8bf2392e4cb9fc09c1170d1733c00eb54a64db7f902dc85ef4890",
     "docs/reports/phase4_i2c_readback_wire_65_60.json": "e8f9f431bb89ac30e73b3ff04d69f91932304f67b6363e484b4840882ee76ffd",
-    "scripts/formal_i2c_native_readback_entry.py": "9d93cb676b443a603bbb35a7839894717eb794a6af27ed36f1e826298dbb6599",
+    "scripts/formal_i2c_native_readback_entry.py": "9c3135a5de930e347b72fcff9bb2721920508361fdeaccf7e9ee893cb4f16512",
     "build/formal-i2c-readback-wire-65-60/safety/src/k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
@@ -117,7 +117,7 @@
     "build/formal-i2c-readback-wire-65-60/safety/model/design_prep.ys": "fd862e5792abb069a6f204d5fd8ff5cf9f63ff134b91d1232ec5fefbbab3114a"
   },
   "status": "PASS",
-  "bound": 4114,
+  "bound": 4118,
   "assignments": 8192,
   "clocks": {
     "low": 25,
@@ -129,10 +129,10 @@
     "prefix_selector": 3,
     "start_offset": 2
   },
-  "properties": 47,
-  "harness_sha256": "9f5291a3cbe9210620de3b386e6235a7c1367c24db14768b042e01af0eda6813",
-  "model_sha256": "7243e9a337711f3620a4b381e6cd4256259073e5f1b7cd7f6b049e3785e7b606",
-  "log_sha256": "63ce680e5af9da85566d91b21c9f7afea84bb5cdf2230bafbaa0df75e63396a9",
+  "properties": 48,
+  "harness_sha256": "b53930819d7233d26858884df32e649328b0dc92c021867a2cf73eaee4db1813",
+  "model_sha256": "c744f27361e13446ea00d2002af31fda3c29eb44f53346dacd64bfc4f6db2d62",
+  "log_sha256": "bf74334a7e16a98a42b3934fc74903babb8ba42bda746c893d1f1b13c53462bb",
   "phase4_gate_complete": false,
   "scope": "Fixed-profile warm read interrupted by legal STOP after bits 1\u20137, then fresh write-address ACK. Symbolic payload with the STOP bit released and four initial grant offsets. Checks L1 quiescence, cache and producer release."
 }

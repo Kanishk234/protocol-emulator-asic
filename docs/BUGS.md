@@ -1103,3 +1103,14 @@ edge and advances the bit index and remaining count. It preserves the
 one-bit tail case explicitly. The directed SPI replay is running; broader
 semantics, timing and qualification are pending. Production sources have
 not been changed.
+
+### December 20 — Warm I2C bounded endpoint was outside the AIG horizon
+
+The first warm transaction evaluator stopped just before its deadline-triggered
+registered assertion could be observed. A code review of the warm STOP fixture
+exposed the issue because its terminal phase drives SCL low but an inherited
+terminal assertion required SCL high. The short horizon had hidden that
+contradiction. The checker now runs through reset and assertion-observation
+overhead, independently counts elapsed clocks, and requires the terminal phase
+after the intended deadline. The warm STOP endpoint checks SDA release in its
+actual low phase. The corrected bounded runs cover this accounting error.

@@ -91,7 +91,7 @@
     "scripts/check_aig_bounded.cpp": "38f7f2fee7934d5640c02d7b06c94425330c8b1903c5af1475b5ef50b52e1237",
     "scripts/formal_i2c_aig_bounded.py": "5615c9f04de8bf2392e4cb9fc09c1170d1733c00eb54a64db7f902dc85ef4890",
     "docs/reports/phase4_i2c_readback_wire_65_60.json": "e8f9f431bb89ac30e73b3ff04d69f91932304f67b6363e484b4840882ee76ffd",
-    "scripts/formal_i2c_native_readback_entry.py": "9d93cb676b443a603bbb35a7839894717eb794a6af27ed36f1e826298dbb6599",
+    "scripts/formal_i2c_native_readback_entry.py": "9c3135a5de930e347b72fcff9bb2721920508361fdeaccf7e9ee893cb4f16512",
     "build/formal-i2c-readback-wire-65-60/safety/src/k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
@@ -117,7 +117,7 @@
     "build/formal-i2c-readback-wire-65-60/safety/model/design_prep.ys": "fd862e5792abb069a6f204d5fd8ff5cf9f63ff134b91d1232ec5fefbbab3114a"
   },
   "status": "PASS",
-  "bound": 3614,
+  "bound": 3618,
   "assignments": 1024,
   "clocks": {
     "low": 25,
@@ -128,10 +128,10 @@
     "written_byte": 8,
     "start_offset": 2
   },
-  "properties": 48,
-  "harness_sha256": "d8adc4edd1461dc9ef51c658a6a41b6abe8459585bd12b3c0feacec303f3ff46",
-  "model_sha256": "89a7da8c9b182af7101ed6fea8a9ef64a5cb0da1ebd2d9f732cefd800403c7e6",
-  "log_sha256": "0675f185113767aae4f0355240f86676350b3d9ece9a574e5a10b999d373a17f",
+  "properties": 49,
+  "harness_sha256": "d10f1e76c0195848dc87780c7e3964c1bdb6661f35ee7b012e151fecf63fc538",
+  "model_sha256": "6455b3a6d948a7ac89de1b1cdf18f53974b820264b9f465330eb2b6fb7989086",
+  "log_sha256": "236010c3d8482114e270b7375b05e9a86984233aa0bee7d4e4dc2e933fb971ab",
   "phase4_gate_complete": false,
   "scope": "Fixed-profile write, STOP, pointer reload, repeated START, warm read, controller NACK and STOP. Checks L1 cache coherence, quiescence and output availability at the monitored boundaries for all written bytes."
 }

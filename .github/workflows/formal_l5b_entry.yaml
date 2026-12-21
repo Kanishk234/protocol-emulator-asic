@@ -5,6 +5,11 @@ on:
     paths:
       - '.github/workflows/formal_l5b_entry.yaml'
       - 'scripts/formal_i2c_native_address_reentry.py'
+      - 'scripts/formal_i2c_native_sram.py'
+      - 'scripts/formal_i2c_native_cache_*.py'
+      - 'scripts/formal_i2c_native_pending_store.py'
+      - 'scripts/formal_i2c_warm_reply.py'
+      - 'scripts/formal_i2c_l1_idle_retention.py'
       - 'scripts/formal_spi_partial_recovery.py'
       - 'scripts/formal_uart_even_parity_service.py'
       - 'scripts/formal_protocol_service.py'
@@ -31,7 +36,7 @@ jobs:
   standalone:
     name: ${{ matrix.proof }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: ${{ matrix.minutes }}
     strategy:
       fail-fast: false
       matrix:
@@ -39,12 +44,24 @@ jobs:
           - proof: I2C address re-entry
             script: formal_i2c_native_address_reentry.py
             output: formal-i2c-native-address-reentry
+            minutes: 25
           - proof: SPI partial recovery
             script: formal_spi_partial_recovery.py
             output: formal-spi-partial-recovery
+            minutes: 25
           - proof: UART even-parity service
             script: formal_uart_even_parity_service.py
             output: formal-uart-even-parity-service
+            minutes: 25
+          - proof: I2C native SRAM
+            script: formal_i2c_native_sram.py
+            output: formal-i2c-native-sram
+            minutes: 40
+            extra: |
+              build/formal-i2c-native-cache-address-*/
+              build/formal-i2c-native-cache-cycle-*/
+              build/formal-i2c-native-pending-store-*/
+              build/formal-i2c-warm/
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -78,4 +95,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.output }}
-          path: build/${{ matrix.output }}/
+          path: |
+            build/${{ matrix.output }}/
+            ${{ matrix.extra }}

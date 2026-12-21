@@ -1,5 +1,36 @@
 # Phase 4 functional and toggle coverage
 
+## Coverage on the integrated revision
+
+[Functional CI 50865325111](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50865325111)
+passed all 56 jobs on `3b581f28`. The
+[artifact review](phase4_functional_ci_3b581f28.json) verifies the JUnit
+results and source hashes for both simulators across nine test families.
+
+| Verification §7 group | Verified runtime evidence |
+| --- | --- |
+| Slot fields and scheduler | 4,096/4,096 field combinations, 4/4 tag/head-enable combinations, 12/12 ready counts and priority winners, 4/4 urgent/routine combinations and 4/4 implicit block categories |
+| Channels | 15/15 blocking and tap topologies, producer stall and tap drop. The pin collector observed sticky RX overrun. |
+| Pin units | 11/11 TX commands, 4/4 RX modes, 2/2 linked edges and 4/4 event categories, including LATE, STRETCH wait and AUTOREARM. Each simulator ran 106 pin oracles and the final bin assertion. |
+| SRAM rotation | All eight requester masks, with grant selection checked on each sampled slot. |
+| Protocols | Passing UART rate and parity, SPI mode, default firmware and I2C controller CI artifacts. The I2C arbitration collector exercises `PERIOD=500` and `124`. The timing collector separately checks Standard and Fast modes. The required 1 MHz controller arbitration loss and recovery cell is still open. |
+
+The [exact whole-chip ledger](phase4_combined_exact_toggle_ledger.tsv)
+accounts for all 586 starting counters with 515 observed and 71 explained.
+The [current line review](phase4_line_coverage_3b581f28.json) recomputes
+991/994 covered source lines (99.70%) from the archived native databases.
+Every bound source and test input matches the integration revision.
+Two uncovered lines are the inactive uncached BITSYNC decode in
+`trw_pin_unit.v`. The third is the invalid-owner diagnostic in
+`trw_pins.v`, where the owner mux gates drive to a valid pin unit.
+All three stay in the denominator.
+
+The protocol matrix remains open. The earlier 1 MHz arbitration
+diagnostic missed or stalled on loss and recovery. Reordering the
+release and wait recovered the tested loss positions, but the resulting
+ordinary data waveform was approximately 463 kHz. Neither result
+establishes the required 1 MHz cell.
+
 The native lane and channel collectors credit observed RTL activity. Loaded
 instructions and configured subscriptions alone earn no execution hits.
 Every reported simulation also runs the existing native-output reference checks.

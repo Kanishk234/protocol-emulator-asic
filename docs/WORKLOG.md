@@ -2491,3 +2491,16 @@ open. Each Verilator run matched the archived 46,622 counter identities.
 No checklist boxes were ticked. The final reviewer can combine this
 ledger with the functional covergroup and line-coverage evidence.
 [Reports and replay instructions](reports/PHASE4_PIN_COVERAGE_FOLLOWUP.md)
+
+### Integrate L5b and coverage evidence on main
+
+Fast-forwarded remote main to the seven-workflow-green partner
+revision `3b581f28`. That revision contains L5b and the zero-open
+whole-chip toggle ledger. Verified 18 functional artifacts from
+run 50865325111 against exact sources and JUnit results. Recomputed
+991/994 source lines from archived raw counters whose bound inputs
+match the integrated revision. The qualified cached BITSYNC path
+and pad-owner assertion explain the three remaining lines. Stopped
+the duplicate full simulator run after the source-matched raw replay
+passed. The separate 1 MHz I2C controller arbitration and recovery
+cell remains open. No coverage checklist tick or hardware change.

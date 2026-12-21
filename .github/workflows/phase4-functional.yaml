@@ -56,6 +56,7 @@ jobs:
           export TRIPWIRE_UART_RATES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_DEFAULT_RESULT="$FUNCTIONAL_COVERAGE_JSON"
           export TRIPWIRE_I2C_ARBITRATION_RESULT="$FUNCTIONAL_COVERAGE_JSON"
+          export TRIPWIRE_I2C_ARBITRATION_1MHZ_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/arbitration-1mhz.json"
           export TRIPWIRE_I2C_NORMAL_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/normal.json"
           export TRIPWIRE_I2C_STANDARD_RESULT="$GITHUB_WORKSPACE/build/phase4-functional/standard.json"
           export TRIPWIRE_HOST_EXTREMES_RESULT="$FUNCTIONAL_COVERAGE_JSON"
@@ -84,7 +85,7 @@ jobs:
             TEST_MODULE="test_$BLOCK"
             MODEL_TESTS=("test_internal/chip/test_${BLOCK}_model.py")
             if [ "$BLOCK" = i2c_arbitration ]; then
-              TEST_MODULE=test_i2c_arbitration,test_i2c_arbitration_normal,test_i2c_standard_timing
+              TEST_MODULE=test_i2c_arbitration,test_i2c_arbitration_1mhz,test_i2c_arbitration_normal,test_i2c_standard_timing
               MODEL_TESTS+=(test_internal/chip/test_i2c_arbitration_normal_model.py test_internal/chip/test_i2c_standard_timing_model.py)
             fi
             PYTHONPATH=test_internal/chip:tools python -m pytest -q \
@@ -201,6 +202,7 @@ jobs:
           fi
           test -s "$GITHUB_WORKSPACE/build/phase4-functional/results.xml"
           if [ "$BLOCK" = i2c_arbitration ]; then
+            test -s "$TRIPWIRE_I2C_ARBITRATION_1MHZ_RESULT"
             test -s "$TRIPWIRE_I2C_NORMAL_RESULT"
             test -s "$TRIPWIRE_I2C_STANDARD_RESULT"
           fi
@@ -263,6 +265,7 @@ jobs:
             build/phase4-functional/bs-wide.dat
             build/phase4-functional/normal.json
             build/phase4-functional/standard.json
+            build/phase4-functional/arbitration-1mhz.json
             build/phase4-functional/transactions.json
             build/phase4-functional/chip-tap.dat
             build/phase4-functional/host-directed.dat

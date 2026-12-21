@@ -220,6 +220,43 @@ async def test_sample_and_setn_rx(dut):
 
 
 @cocotb.test()
+async def test_linked_sample_wins_on_command_collision(dut):
+    """Simultaneous linked and explicit samples publish one word and flag overrun."""
+    tb = PinTb(dut)
+    await tb.start(encode(rxmode=LRX, pin_a=UI0, pin_b=UI1, rx_nbits=1),
+                   pads=0xFFFFFF & ~(1 << UI1))
+    tb.send(ctrl("SYNC"), ctrl("SAMPLE", 5), at=10)
+    tb.drive(14, UI1, 1)
+    await tb.until(26)
+    assert tb.loads == [(16, DATA, 1)]
+    assert any(row["ovr"] for row in tb.log)
+
+
+@cocotb.test()
+async def test_scheduled_setn_rx_clamps_wide_encoding(dut):
+    """A future SETN carries its full argument until the cursor reaches it."""
+    tb = PinTb(dut)
+    await tb.start(encode(pin_a=UI0, rx_nbits=3))
+    tb.send(ctrl("SYNC"), ctrl("GAP", 15), ctrl("SETN", 32 | 24),
+            *[ctrl("SAMPLE", 4)] * 16, at=10)
+    await tb.until(110)
+    assert len(tb.takes) == 19
+    assert tb.loads == [(90, DATA, 0xFFFF)]
+
+
+@cocotb.test()
+async def test_linked_rx_alternates_one_and_four_bit_words(dut):
+    """Exercise both framing lengths with asymmetric data and exact publication clocks."""
+    tb = PinTb(dut)
+    await tb.start(encode(rxmode=LRX, pin_a=UI0, pin_b=UI1, order=1,
+                          rx_nbits=1, rx_nbits2=4), pads=0xFFFFF9 & ~(1 << UI0))
+    rises, _ = clocked(tb, UI1, UI0, [1, 1, 0, 1, 0, 0], 20)
+    await tb.until(rises[-1] + 5)
+    assert tb.loads == [(rises[0], DATA, 1), (rises[4], DATA, 0b1010),
+                        (rises[5], DATA, 0)]
+
+
+@cocotb.test()
 async def test_deselect_holds_framing(dut):
     """P15: while pin C is inactive, RX framing is held in reset and no samples are taken."""
     tb = PinTb(dut)

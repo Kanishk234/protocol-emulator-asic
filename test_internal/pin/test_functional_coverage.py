@@ -15,8 +15,16 @@ import pinlib
 from pinlib import S, CTRL, DATA
 
 ROOT=Path(__file__).resolve().parents[2]
-MODULES=['test_pin_tx','test_pin_rx','test_pin_full','test_pin_bs',
-         'test_pin_bs_frame','test_pin_bs_tx','test_pin_bs_b3']
+MODULE_CASE_COUNTS = {
+    'test_pin_tx': 54,
+    'test_pin_rx': 19,
+    'test_pin_full': 4,
+    'test_pin_bs': 3,
+    'test_pin_bs_frame': 6,
+    'test_pin_bs_tx': 5,
+    'test_pin_bs_b3': 14,
+    'test_pin_event_phase_reset': 1,
+}
 HITS=dict(tx_ops=set(),rx_modes=set(),linked_edges=set(),events=set())
 COMPLETED=[]
 INPUTS=sorted(set(['spec/tripwire.yaml','scripts/ci/promoted_rtl.vlt']+
@@ -85,16 +93,19 @@ class ObservedPinTb(pinlib.PinTb):
 
 
 CASES=[]
-for name in MODULES:
+for name, expected_count in MODULE_CASE_COUNTS.items():
     module=importlib.import_module(name)
     module.PinTb=ObservedPinTb
+    start=len(CASES)
     for value in vars(module).values():
         if isinstance(value,cocotb._decorators.Test) and value.module==name:
             CASES.append(value)
         elif isinstance(value,cocotb._decorators.Parameterized) and value.test_template.module==name:
             CASES.extend(value.generate_tests())
-if len(CASES)!=60 or any(case.skip or case.expect_fail or case.expect_error for case in CASES):
-    raise ValueError('Review changed native pin oracle inventory')
+    if len(CASES)-start != expected_count:
+        raise ValueError(f'Review changed native pin oracle inventory: {name}')
+if any(case.skip or case.expect_fail or case.expect_error for case in CASES):
+    raise ValueError('Native pin oracle inventory contains a skipped or expected failure case')
 
 
 def wrap(case):
@@ -119,7 +130,7 @@ async def test_accept_native_pin_bins(dut):
     missing={name:sorted(domain-HITS[name]) for name,domain in expected.items()}
     assert not any(missing.values()),missing
     assert HASHES=={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in INPUTS}
-    report=dict(scope='Read-only native pin activity during all 60 existing full-unit '
+    report=dict(scope=f'Read-only native pin activity during all {len(CASES)} full-unit '
         'oracle cases; final case verifies every runtime bin. RX overrun is observed '
         'in addition to the channel pressure bins. No full Phase 4 coverage claim.',
         source_sha256=HASHES,completed_oracles=COMPLETED,

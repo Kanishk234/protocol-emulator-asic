@@ -159,6 +159,43 @@ async def test_arbitration_lost_discard_and_sync_rearm(dut):
 
 
 @cocotb.test()
+async def test_arbitration_status_waits_for_subscriber(dut):
+    """Retain the arbitration readback event while the subscriber is blocked."""
+    if not FULL:
+        return
+    fw, fo = can.frame_fields(0x100, [0x11]), can.frame_fields(0x110, [0x22])
+    lw, lo = can.stuff(fw) + [1] * 10, can.stuff(fo)
+    lost = next(i for i in range(len(lo)) if lo[i] == 1 and lw[i] == 0)
+    assert lo[:lost] == lw[:lost] and lost == 7          # bit 7 ends the first 8-bit word
+    node = can.CANNode(PERIOD, sp=0.75)
+    bus = Bus(dut, node)
+    tb = PinTb(dut)
+    await tb.start(cfg(), sub_ready=False, pads=0xFFFFFF)
+    tb.hook = bus
+    st = {}
+
+    def winner(tb):
+        st["c"] = tb.n
+        tb.pokes.setdefault(tb.n + PERIOD * (lost + 2), {})["sub_ready"] = 1
+        bus.script = lambda n: lw[(n - st["c"]) // PERIOD] if (n - st["c"]) // PERIOD < len(lw) else 1
+    when_idle(bus, dut, winner)
+    toks = [ctrl("FRAME", 1 << 11 | len(fw)), ctrl("SYNC"), line(stuff=True, crc_reset=True, rb=1),
+            *chunks(fo[:-15]), line(stuff=True, crc_append=True, rb=1), line(), (DATA, 9 << 12 | 0x3FF)]
+    tb.send(*toks, at=tb.n + 1)
+    await tb.until_taken(len(toks))
+    while not node.received and tb.n < 20000:
+        await tb.settle(50)
+    s = st["c"] + 2
+    assert starts(tb) == [s], (starts(tb), st)
+    assert [(r["id"], r["crc_ok"]) for r in node.received] == [(0x100, True)]
+    rx = expected_rx(fw, own=False)
+    assert got(tb) == [START, rb_event(1, 0, lost)] + rx[1:], got(tb)
+    assert any(row["ovr"] for row in tb.log)
+    after = s + 1 + PERIOD * (lost + 1)
+    assert all(tb.log[n]["aoe"] == 0 for n in range(after, s + PERIOD * len(lw))), "we drove after losing"
+
+
+@cocotb.test()
 async def test_ack_slot_errors_armed_jam_and_discard(dut):
     """P26 mode 2 in the ACK slot: with the reference node ACKing, EVENT 0xA000 | bit << 1 (the dominant ACK), no
     error, and a response JAM taken during our own frame is dropped (P28). Then JAM armed and disarmed: without an
@@ -275,7 +312,8 @@ async def test_jam_responses_in_another_nodes_frame(dut):
                 and len(set(can.stuff(can.frame_fields(cid, [d]))[-6:-1])) == 1)
     cases = [(post[0], post[1], False, [JAM_ACK], (1, 2)),
              (0x3B6, [0x44, 0x55], True, [JAM_CRC], (3, 9)),
-             (0x1C7, [0x66], False, [JAM_ACK, ctrl("JAM", 0x140)], (2, 4))]
+             (0x1C7, [0x66], False, [JAM_ACK, ctrl("JAM", 0x140)], (2, 4)),
+             (0x1C8, [0x33], False, [ctrl("JAM", 0xfe0)], (4, 20))]
     for cid, data, bad, jams, (b0, b1) in cases:
         f = can.frame_fields(cid, data)
         L = len(can.stuff(f))
@@ -298,9 +336,14 @@ async def test_jam_responses_in_another_nodes_frame(dut):
         jam = bus.jam_bits(t0, tb.n)
         assert jam == list(range(s0 + 1 + PERIOD * (L + b0), s0 + 1 + PERIOD * (L + b1))), \
             (cid, jam[:2], jam[-2:], s0, L)
+        if jams == [ctrl("JAM", 0xfe0)]:
+            assert all(not tb.log[clock]["aoe"] for clock in jam)
         await tb.settle(PERIOD * 30)
     assert node.results[0] == (post[0], "acked"), node.results
     assert [(r["id"], r["crc_ok"]) for r in node.received] == [], node.received
+    await tb.write(cfg())
+    await tb.settle(PERIOD * 2)
+    assert not any(row["aoe"] for row in tb.log[-PERIOD:])
 
 
 @cocotb.test()
@@ -347,6 +390,53 @@ async def test_listen_only(dut):
     await tb.until_taken(k + 2)
     await tb.settle(PERIOD * 4)
     assert got(tb)[n0:] == [REFUSED], got(tb)[n0:]
+
+
+@cocotb.test()
+async def test_listen_only_status_queue_overflow(dut):
+    """Keep two refused SYNC events and signal overflow on the third."""
+    if not FULL:
+        return
+    tb = PinTb(dut)
+    await tb.start(cfg(), sub_ready=False)
+    tb.send(TX_OFF, ctrl("SYNC"), ctrl("SYNC"), ctrl("SYNC"), at=tb.n + 1)
+    await tb.until_taken(4)
+    await tb.settle(4)
+    assert got(tb) == [REFUSED]
+    assert any(row["ovr"] for row in tb.log)
+    tb.pokes.setdefault(tb.n + 1, {})["sub_ready"] = 1
+    await until_loads(tb, 2)
+    await tb.settle(PERIOD * 2)
+    assert got(tb) == [REFUSED, REFUSED]
+    assert not any(row["aoe"] for row in tb.log)
+
+
+@cocotb.test()
+async def test_late_readback_waits_for_subscriber(dut):
+    """P26: save a readback event carrying the highest 11-bit line index."""
+    if not FULL:
+        return
+    tb = PinTb(dut)
+    await tb.start(cfg(crc_width=0), pads=0xFFFFFF)
+    bit_index = 2047
+    prefix = [bit & 1 for bit in range(bit_index)]
+    tokens = [ctrl("SYNC"), line(), *chunks(prefix), line(rb=2), (DATA, 1)]
+    tb.send(*tokens, at=tb.n + 1)
+    await until_loads(tb, 1)
+    start = starts(tb)[0]
+    last = start + PERIOD * bit_index
+    tb.pokes.setdefault(last - 10 * PERIOD, {})["sub_ready"] = 0
+    tb.drive(last + 1, BUS, 0)
+    await tb.until(last + PERIOD * 2)
+    assert [token for token in got(tb) if token[0] == EVENT] == [START]
+    tb.pokes.setdefault(tb.n + 1, {})["sub_ready"] = 1
+    await tb.settle(2 * PERIOD)
+    events = [token for token in got(tb) if token[0] == EVENT]
+    assert events == [START, rb_event(2, 0, bit_index)], events
+    loaded = len(tb.loads)
+    await tb.write(cfg(crc_width=0))
+    await tb.settle(2 * PERIOD)
+    assert len(tb.loads) == loaded
 
 
 def flag_expect(frames, bad=(), abort=None):
@@ -475,3 +565,101 @@ async def test_nrzi_se0_rx(dut):
     await tb.until(t + 20)
     assert got(tb) == want, (got(tb), want)
     assert tb.log[-1]["ovr"] == 0 and all(r["aoe"] == 0 and r["noe"] == 0 for r in tb.log)
+
+
+@cocotb.test()
+async def test_longest_se0_command_releases_bus(dut):
+    """P29: the maximum LINE length emits exactly sixteen SE0 bit periods."""
+    if not FULL:
+        return
+    tb = PinTb(dut)
+    await tb.start(usb_cfg(), pads=J_PADS)
+    commands = [ctrl("SYNC"), (DATA, 0x80), line(se0=16)]
+    tb.send(*commands, at=tb.n + 1)
+    await tb.until_taken(len(commands))
+    await until_loads(tb, 1)
+    start = starts(tb)[0]
+    se0_start = start + 8 * PERIOD
+    j_start = se0_start + 16 * PERIOD
+    released = j_start + PERIOD
+    await tb.until(released + PERIOD)
+    assert got(tb) == [START]
+    for clock in range(se0_start + 1, j_start + 1):
+        assert (tb.line(DP, clock), tb.line(DM, clock)) == (0, 0), clock
+        assert tb.log[clock]["aoe"] and tb.log[clock]["noe"], clock
+    for clock in range(j_start + 1, released + 1):
+        assert (tb.line(DP, clock), tb.line(DM, clock)) == (0, 1), clock
+        assert tb.log[clock]["aoe"] and tb.log[clock]["noe"], clock
+    assert not any(row["aoe"] or row["noe"] for row in tb.log[released + 1:])
+
+
+@cocotb.test()
+async def test_flag_delimiter_maximum_holdback(dut):
+    """P27: delay commits by sixteen bits when STUFF_N is fifteen."""
+    if not FULL:
+        return
+    tb = PinTb(dut)
+    await tb.start(cfg(order=0, rx_nbits=8, stuff_n=15,
+                       stuff_lvl=enum("stuff_lvl", 1), crc_width=0,
+                       idle_bits=20, delim=enum("delim", "flag")), pads=0xFFFFFF)
+    # The trailing zero before the run makes its length independent of the
+    # payload. The flag's ones remain in holdback and are never published.
+    bits = [0, 1] * 16 + [0] + [1] * 16 + [0]
+    start = 24 * PERIOD
+    tb.drive_bits(start, BUS, bits, PERIOD)
+    tb.drive(start + len(bits) * PERIOD, BUS, 1)
+    await tb.until(start + (len(bits) + 4) * PERIOD)
+    assert got(tb) == [(DATA, 0xAA)] * 4 + [(EVENT, 0)], got(tb)
+    assert not any(row["ovr"] or row["late"] for row in tb.log)
+    received = list(tb.loads)
+    await tb.write(cfg())
+    await tb.settle(PERIOD * 2)
+    assert tb.loads == received
+
+
+@cocotb.test()
+async def test_maximum_armed_recessive_jam(dut):
+    """P28: an unacknowledged TX fires a 16-bit armed recessive response."""
+    if not FULL:
+        return
+    node = can.CANNode(PERIOD, sp=0.75)
+    node.ack = False
+    bus = Bus(dut, node)
+    tb = PinTb(dut)
+    await tb.start(cfg(), pads=0xFFFFFF)
+    tb.hook = bus
+    frame = can.frame_fields(0x2F0, [0x01])
+    wire_bits = len(can.stuff(frame))
+    commands = [ctrl("JAM", 0xf30)] + can_tx(frame)
+    tb.send(*commands, at=tb.n + 1)
+    await tb.until_taken(len(commands))
+    start = starts(tb)[-1]
+    first_jam_clock = start + 1 + PERIOD * (wire_bits + 2)
+    end_jam_clock = first_jam_clock + 16 * PERIOD
+    await tb.until(end_jam_clock + PERIOD * 2)
+    assert rb_event(2, 1, wire_bits + 1) in got(tb)
+    assert bus.jam_bits(start, tb.n) == list(range(first_jam_clock, end_jam_clock))
+    assert not any(row["aoe"] for row in tb.log[first_jam_clock:])
+    await tb.write(cfg())
+    await tb.settle(PERIOD * 2)
+    assert not any(row["aoe"] for row in tb.log[-PERIOD:])
+
+
+@cocotb.test()
+async def test_readback_and_sync_status_share_a_clock(dut):
+    """P26: publish readback first and retain a simultaneous SYNC status."""
+    if not FULL:
+        return
+    tb = PinTb(dut)
+    config = cfg(idle=0, idle_bits=3, period=0x410, sampleofs=0x3E7, sjw=0x31)
+    await tb.start(config, pads=0xffffff ^ (1 << BUS))
+    # A late sample overlaps the next bit boundary. The previous bit reports
+    # a readback while the queued SYNC begins on that same boundary.
+    tb.send(line(rb=2), (DATA, 0), ctrl("SYNC"), (DATA, 1), at=40)
+    await tb.until(95)
+    assert got(tb) == [rb_event(2, 0, 0), START, rb_event(2, 0, 0)]
+    assert not any(row["ovr"] for row in tb.log)
+    received = list(tb.loads)
+    await tb.write(config)
+    await tb.settle(PERIOD * 2)
+    assert tb.loads == received

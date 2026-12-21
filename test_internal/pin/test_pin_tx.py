@@ -66,6 +66,22 @@ async def test_level_delay_gap_late_sync(dut):
 
 
 @cocotb.test()
+async def test_gap_waits_for_signed_cursor_capacity(dut):
+    """A GAP must wait until its new cursor fits the signed future window."""
+    tb = PinTb(dut)
+    await tb.start(encode(txmode=LVL, idle=0, pin_a=UO0))
+    gap = ctrl("GAP", 4095)
+    tb.send(ctrl("SYNC"), *[gap] * 9, ctrl("SYNC"), level(1), at=10)
+    # Initial cursor is 11. The ninth GAP targets 11 + 9*4095,
+    # which first lies 32768 clocks ahead at clock 4098.
+    take = 11 + 9 * 4095 - 32768
+    await tb.until(take + 8)
+    assert [clock for clock, _, _ in tb.takes] == list(range(10, 19)) + [take, take + 1, take + 2]
+    check_wave(tb, UO0, waveform([(take + 3, 1)], 0, 10, tb.n))
+    assert not any(row["late"] or row["ovr"] for row in tb.log)
+
+
+@cocotb.test()
 async def test_p3_same_edge_later_token_wins(dut):
     """A token is taken once pending actions are at <= n+1; two actions on one edge: the later wins."""
     tb = PinTb(dut)
@@ -108,6 +124,20 @@ async def test_oe_and_open_drain(dut):
 
 
 @cocotb.test()
+async def test_shift_starts_at_future_cursor(dut):
+    """A queued SHIFT starts at the GAP cursor before an ordinary LEVEL follows."""
+    tb = PinTb(dut)
+    await tb.start(encode(txmode=SHIFT, idle=0, pin_a=UO0, period=q8(4), nbits=2))
+    gap = ctrl("GAP", 12)
+    sync = ctrl("SYNC")
+    tb.send(sync, gap, (DATA, 0b101), level(1, 20), at=10)
+    await tb.until(59)
+    assert tb.takes == [(10, *sync), (11, *gap), (12, DATA, 0b101), (34, *level(1, 20))]
+    check_wave(tb, UO0, waveform([(23, 1), (27, 0), (31, 1), (35, 0), (55, 1)], 0, 5, tb.n))
+    assert all(not row["late"] and not row["ovr"] for row in tb.log)
+
+
+@cocotb.test()
 async def test_uart_shift_fractional_back_to_back(dut):
     """SHIFT at PERIOD 5.4 clocks: bit edges at (start + i*PERIOD) >> 8, frames join with no gap (P4)."""
     per = q8(5.4)
@@ -127,6 +157,25 @@ async def test_uart_shift_fractional_back_to_back(dut):
     acts.append((edge(start), 1))
     assert [t[0] for t in tb.takes] == takes
     check_wave(tb, UO0, waveform(acts, 1, 10, tb.n))
+
+
+@cocotb.test()
+async def test_shift_odd_fraction_and_word_length(dut):
+    """Carry the low fractional cursor bit across odd-length words."""
+    period = 5 * 256 + 129
+    words = [0b010, 0b101, 0b010, 0b101]
+    tb = PinTb(dut)
+    await tb.start(encode(txmode=SHIFT, idle=0, pin_a=UO0, period=period, nbits=2))
+    tb.send(*[(DATA, word) for word in words], at=20)
+    start = 21 * 256
+    actions = []
+    for word in words:
+        part, start = shift_actions(start, [(word >> bit) & 1 for bit in range(3)], period)
+        actions.extend(part)
+    actions.append((edge(start), 0))
+    await tb.until(edge(start) + 8)
+    assert len(tb.takes) == len(words)
+    check_wave(tb, UO0, waveform(actions, 0, 10, tb.n))
 
 
 @cocotb.test()
@@ -152,7 +201,8 @@ async def test_msb_order_setn_and_length_in_token(dut):
     """ORDER msb, SETN tx n (n = 0 means 16), and TX_LENTOK length in data[15:12] (P14)."""
     tb = PinTb(dut)
     await tb.start(encode(txmode=SHIFT, idle=0, order=1, pin_a=UO0, period=q8(4), nbits=7))
-    tb.send(ctrl("SETN", 4), (DATA, 0b1011), ctrl("SETN", 0), (DATA, 0x8001), at=10)
+    wide_word = 0xA801
+    tb.send(ctrl("SETN", 4), (DATA, 0b1011), ctrl("SETN", 0), (DATA, wide_word), at=10)
     await tb.until_taken(4)
     await tb.settle(90)
     # SETN at 10, DATA at 11 (start 12); SETN 0 and the next DATA wait for P3, and a DATA shift starts
@@ -161,7 +211,8 @@ async def test_msb_order_setn_and_length_in_token(dut):
     a1, e1 = shift_actions(s1, [1, 0, 1, 1], 1024)
     t3 = tb.takes[3][0]
     assert tb.takes[2][0] == edge(e1) - 1 and t3 == edge(e1)
-    a2, e2 = shift_actions(max(e1, (t3 + 1) * 256), [1] + [0] * 14 + [1], 1024)
+    wide_bits = [(wide_word >> bit) & 1 for bit in range(15, -1, -1)]
+    a2, e2 = shift_actions(max(e1, (t3 + 1) * 256), wide_bits, 1024)
     check_wave(tb, UO0, waveform(a1 + [(edge(e1), 0)] + a2 + [(edge(e2), 0)], 0, 10, tb.n))
 
     # the same unit, re-configured: TX_LENTOK, LSB first

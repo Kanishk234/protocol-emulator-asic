@@ -3,7 +3,7 @@
     "scripts/formal_spi_transactions.py": "ce966b65c3ee5ed049d9cf13090afc720a6d7f718d8712eee7b32ffdf3323b04",
     "formal/props/spi_transactions.sv": "67b52f151188e91ad87e69d7ce4e222b6caf32ec9a2d86beebd91cfe860d9eb4",
     "programs/spi_target.trw": "ae727af295922c78099f1d12519b440e5bc162d2f8c87880199901bf92246da6",
-    "scripts/formal_spi_partial_recovery.py": "0eb39fd99d84a5f2e725d7858a64c0d68fd2365950ca1df9f1fa0780f3807316",
+    "scripts/formal_spi_partial_recovery.py": "064e7d767775c4840c46997fa432652cfedae00632bd511ed82c1ab754263696",
     "scripts/formal_channels.py": "971c011e17e2eaa72c8a5b39d780e79bd3d2374cd17d66e5bbe22b23b295fb2b",
     "scripts/formal_task_checkpoint.py": "098b45b012d1d4b2858469b4976da03b377e21ab7fb0f370733f4fb5819794da",
     "scripts/formal_i2c_prefix_composition.py": "448d466187257037530bb85f8c86e327e054369835ad0e6f36fcc1e58be93252",

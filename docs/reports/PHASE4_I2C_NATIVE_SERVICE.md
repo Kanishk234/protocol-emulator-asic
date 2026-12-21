@@ -108,7 +108,7 @@ Safety holds even for a permanent controller pause. Completion requires the cont
 
 ## Arbitrary holds across the warm transaction
 
-The [warm closure receipt](phase4_i2c_native_warm_pause_closure.json) passes 56 properties for all 256 written bytes at each profile. Holds may last arbitrarily long at each controller phase boundary from the first START through final STOP. The sequence writes the end-of-page byte, issues STOP, reloads the pointer in a fresh transaction, issues repeated START, reads the written byte, sends NACK, then issues STOP. The proof checks every address and byte ACK in the sequence, legal SDA transitions while SCL is high, every warm data bit and the final idle state.
+The [warm closure receipt](phase4_i2c_native_warm_pause_closure.json) passes 57 properties for all 256 written bytes at each profile. Holds may last arbitrarily long at each controller phase boundary from the first START through final STOP. The sequence writes the end-of-page byte, issues STOP, reloads the pointer in a fresh transaction, issues repeated START, reads the written byte, sends NACK, then issues STOP. The proof checks every address and byte ACK in the sequence, legal SDA transitions while SCL is high, every warm data bit and the final idle state.
 
 At all five CTRL publications the guard is ready and both subscribers take the intact token. The fabric then releases the delimiter producer. At both actual L1 STOP takes the routine/pipeline is already quiescent and the reply producer is reusable. This discharges the pending-operation and queue premises for this waveform family, including arbitrary longer phases. It does not transfer the result to every earlier delimiter or every order of transactions.
 
@@ -140,3 +140,7 @@ for grant in 0 1 2 3; do
     python scripts/formal_i2c_native_pending_store.py "$grant" || break
 done
 ```
+
+The warm proof additionally checks that the reply already has been released at the first read sample. The 37/13 repeated warm closure passes 59 properties across an arbitrary number of rounds with alternating symbolic payload and complement, persistent SRAM and lane state, fixed write cadence, and arbitrary read holds. An original-TX replay reaches three rounds with A5, 5A and A5. Run `python scripts/formal_i2c_native_warm_repeat.py` after the 37/13 warm closure. [Repeated warm receipt](phase4_i2c_native_warm_repeat.json).
+
+The 115200-baud 8E1 image also passes native receive cadence and compiled full-fabric service under registered host drain, with DATA, parity ERR and host-stall covers. [8E1 receipt](phase4_uart_even_parity_service.json).

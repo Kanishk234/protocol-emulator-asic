@@ -92,7 +92,7 @@
     "scripts/check_aig_bounded.cpp": "38f7f2fee7934d5640c02d7b06c94425330c8b1903c5af1475b5ef50b52e1237",
     "scripts/formal_i2c_aig_bounded.py": "5615c9f04de8bf2392e4cb9fc09c1170d1733c00eb54a64db7f902dc85ef4890",
     "docs/reports/phase4_i2c_readback_wire_65_60.json": "e8f9f431bb89ac30e73b3ff04d69f91932304f67b6363e484b4840882ee76ffd",
-    "scripts/formal_i2c_native_readback_entry.py": "9d93cb676b443a603bbb35a7839894717eb794a6af27ed36f1e826298dbb6599",
+    "scripts/formal_i2c_native_readback_entry.py": "9c3135a5de930e347b72fcff9bb2721920508361fdeaccf7e9ee893cb4f16512",
     "build/formal-i2c-readback-wire-65-60/safety/src/k.hex": "64ea966303cfeae4804cfb2fa2c2313b55d4a94d0acd90bf3938744c65298386",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_k.hex": "a3c7c781b6d73d4035b811b79361bbe17947d9ba208fed9359dafb8c7f3ff12b",
     "build/formal-i2c-readback-wire-65-60/safety/src/memory_regs.hex": "8f63890d17475ec44a2bff36ea86d13b441b38897731e68276bef604343e422f",
@@ -116,12 +116,12 @@
     "build/formal-i2c-readback-wire-65-60/safety/src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
     "build/formal-i2c-readback-wire-65-60/safety/model/design.ys": "6b264a4ba12a036ef06135bf97ac7cdaf596766c8fff8b0c2423456437edf069",
     "build/formal-i2c-readback-wire-65-60/safety/model/design_prep.ys": "fd862e5792abb069a6f204d5fd8ff5cf9f63ff134b91d1232ec5fefbbab3114a",
-    "docs/reports/phase4_i2c_native_readback_entry.json": "1e2c9ff47fef34058e03a67c517d81b415e10f582d57b10596c70e2606bc39eb",
+    "docs/reports/phase4_i2c_native_readback_entry.json": "51895786a9981029a3de5a8b98df9a8a5a4f4bc6575b7756b96a4d8de054a900",
     "scripts/formal_i2c_zero_delay_cursor.py": "e88bd5df550bb1240fce3152d245357bf6263d58ef3d619177d983fd164ef5d0",
     "scripts/formal_i2c_recovery_guard_delivery.py": "d0405e71a6d4a84fe486e231fe7c7fb938e02c0f2942ff23993e78b47d1931ca",
-    "scripts/formal_i2c_native_warm_pause.py": "45e5068fd444adc73b6be2648288fbf02fa7449f9d1a11e45f746c601f0ef77d",
-    "docs/reports/phase4_i2c_native_readback_entry_37_13.json": "2b1c63f5dc69211f05102aa678d153df25da6a9edc0e7fb2b56cd7f5abcb0ba7",
-    "docs/reports/phase4_i2c_native_readback_entry_25_25.json": "71af35982fea95b88c31b319ddf3b579ffe82fbdf1f76f01ce1be4ad88ded782"
+    "scripts/formal_i2c_native_warm_pause.py": "a7f9a997ba2821c27d8a24c8b4c80b5b83b85cfbd42cb27dea28194077b4e3c3",
+    "docs/reports/phase4_i2c_native_readback_entry_37_13.json": "dbec1ab04e9402dd3cb1b49a57ab420861adf82e62b04a51113c5864d6b525ed",
+    "docs/reports/phase4_i2c_native_readback_entry_25_25.json": "f1cb50c5512ba3ddd0fe64abbd6ae4cebc8261779e819bb586ec62e7d4d1b19d"
   },
   "phase4_gate_complete": false,
   "proofs": [
@@ -138,7 +138,7 @@
         65,
         60
       ],
-      "properties": 56,
+      "properties": 57,
       "assignments": 256,
       "forgotten_latches": [
         11,
@@ -173,10 +173,11 @@
       ],
       "state_budget": 45000,
       "checker_sha256": "ebeb043e026b3d7da470a5e6591efb3122957e26d98d2e58a746124860888863",
-      "model_sha256": "e6666710c6d00b3aadc89d05bf1fcf7b4febdba4d6497146950de2563c81f507",
-      "port_map_sha256": "d90484de60e9be63a36ec475f2034fc4968c4b6cc575a67075c8f348eb179887",
-      "harness_sha256": "ce9170683b28cdb86e52570b6609a08c57ab31b37dfa2dcaaa029787011d88c9",
-      "log_sha256": "017f661ec1d183450e7c35d46c4c15e878b15a853d2f9845513507a556da44fc",
+      "evidence_reused": false,
+      "model_sha256": "e1a1ff0a1d22944dd137a1dc6d592d652ba8a15f9582b7668dd379f502d6208c",
+      "port_map_sha256": "bfa1abd2d32e0a46069ee55ee8abe1a0a25cc556cd0095e024d0cf9b9a3a7c31",
+      "harness_sha256": "18d47d134183641f727c8435a12bd603bb4ab0df40286b502542ee4304a79a89",
+      "log_sha256": "da93f99261750e5dd6f65982a5f6eb55e2799f91e19f056471eb6014c4f87951",
       "phase4_gate_complete": false,
       "scope": "Compiled write, pointer reload, repeated START, warm read, NACK and STOP. Arbitrary holds across all phases. Checks five guard/memory delimiter takes, no pending native work at STOP and the retained endpoint. No progress fairness."
     },
@@ -193,7 +194,7 @@
         37,
         13
       ],
-      "properties": 56,
+      "properties": 57,
       "assignments": 256,
       "forgotten_latches": [
         11,
@@ -228,10 +229,11 @@
       ],
       "state_budget": 25000,
       "checker_sha256": "df90cf94319235535cc409427220999e4d006e47cf280ed05728332be7e00517",
-      "model_sha256": "1e4eb7a43671b543a2f65b5be549fb13bdbc1161d4b434a2a34b2453d58ab003",
-      "port_map_sha256": "836a9e6ab935cddce1340ac70e6cc91c1e8da29040b41a71451edd70feb3c1fa",
-      "harness_sha256": "e9cf45f459de65b44f6d32da778dc2fd4b2e1f7b77c2f44364dd792e0952cebf",
-      "log_sha256": "85d66a77f91dfe26bb54388bee8dc4028d58f2915931c8d822908f34837dbb4b",
+      "evidence_reused": false,
+      "model_sha256": "8012bee23304d8a9dfbc442d163c2637f558ddd89c9a600a96d9a077d236bde0",
+      "port_map_sha256": "feb4e7edde65c0c0be00b78e6b0c805020851e003d3dd06a25b3ff904fd0c889",
+      "harness_sha256": "64f38f0909322f4ec47bbe123a4a5ee45ca82dcf7707afc801d4c2c460f8625e",
+      "log_sha256": "f594a0784c84e00d868502fad021e2d2c1771d7f400bc5e872261b3f3dfdd956",
       "phase4_gate_complete": false,
       "scope": "Compiled write, pointer reload, repeated START, warm read, NACK and STOP. Arbitrary holds across all phases. Checks five guard/memory delimiter takes, no pending native work at STOP and the retained endpoint. No progress fairness."
     },
@@ -248,7 +250,7 @@
         25,
         25
       ],
-      "properties": 56,
+      "properties": 57,
       "assignments": 256,
       "forgotten_latches": [
         11,
@@ -283,10 +285,11 @@
       ],
       "state_budget": 25000,
       "checker_sha256": "df90cf94319235535cc409427220999e4d006e47cf280ed05728332be7e00517",
-      "model_sha256": "dc60cd8beeabdc8bab097c579ee33aa5a88751573960025147ec1c06a6b8ff97",
-      "port_map_sha256": "50e9d64c60c2a2f479af0d6f17e98e265b436a45f433366010115cd0e503e5fd",
-      "harness_sha256": "801b5ffc2dc9db91189df8067bb95a657cf0f204b80ab38fcee8d6b23bf159ed",
-      "log_sha256": "c365e511200b477ceb5f0708f88fd10914e891c975b692b2c87a8df0cc542efd",
+      "evidence_reused": false,
+      "model_sha256": "21b995c896b764ef69f1aea347a55ac32b302e9416cd7dfae1ab37975421e96c",
+      "port_map_sha256": "b3d00adb1f9c73b80cde308c62bfd96682b8f07fcc702e9948a8b5c467ee2e3c",
+      "harness_sha256": "4c6614768e15d872a9d70c9853f8942b5ba6d0176a5e8963f0f9382a6d41e78a",
+      "log_sha256": "7e4a5a39af35622bac26f6b1cde84ed701ce5898fb7045d8225bd0a5571aeb98",
       "phase4_gate_complete": false,
       "scope": "Compiled write, pointer reload, repeated START, warm read, NACK and STOP. Arbitrary holds across all phases. Checks five guard/memory delimiter takes, no pending native work at STOP and the retained endpoint. No progress fairness."
     }

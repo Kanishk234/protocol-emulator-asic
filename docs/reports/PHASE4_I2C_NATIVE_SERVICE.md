@@ -128,3 +128,15 @@ The unresolved scope is arbitrary legal I2C transaction ordering and recovery, i
 A separate bounded SPI recovery proof covers a mode-0 abort on the falling edge after each of the first seven samples, five clocks of CS-high, and a fresh byte with eight clocks of HOST_IN setup. In 104 steps it checks correct MISO samples for arbitrary old and new bytes, no overrun and exactly one RX DATA publication across abort and retry. Seven endpoint witnesses pass. This leaves the one-clock CS counterexample and arbitrary faster host schedules outside acceptance. [SPI partial recovery receipt](phase4_spi_partial_recovery.json).
 
 The bounded readback monitor separately counts elapsed clocks and checks that its terminal condition is reached after reset and assertion-observation overhead. The warm STOP endpoint checks SDA release while SCL remains low at the end of the next address ACK. [Checker accounting correction](../BUGS.md).
+
+## Recovery while an SRAM store is pending
+
+The [pending-store receipt](phase4_i2c_native_pending_store.json) passes all four grant phases over 123 frames each for arbitrary initial pointers, write bytes and successor bytes. With L1 initially in an idle `M_WRITE` state, it takes the write DATA and then either STOP followed by START or a direct repeated START. In each partition, the reachability checks show both delimiter paths arriving with the store busy. Both paths preserve the committed write exactly once, the page-wrapped pointer and its cache. The next direction take sees `M_DIR` with an idle pipeline and returns the correct byte two clocks later.
+
+The first delimiter is offered 5–16 rising-edge intervals after the write take. A subsequent START follows STOP by 1–8 intervals. The read direction is taken 65 intervals after START. The local age counter starts at zero on the first post-take sample. This is a native component result with a one-clock SRAM return and a free reply producer, so legal pin traffic must still establish those token premises or enter through the separately proved quiescent STOP case.
+
+```sh
+for grant in 0 1 2 3; do
+    python scripts/formal_i2c_native_pending_store.py "$grant" || break
+done
+```

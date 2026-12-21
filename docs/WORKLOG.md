@@ -2470,3 +2470,13 @@ ledger contains zero open directions and lists 63 incidental peer hits
 for merge deduplication. No checklist items were ticked. The peer owner
 can now merge these results into the whole-chip ledger.
 [Evidence and reproduction](reports/PHASE4_LANE_FABRIC_PARTNER_COVERAGE.md)
+
+## 2026-12-21 — Chip coverage follow-up
+
+Checked upstream and found the published lane/fabric handoff and integration
+baseline. Reconciled 63 overlap directions from the 379-direction peer
+assignment. The chip follow-up accounts for 25 additional directions,
+including one observed on both simulator runs and 24 structural constants.
+The combined local ledger leaves 291 pin directions open. No checklist
+items were ticked. Continue with whole-chip pin stimulus and the peer merge.
+[Follow-up evidence](reports/PHASE4_CHIP_COVERAGE_FOLLOWUP.md)

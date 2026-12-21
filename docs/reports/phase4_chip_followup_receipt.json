@@ -1,0 +1,30 @@
+{
+  "base_commit": "c9dfdd1b8011c29d4f09c9c1bbd5a5063e09c278",
+  "test_source_sha256": {
+    "test_internal/chip/test_coverage_chip_enable.py": "51a05e900d8d8301c8dd64ead580b3b1c8de9f54f75898dc88143a3d59910e71"
+  },
+  "upstream_assignment_sha256": "4a100bf27f14e1fc066544a3d326aa3297ea6261aa3f1ca15b5b0799488a1ca0",
+  "lane_receipt_sha256": "0bf745b83198aadb1f2f88f49a1021409c66edc2e26cb0a3d68f6ed921b5cba1",
+  "lane_overlap_sha256": "9903eb56336f85af400500ad2fd08a098edad35f8b2c71c695487d811daeb2bd",
+  "archived_baseline_sha256": "1b153fbf16e9c7f816982bb873ac88ffdf01de3ff1bb56d2919803adcb4521a1",
+  "coverage_wrapper_sha256": "fc8b98d2749d21c72be037e869ac710ece83a492786ee6ca58e594c2f208a54a",
+  "archived_inputs_sha256": "3987a57cbd4876b4ca304600ee3a8ab61b7275402acbc94c3324e1dc3101a84c",
+  "lean_proof_log_sha256": "2539b4cb0c4283d11f3a0c597d5782a998e20db860caa7afdfdf1af5b19d1054",
+  "artifact_sha256": {
+    "icarus/result.xml": "0a8dd285c9e18e63ba0e0be6bb49b1aef74d891ceb020d860b306f4aef3162d6",
+    "verilator/result.xml": "814eb1f12c34c17bd5cd49cbb79a54f4ad092a1d9b9456b6c46d45de40ae2715",
+    "verilator/result.dat": "98e21eef0a846ea305dd586582ca081aa731b3e06845f14440754b891dfdb360"
+  },
+  "full_counter_count": 46622,
+  "peer_directions_after_lane_overlap": 316,
+  "verified_baseline_sources": 220,
+  "observed": 1,
+  "explained": 24,
+  "open": 291,
+  "open_by_source": {
+    "src/trw_pin_bs.v": 181,
+    "src/trw_pin_rx.v": 9,
+    "src/trw_pin_tx.v": 93,
+    "src/trw_pin_unit.v": 8
+  }
+}

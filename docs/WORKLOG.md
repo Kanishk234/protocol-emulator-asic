@@ -2551,3 +2551,14 @@ eight exact 400 kHz arbitration positions and reproduced the RTL and CI
 captures byte for byte. The existing line result is 99.70%, and all 586 reviewed
 toggle counters are resolved. Ticked the coverage exit item with the reviewed
 receipt. Next is the Phase 4 freeze checklist on a single qualified revision.
+
+### Start Phase 4 freeze qualification
+
+Confirmed that main `ac0f660e` closes coverage and contains five checked
+Phase 4 exit items. Dispatched the unchanged official GDS workflow on
+that exact commit as run 50911089914. The Vivado 2025.2 Basys 3 build
+passed on the same revision. At 50 MHz it met +2.791 ns setup and
++0.059 ns hold slack, fully routed 12,189 nets, reported zero DRC
+violations, and produced a bitstream. The [freeze report](reports/PHASE4_FREEZE_AC0F660E.md)
+links the checked files and run identities. The official GDS run and
+remaining same-commit CI are pending. No further boxes were ticked.

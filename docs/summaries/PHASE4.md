@@ -1,5 +1,21 @@
 # Phase 4: verification and freeze
 
+## December 21 status
+
+Five of nine exit items are complete on `ac0f660e`. They cover the CAN
+scope decision, L5b, coverage, the 100-million-clock model comparison,
+and reaction and isolation proofs. Coverage includes 58 passing functional
+CI jobs, 991 of 994 source lines exercised with the other three explained,
+and a reviewed ledger with all 586 toggle directions accounted for.
+
+Official GDS run [50911089914](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914)
+uses the same candidate as the passing Basys 3 Vivado build. The
+[freeze status report](../reports/PHASE4_FREEZE_AC0F660E.md) tracks
+qualification, the final AREA row, the tagged release assets, and
+verification of the frozen Pages deployment.
+
+## Earlier verification work
+
 **In progress, December 6, 2026. Three of nine exit items are complete:** the CAN
 scope decision (D-197), the 100-million-clock campaign, and conditional
 reaction/isolation proofs (D-199/D-200). The qualified hardware and official

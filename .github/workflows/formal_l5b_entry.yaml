@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/formal_l5b_entry.yaml'
       - 'scripts/formal_i2c_native_address_reentry.py'
+      - 'scripts/formal_i2c_native_reply_cutpoint.py'
+      - 'scripts/formal_i2c_native_store_settle.py'
+      - 'scripts/formal_i2c_native_store_retention.py'
       - 'scripts/formal_i2c_native_sram.py'
       - 'scripts/formal_i2c_native_cache_*.py'
       - 'scripts/formal_i2c_native_pending_store.py'
@@ -45,6 +48,10 @@ jobs:
             script: formal_i2c_native_address_reentry.py
             output: formal-i2c-native-address-reentry
             minutes: 25
+          - proof: I2C reply backpressure
+            script: formal_i2c_native_reply_cutpoint.py
+            output: formal-i2c-native-reply-cutpoint
+            minutes: 25
           - proof: SPI partial recovery
             script: formal_spi_partial_recovery.py
             output: formal-spi-partial-recovery
@@ -62,6 +69,8 @@ jobs:
               build/formal-i2c-native-cache-cycle-*/
               build/formal-i2c-native-pending-store-*/
               build/formal-i2c-warm/
+              build/formal-i2c-native-store-settle/
+              build/formal-i2c-native-store-retention/
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:

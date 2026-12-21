@@ -2480,3 +2480,14 @@ including one observed on both simulator runs and 24 structural constants.
 The combined local ledger leaves 291 pin directions open. No checklist
 items were ticked. Continue with whole-chip pin stimulus and the peer merge.
 [Follow-up evidence](reports/PHASE4_CHIP_COVERAGE_FOLLOWUP.md)
+
+## 2026-12-21 — Whole-chip pin toggle coverage and combined ledger
+
+Fourteen pin tests passed on Icarus and Verilator at the unchanged
+integration RTL and firmware. They observed 272 of the 291 remaining
+directions. Source-bound proofs explain 19. The merged 586-direction
+ledger accounts for 515 observed and 71 explained directions with none
+open. Each Verilator run matched the archived 46,622 counter identities.
+No checklist boxes were ticked. The final reviewer can combine this
+ledger with the functional covergroup and line-coverage evidence.
+[Reports and replay instructions](reports/PHASE4_PIN_COVERAGE_FOLLOWUP.md)

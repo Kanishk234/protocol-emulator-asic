@@ -1,0 +1,16 @@
+{
+  "base_commit": "c9dfdd1b8011c29d4f09c9c1bbd5a5063e09c278",
+  "starting_inventory_sha256": "40e0b02c48921d49de8a064bbc567f4180b3fe0fd36fd012260c4a7c09e5ac98",
+  "replayed_directions": 586,
+  "inputs_sha256": {
+    "phase4_lane_fabric_partner.tsv": "5a04fd5bcf6b1cdf48d0d0166832a929628bbe6de028d41d2a8538b995bbe3bb",
+    "phase4_lane_fabric_peer-overlap.tsv": "9903eb56336f85af400500ad2fd08a098edad35f8b2c71c695487d811daeb2bd",
+    "phase4_chip_followup_directions.tsv": "2740175025c972df6ebdbd0e2673e6d2d80e40837f7bbba4aa4981b1e8a608de",
+    "phase4_pin_followup_directions.tsv": "3a70a993a11cb93dd839cdba9ab776c07f825e2e4c77abc21877949e280f9cc8"
+  },
+  "host_receipt_sha256": "2196388b040c2ea815fa0a2486d966aa0ed96169916221847484032dc2da3acb",
+  "observed": 515,
+  "explained": 71,
+  "open": 0,
+  "full_phase_gate_claimed": false
+}

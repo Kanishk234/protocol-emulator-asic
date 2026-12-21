@@ -2459,3 +2459,14 @@ artifacts passed 107 tests with no failures or skips and produced the
 same coverage result. Repo audit also passed. Recorded the L5b
 checklist item on the integration branch. Overall coverage and the
 same-revision freeze checks remain open.
+
+## 2026-12-21 — Whole-chip lane and fabric coverage handoff
+
+At integration commit `c9dfdd1b`, six whole-chip tests passed on Icarus and
+Verilator and observed 179 of the 195 assigned directions. Source-bound
+proofs explain the remaining 16. The new counters matched the complete
+archived instance inventory after source-root normalization. The partner
+ledger contains zero open directions and lists 63 incidental peer hits
+for merge deduplication. No checklist items were ticked. The peer owner
+can now merge these results into the whole-chip ledger.
+[Evidence and reproduction](reports/PHASE4_LANE_FABRIC_PARTNER_COVERAGE.md)

@@ -89,9 +89,20 @@ integer half-period from 1 through 31 clocks. Verilator independently reproduced
 a data mismatch at 31 clocks. These results characterize the finite fixture
 with its documented CS gaps, payload and address cases.
 
-The scripts and raw waveforms are under
-`build/phase4-arbitration-1mhz/spi-*-diagnostic/`. The existing arbitration
-collector's nominal Fast setting also merits explicit reconciliation.
-Its PERIOD=124 captures contain ordinary 144-clock bit intervals, while the
-separate sampled Fast timing collector establishes timing without arbitration.
-Keep the overall coverage exit item open through matrix acceptance and fresh CI.
+Reproduce the SPI endpoint with
+`make -C test_internal/chip COCOTB_TEST_MODULES=test_spi_flash_rate`
+in the project venv. The project functional workflow also runs that test.
+Diagnostic captures and logs are under
+`build/phase4-arbitration-1mhz/spi-*-diagnostic/`.
+
+### Exact Fast-mode controller arbitration
+
+The previous PERIOD=124 loss collector measured 144-clock ordinary bit
+intervals. The edge-linked controller image now also supports a 125-clock
+profile with 65-clock lows and 60-clock highs. The new model and Verilator
+results pass all eight loss positions and verify the 400 kHz waveform.
+The pin check measures the complete in-byte clock pattern including ACK,
+release through the winner's STOP, queued retry and correct payload, plus
+Fast-mode START hold, STOP setup, low time and retry data setup. The broader
+coverage gate still needs the current Icarus and qualified netlist evidence
+and main CI.

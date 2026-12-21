@@ -1,5 +1,25 @@
 # TRIPWIRE handoff — December 10, 2026
 
+## December 21 coverage completion work
+
+Remote main `5b559c3a` contains the accepted 1 MHz arbitration evidence.
+[Functional CI 50903543163](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50903543163)
+is queued. The local follow-up parameterizes the same firmware for 400 kHz
+(65 low clocks, 60 high clocks) and runs the exact-width and recovery oracle
+at all eight bit positions. All 32 model arbitration cases pass. Native and
+gate-level logs are under `build/phase4-coverage-final/{icarus,verilator,gl}/`.
+The gate run filters to the eight new 400 kHz cases and reuses the verified
+official 49947863209 simulation binary. The earlier 1 MHz receipt describes
+the previously published revision.
+
+The SPI flash endpoint diagnostic is now reproducible via
+`test_internal/chip/test_spi_flash_rate.py` and wired into the project
+functional workflow. It replays four READ/FAST_READ fixtures at each of
+four rotation offsets. After reviewing the new arbitration results,
+bind the reports to the exact current sources, review the protocol matrix
+against section 7 of VERIFICATION, then publish and check CI. The coverage
+exit checkbox stays open until that review is complete.
+
 ## December 21 coverage checkpoint
 
 The [1 MHz I2C controller test](reports/PHASE4_I2C_ARBITRATION.md#1-mhz-write-side-arbitration)

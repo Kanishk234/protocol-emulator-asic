@@ -2530,3 +2530,14 @@ receipts. A parallel SPI flash diagnostic passed the four simulated SRAM
 rotation offsets at 781.25 kHz on both RTL simulators and the exact netlist.
 The model and Verilator found a payload mismatch one clock faster. Evidence
 and remaining matrix review are in the Phase 4 protocol matrix audit.
+
+### Prepare exact Fast-mode arbitration coverage
+
+Generalized the 1 MHz write-side firmware to also schedule 65 low and 60 high
+clocks. The model passes 32/32 at the four exercised profile settings.
+Verilator passes all 16 measured 400 kHz and 1 MHz arbitration cases plus
+the matrix check. The maintained SPI flash rate test passes the four
+phase offsets in Verilator and is wired into the separate coverage CI.
+Icarus and the qualified gate replay are still running locally. No exit
+checkbox or physical input changed. See the top of HANDOFF for run paths
+and what to verify before publication.

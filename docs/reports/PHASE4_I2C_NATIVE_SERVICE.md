@@ -152,3 +152,5 @@ The [37/13 recovery closure](phase4_i2c_native_recovery_pause_37_13.json) passes
 Run `python scripts/formal_i2c_native_recovery_pause.py 37` after the bounded warm STOP runner at the same timing. The direction check includes the last address high phase because a native take can occur there before the ninth-clock low phase. The existing full-address recovery matrix and this warm result use different entry scopes. They do not yet give an arbitrary-address warm recovery theorem.
 
 The [25/25 recovery closure](phase4_i2c_native_recovery_pause_25_25.json) passes the same 65 properties for 4,096 assignments. It uses the corresponding balanced 1 MHz minimum phases and checks the same L0, L1 and pin framing conditions.
+
+The [65/60 recovery closure](phase4_i2c_native_recovery_pause_65_60.json) passes the same 65 properties for 4,096 assignments. Warm partial-read STOP recovery with arbitrary holds from the preceding repeated START is now covered at 400 kHz and both 1 MHz timings for the defined matching and representative nonmatching addresses.

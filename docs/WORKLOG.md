@@ -2422,3 +2422,4 @@ remain exploratory. Phase 4 stays 3/9.
 - Passed the 65-property warm recovery closure at 65/60 and 25/25. All three timings now cover the partial-read STOP, restored L0/L1 and framer state, and matching-read, matching-write and representative unmatched addresses.
 - Proved the steady-state L1 ACK read step from coherent idle M_WAIT across all four SRAM grant phases. The proof admits arbitrary retained producer validity and sequence under the reusable-output premise, and reaches the next ACK, NACK and wrap in each partition.
 - Closed the 37/13 warm partial-read direct repeated-START fixture across all 4,096 assignments, following the three successful STOP/fresh-START recovery closures.
+- Passed unbounded L0 address re-entry for all 256 inputs and arbitrary post-START holds, with stale flags and old released output storage. Verified the four-clock compiler bound and matched direction.

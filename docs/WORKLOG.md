@@ -2421,3 +2421,4 @@ remain exploratory. Phase 4 stays 3/9.
 - Published `4f020dd3` on `l5b-native`. Prior formal CI run 50695237008 is verified green. The newer run 50726169428 starts on the published follow-up. L5b remains unchecked.
 - Passed the 65-property warm recovery closure at 65/60 and 25/25. All three timings now cover the partial-read STOP, restored L0/L1 and framer state, and matching-read, matching-write and representative unmatched addresses.
 - Proved the steady-state L1 ACK read step from coherent idle M_WAIT across all four SRAM grant phases. The proof admits arbitrary retained producer validity and sequence under the reusable-output premise, and reaches the next ACK, NACK and wrap in each partition.
+- Closed the 37/13 warm partial-read direct repeated-START fixture across all 4,096 assignments, following the three successful STOP/fresh-START recovery closures.

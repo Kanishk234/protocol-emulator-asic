@@ -60,7 +60,11 @@ def main():
     pin.write_text(replace_once(text, '\nendmodule',
                                 "\n    always @(posedge clk) if(rst_n) assert(h_d==0);\nendmodule"))
     service = source / 'service.sv'
-    text = replace_once(service.read_text(), '''    (* anyseq *) reg advance;
+    text, removed = re.subn(r'(?s)\n    // BOUNDED_ENDPOINT_BEGIN.*?    // BOUNDED_ENDPOINT_END\n',
+                            '', service.read_text())
+    if removed != 1:
+        raise ValueError('Expected one bounded-only endpoint monitor')
+    text = replace_once(text, '''    (* anyseq *) reg advance;
     always @(posedge clk) assume(advance);''', '''    (* anyseq *) reg resume_read;
     wire advance=phase<28 || resume_read;''')
     if args.all_phases:
@@ -84,6 +88,8 @@ def main():
             assert(memory_idle && (!memory_valid[0] || released[6]));
             stopped<=stopped+1'b1;
         end
+        if(phase==34 && age==0 && read_index==0)
+            assert(memory_valid[0] && released[6]);
         if(phase==39 && age==20) assert(stopped==2 && delimiters_checked==5);
     end
 endmodule''')
@@ -112,16 +118,25 @@ endmodule''')
     run_logged(['g++', '-std=c++17', '-O3', str(checker_source), '-o', str(binary)],
                out, out / 'compile.log', MEMORY, 120)
     log = out / 'closure.log'
-    run_logged([str(binary), 'native.aag', f'close:{choice//2-1}', *ids,
-                '--forget', *map(str, forgotten)], model, log, MEMORY//2, 600)
+    result_path = out / 'result.json'
+    previous = json.loads(result_path.read_text()) if result_path.is_file() else {}
+    identical = (previous.get('status') == 'PASS' and log.is_file() and
+                 previous.get('model_sha256') == sha(model / 'native.aag') and
+                 previous.get('port_map_sha256') == sha(map_path) and
+                 previous.get('checker_sha256') == sha(checker_source) and
+                 previous.get('forgotten_latches') == forgotten and
+                 previous.get('log_sha256') == sha(log))
+    if not identical:
+        run_logged([str(binary), 'native.aag', f'close:{choice//2-1}', *ids,
+                    '--forget', *map(str, forgotten)], model, log, MEMORY//2, 600)
     [properties] = re.findall(r'(?m)^PASS: 256 assignments, closed reachable set, (\d+) properties$',
                              log.read_text())
     if any(sha(ROOT / key) != digest for key, digest in stamp.items()):
         raise ValueError('Warm pause sources changed during checking')
-    (out / 'result.json').write_text(json.dumps(dict(
+    result_path.write_text(json.dumps(dict(
         source_sha256=stamp, status='PASS', quotient=quotient, clocks=[low, high],
         properties=int(properties), assignments=256, forgotten_latches=forgotten,
-        state_budget=state_budget, checker_sha256=sha(checker_source),
+        state_budget=state_budget, checker_sha256=sha(checker_source), evidence_reused=identical,
         model_sha256=sha(model / 'native.aag'), port_map_sha256=sha(map_path),
         harness_sha256=sha(service), log_sha256=sha(log), phase4_gate_complete=False,
         scope=('Compiled write, pointer reload, repeated START, warm read, NACK and STOP. '

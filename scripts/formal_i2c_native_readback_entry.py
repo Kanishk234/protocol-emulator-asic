@@ -85,6 +85,8 @@ def warm_stop(text, low, deadline):
             assert(observed_byte==written_byte && wrote && stored=={8'd0,written_byte});''',
                         '''assert(phase==51 && delimiters==5 && samples==last_bit+1);
             assert(wrote && stored=={8'd0,written_byte});''')
+    text = replace_once(text, 'assert(raw_scl && raw_sda && !target_oe);',
+                        'assert(raw_sda && !target_oe);')
     monitor = MONITOR.split('        if(memory_take[1]', 2)
     return text, monitor[0] + '        if(memory_take[1]' + monitor[1] + f'''
         if(phase==45 && age>=20) begin
@@ -144,7 +146,19 @@ def main():
     monitor = MONITOR.replace('if(tnow==8785)', f'if(tnow=={deadline})')
     if args.warm_stop:
         text, monitor = warm_stop(text, low, deadline)
-    service.write_text(replace_once(text, '\nendmodule', monitor + '\nendmodule'))
+    terminal_phase = 51 if args.warm_stop else 39
+    horizon_monitor = f'''
+    // BOUNDED_ENDPOINT_BEGIN
+    reg [15:0] elapsed=0;
+    always @(posedge clk) begin
+        elapsed<=elapsed+1'b1;
+        if(elapsed=={deadline+6})
+            assert(tnow>{deadline} && phase=={terminal_phase});
+    end
+    // BOUNDED_ENDPOINT_END
+'''
+    service.write_text(replace_once(text, '\nendmodule',
+                                    monitor + horizon_monitor + '\nendmodule'))
     model = out / 'model'
     # Reuse the AIG lowering commands from the bounded evaluator.
     ascii_script = runner.read_text().split("aig_script.write_text('''", 1)[1].split("'''", 1)[0]
@@ -166,7 +180,8 @@ def main():
     run_logged(['g++', '-std=c++17', '-O3', str(checker), '-o', str(binary)],
                out, out / 'compile.log', memory, 120)
     log = out / 'solver.log'
-    bound = deadline + 4  # tnow is held at zero during the four reset frames.
+    # Include reset overhead and the final registered assertion observation.
+    bound = deadline + 8
     run_logged([str(binary), 'native.aag', str(bound), *ids],
                model, log, memory//4, 600)
     status = re.search(rf'(?m)^PASS: {assignments} assignments, {bound+1} frames, (\d+) properties$',

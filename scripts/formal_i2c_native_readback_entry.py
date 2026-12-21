@@ -161,8 +161,20 @@ def main():
                                     monitor + horizon_monitor + '\nendmodule'))
     model = out / 'model'
     # Reuse the AIG lowering commands from the bounded evaluator.
-    ascii_script = runner.read_text().split("aig_script.write_text('''", 1)[1].split("'''", 1)[0]
-    (model / 'ascii.ys').write_text(ascii_script)
+    (model / 'ascii.ys').write_text('''read_rtlil design_prep.il
+hierarchy -simcheck
+delete */t:$print
+formalff -assume
+flatten
+setundef -undriven -anyseq
+memory_map
+opt -full
+delete -output
+techmap
+opt -fast
+aigmap
+write_aiger -ascii -symbols -vmap native.map native.aag
+''')
     memory = 2 * 1024**3
     for directory, script in ((out / 'src', '../model/design.ys'), (model, 'design_prep.ys'),
                               (model, 'ascii.ys')):

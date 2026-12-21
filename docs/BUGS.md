@@ -1114,3 +1114,13 @@ contradiction. The checker now runs through reset and assertion-observation
 overhead, independently counts elapsed clocks, and requires the terminal phase
 after the intended deadline. The warm STOP endpoint checks SDA release in its
 actual low phase. The corrected bounded runs cover this accounting error.
+
+### December 21 — Pin coverage stopped at test discovery
+
+Both pin jobs in Phase 4 functional run 50838755138 stopped before
+simulation because their collector still expected 60 cases. The
+configured test modules already discovered 92 cases. The refreshed
+collector checks reviewed counts per module, rejects skips and expected
+failures, and checks that all selected cases ran before accepting the
+runtime bins. The updated full-unit suite passed 106 cases and the
+final coverage check on Icarus and Verilator.

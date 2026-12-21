@@ -2438,3 +2438,12 @@ tree. Repo audit and the wire receipt audit passed with the qualified
 GDS evidence. See [the integration report](reports/PHASE4_I2C_WIRE_INTEGRATION.md).
 L5b remains open pending CI and evidence review on the combined remote
 revision.
+
+### Restore native pin coverage CI
+
+On the combined L5b branch, the pin collector's stale 60-case inventory
+failed during discovery on both simulators. Brought over the reviewed
+pin cases and per-module inventory checks. Icarus and Verilator each
+passed 107/107, including the 106 pin cases and final bin check.
+Their collector reports match. Repo audit and the wire receipt audit
+still pass. No RTL or official workflow changed.

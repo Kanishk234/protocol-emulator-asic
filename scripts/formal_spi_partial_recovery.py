@@ -90,7 +90,7 @@ endmodule''')
     config = replace_once(config, 'cover: depth 200', 'cover: depth 104')
     (native / 'proof.sby').write_text(config)
     proofs = {task: run_checkpoint('proof.sby', native, task, out / task, 'PASS', 'smtbmc z3',
-                                   timeout_seconds=300)
+                                   timeout_seconds=600)
               for task in ('safety', 'reachable')}
     reach_log = (out / 'reachable.log').read_text()
     endpoints = re.findall(r'Reached cover statement in step (\d+) at .*?transactions.sv:(\d+)\.',

@@ -1,0 +1,81 @@
+name: L5b native entry and recovery
+
+on:
+  push:
+    paths:
+      - '.github/workflows/formal_l5b_entry.yaml'
+      - 'scripts/formal_i2c_native_address_reentry.py'
+      - 'scripts/formal_spi_partial_recovery.py'
+      - 'scripts/formal_uart_even_parity_service.py'
+      - 'scripts/formal_protocol_service.py'
+      - 'scripts/formal_spi_transactions.py'
+      - 'scripts/formal_uart*.py'
+      - 'scripts/formal_task_checkpoint.py'
+      - 'scripts/formal_channels.py'
+      - 'scripts/formal_i2c_prefix_composition.py'
+      - 'formal/props/spi_transactions.sv'
+      - 'programs/i2c_target_eeprom_guard.trw'
+      - 'programs/spi_target.trw'
+      - 'programs/uart_even_parity.trw'
+      - 'src/**'
+      - 'spec/tripwire.yaml'
+      - 'tools/tripwire_spec.py'
+      - 'tools/tripc/**'
+      - 'tools/tripsim/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    name: ${{ matrix.proof }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - proof: I2C address re-entry
+            script: formal_i2c_native_address_reentry.py
+            output: formal-i2c-native-address-reentry
+          - proof: SPI partial recovery
+            script: formal_spi_partial_recovery.py
+            output: formal-spi-partial-recovery
+          - proof: UART even-parity service
+            script: formal_uart_even_parity_service.py
+            output: formal-uart-even-parity-service
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Run source-bound proof and reachability
+        env:
+          PROOF_SCRIPT: ${{ matrix.script }}
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          PYTHONPATH=tools python "scripts/$PROOF_SCRIPT"
+      - name: Upload proof evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.output }}
+          path: build/${{ matrix.output }}/

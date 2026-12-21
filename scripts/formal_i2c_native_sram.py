@@ -28,9 +28,18 @@ def main():
             if any(receipt['proofs'][key]['status'] != 'PASS' for key in ('safety', 'reachable')):
                 raise ValueError(f'Failed native SRAM partition: {folder} phase {phase}')
             partitions[str(row.relative_to(ROOT))] = sha(row)
+    bridges = {}
+    for stage in ('settle', 'retention'):
+        script = ROOT / 'scripts' / f'formal_i2c_native_store_{stage}.py'
+        subprocess.run([sys.executable, str(script)], cwd=ROOT, check=True)
+        row = ROOT / 'build' / f'formal-i2c-native-store-{stage}' / 'result.json'
+        if json.loads(row.read_text())['status'] != 'PASS':
+            raise ValueError(f'Failed native store {stage}')
+        bridges[str(row.relative_to(ROOT))] = sha(row)
     summary.write_text(json.dumps(dict(
         status='PASS', runner_sha256=sha(Path(__file__)),
-        partition_receipt_sha256=partitions, phase4_gate_complete=False,
+        partition_receipt_sha256=partitions, bridge_receipt_sha256=bridges,
+        phase4_gate_complete=False,
         scope='All four native grant phases for cache entry, steady read step and pending store recovery.',
     ), indent=2)+'\n')
 

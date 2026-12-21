@@ -1,5 +1,6 @@
-"""Check warm partial-read recovery via a direct repeated START at 37/13."""
+"""Check warm partial-read recovery via a direct repeated START on compiled I2C."""
 
+import argparse
 import json
 from pathlib import Path
 import re
@@ -12,8 +13,13 @@ from formal_i2c_zero_delay_cursor import MEMORY
 
 
 def main():
-    base = ROOT / 'build/i2c-native-recovery-pause-37-13'
-    parent = ROOT / 'docs/reports/phase4_i2c_native_recovery_pause_37_13.json'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('low', type=int, choices=(65, 37, 25), nargs='?', default=37)
+    args = parser.parse_args()
+    low = args.low
+    high = {65: 60, 37: 13, 25: 25}[low]
+    base = ROOT / f'build/i2c-native-recovery-pause-{low}-{high}'
+    parent = ROOT / f'docs/reports/phase4_i2c_native_recovery_pause_{low}_{high}.json'
     prior = json.loads(parent.read_text())
     stamp = dict(prior['source_sha256'])
     for path in (Path(__file__).resolve(), parent):
@@ -23,7 +29,8 @@ def main():
     if sha(base / 'src/service.sv') != prior['harness_sha256']:
         raise ValueError('Prepare the accepted STOP recovery model first')
 
-    out = ROOT / 'build/i2c-native-recovery-restart'
+    out = ROOT / ('build/i2c-native-recovery-restart' if low == 37 else
+                  f'build/i2c-native-recovery-restart-{low}-{high}')
     source, model = out / 'src', out / 'model'
     shutil.copytree(base / 'src', source, dirs_exist_ok=True)
     model.mkdir(exist_ok=True)
@@ -69,16 +76,25 @@ def main():
     run_logged(['g++', '-std=c++17', '-O3', str(checker), '-o', str(binary)],
                out, out / 'compile.log', MEMORY, 120)
     log = out / 'closure.log'
-    run_logged([str(binary), 'native.aag', f'close:{choice//2-1}', *ids,
-                '--forget', *map(str, forgotten)], model, log, MEMORY//2, 600)
+    result_path = out / 'result.json'
+    previous = json.loads(result_path.read_text()) if result_path.is_file() else {}
+    identical = (previous.get('status') == 'PASS' and log.is_file() and
+                 previous.get('model_sha256') == sha(model / 'native.aag') and
+                 previous.get('port_map_sha256') == sha(map_path) and
+                 previous.get('checker_sha256') == sha(checker) and
+                 previous.get('forgotten_latches') == forgotten and
+                 previous.get('log_sha256') == sha(log))
+    if not identical:
+        run_logged([str(binary), 'native.aag', f'close:{choice//2-1}', *ids,
+                    '--forget', *map(str, forgotten)], model, log, MEMORY//2, 600)
     assignments = 2**len(ids)
     [properties] = re.findall(
         rf'(?m)^PASS: {assignments} assignments, closed reachable set, (\d+) properties$',
         log.read_text())
     if any(sha(ROOT / path) != digest for path, digest in stamp.items()):
         raise ValueError('Restart proof sources changed')
-    (out / 'result.json').write_text(json.dumps(dict(
-        source_sha256=stamp, status='PASS', clocks=[37,13], properties=int(properties),
+    result_path.write_text(json.dumps(dict(
+        source_sha256=stamp, status='PASS', clocks=[low, high], evidence_reused=identical, properties=int(properties),
         assignments=assignments, parent_model_sha256=prior['model_sha256'],
         checker_sha256=sha(checker), harness_sha256=sha(service),
         model_sha256=sha(model / 'native.aag'), port_map_sha256=sha(map_path),

@@ -61,7 +61,7 @@
 
 ## 4. Phase exit checklist (all must pass)
 - [x] **Decision logged:** expanded CAN deferred under the November 30 entry cutoff; existing tested CAN remains. Evidence: DECISIONS D-197, December 4, 2026.
-- [ ] **L5b** proofs pass for the I2C target, UART RX and SPI target programs, and match the `tripc` reports.
+- [x] **L5b** proofs pass for the I2C target, UART RX and SPI target programs under their documented premises, and match the `tripc` reports. Evidence on `1412f52b`: [combined formal CI](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50844692740), [artifact review](../../reports/phase4_l5b_combined_ci_1412f52b.json) and [wire integration](../../reports/PHASE4_I2C_WIRE_INTEGRATION.md).
 - [ ] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained.
 - [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and current campaign inputs.
 - [x] F-SCHED-3 and F-ISO-1 completed under approved D-199/D-200 premises. Evidence: formal [47422478258](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47422478258), reaction 16-step BMC plus unbounded PDR for both polarities/all 12 positions; native lane isolation unbounded induction and 16-step invariant-assisted BMC, native fabric/rotation checks and shared-path counterexamples. [Reviewed receipt](../../reports/phase4_reaction_isolation_acceptance.json) binds sources, logs and witnesses.

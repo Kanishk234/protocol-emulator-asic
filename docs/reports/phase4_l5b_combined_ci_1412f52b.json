@@ -1,0 +1,50 @@
+{
+  "revision": "1412f52b20470e898518fdd37e2a063425e0f2e1",
+  "formal_run": 50844692740,
+  "functional_run": 50844692648,
+  "repo_audit_run": 50844692957,
+  "formal_artifacts": {
+    "phase4-uart-acceptance.json": {
+      "sha256": "43a94ee08bc174a15d87d8ed376f26b1eb48ae1d453223f69c54d357f0d66d16",
+      "verified_source_count": 149
+    },
+    "phase4-compiler-premise-audit.json": {
+      "sha256": "7ae83d633cdd905b68b55393596884f3cd67b173679150bc7f4a2a968703e3f8",
+      "verified_source_count": 47
+    },
+    "formal_spi_transactions/result.json": {
+      "sha256": "30397e03ac7dc3a529903ea1c7663214896f033e556373788ce6730c62a9fbcf",
+      "verified_source_count": 57
+    },
+    "formal_uart_rx_cadence/result.json": {
+      "sha256": "1b8886edd343f16ec43edac256be61603bc363f440550e566b047d970c53cc69",
+      "verified_source_count": 46
+    },
+    "formal_uart_fabric_service/result.json": {
+      "sha256": "7db84800944c96f1eb009cee0a9d0fe97cb193f71f352d38e69007007ed7e283",
+      "verified_source_count": 51
+    }
+  },
+  "initialized_read_receipts": {
+    "phase4_i2c_wire_native_offer_65_60.json": "25c130d755275bac36da80ae8f28529ae075c3ecc4e89f37cce1630678b15b39",
+    "phase4_i2c_wire_native_offer_37_13.json": "a8a2b66f8a545e1be39b982d6bcc06d2558c4f7e00302c485f8b06f401bc6e95",
+    "phase4_i2c_wire_native_offer_25_25.json": "076eec4d6b31f3f24a42d46cb6a901b6a699833f9262166e9196cefa77704868"
+  },
+  "pin_coverage": {
+    "icarus": {
+      "tests": 107,
+      "oracles": 106,
+      "coverage_sha256": "088d63c96bdd3ab90d43fcf82966964e95845cbecfceb91630813003006bb3b8",
+      "junit_sha256": "7e935ced70d0855b7e56adfd62a6952ca1f941fff2134d605b96613961ec8621"
+    },
+    "verilator": {
+      "tests": 107,
+      "oracles": 106,
+      "coverage_sha256": "088d63c96bdd3ab90d43fcf82966964e95845cbecfceb91630813003006bb3b8",
+      "junit_sha256": "64735a807c51f60568cc90083b0b248c6385944186465d0387cfea65f293faf3"
+    }
+  },
+  "wire_audit_sha256": "e1496835f9e05818372d3727d8b9f4d880029cfcc79f4fadb95a5f0a9f083df9",
+  "phase4_gate_complete": false,
+  "scope": "Exact combined formal and pin CI artifact review. Phase 4 coverage and freeze remain open."
+}

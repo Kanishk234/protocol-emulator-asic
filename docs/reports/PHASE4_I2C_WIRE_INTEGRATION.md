@@ -19,7 +19,11 @@ review](phase4_l5b_native_ci_16812858.json) binds the standalone proof
 jobs to that exact partner revision. The native interface report
 records the guard, SRAM and queue premises.
 
-L5b remains open pending formal CI and evidence review on the combined
-remote revision. The older broader formal run 50729926675 stopped at
-the 180-second guard solver budget. Its guard configuration and source
-snapshot match the completed local pass byte for byte.
+Combined formal run 50844692740 passed all eight jobs at `1412f52b`.
+The [artifact review](phase4_l5b_combined_ci_1412f52b.json) verifies
+the downloaded compiler premise audit, the default UART receive
+evidence, SPI repeated-byte safety and fault controls, and the new
+pin coverage runs against that revision. Together with the native
+service and wire receipts, this closes L5b on the integration branch
+under the documented digital wire, SRAM, host-drain and timing premises.
+The overall coverage and freeze gates remain open.

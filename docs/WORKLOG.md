@@ -2447,3 +2447,15 @@ pin cases and per-module inventory checks. Icarus and Verilator each
 passed 107/107, including the 106 pin cases and final bin check.
 Their collector reports match. Repo audit and the wire receipt audit
 still pass. No RTL or official workflow changed.
+
+### Accept combined L5b evidence
+
+Formal run 50844692740 passed all eight jobs on `1412f52b`.
+Verified the exact source inventories for the downloaded compiler
+reconciliation, UART receive evidence and SPI repeated-byte proof.
+Verified the initialized-read deadline receipts and attached the
+previously reviewed native warm and recovery results. Both pin CI
+artifacts passed 107 tests with no failures or skips and produced the
+same coverage result. Repo audit also passed. Recorded the L5b
+checklist item on the integration branch. Overall coverage and the
+same-revision freeze checks remain open.

@@ -2423,3 +2423,4 @@ remain exploratory. Phase 4 stays 3/9.
 - Proved the steady-state L1 ACK read step from coherent idle M_WAIT across all four SRAM grant phases. The proof admits arbitrary retained producer validity and sequence under the reusable-output premise, and reaches the next ACK, NACK and wrap in each partition.
 - Closed the 37/13 warm partial-read direct repeated-START fixture across all 4,096 assignments, following the three successful STOP/fresh-START recovery closures.
 - Passed unbounded L0 address re-entry for all 256 inputs and arbitrary post-START holds, with stale flags and old released output storage. Verified the four-clock compiler bound and matched direction.
+- Published the native-to-wire interface table with actual take/load events, counting conventions, queue and SRAM premises, recovery cut points and source-bound receipts. The wire owner can use it while the last native composition checks finish.

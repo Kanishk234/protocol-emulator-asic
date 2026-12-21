@@ -2424,3 +2424,4 @@ remain exploratory. Phase 4 stays 3/9.
 - Closed the 37/13 warm partial-read direct repeated-START fixture across all 4,096 assignments, following the three successful STOP/fresh-START recovery closures.
 - Passed unbounded L0 address re-entry for all 256 inputs and arbitrary post-START holds, with stale flags and old released output storage. Verified the four-clock compiler bound and matched direction.
 - Published the native-to-wire interface table with actual take/load events, counting conventions, queue and SRAM premises, recovery cut points and source-bound receipts. The wire owner can use it while the last native composition checks finish.
+- Verified green standalone run 50728466752 at eedaaec7. Downloaded the native SRAM artifact and matched all 58 source hashes and 24 safety/cover task records. Independently verified the all-address re-entry artifact.

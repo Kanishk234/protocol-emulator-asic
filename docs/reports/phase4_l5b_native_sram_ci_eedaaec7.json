@@ -1,0 +1,24 @@
+{
+  "run_id": 50728466752,
+  "revision": "eedaaec705db46d415d5e654673501f5466c202a",
+  "sram_result_sha256": "d7e03bce157c702bb75e3fab9fb77b03763cb7bac44c0e88d92352bab7bdc85b",
+  "partition_receipts": {
+    "build/formal-i2c-native-cache-address-0/result.json": "e8453c19512670341d2305db0f4bf88fef56a0b28848da46e8d189af627ea381",
+    "build/formal-i2c-native-cache-address-1/result.json": "635d68268575193798a98faafe2fab418fc13af738c492859c822659837dc74b",
+    "build/formal-i2c-native-cache-address-2/result.json": "08255bd888ffb051922596aa47ec498f064db5f2f598ae52dca1e38e9374fbca",
+    "build/formal-i2c-native-cache-address-3/result.json": "fd164972d523a0ff34f4ab38c9bfb96121ab4a530aa6aec63dea3f3319c64492",
+    "build/formal-i2c-native-cache-cycle-0/result.json": "307fb606dd01fa96bbdaabd4998f9aacae2bafe335db5937493e4fcb4eae8a82",
+    "build/formal-i2c-native-cache-cycle-1/result.json": "25c7bb726eaabc8404f901d9f7bff7be0696dab6d2f6b55835aa720bd9c9ed9e",
+    "build/formal-i2c-native-cache-cycle-2/result.json": "2b0632749514e72c1e95f6643f61ec7ecf4773aeea2655445093166a1341223a",
+    "build/formal-i2c-native-cache-cycle-3/result.json": "356d0e5eb1c2b99c063f49ef7d99f2c003d465907e42016af6af659056f98a80",
+    "build/formal-i2c-native-pending-store-0/result.json": "c014edf664b768ea53662de8d187a895a66172cd7f7187765dfed43c946f97e1",
+    "build/formal-i2c-native-pending-store-1/result.json": "22e7dc047dbdcd7512cb015e848839bf96b1cef9effcdfb2497563551b9bddb5",
+    "build/formal-i2c-native-pending-store-2/result.json": "939676cb4fa09faee73af9a308790e6c303a9ca385bd0b493ea42673819795f6",
+    "build/formal-i2c-native-pending-store-3/result.json": "0aa78c9bcedb3174cbbb9ac3e73ef88a492db7be68f59ff55d35d3bbe29700c2"
+  },
+  "verified_source_count": 58,
+  "verified_safety_tasks": 12,
+  "verified_cover_tasks": 12,
+  "phase4_gate_complete": false,
+  "scope": "Downloaded standalone native SRAM artifacts. Rechecked source hashes against the exact CI commit, all partition receipts, generated inputs, status, configurations, logs and cover witnesses."
+}

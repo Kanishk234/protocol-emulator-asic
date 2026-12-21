@@ -595,6 +595,13 @@ now defaults to a Fast-mode-safe low phase. The [report](reports/PHASE4_I2C_ARBI
 separates final evidence from earlier loss-only qualification. Analog pad timing
 and silicon interoperability remain unclaimed.
 
+A separate 1 MHz write-side image loses arbitration on each of the eight
+tested data-bit positions, releases both lines through the scripted winner's
+STOP and recovers with an acknowledged write. The test measures a 50-clock
+intra-byte SCL period on a 50 MHz simulated chip clock and checks the retry
+with an independent target and sigrok. The [1 MHz evidence](reports/PHASE4_I2C_ARBITRATION.md#1-mhz-write-side-arbitration)
+specifies the unstretched clock and host-command premises.
+
 ### Phase 4 receive-side I2C lemma
 
 Native synchronization, pin selection, full U0 and its producer satisfy a

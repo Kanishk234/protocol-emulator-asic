@@ -13,7 +13,7 @@ results and source hashes for both simulators across nine test families.
 | Channels | 15/15 blocking and tap topologies, producer stall and tap drop. The pin collector observed sticky RX overrun. |
 | Pin units | 11/11 TX commands, 4/4 RX modes, 2/2 linked edges and 4/4 event categories, including LATE, STRETCH wait and AUTOREARM. Each simulator ran 106 pin oracles and the final bin assertion. |
 | SRAM rotation | All eight requester masks, with grant selection checked on each sampled slot. |
-| Protocols | Passing UART rate and parity, SPI mode, default firmware and I2C controller CI artifacts. The I2C arbitration collector exercises `PERIOD=500` and `124`. The timing collector separately checks Standard and Fast modes. The required 1 MHz controller arbitration loss and recovery cell is still open. |
+| Protocols | Passing UART rate and parity, SPI mode, default firmware and I2C controller CI artifacts. The original I2C arbitration collector exercises `PERIOD=500` and `124`. The timing collector separately checks Standard and Fast modes. The [1 MHz arbitration and recovery case](PHASE4_I2C_ARBITRATION.md#1-mhz-write-side-arbitration) passes on the model and both RTL simulators. |
 
 The [exact whole-chip ledger](phase4_combined_exact_toggle_ledger.tsv)
 accounts for all 586 starting counters with 515 observed and 71 explained.
@@ -25,11 +25,10 @@ Two uncovered lines are the inactive uncached BITSYNC decode in
 `trw_pins.v`, where the owner mux gates drive to a valid pin unit.
 All three stay in the denominator.
 
-The protocol matrix remains open. The earlier 1 MHz arbitration
-diagnostic missed or stalled on loss and recovery. Reordering the
-release and wait recovered the tested loss positions, but the resulting
-ordinary data waveform was approximately 463 kHz. Neither result
-establishes the required 1 MHz cell.
+The protocol matrix remains open. The 1 MHz image replaces the earlier
+463 kHz recovery diagnostic with a measured 1 MHz waveform on the RTL and
+qualified official netlist. The [SPI flash rate diagnostic](PHASE4_PROTOCOL_MATRIX_AUDIT.md#spi-flash-rate-diagnostic)
+adds a checked endpoint for the tested fixture.
 
 The native lane and channel collectors credit observed RTL activity. Loaded
 instructions and configured subscriptions alone earn no execution hits.

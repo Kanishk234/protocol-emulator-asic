@@ -1,5 +1,22 @@
 # TRIPWIRE handoff — December 10, 2026
 
+## December 21 coverage checkpoint
+
+The [1 MHz I2C controller test](reports/PHASE4_I2C_ARBITRATION.md#1-mhz-write-side-arbitration)
+passes all eight loss positions on the model, Icarus, Verilator and the official
+gate-level netlist. It measures
+50 chip clocks per intra-byte SCL cycle and checks release, STOP, bus-free
+time and the queued retry. The new case is wired into the separate functional
+workflow. Gate-level replay used official artifact 49947863209, whose
+36 physical input hashes match this checkout.
+
+L5b and the line/toggle inventories are already accepted. Keep the Phase 4
+coverage checkbox open pending current CI and the remaining matrix review.
+The SPI diagnostic passed 32 clocks per half-cycle (781.25 kHz) at four offsets
+on the model, both RTL simulators and the exact official netlist. See the
+[matrix audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md#spi-flash-rate-diagnostic)
+for the failure boundary and the remaining scope.
+
 ## Current physical checkpoint (latest)
 
 Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)

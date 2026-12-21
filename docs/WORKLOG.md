@@ -2504,3 +2504,29 @@ and pad-owner assertion explain the three remaining lines. Stopped
 the duplicate full simulator run after the source-matched raw replay
 passed. The separate 1 MHz I2C controller arbitration and recovery
 cell remains open. No coverage checklist tick or hardware change.
+
+### Verify 1 MHz I2C controller arbitration
+
+Added a 107-word write-side arbitration image that samples on SCL rises and
+prepares the next SDA wait before the current bit finishes. The model and both
+RTL simulators pass all eight forced loss positions. The decoded retry checks
+measure 26 low and 24 high clocks within each byte, verify release through the
+winner's STOP, and recover with two ACKs and byte 0x5A. The focused model
+regression passed 44 tests. Added the new case to the separate functional CI
+workflow and verified the official workflow and physical inputs with repo
+audit.
+
+The first gate replay used the older Phase 3 netlist and was stopped when its
+physical input binding failed. The replacement uses the official 49947863209
+netlist and four matching simulation models. See the
+[arbitration evidence](reports/PHASE4_I2C_ARBITRATION.md#1-mhz-write-side-arbitration).
+No exit boxes were ticked. The gate-level replay and the separate SPI flash
+maximum-SCK row are the next checks.
+
+The exact official gate replay passed all eight loss positions and its
+matrix check (9/9). Both RTL runs and gate replay produced byte-identical
+captures. The combined Verilator regression passed 44/44 and emitted all four
+receipts. A parallel SPI flash diagnostic passed the four simulated SRAM
+rotation offsets at 781.25 kHz on both RTL simulators and the exact netlist.
+The model and Verilator found a payload mismatch one clock faster. Evidence
+and remaining matrix review are in the Phase 4 protocol matrix audit.

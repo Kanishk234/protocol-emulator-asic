@@ -2644,3 +2644,9 @@ annotation. Earlier UART results from that harness carry no SDF credit.
 Stopped those runs and restarted the suite with a verified absolute
 path and SDF warnings enabled. Canceled redundant evidence-branch jobs
 to leave runner capacity for the main workflows.
+The corrected diagnostic opened the source-bound SDF and recorded
+created interconnect delay paths beyond the original abort at line
+5487. Restarted the serial suite and all independent batches from
+the corrected image. Main has 16 functional jobs and four formal
+jobs green so far. The Python unit job passed, and both RTL unit
+jobs are still active.

@@ -54,7 +54,8 @@ COMPILE_ARGS="-B $iv/usr/lib/ivl -gspecify -ginterconnect" \
 make -f "$repo/test_internal/chip/Makefile" GATES=yes SIM=icarus \
   MACRO_DIR="$repo/macro/RM_IHPSG13_1P_512x16_c2_bm_bist" \
   ICARUS_BIN_DIR="$iv/usr/bin" PDK_ROOT="$pdk" NETLIST="$netlist" \
-  COCOTB_TEST_MODULES=test_l3 SIM_BUILD="$trial/sim" \
+  COCOTB_TEST_MODULES=test_l3 COCOTB_PLUSARGS="-sdf-info -sdf-warn" \
+  SIM_BUILD="$trial/sim" \
   COCOTB_RESULTS_FILE="$trial/result.xml"
 ```
 
@@ -103,7 +104,9 @@ The first fully aliased replay used a testbench with a malformed
 SDF path. A standalone `-sdf-warn` audit showed the simulator skipped
 annotation. Its UART results are unannotated functional observations.
 The corrected replay uses the checked absolute path and enables
-`-sdf-warn`.
+`-sdf-warn`. Its companion diagnostic with `-sdf-info` records
+the expected file opening and creation of interconnect delay paths.
+Check this diagnostic before crediting the functional results.
 
 ### Reduced interconnect control
 

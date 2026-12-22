@@ -75,7 +75,7 @@
 - [x] `docs/info.md` complete and the two-page datasheet renders. [Official docs run 50964988660](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50964988660) · [PDF receipt](../../reports/PHASE5_DATASHEET.md)
 - [x] [README](../../../README.md) has the architecture, verification results, build and test instructions, and limits.
 - [x] Demo material committed under `docs/reports/demo/` in `37b995e7`. [Demo index](../../reports/demo/README.md)
-- [ ] All workflows still green on `main`.
+- [x] Main CI passed on `4717df74`. [Run IDs and freeze inputs](../../summaries/PHASE5.md#main-ci).
 
 ## 5. Risks in this phase
 | Risk | Response |

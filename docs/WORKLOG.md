@@ -2650,3 +2650,8 @@ created interconnect delay paths beyond the original abort at line
 the corrected image. Main has 16 functional jobs and four formal
 jobs green so far. The Python unit job passed, and both RTL unit
 jobs are still active.
+
+Main unit 50965249681 finished green, including the Icarus RTL job.
+Main formal finished 8/8 and phase4-functional finished 58/58.
+Recorded the same-revision main CI receipt and checked the CI item
+locally. The corrected local timing replay is the remaining Phase 5 gate.

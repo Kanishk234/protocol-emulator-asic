@@ -23,5 +23,12 @@ python tt/tt_tool.py --check-docs
 python tt/tt_tool.py --create-pdf
 ```
 
-The official `docs` job on the integrated Phase 5 revision remains
-the checklist evidence for the published PDF.
+
+## Official branch build
+
+The [official docs run 50964988660](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50964988660)
+passed on `5ace1610f98d43b888f5bb31517bbfb2b240fce3`. The downloaded
+`PDF` artifact contains a two-page `datasheet.pdf` with SHA-256
+`56cd78b1d70d3fb68f77ca5897e2619d12d54d202f06150679e7584aebe949a9`.
+The run covers the same datasheet source hashes above. The main CI gate
+tracks final integration separately.

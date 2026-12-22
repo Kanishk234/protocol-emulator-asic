@@ -72,7 +72,7 @@
 - [x] `vplan_status.py` accounts for all 56 explicit check IDs. [Status ledger](../../reports/phase5_vplan.json)
 - [x] [Verification report](../../reports/VERIFICATION_REPORT.md) includes the measured results, scoped open checks and limits.
 - [x] [Claims ledger](../../CLAIMS.md#current-readme-claims-on-the-frozen-design) maps the README claims to evidence and scope.
-- [ ] `docs/info.md` complete; the `docs` workflow is green and the datasheet renders.
+- [x] `docs/info.md` complete and the two-page datasheet renders. [Official docs run 50964988660](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50964988660) · [PDF receipt](../../reports/PHASE5_DATASHEET.md)
 - [x] [README](../../../README.md) has the architecture, verification results, build and test instructions, and limits.
 - [x] Demo material committed under `docs/reports/demo/` in `37b995e7`. [Demo index](../../reports/demo/README.md)
 - [ ] All workflows still green on `main`.

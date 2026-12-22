@@ -15,7 +15,7 @@ All 112 curated fault injections were detected, including cases
 that required focused retests. The typical-corner timing annotation
 attempt hit a simulator assertion that reproduces without cocotb.
 Phase 5 still needs a qualifying annotated replay or an accepted
-disposition, the demo commit, the rendered datasheet and green CI
+disposition and green CI
 on main.
 
 The frozen design has reproducible evidence and examples that readers can

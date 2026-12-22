@@ -2616,3 +2616,6 @@ Committed the replay tools, mutation controls, reports and demos on
 `phase5-evidence`. The demo commit is `37b995e7`. Ticked the demo item.
 The official docs and main CI checks remain open while the branch is
 qualified. The full annotated replay continues in scratch.
+Official docs run 50964988660 passed on `5ace1610`. Verified the
+two-page PDF artifact and recorded its SHA-256. Ticked the datasheet
+item. The annotated replay and main CI items remain open.

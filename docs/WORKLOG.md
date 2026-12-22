@@ -2655,3 +2655,14 @@ Main unit 50965249681 finished green, including the Icarus RTL job.
 Main formal finished 8/8 and phase4-functional finished 58/58.
 Recorded the same-revision main CI receipt and checked the CI item
 locally. The corrected local timing replay is the remaining Phase 5 gate.
+
+The diagnostic created all 95,055 interconnect paths, then Icarus
+rejected the SRAM vector output IOPATH at SDF line 647983 and aborted
+annotation before the end of the file. The WS2812 case passed on the
+partially annotated image. Recorded the limitation and kept L8-SDF open.
+Built and evaluated CVC as an independent annotation engine. It read
+the entire official SDF and rejected 5,144 distinct entries against
+the available models. A scratch representation probe still had
+2,967 errors. The physical freeze, STA and official functional
+gate-level result retain their original evidence. The full annotated
+L3 replay remains unqualified.

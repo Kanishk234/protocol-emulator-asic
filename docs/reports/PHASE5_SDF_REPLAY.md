@@ -149,3 +149,49 @@ For the escaped-name control, use `\u_chip.u_sram.sram ` for the
 Verilog instance and its references and `u_chip\.u_sram\.sram.A`
 for the SDF destination. Omitting the `$sdf_annotate` call gives the
 early-transition control.
+
+### Full-file audit result
+
+The warning-enabled Icarus 13 audit created all 95,055 interconnect
+delay paths. It subsequently reported unsupported conditional arcs
+and timing checks. At line 647983, the SDF parser rejects the first
+SRAM vector output path, `(IOPATH A_CLK A_DOUT[0] ...)`, and aborts
+annotation before reaching the remaining cell records. This is a
+simulator annotation failure. The timing tests that continue after
+the parser error are partially annotated diagnostics. The passing
+WS2812 case does not close L8-SDF.
+
+## CVC cross-check
+
+Built CVC 7.00b from source revision
+`1c5e043ec33ef6f1fdbf38565501c944893a83cf` using `make -j4 cvc64`.
+The executable SHA-256 is
+`f53c2b3c49cb030813460d8f16407303dd038cb81afd0182ee6103d60e5e0f73`.
+The audit used the original, unaliased official netlist and SDF, the
+same PDK cell and UDP files, and the vendor SRAM timing model with
+`FUNCTIONAL` undefined. The harness supplied the official SDF path
+to `$sdf_annotate` at time zero. The invocation was
+`cvc64 +interp +typdelays +sdfverbose +sdf_log_file sdf.log` followed
+by the same source list as the Icarus replay. There was no cocotb
+plugin in this annotation audit.
+
+CVC reached the final SDF record. It issued 10,272 annotation errors
+over 5,144 distinct locations. The count includes multiple attempts
+to match individual timing checks.
+
+| Unmatched item | Distinct SDF entries |
+| --- | ---: |
+| Standard-cell recovery and removal checks | 4,870 |
+| SRAM timing checks | 258 |
+| SRAM clock-to-data output paths | 16 |
+
+A scratch diagnostic paired the adjacent RECOVERY and REMOVAL entries
+into RECREM records and selected the positive clock edge for the
+SRAM output path expressions. CVC still emitted 2,967 annotation
+errors, including all 16 SRAM output paths. Neither diagnostic
+changes the official files or qualifies as a timing replay.
+
+The original CVC audit log SHA-256 is
+`a0ccf0fc65ab2534426db8bdce87cf9121c78a26e2f02a28b5d744eb5e660d41`.
+The raw logs remain in private scratch. Upstream tracks the corresponding
+[Icarus indexed-port limitation](https://github.com/steveicarus/iverilog/issues/509).

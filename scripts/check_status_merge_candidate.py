@@ -8,7 +8,7 @@ import subprocess
 from formal_channels import ROOT, sha
 from replay_pin_unit_status import SOURCES, render
 
-PATCH=ROOT/'spikes/phase3_status_merge/status_merge.patch'
+PATCH=ROOT/'scripts/fixtures/status-merge/status_merge.patch'
 
 
 def execute(out,name,tb,sources,expect_pass=True):

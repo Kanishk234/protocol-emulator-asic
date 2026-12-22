@@ -1,6 +1,6 @@
 # TRIPWIRE worklog
 
-Current milestone: Phase 4 verification. Exit checklist is 3/9 complete; see the current status and proof-chain detail in [the handoff](HANDOFF.md).
+For current project status, see [the handoff](HANDOFF.md).
 
 Read [the baseline](BASELINE.md), [Phase 3 summary](summaries/PHASE3.md) and [evidence index](reports/README.md) for current accepted results. This file is chronological history; old pending tasks and failed candidates describe their dates. The newest session entry is at the bottom.
 
@@ -2761,3 +2761,7 @@ The README command sequence compiled UART and passed eight model tests
 and one top-port RTL test. Relative links and the repository audit
 passed. No phase boxes changed. The RTL, official workflows, main
 and the v1.0 tag were left at their existing revisions.
+
+## 2026-12-22 — Repository cleanup
+
+Removed tracked editor and development-container settings and ignored local assistant instructions. Put historical qualification receipts in the archive and moved status-merge patches beside their runners. The archive links to the original tree for reproducing older commands. Phase checklist status is unchanged.

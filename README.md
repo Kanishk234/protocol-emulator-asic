@@ -66,7 +66,7 @@ maximum stuffing count. [Verification limits](docs/guides/verification.md#limits
 | Folder | Contents |
 | --- | --- |
 | [src/](src), [macro/](macro) | Verilog and ASIC macro inputs |
-| [spec/](spec), [docs/design/](docs/design) | Generated encoding source and hardware contract |
+| [spec/](spec), [docs/design/](docs/design) | Encoding definitions and hardware contract |
 | [tools/](tools) | Compiler, simulator, host library and reference protocol peers |
 | [programs/](programs) | Firmware source and runnable examples |
 | [test/](test), [test_internal/](test_internal), [formal/](formal) | Top-port tests, internal simulations, coverage and formal checks |

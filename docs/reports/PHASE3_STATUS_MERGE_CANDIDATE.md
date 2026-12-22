@@ -17,7 +17,7 @@ The first command reproduces failures on original and minimized native inputs an
 
 ## General repair candidate
 
-The [scratch patch](../../spikes/phase3_status_merge/status_merge.patch) preserves each new status intent until capacity is assigned. Old pending status has priority; readback, frame-start and refused status retain their existing order. A frame still takes producer priority. The current output plus the existing one-entry pending register can accept up to two statuses; any excess sets OVERRUN. If a new status goes directly to a free producer, the next status may now fill the existing pending register. No additional state registers or protocol-specific block is introduced.
+The [scratch patch](../../scripts/fixtures/status-merge/status_merge.patch) preserves each new status intent until capacity is assigned. Old pending status has priority; readback, frame-start and refused status retain their existing order. A frame still takes producer priority. The current output plus the existing one-entry pending register can accept up to two statuses; any excess sets OVERRUN. If a new status goes directly to a free producer, the next status may now fill the existing pending register. No additional state registers or protocol-specific block is introduced.
 
 The old assertion that two status events never coincide is false. The candidate replaces it with a loss-accounting assertion, while the independent reference matrix checks selected output, pending token and exact overflow behavior. Main RTL and its original assertion are untouched; the patch is applied only to ignored build copies. This assertion replacement is explicit, not a passing claim obtained by suppressing the native failure.
 

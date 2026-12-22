@@ -33,3 +33,9 @@ formal/fixtures/*
 !formal/fixtures/status_queue_baseline.v
 # L1 cocotb suites in test_internal/ name their results per variant
 test_internal/**/results*.xml
+
+# Personal editor, container and assistant settings
+/.vscode/
+/.devcontainer/
+/AGENTS.md
+/CLAUDE.md

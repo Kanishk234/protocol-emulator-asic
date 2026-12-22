@@ -2747,3 +2747,18 @@ The UART, SPI and I2C recipes passed 8, 4 and 8 selected model tests.
 Demo regeneration passed all 14 selected tests and wrote three decoded
 figures in scratch. The repository audit passed. No implementation
 files, workflows or phase checklists changed.
+
+### Reorganize the source tree on docs-reorg
+
+Moved the encoding spec to architecture, the compiler/model/host tools
+to toolchain, the firmware to protocols, and the internal simulations
+and formal harnesses to verification. Moved local ASIC and FPGA helpers
+into their corresponding areas. Kept compatibility symlinks for the
+existing workflow commands. Updated SBY paths and generated-output
+ignore paths for the moved directories. The Tiny Tapeout top-port
+harness, qualified RTL, macro inputs and official workflows stay at
+their required paths. No phase boxes changed.
+
+Verified the repository audit, UART compilation, 13 UART/SPI model
+tests, seven channel RTL tests, the top-port UART test, the channel
+blocking proof, and FPGA SRAM simulation.

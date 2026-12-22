@@ -34,8 +34,8 @@ blocking_cover: prep -top channel_blocking -flatten
 tap_cover: prep -top channel_taps -flatten
 
 [files]
-../src/trw_assert.vh
-../src/trw_chan_prod.v
-../src/trw_chan_port.v
-../src/trw_fabric.v
+../../src/trw_assert.vh
+../../src/trw_chan_prod.v
+../../src/trw_chan_port.v
+../../src/trw_fabric.v
 props/channel_composition.sv

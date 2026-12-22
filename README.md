@@ -20,9 +20,9 @@ byte, and the echo path transmits it. [Firmware and decoded captures](docs/repor
 
 | Check | Result |
 | --- | --- |
-| ASIC implementation | 50 MHz, 8×4 IHP CMOS5L tiles, 44,157 standard cells, 57.73% reported utilization. [Physical design](docs/PHYSICAL_DESIGN.md) |
+| ASIC implementation | 50 MHz, 8×4 IHP CMOS5L tiles, 44,157 standard cells, 57.73% reported utilization. [Physical design](physical/README.md) |
 | Official Tiny Tapeout flow | Hardening, precheck, gate-level tests and viewer passed on the release commit. [GDS run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50987834801) |
-| Protocol examples | UART, SPI and I²C pass at the top-level ports. The wider matrix records the roles, tested rates and evidence for each scenario. [Protocol matrix](docs/PROTOCOL_SUPPORT.md) |
+| Protocol examples | UART, SPI and I²C pass at the top-level ports. The wider matrix records the roles, tested rates and evidence for each scenario. [Protocol matrix](protocols/SUPPORT.md) |
 | Verification | 100 million lockstep clocks with zero model/RTL differences across the recorded shards. 991/994 source lines exercised, with the remaining lines explained. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
 | FPGA build | Full design routed on Basys 3 at 50 MHz and produced a bitstream. [FPGA guide](fpga/README.md) |
 
@@ -34,7 +34,7 @@ The evidence covers digital simulation and implementation checks. Physical
 board testing and silicon measurements remain open. The full typical-corner
 SDF replay remains unverified. The BITSYNC receiver has a reproduced
 flag/abort priority bug at the maximum stuffing count. The released UART,
-SPI and I²C examples use other pin modes. [Scope and limitations](docs/VERIFICATION.md)
+SPI and I²C examples use other pin modes. [Scope and limitations](verification/GUIDE.md)
 
 ## Run UART
 
@@ -46,9 +46,9 @@ scripts/setup_venv.sh
 source .venv/bin/activate
 export PATH="$PATH:$HOME/oss-cad-suite/bin"
 mkdir -p build
-PYTHONPATH=tools python -m tripc programs/uart.trw \
+PYTHONPATH=toolchain python -m tripc protocols/uart.trw \
   -o build/uart.json -r build/uart-report.md
-python -m pytest -q tools/kernels/tests/test_uart.py
+python -m pytest -q toolchain/kernels/tests/test_uart.py
 make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
@@ -60,15 +60,15 @@ the first-run downloads and disk use.
 
 ## Explore the repository
 
-| Area | Start here |
+| Folder | Start here |
 | --- | --- |
-| Architecture and ISA | [How TRIPWIRE works](docs/HOW_IT_WORKS.md), then the [hardware contract](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md) |
-| Compiler, simulator and host library | [Toolchain guide](docs/TOOLCHAIN.md) |
-| RTL | [Source map](docs/RTL.md) |
-| Tests, proofs and coverage | [Verification guide](docs/VERIFICATION.md) |
-| ASIC implementation and signoff | [Physical design guide](docs/PHYSICAL_DESIGN.md) |
-| FPGA | [Board builds](fpga/README.md) |
-| Firmware | [Protocol programs](programs/README.md) |
+| `architecture/` | [How TRIPWIRE works](architecture/README.md), then the [hardware contract](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md) |
+| `toolchain/` | [Toolchain guide](toolchain/GUIDE.md) |
+| `src/` | [Source map](docs/RTL.md) |
+| `verification/` | [Verification guide](verification/GUIDE.md) |
+| `physical/` | [Physical design guide](physical/README.md) |
+| `fpga/` | [Board builds](fpga/README.md) |
+| `protocols/` | [Protocol programs](protocols/README.md) |
 
 The [documentation index](docs/README.md) links to the detailed references
 and release evidence.
@@ -80,4 +80,4 @@ Kanishk and Krithik developed TRIPWIRE using the
 The project uses an IHP SRAM macro and includes third-party verification
 fixtures with their own license and provenance records. See [LICENSE](LICENSE),
 [SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json) and
-[verification dependencies](test_internal/vendor/).
+[verification dependencies](verification/vendor/).

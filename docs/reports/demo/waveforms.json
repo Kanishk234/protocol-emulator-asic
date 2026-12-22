@@ -1,0 +1,32 @@
+{
+  "i2c-ack": {
+    "capture_sha256": "5e75caa397125f6f9a1296a89f963299e103f1c26500514897985933c4597428",
+    "image_sha256": "bfb682849b35eaafc8dbb4ef5d08dddca0ccafb7b5ff3a182acecd50cd95f86c",
+    "decoder": "i2c:scl=scl:sda=sda",
+    "annotation": "i2c",
+    "window_vcd_ticks": [
+      6840,
+      11040
+    ]
+  },
+  "uart-multicast": {
+    "capture_sha256": "e23818407f83ed4cbb3009dba0e8b72a86ba6262d2794ffe83c762ce36bba077",
+    "image_sha256": "97c3d25e12e6dbe87a250c34bff96fce0da2bc0ffd5526d05843a1dc0ee8925c",
+    "decoder": "uart:rx=rx:baudrate=115200:format=hex",
+    "annotation": "uart=rx-data",
+    "window_vcd_ticks": [
+      29512,
+      199646
+    ]
+  },
+  "uart-loop": {
+    "capture_sha256": "8693fe4e8b3097c4a541ac6e96a952ee137c2746ff255c0046e7178c2c9a3aad",
+    "image_sha256": "9a23adb4bcfc69fcdeea52c6543c030c988a3f391ab7fb328691120f533b778e",
+    "decoder": "uart:rx=rx:baudrate=460800:format=hex",
+    "annotation": "uart=rx-data",
+    "window_vcd_ticks": [
+      0,
+      2320
+    ]
+  }
+}

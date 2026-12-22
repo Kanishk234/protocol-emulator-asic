@@ -24,6 +24,7 @@ workflow badge nor a single favorable timing number describes the full scope.
 
 | Topic | Readable report |
 |---|---|
+| Phase 5 datasheet | [Local PDF build receipt](PHASE5_DATASHEET.md) |
 | I2C memory, deadline and recovery | [Memory](PHASE3_I2C_MEMORY.md), [deadline evidence](PHASE3_I2C_DEADLINE_EVIDENCE.md), [guarded recovery](PHASE3_I2C_GUARD.md) |
 | Independent I2C controller | [Peer verification](PHASE3_I2C_PEER.md) |
 | SPI memory | [Command subset and tested rates](PHASE3_SPI_MEMORY.md) |
@@ -37,9 +38,11 @@ workflow badge nor a single favorable timing number describes the full scope.
 
 ## Phase 4 progress
 
-Phase 4 is in progress. See [its current summary](../summaries/PHASE4.md) for
-completed gates and remaining obligations. Start with [the current handoff](../HANDOFF.md). The [freeze readiness review](PHASE4_FREEZE_READINESS.md)
-lists the evidence still needed before tagging and release.
+Phase 4 closed on main with the [official freeze receipt](phase4_freeze_official_ac0f660e.json).
+The [Phase 4 summary](../summaries/PHASE4.md) records accepted gates. The
+table below preserves intermediate reports. The current
+[Phase 5 verification report](VERIFICATION_REPORT.md) links the freeze
+results, tolerance sweeps, and remaining verification work.
 
 | Evidence | Scope |
 |---|---|

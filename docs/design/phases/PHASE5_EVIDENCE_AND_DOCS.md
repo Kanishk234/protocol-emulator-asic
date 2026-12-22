@@ -66,14 +66,14 @@
 ---
 
 ## 4. Phase exit checklist (all must pass)
-- [ ] Mutation kill rate reported per block; every surviving mutant explained or killed.
-- [ ] Tolerance envelopes produced for at least UART RX, I2C target, SPI target and 1-Wire.
+- [x] Mutation kill rate reported per block. All 112 curated injections detected. [Mutation report](../../reports/PHASE5_MUTATION.md)
+- [x] Tolerance envelopes produced for UART RX, I2C target, SPI target and 1-Wire. [Sweep results](../../reports/phase5_impairments.json)
 - [ ] SDF gate-level run done, or its absence explained.
-- [ ] `vplan_status.py`: 100% of check IDs have evidence or a written explanation.
-- [ ] `VERIFICATION_REPORT.md` complete, including the honest-limits section.
-- [ ] `CLAIMS.md` covers every claim in the README; no claim without evidence.
+- [x] `vplan_status.py` accounts for all 56 explicit check IDs. [Status ledger](../../reports/phase5_vplan.json)
+- [x] [Verification report](../../reports/VERIFICATION_REPORT.md) includes the measured results, scoped open checks and limits.
+- [x] [Claims ledger](../../CLAIMS.md#current-readme-claims-on-the-frozen-design) maps the README claims to evidence and scope.
 - [ ] `docs/info.md` complete; the `docs` workflow is green and the datasheet renders.
-- [ ] README has the novelties, results table, build/test instructions and limits.
+- [x] [README](../../../README.md) has the architecture, verification results, build and test instructions, and limits.
 - [ ] Demo material committed under `docs/reports/demo/`.
 - [ ] All workflows still green on `main`.
 

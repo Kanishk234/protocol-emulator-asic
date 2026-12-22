@@ -13,29 +13,27 @@ U1–U3 provide the lean pin primitives.
 
 ## Current result
 
-**Official main GDS is green and Phase 3 is complete.**
+**Phase 4 is complete.** The [RTL freeze release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/freeze-rtl)
+identifies the qualified design.
 
 | Check | Accepted result |
 |---|---|
-| [Official GDS 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170) | GDS, precheck, gate-level smoke tests and viewer pass |
-| Routed functional simulation | 22 protocol cases and 28 additional showcase cases pass |
-| Slow functional setup reserve / fast hold | +0.359268 ns / +0.146527 ns |
-| Required timing, electrical, antenna, power-grid, route DRC, KLayout DRC and LVS violations | 0 |
+| [Official GDS 50911089914](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914) | Hardening, precheck, gate-level smoke tests and viewer pass |
+| [Frozen layout](docs/reports/AREA.md) | 44,157 standard cells, 57.73% utilization, 20 ns clock and zero signoff timing violations |
+| [Functional and code coverage](docs/reports/phase4_coverage_closure.json) | 58 functional CI jobs passed, 991/994 source lines exercised, zero unresolved directions in the whole-chip toggle ledger |
+| [Program-specific proofs](docs/reports/phase4_l5b_combined_ci_1412f52b.json) | I2C target, UART RX and SPI target properties pass under the documented bounds and premises |
+| [Phase 5 measurements](docs/reports/VERIFICATION_REPORT.md) | 15/15 lane, 10/10 channel and fabric, 87/87 pin faults detected. Digital receiver sweeps for four protocols. |
 
-The [baseline](docs/BASELINE.md) explains exact inputs, SRAM signoff policy and
-why ordinary latch-limited setup slack is reported separately from functional
-reserve. The [support matrix](docs/PROTOCOL_SUPPORT.md) describes tested
-scenarios. These results do not establish universal protocol conformance,
-external pad timing or measured silicon behavior. No board has been tested.
-
-Phase 4 is in progress: program-specific verification, coverage and a controlled
-freeze. See the [Phase 3 outcome](docs/summaries/PHASE3.md) and
-[Phase 4 checklist](docs/design/phases/PHASE4_STRETCH_AND_FREEZE.md).
+The [support matrix](docs/PROTOCOL_SUPPORT.md) lists exactly which protocol
+behaviors were checked. Pad electrical behavior, board interoperability
+and silicon measurements remain unverified.
 
 ## Start here
 
 - [How the chip works](docs/HOW_IT_WORKS.md)
 - [Development guide](docs/DEVELOPMENT.md): compile firmware and run checks
+- [Toolchain reference](docs/TOOLCHAIN.md)
+- [Waveform demos and compiler walkthrough](docs/reports/demo/README.md)
 - [Documentation guide](docs/README.md)
 - [Architecture](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md)
 - [Evidence index](docs/reports/README.md) and [layout viewer](https://kanishk234.github.io/protocol-emulator-asic/)

@@ -8,10 +8,10 @@ SPI host port. The same general hardware implements the demonstrated protocols
 by changing firmware.
 
 The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz internal
-clock. Official main GDS run 47246278170 passes GDS, precheck, gate-level smoke
-tests and viewer. Its routed netlist passes 22 protocol cases and 28 additional
-showcase cases. These are tested scenarios, not complete protocol conformance.
-No fabricated-chip or board measurements are available.
+clock. Freeze run 50911089914 passed hardening, precheck, gate-level smoke
+tests and the layout viewer. The project has no fabricated-chip or FPGA
+board measurements. The wider protocol evidence covers named simulated
+scenarios.
 
 ## How to test
 
@@ -32,6 +32,16 @@ simulations. The host library constructs load sequences; a board host supplies
 SPI transport. The `test/` directory checks UART TX, SPI controller and I2C
 controller through top-level ports in both RTL and official gate-level jobs.
 The wider suite and exact scope are listed in `docs/PROTOCOL_SUPPORT.md`.
+
+## Minimal UART example
+
+Compile `programs/uart.trw` with `tripc` at the desired baud rate.
+The default program has TX on `uo[0]` and RX on `ui[0]`.
+Load the image while halted with `tools/host`, then enable its lane.
+Write a DATA token containing a byte to HOST_IN to send an 8N1 frame.
+With TX looped back to RX, read HOST_OUT to check the received byte.
+See [the development guide](https://github.com/Kanishk234/protocol-emulator-asic/blob/main/docs/DEVELOPMENT.md) for the compiler invocation
+and simulation steps.
 
 ## External hardware
 

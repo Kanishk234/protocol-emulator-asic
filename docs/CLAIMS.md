@@ -804,3 +804,18 @@ native cases and add 118 full-unit observations. Full now has 1,209 exercised
 original zeros, 36 source explanations and 228 unresolved. Frames complete up
 to 2,047 bits with exact DATA/verdict/clocks; this is general primitive coverage,
 not expanded CAN or a whole functional/matrix gate claim.
+
+## Current README claims on the frozen design
+
+| README claim | Evidence and scope |
+| --- | --- |
+| Firmware drives the triggered lanes, timed pin units and multicast fabric, with routines in SRAM | [Architecture](design/ARCHITECTURE.md) and [ISA](design/ISA.md) |
+| Two lanes, U0 full, U1–U3 lean, 512×16 SRAM, 8×4 tiles and 50 MHz | [Architecture](design/ARCHITECTURE.md), [project configuration](../info.yaml) and [freeze report](reports/PHASE4_FREEZE_AC0F660E.md) |
+| Phase 4 complete | [Exit checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) and [official receipt](reports/phase4_freeze_official_ac0f660e.json) |
+| Official hardening, precheck, gate smoke tests and viewer pass | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914) |
+| 44,157 standard cells, 57.73% utilization, 20 ns clock and zero signoff timing violations | [Frozen physical results](reports/AREA.md) |
+| 58 functional CI jobs, 991/994 source lines exercised and all whole-chip toggle directions accounted for | [Coverage closure](reports/phase4_coverage_closure.json), [line receipt](reports/phase4_line_coverage_3b581f28.json) and [exact toggle ledger](reports/phase4_combined_exact_toggle_receipt.json) |
+| I2C target, UART RX and SPI target program proofs under their stated bounds | [L5b receipt](reports/phase4_l5b_combined_ci_1412f52b.json) |
+| SPI modes 0–3 at 8/16 bits and UART even parity | [Firmware matrix](reports/PHASE4_FIRMWARE_MATRIX.md) and [protocol support](PROTOCOL_SUPPORT.md) |
+| Phase 5 digital tolerance and mutation evidence | [Verification report](reports/VERIFICATION_REPORT.md). These measurements retain their model or test scope. |
+| Pad electrical behavior, board interoperability and silicon measurements remain open | [Verification report](reports/VERIFICATION_REPORT.md) and [FPGA implementation receipt](reports/phase4_freeze_basys3_ac0f660e.json) |

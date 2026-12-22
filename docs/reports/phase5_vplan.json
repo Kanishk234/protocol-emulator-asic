@@ -1,0 +1,390 @@
+{
+  "F-CHAN-1": {
+    "note": "Scoped producer and multicast proofs.",
+    "paths": [
+      "docs/reports/PHASE3_FORMAL_CHANNELS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-CHAN-2": {
+    "note": "Scoped producer and multicast proofs.",
+    "paths": [
+      "docs/reports/PHASE3_FORMAL_CHANNELS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-CHAN-3": {
+    "note": "Scoped producer and multicast proofs.",
+    "paths": [
+      "docs/reports/PHASE3_FORMAL_CHANNELS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-CHAN-4": {
+    "note": "Scoped RX and overrun evidence.",
+    "paths": [
+      "docs/reports/PHASE3_FORMAL_PIN_RX.md"
+    ],
+    "status": "evidence"
+  },
+  "F-DEC-1": {
+    "note": "See the named proof rows for exact inputs and scope.",
+    "paths": [
+      "docs/CLAIMS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-HOST-1": {
+    "note": "Host-write qualification and pending-write policy.",
+    "paths": [
+      "docs/reports/phase3_final_host_formal.json"
+    ],
+    "status": "evidence"
+  },
+  "F-ISO-1": {
+    "note": "Native checks under their documented assumptions.",
+    "paths": [
+      "docs/reports/phase4_reaction_isolation_acceptance.json"
+    ],
+    "status": "evidence"
+  },
+  "F-OWN-1": {
+    "note": "See the named proof rows for exact inputs and scope.",
+    "paths": [
+      "docs/CLAIMS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-PIN-1": {
+    "note": "See the named proof rows for exact inputs and scope.",
+    "paths": [
+      "docs/CLAIMS.md"
+    ],
+    "status": "evidence"
+  },
+  "F-ROT-1": {
+    "note": "Reviewed scheduler and rotation checks.",
+    "paths": [
+      "docs/reports/phase3_final_scheduler_rotation_decode.json"
+    ],
+    "status": "evidence"
+  },
+  "F-SCHED-1": {
+    "note": "Reviewed scheduler and rotation checks.",
+    "paths": [
+      "docs/reports/phase3_final_scheduler_rotation_decode.json"
+    ],
+    "status": "evidence"
+  },
+  "F-SCHED-2": {
+    "note": "Reviewed scheduler and rotation checks.",
+    "paths": [
+      "docs/reports/phase3_final_scheduler_rotation_decode.json"
+    ],
+    "status": "evidence"
+  },
+  "F-SCHED-3": {
+    "note": "Native checks under their documented assumptions.",
+    "paths": [
+      "docs/reports/phase4_reaction_isolation_acceptance.json"
+    ],
+    "status": "evidence"
+  },
+  "L-XSIM": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L0-ASRT": {
+    "note": "Same-revision lint, unit, formal and repository audit.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L0-GEN": {
+    "note": "Same-revision lint, unit, formal and repository audit.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L0-LINT": {
+    "note": "Same-revision lint, unit, formal and repository audit.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L0-SYNTH": {
+    "note": "Same-revision lint, unit, formal and repository audit.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L0-TT": {
+    "note": "Same-revision lint, unit, formal and repository audit.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L1-ALU": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-CHAN": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-CRC": {
+    "note": "Protocol-specific CRC checks exist. External-reference corpus of 20 parameter sets is unverified.",
+    "paths": [
+      "tools/kernels/tests/test_hdlc.py"
+    ],
+    "status": "partial"
+  },
+  "L1-EVAL": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-HOST": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-MEM": {
+    "note": "Memory and capture personality coverage exists. Full capture-ring wrap is unverified.",
+    "paths": [
+      "docs/PROTOCOL_SUPPORT.md"
+    ],
+    "status": "partial"
+  },
+  "L1-OVR": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-PIN-RX": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-PIN-TX": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-PIPE": {
+    "note": "Native regression and scoped functional coverage evidence.",
+    "paths": [
+      "docs/reports/PHASE4_FUNCTIONAL_COVERAGE.md"
+    ],
+    "status": "evidence"
+  },
+  "L1-ROT": {
+    "note": "All eight native SRAM requester combinations.",
+    "paths": [
+      "docs/reports/phase4_rotation_coverage.json"
+    ],
+    "status": "evidence"
+  },
+  "L2-HYP": {
+    "note": "Seeded 100-million-clock campaign. This receipt alone does not establish every injected-error or Hypothesis scenario.",
+    "paths": [
+      "docs/reports/phase4_lockstep_100m.json"
+    ],
+    "status": "partial"
+  },
+  "L2-INJECT": {
+    "note": "Seeded 100-million-clock campaign. This receipt alone does not establish every injected-error or Hypothesis scenario.",
+    "paths": [
+      "docs/reports/phase4_lockstep_100m.json"
+    ],
+    "status": "partial"
+  },
+  "L2-RAND": {
+    "note": "Seeded 100-million-clock campaign. This receipt alone does not establish every injected-error or Hypothesis scenario.",
+    "paths": [
+      "docs/reports/phase4_lockstep_100m.json"
+    ],
+    "status": "partial"
+  },
+  "L3-1W": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-CAN": {
+    "note": "Standard frame and ACK exercised. Expanded variant deferred by D-197.",
+    "paths": [
+      "docs/PROTOCOL_SUPPORT.md"
+    ],
+    "status": "partial"
+  },
+  "L3-I2C-C": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-I2C-T": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-PS2": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-PULSE": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-SPI-C": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-SPI-T": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L3-UART": {
+    "note": "Reviewed finite protocol matrix.",
+    "paths": [
+      "docs/reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md"
+    ],
+    "status": "evidence"
+  },
+  "L4-IDLE": {
+    "note": "Scoped finite scenarios under D-191.",
+    "paths": [
+      "docs/reports/PHASE3_METAMORPHIC_LOOP_IDLE.md"
+    ],
+    "status": "evidence"
+  },
+  "L4-IMP": {
+    "note": "Sampled independent digital-model outcomes.",
+    "paths": [
+      "docs/reports/phase5_impairments.json"
+    ],
+    "status": "evidence"
+  },
+  "L4-LOOP": {
+    "note": "Scoped finite scenarios under D-191.",
+    "paths": [
+      "docs/reports/PHASE3_METAMORPHIC_LOOP_IDLE.md"
+    ],
+    "status": "evidence"
+  },
+  "L4-PERM": {
+    "note": "Scoped finite scenarios under D-191.",
+    "paths": [
+      "docs/reports/PHASE3_METAMORPHIC_PERM.md"
+    ],
+    "status": "evidence"
+  },
+  "L4-SCALE": {
+    "note": "Scoped finite scenarios under D-191.",
+    "paths": [
+      "docs/reports/PHASE3_METAMORPHIC_SCALE_PHASE.md"
+    ],
+    "status": "evidence"
+  },
+  "L4-TAP": {
+    "note": "Scoped finite scenarios under D-191.",
+    "paths": [
+      "docs/reports/PHASE3_METAMORPHIC_TAP.md"
+    ],
+    "status": "evidence"
+  },
+  "L6-FUZZ": {
+    "note": "No reviewed result establishes the full end-to-end compiler claim.",
+    "paths": [],
+    "status": "open"
+  },
+  "L6-STATIC": {
+    "note": "Scoped static evidence. Complete report inventory is unverified.",
+    "paths": [
+      "docs/reports/PHASE4_COMPILER_PREMISES.md"
+    ],
+    "status": "partial"
+  },
+  "L7-MUT": {
+    "note": "All curated injections detected across qualified per-block harnesses. Lane 15/15, fabric 10/10, pin 87/87.",
+    "paths": [
+      "docs/reports/phase5_mutation.json"
+    ],
+    "status": "evidence"
+  },
+  "L8-EQY": {
+    "note": "No reviewed whole-chip equivalence receipt located.",
+    "paths": [],
+    "status": "open"
+  },
+  "L8-GL": {
+    "note": "Same-revision official gate-level tests and signoff metrics.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L8-SDF": {
+    "note": "Standalone Icarus reproduces an escaped-name annotation assertion. A reversible scratch alias map got through annotation and the 1 MHz UART checkpoint. The full replay remains open.",
+    "paths": [
+      "docs/reports/PHASE5_SDF_REPLAY.md"
+    ],
+    "status": "open"
+  },
+  "L8-STA": {
+    "note": "Same-revision official gate-level tests and signoff metrics.",
+    "paths": [
+      "docs/reports/phase4_freeze_official_ac0f660e.json"
+    ],
+    "status": "evidence"
+  },
+  "L8-XPROP": {
+    "note": "All-X regression and gate smoke evidence exist. Full flop-state convergence is unverified.",
+    "paths": [
+      "docs/BUGS.md"
+    ],
+    "status": "partial"
+  }
+}

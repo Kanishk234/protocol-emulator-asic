@@ -50,3 +50,57 @@ workload's queue/entry invariants or characterize pads.
 - In Python, `kernels.load_program(chip, "uart", BAUD=...)` compiles and loads a program into a `tripsim` chip.
 
 **How we know the compiler is right:** `tools/tripc/tests/test_tripc.py` checks that each compiled image is bit-identical to the original hand-assembled kernel (`tools/kernels/*.py`, kept only as a reference), and the protocol tests in `tools/kernels/tests/` run on the compiled programs.
+
+## Default compiler resource and routine bounds
+
+Each row comes from a fresh `tripc -r` report at the default parameters.
+Slot counts follow lane order. SRAM usage includes the entry table and
+data tables when the report lists them. The maximum conditional routine
+service value is the largest finite bound printed for that example.
+Output waits, indefinite control flow, competing reflex actions and
+external timing sit outside this value. Read the complete per-routine
+report before applying any bound.
+
+```sh
+source .venv/bin/activate
+mkdir -p build
+PYTHONPATH=tools python -m tripc programs/i2c_target_eeprom.trw \
+  -o build/i2c_target_eeprom.json -r build/i2c_target_eeprom.md
+```
+
+See the [toolchain reference](../docs/TOOLCHAIN.md) for model execution and
+host SPI loading.
+
+| Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |
+| --- | --- | --- | --- |
+| [can.trw](can.trw) | L0: 12, L1: 12 | 354 | — |
+| [dmx.trw](dmx.trw) | L0: 5 | 45 | — |
+| [dshot.trw](dshot.trw) | L0: 2 | 44 | — |
+| [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
+| [i2c_capture.trw](i2c_capture.trw) | L0: 1 | — | — |
+| [i2c_controller.trw](i2c_controller.trw) | L0: 11 | 62 | — |
+| [i2c_controller_arbitration.trw](i2c_controller_arbitration.trw) | L0: 12 | 153 | — |
+| [i2c_controller_arbitration_1mhz.trw](i2c_controller_arbitration_1mhz.trw) | L0: 12 | 107 | — |
+| [i2c_target.trw](i2c_target.trw) | L0: 12 | — | — |
+| [i2c_target_eeprom.trw](i2c_target_eeprom.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
+| [i2c_target_eeprom_guard.trw](i2c_target_eeprom_guard.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
+| [i2s.trw](i2s.trw) | L0: 7 | — | — |
+| [ir_nec.trw](ir_nec.trw) | L0: 2, L1: 3 | 136 | 47 clocks |
+| [jtag.trw](jtag.trw) | L0: 8 | — | — |
+| [lin.trw](lin.trw) | L0: 4, L1: 5 | 208 | — |
+| [onewire.trw](onewire.trw) | L0: 9 | 51 | — |
+| [onewire_master.trw](onewire_master.trw) | L0: 9 | 51 | — |
+| [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
+| [servo.trw](servo.trw) | L0: 2 | 55 | — |
+| [smbus.trw](smbus.trw) | L0: 12 | 119 | — |
+| [spi_capture.trw](spi_capture.trw) | L0: 3 | 99 | 23 clocks |
+| [spi_controller.trw](spi_controller.trw) | L0: 4 | — | — |
+| [spi_controller_modes.trw](spi_controller_modes.trw) | L0: 5 | — | — |
+| [spi_target.trw](spi_target.trw) | L0: 3 | — | — |
+| [spi_target_flash.trw](spi_target_flash.trw) | L0: 12 | 300 | — |
+| [swd.trw](swd.trw) | L0: 12 | 103 | — |
+| [uart.trw](uart.trw) | L0: 4 | — | — |
+| [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
+| [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
+| [usb_ls.trw](usb_ls.trw) | L0: 6 | 336 | 135 clocks |
+| [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

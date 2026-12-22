@@ -1124,3 +1124,14 @@ collector checks reviewed counts per module, rejects skips and expected
 failures, and checks that all selected cases ran before accepting the
 runtime bins. The updated full-unit suite passed 106 cases and the
 final coverage check on Icarus and Verilator.
+
+## Phase 5 annotated simulation tool failures
+
+L8-SDF caught a Tiny Tapeout Icarus 13 VPI assertion at initialization of
+the UART TX gate-level test with timing and interconnect annotation
+enabled. The first failing diagnostic is a NULL handle passed to
+`vpi_scan`. A reduced fixture reproduces the assertion on an escaped interconnect
+instance name. An OSS CAD Suite
+Icarus 14 attempt hit a separate bundled glibc and libpython mismatch.
+The [replay report](reports/PHASE5_SDF_REPLAY.md) retains the source hashes,
+flags and recovery attempts.

@@ -2577,3 +2577,35 @@ Verified the published Phase 4 closeout on main and the released freeze
 tag. Updated the handoff to lead with Phase 4 completion and the Phase 5
 entry point. Historical checkpoints remain available. No gate or hardware
 input changed.
+
+### Phase 5 evidence and documentation
+
+Confirmed Phase 4 closed on main at `27383895` and started Phase 5 in
+`phase5-evidence`. Ran and recorded the digital impairment sweeps and
+audited all 56 explicit verification IDs. Ticked the two matching Phase 5
+items. Regenerated three decoded captures and compiled every default
+firmware example for the program and toolchain guides. Completed the
+mutation campaign at 15/15 lane, 10/10 channel and fabric, and 87/87 pin
+faults. The expanded invalid selector test and targeted pin tests
+detect the original survivors. Ticked the mutation, verification-report,
+claims and README items. Retrieved the official typical SDF. Icarus 13
+and 14 abort at the same VPI assertion, which also reproduces without
+loading cocotb. The demo figures passed local checks. The committed demo,
+annotated replay, rendered datasheet and main CI gates remain open.
+
+### Phase 5 datasheet and SDF diagnosis
+
+The Tiny Tapeout documentation check passed and the updated datasheet
+rendered locally as a two-page PDF. Its receipt records the tool and source
+hashes. GDB located the typical SDF abort at the first interconnect port
+lookup involving the escaped SRAM instance name. A reduced fixture
+reproduced the abort with an escaped instance name and completed with
+a plain name. Started a full diagnostic replay with all 879 escaped
+instance references consistently aliased in scratch. No checklist ticks
+changed. The Phase 5 integration, official docs job and main CI are open.
+The repository audit also passed. The inverse alias map reproduced the
+official netlist and SDF byte for byte.
+The aliased run passed the native 1 MHz UART checkpoint and its saved
+capture decoded to the expected 11 bytes in sigrok. Restarted the
+full replay with sigrok access after the sandboxed decoder returned
+empty output. The annotated-suite gate remains open during the replay.

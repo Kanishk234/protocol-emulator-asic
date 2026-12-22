@@ -1,0 +1,1713 @@
+{
+  "rtl_revision": "ac0f660e0fec4c66fe477c66ecccaf2ac06ab5ba",
+  "base_revision": "27383895455252bff8059c1384006709cd15fd6e",
+  "simulator": "Icarus 12.0 stable / cocotb 2.0.1",
+  "case_columns": [
+    "id",
+    "batch",
+    "fault",
+    "mutated_file",
+    "mutated_file_sha256",
+    "status",
+    "first_failing_test"
+  ],
+  "blocks": {
+    "lane": {
+      "killed": 15,
+      "total": 15,
+      "cases": [
+        [
+          1,
+          "lane",
+          "L12: BSEL 3 reads 0 (the R1 spike's behaviour)",
+          "trw_lane.v",
+          "8cd51d424934ab12dc1daf4a72645e561ad033ef1e98180c6277b91f5149316f",
+          "killed",
+          "test_lane.test_eval_ready_and_priority"
+        ],
+        [
+          2,
+          "lane",
+          "R3: GETT reads the time at EXEC (the spike's behaviour)",
+          "trw_lane.v",
+          "7c232f39427005c81741eb6859685cc0fd5fd98722a771b2b9dcd45b52446885",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          3,
+          "lane",
+          "R1: a fetched word competes only from clock k+2",
+          "trw_lane.v",
+          "8269c05b08636f90d0bf8da764fe7b8df8aa2d468c0eac3f7dc0de3683491c54",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          4,
+          "lane",
+          "4.2: pending rule ignored",
+          "trw_lane.v",
+          "c531aa2d2b578c43c24b686e49f6310045a6200be87143c84df3d735a01eaab7",
+          "killed",
+          "test_lane.test_pipeline_state_flag_pending"
+        ],
+        [
+          5,
+          "lane",
+          "4.2: CALL while a routine runs",
+          "trw_lane.v",
+          "9b228c948016cf15d94c991fcd02194cb7015c0e9f2ff45816ffa55dea9efb2d",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          6,
+          "lane-refresh",
+          "4.3: a non-urgent slot beats a waiting step",
+          "trw_lane.v",
+          "ff0edca75fa76f7254b1438c85700b6349d23551779c283f4bb1b10348624f28",
+          "killed",
+          "test_lane.test_urgent_beats_routine"
+        ],
+        [
+          7,
+          "lane",
+          "4.4: PEND never set",
+          "trw_lane.v",
+          "aff000803679419fe4c1990ce80a490a0a8d5c95bf7b278a69bf00104939093a",
+          "killed",
+          "test_lane.test_pipeline_state_flag_pending"
+        ],
+        [
+          8,
+          "lane",
+          "L4: no output reservation",
+          "trw_lane.v",
+          "8ac1bb81ab53bdb9ec2799394928c968a9b6e2867a4ee3b5e2921f0234bceaa4",
+          "killed",
+          "test_lane.test_output_reservation_and_release"
+        ],
+        [
+          9,
+          "lane",
+          "R3: a fetch before a pending data access",
+          "trw_lane.v",
+          "17b7a312c41c97aa0983f939b160775180cfa3093fe3a6b41443a4654dc1cc81",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          10,
+          "lane",
+          "DJNZ does not write rd",
+          "trw_lane.v",
+          "025c2ae5b98e12244cc2b4817d0582abdbb9be1c1489a38822094d1ccf00e856",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          11,
+          "lane",
+          "R3: LD\\/ST offset ignored",
+          "trw_lane.v",
+          "983b80ff6661c4243a497c2d8cb54c4fb90ce8eb88ba9c5262e6c08789511586",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          12,
+          "lane",
+          "L12: BR condition 4 taken as always",
+          "trw_lane.v",
+          "a4ba864fe5dc3a7ce3a754cd21548f69ec9a92100146fa8a4f96523bf080624e",
+          "killed",
+          "test_lane.test_routine_steps"
+        ],
+        [
+          13,
+          "lane",
+          "E2: host writes while running",
+          "trw_lane.v",
+          "dacdd510d41f4b4337eebe37ebc0472cbe1ef96e4ee7f6f98ebff47978eb6408",
+          "killed",
+          "test_lane.test_halt_step_and_host_writes"
+        ],
+        [
+          14,
+          "lane",
+          "H2: STEP ignored",
+          "trw_lane.v",
+          "99d620fff6e8af146e51c293845b6b8817034897f2b7ddfe5261fe47b22367c8",
+          "killed",
+          "test_lane.test_eval_ready_and_priority"
+        ],
+        [
+          15,
+          "lane",
+          "SYS: CPYF copies the inverse of RZ",
+          "trw_lane.v",
+          "64d7aa9bd2f12444582bd05b752e2b21e9611705c2f054a124e6572bc77e12e7",
+          "killed",
+          "test_lane.test_routine_steps"
+        ]
+      ]
+    },
+    "chan": {
+      "killed": 10,
+      "total": 10,
+      "cases": [
+        [
+          1,
+          "chan",
+          "4.2: a tap holds its producer",
+          "trw_chan_port.v",
+          "27188e021263994757f872d0a60a0fb1ba23e76af1ac74472f07a43cfc376fe8",
+          "killed",
+          "test_chan.test_subscriber_combinations"
+        ],
+        [
+          2,
+          "chan",
+          "F4: tap drops not counted",
+          "trw_chan_port.v",
+          "74ff1da7ab2f953c852f7c573e6838f3a45537abf2ea92fc35873b4def3877a8",
+          "killed",
+          "test_chan.test_subscriber_combinations"
+        ],
+        [
+          3,
+          "chan",
+          "F4: a drop does not count as a take (BUGS #2)",
+          "trw_chan_port.v",
+          "7b7d7b289604b382c1fbdc6b147cb94d2eaee2a54d0d6fc93075816f2f6a87cd",
+          "killed",
+          "test_chan.test_subscriber_combinations"
+        ],
+        [
+          4,
+          "chan",
+          "F5: re-pointing uses the old source's seq",
+          "trw_chan_port.v",
+          "2b44ad2c02fef514e62339759a221c42b16a490662a085089aa2c8ca4ccc3d89",
+          "killed",
+          "test_chan.test_repoint_never_sees_a_stale_token"
+        ],
+        [
+          5,
+          "chan",
+          "F7: a filtered token is not dropped",
+          "trw_chan_port.v",
+          "fdd88790a26d0f7ed7419cb80e3137fe2d414cdb15028a20285ce0164a7cbb37",
+          "killed",
+          "test_chan.test_accept_filter"
+        ],
+        [
+          6,
+          "chan",
+          "F7: tag bits swapped in the mask",
+          "trw_chan_port.v",
+          "2d6408d41b2b077f5721e99283fff61b6369947b0ec4ff3df6a2d5087bdae95f",
+          "killed",
+          "test_chan.test_accept_filter"
+        ],
+        [
+          7,
+          "chan-refresh",
+          "F4: DROPPED wraps",
+          "trw_chan_port.v",
+          "b8a1c74358687fdbe822e0ea20568e7a2a6208d442e538e731e840e6e698190c",
+          "killed",
+          "test_chan.test_tap_dropped_saturates_and_clears"
+        ],
+        [
+          8,
+          "chan-selector",
+          "4.6: sel wraps past the list",
+          "trw_chan_port.v",
+          "698919163a7e756bd8fdaf5953c08ebb4fba66c8484ec006369e4ec26b841691",
+          "killed",
+          "test_chan.test_sel_beyond_the_list"
+        ],
+        [
+          9,
+          "chan",
+          "F3: producer overwrites an untaken token",
+          "trw_chan_prod.v",
+          "781901599b867a4dcc4744c855cc28cbd15eb0fff5b761c85941655e48823d21",
+          "killed",
+          "test_chan.test_subscriber_combinations"
+        ],
+        [
+          10,
+          "chan",
+          "4.4: a release term ignores one blocking subscriber",
+          "trw_fabric.v",
+          "d4350c2fdd7a760c7786649a61b5fcf40ffd799f147fb876345368f2cc1769ab",
+          "killed",
+          "test_chan.test_release_is_registered"
+        ]
+      ]
+    },
+    "pin": {
+      "killed": 87,
+      "total": 87,
+      "cases": [
+        [
+          1,
+          "pin",
+          "P3: take one clock late after a shift",
+          "trw_pin_tx.v",
+          "c0627816682576617452653027d394a9acb134d2333cff4ce55b5d7be6f05312",
+          "killed",
+          "test_pin_tx.test_shift_starts_at_future_cursor"
+        ],
+        [
+          2,
+          "pin",
+          "P4: LATE never set",
+          "trw_pin_tx.v",
+          "9a3f8c3a191ffbec0324af1e526aa07889fa5095cb0ebb807aeffe49dc9ac252",
+          "killed",
+          "test_pin_tx.test_level_delay_gap_late_sync"
+        ],
+        [
+          3,
+          "pin",
+          "P4: cursor fraction dropped",
+          "trw_pin_tx.v",
+          "66d1ecaddabcd6fae35b144ddc7387179dcfc99b917ae212d28a6cecaf57f4a9",
+          "killed",
+          "test_pin_tx.test_uart_shift_fractional_back_to_back"
+        ],
+        [
+          4,
+          "pin",
+          "P13: echo taint ignored",
+          "trw_pin_rx.v",
+          "e7a547babc2913a309545e5155b92a5ee942da924bfc64a52414560be09f5eac",
+          "killed",
+          "test_pin_rx.test_echo_suppression/echo=0"
+        ],
+        [
+          5,
+          "pin",
+          "P8: EV_QUAL ignored",
+          "trw_pin_rx.v",
+          "d2aa91061fd90dca89ffbc44d278a33517856464772d06ef31dac3b3c29fc477",
+          "killed",
+          "test_pin_rx.test_qualified_start_stop_and_reset"
+        ],
+        [
+          6,
+          "pin",
+          "4.5: OVERRUN on a full producer",
+          "trw_pin_rx.v",
+          "58c7c72de9892d709c44cf14604aaa65255bbd7f6a16d015da83c5dc4cab35bb",
+          "killed",
+          "test_pin_rx.test_overrun_keeps_the_old_token"
+        ],
+        [
+          7,
+          "pin",
+          "P11: STRETCH ignored",
+          "trw_pin_tx.v",
+          "cd2006a93898f40f365499095a7ad642407743db462c210e89debd5ccd7c6dc6",
+          "killed",
+          "test_pin_tx.test_clkgen_stretch"
+        ],
+        [
+          8,
+          "pin",
+          "P9: preload ignored",
+          "trw_pin_tx.v",
+          "9126617cd714900abd729c4eb7256542c21c356982e13182cc69fdd7c4fce1eb",
+          "killed",
+          "test_pin_tx.test_linked_preload_and_join"
+        ],
+        [
+          9,
+          "pin",
+          "P15: deselect abort ignored",
+          "trw_pin_tx.v",
+          "2b4990ba9bae12ad45a257806e6dad9c3c53d2184fd2f53a1932ba083fbe7d15",
+          "killed",
+          "test_pin_tx.test_linked_select_abort_and_c_oe"
+        ],
+        [
+          10,
+          "pin-sample-rx",
+          "P5: sample one clock late",
+          "trw_pin_rx.v",
+          "e555331e374763ccf887b50ad9ba9a1d803e383ba71bd094fee340c7c1442e92",
+          "killed",
+          "test_pin_rx.test_shift_rx_sample_points"
+        ],
+        [
+          11,
+          "pin",
+          "P16: WAIT on either edge",
+          "trw_pin_tx.v",
+          "19550ba9041065794e4a4887c0e8e644af4faa9caf334578747bdaf6f04f2274",
+          "killed",
+          "test_pin_tx.test_wait_for_pin_b_edge"
+        ],
+        [
+          12,
+          "pin",
+          "P4: return-to-IDLE beats a LEVEL on its edge",
+          "trw_pin_tx.v",
+          "d93a2616fc2fbf8fb5851c58796d83b8cc5ed5a1474b4d44232d1e67fc38e993",
+          "killed",
+          "test_pin_tx.test_clkgen_periods_extension_odd_period"
+        ],
+        [
+          13,
+          "pin",
+          "P34: a CLK in the release clock starts a new burst",
+          "trw_pin_tx.v",
+          "834cc3e88e568deec9d7ac02d2feb94517ad9880615b6c483a14ba52cf49217c",
+          "killed",
+          "test_pin_tx.test_clk_in_the_release_clock_extends"
+        ],
+        [
+          14,
+          "pin",
+          "P38: EV_RESET after the event clock's sample",
+          "trw_pin_rx.v",
+          "6aa8f6fc615ca3b73d48a4175f29a501df0ba893920cc627049bba0aab6c1936",
+          "killed",
+          "test_pin_rx.test_ev_reset_before_the_sample"
+        ],
+        [
+          15,
+          "pin",
+          "P43: TX_EDGE 3 acts as linked",
+          "trw_pin_tx.v",
+          "a12cca6e7a994aaa89c98c68afe28ea939d88c76006166fc88b8aceb496169cb",
+          "killed",
+          "test_pin_tx.test_unnamed_tx_edge_code_is_timed"
+        ],
+        [
+          16,
+          "pin",
+          "P44: a LEVEL cancels the pending return to IDLE",
+          "trw_pin_tx.v",
+          "3224551f2889bdbe6cedc24501b1fb524cade86477f774e9151edff7a76ae223",
+          "killed",
+          "test_pin_tx.test_linked_level_does_not_cancel_the_return"
+        ],
+        [
+          17,
+          "pin-refresh2",
+          "B1: P17 PULSE second level not inverted",
+          "trw_pin_tx.v",
+          "f62d140f705e0ba008534a6b2e6906d24772f7904d4dac270e35f484fa85ca06",
+          "killed",
+          "test_pin_full.test_pulse_symbols_and_back_to_back"
+        ],
+        [
+          18,
+          "pin",
+          "B1: P17 PULSE phases ignore PRESC",
+          "trw_pin_tx.v",
+          "c982e68ab0b265819c821f611652c6f49dcbe39e9c443f0a556b3528a9d4c94e",
+          "killed",
+          "test_pin_full.test_pulse_symbols_and_back_to_back"
+        ],
+        [
+          19,
+          "pin",
+          "B1: P17 back-to-back PULSE tokens leave a gap",
+          "trw_pin_tx.v",
+          "9521400ae1899240550c9f10880951775874d7b279b152fdb14eec9d1edd7bcd",
+          "killed",
+          "test_pin_full.test_pulse_symbols_and_back_to_back"
+        ],
+        [
+          20,
+          "pin",
+          "B1: P30 carrier phase does not restart",
+          "trw_pin_tx.v",
+          "059f68406cfc7b9491220ee323e6279134691f9427ca6f4bed382db8884a2a99",
+          "killed",
+          "test_pin_full.test_carrier_integer_and_fractional"
+        ],
+        [
+          21,
+          "pin",
+          "B1: P30 carrier fraction dropped",
+          "trw_pin_tx.v",
+          "37967d2038a5885a50eda2651212a4e30f0d98ea25790ba973ec7da603790404",
+          "killed",
+          "test_pin_full.test_carrier_integer_and_fractional"
+        ],
+        [
+          22,
+          "lean-retest",
+          "B1: D-040 a lean unit runs PULSE",
+          "trw_pin_tx.v",
+          "63e9930f35f6f990fd01b60bb00888af69b1a73b12d15a3a03135d21905a88a9",
+          "killed",
+          "test_pin_full.test_pulse_symbols_and_back_to_back"
+        ],
+        [
+          23,
+          "pin-refresh2",
+          "B2: P22 no resync",
+          "trw_pin_bs.v",
+          "49d89d126e85530427ce94cbd82db17026b9c39d4a0204e226b7580e158ecee2",
+          "killed",
+          "test_pin_bs.test_bitsync_resync_under_clock_drift"
+        ],
+        [
+          24,
+          "pin-refresh2",
+          "B2: P21 no hard sync of the bit clock",
+          "trw_pin_bs.v",
+          "62496ba0bf8b12e74b41349b20602be4742c3d3564a4352f9546b9ec289e8097",
+          "killed",
+          "test_pin_bs.test_bitsync_resync_under_clock_drift"
+        ],
+        [
+          25,
+          "pin-rearm2",
+          "B2: P21 hard sync does not re-arm the sample",
+          "trw_pin_bs.v",
+          "c811fb296cd9726e720dff98851ec81c8bb1a72a6dd73345e36506657b4375d0",
+          "killed",
+          "test_pin_bs.test_bitsync_words_hard_sync_and_idle"
+        ],
+        [
+          26,
+          "idle-retest",
+          "B2: P20 idle never ends a frame",
+          "trw_pin_bs.v",
+          "fbd80a653abb24fb47c58f49c139b37c06eb499650512e10f8a68ef211098d5b",
+          "killed",
+          "test_pin_bs.test_bitsync_words_hard_sync_and_idle"
+        ],
+        [
+          27,
+          "pin",
+          "B2: RX word ORDER ignored",
+          "trw_pin_bs.v",
+          "22229af932c92b1fc9ac45ae4fdfcd367222cb59edc1ce0244fea12f29c56f38",
+          "killed",
+          "test_pin_bs.test_bitsync_words_hard_sync_and_idle"
+        ],
+        [
+          28,
+          "pin-refresh2",
+          "B2: P22 resync moves by SJW, not by the phase error",
+          "trw_pin_bs.v",
+          "4e216ad304c68f2c697f6c0ac5e11fa0eb6059510e7df36237a8e8cd2992c174",
+          "killed",
+          "test_pin_bs.test_bitsync_resync_by_the_phase_error"
+        ],
+        [
+          29,
+          "pin",
+          "B2: P-G29 the idle-making sample completes a word",
+          "trw_pin_bs.v",
+          "491e95ccb2420d4af1bad449ef2fff7b037a625d9e86d2963d1083bc88c2a3ca",
+          "killed",
+          "test_pin_bs.test_bitsync_words_hard_sync_and_idle"
+        ],
+        [
+          30,
+          "pin",
+          "B2: P23 stuff bits not removed",
+          "trw_pin_bs.v",
+          "befa8ede7263812a9b12439e2af94de73718dad1de5f73a98a9a16be364f3289",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          31,
+          "pin",
+          "B2: P23 stuff errors not detected",
+          "trw_pin_bs.v",
+          "f6437804a6a0894437598d847c8836571651b7c3c211100f4511fddbc2b9adc6",
+          "killed",
+          "test_pin_bs_frame.test_can_bad_crc_and_stuff_error"
+        ],
+        [
+          32,
+          "pin",
+          "B2: P24 CRC polynomial ignored",
+          "trw_pin_bs.v",
+          "a6865bffc39af0fc437092c7b8a9e33eaa27c65e0312d3088ff2b6263049f7b6",
+          "killed",
+          "test_pin_bs_frame.test_can_frames_words_and_verdict"
+        ],
+        [
+          33,
+          "pin",
+          "B2: P24 no verdict at FRAME's n",
+          "trw_pin_bs.v",
+          "e191db58fa9c96e9be19e27c78431da69f9c3beeff02169618a394c5240ad2bb",
+          "killed",
+          "test_pin_bs_frame.test_can_frames_words_and_verdict"
+        ],
+        [
+          34,
+          "pin",
+          "B2: P24 no stuff check right after bit n",
+          "trw_pin_bs.v",
+          "0f875e1c40842f950cd77f0cc89f9ba14cd37416b2321dc9c7bb9a658bae5af5",
+          "killed",
+          "test_pin_bs_frame.test_stuff_bit_right_after_n_is_checked"
+        ],
+        [
+          35,
+          "pin",
+          "B2: P23 STUFF_LVL ignored",
+          "trw_pin_bs.v",
+          "eca05f7c73166ef7ae8cd2416e400866b906e68c4f463763e75e77fd9c5bd7d7",
+          "killed",
+          "test_pin_bs_frame.test_stuff_level_ones_only"
+        ],
+        [
+          36,
+          "pin",
+          "B2: P24 CRC_SKIP ignored",
+          "trw_pin_bs.v",
+          "596f23061e3c71ce4d0f68ef8e3da6de8293bff7454beb2529e18165e4b76ede",
+          "killed",
+          "test_pin_bs_frame.test_crc_skip"
+        ],
+        [
+          37,
+          "pin",
+          "B2: P24 FRAME never LATE",
+          "trw_pin_bs.v",
+          "9cdbd8faeb00d28059034aa6af8569fab369a260fa1111e9aa4e702110950513",
+          "killed",
+          "test_pin_bs_frame.test_frame_now_late_and_setn_rx"
+        ],
+        [
+          38,
+          "pin",
+          "B2: P22 resync on the echo of our own edges",
+          "trw_pin_bs.v",
+          "b4660dfcfc512c0babd5d8c342d2b81a16d5ecfd9caec55e0884b4f2055678d1",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          39,
+          "pin",
+          "B2: P20 idle ends a frame while we drive a bit",
+          "trw_pin_bs.v",
+          "42917b754c6695b3f138627570747a5e510a5ec72b66e1e0072183f8b639a259",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          40,
+          "pin-refresh2",
+          "B2: P21 no join of another node's frame start",
+          "trw_pin_bs.v",
+          "68792b1bc6c9d1882b34ad316491a4c68e97742394205d1db0c58392dbb359af",
+          "killed",
+          "test_pin_bs_tx.test_join_another_nodes_frame_start"
+        ],
+        [
+          41,
+          "pin",
+          "B2: P21 a SYNC frame does not wait for bus idle",
+          "trw_pin_bs.v",
+          "a0481afccf08eb53ca314508fc4bf8036576021bc0fa14ca9eb4e1a4c9e816f2",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          42,
+          "pin-refresh2",
+          "B2: P21 our frame start left to the echo (hard sync on our own edge)",
+          "trw_pin_bs.v",
+          "f375754490735d1074fce8211a10f9d466b63a25d689e0e2ce6dd301f75c7d1b",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          43,
+          "pin-refresh2",
+          "B2: P21 no EVENT 0x9001",
+          "trw_pin_bs.v",
+          "15549e45f1cc13ea4490a78c5d8db7924f91a1d3885c8dc4f8d710f6ef3b3ca6",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          44,
+          "pin",
+          "B2: P25 no TX stuffing",
+          "trw_pin_bs.v",
+          "78981ec4419dc460aba76a813f0598326fde077c272c78f4d6d59b8626ca2e4a",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          45,
+          "pin",
+          "B2: P25 a LINE drops the stuff bit due before it",
+          "trw_pin_bs.v",
+          "60fb0b4ac3b99c8684105c9685a361f8a52854534cd56147b622320c4d81f32c",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          46,
+          "pin",
+          "B2: P25 CRC_XOR ignored",
+          "trw_pin_bs.v",
+          "3e2a1bade92ada213725410c210daadac6db1bd8ba211234684b7b8c8e4f6f1c",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          47,
+          "pin",
+          "B2: P25 LINE [3] before [6]",
+          "trw_pin_bs.v",
+          "f44b80eeba36f41136c20ea1cf99de517bcb2cfb497f77d1d35c9d0fb101b8c9",
+          "killed",
+          "test_pin_bs_tx.test_crc_reset_mid_frame_and_reset_before_append"
+        ],
+        [
+          48,
+          "pin",
+          "B2: P25 LINE [6] does not reset the TX CRC",
+          "trw_pin_bs.v",
+          "955a7083f9899d0a1f9cca16b63c0977af2db9c310239f98ff663fe41d8d0f97",
+          "killed",
+          "test_pin_bs_tx.test_crc_reset_mid_frame_and_reset_before_append"
+        ],
+        [
+          49,
+          "pin",
+          "B2: P25 TX ORDER ignored",
+          "trw_pin_bs.v",
+          "b20384c5083411f6f82fafe32f78fb6986a176a49a721481cdb4104a0ff13ea6",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          50,
+          "pin",
+          "B2: P25 TX_LENTOK ignored",
+          "trw_pin_bs.v",
+          "0cb015fe78788adaeef68da593a43439f17c138e7192b847a716fb3380d11208",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          51,
+          "pin",
+          "B2: P25 a TX token taken while bits are queued",
+          "trw_pin_bs.v",
+          "c51930d9b2e463dc436050798f36136783da89f76eb79fb074f506810056efcf",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          52,
+          "pin",
+          "B2: P25 WAIT [1] ignored",
+          "trw_pin_bs.v",
+          "46231b96ca614fb85bc7d64b32a689b35d8938ffa28f11c9a1fe38e307ce0540",
+          "killed",
+          "test_pin_bs_tx.test_no_idle_while_driving_ignored_ops_and_wait"
+        ],
+        [
+          53,
+          "pin",
+          "B2: P-G31 WAIT [1] releases a clock after the sample point",
+          "trw_pin_bs.v",
+          "b004ed4d12d2aaa517828d9c091b970531f81a587c32890a99571525da66fae9",
+          "killed",
+          "test_pin_bs_tx.test_no_idle_while_driving_ignored_ops_and_wait"
+        ],
+        [
+          54,
+          "pin",
+          "B3: P26 no arbitration loss",
+          "trw_pin_bs.v",
+          "f5338714371429f9e2d297521905500fd6e8dc4377bb89260d340611535a9c9d",
+          "killed",
+          "test_pin_bs_b3.test_arbitration_lost_discard_and_sync_rearm"
+        ],
+        [
+          55,
+          "pin",
+          "B3: P26 losing arbitration does not stop our TX",
+          "trw_pin_bs.v",
+          "afb2142c5db432eb2fc03bd79194527b14ec31635c124d734e6194f34aa461f6",
+          "killed",
+          "test_pin_bs_b3.test_arbitration_lost_discard_and_sync_rearm"
+        ],
+        [
+          56,
+          "pin",
+          "B3: P26 tokens after an abort not discarded",
+          "trw_pin_bs.v",
+          "5b9320915b4467c2b82d9a2a4e4a17e36a345657259a07b951f318c377c4a097",
+          "killed",
+          "test_pin_bs_b3.test_arbitration_lost_discard_and_sync_rearm"
+        ],
+        [
+          57,
+          "pin",
+          "B3: P26 mode 2 error when overridden",
+          "trw_pin_bs.v",
+          "cc1680a32615d69b75144d34c9d80526122d79365d9d90390874a4fdd23eaf92",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          58,
+          "pin",
+          "B3: P26 no strict bit error",
+          "trw_pin_bs.v",
+          "fb87564c4238d1589d6f9a9b37b61e46133a07d10be6e272e6c74e6d9d348b07",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          59,
+          "pin",
+          "B3: P26 readback uses the current LINE mode, not the bit's",
+          "trw_pin_bs.v",
+          "63b60a9265160667df0047f7e0aed95f04713ed63673aa011a7b98b5ec290cb4",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          60,
+          "pin",
+          "B3: P26 the EVENT's level bit",
+          "trw_pin_bs.v",
+          "97639e44154cf61add1b48ea86f21a160370b0d8d82408eb4fa4e9abce4385b3",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          61,
+          "pin",
+          "B3: P26 SYNC does not re-arm after an abort",
+          "trw_pin_bs.v",
+          "ab62821f9828e4eb4ef2d14cf41e43a7b05fc4b8501e8a22d6120726cb64b9e4",
+          "killed",
+          "test_pin_bs_b3.test_arbitration_lost_discard_and_sync_rearm"
+        ],
+        [
+          62,
+          "pin",
+          "B3: P28 armed JAM never fires",
+          "trw_pin_bs.v",
+          "a61a357893c6db6a02ebe280cd3e80512a18e258b6cfa36d31c6c918c3f27073",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          63,
+          "pin",
+          "B3: P28 disarm ignored",
+          "trw_pin_bs.v",
+          "0a2c4d1cbeb4c269f1528f00a95ef6ad8012cb60abc7684e0059d58b72b05626",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          64,
+          "pin",
+          "B3: P28 armed JAM length ignored",
+          "trw_pin_bs.v",
+          "9e885b52cb1e7d6f86399d72d2effc105a658fcce7194061833026eb980f5b29",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          65,
+          "pin",
+          "B3: P28 JAM d ignored",
+          "trw_pin_bs.v",
+          "78e0dc912d10268bf1fc2f673bf87c1ac2c506475e15a6f6ecf5071d27d2e71b",
+          "killed",
+          "test_pin_bs_b3.test_jam_responses_in_another_nodes_frame"
+        ],
+        [
+          66,
+          "pin",
+          "B3: P28 JAM counts stuff bits",
+          "trw_pin_bs.v",
+          "c081b2ae4b471367c2952c883565c0ff5ecc76940edd183b42d9f49ba20d9d02",
+          "killed",
+          "test_pin_bs_b3.test_jam_responses_in_another_nodes_frame"
+        ],
+        [
+          67,
+          "pin",
+          "B3: P28 a response JAM fires in our own frame",
+          "trw_pin_bs.v",
+          "eac1bd92a40c9890427c91a22a07595076c9ae6579cc3d21da09bc4ae4c6596c",
+          "killed",
+          "test_pin_bs_b3.test_ack_slot_errors_armed_jam_and_discard"
+        ],
+        [
+          68,
+          "pin",
+          "B3: P28 a response JAM fires in listen-only",
+          "trw_pin_bs.v",
+          "7fece7f4557efe75752342ead377d2d4703739140110af00973e6ff117c16b7e",
+          "killed",
+          "test_pin_bs_b3.test_listen_only"
+        ],
+        [
+          69,
+          "pin",
+          "B3: P28 a new JAM does not replace a pending one",
+          "trw_pin_bs.v",
+          "beb6b59db0428caa4df3dce427f0f7cab4481d86a9fa0ab172b1632113441482",
+          "killed",
+          "test_pin_bs_b3.test_jam_responses_in_another_nodes_frame"
+        ],
+        [
+          70,
+          "pin",
+          "B3: P28 no EVENT 0xC001",
+          "trw_pin_bs.v",
+          "59a71940ee013ceae0cc663142cac4ffc0e4b3ad3a0958290b82991bcec628fe",
+          "killed",
+          "test_pin_bs_b3.test_listen_only"
+        ],
+        [
+          71,
+          "pin",
+          "B3: P28 listen-only does not discard",
+          "trw_pin_bs.v",
+          "789179a512d89fbec77bf044659bf4f0c1042dcb17eb25ba6e80c05f00396097",
+          "killed",
+          "test_pin_bs_b3.test_listen_only"
+        ],
+        [
+          72,
+          "pin",
+          "B3: P28 [2] wins over [1]",
+          "trw_pin_bs.v",
+          "5f6d69146a7afffb20c1924fc44b771e2d17cb7119d11537d83a2319d08131f0",
+          "killed",
+          "test_pin_bs_b3.test_listen_only"
+        ],
+        [
+          73,
+          "pin",
+          "B3: P27 no flag",
+          "trw_pin_bs.v",
+          "f5422353311e0f17eecd76ff9a8f85acad7bfd91491554cc880f64109784ad4c",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          74,
+          "pin",
+          "B3: P27 no abort ERR",
+          "trw_pin_bs.v",
+          "6c595a11f2713e1a71f0332ac764d76cb8b25a963f61df84114bda2dc5ff1517",
+          "killed",
+          "test_pin_bs_b3.test_flag_delimited_rx_with_drift"
+        ],
+        [
+          75,
+          "pin",
+          "B3: P27 no hold-back",
+          "trw_pin_bs.v",
+          "a80b3b2699b6a8e3d8022331ea65e225afc0b7b593fccef03bed6ac906b231dd",
+          "killed",
+          "test_pin_bs_tx.test_ones_stuffing_crc_xor_and_stuff_before_line"
+        ],
+        [
+          76,
+          "pin",
+          "B3: P27 a flag keeps the CRC",
+          "trw_pin_bs.v",
+          "3ce5097c4cbbea4dfabca64ed0c88525fbd1458950f72392b17492eac3a6835f",
+          "killed",
+          "test_pin_bs_b3.test_flag_delimited_rx_with_drift"
+        ],
+        [
+          77,
+          "pin",
+          "B3: P29 NRZI RX ignored",
+          "trw_pin_bs.v",
+          "4f705ceb5b5cd2325b07fbb6150d2107cf294ffa3eb1c99711631c20a420ff76",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          78,
+          "pin",
+          "B3: P29 NRZI TX ignored",
+          "trw_pin_bs.v",
+          "03b78acefe7a787721ca1435f730db8223e47b5869c187efd3c6a04169cbc1d9",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          79,
+          "pin-refresh2",
+          "B3: P29 pin N high during SE0",
+          "trw_pin_unit.v",
+          "7e3e1d2c34e7d1eb87e28c3a666fe84e76588109ac69d8141b7c9905d131dde6",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          80,
+          "pin",
+          "B3: P29 OE_AUTO ignored",
+          "trw_pin_unit.v",
+          "7f8187c51d6cc39d3d3709dbade5b74def18f56843d38239ec6ede8f4ff56146",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          81,
+          "pin",
+          "B3: P29 SE0 ignores pin B",
+          "trw_pin_bs.v",
+          "5884981d7b7aa79f9ee867b3016d801cb6d06947fedd175b7cdeccb5928b0a82",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_rx"
+        ],
+        [
+          82,
+          "pin",
+          "B3: P29 idle ends a frame with DELIM = se0",
+          "trw_pin_bs.v",
+          "3694197ccee88ba12ee46bc4e862f34a8b2ace25417ce946a34a4c62b6e3dfcb",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_rx"
+        ],
+        [
+          83,
+          "pin",
+          "B3: P29 our own frames reported with OE_AUTO",
+          "trw_pin_bs.v",
+          "a3e496af1430dce5aba8f9f55e4efbaa857e522190cb3440da2a69bf578ea670",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          84,
+          "pin",
+          "B3: P29 SE0 length ignored",
+          "trw_pin_bs.v",
+          "8b85bfcf76f3944b77b51efb16eb8edb11f2a3b08adb1a5f0258db87270e432b",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          85,
+          "pin",
+          "B3: P29 no J after SE0",
+          "trw_pin_bs.v",
+          "42439a56296a03fb37d1240ed8ecf0975a680015602b8dde26660b59103bb17b",
+          "killed",
+          "test_pin_bs_b3.test_nrzi_se0_pin_n_oe_auto_tx"
+        ],
+        [
+          86,
+          "pin",
+          "B3: P24 data[14] own frame missing",
+          "trw_pin_bs.v",
+          "0c560c15e9f6211f02b7b93442d5bed3a4ca327b3e26a9461ce97e04681d5b24",
+          "killed",
+          "test_pin_bs_tx.test_can_frames_to_a_reference_node"
+        ],
+        [
+          87,
+          "pin",
+          "B3: P-G41 a status EVENT behind a frame token is lost",
+          "trw_pin_bs.v",
+          "4fbd42e72c17c16a7e499889358ad9845d29c489ff236bd947db96e79c0a81b2",
+          "killed",
+          "test_pin_bs_b3.test_arbitration_lost_discard_and_sync_rearm"
+        ]
+      ]
+    }
+  },
+  "batches": {
+    "lane": {
+      "block": "lane",
+      "full": null,
+      "module": null,
+      "receipt_sha256": "618f26a8a776f937411ae83b2c3c4c8895ece15dc01e0e88dae8b4d05c8f96fc",
+      "harness": "lane",
+      "baseline_cases": 9,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/lane/Makefile": "2c7c47f1d8f0224e7f0522aa8c0d28759d98bc529e4dd3af6f0a688426fdf897",
+        "test_internal/lane/mutate.sh": "5aa9460f0627acad3a3dcd15ca999d7abf81109de16dd2e7e72346a328242018",
+        "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+        "test_internal/lane/test_functional_coverage.py": "47620a312065e3ead10fcf4c90e9fef56cb671741b6cbf435fb0f1e8dcf122af",
+        "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+        "test_internal/lane/test_lane_payloads.py": "1197617b1f07308d65edb23fb866e5fc0937a86a4e2be67ca0b5ea1fd9b8bcdc",
+        "test_internal/lane/test_lane_slot_fields.py": "ed5308d4bc612e3f6c3f2186db2a471ff7658aa3242041409ad388c66b27d23f",
+        "test_internal/lane/test_response_contracts.py": "82cd8bc002364ee372b521ec0ebfd9d95d5ffeac0614090b45a1522434ed8799"
+      },
+      "non_kills": [
+        [
+          6,
+          "not_applied"
+        ]
+      ]
+    },
+    "chan": {
+      "block": "chan",
+      "full": null,
+      "module": null,
+      "receipt_sha256": "b3002348780abc7636c00ae04af433f554863e988974b15de9cb87531cba5bd1",
+      "harness": "chan",
+      "baseline_cases": 7,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/chan/Makefile": "1f27ded71e5eb710e094e0bdd22abe93281dc888b15f71e4b7ed7e808c735eda",
+        "test_internal/chan/mutate.sh": "c20b261df9c593a6ee9400da3341c54eb6b1110dabc23498621d478107838124",
+        "test_internal/chan/tb_chan.v": "536fa65c2ef371aa258091ac90bdf6e60abcb5692b980fe00cc40ca87611440f",
+        "test_internal/chan/test_chan.py": "fb96071911052763276557e2c08db3a44711861fe1fc9e1a59a83a933e9b209f",
+        "test_internal/chan/test_functional_coverage.py": "8d9dc6488b624b11635925ea51129ad5a909864e5caf1bbf93f781a78baa6c2e"
+      },
+      "non_kills": [
+        [
+          7,
+          "not_applied"
+        ],
+        [
+          8,
+          "not_applied"
+        ]
+      ]
+    },
+    "pin": {
+      "block": "pin",
+      "full": 1,
+      "module": null,
+      "receipt_sha256": "bd9b3888e21c56115342603a97d79f4cdacefd15436558da6362a9d0a5b0a141",
+      "harness": "pin",
+      "baseline_cases": 106,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "3ec089d8a77c7083349e5c0ecc85608b033a8f9bf4064bd3c13e7d776162adbb",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": [
+        [
+          10,
+          "not_applied"
+        ],
+        [
+          17,
+          "not_applied"
+        ],
+        [
+          22,
+          "survived"
+        ],
+        [
+          23,
+          "not_applied"
+        ],
+        [
+          24,
+          "not_applied"
+        ],
+        [
+          25,
+          "not_applied"
+        ],
+        [
+          26,
+          "timeout"
+        ],
+        [
+          28,
+          "not_applied"
+        ],
+        [
+          40,
+          "not_applied"
+        ],
+        [
+          42,
+          "not_applied"
+        ],
+        [
+          43,
+          "not_applied"
+        ],
+        [
+          79,
+          "survived"
+        ]
+      ]
+    },
+    "lane-refresh": {
+      "block": "lane",
+      "full": null,
+      "module": null,
+      "receipt_sha256": "d5b1992e9e212f725b53d059e9564f750e902d3448a9ebec72373fe4b14dba9e",
+      "harness": "lane",
+      "baseline_cases": 9,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "c3a14b1964222a2e9525f20a6f5bbd7c5fe9e1d40e21dbb0bd8074e79075ebcf",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/lane/Makefile": "2c7c47f1d8f0224e7f0522aa8c0d28759d98bc529e4dd3af6f0a688426fdf897",
+        "test_internal/lane/mutate.sh": "f82ec09aaa93e92b740e2d68713024477b1adbac0f646cf3f03dc402d9e7541b",
+        "test_internal/lane/tb_lane.v": "913cf8cfa1345b7f3f36e38e439e9f7ab65eb3ce6805f82ddd966c6377f3b582",
+        "test_internal/lane/test_functional_coverage.py": "47620a312065e3ead10fcf4c90e9fef56cb671741b6cbf435fb0f1e8dcf122af",
+        "test_internal/lane/test_lane.py": "fc446b5439c1322e59d863c53b477cb5df338e3efd5c406faa3a751b2576fa6e",
+        "test_internal/lane/test_lane_payloads.py": "1197617b1f07308d65edb23fb866e5fc0937a86a4e2be67ca0b5ea1fd9b8bcdc",
+        "test_internal/lane/test_lane_slot_fields.py": "ed5308d4bc612e3f6c3f2186db2a471ff7658aa3242041409ad388c66b27d23f",
+        "test_internal/lane/test_response_contracts.py": "82cd8bc002364ee372b521ec0ebfd9d95d5ffeac0614090b45a1522434ed8799"
+      },
+      "non_kills": []
+    },
+    "chan-refresh": {
+      "block": "chan",
+      "full": null,
+      "module": null,
+      "receipt_sha256": "984c253680e4df9a54e9b9257bb6bba49dfd0b620a24f1537ecc723c3e27405d",
+      "harness": "chan",
+      "baseline_cases": 7,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "c3a14b1964222a2e9525f20a6f5bbd7c5fe9e1d40e21dbb0bd8074e79075ebcf",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/chan/Makefile": "1f27ded71e5eb710e094e0bdd22abe93281dc888b15f71e4b7ed7e808c735eda",
+        "test_internal/chan/mutate.sh": "8db2b951760375b55fbb5507f98eb5e3edc8235feff5a0fae83af70ec330f344",
+        "test_internal/chan/tb_chan.v": "536fa65c2ef371aa258091ac90bdf6e60abcb5692b980fe00cc40ca87611440f",
+        "test_internal/chan/test_chan.py": "fb96071911052763276557e2c08db3a44711861fe1fc9e1a59a83a933e9b209f",
+        "test_internal/chan/test_functional_coverage.py": "8d9dc6488b624b11635925ea51129ad5a909864e5caf1bbf93f781a78baa6c2e"
+      },
+      "non_kills": [
+        [
+          8,
+          "survived"
+        ]
+      ]
+    },
+    "lean-retest": {
+      "block": "pin",
+      "full": 0,
+      "module": "test_pin_full",
+      "receipt_sha256": "474176f5ff667f24af8998492e515f1918e6d482b47fce440a0d4e61d19cfc17",
+      "harness": "pin",
+      "baseline_cases": 4,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "3ec089d8a77c7083349e5c0ecc85608b033a8f9bf4064bd3c13e7d776162adbb",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": []
+    },
+    "idle-retest": {
+      "block": "pin",
+      "full": 1,
+      "module": "test_pin_bs",
+      "receipt_sha256": "2402aa86889c8d9a7a54b6d392e6d1ac89cede23c4bf10e159ea98008cc4f26c",
+      "harness": "pin",
+      "baseline_cases": 3,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "3ec089d8a77c7083349e5c0ecc85608b033a8f9bf4064bd3c13e7d776162adbb",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": []
+    },
+    "se0-retest": {
+      "block": "pin",
+      "full": 1,
+      "module": "test_coverage_pin_bitsync_se0",
+      "receipt_sha256": "75b79381059b08bca831d06951c257fa37f66fb50452a4c15913280fa90b6d31",
+      "harness": "chip",
+      "baseline_cases": 1,
+      "source_sha256": {
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "3ec089d8a77c7083349e5c0ecc85608b033a8f9bf4064bd3c13e7d776162adbb",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": [
+        [
+          79,
+          "survived"
+        ]
+      ]
+    },
+    "pin-refresh2": {
+      "block": "pin",
+      "full": 1,
+      "module": null,
+      "receipt_sha256": "da301307488e5a68d8b8fe7e7042bcee16fb5319b0a6c724981727d41ab14242",
+      "harness": "pin",
+      "baseline_cases": 106,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "ecae0c489e72cab03e013cb77be342ab93342465db2b7c8a36cffe0709fb5d04",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "52d89b876a59a9ca4f522acd831604c04990575e5270e69dd9c750738860dcd3",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": [
+        [
+          25,
+          "survived"
+        ]
+      ]
+    },
+    "chan-selector": {
+      "block": "chan",
+      "full": null,
+      "module": null,
+      "receipt_sha256": "aaf6f7fe305ab4ae3fb0cc9d6f4d6c0a049a64488c9ed0a00ca50611960034e6",
+      "harness": "chan",
+      "baseline_cases": 7,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "c3a14b1964222a2e9525f20a6f5bbd7c5fe9e1d40e21dbb0bd8074e79075ebcf",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test_internal/chan/Makefile": "1f27ded71e5eb710e094e0bdd22abe93281dc888b15f71e4b7ed7e808c735eda",
+        "test_internal/chan/mutate.sh": "8db2b951760375b55fbb5507f98eb5e3edc8235feff5a0fae83af70ec330f344",
+        "test_internal/chan/tb_chan.v": "536fa65c2ef371aa258091ac90bdf6e60abcb5692b980fe00cc40ca87611440f",
+        "test_internal/chan/test_chan.py": "f42d0f0868dbad47c1a984117fc650ad1059073bd1d5e3834d93f663981ae022",
+        "test_internal/chan/test_functional_coverage.py": "8d9dc6488b624b11635925ea51129ad5a909864e5caf1bbf93f781a78baa6c2e"
+      },
+      "non_kills": []
+    },
+    "pin-sample-rx": {
+      "block": "pin",
+      "full": 1,
+      "module": "test_pin_rx,test_pin_rx_lengths",
+      "receipt_sha256": "398a9b746168efd8676ab2b4c67380eda94e8d5aae1b9e458a50a36822282ced",
+      "harness": "pin",
+      "baseline_cases": 21,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "ecae0c489e72cab03e013cb77be342ab93342465db2b7c8a36cffe0709fb5d04",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test/Makefile": "9a575146f6c37469ec35c88e243385b0bc1a7ca18b25e2ba6dae4f064163804b",
+        "test/test.py": "4201c851d332b6f88b4e9be90b176aca0d95be89c4daca68c0b8e17fdb2e6a9a",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "190399d772183eb403e0548b00bc87630942e19a4acd5f400dc90c69423091b5",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": []
+    },
+    "pin-rearm2": {
+      "block": "pin",
+      "full": 1,
+      "module": "test_pin_bs,test_pin_bs_b3",
+      "receipt_sha256": "11fac7592cb0ccef485485a049b2fd5382d749d001532293ed1b0d0ef123b1da",
+      "harness": "pin",
+      "baseline_cases": 17,
+      "source_sha256": {
+        "scripts/phase5_mutation.py": "ecae0c489e72cab03e013cb77be342ab93342465db2b7c8a36cffe0709fb5d04",
+        "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+        "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+        "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+        "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+        "src/trw_chan_prod.v": "6b41d58996b41970ab958ab0d7d71f1839ddae264856748f7c2d0aa08ecf56e6",
+        "src/trw_chip.v": "53f1e02dc2a5a7732451bcc58504c52d23e7170b34aa5eb30060b45ed60b4bed",
+        "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+        "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+        "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+        "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+        "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+        "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
+        "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+        "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
+        "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+        "src/trw_pin_unit.v": "08eb5d7eb4af39f8c4c37754a476c611e99384b4d5775b48ea3aabbbfb8f0c83",
+        "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+        "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+        "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+        "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+        "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+        "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9",
+        "test/Makefile": "9a575146f6c37469ec35c88e243385b0bc1a7ca18b25e2ba6dae4f064163804b",
+        "test/test.py": "4201c851d332b6f88b4e9be90b176aca0d95be89c4daca68c0b8e17fdb2e6a9a",
+        "test_internal/pin/Makefile": "d79a6102528c1f591c0d7301dd65b6c09ae04648d71c917763e66be3f1a21049",
+        "test_internal/pin/mutate.sh": "52d89b876a59a9ca4f522acd831604c04990575e5270e69dd9c750738860dcd3",
+        "test_internal/pin/pinlib.py": "6d827f81ca3c49415fe03a128c0e79bff90510722c91c524ee70a580b813f6bb",
+        "test_internal/pin/tb_pin.v": "02649a76aa61f540b8c15fe0b90cd355f79f5dd0bc66a8f5d7fc577c8b4c9997",
+        "test_internal/pin/test_functional_coverage.py": "eddd3f0ff38fe9a17dce1d3c9452f693f51344a041c3ead5056a6d81c259925e",
+        "test_internal/pin/test_pin_bs.py": "af9050b0022aa51424ace132e645db3d7aa6f074ff4eb09cd1412f38a2c8ab7c",
+        "test_internal/pin/test_pin_bs_b3.py": "76507bf7ca48529046e6bda3d684516b994a550e5e21d008249a091198669054",
+        "test_internal/pin/test_pin_bs_frame.py": "2174870b7fc542d27b47603610f804152582a80f2463e8ab72b9b57d34c5fa2f",
+        "test_internal/pin/test_pin_bs_tx.py": "2096425ef8b454cc7645691345218fb0d6b912d5a0ec7feda870310595f04994",
+        "test_internal/pin/test_pin_bs_wide_frames.py": "013e92997085c07003e51ba247788a2c4593bd790945ef99688e86c1c3e29334",
+        "test_internal/pin/test_pin_clock_boundaries.py": "bb2fbc11c2bd4f55a294bfb973892d269e733191002709466c913fd75a3b3bdf",
+        "test_internal/pin/test_pin_config_boundaries.py": "b8511a278ca0d005ad6e738331267619eac9814e87637b752229fe88a201b1a4",
+        "test_internal/pin/test_pin_event_phase_reset.py": "6d3e8efc96998b5d8f3c8cfc3f08c82f2a7a6863f6e2b2dad460b38ad14e0d13",
+        "test_internal/pin/test_pin_full.py": "1cca88b9e71951f5e8f122d72a6032aef611227a25f5b01d9b34c74803bad74f",
+        "test_internal/pin/test_pin_long_periods.py": "a8f19e48ab679e736645ed7a8c532f6eea0d2b509796ec275dd6877d6c2dcc27",
+        "test_internal/pin/test_pin_pad_inputs.py": "44c7aef3685d523feb9c1dbdaee1efb1cd65f89ca94a22dcc46b7c119d9df68f",
+        "test_internal/pin/test_pin_rx.py": "f163c484319dec22d969c4f6da4e2517fedf8884a09a5899fba58a8bdeea5767",
+        "test_internal/pin/test_pin_rx_lengths.py": "26cf7c7f108fc9686509f7725dd353d3122c11216e221069babbf7c767445644",
+        "test_internal/pin/test_pin_rx_words.py": "2a182336bd1748950da466add49cccaea2282e4e31dca29f28a41f60762dbd23",
+        "test_internal/pin/test_pin_timer_boundaries.py": "dcd52a013f6eb83afd5520c6efbbff6566e643c07c3c8d217644b0ad2fde4cd5",
+        "test_internal/pin/test_pin_tx.py": "bff78afa18ee481996f24a1b024026d195aee33d45640f16f3673fa2c5f033b3",
+        "test_internal/pin/test_pin_wide_cursor.py": "d3f29618026cd7583617c1d9c52fa856200fe178e6275835ae4732ac2c0c3362"
+      },
+      "non_kills": []
+    }
+  }
+}

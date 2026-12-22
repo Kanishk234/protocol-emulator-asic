@@ -83,7 +83,10 @@ class Reader:
             raise ValueError("invalid minimum batch")
         if self.pending is not None:
             raise StreamFault("previous batch still awaits release")
-        state = self._state()
+        return self._read_from(self._state(), min_words)
+
+    def _read_from(self, state, min_words):
+        """Use a validated snapshot taken in this call, then recheck after I/O."""
         if state.released != self.cursor:
             raise StreamFault("unexpected concurrent release")
         if self.ended:
@@ -118,16 +121,39 @@ class Reader:
         safe under the cumulative ACK contract; read() will not return the same
         pending batch again.
         """
+        return self._release_state(batch) is not None
+
+    def release_accepted_and_read(self, batch, *, min_words=1):
+        """Release an accepted batch and poll once on confirmation.
+
+        Return (confirmed, next_batch). Retry the same accepted batch while
+        unconfirmed. After confirmation, a missing successor means either
+        the threshold was unmet (poll read later) or the arm has ended.
+
+        On transport error, retry this call only if pending is still batch.
+        If pending is None the release was confirmed before the next read
+        failed, so retry read instead. On StreamFault stop and resynchronize.
+        """
+        if type(min_words) is not int or not 1 <= min_words <= self.burst:
+            raise ValueError("invalid minimum batch")
+        state = self._release_state(batch)
+        if state is None:
+            return False, None
+        if self.ended:
+            return True, None
+        return True, self._read_from(state, min_words)
+
+    def _release_state(self, batch):
         if batch is not self.pending or batch is None:
             raise ValueError("not the outstanding batch")
         state = self._state()
         if state.released == batch.end:
             self.cursor, self.pending = batch.end, None
-            return True
+            return state
         if state.released != self.cursor:
             raise StreamFault("unexpected concurrent release")
         self.release(self.epoch, batch.end)
-        return False
+        return None
 
 
 def open_uart_ring(host, *, arm_id, burst=16):

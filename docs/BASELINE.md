@@ -1,5 +1,14 @@
 # Physical baseline and integration status
 
+The published ASIC baseline is [v1.0 qualification](reports/PHASE6_RELEASE_CANDIDATE.md)
+at `6e0462ef`. The [physical design guide](PHYSICAL_DESIGN.md) links to
+the release artifacts and implementation settings.
+
+## Earlier integration baseline
+
+The following measurements describe the Phase 3 integration. The
+original input references and tool revisions are retained for replay.
+
 The integrated core and project configuration match all 36 physical inputs of
 [official GDS run 47200778860](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47200778860),
 qualified at source `54ec314f8b08c7b85f0653ef452b070ef75a6fa3`. The official

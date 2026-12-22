@@ -4,7 +4,8 @@ Start with [UART](uart.trw) for a compact send/receive program. For SPI,
 compare the [controller](spi_controller.trw) and [target](spi_target.trw).
 The [I²C memory target](i2c_target_eeprom.trw) shows how reactive slots
 work alongside SRAM routines. The [quickstart](../README.md#run-uart)
-compiles and checks the UART example.
+compiles and checks the UART example. The [protocol recipes](RECIPES.md)
+also give runnable SPI and I²C checks with expected results.
 
 The catalog describes firmware roles, resources and model checks. Use the
 [protocol matrix](../docs/PROTOCOL_SUPPORT.md) for RTL and routed-netlist

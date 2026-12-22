@@ -10,7 +10,8 @@ The figures use digital model VCDs and sigrok annotations. Capture and
 image hashes, decoder settings and windows are in [waveforms.json](waveforms.json).
 
 From the project venv with sigrok-cli and matplotlib installed, use a
-fresh scratch directory. Pytest's parameter indices below refer to the
+fresh scratch directory. The commands write regenerated figures there
+so you can review them alongside the published images. Pytest's parameter indices below refer to the
 frozen source revision.
 
 ```sh
@@ -25,7 +26,7 @@ python tools/phase5_demo.py \
   "$captures/test_i2c_memory_transactions_42/i2c_memory.vcd" \
   "$captures/test_multicast_and_framing_rec0/uart_multicast.vcd" \
   "$captures/test_two_lane_loop_and_random_1/uart_460800_None.vcd" \
-  docs/reports/demo
+  "$captures/figures"
 ```
 
 ## Read the compiler report

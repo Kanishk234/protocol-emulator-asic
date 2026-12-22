@@ -2735,3 +2735,15 @@ The repository audit passed. The new quickstart compiled UART and
 passed eight model tests and one top-port RTL test with zero skips.
 The Tiny Tapeout checker passed and the edited datasheet rendered
 as a two-page PDF in scratch.
+
+### Finish the reader navigation pass
+
+Kept the reviewed root README on `docs-reorg`. Added entry points for
+the design references, toolchain and formal harnesses. Moved historical
+report navigation to a maintainer index while keeping the reports at
+their published paths. Updated the baseline and overview to point to
+v1.0. The protocol matrix links each of the 22 routed cases to its test.
+The UART, SPI and I2C recipes passed 8, 4 and 8 selected model tests.
+Demo regeneration passed all 14 selected tests and wrote three decoded
+figures in scratch. The repository audit passed. No implementation
+files, workflows or phase checklists changed.

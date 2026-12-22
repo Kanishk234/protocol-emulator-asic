@@ -78,6 +78,14 @@ Tests requiring sigrok must actually decode their captures. An empty decode is
 a failure to investigate, including possible local decoder/environment issues.
 Do not disable decoding to obtain a passing result.
 
+### Decoder setup
+
+Use the system `sigrok-cli` on PATH where possible. If your setup needs a
+wrapper, preserve caller-supplied decoder search settings. The PS/2
+checks set `SIGROKDECODE_DIR` to the reviewed decoder. A wrapper that
+overrides it can produce failed decodes even when an ordinary UART
+capture works. [Independent review findings](reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
+
 ## Gate-level simulation
 
 The official `gds` workflow runs three top-port tests against the hardened

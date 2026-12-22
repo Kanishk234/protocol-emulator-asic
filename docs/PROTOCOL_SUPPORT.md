@@ -24,38 +24,34 @@ These are digital simulation results for named scenarios. See the
 
 ## The 22 routed protocol cases
 
-The identifiers below omit the common `test_l3_` prefix in
-`test_internal/chip/test_l3.py`. Use the source and detailed reports for rates,
-mode choices and stimulus, rather than treating these labels as complete specs.
+Each row lists a scenario in the recorded routed suite. The test
+source gives the exact settings, reference peer and assertions.
+For executable model examples, use the [firmware recipes](../programs/RECIPES.md).
 
-| Demonstrated behavior | Case identifier |
-|---|---|
-| UART transmission | `uart_tx` |
-| UART reception and framing errors | `uart_rx_framing` |
-| MIDI transmission | `midi_tx` |
-| DMX transmission | `dmx_tx` |
-| WS2812 transmission | `ws2812_tx` |
-| DShot transmission | `dshot_tx` |
-| Servo pulse generation | `servo_pwm` |
-| I2S transfer | `i2s` |
-| SPI controller | `spi_controller` |
-| I2C controller | `i2c_controller` |
-| SPI target | `spi_target` |
-| I2C target | `i2c_target` |
-| PS/2 device-to-host | `ps2_device_to_host` |
-| PS/2 host-to-device | `ps2_host_to_device` |
-| 1-Wire ROM read | `onewire_read_rom` |
-| JTAG IDCODE | `jtag_idcode` |
-| SMBus word transfer with PEC | `smbus_word_pec` |
-| SWD identification read with WAIT/retry | `swd_dpidr_read_with_wait_retry` |
-| HDLC transmit loopback | `hdlc_tx_loopback` |
-| LIN commander publish/response | `lin_commander_publish_response` |
-| CAN standard frame and ACK | `can_standard_frame_and_ack` |
-| NEC infrared repeat reception | `ir_nec_repeat_rx` |
-
-A scenario passing here does not promote every model-only feature or example
-program to routed ASIC support. The [old September roadmap](reports/PROTOCOL_SUPPORT.md)
-retains those exploration claims separately.
+| Protocol | Role | Checked behavior | Test |
+| --- | --- | --- | --- |
+| UART | TX | 8N1 at 9600, 115200 and 1 Mbaud | [`uart_tx`](../test_internal/chip/test_l3.py#L96) |
+| UART | RX | Framing error reporting at 115200 and 460800 baud | [`uart_rx_framing`](../test_internal/chip/test_l3.py#L118) |
+| SPI | Controller | Mode 0 transfers at three clock periods | [`spi_controller`](../test_internal/chip/test_l3.py#L411) |
+| SPI | Target | Mode 0 byte exchange and chip-select events, about 400 kHz | [`spi_target`](../test_internal/chip/test_l3.py#L498) |
+| I²C | Controller | Transactions with and without clock stretching | [`i2c_controller`](../test_internal/chip/test_l3.py#L443) |
+| I²C | Target | Addressed transfer at 400 kHz and 1 MHz | [`i2c_target`](../test_internal/chip/test_l3.py#L536) |
+| MIDI | TX | Note and control messages at 31,250 baud | [`midi_tx`](../test_internal/chip/test_l3.py#L145) |
+| DMX | TX | 250 kbaud slot data, BREAK and mark-after-break | [`dmx_tx`](../test_internal/chip/test_l3.py#L169) |
+| WS2812 | TX | Two GRB frames with checked pulse lengths | [`ws2812_tx`](../test_internal/chip/test_l3.py#L198) |
+| DShot | TX | Packets and checksums at rates 150, 300, 600 and 1200 | [`dshot_tx`](../test_internal/chip/test_l3.py#L244) |
+| Servo PWM | TX | 20 ms frames and host-controlled pulse width | [`servo_pwm`](../test_internal/chip/test_l3.py#L323) |
+| I²S | TX/RX | 16-bit stereo at 48, 96 and 192 kHz | [`i2s`](../test_internal/chip/test_l3.py#L355) |
+| PS/2 | Host | Receives a device frame | [`ps2_device_to_host`](../test_internal/chip/test_l3.py#L596) |
+| PS/2 | Host | Sends a frame and checks the device response | [`ps2_host_to_device`](../test_internal/chip/test_l3.py#L631) |
+| 1-Wire | Controller | Reads a device ROM | [`onewire_read_rom`](../test_internal/chip/test_l3.py#L655) |
+| JTAG | Controller | Reads IDCODE | [`jtag_idcode`](../test_internal/chip/test_l3.py#L695) |
+| SMBus | Controller | Writes and reads a word with packet error checking | [`smbus_word_pec`](../test_internal/chip/test_l3.py#L739) |
+| SWD | Controller | Reads DPIDR with WAIT and retry handling | [`swd_dpidr_read_with_wait_retry`](../test_internal/chip/test_l3.py#L796) |
+| HDLC | Loopback | Frame flags, stuffing and FCS at 100 kbit/s | [`hdlc_tx_loopback`](../test_internal/chip/test_l3.py#L853) |
+| LIN | Commander | Protected-ID header and responder checksum in a 100 kbaud digital test profile | [`lin_commander_publish_response`](../test_internal/chip/test_l3.py#L921) |
+| CAN | Node | Standard data frame, ACK and CRC at 125 kbit/s | [`can_standard_frame_and_ack`](../test_internal/chip/test_l3.py#L965) |
+| NEC infrared | RX | Recognizes the repeat pulse sequence | [`ir_nec_repeat_rx`](../test_internal/chip/test_l3.py#L1015) |
 
 ## The 28 additional cases
 
@@ -71,7 +67,7 @@ RTL-internal monitors are not relabeled as routed tests. The port-level ACK
 case is included; the ACK-entry monitor and SRAM rotation internals retain their
 separate RTL/formal evidence. The receipt lists the exact selected cases.
 
-## Additional Phase 3 showcase
+## Extended protocol demonstrations
 
 The SRAM-backed I2C memory personality is verified separately from the historical 22-case run. It passes the independent model, chip RTL and the exact official final netlist at 400 kHz and 1 MHz, including the short-high waveform, with required sigrok decoding. See [its scope and hashed evidence](reports/PHASE3_I2C_MEMORY.md). This is volatile immediate-write memory, not full EEPROM conformance; the [independent RTL peer](reports/PHASE3_I2C_PEER.md) passes. The [guarded deadline evidence](reports/PHASE3_I2C_DEADLINE_EVIDENCE.md) now combines conditional compiler bounds and observed workload premises for the finite I2C showcase checkpoint. Generalized arrival/deadlock certificates remain open.
 

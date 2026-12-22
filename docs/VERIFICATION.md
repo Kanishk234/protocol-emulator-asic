@@ -10,7 +10,7 @@ sigrok decoders provide independent checks on selected waveforms.
 | Model and compiler | Program behavior, encodings and compiler diagnostics | [Development guide](DEVELOPMENT.md#choose-the-right-check) |
 | Top-port simulation | Firmware load over host SPI and UART, SPI and I²C traffic at the chip pins | [test/](../test/README.md) |
 | Internal simulation | Individual blocks, SRAM scheduling, recovery and extended whole-chip traffic | [test_internal/](../test_internal/README.md) |
-| Formal | Stated scheduling, isolation and program-specific properties under documented premises | [Verification plan](design/VERIFICATION.md), [program proof receipt](reports/phase4_l5b_combined_ci_1412f52b.json) |
+| Formal | Stated scheduling, isolation and program-specific properties under documented premises | [Verification plan](design/VERIFICATION.md), [program proof receipt](reports/phase4_l5b_combined_ci_1412f52b.json), [formal source map](../formal/README.md) |
 | Coverage and mutation | Which code directions were exercised or explained and which injected faults the tests detected | [Coverage receipt](reports/phase4_coverage_closure.json), [mutation report](reports/PHASE5_MUTATION.md) |
 | Hardened ASIC | Top-port tests on the released netlist and static timing checks on the extracted design | [Release qualification](reports/PHASE6_RELEASE_CANDIDATE.md) |
 

@@ -59,7 +59,7 @@ just a script's exit status. These are not whole-chip proofs.
 
 ## Phase 4 campaigns
 
-`ci/phase4_lockstep.py` runs source-bound seeded RTL/model shards and validates the complete 100-million-clock aggregate. The separate manual `phase4-lockstep` workflow runs twenty five-million-clock shards with at most four jobs active. Short smoke receipts cannot satisfy that gate. Its scope and pending verification work are recorded in [the Phase 4 preflight](../docs/reports/PHASE4_VERIFICATION_PREFLIGHT.md).
+`ci/phase4_lockstep.py` runs source-bound seeded RTL/model shards and validates the complete 100-million-clock aggregate. The separate manual `phase4-lockstep` workflow runs twenty five-million-clock shards with at most four jobs active. Short smoke receipts cannot satisfy that gate. The [accepted lockstep receipt](../docs/reports/phase4_lockstep_100m.json) records the source, seeds and covered clocks.
 
 ## FPGA and extended campaigns
 

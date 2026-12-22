@@ -195,3 +195,19 @@ The original CVC audit log SHA-256 is
 `a0ccf0fc65ab2534426db8bdce87cf9121c78a26e2f02a28b5d744eb5e660d41`.
 The raw logs remain in private scratch. Upstream tracks the corresponding
 [Icarus indexed-port limitation](https://github.com/steveicarus/iverilog/issues/509).
+
+## Phase exit disposition
+
+Phase 5 uses the documented-absence option in its exit checklist.
+The official SDF exists. Icarus and CVC could not fully annotate it on
+the available models, and a qualified alternate simulator was
+unavailable. L8-SDF retains its unverified status. Review of any
+future full replay must confirm that the timing entries bind to the
+models and that all 22 pin-level cases pass.
+
+The [official freeze receipt](phase4_freeze_official_ac0f660e.json)
+records the passing functional gate-level tests and static timing
+signoff on the hardened design. The local diagnostics establish
+simulator and model-binding limitations. They do not identify a
+functional or physical-design defect. They leave the combined
+timed protocol behavior unverified by L8-SDF.

@@ -11,14 +11,16 @@ default slot and SRAM use and the conditional routine bounds. The
 verification report links the accepted simulation, formal, code coverage,
 layout and FPGA implementation evidence.
 
-All 112 curated fault injections were detected, including cases
-that required focused retests. The typical-corner timing annotation
-attempt hit a simulator assertion that reproduces without cocotb.
-Phase 5 still needs a qualifying annotated replay or an accepted
-disposition.
+All 112 curated fault injections were detected. Phase 5 completed
+all ten exit items using the checklist’s documented-absence option
+for the typical-corner SDF run. Both available simulators failed to
+apply the full timing file. The full annotated pin-level replay
+remains unverified. The official functional gate-level tests and
+static timing signoff passed.
+[Timing replay audit](../reports/PHASE5_SDF_REPLAY.md#phase-exit-disposition)
 
-The frozen design has reproducible evidence and examples that readers can
-follow from firmware source to decoded digital signals.
+The evidence and examples let readers follow the frozen design from
+firmware source to decoded digital signals.
 
 ## Main CI
 

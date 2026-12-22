@@ -59,11 +59,13 @@ timeout is recorded separately. The campaign detected 15/15 lane faults, 10/10 c
 fabric faults, and 87/87 pin faults. A directed selector test and
 focused pin reruns resolve the initial survivors. [Mutation report](PHASE5_MUTATION.md)
 
-The annotated gate-level replay reached the first UART case in Icarus
-13 and 14. Both stopped at the same VPI assertion. A standalone Icarus
-13 fixture reproduced the escaped-name failure. A scratch replay using
-reversible aliases is under review. The first aliased invocation had
-a malformed path and skipped annotation. The full suite remains open. [Replay report](PHASE5_SDF_REPLAY.md)
+The full typical-corner timing replay remains unverified. Icarus
+applied all 95,055 interconnect paths and then stopped at a vector
+SRAM timing arc. CVC read the entire official file and reported
+unmatched SRAM output paths and timing checks. Phase 5 accepts the
+documented absence of a qualifying run. Official functional
+gate-level tests and static timing signoff passed.
+[Replay audit and disposition](PHASE5_SDF_REPLAY.md)
 
 ## Check IDs, bug ledger, and limitations
 

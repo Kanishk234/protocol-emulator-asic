@@ -68,7 +68,7 @@
 ## 4. Phase exit checklist (all must pass)
 - [x] Mutation kill rate reported per block. All 112 curated injections detected. [Mutation report](../../reports/PHASE5_MUTATION.md)
 - [x] Tolerance envelopes produced for UART RX, I2C target, SPI target and 1-Wire. [Sweep results](../../reports/phase5_impairments.json)
-- [ ] SDF gate-level run done, or its absence explained.
+- [x] Full typical-corner SDF replay unavailable with the tested simulators. Accepted under the checklist’s documented-absence option. [Simulator audit and disposition](../../reports/PHASE5_SDF_REPLAY.md#phase-exit-disposition).
 - [x] `vplan_status.py` accounts for all 56 explicit check IDs. [Status ledger](../../reports/phase5_vplan.json)
 - [x] [Verification report](../../reports/VERIFICATION_REPORT.md) includes the measured results, scoped open checks and limits.
 - [x] [Claims ledger](../../CLAIMS.md#current-readme-claims-on-the-frozen-design) maps the README claims to evidence and scope.

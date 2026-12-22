@@ -2666,3 +2666,11 @@ the available models. A scratch representation probe still had
 2,967 errors. The physical freeze, STA and official functional
 gate-level result retain their original evidence. The full annotated
 L3 replay remains unqualified.
+
+### Close the Phase 5 timing item
+
+Accepted the Phase 5 checklist’s documented-absence option after the
+Icarus and CVC annotation audits. Checked the final exit item with
+the recorded tool and model-binding limitations. L8-SDF remains
+unverified in the verification plan. All required integration CI
+passed on main at `4717df74`; the closeout updates only documentation.

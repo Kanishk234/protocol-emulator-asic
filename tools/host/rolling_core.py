@@ -35,16 +35,20 @@ class Reader:
     snapshot() obtains coherent firmware metadata and wire error status.
     release(epoch, end) must be an idempotent cumulative firmware request,
     not an assertion that the request already committed. False means busy.
+    Optional release_probe() returns (snapshot, send) where send is a
+    release function valid only immediately, or None if busy.
     Never reuse an epoch while a Reader exists. An application may retry a
     failed read, but must not assume a failed release transfer had no effect.
     """
 
-    def __init__(self, host, snapshot, release, start_word, capacity, *, burst=8, wraps=True, word_bits=None):
+    def __init__(self, host, snapshot, release, start_word, capacity, *,
+                 burst=8, wraps=True, word_bits=None, release_probe=None):
         if capacity < 1 or capacity > 32768 or capacity & (capacity - 1):
             raise ValueError("capacity must divide 16-bit cursor space")
         if not 1 <= burst <= capacity:
             raise ValueError("invalid burst")
         self.host, self.snapshot, self.release = host, snapshot, release
+        self._release_probe = release_probe
         self.base, self.capacity, self.burst = start_word, capacity, burst
         self.wraps, self.word_bits = wraps, word_bits
         first = self._validate(snapshot())
@@ -64,7 +68,10 @@ class Reader:
         return state
 
     def _state(self):
-        state = self._validate(self.snapshot())
+        return self._check_state(self.snapshot())
+
+    def _check_state(self, state):
+        state = self._validate(state)
         if state.epoch != self.epoch:
             raise StreamFault("capture epoch changed")
         if not self.wraps and state.committed < self.last_commit:
@@ -146,36 +153,62 @@ class Reader:
     def _release_state(self, batch):
         if batch is not self.pending or batch is None:
             raise ValueError("not the outstanding batch")
-        state = self._state()
+        if self._release_probe is None:
+            state, send = self._state(), self.release
+        else:
+            raw, send = self._release_probe()
+            state = self._check_state(raw)
         if state.released == batch.end:
             self.cursor, self.pending = batch.end, None
             return state
         if state.released != self.cursor:
             raise StreamFault("unexpected concurrent release")
-        self.release(self.epoch, batch.end)
+        if send is not None:
+            send(self.epoch, batch.end)
         return None
 
 
-def open_uart_ring(host, *, arm_id, burst=16):
+def open_uart_ring(host, *, arm_id, burst=16, irq_release=False):
     """Bind to one already armed P1 firmware session (no reset/reload allowed).
 
-    This conservative adapter reads status each snapshot and confirms releases;
-    use it for correctness, not as evidence of sustained target throughput.
+    irq_release uses live IRQ status for both U0 fault and HOST_IN readiness
+    on release probes. Requires exclusive HOST_IN and no external flag clears.
+    Normal reads and post-payload validation always use the U0 flags directly.
     """
     from host.host import HM
-    from tripwire_spec import TAGS
+    from tripwire_spec import HOST_IRQ_BITS, TAGS
 
     if not 1 <= arm_id <= 0xffff:
         raise ValueError("arm_id must be the unique nonzero firmware arm ID")
 
-    def snapshot():
+    def cursors():
         # Read order avoids an old commit followed by new release; no other host
         # may send releases, and this helper confirms its own before proceeding.
         commit, released, actual = host.read(0x80a0, 3)
         if actual != arm_id:
             raise StreamFault("wrong firmware arm ID")
+        return actual, commit, released
+
+    def overrun():
         flags, = host.read(HM["unit_flags"], 1)
-        return Snapshot(actual, commit, released, bool(flags & 1))
+        return bool(flags & 1)
+
+    def snapshot():
+        return Snapshot(*cursors(), overrun())
+
+    def send_ready(epoch, cursor):
+        host.write(HM["host_in"] + TAGS["CTRL"], [cursor])
+
+    def release_probe():
+        metadata = cursors()
+        status, = host.read(HM["irq_status"], 1)
+        if type(status) is not int or not 0 <= status <= 0xffff:
+            raise StreamFault("invalid IRQ status")
+        # D-046: live U0 alert includes LATE. Disambiguate before any write.
+        alert = bool(status & (1 << HOST_IRQ_BITS["units"]))
+        ready = bool(status & (1 << HOST_IRQ_BITS["host_in"]))
+        return Snapshot(*metadata, alert and overrun()), send_ready if ready else None
 
     return Reader(host, snapshot, lambda epoch, cursor: host.push(cursor, TAGS["CTRL"]),
-                  0x8020, 128, burst=burst, wraps=False, word_bits=10)
+                  0x8020, 128, burst=burst, wraps=False, word_bits=10,
+                  release_probe=release_probe if irq_release else None)

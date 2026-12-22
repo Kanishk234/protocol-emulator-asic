@@ -43,7 +43,7 @@ In this model simulation, a pin unit receives a UART frame. One lane shares the 
 
 ## Reproduce the release
 
-### Quick RTL check
+### Compile firmware and check the model
 
 Install the tools in the [environment setup](docs/DEVELOPMENT.md#environment),
 then build and test the published source from a fresh checkout.
@@ -53,14 +53,22 @@ git clone --branch v1.0 --depth 1 https://github.com/Kanishk234/protocol-emulato
 cd protocol-emulator-asic
 scripts/setup_venv.sh
 source .venv/bin/activate
-make -C test COCOTB_TEST_FILTER='test_uart$'
+mkdir -p build
+PYTHONPATH=tools python -m tripc programs/uart.trw -o build/uart.json -r build/uart-report.md
+python -m pytest -q tools/kernels/tests/test_uart.py -k uart_rx
 ```
 
-Expect one test to pass. It loads UART firmware over host SPI and checks
-the output at three baud rates. Run `make -C test` for the full top-port
-suite, including the SPI and I²C controller tests. Use the
+The compiler writes the firmware image and a resource report. The four
+receive tests check byte data and framing status in the model. Use the
 [firmware recipes](programs/RECIPES.md) to compile a program or try the
 SPI flash and I²C memory examples in simulation.
+
+For a top-port RTL check, run
+`make -C test COCOTB_TEST_FILTER='test_uart$'`. This test loads
+firmware over host SPI and checks UART output at three baud rates.
+`make -C test` also runs the SPI and I²C controller tests.
+If a local sigrok installation returns an empty decode, see the
+[decoder setup](docs/DEVELOPMENT.md#decoder-setup).
 
 ### Full regression and ASIC evidence
 

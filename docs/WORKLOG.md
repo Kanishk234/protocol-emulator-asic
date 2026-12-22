@@ -2769,3 +2769,7 @@ Removed tracked editor and development-container settings and ignored local assi
 ## 2026-12-22 — Contributor documentation
 
 Rewrote the current handoff and contributor instructions. Linked the historical checkpoints at their original revision and reorganized the setup and script instructions around the checks contributors run. No checklist items were marked complete.
+
+## 2026-12-22 — README introduction
+
+Rewrote the front page around the problem TRIPWIRE solves and how pin timing, lanes, and multicast make it useful. Moved the UART capture below the release results and kept it as a compact example. No checklist items changed.

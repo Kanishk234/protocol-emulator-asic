@@ -1,79 +1,60 @@
 # TRIPWIRE
 
-Load one program and TRIPWIRE echoes a UART byte while sending a copy
-to the host. Load another and the same chip answers I²C reads from
-its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
-Competition using Tiny Tapeout's IHP CMOS5L flow.
+TRIPWIRE is a programmable stand-in for the device at the other end of a wire. Load firmware to make it answer I²C memory reads, respond to SPI flash commands, or echo UART traffic while a host records it. We built it for the Jane Street Protocol Emulator ASIC Competition on Tiny Tapeout’s IHP 130 nm process.
 
 [Download v1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) ·
 [View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
 [Read the datasheet](docs/info.md)
 
-![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
+## Why we built it this way
 
-In this simulation, a pin unit samples a UART frame and hands it to a
-lane. The lane publishes the result on a channel shared by the host and
-a second lane. The host can record framing errors, and the second lane
-echoes valid bytes. [Firmware](programs/uart_bridge_capture.trw) ·
-[Capture and test instructions](docs/reports/demo/README.md)
+When you’re bringing up a controller, you often need the device on the other end to respond a certain way. A memory read should return a known byte. A test should be able to reproduce an awkward transaction. Sometimes you want to watch the exchange while the response is still happening. TRIPWIRE lets you set up those behaviors in firmware on one chip.
 
-## How it works
+Timing and response are handled in different parts of the chip. A **pin unit** samples or drives a signal on a programmed schedule. It sends events or data as messages called **tokens**. A **lane** can act when its input token and output space are ready. Its short instructions are already in place when the event arrives. Longer operations, such as fetching the next memory byte, can run as routines in shared SRAM.
 
-A pin unit samples or drives the wire on a programmed schedule.
-The two programmable lanes respond to messages called tokens. Each
-lane holds twelve short instructions that can fire when their input
-and output conditions are ready. The lane doesn't fetch an instruction
-on that reaction path. Longer operations, such as fetching the next
-byte for an I²C read, run as routines in the shared 512×16 SRAM.
+A channel can deliver the same token to more than one destination. That lets a lane respond while the host collects a copy of the event. Together, those mechanisms let firmware control *when* a signal changes, *what* response follows, and *who* gets to observe it. [Walk through the architecture](docs/guides/architecture.md).
 
-The same pin units, lanes and channels handle all of the examples.
-The [architecture walkthrough](docs/guides/architecture.md) explains
-where timing, pin direction and buffering come from.
+## What you can do with it
 
-## Try it
+| Firmware | What it lets you try |
+| --- | --- |
+| [I²C memory target](programs/i2c_target_eeprom.trw) | Test a controller against known data and exercise read, write, and repeated START using volatile on-chip SRAM. |
+| [SPI flash target](programs/spi_target_flash.trw) | Serve a host-loaded byte window in response to READ and FAST_READ commands. |
+| [UART echo and capture](programs/uart_bridge_capture.trw) | Echo valid bytes while the host collects received data and framing status. |
 
-Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
-run this from the repository root with the project venv active.
+The [protocol matrix](docs/guides/protocols.md) covers other demonstrated workloads and identifies the tests and conditions for each.
 
-```sh
-mkdir -p build
-PYTHONPATH=tools python -m tripc programs/uart.trw \
-  -o build/uart.json -r build/uart-report.md
-python -m pytest -q tools/kernels/tests/test_uart.py
-make -C test COCOTB_TEST_FILTER='test_uart$'
-```
-
-Expect eight model tests and one top-port RTL test to pass. The RTL
-test loads the firmware over host SPI and checks UART output at
-three baud rates. Try the [SPI and I²C recipes](programs/RECIPES.md)
-next, or see the [full regression instructions](docs/DEVELOPMENT.md#choose-the-right-check).
-
-## What passed
+## What we delivered
 
 | Evidence | Result |
 | --- | --- |
-| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles, with 44,157 standard cells and 57.73% reported utilization. Official hardening, precheck, gate-level tests and viewer passed. [Release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md) |
-| Protocol behavior | UART TX, SPI controller and I²C controller passed the official top-port gate-level tests. The [protocol matrix](docs/guides/protocols.md) lists the broader scenarios with their exact scope. |
-| Model agreement | 100 million lockstep clocks with zero differences in the recorded campaign. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
-| FPGA build | Vivado generated the full-design Basys 3 bitstream and met the 50 MHz timing constraint. [Build receipt](docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
+| ASIC release | The 50 MHz design fits 8×4 Tiny Tapeout tiles, with 44,157 standard cells and 57.73% reported utilization. Official hardening, precheck, gate-level tests, and viewer passed. [Release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md) |
+| Protocol tests | UART TX, SPI controller, and I²C controller passed the official top-port gate-level tests. [Protocol evidence](docs/guides/protocols.md) |
+| Model and RTL comparison | The recorded campaign compared 100 million clocks with zero differences. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
+| FPGA build | Vivado produced a Basys 3 bitstream and met the 50 MHz timing constraint. [Build receipt](docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
 
-Board interoperability and silicon measurements remain open. Full
-SDF replay remains unverified, and a BITSYNC edge case affects the
-maximum stuffing count. [Verification limits](docs/guides/verification.md#limits)
+The release evidence comes from simulation, formal checks, and the physical and FPGA build flows. Board interoperability, silicon measurements, and full SDF replay remain open. A BITSYNC edge case affects the maximum stuffing count. [Verification scope and limits](docs/guides/verification.md#limits).
 
-## Where things live
+## A small demo
 
-| Folder | Contents |
-| --- | --- |
-| [src/](src), [macro/](macro) | Verilog and ASIC macro inputs |
-| [spec/](spec), [docs/design/](docs/design) | Encoding definitions and hardware contract |
-| [tools/](tools) | Compiler, simulator, host library and reference protocol peers |
-| [programs/](programs) | Firmware source and runnable examples |
-| [test/](test), [test_internal/](test_internal), [formal/](formal) | Top-port tests, internal simulations, coverage and formal checks |
-| [fpga/](fpga) | FPGA board build files |
-| [docs/](docs) | Reader guides, datasheet and release evidence |
+In this model simulation, a pin unit receives a UART frame. One lane shares the received token with the host and a second lane, which echoes the byte. You can see both the input and the echo in the capture. [Demo firmware](programs/uart_bridge_capture.trw) · [Reproduce the capture](docs/reports/demo/README.md)
 
-TRIPWIRE uses the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
-Kanishk and Krithik developed the project. See [LICENSE](LICENSE),
-[SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json)
-and [verification dependencies](test_internal/vendor/) for third-party terms.
+![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
+
+For a quick RTL check, follow the [environment setup](docs/DEVELOPMENT.md#environment) and run this from the repository root with the project venv active.
+
+```sh
+make -C test COCOTB_TEST_FILTER='test_uart$'
+```
+
+The test loads UART firmware over host SPI and checks the output at three baud rates. The [firmware recipes](programs/RECIPES.md) show how to compile programs and try more examples.
+
+## Explore the project
+
+[Documentation](docs/README.md) ·
+[Firmware examples](programs/README.md) ·
+[RTL source map](docs/guides/rtl.md) ·
+[Development and tests](docs/DEVELOPMENT.md) ·
+[FPGA build](fpga/README.md)
+
+Kanishk and Krithik developed TRIPWIRE using the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template). See [LICENSE](LICENSE), [SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json), and [verification dependencies](test_internal/vendor/) for third-party terms.

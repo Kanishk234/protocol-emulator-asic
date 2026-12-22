@@ -18,7 +18,7 @@ lanes decide how to handle each event. Contention for channel outputs
 or SRAM still matters to firmware. The verified timing bounds state
 their entry and service assumptions.
 
-[Walk through a UART byte](../HOW_IT_WORKS.md) · [Architecture contract](ARCHITECTURE.md) · [Instruction set](ISA.md)
+[Walk through a UART byte](../guides/architecture.md) · [Architecture contract](ARCHITECTURE.md) · [Instruction set](ISA.md)
 
 ## Current status and limits
 
@@ -27,8 +27,8 @@ The published v1.0 design occupies 8×4 IHP CMOS5L tiles and has a
 gate-level tests and viewer passed. Basys 3 implementation also
 met the 50 MHz internal clock constraint.
 
-The [protocol matrix](../PROTOCOL_SUPPORT.md) describes the demonstrated
-firmware and test conditions. The [verification guide](../VERIFICATION.md)
+The [protocol matrix](../guides/protocols.md) describes the demonstrated
+firmware and test conditions. The [verification guide](../guides/verification.md)
 records the limits of the SDF replay and the reproduced BITSYNC edge case.
 Board and silicon results remain open.
 

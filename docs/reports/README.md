@@ -12,7 +12,7 @@ binds the published artifacts to the exact source and official GDS run.
 | Evidence | Where to look |
 | --- | --- |
 | ASIC release and Pages match | [Release qualification](PHASE6_RELEASE_CANDIDATE.md#release-qualification) |
-| Protocol roles, rates and replay scope | [Protocol matrix](../PROTOCOL_SUPPORT.md) |
+| Protocol roles, rates and replay scope | [Protocol matrix](../guides/protocols.md) |
 | Functional and code coverage | [Coverage closure](phase4_coverage_closure.json), [line coverage](phase4_line_coverage_3b581f28.json) |
 | Scheduling and isolation | [Proof receipt](phase4_reaction_isolation_acceptance.json) |
 | Released program bounds and premises | [Combined proof receipt](phase4_l5b_combined_ci_1412f52b.json) |

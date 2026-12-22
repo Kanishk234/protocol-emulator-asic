@@ -15,7 +15,7 @@ python scripts/build_basys3.py
 The script also detects supported Windows Vivado installations under WSL.
 It writes the routed checkpoint, bitstream, timing and DRC reports under
 `build/basys3-vivado-*/`. The [release qualification](../docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result)
-records the 50 MHz result. [Board files](basys3/) contain the wrapper,
+records the 50 MHz result. [Board files](basys3) contain the wrapper,
 constraints and SRAM implementation.
 
 The published result comes from implementation tools. Board loading,

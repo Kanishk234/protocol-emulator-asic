@@ -1,50 +1,41 @@
 # TRIPWIRE
 
-TRIPWIRE is a firmware-programmable chip for emulating digital buses and
-devices. Load one program and it sends UART frames. Load another and the
-same hardware acts as an I²C memory target. We built it for the Jane Street
-Protocol Emulator ASIC Competition using the Tiny Tapeout IHP flow.
+Load one program and TRIPWIRE echoes a UART byte while sending a copy
+to the host. Load another and the same chip answers I²C reads from
+its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
+Competition using Tiny Tapeout's IHP CMOS5L flow.
 
-A pin unit handles bit timing and turns inputs into messages called tokens.
-Two programmable lanes react to those tokens. The channel fabric can deliver
-one token to several consumers, so a UART byte can go to the host for capture
-and to another lane for echo. Longer jobs, such as updating the I²C memory
-and fetching the next byte, run as routines in SRAM.
+[Download v1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) ·
+[View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
+[Read the datasheet](docs/info.md)
 
-![Simulated UART receive and echo waveforms with sigrok annotations](docs/reports/demo/uart-multicast.png)
+![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
 
-UART multicast in digital simulation. The host receives a copy of each valid
-byte, and the echo path transmits it. [Firmware and decoded captures](docs/reports/demo/README.md)
+In this simulation, a pin unit samples a UART frame and hands it to a
+lane. The lane publishes the result on a channel shared by the host and
+a second lane. The host can record framing errors, and the second lane
+echoes valid bytes. [Firmware](programs/uart_bridge_capture.trw) ·
+[Capture and test instructions](docs/reports/demo/README.md)
 
-## Release results
+## How it works
 
-| Check | Result |
-| --- | --- |
-| ASIC implementation | 50 MHz, 8×4 IHP CMOS5L tiles, 44,157 standard cells, 57.73% reported utilization. [Physical design](docs/PHYSICAL_DESIGN.md) |
-| Official Tiny Tapeout flow | Hardening, precheck, gate-level tests and viewer passed on the release commit. [GDS run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50987834801) |
-| Protocol examples | UART, SPI and I²C pass at the top-level ports. The wider matrix records the roles, tested rates and evidence for each scenario. [Protocol matrix](docs/PROTOCOL_SUPPORT.md) |
-| Verification | 100 million lockstep clocks with zero model/RTL differences across the recorded shards. 991/994 source lines exercised, with the remaining lines explained. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
-| FPGA build | Full design routed on Basys 3 at 50 MHz and produced a bitstream. [FPGA guide](fpga/README.md) |
+A pin unit samples or drives the wire on a programmed schedule.
+The two programmable lanes respond to messages called tokens. Each
+lane holds twelve short instructions that can fire when their input
+and output conditions are ready. The lane doesn't fetch an instruction
+on that reaction path. Longer operations, such as fetching the next
+byte for an I²C read, run as routines in the shared 512×16 SRAM.
 
-The [v1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0)
-contains the GDS bundle, datasheet, verification report, demo figures and
-checksums. [Open the layout viewer](https://kanishk234.github.io/protocol-emulator-asic/)
+The same pin units, lanes and channels handle all of the examples.
+The [architecture walkthrough](docs/guides/architecture.md) explains
+where timing, pin direction and buffering come from.
 
-The evidence covers digital simulation and implementation checks. Physical
-board testing and silicon measurements remain open. The full typical-corner
-SDF replay remains unverified. The BITSYNC receiver has a reproduced
-flag/abort priority bug at the maximum stuffing count. The released UART,
-SPI and I²C examples use other pin modes. [Scope and limitations](docs/VERIFICATION.md)
+## Try it
 
-## Run UART
-
-Install the [development prerequisites](docs/DEVELOPMENT.md#environment),
-then run these commands from the repository root.
+Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
+run this from the repository root with the project venv active.
 
 ```sh
-scripts/setup_venv.sh
-source .venv/bin/activate
-export PATH="$PATH:$HOME/oss-cad-suite/bin"
 mkdir -p build
 PYTHONPATH=tools python -m tripc programs/uart.trw \
   -o build/uart.json -r build/uart-report.md
@@ -52,32 +43,37 @@ python -m pytest -q tools/kernels/tests/test_uart.py
 make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
-The compiler writes an image and a resource report. Expect eight model
-tests and one top-port RTL test to pass. The RTL test loads firmware over
-host SPI and checks transmitted bytes at three baud rates. For the full
-local regression, run `scripts/check_all.sh`. The development guide describes
-the first-run downloads and disk use.
+Expect eight model tests and one top-port RTL test to pass. The RTL
+test loads the firmware over host SPI and checks UART output at
+three baud rates. Try the [SPI and I²C recipes](programs/RECIPES.md)
+next, or see the [full regression instructions](docs/DEVELOPMENT.md#choose-the-right-check).
 
-## Explore the repository
+## What passed
 
-| Area | Start here |
+| Evidence | Result |
 | --- | --- |
-| Architecture and ISA | [How TRIPWIRE works](docs/HOW_IT_WORKS.md), then the [hardware contract](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md) |
-| Compiler, simulator and host library | [Toolchain guide](docs/TOOLCHAIN.md) |
-| RTL | [Source map](docs/RTL.md) |
-| Tests, proofs and coverage | [Verification guide](docs/VERIFICATION.md) |
-| ASIC implementation and signoff | [Physical design guide](docs/PHYSICAL_DESIGN.md) |
-| FPGA | [Board builds](fpga/README.md) |
-| Firmware | [Protocol programs](programs/README.md) |
+| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles, with 44,157 standard cells and 57.73% reported utilization. Official hardening, precheck, gate-level tests and viewer passed. [Release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md) |
+| Protocol behavior | UART TX, SPI controller and I²C controller passed the official top-port gate-level tests. The [protocol matrix](docs/guides/protocols.md) lists the broader scenarios with their exact scope. |
+| Model agreement | 100 million lockstep clocks with zero differences in the recorded campaign. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
+| FPGA build | Vivado generated the full-design Basys 3 bitstream and met the 50 MHz timing constraint. [Build receipt](docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
 
-The [documentation index](docs/README.md) links to the detailed references
-and release evidence.
+Board interoperability and silicon measurements remain open. Full
+SDF replay remains unverified, and a BITSYNC edge case affects the
+maximum stuffing count. [Verification limits](docs/guides/verification.md#limits)
 
-## Credits
+## Where things live
 
-Kanishk and Krithik developed TRIPWIRE using the
-[Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
-The project uses an IHP SRAM macro and includes third-party verification
-fixtures with their own license and provenance records. See [LICENSE](LICENSE),
-[SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json) and
-[verification dependencies](test_internal/vendor/).
+| Folder | Contents |
+| --- | --- |
+| [src/](src), [macro/](macro) | Verilog and ASIC macro inputs |
+| [spec/](spec), [docs/design/](docs/design) | Generated encoding source and hardware contract |
+| [tools/](tools) | Compiler, simulator, host library and reference protocol peers |
+| [programs/](programs) | Firmware source and runnable examples |
+| [test/](test), [test_internal/](test_internal), [formal/](formal) | Top-port tests, internal simulations, coverage and formal checks |
+| [fpga/](fpga) | FPGA board build files |
+| [docs/](docs) | Reader guides, datasheet and release evidence |
+
+TRIPWIRE uses the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
+Kanishk and Krithik developed the project. See [LICENSE](LICENSE),
+[SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json)
+and [verification dependencies](test_internal/vendor/) for third-party terms.

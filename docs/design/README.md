@@ -1,6 +1,6 @@
 # Design reference
 
-Start with [How TRIPWIRE works](../HOW_IT_WORKS.md) for a walkthrough of
+Start with [How TRIPWIRE works](../guides/architecture.md) for a walkthrough of
 the chip and its data paths. The references here specify behavior and
 document the consequences for implementation.
 
@@ -12,7 +12,7 @@ document the consequences for implementation.
 | [Physical design and CI](PHYSICAL_DESIGN_AND_CI.md) | How are the ASIC constraints, SRAM and official flow configured? |
 
 The [encoding specification](../../spec/tripwire.yaml) is the input for
-generated software and RTL tables. The [verification guide](../VERIFICATION.md)
-and [physical design guide](../PHYSICAL_DESIGN.md) point to current
+generated software and RTL tables. The [verification guide](../guides/verification.md)
+and [physical design guide](../guides/physical-design.md) point to current
 release results. [Maintainer records](../MAINTAINERS.md) link to the
 phase plans and engineering history.

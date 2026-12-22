@@ -2747,3 +2747,17 @@ The UART, SPI and I2C recipes passed 8, 4 and 8 selected model tests.
 Demo regeneration passed all 14 selected tests and wrote three decoded
 figures in scratch. The repository audit passed. No implementation
 files, workflows or phase checklists changed.
+
+### Simplify the submission tree and reader guides
+
+Reverted the symlink layout on docs-reorg after review. Restored the
+ordinary source folders and grouped the public guides under
+docs/guides. Rewrote the front page around the existing UART multicast
+demo and a short runnable check. Used the evidence links, worked
+examples and directory navigation in Tempo, PEmu, the Hardcaml
+emulator and Loom as references for presentation.
+
+The README command sequence compiled UART and passed eight model tests
+and one top-port RTL test. Relative links and the repository audit
+passed. No phase boxes changed. The RTL, official workflows, main
+and the v1.0 tag were left at their existing revisions.

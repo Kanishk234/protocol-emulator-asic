@@ -1,7 +1,7 @@
 # Physical baseline and integration status
 
 The published ASIC baseline is [v1.0 qualification](reports/PHASE6_RELEASE_CANDIDATE.md)
-at `6e0462ef`. The [physical design guide](PHYSICAL_DESIGN.md) links to
+at `6e0462ef`. The [physical design guide](guides/physical-design.md) links to
 the release artifacts and implementation settings.
 
 ## Earlier integration baseline

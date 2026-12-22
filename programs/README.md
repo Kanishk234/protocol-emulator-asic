@@ -8,9 +8,9 @@ compiles and checks the UART example. The [protocol recipes](RECIPES.md)
 also give runnable SPI and I²C checks with expected results.
 
 The catalog describes firmware roles, resources and model checks. Use the
-[protocol matrix](../docs/PROTOCOL_SUPPORT.md) for RTL and routed-netlist
+[protocol matrix](../docs/guides/protocols.md) for RTL and routed-netlist
 results and the tested conditions. For syntax and loading instructions, see
-the [toolchain guide](../docs/TOOLCHAIN.md).
+the [toolchain guide](../docs/guides/toolchain.md).
 
 `analysis/i2c_memory_response.json` holds opt-in conditional lane-token response
 queries for the two memory examples at default address 0x50. It is analysis data,
@@ -76,7 +76,7 @@ PYTHONPATH=tools python -m tripc programs/i2c_target_eeprom.trw \
   -o build/i2c_target_eeprom.json -r build/i2c_target_eeprom.md
 ```
 
-See the [toolchain reference](../docs/TOOLCHAIN.md) for model execution and
+See the [toolchain reference](../docs/guides/toolchain.md) for model execution and
 host SPI loading.
 
 | Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |

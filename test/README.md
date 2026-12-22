@@ -15,7 +15,7 @@ make -C test
 Reference peers check the protocol behavior. If sigrok is installed, the
 tests also decode the saved digital waveforms. The official template jobs
 use the reference checks, and the separate routed replays require sigrok.
-The [protocol matrix](../docs/PROTOCOL_SUPPORT.md) identifies the cases and
+The [protocol matrix](../docs/guides/protocols.md) identifies the cases and
 netlist revisions for those runs.
 
 To run the suite against a hardened netlist, use the

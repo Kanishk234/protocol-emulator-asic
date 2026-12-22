@@ -68,5 +68,5 @@ write/readback, repeated START and page wrap. The
 [1 MHz ACK capture](../docs/reports/demo/i2c-ack.png) shows SDA low at
 the ninth clock. [Memory target evidence](../docs/reports/PHASE3_I2C_MEMORY.md)
 
-See the [protocol matrix](../docs/PROTOCOL_SUPPORT.md) for top-port RTL,
+See the [protocol matrix](../docs/guides/protocols.md) for top-port RTL,
 routed-netlist and other scenario evidence.

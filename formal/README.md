@@ -8,11 +8,11 @@ and native service assumptions to their source revisions.
 | Where | What to find |
 | --- | --- |
 | [SymbiYosys jobs](channel.sby) | Solver setup and tasks for component and integration properties. |
-| [props/](props/) | Property modules and helper monitors bound to the RTL. |
-| [fixtures/](fixtures/) | Retained inputs and counterexamples for specific checks. |
+| [props/](props) | Property modules and helper monitors bound to the RTL. |
+| [fixtures/](fixtures) | Retained inputs and counterexamples for specific checks. |
 | [Formal workflow](../.github/workflows/formal.yaml) | The maintained CI entry points and solver commands. |
 
-The [verification guide](../docs/VERIFICATION.md) explains how these
+The [verification guide](../docs/guides/verification.md) explains how these
 checks complement simulation. See the [reaction and isolation receipt](../docs/reports/phase4_reaction_isolation_acceptance.json)
 and [compiled firmware receipt](../docs/reports/phase4_l5b_combined_ci_1412f52b.json)
 for the accepted results. Read the assumptions before using a bound

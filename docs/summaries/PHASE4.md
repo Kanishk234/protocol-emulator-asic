@@ -1,18 +1,17 @@
 # Phase 4: verification and freeze
 
-## December 21 status
+All nine exit items passed. TRIPWIRE met the required protocol proof
+and coverage gates, including all 586 reviewed toggle directions,
+991 of 994 source lines, and 100 million model comparison clocks
+with no divergence. The remaining three source lines were explained.
 
-Five of nine exit items are complete on `ac0f660e`. They cover the CAN
-scope decision, L5b, coverage, the 100-million-clock model comparison,
-and reaction and isolation proofs. Coverage includes 58 passing functional
-CI jobs, 991 of 994 source lines exercised with the other three explained,
-and a reviewed ledger with all 586 toggle directions accounted for.
+The RTL freeze at `ac0f660e` passed official hardening, precheck,
+gate-level tests, the Pages viewer, and a routed 50 MHz Basys 3 build.
+The [freeze report](../reports/PHASE4_FREEZE_AC0F660E.md) links the final
+layout, AREA results, and release. The live viewer serves that layout.
 
-Official GDS run [50911089914](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914)
-uses the same candidate as the passing Basys 3 Vivado build. The
-[freeze status report](../reports/PHASE4_FREEZE_AC0F660E.md) tracks
-qualification, the final AREA row, the tagged release assets, and
-verification of the frozen Pages deployment.
+Phase 5 starts from this frozen design and turns the verification
+results into submission evidence and user documentation.
 
 ## Earlier verification work
 

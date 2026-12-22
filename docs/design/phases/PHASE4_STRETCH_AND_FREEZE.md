@@ -66,10 +66,10 @@
 - [x] Functional coverage goals met (every covergroup at target); line coverage ≥ 95%, gaps explained. Evidence: [58/58 functional CI jobs](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50904420272), [reviewed coverage receipt](../../reports/phase4_coverage_closure.json), [991/994 source lines](../../reports/phase4_line_coverage_3b581f28.json), and [all 586 reviewed toggle counters resolved](../../reports/phase4_combined_exact_toggle_receipt.json).
 - [x] L2 lockstep ≥ 10⁸ clocks with zero divergences. Evidence: run [47367321046](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47367321046), twenty distinct 5-million-clock seeded shards and successful aggregate; [source-bound receipt](../../reports/phase4_lockstep_100m.json), independently revalidated against downloaded XML/logs and current campaign inputs.
 - [x] F-SCHED-3 and F-ISO-1 completed under approved D-199/D-200 premises. Evidence: formal [47422478258](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47422478258), reaction 16-step BMC plus unbounded PDR for both polarities/all 12 positions; native lane isolation unbounded induction and 16-step invariant-assisted BMC, native fabric/rotation checks and shared-path counterexamples. [Reviewed receipt](../../reports/phase4_reaction_isolation_acceptance.json) binds sources, logs and witnesses.
-- [ ] **Freeze commit:** `test`, `docs`, `gds` (gds, precheck, gl_test, viewer), `lint`, `unit` and `formal` all green on the same commit, and the Basys 3 build (D-022) passes on it. The template's iCE40 `fpga` workflow is informational only.
-- [ ] `gds` on the freeze commit completed within the 6 h limit; final AREA row recorded.
-- [ ] Tag `freeze-rtl` pushed; gds artefacts attached to a release.
-- [ ] GitHub Pages shows the frozen design.
+- [x] **Freeze commit:** `ac0f660e` passed all required same-commit jobs and the routed Basys 3 build. [Freeze evidence](../../reports/PHASE4_FREEZE_AC0F660E.md).
+- [x] The freeze `gds` job passed in 2 h 45 min 46 s. [Final AREA row](../../reports/AREA.md).
+- [x] [`freeze-rtl` release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/freeze-rtl) points to `ac0f660e` and includes its official submission archive.
+- [x] GitHub Pages serves the frozen GDS and OAS byte for byte. [Artifact receipt](../../reports/phase4_freeze_official_ac0f660e.json).
 
 ## 5. Risks in this phase
 | Risk | Response |

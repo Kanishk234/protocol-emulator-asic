@@ -2562,3 +2562,13 @@ passed on the same revision. At 50 MHz it met +2.791 ns setup and
 violations, and produced a bitstream. The [freeze report](reports/PHASE4_FREEZE_AC0F660E.md)
 links the checked files and run identities. The official GDS run and
 remaining same-commit CI are pending. No further boxes were ticked.
+
+### Close the Phase 4 freeze
+
+Official run 50911089914 passed all four jobs on `ac0f660e`. Hardening
+took 2 h 45 min 46 s. The final AREA entry records zero global-routing
+overflow and zero routing DRC, LVS and antenna violations. All same-commit
+CI and the Basys 3 build passed. Published `freeze-rtl` on that commit
+with the exact submission ZIP, and checked both published Pages layouts
+against it. Ticked the four remaining Phase 4 exit items with evidence.
+Next is Phase 5 evidence and documentation.

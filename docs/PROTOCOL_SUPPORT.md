@@ -1,20 +1,26 @@
-# Protocol verification evidence
+# Protocol evidence
 
-The current official main netlist from GDS run
-[47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170)
-passes the 22-case protocol suite in
-[47269784566](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784566)
-and 28 additional showcase cases in
-[47269784558](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47269784558).
-Both require independent sigrok decoding, exact input identities and zero
-selected failures/skips. [Protocol receipt](reports/phase3_main_protocol_replay_47269784566.json),
-[showcase receipt](reports/phase3_main_showcase_replay_47269784558.json).
+The same TRIPWIRE design runs each example by loading a different
+firmware image. Start with the required protocols below. The linked
+reports describe the conditions, checker and exact revision for each
+result. [Firmware catalog](../programs/README.md)
 
-These are selected digital simulations, not a claim of complete support for
-every variant, mode, rate or recovery sequence. The official top-port GL smoke
-suite separately passes three cases. Routed functional replays have no SDF
-annotation; [extracted STA](BASELINE.md) supplies internal timing evidence.
-No measured silicon, board, USB or Ethernet hardware support is claimed.
+| Protocol | Demonstrated behavior | Evidence |
+| --- | --- | --- |
+| UART | 8N1 transmission at 9600, 115200 and 1 Mbaud in the release top-port test. Separate cases check reception and framing errors. | [Release tests](reports/PHASE6_RELEASE_CANDIDATE.md), [UART multicast](reports/PHASE3_UART_MULTICAST.md) |
+| SPI | Controller and target transfers. The later firmware matrix adds controller modes 0–3 and 8- and 16-bit words. | [Firmware matrix](reports/PHASE4_FIRMWARE_MATRIX.md), [SPI flash target](reports/PHASE3_SPI_MEMORY.md) |
+| I²C | Controller transactions and target operation. SRAM-backed target cases cover read/write, repeated START and selected recovery scenarios. | [Memory target](reports/PHASE3_I2C_MEMORY.md), [guarded target](reports/PHASE3_I2C_GUARD.md), [program proofs](reports/phase4_l5b_combined_ci_1412f52b.json) |
+
+The [v1.0 ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50987834801)
+passed the three official top-port gate-level tests. The extended
+22-case and 28-case replays below ran on the earlier netlist identified
+by [GDS 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170).
+Their receipts retain the tested revision, inputs and decoder checks.
+[Protocol replay receipt](reports/phase3_main_protocol_replay_47269784566.json) ·
+[Showcase replay receipt](reports/phase3_main_showcase_replay_47269784558.json)
+
+These are digital simulation results for named scenarios. See the
+[verification limits](VERIFICATION.md#limits) for SDF, BITSYNC and hardware scope.
 
 ## The 22 routed protocol cases
 

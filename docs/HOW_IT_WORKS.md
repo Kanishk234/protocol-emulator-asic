@@ -1,13 +1,13 @@
 # How TRIPWIRE works
 
-TRIPWIRE is a chip whose firmware controls how it responds to digital signals.
-The same hardware can act as a serial transmitter, a bus controller or a small
-emulated device by loading a different program.
+When TRIPWIRE receives a UART byte, a pin unit can hand that byte to a
+lane. The lane can forward it, respond to it, or pass it to the host
+over SPI. Load a different firmware program and the same chip can talk
+to a flash device or respond to an I²C controller.
 
-It has two decision engines called **lanes**, four **pin units** that handle
-signal timing, a **channel fabric** that carries messages between them, and
-512 words of 16-bit SRAM for routines and data. The qualified design runs at
-50 MHz, one internal clock every 20 ns, in 8×4 Tiny Tapeout CMOS5L tiles.
+The hardware has two lanes, four pin units, a channel fabric, and
+512 words of 16-bit SRAM for routines and data. The qualified design
+runs at 50 MHz in 8×4 Tiny Tapeout CMOS5L tiles.
 
 ## The parts
 
@@ -39,6 +39,19 @@ hardware block.
 Receiving an entire byte takes the time required by that UART framing and baud
 rate. Processing a received token and transmitting the reply add their own
 latencies. These are separate quantities.
+
+In the UART multicast example, the receive lane publishes a token to a
+channel shared by the host and the echo lane. The host sees both valid
+bytes and framing errors. The echo lane only forwards valid bytes.
+
+```mermaid
+flowchart LR
+    RX["RX pin unit"] --> C["Receive lane"]
+    C --> F["Multicast channel"]
+    F --> HOST["Host output"]
+    F --> E["Echo lane"]
+    E --> TX["TX pin unit"]
+```
 
 ## How a lane chooses work
 
@@ -87,11 +100,10 @@ components required by each bus, such as I2C pull-ups or suitable transceivers.
 
 ## What has actually been checked?
 
-The full design passes the official main GDS flow, precheck and gate-level
-smoke tests. Larger routed suites pass 22 protocol cases and 28 showcase cases.
-The [baseline](BASELINE.md) gives exact runs, timing, artifact identities and
-SRAM signoff policy; the [protocol matrix](PROTOCOL_SUPPORT.md) gives the
-scenario limits.
+The [v1.0 release](reports/PHASE6_RELEASE_CANDIDATE.md) passed the official
+GDS flow, precheck and gate-level tests. The [protocol matrix](PROTOCOL_SUPPORT.md)
+identifies which scenarios were exercised on the release and in earlier
+extended replays.
 
 These results are simulations and physical-design checks. We have no measured
 TRIPWIRE silicon or board results. Internal 20 ns clocks are not a claim about

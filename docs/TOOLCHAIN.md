@@ -1,7 +1,10 @@
 # TRIPWIRE toolchain
 
-Use the [project venv](DEVELOPMENT.md#environment) and set `PYTHONPATH=tools`
-when invoking these commands from the repository root.
+The compiler turns a `.trw` program into an image that the model
+and the host loader can use. The image holds pin settings, channel
+bindings, lane instructions, and any routine or SRAM data. Start
+with the [development setup](DEVELOPMENT.md#environment), then run
+these commands from the repository root with the venv active.
 
 ## Compiler
 
@@ -29,6 +32,16 @@ drive external values each clock, step the chip, and inspect the outputs
 and host tokens. The [simulator guide](../tools/tripsim/README.md) includes
 examples and describes the lockstep tools.
 
+To see the model checked against an independent UART decoder, run:
+
+```sh
+python -m pytest -q tools/kernels/tests/test_uart.py
+```
+
+The suite checks transmission, framing-error handling, and an all-byte
+loopback. With sigrok installed, the transmit cases also decode their
+saved waveforms.
+
 ## Host SPI API
 
 `host.load_sequence(image)` produces address and word lists in hardware
@@ -43,9 +56,10 @@ Use the host busy and availability bits when exchanging tokens. See the
 [host register map](design/ARCHITECTURE.md) and the
 [host library](../tools/host/host.py) for the address map and load rules.
 
-Given an SPI transfer callback and a compiled UART image, a board host
-can invoke the library as follows. Check the board wiring before
-enabling the lane.
+The example below assumes your board adapter supplies `xfer`, a function
+that sends one SPI transaction and returns the received bytes. Check
+wiring, arrange an idle-high RX input, and connect TX to RX if you want
+to receive the byte you send.
 
 ```python
 import json

@@ -1,7 +1,10 @@
 # TRIPWIRE verification report
 
-Phase 5 working report for the frozen RTL at `ac0f660e`. Each result
-below retains the scope of its source-bound receipt.
+The released design uses the RTL frozen at `ac0f660e`. We checked
+firmware behavior at the chip pins and compared model and RTL across
+100 million clock steps. The [v1.0 qualification record](PHASE6_RELEASE_CANDIDATE.md)
+covers the exact released commit, final GDS run and clean-clone checks.
+Each result below links to the source revision and scope it covers.
 
 ## Methods and independence
 

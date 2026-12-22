@@ -5,20 +5,24 @@ investigations; an old report's "next step" is not the project's current status.
 
 ## Current qualification
 
-| Question | Evidence |
-|---|---|
-| What hardware is qualified? | [Baseline](../BASELINE.md), [active input manifest](phase3_integrated_physical_manifest.json) |
-| Did the official main flow pass? | [Main GDS receipt](phase3_main_official_green_47246278170.json), run 47246278170 |
-| What is the extracted functional timing reserve? | [Read-only audit](phase3_main_functional_timing_47268837447.json), run 47268837447 |
-| Which routed protocol cases passed? | [22-case receipt](phase3_main_protocol_replay_47269784566.json), [readable support matrix](../PROTOCOL_SUPPORT.md) |
-| Did the additional showcases pass? | [28-case receipt](phase3_main_showcase_replay_47269784558.json) |
-| What formal properties passed, and under what assumptions? | [Acceptance receipt](phase3_main_formal_acceptance.json), [claims table](../CLAIMS.md#phase-3-formal-gate-audit) |
-| Does the full FPGA build meet its internal clock? | [Basys 3 receipt](phase3_final_basys3_result.json), [build scope](PHASE3_BASYS3_PREFLIGHT.md) |
-| Did RTL and the independent model agree? | [Million-clock refresh](phase3_final_l2_result.json) |
+Start with the [verification report](VERIFICATION_REPORT.md) for the accepted
+results and their scope. The [v1.0 release receipt](PHASE6_RELEASE_CANDIDATE.md)
+binds the published artifacts to the exact source and official GDS run.
 
-Machine-readable receipts record hashes, counts and run identities. Explanatory
-reports supply the premises, negative controls and limits. Neither a green
-workflow badge nor a single favorable timing number describes the full scope.
+| Evidence | Where to look |
+| --- | --- |
+| ASIC release and Pages match | [Release qualification](PHASE6_RELEASE_CANDIDATE.md#release-qualification) |
+| Protocol roles, rates and replay scope | [Protocol matrix](../PROTOCOL_SUPPORT.md) |
+| Functional and code coverage | [Coverage closure](phase4_coverage_closure.json), [line coverage](phase4_line_coverage_3b581f28.json) |
+| Scheduling and isolation | [Proof receipt](phase4_reaction_isolation_acceptance.json) |
+| Released program bounds and premises | [Combined proof receipt](phase4_l5b_combined_ci_1412f52b.json) |
+| Fault detection and model tolerance | [Mutation campaign](PHASE5_MUTATION.md), [measured tolerance points](phase5_impairments.json) |
+| Basys 3 build and route | [Release FPGA evidence](PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
+| Timing replay limits | [SDF investigation and disposition](PHASE5_SDF_REPLAY.md) |
+| Firmware and waveforms | [Demo index](demo/README.md) |
+
+The supporting reports below include earlier experiments and qualification
+runs. Check the revision and conditions in each record when citing its results.
 
 ## Firmware and verification reports
 

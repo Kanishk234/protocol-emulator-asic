@@ -5,10 +5,20 @@ and Python 3.11 or later. No board is needed for simulation or ASIC hardening.
 
 ## Environment
 
-Install Git, Make, Python with venv support, Icarus Verilog and sigrok-cli.
-Verilator and Yosys are also required for the complete local checks. The
-Verilator cocotb path needs version 5.036 or newer; our unit workflow pins an
-OSS CAD Suite release. Our CI definitions record the tools used for each run.
+On Ubuntu WSL, install the system tools using an account with sudo access.
+
+```sh
+sudo apt update
+sudo apt install git make python3 python3-venv iverilog sigrok-cli
+```
+
+If your environment cannot install system packages, arrange for those
+tools to be available before running the checks.
+Install Verilator and Yosys for the complete local checks. Our
+[unit workflow](../.github/workflows/unit.yaml) uses the
+[2026-06-29 OSS CAD Suite release](https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-06-29).
+Extract the Linux bundle under `$HOME` to use the commands below.
+The Verilator cocotb path needs version 5.036 or newer.
 
 ```sh
 scripts/setup_venv.sh
@@ -54,7 +64,12 @@ an actual board still needs a transport that sends those accesses over SPI.
 | Local lint, synthesis sanity and complete simulation checks | `scripts/check_all.sh` |
 | Qualified inputs, links, source lists and official workflow checks | `python scripts/ci/repo_audit.py` |
 
-The complete checks include slow simulations and can take a long time.
+The first full run needs network access to fetch PDK library data and
+checksum-pinned protocol captures. Budget an hour or more and free
+disk space for simulation artifacts. One independent run took about
+59 minutes and wrote a 12 GB chip-level waveform. Check the final
+`check_all: PASS` line to confirm the full run completed.
+[Fresh-clone evidence](reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
 The internal Makefile defaults to Icarus. `SIM=verilator` selects Verilator;
 cocotb 2 needs a sufficiently recent version, as pinned in our unit workflow.
 Do not treat a selected test run as a full regression.

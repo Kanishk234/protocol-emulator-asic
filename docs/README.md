@@ -1,46 +1,21 @@
-# Documentation guide
+# TRIPWIRE documentation
 
-Read [How TRIPWIRE works](HOW_IT_WORKS.md) for the design, then choose the path
-that matches what you want to do. Phase 3 is complete; Phase 4 verification and
-freeze are in progress. The [phase summary](summaries/PHASE3.md) records the outcome.
+[How TRIPWIRE works](HOW_IT_WORKS.md) follows a UART byte through the chip.
+The [development guide](DEVELOPMENT.md) takes you from a fresh clone to a
+compiled program and a passing simulation.
 
-## Start here
+| Area | What you'll find |
+| --- | --- |
+| [Architecture](HOW_IT_WORKS.md) | Pin units, lanes, token delivery and SRAM. The [architecture contract](design/ARCHITECTURE.md) and [ISA](design/ISA.md) define behavior in detail. |
+| [Toolchain](TOOLCHAIN.md) | Compile firmware, run the independent model and load images through the host SPI interface. |
+| [RTL](RTL.md) | The top module and the source files that implement each block. |
+| [Verification](VERIFICATION.md) | How the tests, proofs and coverage fit together, with links to the accepted results and known limits. |
+| [Physical design](PHYSICAL_DESIGN.md) | ASIC inputs, SRAM integration, layout and signoff for the release. |
+| [FPGA](../fpga/README.md) | Basys 3 build instructions and the scope of the FPGA evidence. |
+| [Protocols](PROTOCOL_SUPPORT.md) | Tested roles, rates and cases. The [firmware catalog](../programs/README.md) links to source programs. |
 
-| You want to… | Read |
-|---|---|
-| Understand the chip | [Plain-language introduction](HOW_IT_WORKS.md), [project overview](design/OVERVIEW_TRIPWIRE.md) |
-| Compile firmware or run tests | [Development guide](DEVELOPMENT.md), [firmware examples](../programs/README.md) |
-| See what passed and what did not | [Qualified baseline](BASELINE.md), [protocol scenarios](PROTOCOL_SUPPORT.md), [evidence index](reports/README.md) |
-| Review the hardware contract | [Architecture](design/ARCHITECTURE.md), [ISA](design/ISA.md), [encoding source](../spec/tripwire.yaml) |
-| Understand verification | [Verification plan and check IDs](design/VERIFICATION.md), [claims and limits](CLAIMS.md) |
-| Build the physical design or FPGA | [Physical flow and CI](design/PHYSICAL_DESIGN_AND_CI.md), [script map](../scripts/README.md) |
-| Find the next work | [Phase 4 checklist](design/phases/PHASE4_STRETCH_AND_FREEZE.md) |
+The [datasheet](info.md) covers pins and host connections. The
+[v1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0)
+provides the published PDF, physical artifacts and demos.
 
-## Which document is authoritative?
-
-- **Architecture and ISA:** the hardware contract. RTL and the independent model
-  must follow it. `spec/tripwire.yaml` is the encoding source.
-- **Phase checklists:** acceptance requirements. A plan is not proof that a task
-  happened. [Summaries](summaries/README.md) explain completed outcomes.
-- **Baseline, claims and receipts:** accepted results, exact inputs and limits.
-  Follow the current [evidence index](reports/README.md) before older reports.
-- **Decisions and bugs:** [DECISIONS.md](DECISIONS.md) records choices and
-  approvals; [BUGS.md](BUGS.md) records failures and their checks.
-- **Worklog:** [WORKLOG.md](WORKLOG.md) is chronological session history. Old
-  pending tasks and failed experiments are not current project status.
-
-Older reports retain earlier resource counts, candidate failures and estimates.
-Those are useful history, but do not override the contract or current baseline.
-The [archive guide](archive/README.md) locates retired experiments without
-mixing them into build instructions.
-
-## Current evidence in one place
-
-Official main GDS 47246278170 passes all four jobs. Read-only audit 47268837447
-measures +0.359268 ns slow functional setup reserve and +0.146527 ns fast hold.
-Protocol replay 47269784566 passes 22 cases; showcase replay 47269784558 passes
-28. The [baseline](BASELINE.md) explains the ordinary latch-limited setup result,
-SRAM exceptions and absence of silicon measurements.
-
-For a quick datasheet and pin connection guide, use [docs/info.md](info.md).
-It is also the page built by the official documentation workflow.
+For project records, see the [maintainer index](MAINTAINERS.md).

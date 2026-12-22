@@ -1,17 +1,14 @@
 ## How it works
 
-TRIPWIRE is a firmware-programmable protocol emulator. Two lanes execute
-triggered instructions and longer SRAM routines. Four timed pin units drive
-and sample signals; a multicast channel fabric connects the blocks. U0 adds
-PULSE, carrier and BITSYNC features. Programs and configuration load through an
-SPI host port. The same general hardware implements the demonstrated protocols
-by changing firmware.
+TRIPWIRE emulates digital devices by loading firmware. Two lanes react to
+events and run longer routines in SRAM. Four pin units handle sampling and
+output timing, and a channel fabric can deliver one message to multiple
+consumers. A host loads the program and configuration over SPI.
 
-The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz internal
-clock. Freeze run 50911089914 passed hardening, precheck, gate-level smoke
-tests and the layout viewer. The project has no fabricated-chip or FPGA
-board measurements. The wider protocol evidence covers named simulated
-scenarios.
+The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz
+internal clock. The v1.0 ASIC build passed hardening, precheck, top-port
+gate-level tests and the layout viewer. Protocol results come from
+digital simulation. Board and silicon measurements remain open.
 
 ## How to test
 
@@ -21,14 +18,14 @@ scenarios.
    `uo[3]`. `uo[6]` is IRQ. Firmware assigns the other 19 digital pads through
    owner registers.
 3. While the lanes are halted, load the compiled firmware, SRAM data, pin
-   configuration and channel bindings; then start the selected lanes. Reload
+   configuration and channel bindings. Then start the selected lanes. Reload
    after power loss or design deselection. Shared SRAM/config writes require
    all lanes halted.
 4. Connect protocol pins according to the chosen program. The required components
    and signal roles depend on that program.
 
 The repository's development guide explains how to compile examples and run the
-simulations. The host library constructs load sequences; a board host supplies
+simulations. The host library constructs load sequences. A board host supplies
 SPI transport. The `test/` directory checks UART TX, SPI controller and I2C
 controller through top-level ports in both RTL and official gate-level jobs.
 The wider suite and exact scope are listed in `docs/PROTOCOL_SUPPORT.md`.

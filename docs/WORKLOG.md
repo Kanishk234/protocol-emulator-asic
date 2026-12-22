@@ -2721,3 +2721,17 @@ The published README and release inputs were left untouched.
 Prepared the Phase 6 recording commit for main. The handoff now points
 to the public v1.0 release and outstanding submission items. The
 published tag and release artifacts stay on the qualified commit.
+
+### Reorganize the public documentation
+
+Started the reader-facing rewrite on the local `docs-reorg` branch
+from `412ed0dd`. Used the supplied writing guide for the README,
+UART quickstart, lifecycle navigation, datasheet and evidence pages.
+Added a maintainer index for phase plans and historical records.
+Kept RTL documentation under docs because the official GDS workflow
+triggers on src changes. No phase boxes were changed.
+
+The repository audit passed. The new quickstart compiled UART and
+passed eight model tests and one top-port RTL test with zero skips.
+The Tiny Tapeout checker passed and the edited datasheet rendered
+as a two-page PDF in scratch.

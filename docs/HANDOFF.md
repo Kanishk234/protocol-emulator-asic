@@ -1,4 +1,20 @@
-# TRIPWIRE handoff — December 10, 2026
+# TRIPWIRE handoff — December 21, 2026
+
+## Current status
+
+Phase 4 is complete with all nine exit items checked on main. The
+[`freeze-rtl` release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/freeze-rtl)
+points to `ac0f660e` and contains the verified official submission archive.
+All required same-commit CI and the Basys 3 build passed. The final
+[AREA row](reports/AREA.md) and [archive and Pages receipt](reports/phase4_freeze_official_ac0f660e.json)
+record the signoff and verify that Pages serves the frozen layout.
+
+Continue with [Phase 5 evidence and documentation](design/phases/PHASE5_EVIDENCE_AND_DOCS.md).
+
+## Historical checkpoints
+
+The sections below record earlier results and open items as they stood at
+each checkpoint.
 
 ## December 21 coverage closure
 
@@ -47,7 +63,7 @@ on the model, both RTL simulators and the exact official netlist. See the
 [matrix audit](reports/PHASE4_PROTOCOL_MATRIX_AUDIT.md#spi-flash-rate-diagnostic)
 for the failure boundary and the remaining scope.
 
-## Current physical checkpoint (latest)
+## December 10 physical checkpoint
 
 Official GDS run [48423713607](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/48423713607)
 completed successfully on `main` at `63ccf2af`. Its GDS, precheck,
@@ -77,7 +93,7 @@ warnings remain documented; official KLayout, LVS and power-grid checks pass.
 The timing audit and evidence writer were published in `0be62247` and
 `87cf9ec3`; no RTL or physical inputs changed in those commits.
 
-## Current Phase 4 status
+## Earlier Phase 4 status
 
 The Phase 4 exit checklist is **3/9 complete**. Item-by-item status:
 

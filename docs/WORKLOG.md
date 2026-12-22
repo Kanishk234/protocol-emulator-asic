@@ -2572,3 +2572,8 @@ CI and the Basys 3 build passed. Published `freeze-rtl` on that commit
 with the exact submission ZIP, and checked both published Pages layouts
 against it. Ticked the four remaining Phase 4 exit items with evidence.
 Next is Phase 5 evidence and documentation.
+
+Verified the published Phase 4 closeout on main and the released freeze
+tag. Updated the handoff to lead with Phase 4 completion and the Phase 5
+entry point. Historical checkpoints remain available. No gate or hardware
+input changed.

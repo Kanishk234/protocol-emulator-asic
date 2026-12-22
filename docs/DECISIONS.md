@@ -2372,3 +2372,41 @@ See [candidate contract](reports/P6_LINKED_RX_EVENT_TX_FENCE.md).
 and a lost-delimiter mutation. The experiment adds two state bits on the
 selected pin, no ISA/image or pin-map change. No physical timing, production
 enablement, or signoff gate is implied.
+
+
+## Experimental compound v1 host-read candidate (December 22, 2026)
+
+**General need:** strip one serial transaction's framing overhead from
+the host's repeated ordered observation of firmware metadata and live
+unit fault/readiness flags. This applies to ring buffers and other
+firmware profiles with a publication contract. There is no UART-specific
+RTL or new physical pin.
+
+**Provisional decision:** retain the original host interface and add an
+explicitly selected read-only alias (0x9000–0x91ff) of each aligned
+three-word SRAM group with live status in the fourth position. The
+fixed v1 footer signature permits fail-closed capability detection.
+Unimplemented alias versions are refused by the opt-in SDK. Firmware
+and host ownership contracts determine coherence of the sequential
+observation; there is no instantaneous multiword latch. The P1 adapter
+uses its existing metadata triple at SRAM offset 160. It checks direct
+overrun and the expected arm, gates a release request on fresh readiness,
+confirms the release with the actual cumulative cursor, and performs a
+new compound read after every payload. No production SDK default changes.
+
+**Expected serial cost:** at the existing clk/8 host SCK rate, four
+words in one 12-byte transfer cost 785 modeled clocks, compared with
+1,058 for three SRAM words and one status word in two transfers. The
+273-clock difference is transaction-local and does not quantify p99.
+There is no extra sequential storage or SRAM port. Mapped area, timing
+and current-source physical qualification remain open.
+
+**Evidence:** two-cycle Yosys SAT at the host SPI word-bus cutpoints
+checks alias and ordinary SRAM read decode, direct status, ignored
+alias writes, host-slot gating and read address latch. Both four- and
+six-unit cases pass; inverted-ready and footer-SRAM-access mutants fail.
+Native Icarus tests exercise real SPI including mid-burst fault and
+readiness changes, unknown version detection and SDK release faults.
+The latency matrix and wider qualification determine whether to retain
+the experimental candidate. This decision changes no physical signoff
+gate or claim.

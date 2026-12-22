@@ -2453,3 +2453,21 @@ and the normal selectors pass 72/72 full and 60/60 lean per simulator.
 [Evidence and commands](reports/BITSYNC_FLAG_PRIORITY.md). No phase gate
 ticked, no remote change, and no physical timing claim. Next: replay the
 combined data-loss profiles, then measure their bounded service performance.
+
+## 2026-12-22: Local L1–L5 latency review
+
+Verified published 2463c6b and isolated experimental host options locally.
+The detailed fixed-48 baseline matched both simulators (534.36 µs p99,
+541.82 µs max). Shared confirmation plus IRQ readiness reached 503.28 µs
+p99, leaving nine words of headroom; this misses the frozen 15% target.
+The +23 expected-loss controls fail for IRQ/both due to an earlier
+confirmed release; the separate +25 and +70 controls report loss.
+Age eligibility improved sparse and short-burst delivery, with sustained
+fixed48 unchanged; no production policy default was changed. Active SPI
+contention and SRAM rotation measurements did not justify RTL or
+firmware changes. Formal and host/model checks are scoped; the pinned
+source mismatch and decoder-dependent regression coverage remain open.
+See [execution report](reports/LATENCY_EXECUTION_20261222.md) and
+[manifest](reports/LATENCY_EVIDENCE.json). No phase exit was ticked.
+Next: review local candidates, complete independent decoding on a
+supported toolchain, and qualify any future metadata protocol change.

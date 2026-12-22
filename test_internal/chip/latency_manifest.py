@@ -121,7 +121,7 @@ def main():
                     audit_mismatch=json.loads((root/"proof/mismatch.json").read_text()),
                     digital=json.loads((root/"digital/verified.json").read_text()))
     args.out.mkdir(parents=True,exist_ok=True)
-    (args.out/"LATENCY_EVIDENCE.json").write_text(json.dumps(manifest, indent=2)+"\n",encoding="utf-8")
+    (args.out/"LATENCY_EVIDENCE.json").write_bytes((json.dumps(manifest, indent=2)+"\n").encode("utf-8"))
     fields = ["run","offered","accepted","committed","returned","released","rejects",
               "p50","p95","p99","worst","bps","peak","free","transactions","clocks_per_byte",
               "tx_per_byte","commit_max","metadata_clocks","payload_clocks","physical_payload",

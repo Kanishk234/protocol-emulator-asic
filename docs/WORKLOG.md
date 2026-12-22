@@ -2772,4 +2772,4 @@ Rewrote the current handoff and contributor instructions. Linked the historical 
 
 ## 2026-12-22 — README introduction
 
-Rewrote the front page around the problem TRIPWIRE solves and how pin timing, lanes, and multicast make it useful. Moved the UART capture below the release results and kept it as a compact example. No checklist items changed.
+Rewrote the front page around the problem TRIPWIRE solves and how pin timing, lanes, and multicast make it useful. Moved the UART capture below the release results and kept it as a compact example. Added a pinned release checkout and commands for the quick RTL test, full regression, and gate-level replay. No checklist items changed.

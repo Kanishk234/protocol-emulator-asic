@@ -41,13 +41,39 @@ In this model simulation, a pin unit receives a UART frame. One lane shares the 
 
 ![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
 
-For a quick RTL check, follow the [environment setup](docs/DEVELOPMENT.md#environment) and run this from the repository root with the project venv active.
+## Reproduce the release
+
+### Quick RTL check
+
+Install the tools in the [environment setup](docs/DEVELOPMENT.md#environment),
+then build and test the published source from a fresh checkout.
 
 ```sh
+git clone --branch v1.0 --depth 1 https://github.com/Kanishk234/protocol-emulator-asic.git
+cd protocol-emulator-asic
+scripts/setup_venv.sh
+source .venv/bin/activate
 make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
-The test loads UART firmware over host SPI and checks the output at three baud rates. The [firmware recipes](programs/RECIPES.md) show how to compile programs and try more examples.
+Expect one test to pass. It loads UART firmware over host SPI and checks
+the output at three baud rates. Run `make -C test` for the full top-port
+suite, including the SPI and I²C controller tests. Use the
+[firmware recipes](programs/RECIPES.md) to compile a program or try the
+SPI flash and I²C memory examples in simulation.
+
+### Full regression and ASIC evidence
+
+With the full tool setup and venv active, run `scripts/check_all.sh`.
+A successful run ends with `check_all: PASS`. The first run downloads
+PDK libraries and protocol captures. One independent run took about
+59 minutes and produced a 12 GB waveform.
+[Independent reproduction](docs/reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
+
+To exercise the released hardware netlist, download the release artifacts
+and use the [gate-level replay instructions](docs/DEVELOPMENT.md#gate-level-simulation)
+with their pinned PDK. The [release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md)
+identifies the official hardening run and the artifacts used for signoff.
 
 ## Explore the project
 

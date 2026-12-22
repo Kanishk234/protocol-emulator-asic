@@ -9,7 +9,7 @@ from pathlib import Path
 import shutil
 import sys
 
-from formal_channels import ROOT, run, sha
+from formal_channels import ROOT, run, sha, DEPTH1_LOAD, corrupt_depth1_token, replace_unique
 from formal_i2c_prefix_composition import configuration, replace_once
 
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -36,6 +36,8 @@ def prepare(folder):
     for name in RTL:
         shutil.copyfile(ROOT / 'src' / name, folder / name)
     text = (ROOT / 'formal/props/i2c_wire_rx.sv').read_text()
+    if text.count('trw_chan_prod producer(') != 1:
+        raise ValueError('Review changed wire-RX producer proof instance')
     (folder / 'service.sv').write_text(text.replace('@CFG@', f"352'h{cfg:088x}"))
     config = configuration('i2c_wire_rx', RTL, [], 190)
     read = 'read -formal -sv -I. ' + ' '.join(RTL) + ' service.sv'
@@ -46,19 +48,39 @@ def prepare(folder):
     return image['pin_regs']['U0']
 
 
+def inject_publication_fault(path):
+    """Corrupt only the default, instantiated producer load arm."""
+    text = path.read_text()
+    path.write_text(replace_unique(text, DEPTH1_LOAD, corrupt_depth1_token, 'corrupt_publication'))
+
+
+def prove_wire_rx(folder, out):
+    # Wall-clock budget only. Retain the original unbounded PDR configuration
+    # and all cover/mutation obligations; timeout is not a successful proof.
+    from formal_task_runtime import run_task
+    return {
+        'safety': run_task('proof.sby', folder, 'safety', out / 'safety',
+                           'PASS', 'abc pdr', timeout_seconds=1200),
+        'reachable': run('proof.sby', folder, 'reachable', out / 'reachable',
+                         'PASS', 'smtbmc z3'),
+    }
+
+
 def main():
     out = ROOT / 'build/formal_i2c_wire_rx'
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'result.json').unlink(missing_ok=True)
     inputs = ['src/' + n for n in RTL] + ['src/trw_chip.v', 'programs/i2c_target_eeprom_guard.trw',
         'formal/props/i2c_wire_rx.sv', 'scripts/formal_i2c_wire_rx.py',
         'scripts/formal_channels.py', 'scripts/formal_i2c_prefix_composition.py',
+        'scripts/formal_task_runtime.py',
         'tools/tripwire_spec.py', 'spec/tripwire.yaml']
     for package in ['tripc', 'tripsim']:
         inputs += sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'tools' / package).rglob('*.py'))
     before = {p: sha(ROOT / p) for p in inputs}
     folder = out / 'native'
     registers = prepare(folder)
-    proofs = {task: run('proof.sby', folder, task, out / task, 'PASS', engine)
-              for task, engine in [('safety', 'abc pdr'), ('reachable', 'smtbmc z3')]}
+    proofs = prove_wire_rx(folder, out)
     controls = {}
     mutations = {
         'wrong_order': ('trw_pin_rx.v', 'if (order)\n', 'if (!order)\n'),
@@ -69,7 +91,10 @@ def main():
         fault = out / (name + '-source')
         prepare(fault)
         path = fault / source
-        path.write_text(replace_once(path.read_text(), old, new))
+        if name == 'corrupt_publication':
+            inject_publication_fault(path)
+        else:
+            path.write_text(replace_once(path.read_text(), old, new))
         config = (fault / 'proof.sby').read_text().replace('proof: mode prove',
             'proof: mode bmc\nproof: depth 190').replace('proof: abc pdr', 'proof: smtbmc z3')
         config = config.replace('proof: read -formal -sv -I.',

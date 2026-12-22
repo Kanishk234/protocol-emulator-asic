@@ -1,7 +1,8 @@
 # Development guide
 
-Run these commands from the repository root. Development uses Ubuntu under WSL
-and Python 3.11 or later. No board is needed for simulation or ASIC hardening.
+Run the commands from the repository root. Our local development setup uses
+Ubuntu under WSL and Python 3.11 or later. The checks below run on your computer
+without a board.
 
 ## Environment
 
@@ -12,13 +13,13 @@ sudo apt update
 sudo apt install git make python3 python3-venv iverilog sigrok-cli
 ```
 
-If your environment cannot install system packages, arrange for those
-tools to be available before running the checks.
-Install Verilator and Yosys for the complete local checks. Our
+For the full checks, install Verilator and Yosys. The
 [unit workflow](../.github/workflows/unit.yaml) uses the
 [2026-06-29 OSS CAD Suite release](https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-06-29).
-Extract the Linux bundle under `$HOME` to use the commands below.
-The Verilator cocotb path needs version 5.036 or newer.
+Extract the Linux bundle to `$HOME/oss-cad-suite`. If you use an
+unprivileged environment, make the same tools available on PATH before
+running the checks. The [independent review](reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
+records what needed extra setup on a machine without sudo.
 
 ```sh
 scripts/setup_venv.sh
@@ -39,17 +40,13 @@ PYTHONPATH=tools python -m tripc programs/uart.trw \
   -o build/uart.json -r build/uart-report.md
 ```
 
-The JSON contains the firmware image; the report lists resource use and
-diagnostics. This command does not program a board or run a simulation.
-See [the firmware examples](../programs/README.md) and the CLI's `--help` for
-parameters and optional analysis inputs. Conditional timing and service reports
-depend on their stated assumptions; a successful compile alone is not protocol
-verification.
+The JSON is the firmware image. The report shows resource use and
+compiler diagnostics. Run `PYTHONPATH=tools python -m tripc --help`
+for compiler options, or try the [SPI and I²C recipes](../programs/RECIPES.md).
 
-The compiler is `tools/tripc`; the independent simulator is the Python library
-`tools/tripsim`. Tests and kernel examples show how to drive that library.
-The host library in `tools/host` constructs register accesses and load sequences;
-an actual board still needs a transport that sends those accesses over SPI.
+To simulate a program, start with the commands in the table below.
+The [toolchain guide](guides/toolchain.md) shows how to call the model
+directly and how the host library builds SPI load sequences.
 
 ## Choose the right check
 
@@ -64,23 +61,21 @@ an actual board still needs a transport that sends those accesses over SPI.
 | Local lint, synthesis sanity and complete simulation checks | `scripts/check_all.sh` |
 | Qualified inputs, links, source lists and official workflow checks | `python scripts/ci/repo_audit.py` |
 
-The first full run needs network access to fetch PDK library data and
-checksum-pinned protocol captures. Budget an hour or more and free
-disk space for simulation artifacts. One independent run took about
-59 minutes and wrote a 12 GB chip-level waveform. Check the final
-`check_all: PASS` line to confirm the full run completed.
-[Fresh-clone evidence](reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
-The internal Makefile defaults to Icarus. `SIM=verilator` selects Verilator;
-cocotb 2 needs a sufficiently recent version, as pinned in our unit workflow.
-Do not treat a selected test run as a full regression.
+For a firmware change, start with a focused simulation of the protocol.
+For an RTL change, run the affected internal tests and the top-port suite.
+The internal Makefile uses Icarus by default. Set `SIM=verilator` to use
+Verilator 5.036 or later.
 
-Tests requiring sigrok must actually decode their captures. An empty decode is
-a failure to investigate, including possible local decoder/environment issues.
-Do not disable decoding to obtain a passing result.
+On a fresh checkout, `scripts/check_all.sh` downloads PDK library data
+and checksum-pinned protocol captures. One independent run took about
+59 minutes and wrote a 12 GB chip-level waveform. Look for
+`check_all: PASS` at the end.
+[Fresh-clone evidence](reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction)
 
 ### Decoder setup
 
-Use the system `sigrok-cli` on PATH where possible. If your setup needs a
+Tests that require sigrok expect a decoded capture. If the decoder
+returns no data, check your local decoder setup before rerunning. Use the system `sigrok-cli` on PATH where possible. If your setup needs a
 wrapper, preserve caller-supplied decoder search settings. The PS/2
 checks set `SIGROKDECODE_DIR` to the reviewed decoder. A wrapper that
 overrides it can produce failed decodes even when an ordinary UART
@@ -126,22 +121,15 @@ revision. The repository audit still checks the current tree before historical
 fixtures are used. See [the script map](../scripts/README.md) for maintained and
 diagnostic entry points.
 
-## Changes and evidence
+## Before sharing a change
 
-The hardware contract is [ARCHITECTURE.md](design/ARCHITECTURE.md); encodings
-come from `spec/tripwire.yaml`. Regenerate generated files rather than editing
-them. Model and RTL implementations remain independent. Tests may compare both.
+Run the checks that cover your change and include the commands and
+results in your PR. For encoding changes, edit `spec/tripwire.yaml`,
+regenerate the tables, and run the generator check.
 
-The qualified RTL, macro views and physical config are hash-bound. A hardware or
-physical-config change needs the project's decision and requalification process.
-Formatting or moving these inputs would also change their hashes, so do not
-include them in a general cleanup.
-
-Keep raw logs, waveforms, netlists and build output out of commits. Use CI
-artifacts for those files and compact, source-bound receipts for reported results.
-Explain a result's tested scope and limits in [CLAIMS.md](CLAIMS.md). Record bugs
-and decisions in their respective ledgers.
-
-The four official workflow job definitions are preserved. Add project-specific
-automation separately. See [physical design and CI](design/PHYSICAL_DESIGN_AND_CI.md)
-for the current flow and freeze procedure.
+The qualification audit hashes the RTL, macro views, and physical config.
+Consult the [physical design guide](design/PHYSICAL_DESIGN_AND_CI.md) for
+the approval and requalification steps before changing those inputs.
+Keep raw logs, waveforms, and netlists in CI artifacts or local build output.
+See [Contributing to TRIPWIRE](MAINTAINERS.md) for where to document a fix
+or update a claim.

@@ -15,4 +15,4 @@ The [datasheet](info.md) lists the pinout and host connections. The
 [release evidence index](reports/README.md) links to qualification
 and the [v1.0 artifacts](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0).
 
-[Maintainer records](MAINTAINERS.md)
+[Contributing to TRIPWIRE](MAINTAINERS.md)

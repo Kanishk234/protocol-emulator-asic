@@ -1,29 +1,26 @@
-# Maintainer records
+# Contributing to TRIPWIRE
 
-- [Handoff](HANDOFF.md) tracks current release and submission work.
-- [Phase plans](design/phases/) and [summaries](summaries/README.md) record acceptance criteria and outcomes.
-- [Decisions](DECISIONS.md) records design choices and approvals.
-- [Bug ledger](BUGS.md) records failures, root causes and follow-up checks.
-- [Worklog](WORKLOG.md) is the chronological session record.
-- [Qualified baseline](BASELINE.md), [claims](CLAIMS.md) and [evidence index](reports/README.md) preserve the source revisions and scope of accepted results.
-- [Archive guide](archive/README.md) locates retired experiments.
+Start with the [development guide](DEVELOPMENT.md) to set up the tools
+and choose a check. See [project status](HANDOFF.md) for open release work.
 
-## Source paths and published evidence
+## Where a change belongs
 
-The reader guides follow the chip lifecycle. Keep path-dependent
-inputs where their tools expect them.
-
-| Area | Maintained paths |
+| If you’re changing… | Start with… |
 | --- | --- |
-| Architecture and encodings | `docs/design/`, `spec/tripwire.yaml` |
-| Toolchain | `tools/`, with Python imports rooted at that directory |
-| Hardware | `src/`, `macro/`, and `info.yaml` as listed by the Tiny Tapeout flow |
-| Verification | `test/`, `test_internal/`, `formal/`, and the runners in `scripts/` |
-| Board builds | `fpga/` and its build scripts |
-| Firmware | `programs/`, compiled and loaded by name in test fixtures |
-| Release evidence | `docs/reports/` with exact source paths, hashes and run IDs |
+| A protocol example | [Firmware recipes](../programs/RECIPES.md) and the [protocol matrix](guides/protocols.md) |
+| Firmware tooling or the simulator | [Toolchain guide](guides/toolchain.md) and the [ISA](design/ISA.md) |
+| RTL behavior or encodings | [Architecture contract](design/ARCHITECTURE.md), [RTL source map](guides/rtl.md), and [encoding definitions](../spec/tripwire.yaml) |
+| A test or formal check | [Verification guide](guides/verification.md) and the [script map](../scripts/README.md) |
+| ASIC inputs or CI | [Physical design and CI](design/PHYSICAL_DESIGN_AND_CI.md) and the [qualified baseline](BASELINE.md) |
 
-The [historical report index](reports/HISTORICAL_INDEX.md) keeps older
-investigations discoverable. Reports retain their original paths so
-published URLs, proof receipts and source manifests can still find
-them. Use the [reader index](README.md) for the current guides.
+Top-port tests in `test/` run on RTL and the gate-level netlist.
+Put checks that inspect internal signals in `test_internal/`.
+When a change affects both the model and RTL, use the architecture
+contract to guide each implementation and compare them in tests.
+
+For a fix, update the relevant [bug entry](BUGS.md) with the reproducer
+and the check that covers it. For a design or flow change, capture the
+reason and tradeoffs in [Decisions](DECISIONS.md). Link the exact source
+revision and verification result when updating a [claim](CLAIMS.md).
+
+[Phase checklists](design/phases/) · [Phase summaries](summaries/README.md) · [Worklog](WORKLOG.md) · [Release evidence](reports/README.md) · [Archive](archive/README.md)

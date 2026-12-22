@@ -2765,3 +2765,7 @@ and the v1.0 tag were left at their existing revisions.
 ## 2026-12-22 — Repository cleanup
 
 Removed tracked editor and development-container settings and ignored local assistant instructions. Put historical qualification receipts in the archive and moved status-merge patches beside their runners. The archive links to the original tree for reproducing older commands. Phase checklist status is unchanged.
+
+## 2026-12-22 — Contributor documentation
+
+Rewrote the current handoff and contributor instructions. Linked the historical checkpoints at their original revision and reorganized the setup and script instructions around the checks contributors run. No checklist items were marked complete.

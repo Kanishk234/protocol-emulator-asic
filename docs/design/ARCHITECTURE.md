@@ -373,10 +373,36 @@ The map is generated from `spec/tripwire.yaml` (`host_map`; D-046 with D-042 and
 | 0x6004 | host_status | R | [15] HOST_OUT has a token, [14] HOST_IN free, [1:0] HOST_OUT tag |
 | 0x6005 | host_out | R | HOST_OUT data; the read takes the token |
 | 0x8000–0x81ff | sram | RW | SRAM words, through the host rotation slot (§14 R1) |
+| 0x9000–0x91ff | compound_status | R | Opt-in v1: offsets mod 4 = 0,1,2 read same SRAM offsets; offset 3 reads live [5:0] OVERRUN, [11:6] LATE, [12] HOST_IN free, [15:13] signature 101; absent units zero |
 
 Lane k's block (`lanes` + 32·k), word offsets: 0 r0, 1 r1, 2 r2, 3 r3, 4 state, 5 flags, 6 rpc, 7 rir_status, 8 rir, 9 channels, 10 i0_tag, 11 i0_data, 12 i1_tag, 13 i1_data, 14 o0_tag, 15 o0_data, 16 o1_tag, 17 o1_data.
 IRQ status bits: units [0], host_out [8], host_in [9], dropped [10]. Chip ID 0x7157. Unlisted addresses read 0 and ignore writes.
 <!-- /GENERATED:host_map -->
+
+**Experimental compound v1 reads.** A four-word-aligned range starting at
+`0x9000 + n` (n a multiple of four in 0–508) reads ordinary SRAM words
+n, n+1 and n+2 through the existing host rotation slot. The fourth word
+reads live direct flags and HOST_IN readiness. Its fixed three-bit v1
+signature identifies the alias capability. It does not identify an arm.
+The ordinary SRAM window still exposes every word, including n+3.
+Writes to every alias address are ignored. The SPI engine has its usual
+lookahead reads after the requested words, with no access to SRAM on a
+footer address and no token consumption or flag clearing.
+
+The logical observation is ordered across four words, with the status
+sampled at the SPI word-load edge following the three SRAM reads. It
+does not promise a single-cycle atomic snapshot. A firmware profile can
+place monotonic publication, cumulative release and epoch words in
+an aligned triple, then use the alias under exclusive HOST_IN ownership
+and unchanged epoch. Firmware must publish only after payload storage
+and may only release an already committed range. The host still confirms
+release using the physical release cursor, and revalidates fresh
+metadata and sticky flags after the payload before exposing a batch.
+Flags may become set after sampling and then are visible in the next
+fresh probe; software must not clear them externally during that arm.
+An unsupported signature or malformed response faults the opt-in host
+adapter rather than silently falling back. Ordinary host addresses and
+transactions retain their original meanings.
 
 **Debug:**
 - Any lane can be halted, single-stepped (exactly one EVAL/EXEC) and inspected: registers, state, flags, routine state and channels. Slots, K and the pin configuration are write-only (D-039).

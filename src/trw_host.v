@@ -179,7 +179,11 @@ module trw_host #(
 
     // ---------------------------------------------------------------- SRAM (host rotation slot)
     wire [15:0] r_sr = ra - `TRW_HA_SRAM;
-    wire        h_rd = rd_req && (r_sr < `TRW_HA_SRAM_N);
+    wire [15:0] r_comp = ra - `TRW_HA_COMPOUND_STATUS;
+    wire        comp_hit = r_comp < `TRW_HA_COMPOUND_STATUS_N;
+    wire        comp_footer = comp_hit && (r_comp[1:0] == 2'd3);
+    wire        comp_sram = comp_hit && !comp_footer;
+    wire        h_rd = rd_req && ((r_sr < `TRW_HA_SRAM_N) || comp_sram);
     reg         hp_v, hp_we, h_await;
     reg  [8:0]  hp_addr;
     reg  [15:0] hp_wd, h_rq;
@@ -197,7 +201,9 @@ module trw_host #(
             if (w_sr || h_rd) begin
                 hp_v    <= 1'b1;
                 hp_we   <= w_sr;
-                hp_addr <= w_sr ? o_sr[8:0] : r_sr[8:0];
+                // Both read windows are aligned to 512 words. The fourth
+                // compound word is live status and never requests SRAM.
+                hp_addr <= w_sr ? o_sr[8:0] : ra[8:0];
                 hp_wd   <= wd;
             end else if (mem_en || (hp_v && hp_we && (|run))) begin
                 hp_v <= 1'b0;
@@ -275,6 +281,24 @@ module trw_host #(
                 uf_ovr  = overrun[ku];
             end
     end
+    wire [`TRW_COMPOUND_UNITS-1:0] comp_overrun, comp_late;
+    generate for (g = 0; g < `TRW_COMPOUND_UNITS; g = g + 1) begin : g_comp
+        if (g < NU) begin : g_unit
+            assign comp_overrun[g] = overrun[g];
+            assign comp_late[g] = late[g];
+        end else begin : g_absent
+            assign comp_overrun[g] = 1'b0;
+            assign comp_late[g] = 1'b0;
+        end
+    end endgenerate
+    reg [15:0] comp_word;
+    always @* begin
+        comp_word = `TRW_COMPOUND_SIGNATURE;
+        comp_word[`TRW_COMPOUND_OVERRUN +: `TRW_COMPOUND_UNITS] = comp_overrun;
+        comp_word[`TRW_COMPOUND_LATE +: `TRW_COMPOUND_UNITS] = comp_late;
+        comp_word[`TRW_COMPOUND_HOST_IN] = hin_free;
+    end
+
     always @* begin
         rd_data = 16'd0;
         if (ra == `TRW_HA_RUN)                      rd_data = {live, {(15-NL){1'b0}}, run};
@@ -290,6 +314,7 @@ module trw_host #(
         else if (r_ln < NL * `TRW_HA_LANE_STRIDE)   rd_data = lane_word;
         else if (ra == `TRW_HA_HOST_STATUS)         rd_data = {hout_avail, hin_free, 12'd0, hout_head[17:16]};
         else if (ra == `TRW_HA_HOST_OUT)            rd_data = hout_head[15:0];
-        else if (r_sr < `TRW_HA_SRAM_N)             rd_data = h_rq;
+        else if (comp_footer)                     rd_data = comp_word;
+        else if ((r_sr < `TRW_HA_SRAM_N) || comp_sram) rd_data = h_rq;
     end
 endmodule

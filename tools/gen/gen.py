@@ -231,6 +231,20 @@ def _validate_host_map(s):
            "host_map: pin_cfg must match pin_config base/stride")
     _check(e["owners"]["addr"] == pc["owner_base"], "host_map: owners must match pin_config.owner_base")
     _check(e["host_in"]["count"] == 4, "host_map: host_in takes the tag from addr[1:0]")
+    # Compound v1 retains the host word layout and SRAM rotation slot.
+    c = hm["compound"]
+    _check("compound_status" in e and e["compound_status"]["access"] == "R",
+           "host_map: read-only compound window required")
+    _check(e["compound_status"]["addr"] % 512 == 0 and e["sram"]["addr"] % 512 == 0
+           and e["compound_status"]["count"] == e["sram"]["count"] == 512,
+           "host_map: compound window mirrors aligned SRAM range")
+    _check(c["units"] == 6 and fab["units"] <= c["units"],
+           "host_map: compound v1 supports up to six units")
+    bits = [((1 << c["units"]) - 1) << c["overrun"],
+            ((1 << c["units"]) - 1) << c["late"], 1 << c["host_in"], c["mask"]]
+    _check(sum(bits) == 0xffff and (bits[0] | bits[1] | bits[2] | bits[3]) == 0xffff
+           and c["signature"] != 0 and c["signature"] & c["mask"] == c["signature"],
+           "host_map: compound status fields and signature must partition the word")
 
 
 def fabric_numbering(fab):
@@ -292,6 +306,8 @@ def gen_python(s):
     lines += [f"    {tuple(u)!r}," for u in pc["units"]]
     lines += [")", ""]
     hm = s["host_map"]
+    c = hm["compound"]
+    lines += [f"HOST_COMPOUND = {c!r}"]
     lines += [f"HOST_ID = {hm['id']:#06x}", f"HOST_LANE_STRIDE = {hm['lane_stride']}",
               f"HOST_LANE_WORDS = {tuple(hm['lane_words'])!r}", "HOST_IRQ_BITS = " + fmt(hm["irq_bits"]),
               f"HOST_RUN_LIVE_BIT = {hm['run_live_bit']}",
@@ -440,6 +456,10 @@ def _verilog_host_map(s):
             L.append(f"`define TRW_HA_{e['name'].upper()}_N {e['count']}")
     L += [f"`define TRW_HL_{w.upper()} 5'd{j}" for j, w in enumerate(hm["lane_words"])]
     L += [f"`define TRW_IRQ_{k.upper()} {v}" for k, v in hm["irq_bits"].items()]
+    c = hm["compound"]
+    L += [f"`define TRW_COMPOUND_{k.upper()} " +
+          (f"16'h{v:04x}" if k in ("signature", "mask") else str(v))
+          for k, v in c.items()]
     return L
 
 

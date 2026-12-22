@@ -163,6 +163,7 @@ PIN_UNIT_FEATURES = (  # U0, U1, ...: the optional features each unit has
     (),
 )
 
+HOST_COMPOUND = {'signature': 40960, 'mask': 57344, 'units': 6, 'overrun': 0, 'late': 6, 'host_in': 12}
 HOST_ID = 0x7157
 HOST_LANE_STRIDE = 32
 HOST_LANE_WORDS = ('r0', 'r1', 'r2', 'r3', 'state', 'flags', 'rpc', 'rir_status', 'rir', 'channels', 'i0_tag', 'i0_data', 'i1_tag', 'i1_data', 'o0_tag', 'o0_data', 'o1_tag', 'o1_data')
@@ -187,4 +188,5 @@ HOST_MAP = {  # name: (address, words) (ARCHITECTURE.md §9, D-046)
     'host_status': (0x6004, 1),
     'host_out': (0x6005, 1),
     'sram': (0x8000, 512),
+    'compound_status': (0x9000, 512),
 }

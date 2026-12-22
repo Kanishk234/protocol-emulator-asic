@@ -105,3 +105,22 @@ local source audit and synthesis sanity if feasible. Prior decoder
 blocker and physical source mismatch remain separate. No remote jobs,
 publication or physical signoff. Review each branch and combination
 before local commits.
+
+Independent gate review: retain the original per-supported-row 15% p99,
+no-worse maximum and transaction guardrails for production adjudication
+across the entire matrix, even if a feature meets its narrower
+diagnostic purpose. An age-neutral sustained arm or polling-only
+bandwidth improvement remains experimental. The offline report may
+audit the exact data of an unexpected-clean stress23/25 row, but keeps
+the failing expectation XML and classifies it as a frozen-veto outcome.
+The test itself continues to require loss at those boundaries.
+
+Harness alignment correction: the compound binding saves 273 clocks before
+the offered waveform starts, shifting the relative SRAM rotation phase
+by one clock in initial smoke. Add 273 falling-edge clock periods after B
+binding, before the measurement origin and before any offered bytes.
+Record opening ticks and padding. The reference opening time, offered
+traffic and configured pause stay fixed. Retain earlier unaligned
+receipts as alternate-phase evidence; select only aligned B rows for
+matched scoring. This correction preserves the transaction saving during
+measured service and all frozen gates.

@@ -86,6 +86,10 @@ def load_sequence(image, run=True):
 
 
 # ----------------------------------------------------------------------------- client
+class MalformedReply(ValueError):
+    """A response violates the requested strict SPI read framing."""
+
+
 class Host:
     """The host API over a full-duplex SPI transfer function `xfer(bytes) -> bytes` (one CS_n-low
     transaction per call)."""
@@ -96,9 +100,16 @@ class Host:
     def write(self, addr, words):
         self.xfer(frame_write(addr, list(words)))
 
-    def read(self, addr, n=1):
+    def read(self, addr, n=1, *, strict=False):
         out, parse = frame_read(addr, n)
-        return parse(self.xfer(out))
+        reply = self.xfer(out)
+        if strict:
+            if not isinstance(reply, (bytes, bytearray, memoryview)):
+                raise MalformedReply("SPI read reply type mismatch")
+            reply = bytes(reply)
+            if len(reply) != len(out):
+                raise MalformedReply("SPI read reply length mismatch")
+        return parse(reply)
 
     def ident(self):
         return self.read(HM["version"], 2)                     # [version, id]

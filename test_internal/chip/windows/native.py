@@ -16,7 +16,7 @@ SEED = 4194304
 CAD = Path(os.environ["TRIPWIRE_CAD"]).resolve()
 ROOT = Path(os.environ["TRIPWIRE_ROOT"]).resolve()
 CHIP = ROOT / "test_internal/chip"
-BUILD = CAD / "obj_ver"
+BUILD = CAD / os.environ.get("TRIPWIRE_BUILD", "obj_ver")
 
 
 def sources():

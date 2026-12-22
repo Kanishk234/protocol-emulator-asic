@@ -206,6 +206,16 @@ class Chip:
             return self.host_out.popleft()[1] if self.host_out else 0
         i = self._map_block("owners", address)
         if i is not None: return 7 if self.owner[8 + i] is None else self.owner[8 + i]
+        i = self._map_block("compound_status", address)
+        if i is not None:
+            if i % 4 != 3:
+                return self.sram.mem[i]
+            c = _S.HOST_COMPOUND
+            flags = sum(int(unit.flags["OVERRUN"]) << (c["overrun"] + j)
+                        | int(unit.flags["LATE"]) << (c["late"] + j)
+                        for j, unit in enumerate(self.pins))
+            hin = self.fabric.producers["HOST_IN"]
+            return c["signature"] | flags | (int(hin.free() and hin._load is None) << c["host_in"])
         if _S.HOST_MAP["sram"][0] <= address < sum(_S.HOST_MAP["sram"]):
             return self.sram.mem[address - _S.HOST_MAP["sram"][0]]
         return 0

@@ -1,6 +1,8 @@
 """Opt-in host state machine; layout supplied by the reviewed firmware profile."""
 from dataclasses import dataclass
 
+from .age_policy import AgeObservationFault, AgeObservations, AgePolicy
+
 
 @dataclass(frozen=True)
 class Snapshot:
@@ -42,11 +44,15 @@ class Reader:
     """
 
     def __init__(self, host, snapshot, release, start_word, capacity, *,
-                 burst=8, wraps=True, word_bits=None, release_probe=None):
+                 burst=8, wraps=True, word_bits=None, release_probe=None, age_policy=None):
         if capacity < 1 or capacity > 32768 or capacity & (capacity - 1):
             raise ValueError("capacity must divide 16-bit cursor space")
         if not 1 <= burst <= capacity:
             raise ValueError("invalid burst")
+        if age_policy is not None and (
+            not isinstance(age_policy, AgePolicy) or age_policy.min_words > burst
+        ):
+            raise ValueError("invalid age policy for burst")
         self.host, self.snapshot, self.release = host, snapshot, release
         self._release_probe = release_probe
         self.base, self.capacity, self.burst = start_word, capacity, burst
@@ -55,6 +61,34 @@ class Reader:
         self.epoch, self.cursor = first.epoch, first.released
         self.pending = None
         self.last_commit = first.committed
+        self._age = AgeObservations(age_policy, first.released) if age_policy is not None else None
+        self.last_min_words = None
+        self._observe_age(first)
+
+    def _observe_age(self, state):
+        if self._age is None:
+            return
+        try:
+            self._age.observe(state.committed, state.released)
+        except AgeObservationFault as exc:
+            raise StreamFault(str(exc)) from exc
+
+    def _count_threshold(self, min_words):
+        if min_words is None:
+            return self._age.policy.min_words if self._age is not None else 1
+        if type(min_words) is not int or not 1 <= min_words <= self.burst:
+            raise ValueError("invalid minimum batch")
+        if self._age is not None:
+            return min(min_words, self._age.policy.min_words)
+        return min_words
+
+    def _minimum_at_entry(self, target, threshold):
+        try:
+            minimum = self._age.minimum(target, threshold) if self._age is not None else threshold
+        except AgeObservationFault as exc:
+            raise StreamFault(str(exc)) from exc
+        self.last_min_words = minimum
+        return minimum
 
     def _validate(self, state):
         if state.overrun:
@@ -76,6 +110,12 @@ class Reader:
             raise StreamFault("capture epoch changed")
         if not self.wraps and state.committed < self.last_commit:
             raise StreamFault("commit cursor regressed")
+        # An unexpected release is rejected by the read/release caller.
+        # Never let that invalid ownership observation alter the age window.
+        if state.released == self.cursor or (
+            self.pending is not None and state.released == self.pending.end
+        ):
+            self._observe_age(state)
         self.last_commit = state.committed
         return state
 
@@ -84,13 +124,21 @@ class Reader:
         """True once the last record of a non-wrapping arm is released."""
         return not self.wraps and self.cursor == 0xffff and self.pending is None
 
-    def read(self, *, min_words=1):
-        """Read up to burst pending; use min_words=1 once age deadline expires."""
-        if not 1 <= min_words <= self.burst:
-            raise ValueError("invalid minimum batch")
+    def read(self, *, min_words=None):
+        """Read up to burst pending. An optional age policy selects eligibility.
+
+        Without a policy the default minimum remains one word. With a policy
+        min_words caps its normal count threshold, e.g. for a known tail,
+        while an expired oldest observation lowers that minimum to one.
+        The decision is made at call entry using earlier validated snapshots.
+        Reading a newly observed record cannot retroactively change that
+        decision. A successful read always consumes up to burst available.
+        """
+        threshold = self._count_threshold(min_words)
         if self.pending is not None:
             raise StreamFault("previous batch still awaits release")
-        return self._read_from(self._state(), min_words)
+        minimum = self._minimum_at_entry(self.cursor, threshold)
+        return self._read_from(self._state(), minimum)
 
     def _read_from(self, state, min_words):
         """Use a validated snapshot taken in this call, then recheck after I/O."""
@@ -130,7 +178,7 @@ class Reader:
         """
         return self._release_state(batch) is not None
 
-    def release_accepted_and_read(self, batch, *, min_words=1):
+    def release_accepted_and_read(self, batch, *, min_words=None):
         """Release an accepted batch and poll once on confirmation.
 
         Return (confirmed, next_batch). Retry the same accepted batch while
@@ -141,14 +189,16 @@ class Reader:
         If pending is None the release was confirmed before the next read
         failed, so retry read instead. On StreamFault stop and resynchronize.
         """
-        if type(min_words) is not int or not 1 <= min_words <= self.burst:
-            raise ValueError("invalid minimum batch")
+        threshold = self._count_threshold(min_words)
+        if batch is not self.pending or batch is None:
+            raise ValueError("not the outstanding batch")
+        minimum = self._minimum_at_entry(batch.end, threshold)
         state = self._release_state(batch)
         if state is None:
             return False, None
         if self.ended:
             return True, None
-        return True, self._read_from(state, min_words)
+        return True, self._read_from(state, minimum)
 
     def _release_state(self, batch):
         if batch is not self.pending or batch is None:
@@ -168,12 +218,18 @@ class Reader:
         return None
 
 
-def open_uart_ring(host, *, arm_id, burst=16, irq_release=False):
+def open_uart_ring(host, *, arm_id, burst=16, irq_release=False,
+                   age_policy=None, compound_status=False):
     """Bind to one already armed P1 firmware session (no reset/reload allowed).
 
     irq_release uses live IRQ status for both U0 fault and HOST_IN readiness
     on release probes. Requires exclusive HOST_IN and no external flag clears.
-    Normal reads and post-payload validation always use the U0 flags directly.
+    Normal reads and post-payload validation always inspect the direct U0
+    overrun state. compound_status opts into the versioned metadata alias;
+    its release probe includes readiness, regardless of irq_release.
+    Unsupported alias capability is a fault; no automatic fallback occurs.
+    An optional AgePolicy changes eligibility only; it leaves burst, fresh
+    validation, exclusive ownership and confirmed release semantics intact.
     """
     from host.host import HM
     from tripwire_spec import HOST_IRQ_BITS, TAGS
@@ -209,6 +265,12 @@ def open_uart_ring(host, *, arm_id, burst=16, irq_release=False):
         ready = bool(status & (1 << HOST_IRQ_BITS["host_in"]))
         return Snapshot(*metadata, alert and overrun()), send_ready if ready else None
 
+    if compound_status:
+        from .compound_status import compound_callbacks
+
+        snapshot, release_probe = compound_callbacks(host, arm_id=arm_id)
+
     return Reader(host, snapshot, lambda epoch, cursor: host.push(cursor, TAGS["CTRL"]),
                   0x8020, 128, burst=burst, wraps=False, word_bits=10,
-                  release_probe=release_probe if irq_release else None)
+                  release_probe=release_probe if compound_status or irq_release else None,
+                  age_policy=age_policy)

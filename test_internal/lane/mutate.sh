@@ -12,7 +12,7 @@ MUTANTS=(
   "trw_lane.v#s/    wire        st_v   = rir_v || (ret == 2'd1) || (ret == 2'd3);/    wire        st_v   = rir_v;/#R1: a fetched word competes only from clock k+2"
   "trw_lane.v#s/\&\& (({1'b0, pend} \& fm) == 4'd0);/;/#4.2: pending rule ignored"
   "trw_lane.v#s/            wire call_ok = (op != \`TRW_OP_CALL) || !rb;/            wire call_ok = 1'b1;/#4.2: CALL while a routine runs"
-  "trw_lane.v#s/    wire \[11:0\] cand   = ready \& (rt_ok ? urgent : 12'hFFF);/    wire [11:0] cand   = ready;/#4.3: a non-urgent slot beats a waiting step"
+  "trw_lane.v#s/wire \[11:0\] onehot = rt_ok ? first_urgent : first_ready;/wire [11:0] onehot = first_ready;/; s/wire fire = rt_ok ? (|urgent_ready) : (|ready);/wire fire = (|ready);/#4.3: a non-urgent slot beats a waiting step"
   "trw_lane.v#s/                    pend\[s_df\] <= 1'b1;                         \/\/ L9/                    pend[s_df] <= pend[s_df];                   \/\/ L9/#4.4: PEND never set"
   "trw_lane.v#s/                if (s_d_out)\$/                if (1'b0)/#L4: no output reservation"
   "trw_lane.v#s/    wire   do_fet = mem_go \&\& !acc_v \&\& rb \&\& !st_v \&\& !ex_rt; /    wire   do_fet = mem_go \&\& rb \&\& !st_v \&\& !ex_rt; /#R3: a fetch before a pending data access"

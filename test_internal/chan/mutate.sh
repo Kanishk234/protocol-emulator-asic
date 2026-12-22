@@ -13,8 +13,8 @@ MUTANTS=(
   "trw_chan_port.v#s/last_seq <= w_seq;/last_seq <= s_seq;/#F5: re-pointing uses the old source's seq"
   "trw_chan_port.v#s/wire filtered = present \&\& !accepted;/wire filtered = 1'b0 \&\& accepted;/#F7: a filtered token is not dropped"
   "trw_chan_port.v#s/wire accepted = accept\[s_tok\[17:16\]\];/wire accepted = accept[{s_tok[16], s_tok[17]}];/#F7: tag bits swapped in the mask"
-  "trw_chan_port.v#s/dropped <= (dropped == 8'hff) ? 8'hff : dropped + 8'd1;/dropped <= dropped + 8'd1;/#F4: DROPPED wraps"
-  "trw_chan_port.v#s/if ({28'd0, sel} == n) begin/if ({29'd0, sel[2:0]} == n) begin/#4.6: sel wraps past the list"
+  "trw_chan_port.v#s/(&count_base) ? count_base : count_base + 8'd1/count_base + 8'd1/#F4: DROPPED wraps"
+  "trw_chan_port.v#s/{28'd0, cfg_sel} == sm/{29'd0, cfg_sel[2:0]} == sm/#4.6: sel wraps past the list"
   "trw_chan_prod.v#s/assign free = !valid || all_taken;/assign free = 1'b1 || all_taken || valid;/#F3: producer overwrites an untaken token"
   "trw_fabric.v#0,/(!blk\[0\] ||/s//(1'b1 ||/#4.4: a release term ignores one blocking subscriber"
 )

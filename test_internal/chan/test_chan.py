@@ -288,12 +288,13 @@ async def test_sel_beyond_the_list(dut):
     """A sel past the port's legal-source list selects nothing: never available, never blocks anyone."""
     h = await Harness.start(dut)
     c = CONS.index("U0.tx")                                # 7 sources
-    await h.clock(cfg=(1 << c, 1, 0, len(SRC[c]), ALL_TAGS))
-    for p in SRC[c]:
-        await h.clock(load={p: 1})
-    for p in SRC[c]:
-        r = await h.clock(load={p: 2})
-        assert r["load"] and not r["o"]["avail"][c]
+    for invalid in range(len(SRC[c]), 16):
+        await h.clock(cfg=(1 << c, 1, 0, invalid, ALL_TAGS))
+        for p in SRC[c]:
+            await h.clock(load={p: 1})
+        for p in SRC[c]:
+            r = await h.clock(load={p: 2})
+            assert r["load"] and not r["o"]["avail"][c]
 
 
 @cocotb.test()

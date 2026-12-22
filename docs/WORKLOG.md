@@ -2674,3 +2674,41 @@ Icarus and CVC annotation audits. Checked the final exit item with
 the recorded tool and model-binding limitations. L8-SDF remains
 unverified in the verification plan. All required integration CI
 passed on main at `4717df74`; the closeout updates only documentation.
+
+### Queue Phase 6 entry and qualification
+
+Prepared a new WSL clone rehearsal pinned to main at `6e0462ef`.
+The rehearsal and the manual GDS and FPGA run dispatches are queued
+behind the successful completion of all seven Phase 5 closeout
+workflows on that revision. No Phase 6 items were checked. Jane
+Street's public competition page still describes the final entry
+form as forthcoming. Submission confirmation remains outstanding.
+
+### Phase 6 release candidate qualification
+
+Phase 5 finished all seven workflows on main at `6e0462ef`. Started
+Phase 6 qualification on that exact commit. Manual test, docs, lint,
+unit, formal and official GDS all passed. Downloaded and checked the
+official submission artifact and matched both Pages layouts byte for
+byte. The template iCE40 workflow failed. Started the approved D-022
+full Basys 3 build from the clean candidate clone. The fresh clone
+compiled UART, passed eight model tests and passed the repository
+audit. Restarted the interrupted full regression and UART RTL run.
+Prepared checked release assets in scratch. Release publication and
+submission remain pending.
+Checked the licence and credits item locally with the candidate hygiene receipt.
+The clean-clone RTL UART check also passed all three baud rates with no skips.
+The candidate Basys 3 build passed at 20 ns with +2.791 ns setup,
++0.059 ns hold and zero routing errors. Checked release qualification
+and Pages locally using the approved D-022 target. The clean-clone
+regression passed 1,271 Python tests and continues through internal RTL.
+The complete clean-clone regression finished with `check_all: PASS`.
+Confirmed 1,271 Python tests, 55/55 internal chip cases and both
+independent I2C peer cases passed. The independent README review,
+release publication and submission confirmation remain open.
+
+Published `v1.0` on the exact qualified commit `6e0462ef`.
+Verified the tag, downloaded the five assets and confirmed all four
+payload checksums plus the original checksum manifest. Checked the
+Phase 6 release gate. Independent fresh-clone review and competition
+submission remain open.

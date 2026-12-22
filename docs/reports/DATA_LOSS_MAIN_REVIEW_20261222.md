@@ -30,7 +30,7 @@ rather than a routed netlist is used in the fresh replay.
 
 ## Fresh local review evidence
 
-Windows Icarus 12.0, Cocotb 2.0.1, Python 3.12, seed 4194304, with exact
+Windows Icarus 14.0 (devel), Cocotb 2.0.1, Python 3.12, seed 4194304, with exact
 candidate source and the installed local toolchain. No paid or hosted run
 was used to produce this report. No actual silicon measurement.
 
@@ -42,7 +42,7 @@ was used to produce this report. No actual silicon measurement.
   directed collision; full buffer still rejects).
 - Pin P6 enabled: **1/1**, lost delimiter stays fenced until fresh admitted
   boundary; explicit overrun maintained.
-- Pin P7 and main regeneration: **15/15 both FULL=0 and FULL=1**.
+- Pin P7 and main regression: **15/15 both FULL=0 and FULL=1**.
 - Channel P3 / current default channel suite **9/9**, host suite **8/8**.
 - P1 rolling capture (wrap, explicit full/invalid release, cursor exhaustion,
   quiet reset/new epoch) **4/4**.
@@ -53,8 +53,12 @@ was used to produce this report. No actual silicon measurement.
   sequential firmware scenarios); no simultaneous-workload claim. P2
   offered at same host-take edge 1177, publishes 1178, flags 0; P6 paired
   legacy+guarded address/write STOP replays recover.
-- Stock-control run (P2/P6 selectors both -1) and longer bounded UART replay
-  are tracked separately below; not counted until complete.
+- Stock-control run (P2/P6 selectors both -1): **2/2**. Directed same-edge
+  rejection and sticky overrun reproduced, plus stale-low traditional I2C
+  address/write STOP gap with stock firmware; guarded firmware replays pass.
+- Total 63/63 completed Icarus tests; longer bounded UART suite is pending.
+  Its first matched 208-frame arms delivered 208/208 at gap 13 and
+  recorded 15 deliberate rejects at gap 14; no full-suite result claimed.
 - Generated output check and unique formal mutation-anchor inspection pass.
   This is not execution of the formal proof.
 

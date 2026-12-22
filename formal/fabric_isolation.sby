@@ -32,7 +32,7 @@ opt -fast
 setundef -anyseq
 
 [files]
-../../src/trw_assert.vh
-../../src/trw_fabric.v
-../../src/trw_chan_port.v
+../src/trw_assert.vh
+../src/trw_fabric.v
+../src/trw_chan_port.v
 props/fabric_isolation.sv

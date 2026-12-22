@@ -18,7 +18,7 @@ prod: read -formal -DFORMAL -I. trw_assert.vh trw_chan_prod.v
 prod: prep -top trw_chan_prod
 
 [files]
-../../src/trw_defs.vh
-../../src/trw_assert.vh
-../../src/trw_pins.v
-../../src/trw_chan_prod.v
+../src/trw_defs.vh
+../src/trw_assert.vh
+../src/trw_pins.v
+../src/trw_chan_prod.v

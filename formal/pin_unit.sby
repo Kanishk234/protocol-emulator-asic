@@ -30,12 +30,12 @@ techmap
 opt -fast
 setundef -anyseq
 [files]
-../../src/trw_defs.vh
-../../src/trw_assert.vh
-../../src/trw_pin_unit.v
-../../src/trw_pin_io.v
-../../src/trw_pin_rx.v
-../../src/trw_pin_tx.v
-../../src/trw_pin_bs.v
+../src/trw_defs.vh
+../src/trw_assert.vh
+../src/trw_pin_unit.v
+../src/trw_pin_io.v
+../src/trw_pin_rx.v
+../src/trw_pin_tx.v
+../src/trw_pin_bs.v
 props/pin_unit_flags.vh
 props/pin_bs_overrun.vh

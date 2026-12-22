@@ -1,4 +1,4 @@
-# Verification source
+# Internal simulation
 
 These suites check individual blocks and whole-chip scenarios. The
 harnesses can observe internal events such as SRAM grants, token
@@ -11,14 +11,11 @@ gate-level flow. Its harness drives and observes the top-level ports.
 From the repository root with the project venv active:
 
 ```sh
-make -C verification
-make -C verification/chan
+make -C test_internal
+make -C test_internal/chan
 ```
 
 The first command runs the ordinary internal suites. The second runs
 just the channel fabric tests. [The development guide](../docs/DEVELOPMENT.md)
 lists tool prerequisites and the separate lockstep command.
 [The verification guide](../docs/VERIFICATION.md) links to the results.
-
-The [formal harnesses](formal/README.md) live here alongside the simulation
-suites. The [verification guide](GUIDE.md) links to accepted results.

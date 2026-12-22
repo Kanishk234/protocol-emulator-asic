@@ -25,12 +25,12 @@ opt -fast
 setundef -anyseq
 
 [files]
-../../src/trw_defs.vh
-../../src/trw_assert.vh
-../../src/trw_pins.v
-../../src/trw_pin_unit.v
-../../src/trw_pin_tx.v
-../../src/trw_pin_rx.v
-../../src/trw_pin_io.v
-../../src/trw_pin_bs.v
+../src/trw_defs.vh
+../src/trw_assert.vh
+../src/trw_pins.v
+../src/trw_pin_unit.v
+../src/trw_pin_tx.v
+../src/trw_pin_rx.v
+../src/trw_pin_io.v
+../src/trw_pin_bs.v
 props/pad_open_drain.sv

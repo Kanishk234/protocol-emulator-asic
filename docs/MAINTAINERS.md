@@ -10,21 +10,18 @@
 
 ## Source paths and published evidence
 
-| Area | Implementation and reference files |
-| --- | --- |
-| Architecture | `architecture/` contains the encoding specification and overview. `docs/design/` retains the detailed contract. |
-| Toolchain | `toolchain/` contains the compiler, independent model, host API and reference peers. |
-| RTL | `src/` holds the qualified Verilog and Tiny Tapeout configuration. |
-| Verification | `verification/` holds the internal simulation harnesses, formal properties and vendor fixtures. `test/` remains the Tiny Tapeout top-port harness. |
-| Physical design | `physical/` holds the ASIC guide and local gate-level tools. `src/`, `macro/` and `info.yaml` retain the official flow inputs. |
-| Board builds | `fpga/` holds the build tools, board constraints and wrappers. |
-| Firmware | `protocols/` holds the programs, recipes and support matrix. |
-| Release evidence | `docs/reports/` preserves exact source paths, hashes and run IDs. |
+The reader guides follow the chip lifecycle. Keep path-dependent
+inputs where their tools expect them.
 
-The old `spec`, `tools`, `programs`, `test_internal` and `formal`
-names are symbolic links for existing scripts and workflow commands.
-Use a Linux or WSL checkout that preserves Git symlinks. The earlier
-tagged trees retain their original layout.
+| Area | Maintained paths |
+| --- | --- |
+| Architecture and encodings | `docs/design/`, `spec/tripwire.yaml` |
+| Toolchain | `tools/`, with Python imports rooted at that directory |
+| Hardware | `src/`, `macro/`, and `info.yaml` as listed by the Tiny Tapeout flow |
+| Verification | `test/`, `test_internal/`, `formal/`, and the runners in `scripts/` |
+| Board builds | `fpga/` and its build scripts |
+| Firmware | `programs/`, compiled and loaded by name in test fixtures |
+| Release evidence | `docs/reports/` with exact source paths, hashes and run IDs |
 
 The [historical report index](reports/HISTORICAL_INDEX.md) keeps older
 investigations discoverable. Reports retain their original paths so

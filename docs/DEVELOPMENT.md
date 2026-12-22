@@ -1,8 +1,7 @@
 # Development guide
 
 Run these commands from the repository root. Development uses Ubuntu under WSL
-and Python 3.11 or later. Clone from inside WSL so Git creates the
-compatibility symlinks used by the published workflow commands. No board is needed for simulation or ASIC hardening.
+and Python 3.11 or later. No board is needed for simulation or ASIC hardening.
 
 ## Environment
 
@@ -36,7 +35,7 @@ Always activate the project venv before Python, pip, pytest or cocotb commands.
 
 ```sh
 mkdir -p build
-PYTHONPATH=toolchain python -m tripc protocols/uart.trw \
+PYTHONPATH=tools python -m tripc programs/uart.trw \
   -o build/uart.json -r build/uart-report.md
 ```
 
@@ -97,7 +96,7 @@ For the current qualified netlist, select its recorded PDK explicitly:
 
 ```sh
 PDK_REV=e73adb4045731ddec21634146d536380057f6a26 \
-  physical/gl_local.sh /path/to/tt_um_tripwire.nl.v
+  scripts/gl_local.sh /path/to/tt_um_tripwire.nl.v
 ```
 
 The helper downloads/cache-matches its requested models. Its default revision

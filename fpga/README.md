@@ -9,7 +9,7 @@ Artix-7 part available. Then activate the project venv.
 
 ```sh
 source .venv/bin/activate
-python fpga/build_basys3.py
+python scripts/build_basys3.py
 ```
 
 The script also detects supported Windows Vivado installations under WSL.

@@ -142,12 +142,12 @@ module trw_pin_cfg #(
         // be computed from a short parallel comparator, not a 16-bit ripple.
         wire [7:0] sample_mid = cfg[`TRW_PC_SAMPLEOFS_LSB+15:`TRW_PC_SAMPLEOFS_LSB+8];
         wire [7:0] period_mid = cfg[`TRW_PC_PERIOD_LSB+15:`TRW_PC_PERIOD_LSB+8];
-        wire [8:0] mid_sub = {sample_mid, 1'b0} - {period_mid, delta_q[8]};
+        wire [7:0] mid_sub = sample_mid - period_mid - {7'd0, delta_q[8]};
         wire mid_borrow = (sample_mid < period_mid) ||
                           ((sample_mid == period_mid) && delta_q[8]);
-        wire [9:0] high_sub = {1'b0, cfg[`TRW_PC_SAMPLEOFS_MSB:`TRW_PC_SAMPLEOFS_LSB+16], 1'b0}
-                              - {1'b0, cfg[`TRW_PC_PERIOD_MSB:`TRW_PC_PERIOD_LSB+16], mid_borrow};
-        assign sample_delta = {high_sub[9:1], mid_sub[8:1], delta_q[7:0]};
+        wire [8:0] high_sub = {1'b0, cfg[`TRW_PC_SAMPLEOFS_MSB:`TRW_PC_SAMPLEOFS_LSB+16]}
+                             - {1'b0, cfg[`TRW_PC_PERIOD_MSB:`TRW_PC_PERIOD_LSB+16]} - {8'd0, mid_borrow};
+        assign sample_delta = {high_sub, mid_sub, delta_q[7:0]};
     end else begin: g_no_sample_delta
         assign sample_delta = sample_delta_value;
     end endgenerate

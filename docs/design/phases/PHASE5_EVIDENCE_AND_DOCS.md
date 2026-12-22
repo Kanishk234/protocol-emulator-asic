@@ -74,7 +74,7 @@
 - [x] [Claims ledger](../../CLAIMS.md#current-readme-claims-on-the-frozen-design) maps the README claims to evidence and scope.
 - [ ] `docs/info.md` complete; the `docs` workflow is green and the datasheet renders.
 - [x] [README](../../../README.md) has the architecture, verification results, build and test instructions, and limits.
-- [ ] Demo material committed under `docs/reports/demo/`.
+- [x] Demo material committed under `docs/reports/demo/` in `37b995e7`. [Demo index](../../reports/demo/README.md)
 - [ ] All workflows still green on `main`.
 
 ## 5. Risks in this phase

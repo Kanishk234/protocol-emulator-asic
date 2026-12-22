@@ -2609,3 +2609,10 @@ The aliased run passed the native 1 MHz UART checkpoint and its saved
 capture decoded to the expected 11 bytes in sigrok. Restarted the
 full replay with sigrok access after the sandboxed decoder returned
 empty output. The annotated-suite gate remains open during the replay.
+
+### Publish Phase 5 evidence
+
+Committed the replay tools, mutation controls, reports and demos on
+`phase5-evidence`. The demo commit is `37b995e7`. Ticked the demo item.
+The official docs and main CI checks remain open while the branch is
+qualified. The full annotated replay continues in scratch.

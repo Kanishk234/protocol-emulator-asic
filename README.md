@@ -58,7 +58,7 @@ PYTHONPATH=tools python -m tripc programs/uart.trw -o build/uart.json -r build/u
 python -m pytest -q tools/kernels/tests/test_uart.py -k uart_rx
 ```
 
-The compiler writes the firmware image and a resource report. The four
+The compiler writes the firmware image and a resource report. The three
 receive tests check byte data and framing status in the model. Use the
 [firmware recipes](programs/RECIPES.md) to compile a program or try the
 SPI flash and I²C memory examples in simulation.

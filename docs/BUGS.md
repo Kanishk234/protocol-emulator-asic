@@ -1135,3 +1135,8 @@ instance name. An OSS CAD Suite
 Icarus 14 attempt hit a separate bundled glibc and libpython mismatch.
 The [replay report](reports/PHASE5_SDF_REPLAY.md) retains the source hashes,
 flags and recovery attempts.
+
+A warning-enabled annotation control also exposed a malformed SDF path in
+the first aliased harness. Icarus skipped annotation and proceeded with
+functional simulation. The corrected replay uses the checked absolute
+path and enables SDF warnings.

@@ -62,8 +62,8 @@ focused pin reruns resolve the initial survivors. [Mutation report](PHASE5_MUTAT
 The annotated gate-level replay reached the first UART case in Icarus
 13 and 14. Both stopped at the same VPI assertion. A standalone Icarus
 13 fixture reproduced the escaped-name failure. A scratch replay using
-reversible aliases got through annotation and the 1 MHz UART checkpoint.
-The full suite remains open. [Replay report](PHASE5_SDF_REPLAY.md)
+reversible aliases is under review. The first aliased invocation had
+a malformed path and skipped annotation. The full suite remains open. [Replay report](PHASE5_SDF_REPLAY.md)
 
 ## Check IDs, bug ledger, and limitations
 

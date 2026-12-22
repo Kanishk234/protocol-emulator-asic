@@ -367,7 +367,7 @@
     "status": "evidence"
   },
   "L8-SDF": {
-    "note": "Standalone Icarus reproduces an escaped-name annotation assertion. A reversible scratch alias map got through annotation and the 1 MHz UART checkpoint. The full replay remains open.",
+    "note": "Standalone Icarus reproduces an escaped-name annotation assertion. A reversible scratch alias map is available. A warning-enabled audit found a malformed path in the first aliased replay, which skipped annotation. The corrected replay remains open.",
     "paths": [
       "docs/reports/PHASE5_SDF_REPLAY.md"
     ],

@@ -99,11 +99,11 @@ the annotation call triggers the early-transition assertion at
 1.05 ns. This controls for silent omission of interconnect annotation
 in the reduced fixture.
 
-The fully aliased chip replay passed the 1 MHz UART TX native decoder
-and status checks before the sandboxed sigrok process returned an empty
-decode. Independent invocation of sigrok against the saved capture
-decoded all 11 expected bytes (`54 52 49 50 57 49 52 45 00 FF 55`).
-The full rerun uses sigrok with its backend available.
+The first fully aliased replay used a testbench with a malformed
+SDF path. A standalone `-sdf-warn` audit showed the simulator skipped
+annotation. Its UART results are unannotated functional observations.
+The corrected replay uses the checked absolute path and enables
+`-sdf-warn`.
 
 ### Reduced interconnect control
 

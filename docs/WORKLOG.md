@@ -2619,3 +2619,28 @@ qualified. The full annotated replay continues in scratch.
 Official docs run 50964988660 passed on `5ace1610`. Verified the
 two-page PDF artifact and recorded its SHA-256. Ticked the datasheet
 item. The annotated replay and main CI items remain open.
+
+### Integrate Phase 5 evidence on main
+
+Fast-forwarded main to `4717df7429f5239241eedcab21f11e9a1d6e4a96`.
+The frozen RTL, physical inputs and official workflow definitions match
+the qualified freeze. Main workflows are docs 50965249830, lint
+50965249713, test 50965249710, unit 50965249681, formal 50965249624,
+repo-audit 50965249744 and phase4-functional 50965249714.
+The aliased typical SDF replay passed UART TX at 1 MHz, 115200 baud
+and 9600 baud and advanced to UART RX framing. Eight Phase 5 items are
+checked. The full SDF result and green main CI remain open.
+Main docs 50965249830, lint 50965249713 and repo-audit 50965249744
+passed. Verified the two-page PDF from main, SHA-256
+`b1ba7eb13eb902816fc54d30ff94a0c7c5c58eeda8e7a5f31ee8752f82d40a13`.
+Started independent annotated DMX, servo and IR NEC cases from the
+same compiled image to overlap the longest cases.
+Official main test 50965249710 also passed. Unit is running; formal and
+phase4-functional are queued. Hold the main CI tick until those conclude.
+
+The warning-enabled SDF audit found that the initial aliased harness
+contained a literal shell expression in the SDF path. Icarus skipped
+annotation. Earlier UART results from that harness carry no SDF credit.
+Stopped those runs and restarted the suite with a verified absolute
+path and SDF warnings enabled. Canceled redundant evidence-branch jobs
+to leave runner capacity for the main workflows.

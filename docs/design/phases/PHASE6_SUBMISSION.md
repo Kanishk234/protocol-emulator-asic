@@ -45,7 +45,7 @@
 ---
 
 ## 4. Phase exit checklist (all must pass)
-- [ ] Fresh clone builds and tests green by following the README alone.
+- [ ] Fresh clone builds and tests green by following the README alone. *Independent reproduction passed with a local setup caveat.* [Reviewer evidence](../../reports/PHASE6_RELEASE_CANDIDATE.md#independent-reproduction).
 - [x] Required release CI passed, including the D-022 Basys 3 build. Pages layouts matched the release candidate. [Qualification receipt](../../reports/PHASE6_RELEASE_CANDIDATE.md).
 - [x] Licence, credits and third-party licences in order. [Candidate hygiene review](../../reports/PHASE6_RELEASE_CANDIDATE.md#source-and-hygiene).
 - [x] [`v1.0` tag and GitHub release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) published on `6e0462ef`. [Verified artifacts](../../reports/PHASE6_RELEASE_CANDIDATE.md#published-release).

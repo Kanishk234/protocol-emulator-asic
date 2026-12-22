@@ -1,15 +1,18 @@
-# TRIPWIRE handoff — December 21, 2026
+# TRIPWIRE handoff — December 22, 2026
 
 ## Current status
 
-Phase 4 is complete with all nine exit items checked on main. The
-[`freeze-rtl` release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/freeze-rtl)
-points to `ac0f660e` and contains the verified official submission archive.
-All required same-commit CI and the Basys 3 build passed. The final
-[AREA row](reports/AREA.md) and [archive and Pages receipt](reports/phase4_freeze_official_ac0f660e.json)
-record the signoff and verify that Pages serves the frozen layout.
+[`v1.0`](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0)
+is published at `6e0462ef`. Phase 4 freeze qualification and the
+Phase 5 documentation closeout are complete. The release passed the
+official ASIC flow, the full-design Basys 3 build and the clean-clone
+regression. The live Pages layouts match the release artifacts.
 
-Continue with [Phase 5 evidence and documentation](design/phases/PHASE5_EVIDENCE_AND_DOCS.md).
+A second computer reproduced the release with AI assistance. Its
+report records an undocumented no-sudo tool setup, so the README-only
+criterion remains open. Competition submission and confirmation
+remain pending. See the [Phase 6 checklist](design/phases/PHASE6_SUBMISSION.md)
+and the [release evidence](reports/PHASE6_RELEASE_CANDIDATE.md).
 
 ## Historical checkpoints
 

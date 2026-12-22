@@ -2712,3 +2712,12 @@ Verified the tag, downloaded the five assets and confirmed all four
 payload checksums plus the original checksum manifest. Checked the
 Phase 6 release gate. Independent fresh-clone review and competition
 submission remain open.
+
+Recorded the second computer's independent AI-assisted v1.0
+reproduction. Its second full run passed with 1,271 Python and 302
+cocotb tests, zero skips, and no source edits. Added a caveat to the
+fresh-clone gate for the undocumented no-sudo simulator setup.
+The published README and release inputs were left untouched.
+Prepared the Phase 6 recording commit for main. The handoff now points
+to the public v1.0 release and outstanding submission items. The
+published tag and release artifacts stay on the qualified commit.

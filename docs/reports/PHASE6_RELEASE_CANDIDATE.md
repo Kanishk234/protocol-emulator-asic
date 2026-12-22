@@ -1,6 +1,6 @@
 # Phase 6 release candidate
 
-The candidate is main at `6e0462ef638a9b71ce2654dbfc71efd7b75bc7e1`.
+The published release was qualified on `6e0462ef638a9b71ce2654dbfc71efd7b75bc7e1`.
 The Phase 5 closeout passed all seven workflows on this revision.
 
 ## Release qualification
@@ -46,8 +46,9 @@ zero common credential patterns.
 
 The downloaded candidate submission artifact and PDF, the candidate
 verification report, and the tracked demo figures are staged with
-checksums in private scratch. The tag and release are published as documented below. Jane Street's public announcement
-still describes the final submission form as forthcoming.
+checksums in private scratch. The tag and release are published as
+documented below. Jane Street's public announcement still describes
+the final submission form as forthcoming.
 
 ## Full-design FPGA result
 
@@ -60,7 +61,7 @@ Phase 7A activity.
 
 The full regression passed 1,271 Python tests, 55 internal chip cases,
 both independent I2C peer cases and all earlier suites. The separate
-fresh-clone reviewer requested by the Phase 6 plan remains outstanding.
+fresh-clone result is recorded below.
 
 ## Published release
 
@@ -70,5 +71,25 @@ was published on December 22, 2026. The tag resolves to
 Downloaded the public release assets and verified the checksum file
 byte for byte and all four payload hashes against it. The releases
 page contains the Tiny Tapeout submission ZIP, datasheet, verification
-report, demo ZIP and SHA-256 manifest. The independent fresh-clone
-review and competition submission remain open.
+report, demo ZIP and SHA-256 manifest. Competition submission remains open.
+
+## Independent reproduction
+
+On December 22 the second computer reproduced `v1.0` at
+`6e0462ef638a9b71ce2654dbfc71efd7b75bc7e1` in a fresh clone using a
+fresh AI session. The user clarified that the account was shared
+with earlier work and the computer was separate from the original
+qualification machine. The second computer already had OSS CAD Suite
+installed.
+
+The second full run passed 1,271 Python and 302 cocotb tests, with
+zero skips and no source edits. UART compiled to the same SHA-256
+as the first computer and passed model and top-port RTL checks.
+The first run failed because a local sigrok wrapper overrode
+`SIGROKDECODE_DIR`. Correcting that wrapper resolved the failure.
+
+The report used private tool wrappers to install Icarus and sigrok
+without sudo. This is a successful independent clean-clone
+reproduction with a setup caveat. The README-only wording stays
+open. The report also records first-run network access, roughly
+59 minutes on the test machine, and a 12 GB waveform.

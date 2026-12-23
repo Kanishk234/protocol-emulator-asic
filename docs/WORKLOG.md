@@ -2896,3 +2896,13 @@ The combined candidate needs new official GDS, extracted timing,
 routed protocol and showcase replay evidence before its physical
 manifest can be updated. Formal and functional checks must also pass
 on the combined inputs. Main and v1.0 remain the release reference.
+
+## Firmware loop bounds after unit run #1462
+
+The Python unit job stopped at the first missing compiler-recognized
+routine bound. Found and corrected 11 firmware programs with warnings.
+The all-program compiler report check passes without changing its
+expectations. The changes affect firmware and documentation only.
+Local verification passed 55 compiler and focused model cases, plus the
+SENT pin trace and maximum-length 256-byte Modbus frame. Main's Python
+unit job exposed the same catalog-wide bound requirement in run #1461.

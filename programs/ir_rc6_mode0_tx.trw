@@ -30,13 +30,13 @@ lane L0:
     slot: when SEND do CALL frame then WAIT
 
 routine frame:
-    ldi r2, 0
+    ldi r2, 21
   lead:
-    ld r3, r2, LEADER
+    ldi r3, 21
+    sub r3, r3, r2
+    ld r3, r3, LEADER
     out O0, r3, CTRL
-    add r2, r2, 1
-    xor r3, r2, 21
-    br lead if nrz
+    djnz r2, lead
     and r3, r1, 1
     br toggle_zero if rz
     load16 r2, MARK

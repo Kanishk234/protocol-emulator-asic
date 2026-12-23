@@ -1181,3 +1181,13 @@ The IEC 62056-21 frame check also caught the missing even-parity bit on
 the opening slash. The left-justified audio check caught a right-word
 select pattern inherited from the I²S example. Both firmware constants
 were corrected and the pin checks cover the affected fields.
+
+### Unit CI rejected firmware routines without compiler-recognized bounds
+
+The all-program compiler-report check in integration unit run #1462
+stopped at the MAVLink heartbeat's backward conditional branch. Checking
+all reports exposed ten more cases. The firmware now uses constant
+countdown loops or forward-only branches. Modbus reply export keeps its
+received-length termination inside a 256-iteration limit, and COBS
+encoding uses bounded passes over the 32-byte buffer. The existing CI
+requirement still checks every default program for a static bound.

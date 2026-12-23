@@ -72,14 +72,19 @@ routine send:
     xor r1, r1, r3
     out O0, r1, DATA
     ldi r2, 0
+    load16 r0, 128
 
   payload:
-    ld r1, r0, BLOCK
+    load16 r3, 128
+    sub r3, r3, r0
+    ld r1, r3, BLOCK
     shl r1, r1, 1
     load16 r3, STOP
     or r1, r1, r3
     out O0, r1, DATA
-    ld r1, r0, BLOCK
+    load16 r3, 128
+    sub r3, r3, r0
+    ld r1, r3, BLOCK
     shl r1, r1, 8
     xor r2, r2, r1
     shr r3, r2, 12
@@ -90,10 +95,7 @@ routine send:
     ld r3, r3, CRC16
     shl r2, r2, 4
     xor r2, r2, r3
-    add r0, r0, 1
-    load16 r3, 128
-    xor r3, r0, r3
-    br payload if nrz
+    djnz r0, payload
 
     shr r1, r2, 8
     shl r1, r1, 1

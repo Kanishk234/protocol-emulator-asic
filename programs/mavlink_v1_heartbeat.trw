@@ -38,14 +38,16 @@ routine heartbeat:
     st r0, r3, PACKET
     load16 r2, MAGIC_FRAME
     out O0, r2, DATA
-    ldi r0, 0
+    ldi r0, 15
     load16 r1, 0xffff
 
   byte:
-    ld r2, r0, PACKET
+    ldi r2, 15
+    sub r2, r2, r0
+    ld r2, r2, PACKET
     xor r1, r1, r2
-    ltu r3, r0, 14
-    br crc if nrz
+    ltu r3, r0, 2
+    br crc if rz
     shl r2, r2, 1
     load16 r3, STOP
     or r2, r2, r3
@@ -60,9 +62,7 @@ routine heartbeat:
     ld r2, r2, CRC_NIBBLES
     shr r1, r1, 4
     xor r1, r1, r2
-    add r0, r0, 1
-    ltu r2, r0, 15
-    br byte if rz
+    djnz r0, byte
 
     load16 r3, 0xff
     and r2, r1, r3

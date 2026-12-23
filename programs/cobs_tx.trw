@@ -48,40 +48,40 @@ routine finish:
     br overflow if rz
     load16 r2, END_MARK
     st r2, r3, BUFFER
-    ldi r0, 0
-  block:
-    or r1, r0, 0
-  scan:
-    ld r2, r1, BUFFER
-    load16 r3, STOP
-    xor r3, r2, r3
-    br prefix if rz
-    load16 r3, END_MARK
-    xor r3, r2, r3
-    br prefix if rz
-    add r1, r1, 1
-    br scan
-  prefix:
-    sub r2, r1, r0
-    add r2, r2, 1
-    shl r2, r2, 1
-    load16 r3, STOP
-    or r2, r2, r3
-    out O0, r2, DATA
-  emit:
-    xor r2, r0, r1
-    br boundary if rz
+    # Walk backwards once, replacing each zero with the code for the
+    # following nonzero run. r1 holds the framed code for the current run.
+    or r0, r3, 0
+    load16 r1, STOP | 2
+    ldi r3, 32
+    or r2, r0, 0
+    br first_code if rz
+  encode:
+    sub r0, r0, 1
     ld r2, r0, BUFFER
+    # Shifting discards the UART stop bit, leaving only the input byte.
+    shl r2, r2, 7
+    br zero if rz
+    add r1, r1, 2
+    br encoded
+  zero:
+    st r1, r0, BUFFER
+    load16 r1, STOP | 2
+  encoded:
+    or r2, r0, 0
+    br first_code if rz
+    djnz r3, encode
+  first_code:
+    out O0, r1, DATA
+    ldi r0, 0
+    ldi r3, 33
+  emit:
+    ld r2, r0, BUFFER
+    load16 r1, END_MARK
+    xor r1, r2, r1
+    br delimiter if rz
     out O0, r2, DATA
     add r0, r0, 1
-    br emit
-  boundary:
-    ld r2, r1, BUFFER
-    load16 r3, END_MARK
-    xor r2, r2, r3
-    br delimiter if rz
-    add r0, r1, 1
-    br block
+    djnz r3, emit
   delimiter:
     load16 r2, STOP
     out O0, r2, DATA

@@ -5,7 +5,12 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
-from formal_channels import ROOT, run, sha
+from formal_channels import DEPTH1_LOAD, ROOT, corrupt_depth1_token, replace_unique, run, sha
+
+
+def erase_depth1_blocked_token(match):
+    indent = match[1]
+    return match.group() + f"\n{indent}end else if (!free) begin\n{indent}    tok <= 18'd0;"
 
 FILES=['src/trw_chan_prod.v','src/trw_pin_rx.v','src/trw_assert.vh','src/trw_defs.vh',
        'formal/props/pin_rx_overrun.sv','formal/pin_rx.sby']
@@ -14,10 +19,9 @@ MUTATIONS={
                         'assign ovr_set = live && ((ev && emit) || smp_lost);'),
     'rx_requests_while_full':('src/trw_pin_rx.v','assign rx_load = live && want && rx_free;',
                              'assign rx_load = live && want;'),
-    'erase_blocked_token':('src/trw_chan_prod.v','tok   <= tok_in;',
-                           "tok   <= tok_in;\n        end else if (!free) begin\n            tok <= 18'd0;"),
+    'erase_blocked_token':('src/trw_chan_prod.v', DEPTH1_LOAD, erase_depth1_blocked_token),
     'lose_event_completion':('src/trw_pin_rx.v','wire want = ev || emit;','wire want = emit;'),
-    'corrupt_accepted_token':('src/trw_chan_prod.v','tok   <= tok_in;',"tok   <= tok_in ^ 18'd1;"),
+    'corrupt_accepted_token':('src/trw_chan_prod.v', DEPTH1_LOAD, corrupt_depth1_token),
 }
 
 
@@ -59,8 +63,7 @@ def main(output, rtl_dir=None):
         scratch=output/'mutation_sources'/name
         prepare(ROOT, scratch, rtl_dir)
         target=scratch/file;text=target.read_text()
-        if text.count(old)!=1:raise RuntimeError('Mutation anchor missing/ambiguous: '+name)
-        target.write_text(text.replace(old,new))
+        target.write_text(replace_unique(text,old,new,name))
         result=run('pin_rx.sby',scratch/'formal','safety',output/('mutation_'+name),'FAIL','abc pdr')
         result['changed_file']=file;result['mutated_source_sha256']=sha(target)
         report['mutation_controls'][name]=result

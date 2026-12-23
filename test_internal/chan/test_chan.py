@@ -320,3 +320,44 @@ async def test_random_against_model(dut):
     assert delivered > 2000, delivered
     dut._log.info(f"{h.n} clocks, {delivered} tokens taken, "
                   f"{sum(len(r['load']) for r in h.log)} loads, DROPPED {h.m.dropped}")
+
+
+@cocotb.test()
+async def test_debug_tap_does_not_stall_required_reader(dut):
+    """Match a required-only run against an intentionally stalled debug tap."""
+    h = await Harness.start(dut)
+    required, debug = map(CONS.index, ("L0.I0", "L1.I0"))
+    for with_tap in (False, True):
+        if with_tap:
+            await h.connect(debug, HOST_IN, tap=True)
+        await h.connect(required, HOST_IN)
+        # Ignore any retained producer head before beginning the matched trace.
+        # Connecting to a producer acknowledges any head already there.
+        start = 0x100
+        for i in range(260):
+            token = start + i
+            assert (await h.clock(load={HOST_IN: token}))["load"] == [(HOST_IN, token)]
+            assert (await h.clock(take=1 << required))["take"] == [(required, token)]
+            assert h.m.dropped[debug] == (min(i, 255) if with_tap else 0)
+
+        # At this point 259 unread tap copies were replaced; final one is pending.
+        assert h.m.dropped[debug] == (255 if with_tap else 0)
+        last = start + 259
+        if with_tap:
+            # Take the current head on the same edge as replacement, with no miss.
+            next_token = last + 1
+            r = await h.clock(load={HOST_IN: next_token}, take=1 << debug, clr=1 << debug)
+            assert r["load"] == [(HOST_IN, next_token)]
+            assert r["take"] == [(debug, last)]
+            r = await h.clock(take=(1 << required) | (1 << debug))
+            assert r["take"] == [(required, next_token), (debug, next_token)]
+            assert h.m.dropped[debug] == 0
+
+            # Clearing on a new miss must leave a recorded miss, not zero.
+            assert (await h.clock(load={HOST_IN: next_token + 1}))["load"]
+            assert (await h.clock(take=1 << required))["take"] == [(required, next_token + 1)]
+            assert (await h.clock(load={HOST_IN: next_token + 2}, clr=1 << debug))["load"]
+            r = await h.clock(take=(1 << required) | (1 << debug))
+            assert r["take"] == [(required, next_token + 2), (debug, next_token + 2)]
+            assert h.m.dropped[debug] == 1
+        assert h.m.dropped[required] == 0

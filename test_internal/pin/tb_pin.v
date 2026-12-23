@@ -13,7 +13,9 @@
 
 module tb_pin #(
     parameter FULL = 0,
-    parameter FRAC = 8
+    parameter FRAC = 8,
+    parameter EXTRA_SLOT = 0,
+    parameter RX_EVENT_TX_FENCE = 0
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -28,9 +30,15 @@ module tb_pin #(
     output wire        tx_take,
     input  wire        sub_en,
     input  wire        sub_ready,
+`ifdef TRW_NATIVE_EXTRA_TEST
+    output wire        p_valid,
+    output wire        p_seq,
+    output wire [17:0] p_tok,
+`else
     output reg         p_valid,
     output reg         p_seq,
     output reg  [17:0] p_tok,
+`endif
     output wire        rx_ld,        // loaded at this edge
     output wire [17:0] rx_tok,
     output wire        a_out,
@@ -95,13 +103,26 @@ module tb_pin #(
 
     reg  last_seq;
     wire all_taken = !sub_en || (last_seq == p_seq);
-    wire free = !p_valid || all_taken;
+    wire free;
     wire sub_take = sub_en && sub_ready && p_valid && (last_seq != p_seq);
     wire [1:0]  rtag;
     wire [15:0] rdata;
     wire        rload;
     assign rx_ld  = rload;
     assign rx_tok = {rtag, rdata};
+`ifdef TRW_NATIVE_EXTRA_TEST
+    wire head_publish;
+    trw_chan_prod #(.EXTRA_SLOT(EXTRA_SLOT)) u_native_producer (
+        .clk(clk), .rst_n(rst_n), .load_req(rload), .tok_in(rx_tok),
+        .all_taken(all_taken), .free(free), .load(head_publish),
+        .valid(p_valid), .seq(p_seq), .tok(p_tok)
+    );
+    always @(posedge clk) begin
+        if (!rst_n) last_seq <= 1'b0;
+        else if (sub_take) last_seq <= p_seq;
+    end
+`else
+    assign free = !p_valid || all_taken;
     always @(posedge clk) begin
         if (!rst_n) begin
             p_valid <= 1'b0; p_seq <= 1'b0; p_tok <= 18'd0; last_seq <= 1'b0;
@@ -113,16 +134,18 @@ module tb_pin #(
         end
     end
 
+`endif
+
 `ifdef TRIPWIRE_MERGED_LEVEL
     // Predict the same post-write mode as trw_chip; exercise the production
     // merged registers rather than leaving the new input unconnected.
     wire bitsync_next = (FULL != 0) && ((we && waddr == 5'd0) ?
         (rst_n && wdata[`TRW_PC_TXMODE_MSB:`TRW_PC_TXMODE_LSB] == `TRW_PCE_TXMODE_BITSYNC &&
          wdata[`TRW_PC_RXMODE_MSB:`TRW_PC_RXMODE_LSB] == `TRW_PCE_RXMODE_BITSYNC) : bitsync_active);
-    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .USE_MERGED_LEVEL(1),
+    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .RX_EVENT_TX_FENCE(RX_EVENT_TX_FENCE), .USE_MERGED_LEVEL(1),
                   .USE_LEVEL_CACHE(1), .USE_BITSYNC_ACTIVE(1), .USE_SAMPLE_DELTA(1)) u_unit (
 `else
-    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC)) u_unit (
+    trw_pin_unit #(.FULL (FULL), .FRAC (FRAC), .RX_EVENT_TX_FENCE(RX_EVENT_TX_FENCE)) u_unit (
 `endif
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live), .cfg (cfg), .pads (pads),
 `ifdef TRIPWIRE_MERGED_LEVEL

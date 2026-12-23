@@ -5,6 +5,9 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -18,7 +21,38 @@ jobs:
         with:
           ref: fc1e7a15bc669505062754cd57a57c519b94d02e
           path: build/historical-qualified-reference
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare current proof prerequisites for helper tests
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/current_proof_prerequisites.py run event_projection
+          python scripts/ci/current_proof_prerequisites.py run first_cached_reply
+          python scripts/ci/current_proof_prerequisites.py run prefix_composition
+          python scripts/ci/current_proof_prerequisites.py run lean_disabled_state
       - name: Maintained CI helper tests
         env:
           TRIPWIRE_HISTORICAL_ROOT: ${{ github.workspace }}/build/historical-qualified-reference
         run: PYTHONPATH=scripts/ci python -m pytest -q scripts/ci
+      - name: Upload current helper-proof evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repo-audit-current-proof-prerequisites
+          path: |
+            build/formal_i2c_event_projection/
+            build/formal_i2c_first_cached_reply/
+            build/formal_i2c_prefix_composition/
+            build/formal_lean_disabled_state/

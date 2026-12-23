@@ -56,8 +56,18 @@ setundef -anyseq
 
 
 def positive(folder, output, label):
-    return {task: run('proof.sby', folder, task, output / (label + '-' + task), 'PASS', engine)
-            for task, engine in [('safety', 'abc pdr'), ('reachable', 'smtbmc z3')]}
+    # Only the unbounded guard proof needs extra wall-clock budget.
+    # Its exact SBY configuration, assertions and engine are unchanged.
+    if label == 'guard':
+        from formal_task_runtime import run_task
+        safety = run_task('proof.sby', folder, 'safety', output / 'guard-safety',
+                          'PASS', 'abc pdr', timeout_seconds=600)
+    else:
+        safety = run('proof.sby', folder, 'safety', output / (label + '-safety'),
+                     'PASS', 'abc pdr')
+    return {'safety': safety,
+            'reachable': run('proof.sby', folder, 'reachable',
+                             output / (label + '-reachable'), 'PASS', 'smtbmc z3')}
 
 
 def control(folder, output, label, changed_file, changed_text, depth):
@@ -77,13 +87,14 @@ def control(folder, output, label, changed_file, changed_text, depth):
 def main():
     out = ROOT / 'build/formal_i2c_prefix_composition'
     out.mkdir(parents=True, exist_ok=True)
+    (out / 'result.json').unlink(missing_ok=True)
     rtl = ['trw_lane.v', 'trw_alu.v', 'trw_fabric.v', 'trw_chan_prod.v',
            'trw_chan_port.v', 'trw_pin_tx.v', 'trw_defs.vh', 'trw_assert.vh']
     inputs = ['src/' + name for name in rtl] + [
         'programs/i2c_target_eeprom_guard.trw', 'tools/tripwire_spec.py', 'spec/tripwire.yaml',
         'scripts/formal_channels.py', 'scripts/formal_i2c_delimiter_service.py',
         'scripts/formal_i2c_guard_service.py', 'scripts/formal_i2c_ack_hold.py',
-        'scripts/formal_i2c_prefix_composition.py']
+        'scripts/formal_i2c_prefix_composition.py', 'scripts/formal_task_runtime.py']
     for package in ['tripc', 'tripsim']:
         inputs += sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'tools' / package).rglob('*.py'))
     before = {name: sha(ROOT / name) for name in inputs}

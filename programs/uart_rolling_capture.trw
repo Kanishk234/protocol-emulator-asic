@@ -1,0 +1,80 @@
+# Receive-only UART 8N1. Stock SRAM rolling buffer with explicit host release.
+# Host data: SRAM+32..159; committed: +160; released: +161; arm ID: +162.
+# U0 uses ui0; no HOST_OUT dependency. Non-wrapping cursor 0..65535 per arm.
+program uart_rolling_capture
+param BAUD = 115200
+param PERIOD = 50000000 / BAUD
+param ARM_ID = 1
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+connect L0.I0 <- U0.rx accept=DATA
+connect L0.I1 <- HOST_IN
+
+table RING:
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+    0,0,0,0,0,0,0,0
+
+table PUBLISHED:
+    0
+table RELEASED:
+    0
+table ARM:
+    ARM_ID
+
+lane L0:
+    r0 = 0   # next sequence (published only after payload commit)
+    r1 = 0   # earliest retained sequence
+    # r2 scratch, r3 capture frame / release command.
+    # f0 means blocked by full ring or sequence exhaustion.
+    states IDLE STORE ACK
+    slot: when IDLE, rb == 0, I1 is CTRL do MOV r3 <- I1, deq then ACK
+    slot: when IDLE, rb == 0 do MOV none <- I1, deq
+    slot: when IDLE, rb == 0, f0 == 0, I0 is DATA do MOV r3 <- I0, deq then STORE
+    slot: when STORE do CALL capture then IDLE
+    slot: when ACK do CALL release then IDLE
+
+routine capture:
+    load16 r2, 127
+    and r2, r0, r2
+    st r3, r2, RING
+    add r0, r0, 1
+    ldi r2, 0
+    st r0, r2, PUBLISHED
+    load16 r2, 0xffff
+    xor r2, r0, r2
+    br capture_block if rz
+    sub r2, r0, r1
+    shr r2, r2, 7
+    br capture_keep if rz
+    capture_block:
+    setf 0
+    capture_keep:
+    ret
+
+routine release:
+    ltu r2, r1, r3
+    br release_done if nrz
+    ltu r2, r0, r3
+    br release_done if rz
+    mov r1, r3, 0
+    ldi r2, 0
+    st r1, r2, RELEASED
+    load16 r2, 0xffff
+    xor r2, r0, r2
+    br release_done if rz
+    clrf 0
+    release_done:
+    ret

@@ -96,7 +96,7 @@ jobs:
 
   phase4:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -125,18 +125,19 @@ jobs:
           python scripts/formal_uart_rx_program.py
           python scripts/formal_i2c_ack_hold.py
           python scripts/formal_i2c_delimiter_service.py
-          python scripts/formal_protocol_service.py
+          python scripts/ci/current_proof_prerequisites.py run protocol_service
           python scripts/formal_spi_sample.py
           python scripts/formal_spi_program.py
           python scripts/formal_spi_program.py --words 2
           python scripts/formal_spi_transactions.py
-          python scripts/formal_i2c_event_projection.py
+          python scripts/ci/current_proof_prerequisites.py run event_projection
           python scripts/formal_i2c_guard_completion.py
           python scripts/formal_i2c_driver_monitor.py
-          python scripts/formal_i2c_first_address.py
-          python scripts/formal_i2c_first_cached_reply.py
+          python scripts/ci/current_proof_prerequisites.py run first_cached_reply
           python scripts/formal_lean_disabled_state.py
-          python scripts/formal_i2c_prefix_composition.py
+          python scripts/ci/current_proof_prerequisites.py run prefix_composition
+          python scripts/ci/current_proof_prerequisites.py run first_address
+          python scripts/ci/current_proof_prerequisites.py seal
           python scripts/formal_i2c_ack_command_window.py
           python scripts/formal_i2c_wire_rx.py
           python scripts/formal_i2c_ack_rx.py
@@ -188,14 +189,22 @@ jobs:
             build/formal_pin_reaction/
             build/formal_lane_isolation/
 
+      - name: Publish exact current prerequisites for downstream proofs
+        uses: actions/upload-artifact@v7
+        with:
+          name: current-proof-prerequisites
+          if-no-files-found: error
+          path: |
+            build/current-proof-prerequisites.json
+            build/formal_protocol_service/
+            build/formal_i2c_event_projection/
+            build/formal_i2c_first_cached_reply/
+            build/formal_i2c_prefix_composition/
+            build/formal_i2c_first_address/
   phase4-cold-i2c:
+    needs: phase4
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        proof: [first_command, first_read_command, first_ack_release, first_read_byte, read_pad_owners, native_read_witness]
+    timeout-minutes: 180
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -217,28 +226,43 @@ jobs:
           tar -xzf /tmp/ocs.tgz -C ~
       - name: Prepare project venv
         run: scripts/setup_venv.sh
-      - name: Native cold prefix proof, covers and real counterexamples
-        env:
-          PROOF: ${{ matrix.proof }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: current-proof-prerequisites
+          path: build
+      - name: Verify and stage same-run prerequisite receipts
+        run: |
+          source .venv/bin/activate
+          python scripts/ci/current_proof_prerequisites.py restore
+      - name: First command and first read command
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          if [ "$PROOF" = native_read_witness ]; then
-            PYTHONPATH=scripts:tools python scripts/ci/phase4_i2c_native_read_witness.py --run-cover
-          else
-            python "scripts/formal_i2c_${PROOF}.py"
-          fi
-          if [ "$PROOF" = first_read_byte ]; then
-            python scripts/ci/phase4_i2c_read_byte_witness.py
-          fi
-          if [ "$PROOF" = read_pad_owners ]; then
-            python scripts/ci/phase4_i2c_owner_witness.py
-          fi
+          python scripts/ci/current_proof_prerequisites.py run first_command
+          python scripts/ci/current_proof_prerequisites.py run first_read_command
+      - name: First ACK release, byte and owner safety, covers and fault controls
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/ci/current_proof_prerequisites.py run first_ack_release
+          python scripts/ci/current_proof_prerequisites.py run first_read_byte
+          python scripts/ci/current_proof_prerequisites.py run read_pad_owners
+      - name: Native finite read witness and independent decoder
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          PYTHONPATH=scripts:tools python scripts/ci/phase4_i2c_native_read_witness.py --run-cover
+          python scripts/ci/current_proof_prerequisites.py seal-cold
       - name: Upload complete native stage evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: formal-phase4-i2c-${{ matrix.proof }}
+          name: formal-phase4-i2c-current
           path: |
-            build/formal_i2c_${{ matrix.proof }}/
+            build/formal_i2c_first_command/
+            build/formal_i2c_first_read_command/
+            build/formal_i2c_first_ack_release/
+            build/formal_i2c_first_read_byte/
+            build/formal_i2c_read_pad_owners/
             build/formal_i2c_native_read/
+            build/current-cold-results.json

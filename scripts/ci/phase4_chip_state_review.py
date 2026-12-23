@@ -19,14 +19,20 @@ def check_context():
     require(header,["`define TRW_PC_UNITS_PULSE 4'b0001"],'qualified unit mask')
     require((ROOT/'src/trw_chip.v').read_text(),[
         'localparam FULL = (`TRW_PC_UNITS_PULSE >> u) & 1;',
-        'trw_pin_unit #(.FULL (FULL), .USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1)) u_unit (',
+        'parameter integer RX_EXTRA_SLOT_UNIT = -1,',
+        'parameter integer RX_EVENT_FENCE_UNIT = -1',
+        'trw_pin_unit #(.FULL (FULL), .USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1), .USE_SAMPLE_DELTA(1), .USE_BITSYNC_ACTIVE(1),'
+        '.RX_EVENT_TX_FENCE(u == RX_EVENT_FENCE_UNIT && u != RX_EXTRA_SLOT_UNIT)) u_unit (',
+        'trw_chan_prod #(.EXTRA_SLOT(u == RX_EXTRA_SLOT_UNIT)) u_prod (',
         '.clk (clk), .rst_n (rst_n), .restart (restart), .live (live), .cfg (cfg), .idle_next(idle_next),'], 'chip FULL/cache/reset mapping')
     require((ROOT/'src/trw_pin_unit.v').read_text(),[
         'parameter FRAC = 8',
         'trw_pin_tx #(.FULL (FULL), .USE_LEVEL_CACHE(USE_LEVEL_CACHE), .FRAC (FRAC)) u_tx ('], 'native TX parameter forwarding')
     require((ROOT/'src/trw_pin_tx.v').read_text(),['parameter FULL = 0,','parameter FRAC = 8'], 'native TX defaults')
     require((ROOT/'test_internal/chip/tb_chip.v').read_text(),[
-        'trw_chip u_chip (','.ena (ena), .clk (clk), .rst_n (rst_n)'], 'unoverridden native chip bench')
+        'module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1, RX_EVENT_FENCE_UNIT = -1) (',
+        'trw_chip #(.RX_EXTRA_SLOT_UNIT (RX_EXTRA_SLOT_UNIT), .RX_EVENT_FENCE_UNIT (RX_EVENT_FENCE_UNIT)) u_chip (',
+        '.ena (ena), .clk (clk), .rst_n (rst_n)'], 'default native chip bench')
 
 
 def normalized(identity):return tuple((k,v) for k,v in identity if k!='h')

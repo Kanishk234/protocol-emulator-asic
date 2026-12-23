@@ -39,6 +39,28 @@ ifeq ($(SIM),verilator)
 # L-XSIM: the macro's behavioural model has # delays (honour them, as Icarus does); its warnings are not ours
 EXTRA_ARGS += --timing -Wno-fatal
 endif
+ifneq ($(origin RX_EXTRA_SLOT_UNIT),undefined)
+ifeq ($(GATES),yes)
+$(error RX_EXTRA_SLOT_UNIT is RTL-only)
+endif
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GRX_EXTRA_SLOT_UNIT=$(RX_EXTRA_SLOT_UNIT)
+else
+COMPILE_ARGS += -Ptb_chip.RX_EXTRA_SLOT_UNIT=$(RX_EXTRA_SLOT_UNIT)
+endif
+export RX_EXTRA_SLOT_UNIT
+endif
+ifneq ($(origin RX_EVENT_FENCE_UNIT),undefined)
+ifeq ($(GATES),yes)
+$(error RX_EVENT_FENCE_UNIT is RTL-only)
+endif
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GRX_EVENT_FENCE_UNIT=$(RX_EVENT_FENCE_UNIT)
+else
+COMPILE_ARGS += -Ptb_chip.RX_EVENT_FENCE_UNIT=$(RX_EVENT_FENCE_UNIT)
+endif
+export RX_EVENT_FENCE_UNIT
+endif
 COCOTB_TEST_MODULES ?= test_chip
 
 include $(shell cocotb-config --makefiles)/Makefile.sim

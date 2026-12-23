@@ -2882,6 +2882,21 @@ the firmware examples, host helper, simulation checks and recipes.
 Released RTL, physical inputs, workflows and checklist ticks are
 outside the change.
 
+## Combined BITSYNC and data-loss qualification candidate
+
+Started from main `bbd361b5` and incorporated PR #1 at `ff8e9f5e`
+and PR #2 at `60d8ece1`. Resolved the pin-test Makefile by retaining
+the BITSYNC regression and the optional linked RX event fence selector.
+Kept the active physical manifest from main. The two PRs' source-bound
+receipts document their individual hardware revisions. The combined
+candidate changes six RTL files, and the existing audit rejects it
+against the release manifest. No gate was ticked.
+
+The combined candidate needs new official GDS, extracted timing,
+routed protocol and showcase replay evidence before its physical
+manifest can be updated. Formal and functional checks must also pass
+on the combined inputs. Main and v1.0 remain the release reference.
+
 ## Firmware loop bounds after unit run #1462
 
 The Python unit job stopped at the first missing compiler-recognized
@@ -2891,3 +2906,19 @@ expectations. The changes affect firmware and documentation only.
 Local verification passed 55 compiler and focused model cases, plus the
 SENT pin trace and maximum-length 256-byte Modbus frame. Main's Python
 unit job exposed the same catalog-wide bound requirement in run #1461.
+
+## Combined BITSYNC and data-loss physical qualification
+
+Official GDS run 51250456803 passed its four jobs on `019c2f13`.
+The firmware-only sync at `35eb9c3c` preserved the physical inputs,
+official workflows, and replay tooling. The extracted timing audit
+51272944617 matched the official ODB, netlist and SPEF hashes. Slow
+functional setup margin was 0.582412 ns and fast hold was 0.101012 ns.
+The official artifact reported zero violations for all ten required
+acceptance metrics. Protocol replay 51272948982 passed 22 cases and
+showcase replay 51272954043 passed 28, with zero selected skips.
+
+Recorded the four receipts and updated the active manifest on the
+integration branch. Local repo-audit and its 20 qualification test
+cases passed. The hosted audit and team review are the remaining
+steps before merging. No checklist ticks changed.

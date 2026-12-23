@@ -48,6 +48,33 @@ To simulate a program, start with the commands in the table below.
 The [toolchain guide](guides/toolchain.md) shows how to call the model
 directly and how the host library builds SPI load sequences.
 
+### Required multicast readers
+
+`connect L0.I0 <- HOST_IN require_delivery` explicitly marks a subscriber
+that must receive every admitted token. The compiler rejects a tap, tag
+filter, or second binding for that port. It emits the existing blocking
+configuration, so no firmware image format or RTL changes are needed.
+Leave observers as `tap` if they may miss tokens.
+A tap can sample the same word on the same edge as a blocking reader,
+but never holds a producer for itself. Its per-port 8-bit DROPPED counter
+reports overwritten, matching unread tokens, saturates at 255, and is
+not a replay log. A new miss takes precedence over a simultaneous clear.
+Use a separate queue only for a reader with a real requirement for
+complete delivery without stalling the fast path; size it against a
+bounded service stall and specify what happens on overflow.
+For example, the UART bridge capture program leaves both HOST_OUT and
+L1.I0 blocking on L0.O1: keeping capture complete through host stalls
+without pausing forwarding is not an established requirement. The rolling
+UART SRAM capture is a separate host-service mechanism, not a generic
+per-reader fabric queue.
+
+This only keeps an admitted token pending for the required reader while
+the binding is unchanged and the fabric is not reset. It can backpressure
+the producer; a source that cannot wait may still report an overrun.
+Use producer admission checks separately from the best-effort reader's
+saturating DROPPED count. A compile does not prove reader service or
+end-to-end delivery.
+
 ## Choose the right check
 
 | Purpose | Command |

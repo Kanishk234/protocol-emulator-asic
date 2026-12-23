@@ -185,8 +185,8 @@ class USBLSHost:
                 return None
         return got
 
-    def get_descriptor(self, addr, length=64, corrupt_setup_once=False):
-        self._ops.append(("get", addr, length, corrupt_setup_once))
+    def get_descriptor(self, addr, length=64, corrupt_setup_once=False, *, descriptor_type=1):
+        self._ops.append(("get", addr, length, corrupt_setup_once, descriptor_type))
 
     def set_address(self, addr, new):
         self._ops.append(("set", addr, new))
@@ -204,7 +204,7 @@ class USBLSHost:
             op = self._ops.pop(0)
             yield from self._wait(10 * self.T)
             if op[0] == "get":
-                setup = [0x80, 0x06, 0x00, 0x01, 0x00, 0x00, op[2] & 0xFF, op[2] >> 8]
+                setup = [0x80, 0x06, 0x00, op[4], 0x00, 0x00, op[2] & 0xFF, op[2] >> 8]
                 r = yield from self._control_in(op[1], setup, op[2], op[3])
                 self.results.append(("get", op[1], r))
             elif op[0] == "set":

@@ -88,3 +88,19 @@ def test_bad_crcs_get_no_answer():
     assert bus.host.results[0] == ("badtok", 0, None)
     assert bus.host.log[0] == ("setup", None)                        # no ACK for the bad CRC-16 ...
     assert bus.host.results[1] == ("get", 0, DESC)                   # ... the retry works
+
+
+def test_configuration_descriptor_lengths_and_address():
+    bus = Bus()
+    bus.run(20 * BIT)
+    bus.host.set_address(0, 6)
+    bus.host.get_descriptor(6, 9, descriptor_type=2)
+    bus.host.get_descriptor(6, 256, descriptor_type=2)
+    bus.host.get_descriptor(6, 18)
+    bus.run(3000 * BIT)
+    configuration = [9, 2, 18, 0, 1, 1, 0, 0x80, 50, 9, 4, 0, 0, 0, 0xFF, 0, 0, 0]
+    assert bus.host.results == [
+        ("set", 0, []), ("get", 6, configuration[:9]), ("get", 6, configuration), ("get", 6, DESC)
+    ]
+    assert bus.contention == 0
+    assert max(bus.host.delays) <= 7.5

@@ -1,8 +1,16 @@
 # Firmware examples
 
-For current implementation-level evidence, see the [protocol and showcase matrix](../docs/PROTOCOL_SUPPORT.md): 22 routed protocol cases and 28 additional showcase cases. The catalog below describes model/example coverage; its speed and mode entries are not broader ASIC conformance claims. [Development instructions](../docs/DEVELOPMENT.md) show how to compile an example.
+Start with [UART](uart.trw) for a compact send/receive program. For SPI,
+compare the [controller](spi_controller.trw) and [target](spi_target.trw).
+The [I²C memory target](i2c_target_eeprom.trw) shows how reactive slots
+work alongside SRAM routines. The [quickstart](../README.md#run-uart)
+compiles and checks the UART example. The [protocol recipes](RECIPES.md)
+also give runnable SPI and I²C checks with expected results.
 
-TRIPWIRE firmware in the `.trw` language, compiled by `tools/tripc`. The language is documented at the top of `tools/tripc/compiler.py`.
+The catalog describes firmware roles, resources and model checks. Use the
+[protocol matrix](../docs/guides/protocols.md) for RTL and routed-netlist
+results and the tested conditions. For syntax and loading instructions, see
+the [toolchain guide](../docs/guides/toolchain.md).
 
 `analysis/i2c_memory_response.json` holds opt-in conditional lane-token response
 queries for the two memory examples at default address 0x50. It is analysis data,
@@ -68,7 +76,7 @@ PYTHONPATH=tools python -m tripc programs/i2c_target_eeprom.trw \
   -o build/i2c_target_eeprom.json -r build/i2c_target_eeprom.md
 ```
 
-See the [toolchain reference](../docs/TOOLCHAIN.md) for model execution and
+See the [toolchain reference](../docs/guides/toolchain.md) for model execution and
 host SPI loading.
 
 | Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |

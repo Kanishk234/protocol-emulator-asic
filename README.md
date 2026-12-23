@@ -1,89 +1,79 @@
 # TRIPWIRE
 
-[![gds](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/gds.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/gds.yaml) [![test](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/test.yaml) [![lint](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/lint.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/lint.yaml) [![unit](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/unit.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/unit.yaml) [![docs](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/docs.yaml) [![nightly](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/nightly.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/nightly.yaml) [![repo-audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/repo-audit.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/repo-audit.yaml) [![protocol-replay](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/protocol-replay.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/protocol-replay.yaml) [![fpga](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/fpga.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/fpga.yaml) [![formal](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/formal.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/formal.yaml) [![phase4-functional](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/phase4-functional.yaml/badge.svg?branch=main)](https://github.com/Kanishk234/protocol-emulator-asic/actions/workflows/phase4-functional.yaml)
+Load one program and TRIPWIRE echoes a UART byte while sending a copy
+to the host. Load another and the same chip answers I²C reads from
+its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
+Competition using Tiny Tapeout's IHP CMOS5L flow.
 
-TRIPWIRE emulates digital devices and protocols by loading firmware. Triggered
-instructions react to events, timed pin units handle signal timing, and a
-multicast channel fabric connects them. Longer tasks use routines in SRAM.
-Protocol logic stays in firmware rather than dedicated UART, SPI or I2C blocks.
+[Download v1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) ·
+[View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
+[Read the datasheet](docs/info.md)
 
-The qualified ASIC uses two lanes, four pin units and 512×16 SRAM in **8×4 IHP
-CMOS5L tiles at 50 MHz**. U0 has the full PULSE/carrier/BITSYNC feature set;
-U1–U3 provide the lean pin primitives.
+![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
 
-## Current result
+In this simulation, a pin unit samples a UART frame and hands it to a
+lane. The lane publishes the result on a channel shared by the host and
+a second lane. The host can record framing errors, and the second lane
+echoes valid bytes. [Firmware](programs/uart_bridge_capture.trw) ·
+[Capture and test instructions](docs/reports/demo/README.md)
 
-**Phase 4 is complete.** The [RTL freeze release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/freeze-rtl)
-identifies the qualified design.
+## How it works
 
-| Check | Accepted result |
-|---|---|
-| [Official GDS 50911089914](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914) | Hardening, precheck, gate-level smoke tests and viewer pass |
-| [Frozen layout](docs/reports/AREA.md) | 44,157 standard cells, 57.73% utilization, 20 ns clock and zero signoff timing violations |
-| [Functional and code coverage](docs/reports/phase4_coverage_closure.json) | 58 functional CI jobs passed, 991/994 source lines exercised, zero unresolved directions in the whole-chip toggle ledger |
-| [Program-specific proofs](docs/reports/phase4_l5b_combined_ci_1412f52b.json) | I2C target, UART RX and SPI target properties pass under the documented bounds and premises |
-| [Phase 5 measurements](docs/reports/VERIFICATION_REPORT.md) | 15/15 lane, 10/10 channel and fabric, 87/87 pin faults detected. Digital receiver sweeps for four protocols. |
+A pin unit samples or drives the wire on a programmed schedule.
+The two programmable lanes respond to messages called tokens. Each
+lane holds twelve short instructions that can fire when their input
+and output conditions are ready. The lane doesn't fetch an instruction
+on that reaction path. Longer operations, such as fetching the next
+byte for an I²C read, run as routines in the shared 512×16 SRAM.
 
-The [support matrix](docs/PROTOCOL_SUPPORT.md) lists exactly which protocol
-behaviors were checked. Pad electrical behavior, board interoperability
-and silicon measurements remain unverified.
+The same pin units, lanes and channels handle all of the examples.
+The [architecture walkthrough](docs/guides/architecture.md) explains
+where timing, pin direction and buffering come from.
 
-## Start here
+## Try it
 
-- [How the chip works](docs/HOW_IT_WORKS.md)
-- [Development guide](docs/DEVELOPMENT.md): compile firmware and run checks
-- [Toolchain reference](docs/TOOLCHAIN.md)
-- [Waveform demos and compiler walkthrough](docs/reports/demo/README.md)
-- [Documentation guide](docs/README.md)
-- [Architecture](docs/design/ARCHITECTURE.md) and [ISA](docs/design/ISA.md)
-- [Evidence index](docs/reports/README.md) and [layout viewer](https://kanishk234.github.io/protocol-emulator-asic/)
-
-## Compile an example
-
-Install the [development prerequisites](docs/DEVELOPMENT.md#environment), then:
+Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
+run this from the repository root with the project venv active.
 
 ```sh
-scripts/setup_venv.sh
-source .venv/bin/activate
 mkdir -p build
 PYTHONPATH=tools python -m tripc programs/uart.trw \
   -o build/uart.json -r build/uart-report.md
+python -m pytest -q tools/kernels/tests/test_uart.py
+make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
-This produces an image and report; it does not program a board. Check generated
-files with `python tools/gen/gen.py --check`. The ordinary Python regression is
-`python -m pytest -q -n auto -m 'not slow'`.
+Expect eight model tests and one top-port RTL test to pass. The RTL
+test loads the firmware over host SPI and checks UART output at
+three baud rates. Try the [SPI and I²C recipes](programs/RECIPES.md)
+next, or see the [full regression instructions](docs/DEVELOPMENT.md#choose-the-right-check).
 
-`scripts/check_all.sh` runs local lint, synthesis sanity and the complete
-simulation checks. It needs Icarus, Verilator, Yosys and sigrok-cli and can take
-a long time. Internal RTL suites and long lockstep campaigns are explained in
-the development guide. Use the project venv for Python and cocotb.
+## What passed
 
-For gate-level simulation, select the PDK belonging to the supplied netlist.
-The [local instructions](docs/DEVELOPMENT.md#gate-level-simulation) explain the
-helper's older default, current PDK override and synthesis-only smoke mode.
+| Evidence | Result |
+| --- | --- |
+| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles, with 44,157 standard cells and 57.73% reported utilization. Official hardening, precheck, gate-level tests and viewer passed. [Release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md) |
+| Protocol behavior | UART TX, SPI controller and I²C controller passed the official top-port gate-level tests. The [protocol matrix](docs/guides/protocols.md) lists the broader scenarios with their exact scope. |
+| Model agreement | 100 million lockstep clocks with zero differences in the recorded campaign. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
+| FPGA build | Vivado generated the full-design Basys 3 bitstream and met the 50 MHz timing constraint. [Build receipt](docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
 
-The [additional firmware matrix](docs/reports/PHASE4_FIRMWARE_MATRIX.md) covers
-SPI modes 0–3 with 8/16-bit words and UART even parity on the same hardware.
-Its report lists tested rates, gate-level evidence and throughput limits.
+Board interoperability and silicon measurements remain open. Full
+SDF replay remains unverified, and a BITSYNC edge case affects the
+maximum stuffing count. [Verification limits](docs/guides/verification.md#limits)
 
-## Repository map
+## Where things live
 
-| Directory | Contents |
-|---|---|
-| `src/`, `macro/` | Qualified RTL, physical config and licensed SRAM views |
-| `spec/` | Encoding source; generated files derive from `tripwire.yaml` |
-| `tools/` | Compiler, independent chip model, protocol peers and host library |
-| `programs/` | Firmware examples and conditional analysis inputs |
-| `test/` | Top-port tests shared by official RTL and gate-level jobs |
-| `test_internal/`, `formal/` | Internal simulation suites and scoped proof harnesses |
-| `scripts/` | [Maintained entry points and retained diagnostics](scripts/README.md) |
-| `docs/` | Contract, current results, phase gates and historical ledgers |
-| `spikes/` | Retained qualification fixtures referenced by tests and receipts |
+| Folder | Contents |
+| --- | --- |
+| [src/](src), [macro/](macro) | Verilog and ASIC macro inputs |
+| [spec/](spec), [docs/design/](docs/design) | Encoding definitions and hardware contract |
+| [tools/](tools) | Compiler, simulator, host library and reference protocol peers |
+| [programs/](programs) | Firmware source and runnable examples |
+| [test/](test), [test_internal/](test_internal), [formal/](formal) | Top-port tests, internal simulations, coverage and formal checks |
+| [fpga/](fpga) | FPGA board build files |
+| [docs/](docs) | Reader guides, datasheet and release evidence |
 
-The [archive guide](docs/archive/README.md) locates retired timing experiments.
-Historical files are kept distinct from current build instructions. Logs,
-waveforms and build products stay in ignored local directories or CI artifacts.
-
-Contributors: Kanishk and Krithik. See [LICENSE](LICENSE) and the macro/vendor
-provenance files for third-party terms.
+TRIPWIRE uses the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
+Kanishk and Krithik developed the project. See [LICENSE](LICENSE),
+[SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json)
+and [verification dependencies](test_internal/vendor/) for third-party terms.

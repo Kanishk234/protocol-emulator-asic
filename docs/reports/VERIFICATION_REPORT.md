@@ -1,7 +1,10 @@
 # TRIPWIRE verification report
 
-Phase 5 working report for the frozen RTL at `ac0f660e`. Each result
-below retains the scope of its source-bound receipt.
+The released design uses the RTL frozen at `ac0f660e`. We checked
+firmware behavior at the chip pins and compared model and RTL across
+100 million clock steps. The [v1.0 qualification record](PHASE6_RELEASE_CANDIDATE.md)
+covers the exact released commit, final GDS run and clean-clone checks.
+Each result below links to the source revision and scope it covers.
 
 ## Methods and independence
 
@@ -17,7 +20,7 @@ reachability checks and fault controls where documented.
 | Static and simulation | Same-revision lint, unit, top-port and formal CI pass. Reviewed functional coverage includes 58 passing jobs and the exact I2C and SPI protocol fixtures. [Freeze receipt](phase4_freeze_official_ac0f660e.json) · [Coverage receipt](phase4_coverage_closure.json) |
 | Lockstep | Twenty distinct five-million-clock model/RTL shards completed with zero differences. [Lockstep receipt](phase4_lockstep_100m.json) |
 | Code coverage | 991 of 994 source lines exercised. The other three lines are explained. All 586 originally open directions in the whole-chip toggle ledger are accounted for. [Line coverage](phase4_line_coverage_3b581f28.json) · [Toggle ledger](phase4_combined_exact_toggle_receipt.json) |
-| Protocols | Routed simulation checks selected roles, rates and recovery cases. [Support matrix](../PROTOCOL_SUPPORT.md) · [Reviewed Phase 4 matrix](PHASE4_PROTOCOL_MATRIX_AUDIT.md) |
+| Protocols | Routed simulation checks selected roles, rates and recovery cases. [Support matrix](../guides/protocols.md) · [Reviewed Phase 4 matrix](PHASE4_PROTOCOL_MATRIX_AUDIT.md) |
 | Formal | The declared pad reaction property has bounded and unbounded components. Native isolation depends on the matching input, output release, SRAM and timing premises. L5b results for I2C, UART and SPI retain their individual horizons and assumptions. [Reaction and isolation](phase4_reaction_isolation_acceptance.json) · [L5b](phase4_l5b_combined_ci_1412f52b.json) |
 | Physical | Official GDS, gate-level smoke tests, precheck and viewer passed. The Basys 3 build also routed and met the internal 50 MHz clock constraint. [Freeze report](PHASE4_FREEZE_AC0F660E.md) |
 

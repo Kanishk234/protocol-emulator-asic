@@ -816,6 +816,6 @@ not expanded CAN or a whole functional/matrix gate claim.
 | 44,157 standard cells, 57.73% utilization, 20 ns clock and zero signoff timing violations | [Frozen physical results](reports/AREA.md) |
 | 58 functional CI jobs, 991/994 source lines exercised and all whole-chip toggle directions accounted for | [Coverage closure](reports/phase4_coverage_closure.json), [line receipt](reports/phase4_line_coverage_3b581f28.json) and [exact toggle ledger](reports/phase4_combined_exact_toggle_receipt.json) |
 | I2C target, UART RX and SPI target program proofs under their stated bounds | [L5b receipt](reports/phase4_l5b_combined_ci_1412f52b.json) |
-| SPI modes 0–3 at 8/16 bits and UART even parity | [Firmware matrix](reports/PHASE4_FIRMWARE_MATRIX.md) and [protocol support](PROTOCOL_SUPPORT.md) |
+| SPI modes 0–3 at 8/16 bits and UART even parity | [Firmware matrix](reports/PHASE4_FIRMWARE_MATRIX.md) and [protocol support](guides/protocols.md) |
 | Phase 5 digital tolerance and mutation evidence | [Verification report](reports/VERIFICATION_REPORT.md). These measurements retain their model or test scope. |
 | Pad electrical behavior, board interoperability and silicon measurements remain open | [Verification report](reports/VERIFICATION_REPORT.md) and [FPGA implementation receipt](reports/phase4_freeze_basys3_ac0f660e.json) |

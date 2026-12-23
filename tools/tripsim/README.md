@@ -37,7 +37,7 @@ python -m pytest -q tools/tripsim/tests
 ```
 
 `tools/kernels` supplies firmware simulations and `tools/protomodels` supplies
-independent protocol peers. The [current protocol matrix](../../docs/PROTOCOL_SUPPORT.md)
+independent protocol peers. The [current protocol matrix](../../docs/guides/protocols.md)
 distinguishes model examples from named routed scenarios. Historical feasibility
 results remain in their dated reports; USB/Ethernet model work is not an ASIC
 support claim.

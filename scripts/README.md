@@ -1,4 +1,4 @@
-# Script map
+# Development and verification scripts
 
 Run Python entry points from the repository root with `.venv` active. Add the
 OSS CAD Suite to the end of PATH when a command needs Yosys, SymbiYosys or the
@@ -18,7 +18,7 @@ newer Verilator. [Development instructions](../docs/DEVELOPMENT.md).
 ## Official artifact analysis
 
 These tools inspect or simulate an existing successful official submission.
-They do not harden a new design.
+Use the official GDS workflow to harden a new design.
 
 | Entry point | Purpose |
 |---|---|
@@ -57,9 +57,9 @@ that is different from a native property failing. Consult
 [the accepted property scopes](../docs/CLAIMS.md#phase-3-formal-gate-audit), not
 just a script's exit status. These are not whole-chip proofs.
 
-## Phase 4 campaigns
+## RTL and model comparison
 
-`ci/phase4_lockstep.py` runs source-bound seeded RTL/model shards and validates the complete 100-million-clock aggregate. The separate manual `phase4-lockstep` workflow runs twenty five-million-clock shards with at most four jobs active. Short smoke receipts cannot satisfy that gate. Its scope and pending verification work are recorded in [the Phase 4 preflight](../docs/reports/PHASE4_VERIFICATION_PREFLIGHT.md).
+`ci/phase4_lockstep.py` runs source-bound seeded RTL/model shards and validates the complete 100-million-clock aggregate. The separate manual `phase4-lockstep` workflow runs twenty five-million-clock shards with at most four jobs active. Run a smoke shard to check your environment before starting the full campaign. The [accepted lockstep receipt](../docs/reports/phase4_lockstep_100m.json) records the source, seeds and covered clocks.
 
 ## FPGA and extended campaigns
 
@@ -73,12 +73,11 @@ campaigns. Their seeds, supported schedules and exclusions matter to the claim.
 
 ## Retained diagnostics
 
-The status-merge screen, `check_status_merge_candidate.py`,
+The status-merge screen uses the [candidate patches](fixtures/status-merge/).
+The screen, `check_status_merge_candidate.py`,
 `check_status_candidate_chip.sh`, `replay_pin_unit_status.py`,
 `formal_pin_se0.py`, and current-engine PDN helpers preserve investigations
 that led to the qualified core. A passing historical screen is not fresh
 official qualification. Old staging tests use a pinned source checkout.
 
-These files remain because proofs, tests and reports reference them. We do not
-delete or relocate an evidence dependency merely to shorten the directory list.
-The broader retired experiment tree is on the [archive branch](../docs/archive/README.md).
+See the [archive guide](../docs/archive/README.md) for the original experiment revisions.

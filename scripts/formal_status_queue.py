@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from formal_channels import ROOT, run, sha
 
-PATCH=ROOT/'spikes/phase3_status_merge/status_merge.patch'
+PATCH=ROOT/'scripts/fixtures/status-merge/status_merge.patch'
 BASELINE=ROOT/'formal/fixtures/status_queue_baseline.v'
 PROPS=['formal/props/status_queue_reference.vh','formal/props/status_queue_harness.sv','formal/status_queue.sby']
 

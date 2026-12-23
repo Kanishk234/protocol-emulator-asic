@@ -1,6 +1,6 @@
 # TRIPWIRE worklog
 
-Current milestone: Phase 4 verification. Exit checklist is 3/9 complete; see the current status and proof-chain detail in [the handoff](HANDOFF.md).
+For current project status, see [the handoff](HANDOFF.md).
 
 Read [the baseline](BASELINE.md), [Phase 3 summary](summaries/PHASE3.md) and [evidence index](reports/README.md) for current accepted results. This file is chronological history; old pending tasks and failed candidates describe their dates. The newest session entry is at the bottom.
 
@@ -2721,3 +2721,51 @@ The published README and release inputs were left untouched.
 Prepared the Phase 6 recording commit for main. The handoff now points
 to the public v1.0 release and outstanding submission items. The
 published tag and release artifacts stay on the qualified commit.
+
+### Reorganize the public documentation
+
+Started the reader-facing rewrite on the local `docs-reorg` branch
+from `412ed0dd`. Used the supplied writing guide for the README,
+UART quickstart, lifecycle navigation, datasheet and evidence pages.
+Added a maintainer index for phase plans and historical records.
+Kept RTL documentation under docs because the official GDS workflow
+triggers on src changes. No phase boxes were changed.
+
+The repository audit passed. The new quickstart compiled UART and
+passed eight model tests and one top-port RTL test with zero skips.
+The Tiny Tapeout checker passed and the edited datasheet rendered
+as a two-page PDF in scratch.
+
+### Finish the reader navigation pass
+
+Kept the reviewed root README on `docs-reorg`. Added entry points for
+the design references, toolchain and formal harnesses. Moved historical
+report navigation to a maintainer index while keeping the reports at
+their published paths. Updated the baseline and overview to point to
+v1.0. The protocol matrix links each of the 22 routed cases to its test.
+The UART, SPI and I2C recipes passed 8, 4 and 8 selected model tests.
+Demo regeneration passed all 14 selected tests and wrote three decoded
+figures in scratch. The repository audit passed. No implementation
+files, workflows or phase checklists changed.
+
+### Simplify the submission tree and reader guides
+
+Reverted the symlink layout on docs-reorg after review. Restored the
+ordinary source folders and grouped the public guides under
+docs/guides. Rewrote the front page around the existing UART multicast
+demo and a short runnable check. Used the evidence links, worked
+examples and directory navigation in Tempo, PEmu, the Hardcaml
+emulator and Loom as references for presentation.
+
+The README command sequence compiled UART and passed eight model tests
+and one top-port RTL test. Relative links and the repository audit
+passed. No phase boxes changed. The RTL, official workflows, main
+and the v1.0 tag were left at their existing revisions.
+
+## 2026-12-22 — Repository cleanup
+
+Removed tracked editor and development-container settings and ignored local assistant instructions. Put historical qualification receipts in the archive and moved status-merge patches beside their runners. The archive links to the original tree for reproducing older commands. Phase checklist status is unchanged.
+
+## 2026-12-22 — Contributor documentation
+
+Rewrote the current handoff and contributor instructions. Linked the historical checkpoints at their original revision and reorganized the setup and script instructions around the checks contributors run. No checklist items were marked complete.

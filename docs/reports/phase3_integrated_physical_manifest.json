@@ -52,7 +52,7 @@
   "official_gds_signoff": false,
   "signoff_policy": {
     "decision": "D-185",
-    "reference_config": "spikes/phase2_stock_flow/cache_final_antenna/sram_signoff_reference_config.json",
+    "reference_config": "docs/archive/qualification/sram_signoff_reference_config.json",
     "approved_config_sha256": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
     "changes": {
       "RUN_MAGIC_DRC": false,

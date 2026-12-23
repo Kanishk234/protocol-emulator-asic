@@ -100,7 +100,9 @@ def prepare(design, *, variant="status-merge"):
         raise ValueError('Trial must be outside qualified source/macro/Git directories')
     from repo_audit import audit
     audit(ROOT)  # Keep the qualified baseline check intact, before staging.
-    patch = ROOT / 'spikes/phase3_status_merge/status_merge.patch'
+    patch = ROOT / 'scripts/fixtures/status-merge/status_merge.patch'
+    if not patch.is_file():
+        patch = ROOT / 'spikes/phase3_status_merge/status_merge.patch'
     evidence = load(ROOT / 'docs/reports/phase3_status_merge_candidate_result.json')
     if sha(patch) != evidence['patch_sha256']:
         raise ValueError('Patch differs from verified candidate')

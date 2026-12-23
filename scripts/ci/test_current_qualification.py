@@ -43,7 +43,7 @@ def test_complete_current_package_uses_new_inputs_and_retains_history(qualificat
     root,row,_=qualification
     legacy=json.loads((ROOT/MANIFEST).read_text())
     active=copy.deepcopy(legacy);active.update(row)
-    active['signoff_policy']=copy.deepcopy(legacy['signoff_policy'])
+    active['signoff_policy']=json.loads((ROOT/CURRENT_MANIFEST).read_text())['signoff_policy']
     active['signoff_policy'].update(row['signoff_policy'])
     active['signoff_policy']['approved_config_sha256']=row['physical_inputs']['src/config.json']
     active['signoff_policy']['sram_pdn_apertures']={'decision':'D-196','derived_lef':'src/sram_pdn.lef',
@@ -85,7 +85,8 @@ def test_updated_hash_cannot_bless_a_failed_gate(qualification,fault):
 @pytest.mark.parametrize('knob,value',[('CLOCK_PERIOD',25),('GRT_ALLOW_CONGESTION',True),
                                     ('RUN_KLAYOUT_DRC',False),('GRT_RESIZER_HOLD_SLACK_MARGIN',0)])
 def test_d196_does_not_authorize_other_config_changes(tmp_path,knob,value):
-    legacy=json.loads((ROOT/MANIFEST).read_text());policy=copy.deepcopy(legacy['signoff_policy'])
+    legacy=json.loads((ROOT/MANIFEST).read_text())
+    policy=json.loads((ROOT/CURRENT_MANIFEST).read_text())['signoff_policy']
     reference=tmp_path/policy['reference_config'];reference.parent.mkdir(parents=True)
     shutil.copyfile(ROOT/policy['reference_config'],reference)
     (tmp_path/'src').mkdir()

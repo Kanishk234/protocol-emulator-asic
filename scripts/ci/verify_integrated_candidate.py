@@ -4,7 +4,10 @@ import json
 import math
 from pathlib import Path
 import yaml
-MANIFEST = 'spikes/phase2_stock_flow/cache_final_antenna/integration_manifest.json'
+ARCHIVED_QUALIFICATION = 'docs/archive/qualification'
+MANIFEST = f'{ARCHIVED_QUALIFICATION}/integration_manifest.json'
+LEGACY_QUALIFICATION = 'spikes/phase2_stock_flow/cache_final_antenna'
+LEGACY_MANIFEST = f'{LEGACY_QUALIFICATION}/integration_manifest.json'
 CURRENT_MANIFEST = 'docs/reports/phase3_integrated_physical_manifest.json'
 DERIVED_LEF_SHA = '0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d'
 SRAM_SIGNOFF_CHANGES = {
@@ -18,7 +21,10 @@ SRAM_SIGNOFF_CHANGES = {
 
 def manifest_path(root):
     root = Path(root)
-    return CURRENT_MANIFEST if (root / CURRENT_MANIFEST).is_file() else MANIFEST
+    for name in (CURRENT_MANIFEST, MANIFEST):
+        if (root / name).is_file():
+            return name
+    return LEGACY_MANIFEST
 
 
 def verify_signoff_config(root, manifest):
@@ -133,7 +139,7 @@ def verify(root):
     if selected == CURRENT_MANIFEST:
         verify_current_evidence(root, manifest)
     for name, expected in manifest['physical_inputs'].items():
-        if policy and name == 'src/config.json' and (selected == MANIFEST):
+        if policy and name == 'src/config.json' and (selected in (MANIFEST, LEGACY_MANIFEST)):
             continue
         path = (root / name).resolve()
         if not path.is_relative_to(root) or not path.is_file():

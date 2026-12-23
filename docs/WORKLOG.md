@@ -2929,3 +2929,20 @@ Added the Phase 7A PYNQ-Z2 test plan for a fresh clone. It describes
 board adaptation, SPI host bring-up, UART/SPI/I²C interoperability,
 and stretch demonstrations for multicast, recovery and pulse timing.
 No board runs or checklist ticks were added.
+
+## FPGA host-poll bug review
+
+Reproduced the reported HOST_OUT race on the shared ASIC host and SPI
+RTL. Confirmed the source matches v1.0 and the combined build. The
+scratch alignment patch and separate two-transaction workaround passed
+the arrival sweeps. Recorded the defect and left the release RTL and
+checklist as they were.
+
+## HOST_OUT read alignment candidate
+
+Added a permanent host SPI regression covering token arrivals around
+the read snapshot in burst and direct reads. The old RTL failed on
+the burst when status said empty but the host took the token. The
+aligned availability sample passed all nine Icarus host tests.
+The existing qualification manifest still identifies the release RTL.
+Fresh physical evidence and a PYNQ-Z2 rerun are pending.

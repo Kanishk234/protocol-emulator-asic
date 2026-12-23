@@ -10,7 +10,7 @@
 //   - Slot writes to a running lane are dropped (§9: written while halted); lane register writes carry
 //     the same rule inside trw_lane (E2). STEP reaches only halted lanes.
 //   - Reads: the read multiplexer is combinational from `rd_addr` (held by trw_spi) and the blocks'
-//     state; trw_spi samples it at `rd_ack`. A read of `host_out` takes the HOST_OUT token only when that
+//     state; trw_spi samples it on the edge that asserts `rd_ack`. A read of `host_out` takes the HOST_OUT token only when that
 //     word has been shifted out completely (`rd_done`), not when it is prefetched (BUGS #47); after a
 //     host_status word in the same burst, only if that status showed a token (BUGS #48).
 //   - SRAM: a host access waits for the host rotation slot (`host_slot`, time mod 4 = 3, §14 R1); read
@@ -216,15 +216,21 @@ module trw_host #(
     // Read right after host_status in the same burst, it is taken only if that status showed the token
     // (a token arriving between the two loads would otherwise be taken but ignored, BUGS #48).
     reg out_pend, st_seen, st_av;
+    // trw_spi snapshots rd_data as it registers rd_ack. Sample availability
+    // on that same edge so the next clock's bookkeeping uses the same token.
+    reg hout_avail_q;
+    always @(posedge clk)
+        hout_avail_q <= rst_n && hout_avail;
+
     always @(posedge clk) begin
         if (!rst_n || csn) begin
             out_pend <= 1'b0;
             st_seen  <= 1'b0;
             st_av    <= 1'b0;
         end else if (rd_ack) begin
-            out_pend <= (ra == `TRW_HA_HOST_OUT) && hout_avail && (!st_seen || st_av);
+            out_pend <= (ra == `TRW_HA_HOST_OUT) && hout_avail_q && (!st_seen || st_av);
             st_seen  <= (ra == `TRW_HA_HOST_STATUS);
-            st_av    <= hout_avail;
+            st_av    <= hout_avail_q;
         end
     end
     assign hout_take = rd_done && out_pend;

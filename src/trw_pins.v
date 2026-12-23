@@ -51,22 +51,34 @@ module trw_pins #(
     end
     assign own_q = own[3*own_raddr +: 3];
 
-    integer i, u;
-    always @* begin
-        pad_out = 16'd0;
-        pad_oe  = 16'd0;
-        for (i = 0; i < 16; i = i + 1)
-            for (u = 0; u < NU; u = u + 1)
+    // Owner codes are mutually exclusive. A balanced OR of independent
+    // owner terms avoids carrying earlier owners through a priority chain.
+    genvar i, u;
+    generate for (i = 0; i < 16; i = i + 1) begin : g_pad
+        wire [NU-1:0] out_terms, oe_terms;
+        for (u = 0; u < NU; u = u + 1) begin : g_owner
+            reg term_out, term_oe;
+            always @* begin
+                term_out = 1'b0;
+                term_oe = 1'b0;
                 if ({29'd0, own[3*i +: 3]} == u) begin
                     if ({27'd0, pin_a[5*u +: 5]} == i + 8) begin
-                        pad_out[i] = a_out[u];
-                        pad_oe[i]  = a_oe[u];
+                        term_out = a_out[u];
+                        term_oe = a_oe[u];
                     end else if ({27'd0, pin_n[5*u +: 5]} == i + 8) begin
-                        pad_out[i] = n_out[u];
-                        pad_oe[i]  = n_oe[u];
+                        term_out = n_out[u];
+                        term_oe = n_oe[u];
                     end
                 end
-    end
+            end
+            assign out_terms[u] = term_out;
+            assign oe_terms[u] = term_oe;
+        end
+        always @* begin
+            pad_out[i] = |out_terms;
+            pad_oe[i] = |oe_terms;
+        end
+    end endgenerate
 
 `ifdef TRW_ASSERT_ON
     // at most one driver per pad: an enabled pad has a valid owner (the multiplexer picks only the owner)

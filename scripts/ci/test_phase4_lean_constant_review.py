@@ -127,3 +127,24 @@ def test_changed_feature_expression_fails_closed(tmp_path, monkeypatch, source, 
     monkeypatch.setattr(reviewer, 'ROOT', tmp_path)
     with pytest.raises(ValueError, match=diagnostic):
         rules()
+
+
+@pytest.mark.parametrize('source,old,new', [
+    ('test_internal/pin/tb_pin.v', 'parameter EXTRA_SLOT = 0,', 'parameter EXTRA_SLOT = 1,'),
+    ('test_internal/pin/tb_pin.v', 'parameter RX_EVENT_TX_FENCE = 0', 'parameter RX_EVENT_TX_FENCE = 1'),
+    ('src/trw_pin_unit.v', 'parameter RX_EVENT_TX_FENCE = 0,', 'parameter RX_EVENT_TX_FENCE = 1,'),
+    ('test_internal/pin/tb_pin.v', 'assign free = !p_valid || all_taken;', 'assign free = !p_valid;'),
+])
+def test_default_opt_in_controls_fail_closed(tmp_path, monkeypatch, source, old, new):
+    for name in ['src/trw_defs.vh', 'src/trw_pin_unit.v', 'src/trw_pin_cfg.v',
+                 'src/trw_pin_tx.v', 'test_internal/pin/tb_pin.v']:
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text((reviewer.ROOT / name).read_text())
+    target = tmp_path / source
+    text = target.read_text()
+    assert text.count(old) == 1
+    target.write_text(text.replace(old, new))
+    monkeypatch.setattr(reviewer, 'ROOT', tmp_path)
+    with pytest.raises(ValueError, match='default lean harness opt-in'):
+        rules()

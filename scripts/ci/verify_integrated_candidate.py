@@ -119,6 +119,7 @@ def verify_current_evidence(root, manifest):
             or identity['source_sha'] != official['source_sha']
             or identity['netlist_sha256'] != netlist
             or identity.get('sigrok_required') is not True
+            or identity.get('software_tables_sha256') != manifest['python_tables_sha256']
         ):
             raise ValueError('Routed replay identity differs: ' + kind)
 

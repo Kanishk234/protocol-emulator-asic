@@ -40,7 +40,7 @@ def test_changed_parameter_mapping_is_rejected(tmp_path,monkeypatch,fault):
     if fault=='mask':name,old,new='src/trw_defs.vh',"`define TRW_PC_UNITS_PULSE 4'b0001","`define TRW_PC_UNITS_PULSE 4'b0011"
     elif fault=='frac':name,old,new='src/trw_pin_unit.v','parameter FRAC = 8','parameter FRAC = 4'
     elif fault=='cache':name,old,new='src/trw_chip.v','.USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(1)','.USE_MERGED_LEVEL(1), .USE_LEVEL_CACHE(0)'
-    elif fault=='bench':name,old,new='test_internal/chip/tb_chip.v','trw_chip u_chip (','trw_chip #(.NU(2)) u_chip ('
+    elif fault=='bench':name,old,new='test_internal/chip/tb_chip.v','.RX_EXTRA_SLOT_UNIT (RX_EXTRA_SLOT_UNIT)', '.RX_EXTRA_SLOT_UNIT (0)'
     else:name,old,new='src/trw_pin_tx.v','parameter FULL = 0,','parameter FULL = 1,'
     p=tmp_path/name;text=p.read_text();assert text.count(old)==1;p.write_text(text.replace(old,new))
     monkeypatch.setattr(review,'ROOT',tmp_path)
@@ -48,3 +48,22 @@ def test_changed_parameter_mapping_is_rejected(tmp_path,monkeypatch,fault):
 
 
 def test_current_parameter_mapping():review.check_context()
+
+
+@pytest.mark.parametrize('name,old,new,diagnostic',[
+    ('src/trw_chip.v','parameter integer RX_EXTRA_SLOT_UNIT = -1,','parameter integer RX_EXTRA_SLOT_UNIT = 0,','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','parameter integer RX_EVENT_FENCE_UNIT = -1','parameter integer RX_EVENT_FENCE_UNIT = 0','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','.EXTRA_SLOT(u == RX_EXTRA_SLOT_UNIT)','.EXTRA_SLOT(1)','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','.RX_EVENT_TX_FENCE(u == RX_EVENT_FENCE_UNIT && u != RX_EXTRA_SLOT_UNIT)','.RX_EVENT_TX_FENCE(1)','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','u == RX_EVENT_FENCE_UNIT && u != RX_EXTRA_SLOT_UNIT','u == RX_EVENT_FENCE_UNIT','chip FULL/cache/reset mapping'),
+    ('test_internal/chip/tb_chip.v','RX_EXTRA_SLOT_UNIT = -1,','RX_EXTRA_SLOT_UNIT = 0,','default native chip bench'),
+    ('test_internal/chip/tb_chip.v','RX_EVENT_FENCE_UNIT = -1','RX_EVENT_FENCE_UNIT = 0','default native chip bench'),
+    ('test_internal/chip/tb_chip.v','.RX_EVENT_FENCE_UNIT (RX_EVENT_FENCE_UNIT)','.RX_EVENT_FENCE_UNIT (0)','default native chip bench'),
+])
+def test_changed_chip_opt_in_controls_are_rejected(tmp_path,monkeypatch,name,old,new,diagnostic):
+    files=['src/trw_defs.vh','src/trw_chip.v','src/trw_pin_unit.v','src/trw_pin_tx.v','test_internal/chip/tb_chip.v']
+    for file in files:
+        p=tmp_path/file;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((review.ROOT/file).read_bytes())
+    p=tmp_path/name;text=p.read_text();assert text.count(old)==1;p.write_text(text.replace(old,new))
+    monkeypatch.setattr(review,'ROOT',tmp_path)
+    with pytest.raises(ValueError,match=diagnostic):review.check_context()

@@ -27,6 +27,7 @@ def qualification(tmp_path):
           for kind,row in current['evidence'].items()}
     row=dict(historical_manifest_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
              physical_inputs=copy.deepcopy(current['physical_inputs']),
+             python_tables_sha256=current['python_tables_sha256'],
              signoff_policy={'reference_config_sha256':legacy['physical_inputs']['src/config.json']},evidence={})
     for kind,value in data.items():
         name='receipts/'+kind+'.json'
@@ -60,7 +61,8 @@ def test_complete_current_package_uses_new_inputs_and_retains_history(qualificat
 
 @pytest.mark.parametrize('fault', ['setup','boolean_setup','hold','corner','timing_failed',
                                   'routing','boolean_count','viewer','netlist','sigrok',
-                                  'protocol_count','showcase_count','skipped','spef'])
+                                  'protocol_count','showcase_count','skipped','spef',
+                                  'protocol_tables','showcase_tables','manifest_tables'])
 def test_updated_hash_cannot_bless_a_failed_gate(qualification,fault):
     root,row,data=qualification
     corner='nom_slow_1p08V_125C'
@@ -77,6 +79,9 @@ def test_updated_hash_cannot_bless_a_failed_gate(qualification,fault):
     elif fault=='protocol_count':data['protocols']['passed']=21
     elif fault=='showcase_count':data['showcases']['passed']=27
     elif fault=='skipped':data['showcases']['selected_skips']=1
+    elif fault=='protocol_tables':data['protocols']['identity']['software_tables_sha256']='0'*64
+    elif fault=='showcase_tables':data['showcases']['identity']['software_tables_sha256']='0'*64
+    elif fault=='manifest_tables':row['python_tables_sha256']='0'*64
     else:data['timing']['input_sha256']['synthetic.spef']='wrong'
     for kind,value in data.items():row['evidence'][kind]['sha256']=write_json(root/row['evidence'][kind]['path'],value)
     with pytest.raises(ValueError):verify_current_evidence(root,row)

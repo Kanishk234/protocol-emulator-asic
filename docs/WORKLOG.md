@@ -2881,3 +2881,13 @@ The repo audit and whitespace check passed. The publication includes
 the firmware examples, host helper, simulation checks and recipes.
 Released RTL, physical inputs, workflows and checklist ticks are
 outside the change.
+
+## Firmware loop bounds after unit run #1462
+
+The Python unit job stopped at the first missing compiler-recognized
+routine bound. Found and corrected 11 firmware programs with warnings.
+The all-program compiler report check passes without changing its
+expectations. The changes affect firmware and documentation only.
+Local verification passed 55 compiler and focused model cases, plus the
+SENT pin trace and maximum-length 256-byte Modbus frame. Main's Python
+unit job exposed the same catalog-wide bound requirement in run #1461.

@@ -38,25 +38,20 @@ routine request:
     load16 r2, START_FRAME
     out O0, r2, DATA
     ldi r0, 0
+    ldi r3, 3
 
   emit:
     ld r1, r0, BYTES
-    shr r2, r1, 4
-    xor r2, r2, r1
-    shr r3, r2, 2
-    xor r2, r2, r3
-    shr r3, r2, 1
-    xor r2, r2, r3
-    and r2, r2, 1
-    shl r2, r2, 9
     shl r1, r1, 1
+    load16 r2, STOP
+    par r1, r1, 0
+    br even if nrz
+    load16 r2, STOP | 0x200
+  even:
     or r2, r2, r1
-    load16 r3, STOP
-    or r2, r2, r3
     out O0, r2, DATA
     add r0, r0, 1
-    ltu r1, r0, 3
-    br emit if rz
+    djnz r3, emit
 
     load16 r2, END_FRAME
     out O0, r2, DATA

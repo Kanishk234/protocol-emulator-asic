@@ -37,10 +37,7 @@ routine decode:
     load16 r2, ESC
     xor r2, r0, r2
     br start_escape if rz
-  data:
-    ldi r1, 1
-    out O0, r0, DATA
-    ret
+    br data
   start_escape:
     ldi r1, 2
     ret
@@ -68,7 +65,6 @@ routine decode:
     out O0, r2, EVENT
   clear:
     ldi r1, 0
-  done:
     ret
   bad_frame:
     xor r2, r1, 3
@@ -76,4 +72,9 @@ routine decode:
   invalid:
     ldi r1, 3
     out O0, r0, ERR
+    ret
+  data:
+    ldi r1, 1
+    out O0, r0, DATA
+  done:
     ret

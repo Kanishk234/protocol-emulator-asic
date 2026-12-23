@@ -37,9 +37,11 @@ routine key:
     ltu r2, r1, 26
     br done if nrz
     ld r0, r1, LETTERS
-    br symbol
+    br mark_count
   digit:
     ld r0, r1, DIGITS
+  mark_count:
+    ldi r3, 5
   symbol:
     load16 r1, KEY_ON
     out O0, r1, CTRL
@@ -55,7 +57,11 @@ routine key:
     out O0, r2, CTRL
     shr r0, r0, 1
     xor r1, r0, 1
-    br symbol if nrz
+    br next_mark if nrz
+    br spacing
+  next_mark:
+    djnz r3, symbol
+  spacing:
     out O0, r2, CTRL
     out O0, r2, CTRL
     ret

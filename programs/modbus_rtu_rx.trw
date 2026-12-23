@@ -144,11 +144,14 @@ routine finish:
 
     out O0, r2, EVENT
     ldi r0, 0
+    load16 r1, BUFFER_SIZE
   report:
     ld r3, r0, FRAME
     out O0, r3, DATA
     add r0, r0, 1
-    djnz r2, report
+    sub r2, r2, 1
+    br reset if rz
+    djnz r1, report
     br reset
   bad:
     ldi r0, 1

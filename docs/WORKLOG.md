@@ -2881,3 +2881,18 @@ The repo audit and whitespace check passed. The publication includes
 the firmware examples, host helper, simulation checks and recipes.
 Released RTL, physical inputs, workflows and checklist ticks are
 outside the change.
+
+## Combined BITSYNC and data-loss qualification candidate
+
+Started from main `bbd361b5` and incorporated PR #1 at `ff8e9f5e`
+and PR #2 at `60d8ece1`. Resolved the pin-test Makefile by retaining
+the BITSYNC regression and the optional linked RX event fence selector.
+Kept the active physical manifest from main. The two PRs' source-bound
+receipts document their individual hardware revisions. The combined
+candidate changes six RTL files, and the existing audit rejects it
+against the release manifest. No gate was ticked.
+
+The combined candidate needs new official GDS, extracted timing,
+routed protocol and showcase replay evidence before its physical
+manifest can be updated. Formal and functional checks must also pass
+on the combined inputs. Main and v1.0 remain the release reference.

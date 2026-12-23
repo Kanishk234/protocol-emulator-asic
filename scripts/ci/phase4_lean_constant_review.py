@@ -55,10 +55,22 @@ def rules():
     if any(cfg.count(anchor) != 1 for anchor in anchors):
         raise ValueError('Review changed lean configuration mask implementation')
     bench = (ROOT / 'test_internal/pin/tb_pin.v').read_text()
-    for anchor in ['trw_pin_cfg #(.FULL (FULL))', '.FULL (FULL), .FRAC (FRAC), .USE_MERGED_LEVEL(1)',
+    for anchor in ['trw_pin_cfg #(.FULL (FULL))', '.FULL (FULL), .FRAC (FRAC), .RX_EVENT_TX_FENCE(RX_EVENT_TX_FENCE), .USE_MERGED_LEVEL(1)',
                    '.USE_LEVEL_CACHE(1), .USE_BITSYNC_ACTIVE(1), .USE_SAMPLE_DELTA(1)']:
         if bench.count(anchor) != 1:
             raise ValueError('Review changed integrated lean harness')
+    # This review is for the maintained default harness, not either
+    # optional producer/fence experiment. The exact historical hashes in
+    # main() still reject drift from the recorded baseline.
+    opt_in_anchors = [
+        'parameter EXTRA_SLOT = 0,',
+        'parameter RX_EVENT_TX_FENCE = 0',
+        'assign free = !p_valid || all_taken;',
+    ]
+    if any(bench.count(anchor) != 1 for anchor in opt_in_anchors):
+        raise ValueError('Review changed default lean harness opt-in controls')
+    if unit.count('parameter RX_EVENT_TX_FENCE = 0,') != 1:
+        raise ValueError('Review changed default lean harness opt-in controls')
     for name in ['carrier_active', 'bitsync_active']:
         if bench.count(f'.{name} ({name})') != 2:
             raise ValueError('Review changed cached feature connection')

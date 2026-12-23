@@ -27,8 +27,8 @@
     "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
     "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
-    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
-    "src/trw_pin_cfg.v": "f2b032ce1d4a925960be36f70328dce424a8fb5565ff2954e90a470c34522507",
+    "src/trw_pin_bs.v": "bef9734bc9caa07c03cfd5d71d5a99a93d6b17d83eed25469c8a34dfd63d5f60",
+    "src/trw_pin_cfg.v": "79042fdd1f65ffb7ed1431cff806c3ab05e5e04f16f33f591ca03b10033e4c4d",
     "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
     "src/trw_pin_rx.v": "dda9242ca1b3dee818d8221b017a2c4c8a749b44379f9d55a817ab155a9df4b7",
     "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
@@ -70,28 +70,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "2c3b1e39b41085c1c3bc26a06f60970cc4986c19",
-  "qualification_source_official_run": 51200495260,
-  "showcase_replay_run": 51223856597,
+  "source_revision": "0a8192f5311020712ace45a5d1524e9c5378bfb9",
+  "qualification_source_official_run": 49947863209,
+  "showcase_replay_run": 49984948069,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "BITSYNC draft PR #1: exact inputs qualified by official GDS 51200495260, extracted STA audit 51223848410 and replays 51223853220/51223856597 on 2c3b1e3; subsequent checker-only changes do not alter these pinned bytes. Not a new full-chip signoff.",
+  "qualification_note": "Exact inputs qualified by official GDS 49947863209, extracted STA audit 49984941005, and replays 49984944539/49984948069.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_aditya_bitsync_official_green_51200495260.json",
-      "sha256": "8626db72c24e7754c29bda099162fdb81590dbea4ee2ab04da22eb6c2e0e655c"
+      "path": "docs/reports/phase3_main_official_green_49947863209.json",
+      "sha256": "37d21732c22bb6f88253c1c0e12ef81d1664d2abfcde6477a68b1cc3acf5cc5a"
     },
     "timing": {
-      "path": "docs/reports/phase4_aditya_bitsync_functional_timing_51223848410.json",
-      "sha256": "4d1b279c1e5c1a2e3e1cc1de330da1e272ca15cc3dd0b9faf6267301d390a88a"
+      "path": "docs/reports/phase4_main_functional_timing_49984941005.json",
+      "sha256": "ffc3ac74ae1cb0a264600e52626d4cf179ac388054d1d5846c298cbcbf3e1af4"
     },
     "protocols": {
-      "path": "docs/reports/phase3_aditya_bitsync_protocol_replay_51223853220.json",
-      "sha256": "2bb751a1ec6f02f3751c4663beb29ea38929563a57df32f1e398cec8955ba38b"
+      "path": "docs/reports/phase3_main_protocol_replay_49984944539.json",
+      "sha256": "fdcf5c24fa5570974893a9f17ae6f67bd98c0db675ac198522f62f2a0284d2cc"
     },
     "showcases": {
-      "path": "docs/reports/phase3_aditya_bitsync_showcase_replay_51223856597.json",
-      "sha256": "2fe23c78f8e85e64b8b2246934865adcc303b3c35a3c2b149a9cdb6065ac5cca"
+      "path": "docs/reports/phase3_main_showcase_replay_49984948069.json",
+      "sha256": "0c3df09040c48cc8b5ae445ea805421cb8af429881f933a96e4478b121a0a400"
     }
   },
-  "full_protocol_replay_run": 51223853220
+  "full_protocol_replay_run": 49984944539
 }

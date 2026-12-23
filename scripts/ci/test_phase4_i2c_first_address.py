@@ -393,3 +393,131 @@ def test_guard_control_interrupts_delivery_with_configuration_and_oracle_intact(
     proof.inject_fault(tmp_path,'missing_guard')
     mutant=(tmp_path/'service.sv').read_text()
     assert mutant==original.replace('.tx_avail(available[5])',".tx_avail(1'b0)")
+
+
+def test_default_transport_is_scoped_to_depth_one():
+    text = (ROOT / 'src/trw_chan_prod.v').read_text()
+    body = proof.default_producer_transport(text)
+    assert body.count('seq   <= !seq;') == 1
+    assert body.count('tok   <= tok_in;') == 1
+    if 'g_depth2' in text:
+        assert 'tail_tok' not in body
+        with pytest.raises(ValueError, match='producer default'):
+            proof.default_producer_transport(text.replace('EXTRA_SLOT = 0', 'EXTRA_SLOT = 1'))
+        with pytest.raises(ValueError, match='producer default'):
+            proof.default_producer_transport(text.replace('EXTRA_SLOT == 0', 'EXTRA_SLOT == 1'))
+
+
+@pytest.mark.parametrize('old,new', [
+    ('tok   <= tok_in;', "tok   <= tok_in ^ 18'd1;"),
+    ('seq   <= !seq;', 'seq   <= seq;'),
+])
+def test_default_depth_one_mutation_is_not_hidden_by_staged_branch(tmp_path, monkeypatch, compiled, old,new):
+    for name in ['trw_chan_prod.v', 'trw_chan_port.v']:
+        target = tmp_path / 'src' / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / 'src' / name).read_bytes())
+    target = tmp_path / 'src/trw_chan_prod.v'
+    target.write_text(target.read_text().replace(old, new, 1))
+    monkeypatch.setattr(proof, 'ROOT', tmp_path)
+    monkeypatch.setattr(proof, 'compile_file', lambda _: copy.deepcopy(compiled))
+    with pytest.raises(ValueError, match='payload-independent transport'):
+        proof.prepare(tmp_path / 'output')
+
+
+def test_first_address_proof_cannot_opt_into_extra_slot(tmp_path, monkeypatch, compiled):
+    for name in ['trw_chan_prod.v', 'trw_chan_port.v']:
+        target = tmp_path / 'src' / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / 'src' / name).read_bytes())
+    rel = 'formal/props/i2c_first_address.sv'
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text((ROOT / rel).read_text().replace('trw_chan_prod source(', 'trw_chan_prod #(.EXTRA_SLOT(1)) source('))
+    monkeypatch.setattr(proof, 'ROOT', tmp_path)
+    monkeypatch.setattr(proof, 'compile_file', lambda _: copy.deepcopy(compiled))
+    with pytest.raises(ValueError, match='payload-independent transport: proof instance'):
+        proof.prepare(tmp_path / 'output')
+
+
+
+def test_corrupt_rx_targets_only_default_producer(tmp_path):
+    original=(ROOT/'src/trw_chan_prod.v').read_text()
+    target=tmp_path/'trw_chan_prod.v'
+    target.write_text(original)
+    proof.inject_fault(tmp_path,'corrupt_rx')
+    mutant=target.read_text()
+    assert mutant.count("tok   <= tok_in ^ 18'd1;")==1
+    assert mutant.replace("tok   <= tok_in ^ 18'd1;",'tok   <= tok_in;')==original
+    assert "tok   <= tok_in ^ 18'd1;" in proof.default_producer_transport(mutant)
+    if 'g_depth2' in original:
+        assert mutant.split('end else begin : g_depth2')[1]==original.split('end else begin : g_depth2')[1]
+
+
+
+def test_wire_rx_corrupt_publication_targets_only_default_producer(tmp_path):
+    import formal_i2c_wire_rx as wire_rx
+    original=(ROOT/'src/trw_chan_prod.v').read_text()
+    target=tmp_path/'trw_chan_prod.v'
+    target.write_text(original)
+    wire_rx.inject_publication_fault(target)
+    mutant=target.read_text()
+    assert mutant.count("tok   <= tok_in ^ 18'd1;")==1
+    assert mutant.replace("tok   <= tok_in ^ 18'd1;",'tok   <= tok_in;')==original
+    assert "tok   <= tok_in ^ 18'd1;" in proof.default_producer_transport(mutant)
+    if 'g_depth2' in original:
+        assert mutant.split('end else begin : g_depth2')[1]==original.split('end else begin : g_depth2')[1]
+
+
+
+def test_wire_rx_uses_larger_wall_budget_only_for_unbounded_safety(tmp_path, monkeypatch):
+    import formal_i2c_wire_rx as wire_rx
+    import formal_task_runtime as runtime
+    folder=tmp_path/'native'
+    wire_rx.prepare(folder)
+    config=(folder/'proof.sby').read_bytes()
+    calls=[]
+    def fake_safety(*args, **kwargs):
+        calls.append(('bounded_wall',args,kwargs))
+        return {'status':'PASS','engine':'abc pdr'}
+    def fake_run(*args, **kwargs):
+        calls.append(('original',args,kwargs))
+        return {'status':'PASS','engine':'smtbmc z3'}
+    monkeypatch.setattr(runtime,'run_task',fake_safety)
+    monkeypatch.setattr(wire_rx,'run',fake_run)
+    out=tmp_path/'out'
+    assert wire_rx.prove_wire_rx(folder,out)=={
+        'safety':{'status':'PASS','engine':'abc pdr'},
+        'reachable':{'status':'PASS','engine':'smtbmc z3'}}
+    assert calls==[
+        ('bounded_wall',('proof.sby',folder,'safety',out/'safety','PASS','abc pdr'),{'timeout_seconds':1200}),
+        ('original',('proof.sby',folder,'reachable',out/'reachable','PASS','smtbmc z3'),{})]
+    assert (folder/'proof.sby').read_bytes()==config
+
+
+def test_wire_rx_timeout_propagates_without_acceptance_or_coverage(tmp_path, monkeypatch):
+    import formal_i2c_wire_rx as wire_rx
+    import formal_task_runtime as runtime
+    def fail_closed(*args, **kwargs):
+        raise RuntimeError('safety: TIMEOUT; no acceptance')
+    monkeypatch.setattr(runtime,'run_task',fail_closed)
+    monkeypatch.setattr(wire_rx,'run',lambda *args,**kwargs:pytest.fail('Cover ran after timeout'))
+    with pytest.raises(RuntimeError,match='TIMEOUT; no acceptance'):
+        wire_rx.prove_wire_rx(tmp_path/'native',tmp_path/'out')
+    assert not (tmp_path/'out'/'result.json').exists()
+
+
+def test_wire_rx_timeout_cannot_retain_stale_receipt(tmp_path, monkeypatch):
+    import formal_i2c_wire_rx as wire_rx
+    output=tmp_path/'build/formal_i2c_wire_rx/result.json'
+    output.parent.mkdir(parents=True)
+    output.write_text('{"proofs":{"safety":{"status":"PASS"}}}')
+    monkeypatch.setattr(wire_rx,'ROOT',tmp_path)
+    monkeypatch.setattr(wire_rx,'sha',lambda path:'a'*64)
+    monkeypatch.setattr(wire_rx,'prepare',lambda folder:[])
+    def fail_closed(*args, **kwargs):
+        raise RuntimeError('safety: TIMEOUT; no acceptance')
+    monkeypatch.setattr(wire_rx,'prove_wire_rx',fail_closed)
+    with pytest.raises(RuntimeError,match='TIMEOUT; no acceptance'):
+        wire_rx.main()
+    assert not output.exists()

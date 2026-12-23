@@ -16,6 +16,13 @@ SOURCE_FILES=['src/trw_chan_prod.v','src/trw_chan_port.v','src/trw_fabric.v','sr
               'formal/props/channel_composition.sv','formal/channel.sby']
 PROOF_TASKS=['blocking','blocking_tx','filtered_tx','ready','taps']
 TASKS=PROOF_TASKS+['blocking_cover','blocking_tx_cover','filtered_tx_cover','tap_cover']
+# The native proofs exercise the default producer, not the optional tail.
+# Match the whole load arm at either the old flat or current generate depth.
+DEPTH1_LOAD = re.compile(
+    r"^([ \t]*)end else if \(load\) begin\n"
+    r"\1    valid <= 1'b1;\n\1    seq   <= !seq;\n\1    tok   <= tok_in;$",
+    re.MULTILINE,
+)
 
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -53,9 +60,24 @@ def mutations():
       'ignore_one_blocking_subscriber':('src/trw_fabric.v',
           "assign all_taken[8] = (!blk[0] || (sel[3:0] != 4'd4) || (lseq[0] == p_seq[8]))",
           "assign all_taken[8] = 1'b1",'blocking'),
-      'corrupt_token':('src/trw_chan_prod.v','tok   <= tok_in;',"tok   <= tok_in ^ 18'd1;",'blocking'),
+      'corrupt_token':('src/trw_chan_prod.v', DEPTH1_LOAD, corrupt_depth1_token, 'blocking'),
       'tap_blocks_release':('src/trw_chan_port.v','assign blocking = en && !tap;','assign blocking = en;','taps'),
     }
+
+
+def corrupt_depth1_token(match):
+    return match.group().removesuffix(';') + " ^ 18'd1;"
+
+
+def replace_unique(source, anchor, replacement, name):
+    if isinstance(anchor, re.Pattern):
+        mutated, count = anchor.subn(replacement, source)
+    else:
+        count = source.count(anchor)
+        mutated = source.replace(anchor, replacement)
+    if count != 1:
+        raise RuntimeError(f'Mutation anchor missing/ambiguous: {name} ({count} matches)')
+    return mutated
 
 
 def main(output):
@@ -74,8 +96,7 @@ def main(output):
         for rel in SOURCE_FILES:
             target=scratch/rel;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/rel,target)
         target=scratch/file;text=target.read_text()
-        if text.count(old)!=1:raise RuntimeError('Mutation anchor missing/ambiguous: '+name)
-        target.write_text(text.replace(old,new))
+        target.write_text(replace_unique(text,old,new,name))
         result=run('channel.sby',scratch/'formal',task,output/('mutation_'+name),'FAIL')
         result['changed_file']=file;result['mutated_source_sha256']=sha(target)
         report['mutation_controls'][name]=result

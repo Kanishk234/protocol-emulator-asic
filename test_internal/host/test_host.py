@@ -290,3 +290,56 @@ async def test_sram_through_the_host_slot(dut):
     await h.write(HM["sram"] + 0x1FF, [0x5678])
     assert await h.read(HM["sram"] + 0x1FF) == [0x5678]
     assert not off_slot, f"SRAM accessed off the host slot at {off_slot[:5]}"
+
+
+@cocotb.test()
+async def test_client_host_in_bounded_retry(dut):
+    """Exercise synchronous host API through actual RTL SPI pins."""
+    from host import Host as Client
+    from cocotb.task import bridge, resume
+
+    h = await Host.start(dut)
+    release_on_read = None
+    status_reads = 0
+    writes = []
+
+    @resume
+    async def exchange(frame):
+        nonlocal status_reads
+        if frame[0] == 0:
+            status_reads += 1
+            if status_reads == release_on_read:
+                dut.hin_all_taken.value = 1
+        else:
+            writes.append(frame)
+        bits = [bit for byte in frame for bit in h._bits(byte, 8)]
+        reply = await h._xfer(bits, 0)
+        return bytes(int("".join(map(str, reply[i:i + 8])), 2)
+                     for i in range(0, len(reply), 8))
+
+    client = Client(exchange)
+    send = bridge(client.push_wait)
+    assert await send(0x5A5A, 2, max_polls=1)
+    assert int(dut.hin_q.value) == (2 << 16 | 0x5A5A)
+    assert not await send(0x2222, 1, max_polls=2)
+    assert status_reads == 3
+    assert len(writes) == len(h.events("hin_load")) == 1
+    assert int(dut.hin_q.value) == (2 << 16 | 0x5A5A)
+
+    release_on_read = 6  # two busy observations, then registered release
+    assert await send(0x2222, 1, max_polls=3)
+    assert status_reads == 6
+    assert len(writes) == len(h.events("hin_load")) == 2
+    assert int(dut.hin_q.value) == (1 << 16 | 0x2222)
+
+    # Serialize an outgoing read with the incoming retry on this same bridge.
+    dut.hout_avail.value = 1
+    dut.hout_head.value = (3 << 16) | 0xC0DE
+    pop = bridge(client.pop_burst)
+    assert await pop() == (3, 0xC0DE)
+    assert len(h.events("hout_take")) == 1
+    dut.hout_avail.value = 0
+    assert await pop() is None
+    assert len(h.events("hout_take")) == 1
+    assert len(writes) == len(h.events("hin_load")) == 2
+    assert int(dut.hin_q.value) == (1 << 16 | 0x2222)

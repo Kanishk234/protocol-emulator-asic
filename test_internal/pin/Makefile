@@ -36,7 +36,25 @@ COMPILE_ARGS += -GFULL=$(FULL) -GFRAC=$(FRAC) $(abspath $(CURDIR)/../../scripts/
 else
 COMPILE_ARGS += -Ptb_pin.FULL=$(FULL) -Ptb_pin.FRAC=$(FRAC)
 endif
+# Isolated exact native producer experiment; leave maintained stand-in tests unchanged.
+ifneq ($(origin EXTRA_SLOT),undefined)
+VERILOG_SOURCES += $(SRC_DIR)/trw_chan_prod.v
+COMPILE_ARGS += -DTRW_NATIVE_EXTRA_TEST
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GEXTRA_SLOT=$(EXTRA_SLOT)
+else
+COMPILE_ARGS += -Ptb_pin.EXTRA_SLOT=$(EXTRA_SLOT)
+endif
+export EXTRA_SLOT
+endif
 TOPLEVEL = tb_pin
+ifneq ($(origin RX_EVENT_TX_FENCE),undefined)
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GRX_EVENT_TX_FENCE=$(RX_EVENT_TX_FENCE)
+else
+COMPILE_ARGS += -Ptb_pin.RX_EVENT_TX_FENCE=$(RX_EVENT_TX_FENCE)
+endif
+endif
 DEFAULT_PIN_TEST_MODULES = test_pin_tx,test_pin_rx,test_pin_full,test_pin_bs,test_pin_bs_frame,test_pin_bs_tx,test_pin_bs_b3,test_pin_event_phase_reset
 ifeq ($(FULL),1)
 DEFAULT_PIN_TEST_MODULES += test_pin_bs_flag_priority

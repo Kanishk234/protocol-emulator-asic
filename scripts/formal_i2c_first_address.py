@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import sys
 
-from formal_channels import ROOT, run, sha
+from formal_channels import ROOT, run, sha, DEPTH1_LOAD, corrupt_depth1_token, replace_unique
 from formal_i2c_prefix_composition import configuration, image_files, replace_once
 from formal_i2c_ack_hold import HARNESS as ACK
 from formal_i2c_wire_rx import RTL as RX_RTL
@@ -90,6 +90,24 @@ def memory_dependency(image, receipt):
                                        for name in ['no_dequeue', 'memory_emits']})
 
 
+def default_producer_transport(text):
+    """Select the unparameterized proof instance's default depth-one body."""
+    if 'parameter EXTRA_SLOT' not in text:
+        if text.count('module trw_chan_prod (') != 1:
+            raise ValueError('Review changed payload-independent transport: producer default')
+        return text
+    header = 'module trw_chan_prod #(\n    parameter EXTRA_SLOT = 0\n) ('
+    start = 'if (EXTRA_SLOT == 0) begin : g_depth1'
+    end = 'end else begin : g_depth2'
+    if any(text.count(anchor) != 1 for anchor in (header, start, end)):
+        raise ValueError('Review changed payload-independent transport: producer default')
+    body, tail = text.split(start, 1)
+    depth1, unused = tail.split(end, 1)
+    if 'generate' not in body or 'endgenerate' not in unused:
+        raise ValueError('Review changed payload-independent transport: producer branches')
+    return depth1
+
+
 def prepare(folder):
     folder.mkdir(parents=True, exist_ok=True)
     image, compiler_report = compile_file(ROOT / 'programs/i2c_target_eeprom_guard.trw')
@@ -111,8 +129,13 @@ def prepare(folder):
     }
     for name, anchors in transport_anchors.items():
         text = (ROOT/'src'/name).read_text()
+        if name == 'trw_chan_prod.v':
+            text = default_producer_transport(text)
         if any(text.count(anchor) != 1 for anchor in anchors):
             raise ValueError('Review changed payload-independent transport: '+name)
+    fixture = (ROOT/'formal/props/i2c_first_address.sv').read_text()
+    if fixture.count('trw_chan_prod source(') != 1:
+        raise ValueError('Review changed payload-independent transport: proof instance')
     if image['pins']['U1'] != dict(pin_a=S.PADS['uo7'], txmode='clkgen', idle=1, period=2):
         raise ValueError('Review changed guard configuration')
     if image['lanes']['L0']['states'] != dict(IDLE=0, ADDR=1, ACKQ=2, RW=3, XFER=4, FWD=5, RT=6):
@@ -246,7 +269,11 @@ def inject_fault(folder, name):
         path.write_text(replace_once(path.read_text(), '.tx_avail(available[5])', ".tx_avail(1'b0)"))
     elif name == 'corrupt_rx':
         path=folder/'trw_chan_prod.v'
-        path.write_text(replace_once(path.read_text(), 'tok   <= tok_in;', "tok   <= tok_in ^ 18'd1;"))
+        text = path.read_text()
+        body = default_producer_transport(text)
+        if len(DEPTH1_LOAD.findall(body)) != 1:
+            raise ValueError('Review changed default producer mutation boundary')
+        path.write_text(replace_unique(text, DEPTH1_LOAD, corrupt_depth1_token, name))
     elif name == 'no_dequeue':
         path=folder/'slots.hex'
         slots=[int(w,16) for w in path.read_text().split()]

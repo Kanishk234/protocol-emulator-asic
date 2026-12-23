@@ -100,12 +100,14 @@ class FakeChip:
             return bytes(len(data))
         n = (len(data) - 4) // 2
         out = []
+        sampled_avail = None
         for i in range(n):
             a = addr + i
             if a == HM["host_status"]:
+                sampled_avail = bool(self.hout)
                 v = (bool(self.hout)) << 15 | (self.hin is None) << 14 | (self.hout[0][0] if self.hout else 0)
             elif a == HM["host_out"]:
-                v = self.hout.pop(0)[1] if self.hout else 0
+                v = self.hout.pop(0)[1] if self.hout and sampled_avail is not False else 0
             else:
                 v = self.m.mem.get(a, 0)
             out += [v >> 8, v & 0xFF]
@@ -121,3 +123,35 @@ def test_client_push_pop_and_load():
     image, _ = tripc.compile_file(PROGRAMS[0])
     h.load(image)
     assert chip.m.run == sum(1 << int(n[1:]) for n in image["lanes"])
+
+def test_pop_reads_status_and_token_in_one_frame():
+    seen = []
+    replies = iter([bytes.fromhex("00000000800355aa"), bytes.fromhex("000000000003aaaa")])
+
+    def exchange(frame):
+        seen.append(frame)
+        return next(replies)
+
+    h = Host(exchange)
+    assert h.pop_burst() == (3, 0x55aa)
+    assert h.pop_burst() is None
+    assert seen == [bytes.fromhex("0060040000000000")] * 2
+
+
+def test_push_wait_never_retries_unknown_write():
+    frames = []
+
+    def xfer(frame):
+        frames.append(frame)
+        if frame[0] & 0x80:
+            raise OSError("ambiguous transport completion")
+        return bytes([0, 0, 0, 0, 0x40, 0])
+
+    host = Host(xfer)
+    for n in (0, -1, True, 1.5):
+        with pytest.raises(ValueError, match="max_polls"):
+            host.push_wait(12, max_polls=n)
+    assert not frames
+    with pytest.raises(OSError, match="ambiguous"):
+        host.push_wait(12, max_polls=5)
+    assert len(frames) == 2

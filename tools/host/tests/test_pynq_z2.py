@@ -6,8 +6,9 @@ import pytest
 
 import tripc
 from host import RegisterModel, load_sequence
-from host.pynq_z2 import (CR, CR_BASE, CR_INHIBIT, DRR, DTR, FIFO, GPIO_RESET_N, GPIO_STATUS, SR, SRR, SSR,
-                          Board, QuadSpi)
+from host.host import HM
+from host.pynq_z2 import (CR, CR_BASE, CR_INHIBIT, DRR, DTR, FIFO, GPIO_CONTROL, GPIO_STATUS, SR, SRR, SSR,
+                          Board, HostStream, QuadSpi)
 
 PROGRAMS = pathlib.Path(__file__).resolve().parents[3] / "programs"
 
@@ -74,18 +75,41 @@ class GpioRegs:
         self.chip, self.button, self.run = chip, button, 0
 
     def write(self, offset, value):
-        assert offset == GPIO_RESET_N
-        self.chip.resets += self.run and not value
-        self.run = value
+        assert offset == GPIO_CONTROL
+        self.chip.resets += self.run and not value & 1
+        self.run, self.control = value & 1, value
 
     def read(self, offset):
         assert offset == GPIO_STATUS
         return (self.run and not self.button) << 1
 
 
-def make():
+class StreamRegs:
+    """host_stream registers with the chip looping HOST_IN back to HOST_OUT."""
+
+    def __init__(self):
+        self.active, self.full, self.rx = 0, 0, []
+
+    def write(self, offset, value):
+        if offset == HostStream.CTRL:
+            self.active = value & 1
+            if value & 2:
+                assert not self.active
+                self.rx = []
+        else:
+            assert offset == HostStream.TX and not self.full
+            self.rx.append(1 << 31 | value)
+
+    def read(self, offset):
+        if offset == HostStream.STATUS:
+            return len(self.rx) << 16 | (not self.full) << 2 | self.full << 1 | self.active
+        assert offset == HostStream.RX
+        return self.rx.pop(0) if self.rx else 0
+
+
+def make(**gpio):
     chip = Chip()
-    return chip, Board(SpiRegs(chip), GpioRegs(chip))
+    return chip, Board(SpiRegs(chip), GpioRegs(chip, **gpio), StreamRegs())
 
 
 @pytest.mark.parametrize("size", [1, FIFO - 1, FIFO, FIFO + 1, 3 * FIFO + 7])
@@ -107,7 +131,8 @@ def test_load_resets_then_writes_the_whole_image(name):
     expected = RegisterModel()
     for address, words in load_sequence(image):
         expected.write(address, words)
-    assert {a: w for a, w in chip.model.mem.items() if a not in (0xFE, 0xFF)} == expected.mem
+    assert {a: w for a, w in chip.model.mem.items() if a not in (0xFE, 0xFF, HM["irq_en"])} == expected.mem
+    assert chip.model.mem[HM["irq_en"]] == 1 << 8
     assert chip.model.run == expected.run
 
 
@@ -116,14 +141,39 @@ def test_faults_are_reported():
     with pytest.raises(TimeoutError):
         QuadSpi(SpiRegs(chip, stuck=True), timeout=0.01)(b"\0")
     with pytest.raises(RuntimeError, match="reset"):
-        Board(SpiRegs(chip), GpioRegs(chip, button=True))
+        Board(SpiRegs(chip), GpioRegs(chip, button=True), StreamRegs())
     chip.model.mem[0xFF] = 0xFFFF
     with pytest.raises(RuntimeError, match="wrong chip ID"):
-        Board(SpiRegs(chip), GpioRegs(chip))
+        Board(SpiRegs(chip), GpioRegs(chip), StreamRegs())
 
 
-def test_collect_stops_at_count_and_timeout():
+def test_stream_and_register_access_share_the_port():
     chip, board = make()
+    image, _ = tripc.compile_file(PROGRAMS / "uart.trw", {})
+    board.load(image)
+    assert board.fifo.regs.active
+    assert board.stream([1, 2, 0xFFFF], 3, tag=2) == [(2, 1), (2, 2), (2, 0xFFFF)]
+    assert board.ident() == [0x0102, 0x7157] and board.fifo.regs.active     # paused, then resumed
     assert board.collect(1, timeout=0.01) == []
-    chip.model.mem.update({0x6004: 0x8003, 0x6005: 0x1234})
-    assert board.collect(2) == [(3, 0x1234)] * 2
+    board.push(5)
+    board.reset()
+    assert not board.fifo.regs.active and board.pop() is None
+
+
+def test_a_stalled_chip_is_reported():
+    _, board = make()
+    board.fifo.regs.full = 1
+    with pytest.raises(TimeoutError, match="stopped taking"):
+        board.stream([1], 0, idle=0.01)
+
+
+def test_connect_sets_the_control_byte_and_holds_reset():
+    _, board = make()
+    board.connect("i2c", stretch=True, memory=True)
+    assert board.gpio.control == 0b11010010
+    board.reset()
+    assert board.gpio.control == 0b11010011
+    board.connect("spi_device", inside=False)
+    assert board.gpio.control == 0b01100
+    board.connect()
+    assert board.gpio.control == 0

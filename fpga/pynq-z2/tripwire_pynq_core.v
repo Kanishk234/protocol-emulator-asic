@@ -1,21 +1,45 @@
-// PYNQ-Z2 adapter around the unchanged TRIPWIRE top. The Zynq PS drives the host SPI port.
-// pmodb is the protocol header. pmoda only mirrors internal signals for a logic analyzer.
+// PYNQ-Z2 adapter around the unchanged TRIPWIRE top. The Zynq PS reaches the host SPI port either directly
+// or through host_stream. Test partners connect inside the FPGA or through the Arduino header.
+//
+// control: [0] core reset_n, [1] connect the partner inside the FPGA, [4:2] partner (0 none, 1 UART,
+//          2 SPI controller, 3 SPI device, 4 I2C), [5] hold the UART line low, [6] I2C clock stretching,
+//          [7] I2C memory on the bus
 `default_nettype none
 module tripwire_pynq_core (
-    input  wire       clk50,
-    input  wire       host_rst_n,    // from the PS: low holds the core in reset
-    input  wire       reset_button,
-    input  wire       spi_cs_n,
-    input  wire       spi_sck,
-    input  wire       spi_mosi,
-    output wire       spi_miso,
-    output wire       irq,
-    output wire       core_running,
-    inout  wire [7:0] pmodb,
-    output wire [7:0] pmoda,
-    output wire [3:0] led
+    input  wire        clk50,
+    input  wire        clk_peer,
+    input  wire [7:0]  control,
+    input  wire        reset_button,
+    input  wire        spi_cs_n,         // host SPI from the PS
+    input  wire        spi_sck,
+    input  wire        spi_mosi,
+    output wire        spi_miso,
+    input  wire        stream_active,    // host SPI from host_stream
+    input  wire        stream_cs_n,
+    input  wire        stream_sck,
+    input  wire        stream_mosi,
+    output wire        irq,
+    output wire        core_running,
+    input  wire        uart_txd,         // partner UART
+    output wire        uart_rxd,
+    input  wire        peer_sck,         // partner SPI controller
+    input  wire        peer_mosi,
+    input  wire        peer_cs_n,
+    output wire        peer_miso,
+    input  wire        iic_sda_low,      // partner I2C controller
+    input  wire        iic_scl_low,
+    output wire        iic_sda,
+    output wire        iic_scl,
+    inout  wire [7:0]  pmodb,
+    inout  wire [11:0] ar,
+    output wire [7:0]  pmoda,
+    output wire [3:0]  led
 );
-    wire reset_request = reset_button || !host_rst_n;
+    wire internal = control[1] && control[4:2] != 3'd0;
+    wire use_uart = control[4:2] == 3'd1, use_controller = control[4:2] == 3'd2;
+    wire use_device = control[4:2] == 3'd3, use_i2c = control[4:2] == 3'd4;
+
+    wire reset_request = reset_button || !control[0];
     (* ASYNC_REG = "TRUE" *) reg [1:0] reset_sync = 2'b00;
     always @(posedge clk50 or posedge reset_request) begin
         if (reset_request)
@@ -33,7 +57,7 @@ module tripwire_pynq_core (
     // Outputs are released during reset. Otherwise uo2 would select an attached flash.
     wire [7:0] pad_in, uo_out, uio_out, uio_oe;
     wire [7:0] pad_out = {uo_out[2], uio_out[1], 1'b0, uio_out[0], uo_out[0], 1'b0, uo_out[1], 1'b0};
-    wire [7:0] pad_oe  = {1'b1, uio_oe[1], 1'b0, uio_oe[0], 1'b1, 1'b0, 1'b1, 1'b0};
+    wire [7:0] pad_oe  = {1'b1, uio_oe[1] && !internal, 1'b0, uio_oe[0] && !internal, 1'b1, 1'b0, 1'b1, 1'b0};
     wire release_pads = !core_rst_n || reset_request;
     genvar bit_index;
     generate
@@ -45,9 +69,68 @@ module tripwire_pynq_core (
         end
     endgenerate
 
+    // ---------------------------------------------------------------- test partners
+    wire device_miso, memory_scl_low, memory_sda_low;
+    wire uart_line = uart_txd && !control[5];
+    // The I2C bus is open drain. Inside the FPGA it is the AND of everyone who may pull it low.
+    wire peer_sda_low = use_i2c && (iic_sda_low || memory_sda_low);
+    wire peer_scl_low = use_i2c && (iic_scl_low || memory_scl_low);
+    wire uio0_level = !uio_oe[0] || uio_out[0];
+    wire uio1_level = !uio_oe[1] || uio_out[1];
+    wire sda_bus = uio0_level && !peer_sda_low;
+    wire scl_bus = uio1_level && !peer_scl_low;
+
+    // Arduino header, used only with outside wiring. Each output is driven only for the selected partner.
+    //   0 UART in (from uo0)      1 UART out (to ui0)
+    //   2 controller SCK (ui1)    3 controller MOSI (ui0)   4 controller CS_n (ui2)   5 controller MISO (uio0)
+    //   6 device SCK (uo0)        7 device MOSI (uo1)       8 device CS_n (uo2)       9 device MISO (ui0)
+    //   10 SDA (uio0)             11 SCL (uio1)
+    wire [11:0] ar_in;
+    wire outside = !internal;
+    wire [11:0] ar_out = {2'b00, device_miso, 4'b0000, peer_cs_n, peer_mosi, peer_sck, uart_line, 1'b0};
+    wire [11:0] ar_oe = {outside && peer_scl_low, outside && peer_sda_low, outside && use_device, 4'b0000,
+                         {3{outside && use_controller}}, outside && use_uart, 1'b0};
+    generate
+        for (bit_index = 0; bit_index < 12; bit_index = bit_index + 1) begin : g_ar
+            IOBUF u_pad (.I(ar_out[bit_index]), .T(!ar_oe[bit_index]), .O(ar_in[bit_index]), .IO(ar[bit_index]));
+        end
+    endgenerate
+
+    peer_sync #(4) u_peer_in (
+        .clk(clk_peer),
+        .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), internal ? uio0_level : ar_in[5],
+            !use_i2c || (internal ? sda_bus : ar_in[10]), !use_i2c || (internal ? scl_bus : ar_in[11])}),
+        .q({uart_rxd, peer_miso, iic_sda, iic_scl})
+    );
+    peer_i2c_memory u_memory (
+        .clk(clk_peer), .enable(use_i2c && control[7]), .stretch(control[6]),
+        .scl_pin(internal ? scl_bus : ar_in[11]), .sda_pin(internal ? sda_bus : ar_in[10]),
+        .scl_low(memory_scl_low), .sda_low(memory_sda_low)
+    );
+    peer_spi_device u_device (
+        .clk(clk_peer), .cs_n_pin(!use_device || (internal ? uo_out[2] || !core_rst_n : ar_in[8])),
+        .sck_pin(internal ? uo_out[0] : ar_in[6]), .mosi_pin(internal ? uo_out[1] : ar_in[7]), .miso(device_miso)
+    );
+
+    // ---------------------------------------------------------------- the chip
+    wire host_cs_n = stream_active ? stream_cs_n : spi_cs_n;
+    wire host_sck  = stream_active ? stream_sck : spi_sck;
+    wire host_mosi = stream_active ? stream_mosi : spi_mosi;
+    reg ui0, ui1, ui2, uio0, uio1;
+    always @* begin
+        {ui2, ui1, ui0} = internal ? 3'b101 : {pad_in[5], pad_in[2], pad_in[0]};
+        {uio1, uio0} = {pad_in[6], pad_in[4]};
+        if (internal) begin
+            {uio1, uio0} = {uio1_level, uio0_level};
+            if (use_uart) ui0 = uart_line;
+            if (use_controller) {ui2, ui1, ui0} = {peer_cs_n, peer_sck, peer_mosi};
+            if (use_device) ui0 = device_miso;
+            if (use_i2c) {uio1, uio0} = {scl_bus, sda_bus};
+        end
+    end
     // ui3 and ui7 have no header pin and read 0. uio2-7 read back their own drive, else 1.
-    wire [7:0] ui_in  = {1'b0, spi_mosi, spi_sck, spi_cs_n, 1'b0, pad_in[5], pad_in[2], pad_in[0]};
-    wire [7:0] uio_in = {uio_out[7:2] | ~uio_oe[7:2], pad_in[6], pad_in[4]};
+    wire [7:0] ui_in  = {1'b0, host_mosi, host_sck, host_cs_n, 1'b0, ui2, ui1, ui0};
+    wire [7:0] uio_in = {uio_out[7:2] | ~uio_oe[7:2], uio1, uio0};
 
     tt_um_tripwire u_tripwire (
         .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in),
@@ -58,12 +141,12 @@ module tripwire_pynq_core (
     assign irq = uo_out[6];
     assign core_running = core_rst_n;
 
-    // Analyzer mirror: 0 CS_n, 1 SCK, 2 MOSI, 3 MISO, 4 IRQ, 5 core reset_n, 6 uo4, 7 uo7.
-    assign pmoda = {uo_out[7], uo_out[4], core_rst_n, irq, spi_miso, spi_mosi, spi_sck, spi_cs_n};
+    // Analyzer mirror: 0 CS_n, 1 SCK, 2 MOSI, 3 MISO, 4 IRQ, 5 core reset_n, 6 uio1, 7 uio0.
+    assign pmoda = {uio0, uio1, core_rst_n, irq, spi_miso, host_mosi, host_sck, host_cs_n};
 
     reg [24:0] heartbeat = 25'd0;
     always @(posedge clk50)
         heartbeat <= heartbeat + 25'd1;
-    assign led = {!spi_cs_n, irq, core_rst_n, heartbeat[24]};
+    assign led = {!host_cs_n, irq, core_rst_n, heartbeat[24]};
 endmodule
 `default_nettype wire

@@ -1,15 +1,18 @@
 """PYNQ-Z2 transport: the host SPI port and core reset, driven from the board's ARM processor.
 
-The overlay (fpga/pynq-z2) puts an AXI Quad SPI and an AXI GPIO in front of the unchanged chip top.
-`QuadSpi` and `Board` take any object with read(offset) and write(offset, value), so they run in tests
+The overlay (fpga/pynq-z2) puts AXI Quad SPI, AXI GPIO and host_stream in front of the unchanged chip top.
+The classes here take any object with read(offset) and write(offset, value), so they run in tests
 without a board. `open_board` is the only part that needs the pynq package.
 """
 
 from time import monotonic, sleep
 
-from .host import Host
+from tripwire_spec import HOST_IRQ_BITS, TAGS
 
-SPI_BASE, GPIO_BASE, SPAN = 0x41E00000, 0x41200000, 0x10000
+from .host import HM, Host
+
+SPI_BASE, GPIO_BASE, STREAM_BASE = 0x41E00000, 0x41200000, 0x43C00000
+UART_BASE, PEER_SPI_BASE, IIC_BASE, SPAN = 0x42C00000, 0x41E10000, 0x41600000, 0x10000
 # AXI Quad SPI registers (PG153)
 SRR, CR, SR, DTR, DRR, SSR = 0x40, 0x60, 0x64, 0x68, 0x6C, 0x70
 CR_BASE = 1 << 1 | 1 << 2 | 1 << 7          # enable, master, manual chip select; mode 0, MSB first
@@ -17,7 +20,7 @@ CR_FIFO_RESET, CR_INHIBIT = 1 << 5 | 1 << 6, 1 << 8
 SR_RX_EMPTY = 1 << 0
 FIFO = 256
 # AXI GPIO registers
-GPIO_RESET_N, GPIO_STATUS = 0x0, 0x8
+GPIO_CONTROL, GPIO_STATUS = 0x0, 0x8
 
 
 class QuadSpi:
@@ -52,40 +55,137 @@ class QuadSpi:
         return bytes(reply)
 
 
-class Board(Host):
-    """The host API plus core reset. Loading always resets first, so no routine survives a switch."""
+class HostStream:
+    """The FIFOs of fpga/pynq-z2/host_stream.v, which move HOST_IN and HOST_OUT tokens in hardware."""
 
-    def __init__(self, spi_regs, gpio_regs):
-        self.gpio = gpio_regs
-        super().__init__(QuadSpi(spi_regs))
+    CTRL, STATUS, TX, RX = 0x0, 0x4, 0x8, 0xC
+
+    def __init__(self, regs):
+        self.regs, self.running = regs, False
+
+    def _switch(self, on):
+        self.regs.write(self.CTRL, int(on))
+        deadline = monotonic() + 1
+        while self.regs.read(self.STATUS) & 1 != int(on):
+            if monotonic() > deadline:
+                raise TimeoutError("host_stream did not switch")
+
+    def start(self):
+        self._switch(True)
+        self.running = True
+
+    def stop(self, clear=False):
+        self._switch(False)
+        self.running = False
+        if clear:
+            self.regs.write(self.CTRL, 2)
+
+    def push(self, data, tag):
+        if self.regs.read(self.STATUS) >> 1 & 1:
+            return False
+        self.regs.write(self.TX, tag << 16 | data)
+        return True
+
+    def pop(self):
+        value = self.regs.read(self.RX)
+        return (value >> 16 & 3, value & 0xFFFF) if value >> 31 else None
+
+    def sent(self):
+        return bool(self.regs.read(self.STATUS) >> 2 & 1)
+
+
+class Board(Host):
+    """The host API plus core reset, buffered tokens and the choice of test partner.
+
+    Loading always resets first, so no routine survives a switch, then hands the token registers to
+    host_stream. Any other register access pauses it for that transfer.
+    """
+
+    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4}
+    RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
+
+    def __init__(self, spi_regs, gpio_regs, stream_regs):
+        self.gpio, self.fifo, self.control = gpio_regs, HostStream(stream_regs), 0
+        self.port = QuadSpi(spi_regs)
+        super().__init__(self._transfer)
         self.reset()
 
+    def _transfer(self, data):
+        if not self.fifo.running:
+            return self.port(data)
+        self.fifo.stop()
+        try:
+            return self.port(data)
+        finally:
+            self.fifo.start()
+
     def reset(self):
-        self.gpio.write(GPIO_RESET_N, 0)
+        self.fifo.stop(clear=True)
+        self.gpio.write(GPIO_CONTROL, self.control & ~self.RESET_N)
         sleep(0.001)
-        self.gpio.write(GPIO_RESET_N, 1)
+        self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N)
         sleep(0.001)
         if not self.gpio.read(GPIO_STATUS) >> 1 & 1:
             raise RuntimeError("the core is still in reset: check BTN0 and the overlay")
         found = self.ident()
         if found != [0x0102, 0x7157]:
             raise RuntimeError(f"wrong chip ID over host SPI: {[hex(word) for word in found]}")
+        # host_stream reads a token only while IRQ is high: see fpga/pynq-z2/HOST_POLL_BUG.md.
+        self.write(HM["irq_en"], [1 << HOST_IRQ_BITS["host_out"]])
 
-    def irq(self):
-        return bool(self.gpio.read(GPIO_STATUS) & 1)
+    def connect(self, partner=None, inside=True, stretch=False, memory=False):
+        """Choose the test partner and hold the core in reset. Load firmware next.
+
+        `inside` wires the partner to the chip in the FPGA. Otherwise it uses the Arduino header.
+        """
+        self.fifo.stop(clear=True)
+        self.control = (self.PARTNERS[partner] << 2 | self.INSIDE * bool(inside and partner)
+                        | self.STRETCH * stretch | self.MEMORY * memory)
+        self.gpio.write(GPIO_CONTROL, self.control)
+
+    def uart_low(self, seconds):
+        """Hold the partner UART's line to the chip low, which is a framing error."""
+        self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.UART_LOW)
+        sleep(seconds)
+        self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N)
 
     def load(self, image, run=True):
         self.reset()
         super().load(image, run)
+        if run:
+            self.fifo.start()
 
-    def collect(self, count, timeout=1.0):
-        """Read up to `count` HOST_OUT tokens as (tag, data), stopping at the timeout."""
-        tokens, deadline = [], monotonic() + timeout
-        while len(tokens) < count and monotonic() < deadline:
-            token = self.pop_burst()
+    def push(self, data, tag=TAGS["DATA"]):
+        return self.fifo.push(data, tag)
+
+    def pop(self):
+        return self.fifo.pop()
+
+    pop_burst = pop
+
+    def stream(self, words, count, tag=TAGS["DATA"], idle=0.5):
+        """Send every word and read up to `count` tokens, returned as (tag, data).
+
+        Returns fewer tokens after `idle` seconds without progress. Raises if a word could not be sent.
+        """
+        words, tokens, sent, deadline = list(words), [], 0, monotonic() + idle
+        while sent < len(words) or len(tokens) < count or not self.fifo.sent():
+            token = self.fifo.pop() if len(tokens) < count else None
             if token is not None:
                 tokens.append(token)
+            pushed = sent < len(words) and self.fifo.push(words[sent], tag)
+            sent += pushed
+            if token is not None or pushed:
+                deadline = monotonic() + idle
+            elif monotonic() > deadline:
+                break
+        if sent < len(words) or not self.fifo.sent():
+            raise TimeoutError(f"the chip stopped taking HOST_IN words; read {tokens[:8]}")
         return tokens
+
+    def collect(self, count, timeout=1.0):
+        """Read up to `count` HOST_OUT tokens, stopping after `timeout` seconds without one."""
+        return self.stream([], count, idle=timeout)
 
 
 def open_board(bitfile):
@@ -93,9 +193,15 @@ def open_board(bitfile):
     from pynq import MMIO, Overlay
     from pynq.ps import Clocks
 
+    from .partners import I2cController, Uart
+
     overlay = Overlay(str(bitfile))
-    if abs(Clocks.fclk0_mhz - 50) > 0.1:
-        raise RuntimeError(f"core clock is {Clocks.fclk0_mhz} MHz, expected 50")
-    board = Board(MMIO(SPI_BASE, SPAN), MMIO(GPIO_BASE, SPAN))
+    for name, expected in (("fclk0_mhz", 50), ("fclk1_mhz", 1000 / 21)):
+        if abs(getattr(Clocks, name) - expected) > 0.1:
+            raise RuntimeError(f"{name} is {getattr(Clocks, name)}, expected {expected:.3f}")
+    board = Board(MMIO(SPI_BASE, SPAN), MMIO(GPIO_BASE, SPAN), MMIO(STREAM_BASE, SPAN))
     board.overlay = overlay
+    board.uart = Uart(MMIO(UART_BASE, SPAN))
+    board.spi = QuadSpi(MMIO(PEER_SPI_BASE, SPAN))
+    board.i2c = I2cController(MMIO(IIC_BASE, SPAN))
     return board

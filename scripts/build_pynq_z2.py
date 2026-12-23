@@ -9,7 +9,8 @@ import tempfile
 from build_basys3 import CMD_EXE, WINDOWS_DRIVE, windows_argument, windows_vivado
 from check_basys3_synthesis import ROOT, project_sources
 
-BOARD = ('tripwire_pynq_core.v', 'tripwire_pynq_z2.v', 'tripwire_pynq_z2.xdc', 'build.tcl')
+BOARD = ('host_stream.v', 'peer_devices.v', 'tripwire_pynq_core.v', 'tripwire_pynq_z2.v', 'tripwire_pynq_z2.xdc',
+         'build.tcl')
 RESULTS = ('*.bit', '*.hwh', '*.rpt', '*.dcp')
 
 

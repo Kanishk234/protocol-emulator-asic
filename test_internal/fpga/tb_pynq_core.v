@@ -18,7 +18,10 @@ module tb_pynq_core;
     assign pmodb[5] = 1'b1;
 
     tripwire_pynq_core dut (
-        .clk50(clk), .host_rst_n(host_rst_n), .reset_button(button), .spi_cs_n(cs_n), .spi_sck(sck),
+        .clk50(clk), .clk_peer(clk), .control({7'd0, host_rst_n}), .reset_button(button),
+        .stream_active(1'b0), .stream_cs_n(1'b1), .stream_sck(1'b0), .stream_mosi(1'b0),
+        .uart_txd(1'b1), .peer_sck(1'b0), .peer_mosi(1'b0), .peer_cs_n(1'b1), .iic_sda_low(1'b0), .iic_scl_low(1'b0),
+        .spi_cs_n(cs_n), .spi_sck(sck),
         .spi_mosi(mosi), .spi_miso(miso), .irq(irq), .core_running(running),
         .pmodb(pmodb), .pmoda(pmoda), .led(led)
     );

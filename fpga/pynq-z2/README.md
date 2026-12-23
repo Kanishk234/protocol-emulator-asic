@@ -7,11 +7,12 @@ protocol means loading new firmware, not a new bitstream.
 ```sh
 source .venv/bin/activate
 scripts/check_pynq_adapter.sh
+scripts/check_pynq_partners.sh
 python scripts/build_pynq_z2.py
 ```
 
-The first script simulates the board adapter. The second needs Vivado
-with Zynq-7000 support and writes the `.bit`, `.hwh`, reports and hashes
+The first two scripts simulate the board adapter and the whole system
+with real firmware. The last needs Vivado with Zynq-7000 support and writes the `.bit`, `.hwh`, reports and hashes
 to `build/pynq-z2-vivado-*/`.
 
 ## Processor side
@@ -19,10 +20,18 @@ to `build/pynq-z2-vivado-*/`.
 | Block | Address | Use |
 | --- | --- | --- |
 | AXI Quad SPI | `0x41E00000` | Host SPI. Use mode 0, MSB first, manual chip select. SCK is 3.125 MHz |
-| AXI GPIO channel 1 | `0x41200000` | Bit 0: 0 holds the core in reset, 1 runs it. Starts at 0 |
+| AXI GPIO channel 1 | `0x41200000` | Control byte, see `tripwire_pynq_core.v`. Bit 0 releases the core reset. Starts at 0 |
 | AXI GPIO channel 2 | `0x41200008` | Bit 0: IRQ. Bit 1: core running |
+| `host_stream` | `0x43C00000` | Moves HOST_IN and HOST_OUT tokens over the host SPI port, with room for 1024 and 4096 |
+| AXI UART Lite | `0x42C00000` | Test partner, 115200 baud |
+| AXI Quad SPI | `0x41E10000` | Test partner, SPI controller at 186 kHz |
+| AXI IIC | `0x41600000` | Test partner, I²C controller at 100 or 400 kHz |
 
-The 50 MHz core clock is FCLK0 from the processor. Reset the core before
+`peer_devices.v` adds an I²C memory at address `0x50` and an SPI device
+for the chip to control.
+
+The 50 MHz core clock is FCLK0 from the processor. The partners use
+FCLK1 at 47.6 MHz so they are not in step with the core. Reset the core before
 each firmware load. BTN0 also resets it.
 
 ## Pmod B: protocol pins
@@ -47,8 +56,8 @@ from `uo2` before loading firmware that does not own its chip select.
 | --- | --- | --- | --- |
 | 1 | Host CS_n | 7 | IRQ |
 | 2 | Host SCK | 8 | Core reset_n |
-| 3 | Host MOSI | 9 | `uo4` |
-| 4 | Host MISO | 10 | `uo7` |
+| 3 | Host MOSI | 9 | `uio1` |
+| 4 | Host MISO | 10 | `uio0` |
 
 Leave the Raspberry Pi header empty because it shares these pins.
 
@@ -59,8 +68,32 @@ python scripts/package_pynq_z2.py build/pynq-z2-vivado-XXXX
 ```
 
 Upload the resulting `tripwire_pynq.zip` to Jupyter, unzip it on the board
-and open `tripwire/tripwire_bringup.ipynb`. It checks the chip ID, loads the
-UART firmware and runs a loopback test with one jumper wire.
+and open `tripwire/tripwire_bringup.ipynb`. It checks the chip ID, then
+switches between UART, SPI and I²C firmware on one bitstream with no
+wiring. These are self-checks, not tests against separate devices:
+
+| Check | What it covers |
+| --- | --- |
+| UART | Frames leave through pin `uio0` and are read back from it |
+| SPI | The controller samples its own MOSI inside the chip |
+| I²C | The controller drives an empty bus and must see a NACK and `ff` |
+
+It then runs the chip against the separate partners, connected inside
+the FPGA.
+
+## Partners through real pins
+
+Power the board off and wire one partner at a time. Both ends are on
+this board, so no ground wire is needed.
+
+| Partner | Pmod B pin to Arduino pin |
+| --- | --- |
+| UART | 4 to AR0, 1 to AR1 |
+| SPI controller (chip is target) | 3 to AR2, 1 to AR3, 8 to AR4, 7 to AR5 |
+| SPI device (chip is controller) | 4 to AR6, 2 to AR7, 10 to AR8, 1 to AR9 |
+| I²C | 7 to AR10, 9 to AR11, plus a pull-up from each to 3.3 V |
+
+The FPGA's own pull-ups are weak. Use 2.2 to 4.7 kΩ resistors for I²C.
 
 ## LEDs
 

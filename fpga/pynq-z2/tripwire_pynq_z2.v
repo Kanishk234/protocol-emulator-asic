@@ -1,8 +1,9 @@
-// PYNQ-Z2 top: the Zynq block design (host SPI, reset, 50 MHz clock) plus the TRIPWIRE adapter.
+// PYNQ-Z2 top: the Zynq block design (host SPI, control, clocks, test partners) plus the TRIPWIRE adapter.
 `default_nettype none
 module tripwire_pynq_z2 (
     input  wire        btn0,
     inout  wire [7:0]  pmodb,
+    inout  wire [11:0] ar,
     output wire [7:0]  pmoda,
     output wire [3:0]  led,
     inout  wire [14:0] DDR_addr,
@@ -16,10 +17,19 @@ module tripwire_pynq_z2 (
     inout  wire [53:0] FIXED_IO_mio,
     inout  wire        FIXED_IO_ps_clk, FIXED_IO_ps_porb, FIXED_IO_ps_srstb
 );
-    wire clk50, host_rst_n, spi_cs_n, spi_sck, spi_mosi, spi_miso, irq, core_running;
+    wire clk50, clk_peer, spi_cs_n, spi_sck, spi_mosi, spi_miso, irq, core_running;
+    wire stream_active, stream_cs_n, stream_sck, stream_mosi;
+    wire uart_txd, uart_rxd, peer_sck, peer_mosi, peer_cs_n, peer_miso;
+    wire iic_sda, iic_scl, iic_sda_o, iic_sda_t, iic_scl_o, iic_scl_t;
+    wire [7:0] control;
 
     system u_system (
-        .clk50(clk50), .host_rst_n(host_rst_n),
+        .clk50(clk50), .clk_peer(clk_peer), .control_out(control), .irq(irq),
+        .stream_active(stream_active), .stream_cs_n(stream_cs_n), .stream_sck(stream_sck), .stream_mosi(stream_mosi),
+        .uart_txd(uart_txd), .uart_rxd(uart_rxd),
+        .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
+        .iic_sda(iic_sda), .iic_scl(iic_scl),
+        .iic_sda_o(iic_sda_o), .iic_sda_t(iic_sda_t), .iic_scl_o(iic_scl_o), .iic_scl_t(iic_scl_t),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
         .status({core_running, irq}),
         .DDR_addr(DDR_addr), .DDR_ba(DDR_ba), .DDR_cas_n(DDR_cas_n), .DDR_ck_n(DDR_ck_n),
@@ -32,7 +42,12 @@ module tripwire_pynq_z2 (
     );
 
     tripwire_pynq_core u_core (
-        .clk50(clk50), .host_rst_n(host_rst_n), .reset_button(btn0),
+        .clk50(clk50), .clk_peer(clk_peer), .control(control), .reset_button(btn0),
+        .stream_active(stream_active), .stream_cs_n(stream_cs_n), .stream_sck(stream_sck), .stream_mosi(stream_mosi),
+        .uart_txd(uart_txd), .uart_rxd(uart_rxd),
+        .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
+        .iic_sda_low(!iic_sda_t && !iic_sda_o), .iic_scl_low(!iic_scl_t && !iic_scl_o),
+        .iic_sda(iic_sda), .iic_scl(iic_scl), .ar(ar),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
         .irq(irq), .core_running(core_running), .pmodb(pmodb), .pmoda(pmoda), .led(led)
     );

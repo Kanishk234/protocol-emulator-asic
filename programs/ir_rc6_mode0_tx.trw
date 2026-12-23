@@ -1,0 +1,58 @@
+# RC-6 mode 0 transmitter at uo0. Set the toggle with EVENT bit 0.
+# Send DATA with the address in bits 15:8 and command in bits 7:0.
+# Host schedules key repeats and toggle changes.
+program ir_rc6_mode0_tx
+const CARRIER = 50000000 / 36000
+const MARK = 0x1800
+const SPACE = 0x1000
+const T = 889
+const GAP1 = 0x4000 | T
+const GAP2 = 0x4000 | (2 * T)
+const GAP3 = 0x4000 | (3 * T)
+
+pin U0: pin_a=uo0 txmode=pulse presc=25 idle=0 nbits=16 order=msb carrier=CARRIER sym0_first=0 sym0_t1=T sym0_t2=T sym1_first=1 sym1_t1=T sym1_t2=T
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+# Leader (6T mark, 2T space), start bit 1, then mode bits 000.
+table LEADER:
+    MARK, GAP3, GAP3, SPACE, GAP2
+    MARK, GAP1, SPACE, GAP1
+    SPACE, GAP1, MARK, GAP1
+    SPACE, GAP1, MARK, GAP1
+    SPACE, GAP1, MARK, GAP1
+
+lane L0:
+    states WAIT SEND
+    slot: when WAIT, rb == 0, I0 is EVENT do MOV r1 <- I0, deq
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL frame then WAIT
+
+routine frame:
+    ldi r2, 0
+  lead:
+    ld r3, r2, LEADER
+    out O0, r3, CTRL
+    add r2, r2, 1
+    xor r3, r2, 21
+    br lead if nrz
+    and r3, r1, 1
+    br toggle_zero if rz
+    load16 r2, MARK
+    load16 r3, SPACE
+    br toggle
+  toggle_zero:
+    load16 r2, SPACE
+    load16 r3, MARK
+  toggle:
+    out O0, r2, CTRL
+    load16 r2, GAP2
+    out O0, r2, CTRL
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    out O0, r0, DATA
+    load16 r2, GAP3
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    ret

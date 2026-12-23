@@ -1,0 +1,40 @@
+# SSD1306 three-wire serial write. SCK=uo0, SDIN=uo1, CS=uo2.
+# HOST_IN DATA: bit 15 selects display data (1) or command (0); low byte is payload.
+# The first wire bit is D/C, followed by eight payload bits.
+program ssd1306_spi9_write
+param PERIOD = 100
+const CLK9 = 0x3009
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=9 order=msb idle=0
+pin U2: pin_a=uo2 txmode=level idle=1
+own uo0 U0
+own uo1 U1
+own uo2 U2
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U2.tx <- L0.O0 accept=EVENT
+
+lane L0:
+    states WAIT SEND
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL send_byte then WAIT
+
+routine send_byte:
+    shr r2, r0, 15
+    shl r2, r2, 8
+    load16 r1, 0xff
+    and r0, r0, r1
+    or r0, r0, r2
+    ldi r1, 0
+    out O0, r1, EVENT
+    out O0, r0, DATA
+    load16 r1, CLK9
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ldi r1, 1
+    out O0, r1, EVENT
+    ret

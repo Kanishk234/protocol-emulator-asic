@@ -1,5 +1,5 @@
 # USB low-speed device, FEASIBILITY STUDY (not a claim of USB support): control endpoint 0 only,
-# enough to be enumerated: SETUP + DATA0 -> ACK; GET_DESCRIPTOR (device) over IN transactions with
+# model control transfers: SETUP + DATA0 -> ACK; device and configuration GET_DESCRIPTOR over IN transactions with
 # DATA0/DATA1 toggling; the OUT status stage; SET_ADDRESS. 5 slots + 2 routines, 1 pin unit.
 #   D- = uio0 (pin A, sensed too), D+ = uio1 (pin N: its complement; sensed as pin B for SE0).
 #   Low speed: J = D- high, D+ low (idle, the device's pull-up); K = the opposite; SE0 = both low.
@@ -45,6 +45,9 @@ table VARS:
 # vendor 0x1234, product 0x5678, device 1.00, no strings, 1 configuration
 table DESC:
     0x12, 0x01, 0x10, 0x01, 0x00, 0x00, 0x00, 0x08, 0x34, 0x12, 0x78, 0x56, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01
+    # Configuration 1 with one vendor-specific interface and no non-control endpoints.
+    0x09, 0x02, 0x12, 0x00, 0x01, 0x01, 0x00, 0x80, 0x32
+    0x09, 0x04, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00
 
 lane L0:
     states W B P
@@ -161,10 +164,21 @@ routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 w
   dok:
     ldi r1, 0
     st r1, r3, PEND
-    xor r2, r2, 0xD
+    xor r0, r2, 0xD                    # r0 = 0 for SETUP, nonzero for OUT
+    load16 r2, SYNCC
+    out O0, r2, CTRL
+    load16 r2, LINE_ON
+    out O0, r2, CTRL
+    ldi r2, 0x80
+    out O0, r2, DATA
+    ldi r2, 0xD2                       # ACK before descriptor lookup
+    out O0, r2, DATA
+    load16 r2, LINE_EOP
+    out O0, r2, CTRL
+    add r0, r0, 0
     br setupd if rz
-    st r1, r3, REQ                      # OUT: the status stage is over
-    br sendack
+    st r1, r3, REQ                     # OUT: the status stage is over
+    br report_request
   setupd:                               # parse the setup packet
     ldi r2, 1
     st r2, r3, TOGGLE
@@ -175,19 +189,41 @@ routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 w
     br seta if rz
     ldi r1, 0
     st r1, r3, REQ
-    br sendack
+    br report_request
   getd:
+    ld r2, r3, SETUP + 2                # this profile has only index 0
+    add r2, r2, 0
+    br unsupported_desc if nrz
+    ld r2, r3, SETUP + 3                # wValue high byte: descriptor type
+    xor r1, r2, 1
+    br device_desc if rz
+    xor r1, r2, 2
+    br unsupported_desc if nrz
+    ldi r2, 18                         # configuration starts after the device descriptor
+    br desc_selected
+  device_desc:
+    ldi r2, 0
+  desc_selected:
+    st r2, r3, OFFSET
     ldi r1, 1
     st r1, r3, REQ
-    ldi r1, 0
-    st r1, r3, OFFSET
-    ld r1, r3, SETUP + 6                # wLength (low byte), at most 18
+    ld r2, r3, SETUP + 7                # nonzero high byte requests at least 256 bytes
+    add r2, r2, 0
+    br desc_full if nrz
+    ld r1, r3, SETUP + 6
     ltu r2, r1, 18
     br lenok if rz
+  desc_full:
     ldi r1, 18
+    br lenok
+  unsupported_desc:
+    ldi r1, 0
+    st r1, r3, REQ
+    st r1, r3, WAIT
+    br report_request
   lenok:
     st r1, r3, REMAIN
-    br sendack
+    br report_request
   seta:
     ldi r1, 2
     st r1, r3, REQ
@@ -195,17 +231,7 @@ routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 w
     st r1, r3, NEWADDR
     ldi r1, 0
     st r1, r3, REMAIN
-  sendack:
-    load16 r2, SYNCC
-    out O0, r2, CTRL
-    load16 r2, LINE_ON
-    out O0, r2, CTRL
-    ldi r2, 0x80
-    out O0, r2, DATA
-    ldi r2, 0xD2                        # ACK
-    out O0, r2, DATA
-    load16 r2, LINE_EOP
-    out O0, r2, CTRL
+  report_request:
     ld r2, r3, REQ                      # report the request to our host
     out O1, r2, EVENT
     ret

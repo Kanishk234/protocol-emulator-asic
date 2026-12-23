@@ -1,0 +1,38 @@
+# JVC 16-bit infrared first-frame transmitter at uo0.
+# HOST_IN DATA: address in bits 7:0, command in bits 15:8.
+# This profile emits a full leader on each request; it leaves repeats to the host.
+program ir_jvc16_tx
+const CARRIER = 50000000 / 37900
+const MARK = 0x1800
+const SPACE = 0x1000
+const LEADER_MARK = 0x4000 | 3360
+const LEADER_SPACE = 0x4000 | 1680
+const FOOTER_MARK = 0x4000 | 210
+
+pin U0: pin_a=uo0 txmode=pulse presc=125 idle=0 nbits=16 order=lsb carrier=CARRIER sym0_first=1 sym0_t1=210 sym0_t2=210 sym1_first=1 sym1_t1=210 sym1_t2=630
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT EMIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL frame then WAIT
+
+routine frame:
+    load16 r1, MARK
+    out O0, r1, CTRL
+    load16 r1, LEADER_MARK
+    out O0, r1, CTRL
+    load16 r1, SPACE
+    out O0, r1, CTRL
+    load16 r1, LEADER_SPACE
+    out O0, r1, CTRL
+    out O0, r0, DATA
+    load16 r1, MARK
+    out O0, r1, CTRL
+    load16 r1, FOOTER_MARK
+    out O0, r1, CTRL
+    load16 r1, SPACE
+    out O0, r1, CTRL
+    ret

@@ -1,0 +1,58 @@
+# DALI 8-bit backward-frame waveform on uo0, logic level.
+# HOST_IN DATA contains the reply byte. The host schedules the response
+# relative to the forward frame. Use an external DALI line interface.
+program dali_backward_tx
+param HALF_TICKS = 1894
+const LOW = 0x1000
+const HIGH = 0x1800
+const HALF = 0x4000 | HALF_TICKS
+const IDLE_BIT = 0x4000 | (2 * HALF_TICKS)
+
+pin U0: pin_a=uo0 txmode=level idle=1 presc=11
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT EMIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL frame then WAIT
+
+routine frame:
+    shl r0, r0, 8
+    load16 r2, HALF
+    load16 r3, LOW
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    load16 r3, HIGH
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    ldi r1, 8
+  next_bit:
+    shr r3, r0, 15
+    br zero if rz
+    load16 r3, LOW
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    load16 r3, HIGH
+    br second_half
+  zero:
+    load16 r3, HIGH
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    load16 r3, LOW
+  second_half:
+    out O0, r3, CTRL
+    out O0, r2, CTRL
+    shl r0, r0, 1
+    djnz r1, next_bit
+
+    # Leave the line high for 40 half-bits before the next queued frame.
+    load16 r3, HIGH
+    out O0, r3, CTRL
+    load16 r2, IDLE_BIT
+    ldi r1, 20
+  gap:
+    out O0, r2, CTRL
+    djnz r1, gap
+    ret

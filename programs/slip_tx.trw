@@ -1,0 +1,84 @@
+# RFC 1055 byte-stuffed SLIP transmitter with leading and trailing END.
+# TX on uo0. HOST_IN DATA carries one byte per token. EVENT delimits records.
+program slip_tx
+param BAUD = 115200
+const PERIOD = 50000000 / BAUD
+const END_FRAME = 0x380
+const ESC_FRAME = 0x3b6
+const ESC_END_FRAME = 0x3b8
+const ESC_ESC_FRAME = 0x3ba
+
+pin U0: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states IDLE FIRST ACTIVE NEXT
+    slot: when IDLE, rb == 0, I0 is DATA       do MOV r0 <- I0, deq        then FIRST
+    slot: when FIRST                          do CALL first              then ACTIVE
+    slot: when ACTIVE, rb == 0, I0 is DATA     do MOV r0 <- I0, deq        then NEXT
+    slot: when NEXT                           do CALL byte               then ACTIVE
+    slot: when ACTIVE, rb == 0, I0 is EVENT    do CALL finish <- I0, deq   then IDLE
+    slot: when IDLE, I0 is EVENT              do MOV none <- I0, deq
+
+routine first:
+    load16 r2, END_FRAME
+    out O0, r2, DATA
+    load16 r3, 0xff
+    and r0, r0, r3
+    load16 r2, 0xc0
+    xor r2, r0, r2
+    br send_end if rz
+    load16 r2, 0xdb
+    xor r2, r0, r2
+    br send_escape if rz
+    shl r2, r0, 1
+    load16 r3, 0x200
+    or r2, r2, r3
+    out O0, r2, DATA
+    ret
+  send_end:
+    load16 r2, ESC_FRAME
+    out O0, r2, DATA
+    load16 r2, ESC_END_FRAME
+    out O0, r2, DATA
+    ret
+  send_escape:
+    load16 r2, ESC_FRAME
+    out O0, r2, DATA
+    load16 r2, ESC_ESC_FRAME
+    out O0, r2, DATA
+    ret
+
+routine byte:
+    load16 r3, 0xff
+    and r0, r0, r3
+    load16 r2, 0xc0
+    xor r2, r0, r2
+    br send_end if rz
+    load16 r2, 0xdb
+    xor r2, r0, r2
+    br send_escape if rz
+    shl r2, r0, 1
+    load16 r3, 0x200
+    or r2, r2, r3
+    out O0, r2, DATA
+    ret
+  send_end:
+    load16 r2, ESC_FRAME
+    out O0, r2, DATA
+    load16 r2, ESC_END_FRAME
+    out O0, r2, DATA
+    ret
+  send_escape:
+    load16 r2, ESC_FRAME
+    out O0, r2, DATA
+    load16 r2, ESC_ESC_FRAME
+    out O0, r2, DATA
+    ret
+
+routine finish:
+    load16 r2, END_FRAME
+    out O0, r2, DATA
+    ret

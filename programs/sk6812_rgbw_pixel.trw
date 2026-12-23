@@ -1,0 +1,24 @@
+# One SK6812 RGBW pixel at uo0. Send two HOST_IN DATA words:
+# green:red then blue:white, high byte first in each word.
+# Both words are collected before output starts. Each pixel ends with reset low.
+program sk6812_rgbw_pixel
+const RESET_HALF = 0x4000 | 2500
+
+pin U0: pin_a=uo0 txmode=pulse idle=0 nbits=16 order=msb sym0_first=1 sym0_t1=15 sym0_t2=45 sym1_first=1 sym1_t1=30 sym1_t2=30
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states GREEN_RED BLUE_WHITE EMIT
+    slot: when GREEN_RED, rb == 0, I0 is DATA do MOV r0 <- I0, deq then BLUE_WHITE
+    slot: when BLUE_WHITE, I0 is DATA do MOV r1 <- I0, deq then EMIT
+    slot: when EMIT do CALL pixel then GREEN_RED
+
+routine pixel:
+    out O0, r0, DATA
+    out O0, r1, DATA
+    load16 r2, RESET_HALF
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    ret

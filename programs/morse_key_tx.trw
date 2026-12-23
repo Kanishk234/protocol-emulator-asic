@@ -1,0 +1,69 @@
+# International Morse on uo0, logic-level key output.
+# HOST_IN DATA accepts uppercase ASCII letters, digits, and ASCII space.
+# Queue adjacent characters together to maintain exact spacing.
+program morse_key_tx
+param DOT_TICKS = 4000
+const KEY_ON = 0x1800
+const KEY_OFF = 0x1000
+const DOT = 0x4000 | DOT_TICKS
+
+pin U0: pin_a=uo0 txmode=level idle=0 presc=250
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+# Dot=0, dash=1, sent LSB first. The highest set bit is a sentinel.
+table LETTERS:
+    6, 17, 21, 9, 2, 20, 11, 16, 4, 30, 13, 18, 7
+    5, 15, 22, 27, 10, 8, 3, 12, 24, 14, 25, 29, 19
+table DIGITS:
+    63, 62, 60, 56, 48, 32, 33, 35, 39, 47
+
+lane L0:
+    states WAIT EMIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL key then WAIT
+
+routine key:
+    load16 r1, 32
+    xor r1, r0, r1
+    br word_gap if rz
+    load16 r1, 48
+    sub r1, r0, r1
+    ltu r2, r1, 10
+    br digit if rz
+    load16 r1, 65
+    sub r1, r0, r1
+    ltu r2, r1, 26
+    br done if nrz
+    ld r0, r1, LETTERS
+    br symbol
+  digit:
+    ld r0, r1, DIGITS
+  symbol:
+    load16 r1, KEY_ON
+    out O0, r1, CTRL
+    load16 r2, DOT
+    out O0, r2, CTRL
+    and r1, r0, 1
+    br end_mark if rz
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+  end_mark:
+    load16 r1, KEY_OFF
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    shr r0, r0, 1
+    xor r1, r0, 1
+    br symbol if nrz
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    ret
+  word_gap:
+    load16 r2, DOT
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+  done:
+    ret

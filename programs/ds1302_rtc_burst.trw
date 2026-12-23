@@ -1,0 +1,65 @@
+# DS1302 clock/calendar snapshot, command 0xbf. SCLK=uo0, CE=uo1, I/O=uio0.
+# HOST_IN EVENT triggers one snapshot. Drain eight raw bytes before retriggering.
+program ds1302_rtc_burst
+param PERIOD = 200
+const CLK72 = 0x3048
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uio0 pin_b=uo0 pin_c=uo1 c_active=1 od=true idle=1 txmode=shift tx_edge=fall tx_preload=true nbits=8 order=lsb rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true
+pin U2: pin_a=uo1 txmode=level idle=0
+own uo0 U0
+own uio0 U1
+own uo1 U2
+connect L0.I0 <- HOST_IN
+connect L1.I0 <- U1.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U2.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L1.O0
+
+table SNAPSHOT:
+    0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    slot: when rb == 0, I0 is EVENT do CALL read_clock <- I0, deq
+
+lane L1:
+    states SKIP WAIT STORE REPORT
+    slot: when SKIP, I0 is DATA do MOV none <- I0, deq then WAIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then STORE
+    slot: when STORE do CALL store then WAIT
+    slot: when REPORT, rb == 0 do CALL report then SKIP
+
+routine read_clock:
+    ldi r0, 1
+    out O0, r0, EVENT
+    ldi r0, 0xbf
+    out O0, r0, DATA
+    load16 r0, CLK72
+    out O0, r0, CTRL
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    ldi r0, 0
+    out O0, r0, EVENT
+    ret
+
+routine store:
+    st r0, r1, SNAPSHOT
+    add r1, r1, 1
+    xor r2, r1, 8
+    br done if nrz
+    setst REPORT
+  done:
+    ret
+
+routine report:
+    ldi r1, 0
+    ldi r2, 8
+  byte:
+    ld r0, r1, SNAPSHOT
+    out O0, r0, DATA
+    add r1, r1, 1
+    djnz r2, byte
+    ldi r1, 0
+    ret

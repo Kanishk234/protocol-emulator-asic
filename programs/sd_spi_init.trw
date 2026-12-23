@@ -1,0 +1,105 @@
+# SD v2 SPI initialization transport, 250 kHz. SCK/MOSI/CS=uo0–2, MISO=ui0.
+# EVENT 0=CMD0, 1=CMD8, 2=CMD55, 3=ACMD41 (HCS), 4=CMD58.
+# CMD0 starts with 80 deselected clocks. Every command returns seven DATA
+# words (14 bytes, high byte first). Drain all seven before issuing another.
+# A host helper validates responses and controls the retry deadline.
+program sd_spi_init
+const CLK80 = 0x3050
+const CLK16 = 0x3010
+const CLK8 = 0x3008
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=200 idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=msb idle=1
+pin U2: pin_a=ui0 pin_b=uo0 pin_c=uo2 c_active=0 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U3: pin_a=uo2 txmode=level idle=1
+own uo0 U0
+own uo1 U1
+own uo2 U3
+connect L0.I0 <- HOST_IN
+connect L1.I0 <- U2.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U3.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L1.O0
+
+table COMMANDS:
+    0x4000, 0x0000, 0x0095, 0
+    0x4800, 0x0001, 0xaa87, 0
+    0x7700, 0x0000, 0x0065, 0
+    0x6940, 0x0000, 0x0077, 0
+    0x7a00, 0x0000, 0x00fd, 0
+
+table WINDOW:
+    0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    states IDLE SEND
+    slot: when IDLE, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL command then IDLE
+
+lane L1:
+    states DROP1 DROP2 DROP3 CAPTURE STORE
+    slot: when DROP1, rb == 0, I0 is DATA do MOV none <- I0, deq then DROP2
+    slot: when DROP2, I0 is DATA do MOV none <- I0, deq then DROP3
+    slot: when DROP3, I0 is DATA do MOV none <- I0, deq then CAPTURE
+    slot: when CAPTURE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then STORE
+    slot: when STORE do CALL capture then CAPTURE
+
+routine command:
+    ltu r1, r0, 5
+    br done if nrz
+    or r1, r0, 0
+    br select if nrz
+    load16 r1, CLK80
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+  select:
+    ldi r1, 0
+    out O0, r1, EVENT
+    shl r0, r0, 2
+    ldi r3, 3
+    load16 r1, CLK16
+  send:
+    ld r2, r0, COMMANDS
+    out O0, r2, DATA
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    add r0, r0, 1
+    djnz r3, send
+    ldi r3, 7
+  poll:
+    load16 r2, 0xffff
+    out O0, r2, DATA
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    djnz r3, poll
+    ldi r1, 1
+    out O0, r1, EVENT
+    load16 r1, CLK8
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+  done:
+    ret
+
+routine capture:
+    st r0, r1, WINDOW
+    add r1, r1, 1
+    ltu r2, r1, 7
+    br complete if nrz
+    ret
+  complete:
+    ldi r1, 0
+    ldi r3, 7
+  publish:
+    ld r2, r1, WINDOW
+    out O0, r2, DATA
+    add r1, r1, 1
+    djnz r3, publish
+    ldi r1, 0
+    setst DROP1
+    ret

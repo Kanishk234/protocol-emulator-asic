@@ -1,0 +1,57 @@
+# Decode four-channel positive PPM-sum on ui0.
+# HOST_OUT streams four widths in microseconds, then EVENT on valid sync.
+# ERR marks a short, long or malformed frame; discard buffered values on ERR.
+program rc_ppm4_rx
+const SYNC_MIN_US = 3000
+const MIN_US = 1000
+const MAX_PLUS_ONE_US = 2001
+
+pin U0: pin_a=ui0 ev_edge=rise presc=50
+connect L0.I0 <- U0.rx
+connect HOST_OUT <- L0.O0
+
+lane L0:
+    states FIRST WAIT MEASURE
+    r2 = 5
+    slot: when FIRST, I0 is EVENT do MOV r1 <- I0, deq then WAIT
+    slot: when WAIT, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then MEASURE
+    slot: when MEASURE do CALL interval then WAIT
+
+routine interval:
+    load16 r3, 0x7fff
+    sub r1, r0, r1
+    and r1, r1, r3
+    load16 r3, SYNC_MIN_US
+    ltu r3, r1, r3
+    br channel if rz
+    xor r3, r2, 4
+    br finished if rz
+    xor r3, r2, 5
+    br reset if rz
+    out O0, r2, ERR
+    br reset
+  finished:
+    out O0, r2, EVENT
+  reset:
+    ldi r2, 0
+    br done
+  channel:
+    xor r3, r2, 5
+    br done if rz
+    xor r3, r2, 4
+    br invalid if rz
+    load16 r3, MIN_US
+    ltu r3, r1, r3
+    br invalid if rz
+    load16 r3, MAX_PLUS_ONE_US
+    ltu r3, r1, r3
+    br invalid if nrz
+    out O0, r1, DATA
+    add r2, r2, 1
+    br done
+  invalid:
+    out O0, r1, ERR
+    ldi r2, 5
+  done:
+    or r1, r0, 0
+    ret

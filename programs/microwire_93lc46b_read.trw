@@ -1,0 +1,45 @@
+# 93LC46B Microwire read, 64 x 16-bit organization.
+# CLK=uo0, DI=uo1, active-high CS=uo2, DO=ui0.
+# HOST_IN DATA holds the six-bit address. HOST_OUT DATA returns the word.
+program microwire_93lc46b_read
+param PERIOD = 200
+const CLK25 = 0x3019
+const SYNC = 0x5000
+const READ = 0x180
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=9 order=msb idle=0
+pin U2: pin_a=ui0 pin_b=uo0 pin_c=uo2 c_active=1 rxmode=linked_rx rx_edge=fall rx_nbits=9 rx_nbits2=16 order=msb
+pin U3: pin_a=uo2 txmode=level idle=0
+own uo0 U0
+own uo1 U1
+own uo2 U3
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U2.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U3.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states WAIT EMIT PREFIX VALUE
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL read_word then PREFIX
+    slot: when PREFIX, I1 is DATA do MOV none <- I1, deq then VALUE
+    slot: when VALUE, I1 is DATA do MOV O1 <- I1, deq then WAIT
+
+routine read_word:
+    load16 r1, 63
+    and r0, r0, r1
+    load16 r1, READ
+    or r0, r0, r1
+    ldi r1, 1
+    out O0, r1, EVENT
+    out O0, r0, DATA
+    load16 r1, CLK25
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ldi r1, 0
+    out O0, r1, EVENT
+    ret

@@ -1,0 +1,168 @@
+# Modbus RTU monitor, 19200 baud 8E1 on ui0. Start on an idle line.
+# Valid frames: EVENT length, then DATA bytes including the wire CRC.
+# Invalid frames: one ERR (1=gap/UART, 2=capacity, 3=short/CRC).
+# Drain continuously. The default buffer holds a full 256-byte RTU ADU.
+program modbus_rtu_rx
+param FRAME_LIMIT = 256
+const BUFFER_SIZE = 256
+const PERIOD = 50000000 / 19200
+# SHIFT_RX publishes on the middle of the stop bit. Account for the
+# remaining half bit, then split t3.5 at t1.5 to fit the 16-bit counter.
+const SHORT_CLOCKS = (50000000 * 17 + 19199) // 19200
+const LONG_CLOCKS = (50000000 * 39 + 19199) // 19200 - SHORT_CLOCKS
+
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=11 period=PERIOD idle=1
+pin U1: pin_a=ui0 ev_edge=fall
+connect L0.I0 <- U0.rx
+connect L0.I1 <- U1.rx
+connect L1.I1 <- L0.O0
+connect HOST_OUT <- L1.O0
+
+lane L0:
+    states WAIT BYTE STAMP SHORT LONG BAD_GAP
+    slot: when WAIT, rb == 0, I1 is EVENT do MOV none <- I1, deq then BYTE
+    slot: when BYTE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then STAMP
+    slot: when BYTE, I1 is EVENT do MOV none <- I1, deq
+    slot: when STAMP do CALL stamp then SHORT
+    slot: when SHORT, rb == 0, I1 is EVENT do MOV none <- I1, deq then BYTE
+    slot: when SHORT, rb == 0 do CALL check_short
+    slot: when LONG, rb == 0, I1 is EVENT do MOV none <- I1, deq then BAD_GAP
+    slot: when LONG, rb == 0 do CALL check_long
+    slot: when BAD_GAP do MOVB O0 <- zero, 1, tag ERR then BYTE
+
+lane L1:
+    states RECEIVE STORE MARK_BAD
+    r1 = 0xffff
+    slot: when RECEIVE, rb == 0, I1 is DATA do MOV r0 <- I1, deq then STORE
+    slot: when STORE do CALL store_byte then RECEIVE
+    slot: when RECEIVE, rb == 0, I1 is ERR do MOV none <- I1, deq then MARK_BAD
+    slot: when MARK_BAD do CALL mark_bad then RECEIVE
+    slot: when RECEIVE, rb == 0, I1 is EVENT do CALL finish <- I1, deq
+
+table CRC_NIBBLES:
+    0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401
+    0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400
+
+table FRAME:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+routine stamp:
+    gett r1
+    out O0, r0, DATA
+    ret
+
+routine check_short:
+    gett r2
+    sub r2, r2, r1
+    load16 r3, SHORT_CLOCKS
+    ltu r2, r2, r3
+    br done if rz
+    add r1, r1, r3
+    setst LONG
+  done:
+    ret
+
+routine check_long:
+    gett r2
+    sub r2, r2, r1
+    load16 r3, LONG_CLOCKS
+    ltu r2, r2, r3
+    br done if rz
+    ldi r0, 0
+    out O0, r0, EVENT
+    setst WAIT
+  done:
+    ret
+
+routine mark_bad:
+    setf 0
+    ret
+
+routine store_byte:
+    load16 r3, 0x400
+    # Compare the start/stop bits independently of data and parity.
+    xor r3, r0, r3
+    load16 r0, 0x401
+    and r0, r3, r0
+    br bad if nrz
+    par r3, r3, 0
+    br bad if rz
+
+    load16 r0, BUFFER_SIZE
+    ltu r0, r2, r0
+    br overflow if nrz
+    load16 r0, FRAME_LIMIT
+    ltu r0, r2, r0
+    br overflow if nrz
+    shr r3, r3, 1
+    load16 r0, 0xff
+    and r0, r3, r0
+    st r0, r2, FRAME
+    add r2, r2, 1
+
+    xor r1, r1, r0
+    and r3, r1, 15
+    ld r3, r3, CRC_NIBBLES
+    shr r1, r1, 4
+    xor r1, r1, r3
+    and r3, r1, 15
+    ld r3, r3, CRC_NIBBLES
+    shr r1, r1, 4
+    xor r1, r1, r3
+    ret
+  overflow:
+    setf 1
+    ret
+  bad:
+    setf 0
+    ret
+
+routine finish:
+    tstf 0
+    br bad if rz
+    tstf 1
+    br overflow if rz
+    ltu r3, r2, 4
+    br checksum if rz
+    or r3, r1, 0
+    br checksum if nrz
+
+    out O0, r2, EVENT
+    ldi r0, 0
+  report:
+    ld r3, r0, FRAME
+    out O0, r3, DATA
+    add r0, r0, 1
+    djnz r2, report
+    br reset
+  bad:
+    ldi r0, 1
+    br error
+  overflow:
+    ldi r0, 2
+    br error
+  checksum:
+    ldi r0, 3
+  error:
+    out O0, r0, ERR
+  reset:
+    load16 r1, 0xffff
+    ldi r2, 0
+    clrf 0
+    clrf 1
+    ret

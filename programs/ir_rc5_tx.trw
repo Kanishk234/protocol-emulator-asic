@@ -1,0 +1,16 @@
+# Classic Philips RC-5 transmitter. uo0 is an active-high carrier output.
+# HOST_IN DATA: toggle bit 11, address bits 10:6, command bits 5:0.
+# The host chooses the toggle value and spaces repeat commands.
+program ir_rc5_tx
+const CARRIER = 50000000 / 36000
+const HALF = 1778
+const START = 0x3000
+
+pin U0: pin_a=uo0 txmode=pulse presc=25 idle=0 nbits=14 order=msb carrier=CARRIER sym0_first=1 sym0_t1=HALF sym0_t2=HALF sym1_first=0 sym1_t1=HALF sym1_t2=HALF
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    r1 = START
+    slot: when I0 is DATA do SHOR O0 <- I0, f=0x10, deq

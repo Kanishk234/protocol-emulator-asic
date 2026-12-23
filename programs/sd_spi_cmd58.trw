@@ -1,0 +1,71 @@
+# SD SPI READ_OCR (CMD58). SCK=uo0, MOSI=uo1, CS=uo2, MISO=ui0.
+# Send EVENT after entering SPI mode. Drain four DATA words before another
+# request. The host parses R1 and the 32-bit OCR within the eight-byte window.
+program sd_spi_cmd58
+param PERIOD = 200
+const CLK16 = 0x3010
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=msb idle=1
+pin U2: pin_a=ui0 pin_b=uo0 pin_c=uo2 c_active=0 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U3: pin_a=uo2 txmode=level idle=1
+own uo0 U0
+own uo1 U1
+own uo2 U3
+connect L0.I0 <- HOST_IN
+connect L1.I0 <- U2.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U3.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L1.O0
+
+table CMD58:
+    0x7a00, 0x0000, 0x00fd
+
+lane L0:
+    slot: when rb == 0, I0 is EVENT do CALL read_ocr <- I0, deq
+
+lane L1:
+    states DROP1 DROP2 DROP3 RX1 RX2 RX3 RX4 OUT1 OUT2 OUT3 OUT4
+    slot: when DROP1, I0 is DATA do MOV none <- I0, deq then DROP2
+    slot: when DROP2, I0 is DATA do MOV none <- I0, deq then DROP3
+    slot: when DROP3, I0 is DATA do MOV none <- I0, deq then RX1
+    slot: when RX1, I0 is DATA do MOV r0 <- I0, deq then RX2
+    slot: when RX2, I0 is DATA do MOV r1 <- I0, deq then RX3
+    slot: when RX3, I0 is DATA do MOV r2 <- I0, deq then RX4
+    slot: when RX4, I0 is DATA do MOV r3 <- I0, deq then OUT1
+    slot: when OUT1 do MOV O0 <- r0 then OUT2
+    slot: when OUT2 do MOV O0 <- r1 then OUT3
+    slot: when OUT3 do MOV O0 <- r2 then OUT4
+    slot: when OUT4 do MOV O0 <- r3 then DROP1
+
+routine read_ocr:
+    ldi r1, 0
+    out O0, r1, EVENT
+    ldi r0, 0
+    ldi r3, 3
+    load16 r1, CLK16
+  command:
+    ld r2, r0, CMD58
+    out O0, r2, DATA
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    add r0, r0, 1
+    djnz r3, command
+    ldi r3, 4
+  response:
+    load16 r2, 0xffff
+    out O0, r2, DATA
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    djnz r3, response
+    ldi r1, 1
+    out O0, r1, EVENT
+    load16 r1, 0x3008
+    out O0, r1, CTRL
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    ret

@@ -1,0 +1,69 @@
+# Modbus ASCII frame transmitter, 7E1. Host supplies address, function and data bytes.
+# TX on uo0. HOST_IN DATA carries one byte per token. EVENT delimits records.
+program modbus_ascii_tx
+param BAUD = 19200
+const PERIOD = 50000000 / BAUD
+const COLON_FRAME = 0x274
+const CR_FRAME = 0x31a
+const LF_FRAME = 0x214
+
+pin U0: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states IDLE FIRST ACTIVE NEXT
+    slot: when IDLE, rb == 0, I0 is DATA       do MOV r0 <- I0, deq        then FIRST
+    slot: when FIRST                          do CALL first              then ACTIVE
+    slot: when ACTIVE, rb == 0, I0 is DATA     do MOV r0 <- I0, deq        then NEXT
+    slot: when NEXT                           do CALL byte               then ACTIVE
+    slot: when ACTIVE, rb == 0, I0 is EVENT    do CALL finish <- I0, deq   then IDLE
+    slot: when IDLE, I0 is EVENT              do MOV none <- I0, deq
+
+table HEX_FRAMES:
+    0x260, 0x362, 0x364, 0x266, 0x368, 0x26a, 0x26c, 0x36e, 0x370, 0x272, 0x282, 0x284, 0x386, 0x288, 0x38a, 0x38c
+
+routine first:
+    ldi r1, 0
+    load16 r2, COLON_FRAME
+    out O0, r2, DATA
+    load16 r3, 0xff
+    and r0, r0, r3
+    add r1, r1, r0
+    shr r2, r0, 4
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    and r2, r0, 15
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    ret
+
+routine byte:
+    load16 r3, 0xff
+    and r0, r0, r3
+    add r1, r1, r0
+    shr r2, r0, 4
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    and r2, r0, 15
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    ret
+
+routine finish:
+    ldi r0, 0
+    sub r0, r0, r1
+    load16 r3, 0xff
+    and r0, r0, r3
+    shr r2, r0, 4
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    and r2, r0, 15
+    ld r2, r2, HEX_FRAMES
+    out O0, r2, DATA
+    load16 r2, CR_FRAME
+    out O0, r2, DATA
+    load16 r2, LF_FRAME
+    out O0, r2, DATA
+    ret

@@ -1,0 +1,31 @@
+# Sony SIRC 12-bit transmitter. uo0 is active-high modulated IR.
+# HOST_IN DATA: command in bits 6:0 and device address in bits 11:7.
+# Send one token per frame. The host schedules repeats.
+program ir_sirc12_tx
+const CARRIER = 1250
+const MARK = 0x1800
+const SPACE = 0x1000
+const LEADER_TIME = 0x4000 | 2400
+const SPACE_TIME = 0x4000 | 600
+
+pin U0: pin_a=uo0 txmode=pulse presc=50 idle=0 nbits=12 order=lsb carrier=CARRIER sym0_first=1 sym0_t1=600 sym0_t2=600 sym1_first=1 sym1_t1=1200 sym1_t2=600
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT EMIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL frame then WAIT
+
+routine frame:
+    load16 r1, MARK
+    out O0, r1, CTRL
+    load16 r1, LEADER_TIME
+    out O0, r1, CTRL
+    load16 r1, SPACE
+    out O0, r1, CTRL
+    load16 r1, SPACE_TIME
+    out O0, r1, CTRL
+    out O0, r0, DATA
+    ret

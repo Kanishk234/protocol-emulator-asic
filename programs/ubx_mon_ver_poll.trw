@@ -1,0 +1,34 @@
+# u-blox UBX-MON-VER query at uo0 (UART 8N1). One HOST_IN EVENT per poll.
+# The message has class 0x0a, ID 0x04 and zero payload bytes.
+program ubx_mon_ver_poll
+param BAUD = 9600
+const PERIOD = 50000000 / BAUD
+const START_STOP = 0x200
+const CLASS = 0x0a
+const ID = 0x04
+const CK_A = CLASS + ID
+const CK_B = CLASS + 3 * CK_A
+
+pin U0: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+table POLL:
+    START_STOP | (0xb5 << 1), START_STOP | (0x62 << 1)
+    START_STOP | (CLASS << 1), START_STOP | (ID << 1)
+    START_STOP, START_STOP
+    START_STOP | (CK_A << 1), START_STOP | (CK_B << 1)
+
+lane L0:
+    slot: when rb == 0, I0 is EVENT do CALL poll <- I0, deq
+
+routine poll:
+    ldi r0, 0
+    ldi r1, 8
+  send:
+    ld r2, r0, POLL
+    out O0, r2, DATA
+    add r0, r0, 1
+    djnz r1, send
+    ret

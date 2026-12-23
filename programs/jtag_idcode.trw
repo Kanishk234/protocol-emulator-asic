@@ -1,0 +1,62 @@
+# Read one TAP whose reset instruction selects a 32-bit IDCODE.
+# TCK=uo0, TMS=uo1, TDI=uo2, TDO=ui0. Send HOST_IN EVENT to start.
+# HOST_OUT sends the low result word, then the high result word.
+program jtag_idcode
+param PERIOD = 50
+const CLK16 = 0x3010
+const SYNC = 0x5000
+# LSB first: five reset cycles, then Idle, Select-DR, Capture-DR, Shift-DR.
+const RESET_AND_ENTER = 0x005f
+# The first eight shifts stay in Shift-DR. The ninth exits, then Update and Idle.
+const EXIT_TO_IDLE = 0x0300
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=lsb idle=0
+pin U2: pin_a=uo2 txmode=level idle=0
+pin U3: pin_a=ui0 pin_b=uo0 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=lsb
+own uo0 U0
+own uo1 U1
+own uo2 U2
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U3.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states IDLE RX0 RX1 RX2 FINISH
+    slot: when IDLE, rb == 0, I0 is EVENT do CALL scan <- I0, deq then RX0
+    slot: when RX0, I1 is DATA do MOV r2 <- I1, deq then RX1
+    slot: when RX1, I1 is DATA do MOV r3 <- I1, deq then RX2
+    slot: when RX2, rb == 0, I1 is DATA do MOV r0 <- I1, deq then FINISH
+    slot: when FINISH do CALL finish then IDLE
+
+routine scan:
+    load16 r0, RESET_AND_ENTER
+    out O0, r0, DATA
+    load16 r0, CLK16
+    load16 r1, SYNC
+    out O0, r0, CTRL
+    out O0, r1, CTRL
+    ldi r1, 0
+    out O0, r1, DATA
+    out O0, r0, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    load16 r1, EXIT_TO_IDLE
+    out O0, r1, DATA
+    out O0, r0, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ret
+
+routine finish:
+    shr r2, r2, 9
+    shl r1, r3, 7
+    or r2, r2, r1
+    out O1, r2, DATA
+    shr r3, r3, 9
+    shl r0, r0, 7
+    or r0, r0, r3
+    out O1, r0, DATA
+    ret

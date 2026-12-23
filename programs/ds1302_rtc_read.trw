@@ -1,0 +1,43 @@
+# DS1302 single-byte clock/calendar read. SCLK=uo0, CE=uo1, I/O=uio0.
+# HOST_IN DATA selects clock register 0–7. The host receives one raw BCD
+# register byte. The logic-level I/O uses a pulled-up, open-drain interface.
+program ds1302_rtc_read
+param PERIOD = 200
+const CLK16 = 0x3010
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uio0 pin_b=uo0 pin_c=uo1 c_active=1 od=true idle=1 txmode=shift tx_edge=fall tx_preload=true nbits=8 order=lsb rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true
+pin U2: pin_a=uo1 txmode=level idle=0
+own uo0 U0
+own uio0 U1
+own uo1 U2
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U2.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states WAIT SEND COMMAND VALUE
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL read_register then COMMAND
+    slot: when COMMAND, I1 is DATA do MOV none <- I1, deq then VALUE
+    slot: when VALUE, I1 is DATA do MOV O1 <- I1, deq then WAIT
+
+routine read_register:
+    and r0, r0, 7
+    shl r0, r0, 1
+    load16 r1, 0x81
+    or r0, r0, r1
+    ldi r1, 1
+    out O0, r1, EVENT
+    out O0, r0, DATA
+    load16 r1, CLK16
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ldi r1, 0
+    out O0, r1, EVENT
+    ret

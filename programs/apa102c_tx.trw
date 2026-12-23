@@ -1,0 +1,55 @@
+# APA102C clocked LED transmitter. SCK=uo0, data=uo1.
+# Send two DATA words per pixel: brightness[4:0]:blue[7:0], then green[7:0]:red[7:0].
+# After 1 to 64 pixels, send EVENT. The host counts pixels and sends whole pairs.
+program apa102c_tx
+param PERIOD = 100
+const CLK16 = 0x3010
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=msb idle=0
+own uo0 U0
+own uo1 U1
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+
+lane L0:
+    states IDLE HEAD SEND_HEAD TAIL SEND_TAIL
+    slot: when IDLE, rb == 0, I0 is DATA    do CALL zeros <- I0           then HEAD
+    slot: when HEAD, rb == 0, I0 is DATA   do MOV r0 <- I0, deq           then SEND_HEAD
+    slot: when SEND_HEAD                  do CALL pixel_head            then TAIL
+    slot: when TAIL, rb == 0, I0 is DATA   do MOV r0 <- I0, deq           then SEND_TAIL
+    slot: when SEND_TAIL                  do CALL pixel_tail            then HEAD
+    slot: when HEAD, rb == 0, I0 is EVENT  do CALL zeros <- I0, deq       then IDLE
+    slot: when IDLE, I0 is EVENT           do MOV none <- I0, deq
+
+routine zeros:
+    ldi r0, 0
+    load16 r1, CLK16
+    load16 r2, SYNC
+    out O0, r0, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    out O0, r0, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    ret
+
+routine pixel_head:
+    load16 r1, 0xe000
+    or r0, r0, r1
+    out O0, r0, DATA
+    load16 r1, CLK16
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ret
+
+routine pixel_tail:
+    out O0, r0, DATA
+    load16 r1, CLK16
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ret

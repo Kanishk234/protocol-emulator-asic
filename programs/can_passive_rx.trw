@@ -1,0 +1,76 @@
+# Passive Classical CAN receiver. ui0 senses transceiver RXD; no outputs owned.
+# HOST_OUT: 12-bit destuffed words, then EVENT (CRC good) or ERR (CRC/stuff).
+# Host drains the stream and uses the frame header to size the final word.
+program can_passive_rx
+param PERIOD = 100
+const FRAME_NOW = 0x9000
+
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=PERIOD sampleofs=0.75 sjw=PERIOD/8 idle=1 idle_bits=11 order=msb rx_nbits=12 stuff_n=5 crc_width=15 crc_poly=0x4599
+connect L0.I0 <- U0.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states FIRST SECOND DECODE EXT2 EXT2_OUT EXT3 EXT_LEN STREAM
+    slot: when rb == 0, I0 is ERR do MOV O1 <- I0, deq, keep then FIRST
+    slot: when rb == 0, I0 is EVENT do MOV O1 <- I0, deq, keep then FIRST
+    slot: when FIRST, I0 is DATA do MOV O1 <- I0, deq then SECOND
+    slot: when SECOND, I0 is DATA do MOV r0 <- I0, deq then DECODE
+    slot: when DECODE do CALL header then STREAM
+    slot: when EXT2, rb == 0, I0 is DATA do MOV r1 <- I0, deq then EXT2_OUT
+    slot: when EXT2_OUT do MOV O1 <- r1 then EXT3
+    slot: when EXT3, I0 is DATA do MOV r2 <- I0, deq then EXT_LEN
+    slot: when EXT_LEN do CALL extended_length then STREAM
+    slot: when STREAM, rb == 0, I0 is DATA do MOV O1 <- I0, deq
+
+routine header:
+    # The second 12-bit word contains IDE and the standard RTR and DLC.
+    shr r2, r0, 10
+    and r2, r2, 1
+    br extended if nrz
+    shr r2, r0, 5
+    and r2, r2, 15
+    ltu r3, r2, 9
+    br std_dlc if rz
+    ldi r2, 8
+  std_dlc:
+    shr r3, r0, 11
+    br std_remote if nrz
+    shl r2, r2, 3
+    br std_count
+  std_remote:
+    ldi r2, 0
+  std_count:
+    load16 r3, FRAME_NOW | 34
+    add r2, r2, r3
+    out O0, r2, CTRL
+    out O1, r0, DATA
+    ret
+  extended:
+    out O1, r0, DATA
+    setst EXT2
+    ret
+
+routine extended_length:
+    # RTR and DLC[3] were in the third word; DLC[2:0] are in the fourth.
+    and r3, r1, 1
+    shl r3, r3, 3
+    shr r0, r2, 9
+    or r0, r0, r3
+    ltu r3, r0, 9
+    br ext_dlc if rz
+    ldi r0, 8
+  ext_dlc:
+    shr r3, r1, 3
+    and r3, r3, 1
+    br ext_remote if nrz
+    shl r0, r0, 3
+    br ext_count
+  ext_remote:
+    ldi r0, 0
+  ext_count:
+    load16 r3, FRAME_NOW | 54
+    add r0, r0, r3
+    out O0, r0, CTRL
+    out O1, r2, DATA
+    ret

@@ -1,0 +1,101 @@
+# NMEA 0183 checksum monitor at ui0, default 4800-baud 8N1.
+# EVENT returns a verified sentence's checksum; ERR marks an invalid
+# checksum, delimiter or UART frame. The parser resynchronizes on '$'.
+program nmea0183_rx
+param BAUD = 4800
+const PERIOD = 50000000 / BAUD
+
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+connect L0.I0 <- U0.rx
+connect HOST_OUT <- L0.O0
+
+lane L0:
+    states WAIT DECODE
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then DECODE
+    slot: when DECODE do CALL receive then WAIT
+
+routine receive:
+    # r1 stores the XOR. r2 tracks idle, body, two hex digits, CR and LF.
+    and r3, r0, 1
+    br invalid if nrz
+    shr r3, r0, 9
+    and r3, r3, 1
+    br invalid if rz
+    load16 r3, 0xff
+    shr r0, r0, 1
+    and r0, r0, r3
+    load16 r3, 36
+    xor r3, r0, r3
+    br start if rz
+    or r3, r2, 0
+    br done if rz
+    xor r3, r2, 1
+    br body if rz
+    xor r3, r2, 4
+    br cr if rz
+    xor r3, r2, 5
+    br lf if rz
+
+    # Convert an uppercase hexadecimal character to a nibble.
+    load16 r3, 48
+    sub r3, r0, r3
+    ltu r3, r3, 10
+    br digit if rz
+    load16 r3, 65
+    sub r3, r0, r3
+    ltu r3, r3, 6
+    br invalid if nrz
+    load16 r3, 55
+    sub r0, r0, r3
+    br digit_ready
+  digit:
+    load16 r3, 48
+    sub r0, r0, r3
+  digit_ready:
+    xor r3, r2, 2
+    br high if rz
+    and r3, r1, 15
+    br verify
+  high:
+    shr r3, r1, 4
+  verify:
+    xor r3, r0, r3
+    br invalid if nrz
+    add r2, r2, 1
+    ret
+
+  body:
+    load16 r3, 42
+    xor r3, r0, r3
+    br star if rz
+    load16 r3, 32
+    ltu r3, r0, r3
+    br invalid if rz
+    load16 r3, 127
+    ltu r3, r0, r3
+    br invalid if nrz
+    xor r1, r1, r0
+    ret
+  star:
+    ldi r2, 2
+    ret
+  cr:
+    xor r3, r0, 13
+    br invalid if nrz
+    ldi r2, 5
+    ret
+  lf:
+    xor r3, r0, 10
+    br invalid if nrz
+    out O0, r1, EVENT
+    ldi r2, 0
+    ret
+  start:
+    ldi r1, 0
+    ldi r2, 1
+  done:
+    ret
+  invalid:
+    out O0, r0, ERR
+    ldi r2, 0
+    ret

@@ -1,0 +1,54 @@
+# Panasonic Kaseikyo 48-bit infrared frame on uo0, fixed vendor 0x2002.
+# First HOST_IN DATA: 12-bit address. Second DATA: 8-bit command.
+# Firmware computes the byte XOR and sends one full frame per pair.
+program ir_kaseikyo_tx
+const CARRIER = 50000000 / 37000
+const MARK = 0x1800
+const SPACE = 0x1000
+const LEADER_MARK = 0x4000 | 3456
+const LEADER_SPACE = 0x4000 | 1728
+const FOOTER_MARK = 0x4000 | 432
+
+pin U0: pin_a=uo0 txmode=pulse presc=50 idle=0 nbits=16 order=lsb carrier=CARRIER sym0_first=1 sym0_t1=432 sym0_t2=432 sym1_first=1 sym1_t1=432 sym1_t2=1296
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states ADDRESS COMMAND EMIT
+    slot: when ADDRESS, rb == 0, I0 is DATA do MOV r0 <- I0, deq then COMMAND
+    slot: when COMMAND, I0 is DATA do MOV r1 <- I0, deq then EMIT
+    slot: when EMIT do CALL frame then ADDRESS
+
+routine frame:
+    # Vendor 0x2002 has nibble XOR zero.
+    shl r0, r0, 4
+    load16 r3, 0xff
+    and r1, r1, r3
+    and r2, r0, r3
+    shr r3, r0, 8
+    xor r2, r2, r3
+    xor r2, r2, r1
+    shl r2, r2, 8
+    or r1, r1, r2
+
+    load16 r3, MARK
+    out O0, r3, CTRL
+    load16 r3, LEADER_MARK
+    out O0, r3, CTRL
+    load16 r3, SPACE
+    out O0, r3, CTRL
+    load16 r3, LEADER_SPACE
+    out O0, r3, CTRL
+    load16 r3, 0x2002
+    out O0, r3, DATA
+    out O0, r0, DATA
+    out O0, r1, DATA
+    load16 r3, MARK
+    out O0, r3, CTRL
+    load16 r3, FOOTER_MARK
+    out O0, r3, CTRL
+    load16 r3, SPACE
+    out O0, r3, CTRL
+    # Interframe spacing is supplied by the host.
+    ret

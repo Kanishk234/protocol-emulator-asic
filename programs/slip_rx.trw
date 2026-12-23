@@ -1,0 +1,79 @@
+# RFC 1055 SLIP receiver at ui0. DATA bytes stream to the host, followed by EVENT.
+# ERR aborts a partial packet. The host discards staged bytes until the next packet.
+program slip_rx
+param BAUD = 115200
+const PERIOD = 50000000 / BAUD
+const END = 0xc0
+const ESC = 0xdb
+const ESC_END = 0xdc
+const ESC_ESC = 0xdd
+
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+connect L0.I0 <- U0.rx
+connect HOST_OUT <- L0.O0
+
+lane L0:
+    states WAIT DECODE
+    # r1: 0 empty, 1 packet, 2 escape, 3 discard until END.
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then DECODE
+    slot: when DECODE do CALL decode then WAIT
+
+routine decode:
+    load16 r2, 0x201
+    and r2, r0, r2
+    load16 r3, 0x200
+    xor r2, r2, r3
+    br bad_frame if nrz
+    shr r0, r0, 1
+    load16 r2, 0xff
+    and r0, r0, r2
+    load16 r2, END
+    xor r2, r0, r2
+    br boundary if rz
+    xor r2, r1, 3
+    br done if rz
+    xor r2, r1, 2
+    br escaped if rz
+    load16 r2, ESC
+    xor r2, r0, r2
+    br start_escape if rz
+  data:
+    ldi r1, 1
+    out O0, r0, DATA
+    ret
+  start_escape:
+    ldi r1, 2
+    ret
+  escaped:
+    load16 r2, ESC_END
+    xor r2, r0, r2
+    br decoded_end if rz
+    load16 r2, ESC_ESC
+    xor r2, r0, r2
+    br invalid if nrz
+    load16 r0, ESC
+    br data
+  decoded_end:
+    load16 r0, END
+    br data
+  boundary:
+    xor r2, r1, 1
+    br packet_end if rz
+    xor r2, r1, 2
+    br clear if nrz
+    out O0, r0, ERR
+    br clear
+  packet_end:
+    ldi r2, 0
+    out O0, r2, EVENT
+  clear:
+    ldi r1, 0
+  done:
+    ret
+  bad_frame:
+    xor r2, r1, 3
+    br done if rz
+  invalid:
+    ldi r1, 3
+    out O0, r0, ERR
+    ret

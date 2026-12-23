@@ -1,0 +1,33 @@
+# Philips RC-5 with seven-bit commands on active-high carrier output uo0.
+# HOST_IN DATA: toggle bit 12, address bits 11:7, command bits 6:0.
+# The field bit is the inverse of command bit 6. The host spaces frames.
+program ir_rc5_extended_tx
+const CARRIER = 50000000 / 36000
+const HALF = 1778
+const START = 0x2000
+
+pin U0: pin_a=uo0 txmode=pulse presc=25 idle=0 nbits=14 order=msb carrier=CARRIER sym0_first=1 sym0_t1=HALF sym0_t2=HALF sym1_first=0 sym1_t1=HALF sym1_t2=HALF
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT SEND
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL frame then WAIT
+
+routine frame:
+    load16 r3, 64
+    and r1, r0, r3
+    xor r1, r1, r3
+    shl r1, r1, 6
+    and r2, r0, 63
+    shr r0, r0, 1
+    load16 r3, 0x0fc0
+    and r0, r0, r3
+    or r0, r0, r2
+    or r0, r0, r1
+    load16 r3, START
+    or r0, r0, r3
+    out O0, r0, DATA
+    ret

@@ -1,0 +1,44 @@
+# ADXL345 four-wire, SPI mode 3 register read. SCK=uo0, MOSI=uo1, CS=uo2, MISO=ui0.
+# HOST_IN DATA selects one register (6 bits). HOST_OUT DATA is the byte read.
+program adxl345_spi_read
+param PERIOD = 100
+const CLK16 = 0x3010
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=1
+pin U1: pin_a=uo1 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=false nbits=16 order=msb idle=0
+pin U2: pin_a=ui0 pin_b=uo0 pin_c=uo2 c_active=0 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U3: pin_a=uo2 txmode=level idle=1
+own uo0 U0
+own uo1 U1
+own uo2 U3
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U2.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect U3.tx <- L0.O0 accept=EVENT
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    K0 = 0xff
+    states WAIT SEND READ
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL read_register then READ
+    slot: when READ, I1 is DATA do AND O1 <- I1, K0, deq then WAIT
+
+routine read_register:
+    load16 r1, 63
+    and r0, r0, r1
+    shl r0, r0, 8
+    load16 r1, 0x8000
+    or r0, r0, r1
+    ldi r1, 0
+    out O0, r1, EVENT
+    out O0, r0, DATA
+    load16 r1, CLK16
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    ldi r1, 1
+    out O0, r1, EVENT
+    ret

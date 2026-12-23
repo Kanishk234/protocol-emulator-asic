@@ -1,0 +1,46 @@
+# Logic-level trigger and echo timing fixture. TRIG=uo0, ECHO=ui0.
+# Send EVENT with ECHO low. The trigger lasts 10 us. The peer supplies a
+# pulse after TRIG falls. HOST_OUT DATA contains its width in 1-us ticks.
+# Use widths under 32768 us. The host handles missing echoes and reload
+# before retrying an expired request. Provide external level translation.
+program ultrasonic_echo
+const LOW = 0x1000
+const HIGH = 0x1800
+const GAP10 = 0x400a
+const SYNC = 0x5000
+
+pin U0: pin_a=uo0 txmode=level idle=0 presc=50
+pin U1: pin_a=ui0 ev_edge=both presc=50
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states WAIT TRIGGER RISE FALL REPORT
+    slot: when WAIT, rb == 0, I0 is EVENT do MOV none <- I0, deq then TRIGGER
+    slot: when WAIT, I1 is EVENT do MOV none <- I1, deq
+    slot: when TRIGGER do CALL trigger then RISE
+    slot: when RISE, I1 is EVENT, head15 == 0 do MOV none <- I1, deq
+    slot: when RISE, I1 is EVENT, head15 == 1 do MOV r0 <- I1, deq then FALL
+    slot: when FALL, I1 is EVENT, head15 == 0 do MOV r1 <- I1, deq then REPORT
+    slot: when REPORT, rb == 0 do CALL report then WAIT
+
+routine trigger:
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    load16 r2, HIGH
+    out O0, r2, CTRL
+    load16 r2, GAP10
+    out O0, r2, CTRL
+    load16 r2, LOW
+    out O0, r2, CTRL
+    ret
+
+routine report:
+    sub r1, r1, r0
+    load16 r2, 0x7fff
+    and r1, r1, r2
+    out O1, r1, DATA
+    ret

@@ -1,0 +1,109 @@
+# XMODEM-CRC 128-byte block generator, 8N1 at uo0.
+# Send EVENT with the block number, then exactly 128 DATA bytes.
+# A new block-number event replaces a partial block. The host handles
+# negotiation, acknowledgments, retries and end-of-transfer.
+program xmodem_crc_tx
+param BAUD = 115200
+const PERIOD = 50000000 / BAUD
+const STOP = 0x200
+
+pin U0: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+table BLOCK:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+table NUMBER:
+    0
+
+table CRC16:
+    0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50a5, 0x60c6, 0x70e7
+    0x8108, 0x9129, 0xa14a, 0xb16b, 0xc18c, 0xd1ad, 0xe1ce, 0xf1ef
+
+lane L0:
+    states IDLE OPEN INPUT SAVE SEND
+    slot: when IDLE, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then OPEN
+    slot: when IDLE, I0 is DATA do MOV none <- I0, deq
+    slot: when OPEN do CALL open then INPUT
+    slot: when INPUT, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then OPEN
+    slot: when INPUT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SAVE
+    slot: when SAVE do CALL save then INPUT
+    slot: when SEND, rb == 0 do CALL send then IDLE
+
+routine open:
+    load16 r2, 0xff
+    and r0, r0, r2
+    ldi r1, 0
+    st r0, r1, NUMBER
+    ret
+
+routine save:
+    load16 r2, 0xff
+    and r0, r0, r2
+    st r0, r1, BLOCK
+    add r1, r1, 1
+    load16 r2, 128
+    xor r2, r1, r2
+    br incomplete if nrz
+    setst SEND
+  incomplete:
+    ret
+
+routine send:
+    # Start-of-header followed by the number and its complement.
+    load16 r3, STOP | 2
+    out O0, r3, DATA
+    ldi r0, 0
+    ld r1, r0, NUMBER
+    shl r1, r1, 1
+    load16 r3, STOP
+    or r1, r1, r3
+    out O0, r1, DATA
+    load16 r3, 0x1fe
+    xor r1, r1, r3
+    out O0, r1, DATA
+    ldi r2, 0
+
+  payload:
+    ld r1, r0, BLOCK
+    shl r1, r1, 1
+    load16 r3, STOP
+    or r1, r1, r3
+    out O0, r1, DATA
+    ld r1, r0, BLOCK
+    shl r1, r1, 8
+    xor r2, r2, r1
+    shr r3, r2, 12
+    ld r3, r3, CRC16
+    shl r2, r2, 4
+    xor r2, r2, r3
+    shr r3, r2, 12
+    ld r3, r3, CRC16
+    shl r2, r2, 4
+    xor r2, r2, r3
+    add r0, r0, 1
+    load16 r3, 128
+    xor r3, r0, r3
+    br payload if nrz
+
+    shr r1, r2, 8
+    shl r1, r1, 1
+    load16 r3, STOP
+    or r1, r1, r3
+    out O0, r1, DATA
+    load16 r3, 0xff
+    and r1, r2, r3
+    shl r1, r1, 1
+    load16 r3, STOP
+    or r1, r1, r3
+    out O0, r1, DATA
+    ret

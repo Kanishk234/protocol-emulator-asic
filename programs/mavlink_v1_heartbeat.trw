@@ -1,0 +1,77 @@
+# MAVLink v1 HEARTBEAT at uo0 (UART 8N1).
+# HOST_IN EVENT supplies the sequence in bits 7:0. The payload identifies
+# a generic standby system. The host controls the transmit cadence.
+program mavlink_v1_heartbeat
+param BAUD = 57600
+param SYSTEM_ID = 1
+param COMPONENT_ID = 1
+const PERIOD = 50000000 / BAUD
+const MAGIC_FRAME = 0x3fc
+const STOP = 0x200
+
+pin U0: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+table PACKET:
+    # Length, sequence (updated below), IDs, message number.
+    9, 0, SYSTEM_ID, COMPONENT_ID, 0
+    # custom_mode (four bytes), type, autopilot, base mode, status, version.
+    0, 0, 0, 0, 0, 0, 0, 3, 3
+    # CRC_EXTRA participates in the checksum only.
+    50
+
+table CRC_NIBBLES:
+    0x0000, 0x1081, 0x2102, 0x3183, 0x4204, 0x5285, 0x6306, 0x7387
+    0x8408, 0x9489, 0xa50a, 0xb58b, 0xc60c, 0xd68d, 0xe70e, 0xf78f
+
+lane L0:
+    states WAIT SEND
+    slot: when WAIT, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL heartbeat then WAIT
+
+routine heartbeat:
+    load16 r3, 0xff
+    and r0, r0, r3
+    ldi r3, 1
+    st r0, r3, PACKET
+    load16 r2, MAGIC_FRAME
+    out O0, r2, DATA
+    ldi r0, 0
+    load16 r1, 0xffff
+
+  byte:
+    ld r2, r0, PACKET
+    xor r1, r1, r2
+    ltu r3, r0, 14
+    br crc if nrz
+    shl r2, r2, 1
+    load16 r3, STOP
+    or r2, r2, r3
+    out O0, r2, DATA
+
+  crc:
+    and r2, r1, 15
+    ld r2, r2, CRC_NIBBLES
+    shr r1, r1, 4
+    xor r1, r1, r2
+    and r2, r1, 15
+    ld r2, r2, CRC_NIBBLES
+    shr r1, r1, 4
+    xor r1, r1, r2
+    add r0, r0, 1
+    ltu r2, r0, 15
+    br byte if rz
+
+    load16 r3, 0xff
+    and r2, r1, r3
+    shr r1, r1, 8
+    shl r2, r2, 1
+    shl r1, r1, 1
+    load16 r3, STOP
+    or r2, r2, r3
+    or r1, r1, r3
+    out O0, r2, DATA
+    out O0, r1, DATA
+    ret

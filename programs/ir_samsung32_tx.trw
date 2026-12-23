@@ -1,0 +1,48 @@
+# Samsung32 first-frame transmitter at uo0. DATA = address | command << 8.
+# Firmware duplicates the address byte and complements the command for byte four.
+# The host spaces frame requests. Headerless or shorter repeats are separate.
+program ir_samsung32_tx
+const CARRIER = 50000000 / 38000
+const MARK = 0x1800
+const SPACE = 0x1000
+const LEADER = 0x4000 | 2250
+const STOP_MARK = 0x4000 | 280
+
+pin U0: pin_a=uo0 txmode=pulse presc=100 idle=0 nbits=16 order=lsb carrier=CARRIER sym0_first=1 sym0_t1=280 sym0_t2=280 sym1_first=1 sym1_t1=280 sym1_t2=840
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT EMIT
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then EMIT
+    slot: when EMIT do CALL frame then WAIT
+
+routine frame:
+    load16 r1, MARK
+    out O0, r1, CTRL
+    load16 r1, LEADER
+    out O0, r1, CTRL
+    load16 r1, SPACE
+    out O0, r1, CTRL
+    load16 r1, LEADER
+    out O0, r1, CTRL
+
+    load16 r2, 0xff
+    and r1, r0, r2
+    shl r3, r1, 8
+    or r3, r3, r1
+    out O0, r3, DATA
+    shr r0, r0, 8
+    xor r1, r0, r2
+    shl r1, r1, 8
+    or r0, r0, r1
+    out O0, r0, DATA
+
+    load16 r1, MARK
+    out O0, r1, CTRL
+    load16 r1, STOP_MARK
+    out O0, r1, CTRL
+    load16 r1, SPACE
+    out O0, r1, CTRL
+    ret

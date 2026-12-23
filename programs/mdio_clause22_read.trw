@@ -1,0 +1,56 @@
+# IEEE 802.3 Clause 22 PHY register read. MDC=uo0, open-drain MDIO=uio0.
+# HOST_IN DATA: PHY address in bits 9:5 and register address in bits 4:0.
+# HOST_OUT DATA returns the register word. ERR returns the sampled header
+# if the PHY did not drive the second turnaround bit low.
+program mdio_clause22_read
+param PERIOD = 100
+const CLK16 = 0x3010
+const SYNC = 0x5000
+const READ_HEADER = 0x6003
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uio0 pin_b=uo0 od=true idle=1 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=msb rxmode=linked_rx rx_edge=rise rx_nbits=16 rx_echo=true
+own uo0 U0
+own uio0 U1
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0 accept=CTRL
+connect U1.tx <- L0.O0 accept=DATA
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    K0 = 1
+    K1 = 0
+    states IDLE START PRE0 PRE1 HEADER CHECK VALUE MISSING
+    slot: when IDLE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then START
+    slot: when START do CALL read_register then PRE0
+    slot: when PRE0, I1 is DATA do MOV none <- I1, deq then PRE1
+    slot: when PRE1, I1 is DATA do MOV none <- I1, deq then HEADER
+    slot: when HEADER, I1 is DATA do CMPM none <- I1, mask K0 val K1 -> f0 then CHECK
+    slot: when CHECK, f0 == 1 do MOV none <- I1, deq then VALUE
+    slot: when CHECK, f0 == 0 do MOV O1 <- I1, deq, tag ERR then MISSING
+    slot: when VALUE, I1 is DATA do MOV O1 <- I1, deq then IDLE
+    slot: when MISSING, I1 is DATA do MOV none <- I1, deq then IDLE
+
+routine read_register:
+    load16 r1, 0x03ff
+    and r0, r0, r1
+    shl r0, r0, 2
+    load16 r1, READ_HEADER
+    or r0, r0, r1
+    load16 r1, CLK16
+    load16 r2, SYNC
+    load16 r3, 0xffff
+    out O0, r3, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    out O0, r3, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    out O0, r0, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    out O0, r3, DATA
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    ret

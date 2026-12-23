@@ -1,0 +1,46 @@
+# IEC 62056-21 unaddressed sign-on at uo0, logic-level 300 baud 7E1.
+# HOST_IN EVENT sends /?! followed by CR and LF. An optical interface and
+# a receiver are external. The host schedules requests and reads replies.
+program iec62056_signon_tx
+param BIT_US = 3333
+const GAP = 0x4000 | BIT_US
+const LOW = 0x1000
+const SYNC = 0x5000
+
+# Use the timing cursor because a 300-baud bit exceeds SHIFT's period range
+# at a 50 MHz chip clock.
+pin U0: pin_a=uo0 txmode=level presc=50 idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+table SIGNON:
+    # Packed start, seven data bits, even parity, stop.
+    0x35e, 0x27e, 0x242, 0x31a, 0x214
+
+lane L0:
+    slot: when rb == 0, I0 is EVENT do CALL signon <- I0, deq
+
+routine signon:
+    load16 r3, SYNC
+    out O0, r3, CTRL
+    ldi r0, 0
+
+  character:
+    ld r1, r0, SIGNON
+  bit:
+    and r3, r1, 1
+    shl r3, r3, 11
+    load16 r2, LOW
+    or r3, r3, r2
+    out O0, r3, CTRL
+    load16 r3, GAP
+    out O0, r3, CTRL
+    shr r1, r1, 1
+    # The high stop bit is the last nonzero bit in the packed frame.
+    add r1, r1, 0
+    br bit if nrz
+    add r0, r0, 1
+    ltu r3, r0, 5
+    br character if rz
+    ret

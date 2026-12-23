@@ -1,0 +1,32 @@
+# SSI encoder controller for an MSB-first 13-bit position word.
+# Clock=uo0 (idle high), Data=ui0. Send HOST_IN EVENT for one read.
+# HOST_OUT DATA holds the raw position word. The external differential
+# line drivers and any encoder-specific status or parity are separate.
+program ssi13_reader
+param PERIOD = 200
+const CLK14 = 0x300e
+const SYNC = 0x5000
+const PAUSE = 0x4000 | 100
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=1 presc=25
+pin U1: pin_a=ui0 pin_b=uo0 rxmode=linked_rx rx_edge=fall rx_nbits=1 rx_nbits2=13 order=msb
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states WAIT FIRST POSITION
+    slot: when WAIT, rb == 0, I0 is EVENT do CALL read_position <- I0, deq then FIRST
+    slot: when FIRST, I1 is DATA do MOV none <- I1, deq then POSITION
+    slot: when POSITION, I1 is DATA do MOV O1 <- I1, deq then WAIT
+
+routine read_position:
+    load16 r1, CLK14
+    out O0, r1, CTRL
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    load16 r1, PAUSE
+    out O0, r1, CTRL
+    ret

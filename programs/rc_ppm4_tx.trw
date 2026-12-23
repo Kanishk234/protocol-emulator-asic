@@ -1,0 +1,54 @@
+# Four-channel positive-pulse PPM-sum output at uo0.
+# Compile with channel widths in microseconds, each between 1000 and 2000.
+# HOST_IN EVENT emits one 20000-us frame. Rising edge spacings encode channels.
+program rc_ppm4_tx
+param CH1_US = 1000
+param CH2_US = 1250
+param CH3_US = 1750
+param CH4_US = 2000
+const HIGH = 0x1800
+const LOW = 0x1000
+const PULSE = 0x4000 | 300
+const GAP = 0x4000
+const SYNC_TAIL = 20000 - CH1_US - CH2_US - CH3_US - CH4_US - 300 - 11700
+
+pin U0: pin_a=uo0 txmode=level idle=0 presc=50
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+table LO_TIMES:
+    GAP | (CH1_US - 300), GAP | (CH2_US - 300), GAP | (CH3_US - 300), GAP | (CH4_US - 300)
+
+lane L0:
+    slot: when rb == 0, I0 is EVENT do CALL frame <- I0, deq
+
+routine frame:
+    ldi r0, 0
+    ldi r1, 4
+  next_channel:
+    load16 r2, HIGH
+    out O0, r2, CTRL
+    load16 r2, PULSE
+    out O0, r2, CTRL
+    load16 r2, LOW
+    out O0, r2, CTRL
+    ld r2, r0, LO_TIMES
+    out O0, r2, CTRL
+    add r0, r0, 1
+    djnz r1, next_channel
+
+    load16 r2, HIGH
+    out O0, r2, CTRL
+    load16 r2, PULSE
+    out O0, r2, CTRL
+    load16 r2, LOW
+    out O0, r2, CTRL
+    # Split sync low time into chunks no larger than the pin unit GAP field.
+    load16 r2, GAP | 3900
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    load16 r2, GAP | SYNC_TAIL
+    out O0, r2, CTRL
+    ret

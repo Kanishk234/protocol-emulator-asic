@@ -1,0 +1,27 @@
+# Measure logic-level PWM on ui0. Each complete cycle returns two DATA
+# words: high time then period, in 1-us ticks. Both widths must be less
+# than 32768 us because the pad timestamp wraps at 15 bits.
+program pwm_capture
+
+pin U0: pin_a=ui0 ev_edge=both presc=50
+connect L0.I0 <- U0.rx
+connect HOST_OUT <- L0.O0
+
+lane L0:
+    states SEEK FALL RISE REPORT
+    slot: when SEEK, I0 is EVENT, head15 == 0 do MOV none <- I0, deq
+    slot: when SEEK, I0 is EVENT, head15 == 1 do MOV r1 <- I0, deq then FALL
+    slot: when FALL, rb == 0, I0 is EVENT, head15 == 0 do MOV r2 <- I0, deq then RISE
+    slot: when RISE, I0 is EVENT, head15 == 1 do MOV r0 <- I0, deq then REPORT
+    slot: when REPORT do CALL report_width then FALL
+
+routine report_width:
+    load16 r3, 0x7fff
+    sub r2, r2, r1
+    and r2, r2, r3
+    out O0, r2, DATA
+    sub r2, r0, r1
+    and r2, r2, r3
+    out O0, r2, DATA
+    or r1, r0, 0
+    ret

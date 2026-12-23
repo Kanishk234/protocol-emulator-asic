@@ -1,0 +1,66 @@
+# Wired M-Bus REQ_UD2 short-frame request on digital TX uo0 (8E1).
+# HOST_IN DATA holds the primary address in bits 7:0 and FCB in bit 15.
+# The host schedules requests and handles replies. Use an M-Bus transceiver.
+program mbus_req_ud2
+param BAUD = 2400
+const PERIOD = 50000000 / BAUD
+const STOP = 0x400
+const START_FRAME = 0x620
+const END_FRAME = 0x62c
+
+pin U0: pin_a=uo0 txmode=shift nbits=11 period=PERIOD idle=1
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    states WAIT SEND
+    slot: when WAIT, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL request then WAIT
+
+routine request:
+    shr r1, r0, 15
+    shl r1, r1, 5
+    load16 r2, 0x5b
+    or r1, r1, r2
+    load16 r2, 0xff
+    and r0, r0, r2
+    add r3, r1, r0
+    and r3, r3, r2
+
+    # Store control, address and checksum as a three-byte payload.
+    ldi r2, 0
+    st r1, r2, BYTES
+    ldi r2, 1
+    st r0, r2, BYTES
+    ldi r2, 2
+    st r3, r2, BYTES
+    load16 r2, START_FRAME
+    out O0, r2, DATA
+    ldi r0, 0
+
+  emit:
+    ld r1, r0, BYTES
+    shr r2, r1, 4
+    xor r2, r2, r1
+    shr r3, r2, 2
+    xor r2, r2, r3
+    shr r3, r2, 1
+    xor r2, r2, r3
+    and r2, r2, 1
+    shl r2, r2, 9
+    shl r1, r1, 1
+    or r2, r2, r1
+    load16 r3, STOP
+    or r2, r2, r3
+    out O0, r2, DATA
+    add r0, r0, 1
+    ltu r1, r0, 3
+    br emit if rz
+
+    load16 r2, END_FRAME
+    out O0, r2, DATA
+    ret
+
+table BYTES:
+    0, 0, 0

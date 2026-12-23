@@ -20,3 +20,6 @@ constraints and SRAM implementation.
 
 The published result comes from implementation tools. Board loading,
 host SPI bring-up and tests with physical protocol peers remain open.
+
+For the PYNQ-Z2, use the [bring-up and showcase test plan](PYNQ_Z2_TEST_PLAN.md).
+It covers the board adapter, host SPI, peer tests, and evidence to save.

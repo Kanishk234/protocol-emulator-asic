@@ -2922,3 +2922,10 @@ Recorded the four receipts and updated the active manifest on the
 integration branch. Local repo-audit and its 20 qualification test
 cases passed. The hosted audit and team review are the remaining
 steps before merging. No checklist ticks changed.
+
+## PYNQ-Z2 board testing handoff
+
+Added the Phase 7A PYNQ-Z2 test plan for a fresh clone. It describes
+board adaptation, SPI host bring-up, UART/SPI/I²C interoperability,
+and stretch demonstrations for multicast, recovery and pulse timing.
+No board runs or checklist ticks were added.

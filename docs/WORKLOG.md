@@ -2769,3 +2769,115 @@ Removed tracked editor and development-container settings and ignored local assi
 ## 2026-12-22 — Contributor documentation
 
 Rewrote the current handoff and contributor instructions. Linked the historical checkpoints at their original revision and reorganized the setup and script instructions around the checks contributors run. No checklist items were marked complete.
+
+## Submission extras — firmware examples
+
+Compiled the 31 checked-in firmware programs and the MIDI parameter profile. Added runnable examples for MIDI receive, DMX receive, and NEC infrared receive, using the existing model checks. Assembled and checked a private firmware bundle with compiler reports and SHA-256 checksums. No checklist items were changed.
+
+## Submission extras — new wire profiles
+
+Added NMEA 0183 sentence transmit, Modbus ASCII transmit, SLIP transmit, and APA102C clocked LED transmit on unchanged RTL. Checked checksums, escaping, parity, bit order, and record framing in the independent model. No checklist items were changed.
+
+## Submission extras — additional firmware on local main
+
+Moved the in-progress firmware examples into the local main checkout. Added SLIP receive with error recovery, SENT fast-channel transmit with an on-chip checksum, and MCP3008 single-ended SPI reads. Added independent model checks at the pins and documented the host token formats. No checklist items changed.
+
+## Submission extras — bus and remote-control firmware
+
+Added passive Classical CAN reception, one-command JTAG IDCODE, Clause 22 Ethernet PHY reads, DALI forward transmit, and classic RC-5 transmit. Extended the USB low-speed feasibility program with configuration-descriptor reads. The model caught a late USB setup ACK during development. Sending the ACK before looking up the descriptor restored the tested turnaround bound. The program catalog and recipes describe the test scope. No checklist items changed.
+
+Compiled all 43 default firmware programs. The focused regression passed 17 cases. The remaining USB enumeration test passed its model-host assertions and failed on an empty sigrok decode. The same decoder failure reproduced on the unmodified docs-reorg baseline under the same environment.
+
+## Submission extras — display, MIDI and Sony infrared
+
+Added Sony SIRC 12-bit infrared transmit, MAX7219 display writes, and MIDI Note On/Off firmware. Compiled all 46 default programs. Four independent model cases passed. The new chip-level MAX7219 and MIDI tests loaded firmware over host SPI and passed on Icarus and Verilator. No release inputs or checklist items changed.
+
+## Submission extras — firmware backlog and device profiles
+
+Added a 66-item firmware candidate backlog with separate counts for families, profiles, and scenarios. Added TM1637 display writes, MAX31855 serial readback, and four-channel RC PPM generation, with three passing model pin checks. No released RTL or checklist items changed.
+
+## Submission extras — framing and motion interfaces
+
+Added bounded COBS transmit, streaming COBS receive, bidirectional quadrature stimulus, and a 13-bit SSI encoder reader. The model checks cover COBS packet lengths and error recovery, both quadrature directions, SSI position order, and SSI idle spacing. No released hardware inputs or phase checklist items changed.
+
+## Submission extras — block transfer, infrared and DAC
+
+Added XMODEM-CRC block transmit, a JVC first-frame IR transmitter, and MCP4921 SPI DAC writes. Four independent model cases passed. The XMODEM check covers partial-block replacement, block-number wrap and CRC-16. All 56 firmware programs compiled. No released hardware inputs or phase checklist items changed.
+
+## Submission extras — ten more wire profiles
+
+Added Samsung32, Morse, PWM capture, STEP/DIR, MAX6675, MCP23S17 writes, MDIO writes, Microwire, PPM receive and SK6812 RGBW firmware. All ten focused model tests passed and all 66 programs compiled. Expanded the candidate list to 92 entries. No released hardware inputs or checklist items changed.
+
+The three new Icarus RTL pin checks passed after extending the capture window for two GPIO writes and checking the allowed low interval between the two SK6812 source words. The captured bits and pulse widths matched the reference. These changes affected the checker only.
+
+The same three RTL pin checks also passed on Verilator using a fresh build directory.
+
+## Submission extras — serial, control and sensor batch
+
+Added 16 firmware profiles and expanded the backlog to 112 entries. All 82 programs compiled, and all 16 model checks for the added profiles passed. The HT1621 RAM write, ADXL345 register read, and SD CMD0 passed whole-chip pin tests on Icarus and Verilator. Fixed CMD0 firmware buffering for delayed host reads and anchored the DHT11 response delay to the pin cursor. The repo audit passed. No released hardware inputs or checklist items changed.
+
+## Submission extras — telemetry, metering and serial queries
+
+Added nine firmware examples, bringing the local catalog to 91 compilable
+programs. The new examples cover MAVLink v1 heartbeat, u-blox UBX version
+polling, wired M-Bus REQ_UD2, Panasonic Kaseikyo transmit, AM2302/DHT22
+replies, SD SPI CMD8, W25Q JEDEC ID, MCP23S17 register reads, and SSD1306
+three-wire writes. The nine model cases passed. CMD8 and the three-wire
+OLED writer passed through host SPI on both Icarus and Verilator.
+The CMD8 model caught a partially shifted dummy word affecting the next
+request. The firmware fix and regression are in the bug log. The repo
+audit passed and no qualified inputs or gate ticks changed. The backlog
+records follow-on receive, initialization and device command profiles.
+
+## Submission extras — backlog firmware batch
+
+Added 11 profiles from the backlog, bringing the local catalog to 102
+compilable programs. The 12 focused model cases checked buffered SPI
+transactions, MIDI control, DALI backward frames, seven-bit RC-5 commands,
+IEC 62056-21 sign-on framing, ultrasonic echo timing, and left-justified
+stereo at 48 kHz. The ADXL345 burst scenario also passed Icarus and
+Verilator through the chip's public host SPI and pad interfaces.
+Burst byte capture, sign-on parity and audio word-select errors found
+while drafting were corrected in firmware. IEC sign-on timing was
+exercised with a shortened bit interval. Repository audit passed.
+No qualified hardware inputs or phase checklist items changed.
+
+The backlog still contains receive paths, protocol initialization and
+timing experiments. For the submission, prioritize reproducible
+UART, SPI and I²C FPGA demos and a small set of stretch demos selected
+for distinct timing and pin behavior.
+
+## Submission extras — Modbus RTU receive and SD v2 initialization
+
+Added a 19200-baud 8E1 Modbus RTU receiver that checks character and frame
+spacing, UART framing, even parity and CRC before publishing a frame.
+The default buffer holds 256 wire bytes. The timing checks use the
+50 MHz cycle counter with a split timeout, and the pad test brackets
+t1.5 and t3.5 without qualifying the exact threshold clocks.
+
+Added a single SD SPI image for CMD0, CMD8, CMD55, ACMD41 and CMD58,
+plus the host helper that verifies R1, R7 and OCR and limits retries.
+The model tests check the power-up clocks, command bytes, longest
+scripted response delay, busy-to-ready progression, missing card,
+malformed echo, wrong voltage and retry exhaustion. Both addressing
+modes are covered by the software tests.
+
+All 104 default firmware examples compiled. The repo audit passed.
+No qualified hardware inputs or checklist ticks changed. Physical
+testing remains separate.
+
+The final Modbus image passed all nine model cases, including a full
+256-byte ADU. The SD host and transport passed seven cases. The Modbus
+and SD images use 389 and 115 of 512 SRAM words, respectively.
+The final firmware passed both whole-chip directed cases on Icarus 12
+and Verilator 5.049. The cases loaded the programs through host SPI,
+then checked Modbus CRC rejection and recovery and the SD command
+sequence, including delayed response bytes and idle clocks.
+
+## Submission extras — publication review
+
+Checked the local firmware expansion against GitHub main at `fa88589a`.
+The repo audit and whitespace check passed. The publication includes
+the firmware examples, host helper, simulation checks and recipes.
+Released RTL, physical inputs, workflows and checklist ticks are
+outside the change.

@@ -1140,3 +1140,44 @@ A warning-enabled annotation control also exposed a malformed SDF path in
 the first aliased harness. Icarus skipped annotation and proceeded with
 functional simulation. The corrected replay uses the checked absolute
 path and enables SDF warnings.
+
+## Submission firmware examples
+
+### SD CMD0 lost response words when host reads were delayed
+
+The first whole-chip CMD0 test received the first two words and lost the
+last two while the host waited for the transaction to end. The initial
+firmware forwarded each sample directly into the blocking host path,
+which could keep the RX producer from releasing the next word. The
+receive lane now buffers the four response words in registers before
+publishing them. The same pin-level reproducer passes under Icarus and
+Verilator. The model test exercises the case with a one-entry host queue.
+
+### DHT11 response began before the programmed wait
+
+The target routine issued a relative gap before anchoring the pin unit's
+cursor after a long idle. With the old cursor, the first response mark
+appeared about 1.4 µs after release. The routine now synchronizes the
+cursor before the gap. The pin test checks the delay and all 40 bits.
+
+### SD CMD8 dummy transmit word blocked the next request
+
+An early CMD8 draft queued a 16-bit all-ones transmit word for eight
+clocks after deselect. That left the MOSI shift engine partway through
+the word and delayed the next command. The clock generator now emits
+the eight deselected clocks while MOSI stays at its high idle level.
+The model regression sends two requests with delayed drains of a
+one-entry host queue and checks both wire transactions and replies.
+
+### Draft burst readers saved zero instead of the SPI reply byte
+
+The first ADXL345 and MAX31856 burst routines treated a reflex CALL's
+source operand as a register argument. CALL dequeues the token but
+does not copy its payload to r0. A separate MOV reflex now saves each
+reply before CALL stores it to SRAM. The tests verify two transactions
+with different reply orders and delayed reads from a one-entry host queue.
+
+The IEC 62056-21 frame check also caught the missing even-parity bit on
+the opening slash. The left-justified audio check caught a right-word
+select pattern inherited from the I²S example. Both firmware constants
+were corrected and the pin checks cover the affected fields.

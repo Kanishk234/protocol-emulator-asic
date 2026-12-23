@@ -3,9 +3,9 @@
 Start with [UART](uart.trw) for a compact send/receive program. For SPI,
 compare the [controller](spi_controller.trw) and [target](spi_target.trw).
 The [I²C memory target](i2c_target_eeprom.trw) shows how reactive slots
-work alongside SRAM routines. The [quickstart](../README.md#run-uart)
+work alongside SRAM routines. The [quickstart](RECIPES.md#uart)
 compiles and checks the UART example. The [protocol recipes](RECIPES.md)
-also give runnable SPI and I²C checks with expected results.
+give runnable SPI and I²C checks, plus a quick run for MIDI, DMX and NEC infrared.
 
 The catalog describes firmware roles, resources and model checks. Use the
 [protocol matrix](../docs/guides/protocols.md) for RTL and routed-netlist
@@ -50,7 +50,7 @@ workload's queue/entry invariants or characterize pads.
 | `lin.trw` | LIN 2.x commander with bus monitor: publish/subscribe, both checksums, slot pacing | 4 + 5 (2 lanes) | 4 | Reference LIN responder and sigrok `lin` |
 | `i2s.trw` | I2S controller, 16-bit stereo out and in | 7 | — | Reference I2S receiver/ADC and sigrok `i2s` |
 | `hdlc.trw` | HDLC/SDLC framing: flags, zero insertion, FCS-16, aborts | 6 | 2 | Reference ISO/IEC 13239 codec |
-| `usb_ls.trw` | USB low-speed device, control endpoint 0 (**feasibility study, not a support claim**) | 6 | 2 | Reference USB 2.0 low-speed host and sigrok `usb_packet` |
+| `usb_ls.trw` | USB low-speed control endpoint 0 (**feasibility study**) | 6 | 2 | Device and configuration descriptors, SET_ADDRESS, and bad-CRC recovery with a model host |
 
 **Build and run:**
 - `cd tools && python -m tripc ../programs/uart.trw -p BAUD=1000000` prints the report (slot/SRAM usage, routine bounds, pre-emption).
@@ -58,6 +58,86 @@ workload's queue/entry invariants or characterize pads.
 - In Python, `kernels.load_program(chip, "uart", BAUD=...)` compiles and loads a program into a `tripsim` chip.
 
 **How we know the compiler is right:** `tools/tripc/tests/test_tripc.py` checks that each compiled image is bit-identical to the original hand-assembled kernel (`tools/kernels/*.py`, kept only as a reference), and the protocol tests in `tools/kernels/tests/` run on the compiled programs.
+
+## Additional firmware profiles
+
+| Program | Wire behavior checked in the model |
+| --- | --- |
+| [NMEA 0183 talker](nmea0183_tx.trw) | Writes sentence delimiters and computes the XOR checksum. |
+| [Modbus ASCII transmitter](modbus_ascii_tx.trw) | Encodes the address, function and data bytes as hex, computes the LRC, and sends 7E1 frames. |
+| [SLIP transmitter](slip_tx.trw) | Delimits packets and escapes END and ESC bytes. |
+| [SLIP receiver](slip_rx.trw) | Unescapes a packet and reports a bad escape before recovering on END. |
+| [SENT fast-channel transmitter](sent_fast_tx.trw) | Emits calibrated nibble intervals and computes the fast-channel CRC. |
+| [MCP3008 controller](mcp3008_controller.trw) | Selects a channel over SPI and returns the ten-bit result. |
+| [APA102C transmitter](apa102c_tx.trw) | Sends clocked LED updates with a start frame, brightness and BGR bytes, and trailing clocks. |
+| [Passive Classical CAN receiver](can_passive_rx.trw) | Captures and checks standard and extended frames while leaving the bus undriven. |
+| [JTAG IDCODE scan](jtag_idcode.trw) | Resets a single TAP and returns its IDCODE from one host command. |
+| [Ethernet PHY management](mdio_clause22_read.trw) | Reads Clause 22 registers, releases MDIO during turnaround and detects a missing PHY. |
+| [DALI forward transmitter](dali_forward_tx.trw) | Emits 16-bit Manchester-coded lighting control frames. |
+| [RC-5 infrared transmitter](ir_rc5_tx.trw) | Emits the remote-control envelope and 36 kHz carrier. |
+| [Sony SIRC 12-bit transmitter](ir_sirc12_tx.trw) | Emits a leader, pulse-width-coded command and address, and 40 kHz carrier. |
+| [MAX7219 display writer](max7219_display.trw) | Clocks 16-bit register writes and asserts LOAD after each word. |
+| [MIDI Note On/Off](midi_note_tx.trw) | Builds channel, note and velocity messages from host words. |
+| [TM1637 display controller](tm1637_display.trw) | Transfers LSB-first commands and harvests each ACK or NACK. |
+| [MAX31855 thermocouple reader](max31855_reader.trw) | Captures a full 32-bit read including signed fields and fault flags. |
+| [Four-channel RC PPM](rc_ppm4_tx.trw) | Sends four channel intervals and a sync marker in a 20 ms frame. |
+| [COBS transmitter](cobs_tx.trw) | Frames zero-containing records and reports an oversized packet. |
+| [COBS receiver](cobs_rx.trw) | Decodes short and full COBS blocks and recovers after truncated packets or UART errors. |
+| [Quadrature stimulus](quadrature_tx.trw) | Drives four Gray-code transitions per command in either direction. |
+| [SSI 13-bit reader](ssi13_reader.trw) | Reads position words on falling clock edges and inserts an inter-read idle gap. |
+| [JVC infrared first frame](ir_jvc16_tx.trw) | Sends an address and command, with a leader, pulse-distance coding, and a stop mark. |
+| [XMODEM-CRC block transmitter](xmodem_crc_tx.trw) | Buffers a complete 128-byte block and emits its number, complement, and CRC. |
+| [MCP4921 DAC writer](mcp4921_dac.trw) | Sends 12-bit samples with buffer, gain, and shutdown controls. |
+| [Samsung32 infrared](ir_samsung32_tx.trw) | Duplicates the address, complements the command, and generates the carrier envelope. |
+| [Morse key output](morse_key_tx.trw) | Encodes uppercase text and digits with dot, dash, letter, and word spacing. |
+| [PWM capture](pwm_capture.trw) | Measures high time and period across a timestamp wrap. |
+| [STEP/DIR burst](step_dir_tx.trw) | Generates counted step pulses with direction setup. |
+| [MAX6675 reader](max6675_reader.trw) | Returns temperature counts or reports an open thermocouple. |
+| [MCP23S17 register write](mcp23s17_write.trw) | Encodes the device address and register write under one chip select. |
+| [MDIO Clause 22 write](mdio_clause22_write.trw) | Generates preamble, opcode, addresses, turnaround, and data. |
+| [Microwire 93LC46B read](microwire_93lc46b_read.trw) | Reads a 16-bit memory word using a nine-bit command. |
+| [Four-channel RC PPM receiver](rc_ppm4_rx.trw) | Reports channel intervals and detects an invalid frame. |
+| [SK6812 RGBW pixel](sk6812_rgbw_pixel.trw) | Buffers a pixel, then emits GRBW data and a reset gap. |
+| [HT1621 commands](ht1621_lcd_command.trw) | Sends a system command with the 12-bit serial command prefix and trailing bit. |
+| [HT1621 RAM writes](ht1621_lcd_write.trw) | Sends a RAM address and LSB-first four-bit data. |
+| [TM1638 display writes](tm1638_display.trw) | Sends display commands and fixed-address writes under a strobe. |
+| [MCP3208 controller](mcp3208_controller.trw) | Selects the channel and assembles the 12-bit ADC result. |
+| [ADXL345 SPI read](adxl345_spi_read.trw) | Reads a register using idle-high SPI mode 3. |
+| [ADXL345 SPI write](adxl345_spi_write.trw) | Clears the control bits and writes one register in mode 3. |
+| [DS1302 RTC read](ds1302_rtc_read.trw) | Sends a clock-register command, turns around the shared data pin, and receives a byte. |
+| [SD SPI CMD0](sd_spi_cmd0.trw) | Supplies idle clocks, sends reset with its CRC, and reads the R1 response window. |
+| [Modbus RTU transmitter](modbus_rtu_tx.trw) | Emits UART even parity, CRC-16, and quiet time between frames. |
+| [RC-6 mode 0 infrared](ir_rc6_mode0_tx.trw) | Emits the mode bits, double-width toggle and payload on a 36 kHz carrier. |
+| [DHT11 target](dht11_target.trw) | Recognizes a start pulse and sends configured humidity, temperature, and checksum. |
+| [TM1638 key read](tm1638_keys.trw) | Turns DIO around and buffers four keyscan bytes. |
+| [DS1302 clock burst](ds1302_rtc_burst.trw) | Reads all eight clock/calendar registers in one CE window. |
+| [NMEA 0183 checksum monitor](nmea0183_rx.trw) | Checks incoming sentence framing and checksum, and resynchronizes after errors. |
+| [MIDI Program Change](midi_program_change_tx.trw) | Encodes a channel and program number in a two-byte MIDI message. |
+| [SSD1306 serial write](ssd1306_spi_write.trw) | Drives the command/data pin and sends one byte under chip select. |
+| [SSD1306 three-wire write](ssd1306_spi9_write.trw) | Sends D/C as the first bit of each nine-clock SPI transaction. |
+| [MCP23S17 register read](mcp23s17_read.trw) | Sends the addressed read opcode and returns the selected register byte. |
+| [SD SPI CMD8](sd_spi_cmd8.trw) | Sends the interface condition query after CMD0 and buffers an eight-byte response window. |
+| [W25Q JEDEC ID](w25q_jedec_id.trw) | Clocks the manufacturer, memory type and capacity bytes and buffers the reply. |
+| [AM2302/DHT22 target](dht22_target.trw) | Responds on an open-drain line with humidity, signed temperature and checksum. |
+| [Panasonic Kaseikyo](ir_kaseikyo_tx.trw) | Sends a 48-bit frame with fixed vendor ID, address, command and XOR at 37 kHz. |
+| [u-blox UBX version poll](ubx_mon_ver_poll.trw) | Sends a UBX-MON-VER UART poll with its two-byte checksum. |
+| [MAVLink v1 heartbeat](mavlink_v1_heartbeat.trw) | Sends a heartbeat with caller-supplied sequence and an on-chip CRC. |
+| [Wired M-Bus REQ_UD2](mbus_req_ud2.trw) | Sends an 8E1 short frame with frame count bit, address and checksum. |
+| [Ultrasonic trigger and echo](ultrasonic_echo.trw) | Checks the 10 µs trigger and echo width across timestamp wrap. The host handles missing echoes. |
+| [MAX31856 temperature and status](max31856_spi_sample.trw) | Reads the three raw temperature bytes and fault status over mode-3 SPI. |
+| [DALI backward frame](dali_backward_tx.trw) | Generates one eight-bit Manchester reply. The host schedules it relative to the forward frame. |
+| [MIDI Control Change](midi_control_change_tx.trw) | Sends channel status, controller and value at 31,250 baud. |
+| [MCP2515 SPI register read](mcp2515_spi_read.trw) | Exercises the SPI READ command against two register addresses. |
+| [Left-justified stereo audio](audio_left_justified_tx.trw) | Checks left/right polarity and first-clock MSB alignment at 48 kHz, 16 bits per channel. |
+| [RC-5 with seven-bit commands](ir_rc5_extended_tx.trw) | Checks both values of the inverted field bit and the remaining address and command bits. |
+| [IEC 62056-21 sign-on](iec62056_signon_tx.trw) | Generates the unaddressed 7E1 request. The regression checks framing with a shorter bit period. |
+| [ADXL345 coherent burst](adxl345_spi_xyz.trw) | Reads all six axis registers under one select and buffers them for delayed host drain. |
+| [W25Q status register read](w25q_status_read.trw) | Returns status register 1, including BUSY and WEL. |
+| [SD SPI CMD58](sd_spi_cmd58.trw) | Clocks READ_OCR and returns the buffered R3 response window. |
+| [Modbus RTU receive monitor](modbus_rtu_rx.trw) | Checks 19200-baud 8E1 frames, intra-frame timing and CRC-16 before returning buffered bytes. |
+| [SD SPI v2 initialization](sd_spi_init.trw) | Runs CMD0, CMD8, CMD55/ACMD41 and CMD58 using one firmware image and the host retry helper. |
+
+[Firmware expansion backlog](BACKLOG.md) · [Serial and control recipes](RECIPES.md#serial-peripheral-and-control-profiles) · [Motion, display and bus recipes](RECIPES.md#motion-display-and-bus-profiles) · [Run the additional profiles](RECIPES.md#additional-wire-profiles) or [try the display, MIDI and SIRC examples](RECIPES.md#display-midi-and-sony-infrared).
 
 ## Default compiler resource and routine bounds
 

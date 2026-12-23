@@ -9,6 +9,12 @@ on:
       - 'scripts/formal_i2c_native_store_settle.py'
       - 'scripts/formal_i2c_native_store_retention.py'
       - 'scripts/formal_i2c_native_sram.py'
+      - 'scripts/ci/current_native_sram.py'
+      - 'scripts/ci/current_proof_prerequisites.py'
+      - 'scripts/formal_i2c_first_cached_reply.py'
+      - 'scripts/formal_i2c_first_address.py'
+      - 'scripts/formal_i2c_first_ack.py'
+      - 'formal/props/i2c_first_address.sv'
       - 'scripts/formal_i2c_native_cache_*.py'
       - 'scripts/formal_i2c_native_pending_store.py'
       - 'scripts/formal_i2c_warm_reply.py'
@@ -63,12 +69,13 @@ jobs:
           - proof: I2C native SRAM
             script: formal_i2c_native_sram.py
             output: formal-i2c-native-sram
-            minutes: 40
+            minutes: 60
             extra: |
               build/formal-i2c-native-cache-address-*/
               build/formal-i2c-native-cache-cycle-*/
               build/formal-i2c-native-pending-store-*/
               build/formal-i2c-warm/
+              build/formal_i2c_first_cached_reply/
               build/formal-i2c-native-store-settle/
               build/formal-i2c-native-store-retention/
     env:
@@ -98,7 +105,11 @@ jobs:
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          PYTHONPATH=tools python "scripts/$PROOF_SCRIPT"
+          if [ "$PROOF_SCRIPT" = formal_i2c_native_sram.py ]; then
+            PYTHONPATH=tools python "scripts/$PROOF_SCRIPT" --current-source
+          else
+            PYTHONPATH=tools python "scripts/$PROOF_SCRIPT"
+          fi
       - name: Upload proof evidence
         if: always()
         uses: actions/upload-artifact@v7

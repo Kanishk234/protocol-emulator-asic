@@ -2906,3 +2906,19 @@ expectations. The changes affect firmware and documentation only.
 Local verification passed 55 compiler and focused model cases, plus the
 SENT pin trace and maximum-length 256-byte Modbus frame. Main's Python
 unit job exposed the same catalog-wide bound requirement in run #1461.
+
+## Combined BITSYNC and data-loss physical qualification
+
+Official GDS run 51250456803 passed its four jobs on `019c2f13`.
+The firmware-only sync at `35eb9c3c` preserved the physical inputs,
+official workflows, and replay tooling. The extracted timing audit
+51272944617 matched the official ODB, netlist and SPEF hashes. Slow
+functional setup margin was 0.582412 ns and fast hold was 0.101012 ns.
+The official artifact reported zero violations for all ten required
+acceptance metrics. Protocol replay 51272948982 passed 22 cases and
+showcase replay 51272954043 passed 28, with zero selected skips.
+
+Recorded the four receipts and updated the active manifest on the
+integration branch. Local repo-audit and its 20 qualification test
+cases passed. The hosted audit and team review are the remaining
+steps before merging. No checklist ticks changed.

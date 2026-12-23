@@ -65,7 +65,8 @@ def memory_dependency(image, receipt):
     required.update(['programs/i2c_target_eeprom_guard.trw', 'tools/tripwire_spec.py',
         'spec/tripwire.yaml', 'scripts/formal_channels.py',
         'scripts/formal_i2c_delimiter_service.py', 'scripts/formal_i2c_guard_service.py',
-        'scripts/formal_i2c_ack_hold.py', 'scripts/formal_i2c_prefix_composition.py'])
+        'scripts/formal_i2c_ack_hold.py', 'scripts/formal_i2c_prefix_composition.py',
+        'scripts/formal_task_runtime.py'])
     for package in ['tripc', 'tripsim']:
         required.update(str(p.relative_to(ROOT)) for p in (ROOT/'tools'/package).rglob('*.py'))
     if set(receipt['source_sha256']) != required:

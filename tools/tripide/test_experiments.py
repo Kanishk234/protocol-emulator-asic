@@ -90,3 +90,33 @@ def test_worker_returns_errors_and_accepts_followup_run():
     result = run_request(bad, simulate=False)
     assert "Cannot evaluate firmware expression" in result["error"]
     assert run_request(session)["passed"]
+
+
+def test_concurrent_demo_uses_fpga_firmware_and_changes_i2c_period():
+    from host.partners import build_together
+
+    session = preset("together")
+    baseline = run(session)
+    slower = run(session | {"parameter": 250})
+    assert baseline["image"] == build_together(PERIOD=130, BAUD=115200)
+    assert baseline["passed"] and slower["passed"]
+    assert baseline["checks"][0]["observed"] == {"text": "tripwire", "valid frames": True}
+
+    def span(result, name):
+        index = result["signals"].index(name)
+        edges = [time for time, signal, _ in result["edges"] if signal == index]
+        return edges[-1] - edges[0]
+
+    assert span(slower, "scl") > span(baseline, "scl")
+    assert span(slower, "uart_tx") == span(baseline, "uart_tx")
+
+
+def test_concurrent_demo_rejects_nonoverlapping_wire_activity(monkeypatch):
+    from protomodels import uart
+
+    encode = uart.encode
+    monkeypatch.setattr(uart, "encode", lambda *args: [1] * 20_000 + encode(*args))
+    result = run(preset("together"))
+    assert not result["passed"]
+    assert all(check["pass"] for check in result["checks"][:-1])
+    assert result["checks"][-1]["observed"] is False

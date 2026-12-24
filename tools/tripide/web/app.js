@@ -11,12 +11,13 @@ const symbols = element("symbols");
 const symbolQuery = element("symbol-query");
 const symbolResults = element("symbol-results");
 const peer = {
+  together: "115200 baud UART · I²C controller and reference target",
   uart: "8N1 serial source → host + echo",
   spi: "Mode 0 reference target",
   i2c: "Repeated START readback · 400 kHz nominal",
   sandbox: "Custom pin and host inputs",
 };
-const parameters = {uart: "BAUD", spi: "PERIOD", i2c: "ADDR"};
+const parameters = {uart: "BAUD", spi: "PERIOD", i2c: "ADDR", together: "PERIOD"};
 const tags = ["DATA", "CTRL", "EVENT", "ERR"];
 let trace = null;
 const clockNs = 20;
@@ -253,11 +254,14 @@ function applySession(data, draft = null) {
   } else {
     element("parameter").value = data.parameter;
     element("parameter-label").textContent = data.example === "i2c" ? "ADDR (decimal)" : parameters[data.example];
+    if (data.example === "together") element("parameter-label").textContent = "I²C period (clocks)";
     element("bytes").value = data.bytes;
+    element("bytes-label").textContent = data.example === "together" ? "UART input (hex)" : "Hex bytes";
     element("fault").checked = data.fault === true;
     element("fault").closest("label").hidden = data.example !== "uart";
   }
   element("peer").textContent = peer[data.example];
+  element("showcase-help").hidden = data.example !== "together";
   show(null);
   runInput = null;
   closeFind(false);
@@ -728,15 +732,21 @@ try {
     const button = document.createElement("button");
     button.textContent = label;
     button.dataset.key = key;
-    button.addEventListener("click", () => loadExample(key));
+    if (key === "together") button.classList.add("showcase-example");
+    button.addEventListener("click", async () => {
+      await loadExample(key);
+      if (key === "together" && activeExample === key) await execute("run");
+    });
     examples.append(button);
   }
   if (readLocal("sandbox")) element("sandbox").textContent = "Custom program";
   const last = readLocal("active");
-  const first = last === "sandbox" || Object.hasOwn(samples, last) ? last : "uart";
+  const showcase = new URLSearchParams(location.search).get("demo") === "together"
+    && Object.hasOwn(samples, "together");
+  const first = showcase ? "together" : last === "sandbox" || Object.hasOwn(samples, last) ? last : "uart";
   await loadExample(first);
   if (workspaceLoaded && !last && !readLocal("guide-seen")) guide.showModal();
-  if (workspaceLoaded && !readLocal(first) && first === "uart") await execute("run");
+  if (workspaceLoaded && (showcase || (!readLocal(first) && first === "uart"))) await execute("run");
 } catch (error) {
   reportStatus(error.message, "fail");
 }

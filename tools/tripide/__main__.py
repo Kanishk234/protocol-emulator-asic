@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from http import HTTPStatus
@@ -12,15 +13,18 @@ from urllib.parse import urlsplit
 from tripide.experiments import EXAMPLES, preset
 
 ASSETS = Path(__file__).with_name("web")
+TOOLS = Path(__file__).resolve().parents[1]
 WORKER_TIMEOUT = 40
 
 
 def run_request(session, *, simulate=True):
     payload = json.dumps({"session": session, "simulate": simulate})
+    python_path = os.pathsep.join(filter(None, (str(TOOLS), os.environ.get("PYTHONPATH"))))
     try:
         worker = subprocess.run(
             [sys.executable, "-m", "tripide.worker"], input=payload, text=True,
             stdout=subprocess.PIPE, timeout=WORKER_TIMEOUT, check=True,
+            env=os.environ | {"PYTHONPATH": python_path},
         )
     except subprocess.TimeoutExpired as exc:
         raise ValueError(f"This run exceeded the {WORKER_TIMEOUT}-second time limit.") from exc

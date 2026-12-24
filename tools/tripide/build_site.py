@@ -55,8 +55,9 @@ def build(output, runtime):
     inputs += [ROOT / "tools" / name for name in (
         "tripide/__init__.py", "tripide/experiments.py", "tripide/sandbox.py",
         "kernels/__init__.py", "kernels/spi_controller.py", "tripwire_spec.py",
+        "host/__init__.py", "host/host.py", "host/partners.py", "host/selftest.py",
     )]
-    inputs += [ROOT / "programs" / f"{row[1]}.trw" for row in EXAMPLES.values()]
+    inputs += [ROOT / "programs" / f"{name}.trw" for name in {row[1] for row in EXAMPLES.values()}]
     with ZipFile(output / "tripwire.zip", "w") as archive:
         for path in sorted(inputs):
             info = ZipInfo(path.relative_to(ROOT).as_posix())

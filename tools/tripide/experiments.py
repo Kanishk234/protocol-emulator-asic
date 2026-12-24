@@ -4,17 +4,20 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import tripc
+from host.partners import UART_LANE
 from kernels.spi_controller import push_transfer
 from protomodels import uart
+from protomodels.i2c import I2CTarget
 from protomodels.i2c_memory import MemoryController
 from protomodels.spi import SPITarget
 from tripsim import Chip
-from tripsim.isa import TAG_DATA, TAG_ERR
+from tripsim.isa import TAG_CTRL, TAG_DATA, TAG_ERR, TAG_EVENT
 from tripsim.vcd import VcdRecorder
 from tripide import sandbox
 
 PROGRAMS = Path(__file__).resolve().parents[2] / "programs"
 EXAMPLES = {
+    "together": ("UART + I²C together", "i2c_controller", "PERIOD", 130),
     "uart": ("UART multicast", "uart_bridge_capture", "BAUD", 115200),
     "spi": ("SPI controller", "spi_controller", "PERIOD", 50),
     "i2c": ("I²C memory target", "i2c_target_eeprom_guard", "ADDR", 0x50),
@@ -28,12 +31,13 @@ def preset(key):
                 "clocks": 100, "watch": "ui0 uo0 uio0 uio_oe0",
                 "stimulus": "", "expected": ""}
     _, name, parameter, default = EXAMPLES[key]
+    source = (PROGRAMS / f"{name}.trw").read_text(encoding="utf-8")
     return {
         "example": key,
-        "source": (PROGRAMS / f"{name}.trw").read_text(encoding="utf-8"),
+        "source": source + UART_LANE if key == "together" else source,
         "parameter": default,
         "parameter_name": parameter,
-        "bytes": "55 a5 3c",
+        "bytes": "54 52 49 50 57 49 52 45" if key == "together" else "55 a5 3c",
         "fault": False,
     }
 
@@ -102,12 +106,73 @@ def i2c_peer(chip, data, address, fault, trace, step, warnings):
     ]
 
 
-PEERS = {"uart": uart_peer, "spi": spi_peer, "i2c": i2c_peer}
+def concurrent_peer(chip, data, period, fault, trace, step, warnings):
+    """Drive both peers on every model clock, using the FPGA replay's first transaction."""
+    reply = [37, 74, 111]
+    target = I2CTarget(0x50, read_data=reply)
+    commands = [(0, TAG_EVENT), (0xA0, TAG_DATA), (0, TAG_DATA), (0xFF, TAG_DATA), (0x8000, TAG_EVENT),
+                (0, TAG_EVENT), (0xA0, TAG_DATA), (5, TAG_DATA), (0, TAG_EVENT), (0xA1, TAG_DATA),
+                (0, TAG_CTRL), (0, TAG_CTRL), (1, TAG_CTRL), (0x8000, TAG_EVENT)]
+    for value, tag in commands:
+        chip.host_push(value, tag)
+
+    baud = 115200
+    cpb = 50_000_000 / baud
+    incoming = uart.encode(data, cpb)
+    uart_end = len(incoming) + round(20 * cpb)
+    echo = bytearray()
+    transactions = []
+    start = None
+    chip.settle_inputs(ui=1, uio=0xFF)
+    for clock in range(max(uart_end, 155 * period)):
+        chip.ui_in = incoming[clock] if clock < len(incoming) else 1
+        _, outputs, enables = chip.outputs()
+        scl = int(target.scl and not (enables & 2 and not outputs & 2))
+        sda = int(target.sda and not (enables & 1 and not outputs & 1))
+        chip.uio_in = 0xFC | scl << 1 | sda
+        step()
+        echo.append(chip.outputs()[0] & 1)
+        log_size = len(target.log)
+        target.step(scl, sda)
+        if len(target.log) != log_size:
+            if target.log[-1] == ("START",) and start is None:
+                start = clock
+            elif target.log[-1] == ("STOP",) and start is not None:
+                transactions.append((start, clock))
+                start = None
+
+    def toggled(samples, first, last):
+        return any(samples[i - 1] != samples[i] for i in range(first + 1, min(last, len(samples))))
+
+    overlap = any(toggled(incoming, first, last) and toggled(echo, first, last)
+                  for first, last in transactions)
+
+    decoded = uart.decode(echo, cpb)
+    return [
+        ("UART reply (bit 5 flipped)",
+         {"text": "".join(chr(value ^ 0x20) for value in data), "valid frames": True},
+         {"text": "".join(chr(value) for value, _ in decoded),
+          "valid frames": all(valid for _, valid in decoded)}),
+        ("I²C write bytes received by the target", [0, 0xFF, 5], target.received),
+        ("I²C ACK bits and read bytes returned to host", [(TAG_DATA, value) for value in [0] * 6 + reply],
+         [(event["tag"], event["value"]) for event in trace]),
+        ("I²C transactions ended with STOP", 2, target.log.count(("STOP",))),
+        ("UART input and output both switched during the I²C exchange", True,
+         overlap),
+    ]
+
+
+PEERS = {"uart": uart_peer, "spi": spi_peer, "i2c": i2c_peer, "together": concurrent_peer}
 SIGNALS = {
     "uart": {"rx": lambda c: c.ui_in & 1, "echo": lambda c: c.outputs()[0] & 1},
     "spi": {"sck": lambda c: c.outputs()[0] & 1, "mosi": lambda c: c.outputs()[0] >> 1 & 1,
             "cs_n": lambda c: c.outputs()[0] >> 2 & 1, "miso": lambda c: c.ui_in & 1},
     "i2c": {"scl": lambda c: c.uio_in >> 1 & 1, "sda": lambda c: c.uio_in & 1},
+}
+SIGNALS["together"] = {
+    "uart_rx": SIGNALS["uart"]["rx"],
+    "uart_tx": SIGNALS["uart"]["echo"],
+    **SIGNALS["i2c"],
 }
 
 
@@ -126,7 +191,8 @@ def run(session, *, simulate=True):
     else:
         _, name, parameter_name, _ = EXAMPLES[key]
         parameter = session.get("parameter")
-        low, high = {"uart": (9600, 1_000_000), "spi": (10, 4096), "i2c": (8, 119)}[key]
+        low, high = {"uart": (9600, 1_000_000), "spi": (10, 4096), "i2c": (8, 119),
+                     "together": (130, 500)}[key]
         if type(parameter) is not int or not low <= parameter <= high:
             raise ValueError(f"{parameter_name} must be an integer from {low} to {high}.")
         image, report = _compile(source, f"{name}.trw", {parameter_name: parameter})

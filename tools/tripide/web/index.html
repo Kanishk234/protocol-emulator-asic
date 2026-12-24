@@ -55,10 +55,11 @@
   <aside class="panel stimulus" aria-labelledby="stimulus-label">
       <div class="bar"><h2 id="stimulus-label">Stimulus</h2><span id="peer"></span></div>
       <div class="fields" id="peer-fields">
-        <label>Hex bytes<input id="bytes" value="55 a5 3c" spellcheck="false"></label>
+        <label><span id="bytes-label">Hex bytes</span><input id="bytes" value="55 a5 3c" spellcheck="false"></label>
         <label><span id="parameter-label">BAUD</span><input id="parameter" type="number"></label>
         <label class="fault"><input id="fault" type="checkbox"> Corrupt one stop bit</label>
       </div>
+      <p id="showcase-help" hidden>UART replies with the case of each letter flipped while I²C writes bytes and reads a preset reply from a scripted target. Change the I²C period from 130 to 250, then run again to see SCL slow down.</p>
       <div id="sandbox-fields" hidden>
         <div class="fields">
           <label>Run clocks<input id="clocks" type="number" min="1" max="20000" step="1"></label>
@@ -115,7 +116,7 @@
     <h2 id="guide-title">Welcome to TRIPWIRE IDE</h2>
     <p>Write firmware for a programmable protocol chip, send it inputs, and watch what happens in the digital simulator.</p>
     <ol>
-      <li><strong>Try an example.</strong> Choose UART, SPI, or I²C and click <strong>Run</strong>. Change the input bytes and run again.</li>
+      <li><strong>Try an example.</strong> Choose <strong>UART + I²C together</strong> to run two protocols on one chip. Change the inputs and click <strong>Run</strong> again.</li>
       <li><strong>Inspect the result.</strong> Click a cycle in <strong>Pin trace</strong>, then open <strong>Checks</strong> or <strong>Host tokens</strong> for the decoded output.</li>
       <li><strong>Write your own.</strong> Choose <strong>New program</strong> or open a <code>.trw</code> file. Use <strong>Compile</strong> for build diagnostics, or add timed pin and host inputs and run it.</li>
     </ol>

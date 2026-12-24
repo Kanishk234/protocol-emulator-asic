@@ -256,3 +256,6 @@ textarea { font: var(--editor-font); }
 #guide ol { padding-inline-start: 22px; }
 #guide li + li { margin-top: 9px; }
 .guide-actions { display: flex; justify-content: flex-end; }
+
+.workspace button.showcase-example { color: var(--lavender); border-color: var(--line); }
+#showcase-help { margin: 0 15px 12px; color: var(--muted); font-size: 13px; }

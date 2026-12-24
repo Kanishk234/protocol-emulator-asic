@@ -24,8 +24,10 @@ links to exact inputs and receipts.
 - Full typical-corner timing annotation remains unverified. The available
   simulators could apply only part of the official timing file. Functional
   gate-level tests and static timing signoff passed. [SDF replay audit](../reports/PHASE5_SDF_REPLAY.md)
-- The released BITSYNC receiver has a flag/abort priority failure reproduced
-  at `STUFF_N=15`. The released UART, SPI and I²C examples use other pin modes.
-  [Directed regression and proposed fix](https://github.com/Kanishk234/protocol-emulator-asic/pull/1)
-- FPGA evidence covers builds and routed timing. Physical FPGA interoperability
-  and silicon measurements remain open. [FPGA guide](../../fpga/README.md)
+- v1.1.0 includes the correction for the BITSYNC flag and abort priority
+  issue reproduced at `STUFF_N=15`. The directed regression covers both
+  bit orders and valid frames after flag or abort handling. [Directed regression and scope](../reports/BITSYNC_FLAG_PRIORITY_CURRENT_MAIN.md) ·
+  [v1.1.0 qualification](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
+- The PYNQ-Z2 ran 146 pin replays and exercised on-FPGA protocol partners.
+  External device interoperability and silicon measurements remain open.
+  [Board results and limits](../../fpga/pynq-z2/RESULTS.md)

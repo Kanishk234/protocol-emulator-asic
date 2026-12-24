@@ -3086,3 +3086,25 @@ pin probes. Standalone UART, SPI and I²C, downloads, and session
 reimport also passed in Chromium. Linked the live showcase from the
 README and submission overview. Twelve IDE tests and the repository
 audit passed. No checklist items changed.
+
+## Submission reviewer kit
+
+Added two importable IDE sessions, terminal replay commands and
+expected results, a DHT11 firmware walkthrough tied to its post-v1.0
+adding commit, and release evidence links. Built a portable Python
+reviewer zip under build/ and replayed both sessions from a fresh
+extraction. Chromium also imported and passed both sessions on
+production Netlify. The IDE and DHT11 suites passed 13 tests.
+
+Screened 329 readable root READMEs from 340 public GitHub search
+results and inspected relevant examples including Wirelingo's judge
+replays, RelWire's evidence page, Vernier's post-hardware program
+history, and Escapement's held-out protocol work. Applied the first
+three presentation ideas without adding hardware features.
+
+Verified passing main-branch GDS, precheck, gate-level tests and viewer
+in 51475890189 and the audit at the v1.1.0 tag in 51488837956. The
+tag and GDS source match for RTL, macros, config, spec and the GDS
+workflow. Corrected the stale known-issue summary for BITSYNC using
+the v1.1.0 fix and retained the earlier qualification records.
+No checklist items changed.

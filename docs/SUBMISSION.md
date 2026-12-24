@@ -8,6 +8,7 @@ unit and the host. Loading a new program changes the protocol without
 changing the hardware.
 
 [Released source and downloads](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
+[Reviewer kit](reviewer-kit/README.md) ·
 [Browser IDE](https://tripwire-ide.netlify.app/) ·
 [Chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
 [Datasheet](info.md)
@@ -41,7 +42,7 @@ write-up are developed on `main`.
 
 | What | What was verified |
 | --- | --- |
-| ASIC qualification | The design uses 8×4 tiles and a 50 MHz clock. Tiny Tapeout GDS, precheck, gate-level tests, and viewer passed in run 51429060071. All 36 physical input hashes in its receipt match the release tag. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51429060071) · [Hash receipt](reports/phase3_host_out_official_green_51429060071.json) |
+| ASIC qualification | The design uses 8×4 tiles and a 50 MHz clock. GDS, precheck, gate-level tests, and viewer passed on the main-branch build with the same physical inputs as v1.1.0. The repository audit passed on the tag commit. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) · [Release-commit audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) |
 | Protocol verification | Top-port gate-level checks cover UART TX, SPI controller, and I²C controller. The protocol matrix gives roles, speeds, and scope for the broader tests. [Protocol matrix](guides/protocols.md) |
 | Earlier model and formal campaigns | The freeze campaign compared 100 million RTL and model clocks. Formal results cover specific scheduling, isolation, and protocol properties with stated premises and bounds. [Verification report](reports/VERIFICATION_REPORT.md) · [Limits](guides/verification.md#limits) |
 | PYNQ-Z2 at 50 MHz | The board matched 146 recorded RTL cases over about 51 million clocks. Separate on-FPGA peers exercised UART, SPI, I²C, and concurrent UART with I²C. The board used internal wiring and FPGA memory. [Results, source provenance, and replay instructions](../fpga/pynq-z2/RESULTS.md) |
@@ -56,13 +57,13 @@ against the fix, which checks that replay detects the change.
 
 ## Reproduce a check
 
-From the repository root with the [project venv](DEVELOPMENT.md#environment)
-active, run the targeted IDE test. It uses the editable firmware and
-independent software peers and checks payloads, I²C completion, and
-wire overlap.
+The [reviewer kit](reviewer-kit/README.md) includes two saved sessions
+and a walkthrough of the DHT11 target program added after v1.0. With the
+[project venv](DEVELOPMENT.md#environment) active, replay the same
+editable session used for the concurrent showcase.
 
 ```sh
-python -m pytest -q tools/tripide/test_experiments.py -k concurrent
+PYTHONPATH=tools python -m tripide --replay docs/reviewer-kit/uart-i2c.json
 ```
 
 For hardware verification, run the [top-port tests](../test/README.md)

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-runtime="local">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIPWIRE IDE</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1><span class="brand-mark" aria-hidden="true"></span>TRIPWIRE <span class="brand-ide">IDE</span></h1>
+  <div class="actions">
+    <button id="guide-button">Guide</button>
+    <button id="symbols-button" title="Go to symbol · Ctrl/Cmd+Shift+O">Go to symbol</button>
+    <button id="focus-mode" aria-pressed="false" title="Focus editor · Ctrl/Cmd+Shift+F">Focus editor</button>
+    <button id="compile" title="Compile · Ctrl/Cmd+Shift+Enter">Compile</button>
+    <button id="run" class="primary" title="Run · Ctrl/Cmd+Enter"><span aria-hidden="true">▶</span> Run</button>
+  </div>
+</header>
+<main>
+  <aside class="workspace panel" aria-label="Experiment workspace">
+    <h2>Workspace</h2>
+    <nav id="examples" aria-label="Choose a workspace">
+      <button id="sandbox" data-key="sandbox">New program</button>
+    </nav>
+    <div class="workspace-files">
+      <button id="save">Save session</button>
+      <button id="open-button">Open file</button>
+      <input id="open" type="file" accept=".trw,.json,application/json" hidden>
+    </div>
+  </aside>
+  <section class="editor panel" aria-labelledby="editor-label">
+    <div class="bar file-bar">
+      <h2 id="editor-label"><span id="filename">Firmware</span><span id="modified" hidden aria-label="Edited">●</span></h2>
+      <button id="find-button" title="Find in source · Ctrl/Cmd+F">Find</button>
+      <button id="reset">Restore example</button>
+    </div>
+    <div class="find-bar" id="find-bar" hidden>
+      <input id="find-query" type="search" aria-label="Find text in source" placeholder="Find in source">
+      <span id="find-count" role="status"></span>
+      <button id="find-prev" aria-label="Previous match">↑</button>
+      <button id="find-next" aria-label="Next match">↓</button>
+      <button id="find-close">Close</button>
+    </div>
+    <div class="code-editor">
+      <div class="gutter" aria-hidden="true"><div id="lines"></div></div>
+      <div class="code-input">
+        <div class="highlight-viewport" aria-hidden="true"><div id="highlight"></div></div>
+        <textarea id="source" aria-label="TRIPWIRE firmware source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" maxlength="48000"></textarea>
+      </div>
+    </div>
+    <button id="diagnostic" class="diagnostic" hidden></button>
+  </section>
+  <aside class="panel stimulus" aria-labelledby="stimulus-label">
+      <div class="bar"><h2 id="stimulus-label">Stimulus</h2><span id="peer"></span></div>
+      <div class="fields" id="peer-fields">
+        <label>Hex bytes<input id="bytes" value="55 a5 3c" spellcheck="false"></label>
+        <label><span id="parameter-label">BAUD</span><input id="parameter" type="number"></label>
+        <label class="fault"><input id="fault" type="checkbox"> Corrupt one stop bit</label>
+      </div>
+      <div id="sandbox-fields" hidden>
+        <div class="fields">
+          <label>Run clocks<input id="clocks" type="number" min="1" max="20000" step="1"></label>
+          <label>Watch pins<input id="watch" spellcheck="false"></label>
+        </div>
+        <label class="sandbox-input">Stimulus
+          <textarea id="stimulus" rows="4" maxlength="12000" spellcheck="false" placeholder="0 ui 0xff&#10;4 host DATA 0x55&#10;20 ui 0xfe" aria-describedby="stimulus-help"></textarea>
+        </label>
+        <p id="stimulus-help">One event per line. Use <code>clock ui byte</code>, <code>clock uio byte</code>, or <code>clock host tag value</code>. Clock 0 is before the first edge.</p>
+        <label class="sandbox-input">Expected host tokens (optional)
+          <textarea id="expected" rows="2" maxlength="12000" spellcheck="false" placeholder="DATA 0x55"></textarea>
+        </label>
+      </div>
+  </aside>
+  <section class="dock panel" aria-label="Simulation output">
+    <div class="dock-bar">
+      <div class="dock-tabs" role="tablist" aria-label="Output views">
+        <button id="trace-tab" role="tab" aria-selected="true" aria-controls="trace-panel">Pin trace</button>
+        <button id="checks-tab" role="tab" aria-selected="false" aria-controls="checks-panel" tabindex="-1">Checks</button>
+        <button id="tokens-tab" role="tab" aria-selected="false" aria-controls="tokens-panel" tabindex="-1">Host tokens</button>
+        <button id="report-tab" role="tab" aria-selected="false" aria-controls="report-panel" tabindex="-1">Build report</button>
+      </div>
+    </div>
+    <section id="trace-panel" role="tabpanel" aria-labelledby="trace-tab" tabindex="0">
+      <canvas id="waveform" aria-label="Digital waveform" aria-describedby="probe" tabindex="0"></canvas>
+      <output id="probe">Click the trace to inspect pin levels. Use ← and → to step.</output>
+      <div class="timeline">
+        <label>Window <input type="range" id="position" min="0" max="1000" value="0" disabled></label>
+        <label>Zoom <select id="zoom" disabled><option value="1">Full trace</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+        <button id="vcd" disabled>Download VCD</button>
+      </div>
+    </section>
+    <section id="checks-panel" role="tabpanel" aria-labelledby="checks-tab" tabindex="0" hidden>
+      <div id="checks"></div>
+    </section>
+    <section id="tokens-panel" role="tabpanel" aria-labelledby="tokens-tab" tabindex="0" hidden>
+      <pre id="token-list"></pre>
+    </section>
+    <section id="report-panel" role="tabpanel" aria-labelledby="report-tab" tabindex="0" hidden>
+      <div class="exports"><button id="image" disabled>Firmware JSON</button><button id="report" disabled>Download report</button></div>
+      <pre id="report-content"></pre>
+    </section>
+  </section>
+</main>
+<footer class="status-bar">
+  <span id="status" role="status" aria-live="polite">Loading examples…</span>
+  <span id="draft-status" aria-live="polite"></span>
+  <button id="save-source">Save .trw</button>
+  <span id="cursor">Ln 1, Col 1</span>
+  <span class="backend">50 MHz digital model</span>
+</footer>
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog">
+    <h2 id="guide-title">Welcome to TRIPWIRE IDE</h2>
+    <p>Write firmware for a programmable protocol chip, send it inputs, and watch what happens in the digital simulator.</p>
+    <ol>
+      <li><strong>Try an example.</strong> Choose UART, SPI, or I²C and click <strong>Run</strong>. Change the input bytes and run again.</li>
+      <li><strong>Inspect the result.</strong> Click a cycle in <strong>Pin trace</strong>, then open <strong>Checks</strong> or <strong>Host tokens</strong> for the decoded output.</li>
+      <li><strong>Write your own.</strong> Choose <strong>New program</strong> or open a <code>.trw</code> file. Use <strong>Compile</strong> for build diagnostics, or add timed pin and host inputs and run it.</li>
+    </ol>
+    <p>Drafts stay in this browser. <strong>Save session</strong> downloads the source and test settings together.</p>
+    <div class="guide-actions"><button class="primary" autofocus>Got it</button></div>
+  </form>
+</dialog>
+<dialog id="symbols" aria-labelledby="symbols-label">
+  <form method="dialog">
+    <label id="symbols-label" for="symbol-query">Go to symbol</label>
+    <button aria-label="Close symbol search">Close</button>
+  </form>
+  <input id="symbol-query" type="search" placeholder="Search names or kinds" autofocus>
+  <div id="symbol-results"></div>
+</dialog>
+</body>
+</html>

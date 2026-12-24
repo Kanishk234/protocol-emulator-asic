@@ -16,6 +16,7 @@ venv/
 
 # --- TRIPWIRE additions: local build/sim/formal output (CI keeps these as artifacts) ---
 build/
+/tripwire-ide-web.zip
 sim_build/
 logs/
 *.vcd

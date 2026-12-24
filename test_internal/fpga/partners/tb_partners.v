@@ -24,8 +24,8 @@ module tb_partners (
     wire [11:0] ar;
     // Outside wiring, as jumper wires would make it. The bus lines have pull-ups.
     reg wired = 0;
-    tranif1 w0 (pmodb[3], ar[0], wired && control[4:2] == 1);
-    tranif1 w1 (pmodb[0], ar[1], wired && control[4:2] == 1);
+    tranif1 w0 (pmodb[3], ar[0], wired && (control[4:2] == 1 || control[4:2] == 5));
+    tranif1 w1 (pmodb[0], ar[1], wired && (control[4:2] == 1 || control[4:2] == 5));
     tranif1 w2 (pmodb[2], ar[2], wired && control[4:2] == 2);
     tranif1 w3 (pmodb[0], ar[3], wired && control[4:2] == 2);
     tranif1 w4 (pmodb[5], ar[4], wired && control[4:2] == 2);
@@ -34,8 +34,8 @@ module tb_partners (
     tranif1 w7 (pmodb[1], ar[7], wired && control[4:2] == 3);
     tranif1 w8 (pmodb[7], ar[8], wired && control[4:2] == 3);
     tranif1 w9 (pmodb[0], ar[9], wired && control[4:2] == 3);
-    tranif1 w10 (pmodb[4], ar[10], wired && control[4:2] == 4);
-    tranif1 w11 (pmodb[6], ar[11], wired && control[4:2] == 4);
+    tranif1 w10 (pmodb[4], ar[10], wired && (control[4:2] == 4 || control[4:2] == 5));
+    tranif1 w11 (pmodb[6], ar[11], wired && (control[4:2] == 4 || control[4:2] == 5));
     genvar b;
     generate for (b = 0; b < 8; b = b + 1) if (b != 2) assign (weak1, weak0) pmodb[b] = 1'b1; endgenerate
     assign (weak1, weak0) pmodb[2] = 1'b0;
@@ -52,6 +52,7 @@ module tb_partners (
     tripwire_pynq_core core (
         .clk50(clk50), .clk_peer(clk_peer), .control(control), .reset_button(1'b0),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
+        .replay_active(1'b0), .replay_rst_n(1'b0), .replay_ui(8'h10), .replay_uio(8'hFF), .chip_pins(),
         .stream_active(active), .stream_cs_n(cs_n), .stream_sck(sck), .stream_mosi(mosi),
         .irq(irq), .core_running(), .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),

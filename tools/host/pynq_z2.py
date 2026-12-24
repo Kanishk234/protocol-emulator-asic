@@ -101,7 +101,7 @@ class Board(Host):
     host_stream. Any other register access pauses it for that transfer.
     """
 
-    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4}
+    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5}
     RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
 
     def __init__(self, spi_regs, gpio_regs, stream_regs):
@@ -130,7 +130,7 @@ class Board(Host):
         found = self.ident()
         if found != [0x0102, 0x7157]:
             raise RuntimeError(f"wrong chip ID over host SPI: {[hex(word) for word in found]}")
-        # host_stream reads a token only while IRQ is high: see fpga/pynq-z2/HOST_POLL_BUG.md.
+        # host_stream reads a token only while IRQ is high: see docs/BUGS.md, HOST_OUT poll.
         self.write(HM["irq_en"], [1 << HOST_IRQ_BITS["host_out"]])
 
     def connect(self, partner=None, inside=True, stretch=False, memory=False):
@@ -190,9 +190,10 @@ class Board(Host):
 
 def open_board(bitfile):
     """Program the overlay on a PYNQ-Z2 and return a Board. Run on the board itself."""
-    from pynq import MMIO, Overlay
+    from pynq import MMIO, Overlay, allocate
     from pynq.ps import Clocks
 
+    from . import replay
     from .partners import I2cController, Uart
 
     overlay = Overlay(str(bitfile))
@@ -204,4 +205,6 @@ def open_board(bitfile):
     board.uart = Uart(MMIO(UART_BASE, SPAN))
     board.spi = QuadSpi(MMIO(PEER_SPI_BASE, SPAN))
     board.i2c = I2cController(MMIO(IIC_BASE, SPAN))
+    board.player = replay.Player(board, MMIO(replay.BASE, SPAN), MMIO(replay.DMA_BASE, SPAN),
+                                 lambda size: allocate(size, dtype="u1"))
     return board

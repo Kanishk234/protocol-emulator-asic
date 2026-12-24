@@ -10,7 +10,9 @@ from time import monotonic, sleep
 
 from tripwire_spec import TAGS
 
-from .selftest import build, check, run_all as run_tests
+from tripc import compile_text
+
+from .selftest import PROGRAMS, build, check, run_all as run_tests
 
 DATA, CTRL, EVENT, ERR = (TAGS[name] for name in ("DATA", "CTRL", "EVENT", "ERR"))
 
@@ -210,11 +212,59 @@ def i2c_target(board, inside=True, fast=False):
     return f"I2C target: page writes and repeated-START reads at {400 if fast else 100} kHz, {_where(inside)}"
 
 
+# A second lane for the I2C controller: a UART that answers each byte with bit 5 flipped, which swaps the case of a
+# letter. It uses the pin units and the lane that the I2C controller leaves free, and no host tokens.
+UART_LANE = """
+param BAUD = 115200
+const BIT = 50000000 / BAUD
+pin U2: pin_a=uo0 txmode=shift nbits=10 period=BIT idle=1
+pin U3: pin_a=ui0 rxmode=shift_rx nbits=10 period=BIT idle=1
+own uo0 U2
+connect L1.I0 <- U3.rx
+connect U2.tx <- L1.O0
+
+lane L1:
+    K0 = 0x201                          # start and stop bits of the raw frame
+    K1 = 0x200
+    r1 = 0x40                           # data bit 5 in the raw frame
+    states RX CHK
+    slot: when RX, I0 is DATA do CMPM none <- I0, mask K0 val K1 -> f0 then CHK
+    slot: when CHK, f0 == 1 do XOR O0 <- I0, r1, deq then RX
+    slot: when CHK, f0 == 0 do MOV none <- I0, deq then RX
+"""
+
+
+def build_together(**params):
+    """The shipped I2C controller on lane 0 and the UART on lane 1."""
+    return compile_text((PROGRAMS / "i2c_controller.trw").read_text() + UART_LANE, params)[0]
+
+
+def together(board, inside=True, period=500, rounds=32):
+    """UART and I2C at the same time, each with its own partner. The UART bytes travel during the I2C transfers."""
+    board.connect("uart+i2c", inside, memory=True)
+    board.load(build_together(PERIOD=period))
+    sleep(0.001)                                            # the UART line was low in reset
+    board.uart.clear()
+    start, stop = (EVENT, 0), (EVENT, 0x8000)
+    for i in range(rounds):
+        text, data, page = os.urandom(16), os.urandom(8), i * 8 % 256
+        commands = [start, (DATA, 0xA0), (DATA, page), *((DATA, byte) for byte in data), stop,
+                    start, (DATA, 0xA0), (DATA, page), start, (DATA, 0xA1), *[(CTRL, 0)] * 7, (CTRL, 1), stop]
+        board.uart.send(text)
+        for tag, word in commands:
+            assert board.push(word, tag)
+        _expect("partner UART", board.uart.receive(16), [byte ^ 0x20 for byte in text])
+        check(board, "I2C controller", board.collect(21, 0.2), [(DATA, value) for value in [0] * 13 + list(data)])
+    return (f"UART at 115200 and I2C at {50000 / period:g} kHz at the same time: {rounds * 16} bytes each way and "
+            f"{rounds * 8} bytes written and read back, {_where(inside)}")
+
+
 def run_all(board, inside=True):
     """Every role against its partner. Returns True if all passed. Wiring for inside=False is in the README."""
     tests = [functools.partial(test, inside=inside) for test in (uart, spi_target, spi_controller, i2c_controller)]
     tests += [functools.partial(i2c_controller, inside=inside, stretch=True, period=130),
-              functools.partial(i2c_target, inside=inside), functools.partial(i2c_target, inside=inside, fast=True)]
+              functools.partial(i2c_target, inside=inside), functools.partial(i2c_target, inside=inside, fast=True),
+              functools.partial(together, inside=inside)]
     try:
         return run_tests(board, tests)
     finally:

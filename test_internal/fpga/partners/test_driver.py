@@ -228,6 +228,12 @@ async def driver_i2c_target(dut, fast):
 
 
 @cocotb.test()
+@cocotb.parametrize(inside=[True, False])
+async def driver_together(dut, inside):
+    await drive(dut, partners.together, inside=inside, rounds=3)
+
+
+@cocotb.test()
 async def driver_selftest(dut):
     """The no-partner checks. The pads are pulled up, so uio0 reads back what the chip drives."""
     def tests(board):

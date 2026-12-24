@@ -4,6 +4,10 @@
 [Live concurrent showcase](https://tripwire-ide.netlify.app/?demo=together) ·
 [Hardware release v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
 
+The [frozen-RTL challenge](../reports/FROZEN_RTL_CHALLENGE.md) adds two
+programs after v1.1.0, for PDM microphone capture and BiSS-C position
+readout, and tests them against the release's Verilog sources.
+
 ## Replay an editable session
 
 Download a session and choose **Open file** in [TRIPWIRE IDE](https://tripwire-ide.netlify.app/).

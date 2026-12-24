@@ -3108,3 +3108,15 @@ tag and GDS source match for RTL, macros, config, spec and the GDS
 workflow. Corrected the stale known-issue summary for BITSYNC using
 the v1.1.0 fix and retained the earlier qualification records.
 No checklist items changed.
+
+## Two interfaces on frozen v1.1.0 RTL
+
+Defined and met the firmware-only challenge for PDM microphone
+capture at 1.25 and 2.5 MHz and fixed-latency BiSS-C encoder readout
+at 250 and 500 kHz. The pad and host-SPI checks passed four cases
+each on Icarus 12.0 and OSS CAD Suite Verilator 5.049. The BiSS-C
+checks include corrupted CRC and STOP followed by a valid read.
+The compiler and routine-service suite passed 86 tests. Verified
+that RTL, macros, physical config, spec and generated encodings
+match v1.1.0. The frozen-RTL report identifies the fixture inputs
+and limits. No checklist items changed.

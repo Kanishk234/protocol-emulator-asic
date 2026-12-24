@@ -7,7 +7,10 @@ work alongside SRAM routines. The [quickstart](RECIPES.md#uart)
 compiles and checks the UART example. The [protocol recipes](RECIPES.md)
 give runnable SPI and I²C checks, plus a quick run for MIDI, DMX and NEC infrared.
 
-The catalog describes firmware roles, resources and model checks. Use the
+The catalog describes firmware roles, resources and model checks. The
+[frozen-RTL challenge](../docs/reports/FROZEN_RTL_CHALLENGE.md) covers two
+programs added after v1.1.0.
+Use the
 [protocol matrix](../docs/guides/protocols.md) for RTL and routed-netlist
 results and the tested conditions. For syntax and loading instructions, see
 the [toolchain guide](../docs/guides/toolchain.md).
@@ -58,6 +61,13 @@ workload's queue/entry invariants or characterize pads.
 - In Python, `kernels.load_program(chip, "uart", BAUD=...)` compiles and loads a program into a `tripsim` chip.
 
 **How we know the compiler is right:** `tools/tripc/tests/test_tripc.py` checks that each compiled image is bit-identical to the original hand-assembled kernel (`tools/kernels/*.py`, kept only as a reference), and the protocol tests in `tools/kernels/tests/` run on the compiled programs.
+
+## Added on the frozen v1.1.0 RTL
+
+| Program | Demonstrated role |
+| --- | --- |
+| [PDM microphone capture](pdm_mic_capture.trw) | Single-channel, 64-clock raw capture at 1.25 and 2.5 MHz. Four words wait for the host after the burst. |
+| [BiSS-C encoder reader](biss_c_encoder_read.trw) | 18-bit point-to-point position frames at 250 and 500 kHz with fixed ACK latency, status bits, and firmware CRC-6 validation. |
 
 ## Additional firmware profiles
 

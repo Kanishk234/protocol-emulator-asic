@@ -57,6 +57,11 @@ against the fix, which checks that replay detects the change.
 
 ## Reproduce a check
 
+The [frozen-RTL challenge](reports/FROZEN_RTL_CHALLENGE.md) adds PDM
+microphone capture and a BiSS-C position reader using firmware on the
+v1.1.0 design. The test loads both programs over host SPI and checks
+their wire behavior and host replies.
+
 The [reviewer kit](reviewer-kit/README.md) includes two saved sessions
 and a walkthrough of the DHT11 target program added after v1.0. With the
 [project venv](DEVELOPMENT.md#environment) active, replay the same

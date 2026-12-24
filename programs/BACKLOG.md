@@ -69,11 +69,11 @@ The programs here have a clear mapping to a pin unit, lane, or SRAM primitive. E
 | --- | --- | --- |
 | 53 | I²C-to-UART event bridge | Can replies and the host copy coexist within lane and pin-unit budgets? |
 | 54 | UART-to-APA102C autonomous bridge | Can both personalities share the existing ports and still handle packet boundaries? |
-| 55 | BiSS-C single-axis reader | Can the controller satisfy turnaround and capture length at a declared clock rate? |
+| 55 | [BiSS-C single-axis reader](biss_c_encoder_read.trw) | Fixed-latency 18-bit position profile with framing and CRC checks. |
 | 56 | [SSI encoder reader](ssi13_reader.trw) | Model-tested 13-bit position words and idle delay. Larger per-device formats remain candidates. |
 | 57 | S/PDIF test transmitter | Can output timing, biphase marks and parity fit a useful sample rate? |
 | 58 | [Left-justified stereo audio](audio_left_justified_tx.trw) | Checks left/right polarity and first-clock MSB alignment at 48 kHz, 16 bits per channel. |
-| 59 | PDM bitstream source | Can a bounded repeating stream maintain service at a useful clock? |
+| 59 | PDM bitstream source | Transmit remains open. [Single-channel microphone capture](pdm_mic_capture.trw) covers the receive role. |
 | 60 | RS-485 multidrop frame demo | Can the digital direction-enable schedule be checked before trying a transceiver? |
 | 61 | RDM responder subset | Can DMX timing, direction reversal and the reply fit the available resources? |
 | 62 | CAN higher-layer request and reply | Can the released CAN program share its occupied lanes with a small in-chip response? |

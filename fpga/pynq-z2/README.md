@@ -1,5 +1,7 @@
 # PYNQ-Z2 build
 
+Test results: [RESULTS.md](RESULTS.md). Test list: [TEST_PLAN.md](TEST_PLAN.md).
+
 One bitstream holds the full TRIPWIRE design. The board's ARM processor
 loads firmware into it over the chip's real host SPI port, so changing
 protocol means loading new firmware, not a new bitstream.
@@ -26,6 +28,8 @@ to `build/pynq-z2-vivado-*/`.
 | AXI UART Lite | `0x42C00000` | Test partner, 115200 baud |
 | AXI Quad SPI | `0x41E10000` | Test partner, SPI controller at 186 kHz |
 | AXI IIC | `0x41600000` | Test partner, I²C controller at 100 or 400 kHz |
+| `replay` | `0x43C10000` | Test player: plays a recorded simulation and compares all outputs on every clock |
+| AXI DMA | `0x40400000` | Feeds the test player from memory |
 
 `peer_devices.v` adds an I²C memory at address `0x50` and an SPI device
 for the chip to control.
@@ -64,7 +68,7 @@ Leave the Raspberry Pi header empty because it shares these pins.
 ## Run it from Jupyter
 
 ```sh
-python scripts/package_pynq_z2.py build/pynq-z2-vivado-XXXX
+python scripts/package_pynq_z2.py build/pynq-z2-vivado-XXXX --replays fpga/pynq-z2/recordings
 ```
 
 Upload the resulting `tripwire_pynq.zip` to Jupyter, unzip it on the board
@@ -80,6 +84,9 @@ wiring. These are self-checks, not tests against separate devices:
 
 It then runs the chip against the separate partners, connected inside
 the FPGA.
+
+`tripwire_demo.ipynb` switches protocols live, runs UART and I²C at the same
+time, plots the signals and plays every recording.
 
 ## Partners through real pins
 

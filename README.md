@@ -7,6 +7,7 @@ Competition using Tiny Tapeout's IHP CMOS5L flow.
 
 [Download v1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) ·
 [View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
+[Try TRIPWIRE IDE](https://tripwire-ide.netlify.app/) ·
 [Read the datasheet](docs/info.md)
 
 ![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
@@ -31,6 +32,10 @@ The [architecture walkthrough](docs/guides/architecture.md) explains
 where timing, pin direction and buffering come from.
 
 ## Try it
+
+Run UART, SPI, or I²C in the browser. You can edit the firmware, change
+the inputs, and inspect the pin trace. [Open TRIPWIRE IDE](https://tripwire-ide.netlify.app/) ·
+[IDE guide](tools/tripide/README.md)
 
 Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
 run this from the repository root with the project venv active.

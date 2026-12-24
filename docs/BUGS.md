@@ -1206,3 +1206,27 @@ in a scratch build. A separate status-then-data sweep on unmodified
 RTL also passed at the three rates. Use serialized two-transaction
 reads for a blocking HOST_OUT subscriber. A permanent regression and
 hardware requalification are pending.
+
+## TRIPWIRE IDE
+
+### Sandbox trace lagged one sample when an open-drain pad was released
+
+The trace combined the new output enable with the input level resolved
+before the clock edge. A sandbox program that drives and then releases
+`uio0` now checks that the pad level rises in the same sample that
+`uio_oe0` falls. The IDE resolves the pad again after stepping, before
+recording that sample.
+
+### A stalled I²C experiment lost its waveform
+
+The cycle limit raised an error before publishing the recorded trace.
+The IDE now reports the timeout as a failed run with the partial trace
+and checks attached. A regression cuts the clock budget short and
+verifies the failure and VCD export.
+
+### Invalid firmware arithmetic interrupted an IDE request
+
+A divide by zero escaped the compiler's normal diagnostics. The IDE
+returns a readable error, and compilation and simulation now run in a
+separate time-limited process. The worker regression submits an invalid
+constant and then runs a valid program successfully.

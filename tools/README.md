@@ -17,3 +17,6 @@ Both start from the same firmware source.
 The [toolchain guide](../docs/guides/toolchain.md) shows compiler and host
 commands. The [firmware recipes](../programs/RECIPES.md) show what to
 expect from a UART, SPI or I²C simulation.
+
+Use the [TRIPWIRE IDE](tripide/README.md) to edit firmware and inspect
+UART, SPI, and I²C model traces in a browser on your machine.

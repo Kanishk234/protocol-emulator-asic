@@ -2964,3 +2964,104 @@ Extracted timing, the 22 protocol cases and the 28 showcase cases
 passed for the same netlist. The new manifest binds all four receipts
 and passes the local repository audit and all 20 qualification tests.
 FPGA retesting remains open before tagging a release.
+
+## TRIPWIRE IDE first local release
+
+Added a local browser editor using tripc and tripsim. UART multicast
+and its bad-stop-bit control, SPI controller, and guarded I²C readback
+share saved session files with the CLI. The IDE displays pin traces,
+expected and observed values, host tokens, and compiler diagnostics,
+and exports images and VCDs. The five focused tests and the local HTTP
+and CLI smoke checks passed. No phase checklist items changed.
+
+## TRIPWIRE IDE editor refinement
+
+Added assembly syntax colors, line numbers, a current-line marker,
+clickable compiler diagnostics, keyboard shortcuts, and an experiment
+sidebar with a responsive editor layout. Five IDE tests passed. A
+Chromium smoke check passed for syntax colors, diagnostics, keyboard
+shortcuts, UART bad-stop behavior, example switching, and mobile width.
+No phase checklist items changed.
+
+## TRIPWIRE IDE custom firmware sandbox
+
+Added a blank workspace and .trw import/export. The sandbox uses the
+real compiler and digital model with timed pad inputs, tagged host
+inputs, selected probes, and optional host-output checks. Six IDE
+tests and Chromium checks for editing, running, and importing custom
+firmware passed. No phase checklist items changed.
+
+## TRIPWIRE IDE workspace layout
+
+Expanded the source pane and placed trace, checks, tokens, and build
+report in a keyboard-accessible output dock. Added editor focus mode
+and a status bar. Chromium exercised dock navigation, focus mode,
+custom firmware runs and imports, and the narrow layout. The six IDE
+tests and the repository audit passed. No checklist items changed.
+
+## TRIPWIRE IDE navigation and trace inspection
+
+Reviewed Wirelingo Studio, Zed, VS Code, and Wokwi. Added a searchable
+declaration picker and a trace cursor with cycle stepping and sampled
+pin levels. Chromium exercised both features along with custom
+firmware and the existing editor workflows. The six IDE tests and
+repository audit passed. No phase checklist items changed.
+
+## TRIPWIRE IDE review pass
+
+Added local draft recovery per workspace, confirmation before replacing
+a saved draft, literal source search, and an indication when simulator
+output is stale. Chromium checked recovery after switching and reloading,
+source search, custom program import, a failed assertion, and narrow
+layout. Six IDE tests and the repository audit passed. No phase
+checklist items changed.
+
+## TRIPWIRE IDE visual polish
+
+Added a chip mark, a violet and mint palette, clearer selected controls,
+and tinted waveform tracks. Reviewed the desktop screenshot and ran the
+Chromium editor and narrow-layout checks. Six IDE tests and the repository
+audit passed. No phase checklist items changed.
+
+## TRIPWIRE IDE final usability review
+
+Added the welcome guide and a Guide button. Fixed open-drain release
+sampling, retained traces from peer timeouts, and added bounded request
+workers and clearer import errors. Chromium passed the first-visit guide
+on a narrow screen, all three built-in experiments, the custom sandbox,
+draft recovery, source navigation, and artifact downloads. The exported
+I²C session passed both browser import and CLI replay. No phase
+checklist items changed.
+All 436 IDE, compiler, and digital model tests passed with sigrok
+available. The two UART decode tests needed the documented host
+libusb access. The repository audit passed.
+
+## TRIPWIRE IDE public-site build
+
+Packaged the existing compiler, model, and examples for a static
+browser worker with pinned Pyodide assets and license notices.
+Chromium passed the UART, SPI and I²C examples, custom firmware,
+draft recovery, and exports from a static server at a subdirectory
+URL. A deployment zip and README launch copy are ready. Publication
+is pending hosting authentication. Wrangler reported its saved
+Cloudflare token had expired. No checklist items changed.
+
+Copied the verified IDE deployment zip to the repository root for
+local download. The generated archive is Git-ignored. Publication
+still needs an authenticated upload. No checklist items changed.
+
+Verified the public Worker deployment at
+`https://autumn-mountain-9b9c.nflpredict.workers.dev/`. Chromium
+passed all three built-in experiments, downloads, and session
+reimport. The README link still points to the IDE guide pending the
+chosen public hostname. No checklist items changed.
+
+Verified the public production IDE at
+`https://tripwire-ide.netlify.app/`. Chromium passed all three examples,
+the narrow-screen guide, source and report downloads, and saved-session
+reimport. The project and IDE READMEs now link to Netlify. No checklist
+items changed.
+
+Rechecked the IDE before publishing its source. Nine IDE tests, both
+JavaScript syntax checks, the repository audit, and diff whitespace
+checks passed. The IDE changes contain no hardening inputs.

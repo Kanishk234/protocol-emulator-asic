@@ -1,0 +1,22 @@
+--- a/src/trw_host.v
++++ b/src/trw_host.v
+@@ -216,15 +216,17 @@
+     // Read right after host_status in the same burst, it is taken only if that status showed the token
+     // (a token arriving between the two loads would otherwise be taken but ignored, BUGS #48).
+     reg out_pend, st_seen, st_av;
++    reg hout_avail_q;                          // hout_avail in the clock trw_spi loaded rd_data
++    always @(posedge clk) hout_avail_q <= rst_n && hout_avail;
+     always @(posedge clk) begin
+         if (!rst_n || csn) begin
+             out_pend <= 1'b0;
+             st_seen  <= 1'b0;
+             st_av    <= 1'b0;
+         end else if (rd_ack) begin
+-            out_pend <= (ra == `TRW_HA_HOST_OUT) && hout_avail && (!st_seen || st_av);
++            out_pend <= (ra == `TRW_HA_HOST_OUT) && hout_avail_q && (!st_seen || st_av);
+             st_seen  <= (ra == `TRW_HA_HOST_STATUS);
+-            st_av    <= hout_avail;
++            st_av    <= hout_avail_q;
+         end
+     end
+     assign hout_take = rd_done && out_pend;

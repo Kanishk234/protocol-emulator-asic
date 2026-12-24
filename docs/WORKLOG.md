@@ -2929,3 +2929,38 @@ Added the Phase 7A PYNQ-Z2 test plan for a fresh clone. It describes
 board adaptation, SPI host bring-up, UART/SPI/I²C interoperability,
 and stretch demonstrations for multicast, recovery and pulse timing.
 No board runs or checklist ticks were added.
+
+## FPGA host-poll bug review
+
+Reproduced the reported HOST_OUT race on the shared ASIC host and SPI
+RTL. Confirmed the source matches v1.0 and the combined build. The
+scratch alignment patch and separate two-transaction workaround passed
+the arrival sweeps. Recorded the defect and left the release RTL and
+checklist as they were.
+
+## HOST_OUT read alignment candidate
+
+Added a permanent host SPI regression covering token arrivals around
+the read snapshot in burst and direct reads. The old RTL failed on
+the burst when status said empty but the host took the token. The
+aligned availability sample passed all nine Icarus host tests.
+The existing qualification manifest still identifies the release RTL.
+Fresh physical evidence and a PYNQ-Z2 rerun are pending.
+
+## HOST_OUT physical qualification follow-up
+
+GDS 51429060071 passed GDS, precheck, gate-level tests and viewer
+on `900aa40a`. Verified the original final metrics against the
+artifact, with zero violations in all ten required acceptance
+metrics and 0.108252 ns fast-corner hold slack. Confirmed the
+submitted netlist and SPEF hashes match the official final artifacts.
+
+Dispatched extracted timing 51461981663, protocol replay 51461985884
+and showcase replay 51461990642. Their receipts are needed before
+rebinding the manifest and rerunning the repository audit. No
+checklist items changed.
+
+Extracted timing, the 22 protocol cases and the 28 showcase cases
+passed for the same netlist. The new manifest binds all four receipts
+and passes the local repository audit and all 20 qualification tests.
+FPGA retesting remains open before tagging a release.

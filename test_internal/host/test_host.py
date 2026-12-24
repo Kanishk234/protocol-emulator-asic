@@ -343,3 +343,37 @@ async def test_client_host_in_bounded_retry(dut):
     assert len(h.events("hout_take")) == 1
     assert len(writes) == len(h.events("hin_load")) == 2
     assert int(dut.hin_q.value) == (1 << 16 | 0x2222)
+
+
+@cocotb.test()
+async def test_host_out_arrival_at_spi_snapshot(dut):
+    """Only consume a token that was present in the SPI word snapshot."""
+    h = await Host.start(dut)
+    payload = 0xC53A
+    for burst in (True, False):
+        addr = HM["host_status"] if burst else HM["host_out"]
+        for phase in range(62 * H, 67 * H):
+            dut.hout_avail.value = 0
+            dut.hout_head.value = 0
+            before = len(h.events("hout_take"))
+
+            async def arrive(delay):
+                await FallingEdge(dut.csn_pad)
+                await ClockCycles(dut.clk, delay, rising=False)
+                dut.hout_head.value = (3 << 16) | payload
+                dut.hout_avail.value = 1
+
+            arrival = cocotb.start_soon(arrive(phase))
+            words = await h.read(addr, 2 if burst else 1)
+            await arrival
+            seen = bool(words[0] & 0x8000) if burst else words[0] == payload
+            context = f"burst={burst}, arrival={phase}, words={words}"
+            assert len(h.events("hout_take")) - before == int(seen), context
+            if seen:
+                assert words[-1] == payload, context
+                if burst:
+                    assert words[0] & 3 == 3, context
+            else:
+                status, data = await h.read(HM["host_status"], 2)
+                assert status & 0x8000 and status & 3 == 3 and data == payload, context
+                assert len(h.events("hout_take")) == before + 1, context

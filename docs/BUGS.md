@@ -1191,3 +1191,18 @@ countdown loops or forward-only branches. Modbus reply export keeps its
 received-length termination inside a 256-iteration limit, and COBS
 encoding uses bounded passes over the 32-byte buffer. The existing CI
 requirement still checks every default program for a static bound.
+
+### HOST_OUT poll can consume a token that SPI did not report
+
+A PYNQ-Z2 report identified a one-clock gap between the SPI read-data
+snapshot and the host's availability sample. On the same RTL in main
+and v1.0, an arrival in that gap can be consumed even when a burst
+reported empty or a blind read shifted stale data. Icarus reproduced
+one loss per sweep for both reads at SCK divisors 8, 16 and 32. The
+board capture did not identify the precise cycle of its missing bytes.
+
+The proposed aligned availability sample eliminated all six failures
+in a scratch build. A separate status-then-data sweep on unmodified
+RTL also passed at the three rates. Use serialized two-transaction
+reads for a blocking HOST_OUT subscriber. A permanent regression and
+hardware requalification are pending.

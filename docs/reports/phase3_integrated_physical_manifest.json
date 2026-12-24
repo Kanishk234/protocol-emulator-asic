@@ -25,7 +25,7 @@
     "src/trw_chip.v": "414cac315616c595a4be38bb394db29b114bfaa1c15e49bb2dc8afd360be04f4",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
-    "src/trw_host.v": "261074b56d70fb073ff4e3d9f289eeae7dde8c0e4f2190c4d17d37c8653f84eb",
+    "src/trw_host.v": "0de35fe088805afdd0d69705301bdb474c77fdcc646651c8a4955274c0c567d8",
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
     "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
     "src/trw_pin_cfg.v": "f2b032ce1d4a925960be36f70328dce424a8fb5565ff2954e90a470c34522507",
@@ -70,28 +70,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "019c2f136d19103f2645003f6a888aa85ac8c563",
-  "qualification_source_official_run": 51250456803,
-  "showcase_replay_run": 51272954043,
+  "source_revision": "900aa40a4713ff56fa6e3bf7907ffa818d706b71",
+  "qualification_source_official_run": 51429060071,
+  "showcase_replay_run": 51461990642,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "Combined PR #4 inputs are bound to official GDS 51250456803, read-only extracted timing 51272944617, protocol replay 51272948982, and showcase replay 51272954043.",
+  "qualification_note": "HOST_OUT fix PR #15 inputs are bound to official GDS 51429060071, read-only extracted timing 51461981663, protocol replay 51461985884, and showcase replay 51461990642.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_combined_official_green_51250456803.json",
-      "sha256": "dba52dc4b8869439976c7676ace504318c2465dfaccc86462d3d05c52842237d"
+      "path": "docs/reports/phase3_host_out_official_green_51429060071.json",
+      "sha256": "aacb63c2577059bcd81c0009fd659128b2e503289bb377f9b46bacae0ad584df"
     },
     "timing": {
-      "path": "docs/reports/phase4_combined_functional_timing_51272944617.json",
-      "sha256": "93e346dfa8d7db36b4323a9fa0be13abd7ecc0c4fbedf6dfbc30704a343c641d"
+      "path": "docs/reports/phase4_host_out_functional_timing_51461981663.json",
+      "sha256": "79a265ae1cff55ffbc698700d62d76fabfdb2f2322ab022c8778b5cb66deca11"
     },
     "protocols": {
-      "path": "docs/reports/phase3_combined_protocol_replay_51272948982.json",
-      "sha256": "d12926c127acc5601700efea52765f4018676574d46864edb5c01c10cc249179"
+      "path": "docs/reports/phase3_host_out_protocol_replay_51461985884.json",
+      "sha256": "571edbdaa67a7b0b681a8affd847af4e061a4820f7077779367f802245c86a4d"
     },
     "showcases": {
-      "path": "docs/reports/phase3_combined_showcase_replay_51272954043.json",
-      "sha256": "d432cd64733a5f9c927c694b07cd73eb5b0a2a46ba683c6969ff6deed5a3dda4"
+      "path": "docs/reports/phase3_host_out_showcase_replay_51461990642.json",
+      "sha256": "09121c0cc427aa55897adbd5d9ae246008138cce11a4d70aa654e20845a92ff7"
     }
   },
-  "full_protocol_replay_run": 51272948982
+  "full_protocol_replay_run": 51461985884
 }

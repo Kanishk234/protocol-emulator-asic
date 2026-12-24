@@ -5,7 +5,8 @@ to the host. Load another and the same chip answers I²C reads from
 its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
 Competition using Tiny Tapeout's IHP CMOS5L flow.
 
-[Download v1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) ·
+[Download v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
+[Submission overview](docs/SUBMISSION.md) ·
 [View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
 [Try TRIPWIRE IDE](https://tripwire-ide.netlify.app/) ·
 [Read the datasheet](docs/info.md)
@@ -33,8 +34,9 @@ where timing, pin direction and buffering come from.
 
 ## Try it
 
-Run UART, SPI, or I²C in the browser. You can edit the firmware, change
-the inputs, and inspect the pin trace. [Open TRIPWIRE IDE](https://tripwire-ide.netlify.app/) ·
+Run UART and I²C at the same time in the browser, or try the individual
+UART, SPI, and I²C examples. You can edit the firmware, change the inputs,
+and inspect the pin trace. [Run the concurrent demo](https://tripwire-ide.netlify.app/?demo=together) ·
 [IDE guide](tools/tripide/README.md)
 
 Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
@@ -57,12 +59,12 @@ next, or see the [full regression instructions](docs/DEVELOPMENT.md#choose-the-r
 
 | Evidence | Result |
 | --- | --- |
-| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles, with 44,157 standard cells and 57.73% reported utilization. Official hardening, precheck, gate-level tests and viewer passed. [Release qualification](docs/reports/PHASE6_RELEASE_CANDIDATE.md) |
+| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles. Official hardening, precheck, gate-level tests and viewer passed on the physical inputs used by v1.1.0. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51429060071) · [Receipt](docs/reports/phase3_host_out_official_green_51429060071.json) |
 | Protocol behavior | UART TX, SPI controller and I²C controller passed the official top-port gate-level tests. The [protocol matrix](docs/guides/protocols.md) lists the broader scenarios with their exact scope. |
-| Model agreement | 100 million lockstep clocks with zero differences in the recorded campaign. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
-| FPGA build | Vivado generated the full-design Basys 3 bitstream and met the 50 MHz timing constraint. [Build receipt](docs/reports/PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
+| Model agreement | The earlier freeze campaign compared 100 million model and RTL clocks with zero differences. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
+| FPGA board | The 50 MHz PYNQ-Z2 run matched 146 recorded RTL cases and exercised concurrent UART and I²C with on-FPGA partners. [Board results and limits](fpga/pynq-z2/RESULTS.md) |
 
-Board interoperability and silicon measurements remain open. Full
+External-device interoperability and silicon measurements remain open. Full
 SDF replay remains unverified, and a BITSYNC edge case affects the
 maximum stuffing count. [Verification limits](docs/guides/verification.md#limits)
 

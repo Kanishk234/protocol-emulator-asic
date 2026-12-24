@@ -23,6 +23,12 @@ default port is busy. **Guide** opens a short introduction inside the IDE.
 - **I²C memory target** writes the bytes to the guarded target and
   reads them back after a repeated START. Change the data or the
   seven-bit address and check the returned bytes and ACKs.
+- **UART + I²C together** runs the firmware shared with the
+  [FPGA demonstration](../../fpga/pynq-z2/RESULTS.md). The UART
+  replies with the case of each letter flipped while the I²C
+  controller writes and reads a separate bus. Change **I²C period**
+  from 130 to 250 and run again to slow SCL. Open `?demo=together`
+  on a current IDE deployment to select and run this workspace.
 
 Keep the example's pad mapping and parameter name when editing its
 source. The selected experiment drives those pins and tests that
@@ -127,7 +133,8 @@ serves the chip layout viewer. [Cloudflare Direct Upload](https://developers.clo
 
 Open the host's production URL in a private browser window and run
 UART multicast. Confirm **All checks passed** and verify that the VCD
-downloads. Then point the project README's IDE link at the confirmed
+downloads. Open `?demo=together` and check the overlap verdict. Then
+point the project README's IDE link at the confirmed
 URL and add a link to the competition submission. Suggested copy:
 
 > Try TRIPWIRE IDE in your browser. Run UART, SPI, and I²C examples, or

@@ -3065,3 +3065,24 @@ items changed.
 Rechecked the IDE before publishing its source. Nine IDE tests, both
 JavaScript syntax checks, the repository audit, and diff whitespace
 checks passed. The IDE changes contain no hardening inputs.
+
+## Concurrent IDE showcase and submission overview
+
+Added a combined UART and I²C example built from the same firmware as
+the PYNQ replay. The checks cover both payloads, I²C STOPs, and UART
+activity inside one I²C transaction. A negative control delays UART to
+confirm the overlap check fails. Twelve IDE tests passed. Chromium
+passed the showcase, period change, and trace inspection in both
+native and static builds. The root deployment zip is updated for the
+next Netlify upload.
+
+Added a submission overview and refreshed the README for v1.1.0.
+Verified the public tag and GDS run 51429060071 and matched all 36
+recorded physical input hashes to the release tag. No phase checklist,
+RTL, or physical inputs changed.
+
+Verified the live Netlify showcase, including the period change and
+pin probes. Standalone UART, SPI and I²C, downloads, and session
+reimport also passed in Chromium. Linked the live showcase from the
+README and submission overview. Twelve IDE tests and the repository
+audit passed. No checklist items changed.

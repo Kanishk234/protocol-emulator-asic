@@ -1230,3 +1230,10 @@ A divide by zero escaped the compiler's normal diagnostics. The IDE
 returns a readable error, and compilation and simulation now run in a
 separate time-limited process. The worker regression submits an invalid
 constant and then runs a valid program successfully.
+
+### The IDE worker depended on the caller's PYTHONPATH
+
+Running IDE tests with pytest's configured import path still left the
+worker without `tripide` on its Python search path. The launcher now
+passes the checkout's tools directory explicitly. The existing worker
+regression passes under plain `python -m pytest`.

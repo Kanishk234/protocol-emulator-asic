@@ -1,0 +1,9 @@
+# Copy the level of ui0 to uo0: the shortest path from a pin to a pin.
+program react
+pin U0: pin_a=ui0 ev_edge=both
+pin U1: pin_a=uo0 txmode=level idle=0
+own uo0 U1
+connect L0.I0 <- U0.rx
+connect U1.tx <- L0.O0
+lane L0:
+    slot urgent: when I0 is EVENT   do SHR O0 <- I0, 15, deq

@@ -18,6 +18,11 @@ module tripwire_pynq_core (
     input  wire        stream_cs_n,
     input  wire        stream_sck,
     input  wire        stream_mosi,
+    input  wire        replay_active,    // the test player in replay.v takes over every chip input
+    input  wire        replay_rst_n,
+    input  wire [7:0]  replay_ui,
+    input  wire [7:0]  replay_uio,
+    output wire [23:0] chip_pins,
     output wire        irq,
     output wire        core_running,
     input  wire        uart_txd,         // partner UART
@@ -36,8 +41,10 @@ module tripwire_pynq_core (
     output wire [3:0]  led
 );
     wire internal = control[1] && control[4:2] != 3'd0;
-    wire use_uart = control[4:2] == 3'd1, use_controller = control[4:2] == 3'd2;
-    wire use_device = control[4:2] == 3'd3, use_i2c = control[4:2] == 3'd4;
+    // 5 connects the UART and the I2C bus together. They share no pin.
+    wire use_both = control[4:2] == 3'd5;
+    wire use_uart = control[4:2] == 3'd1 || use_both, use_controller = control[4:2] == 3'd2;
+    wire use_device = control[4:2] == 3'd3, use_i2c = control[4:2] == 3'd4 || use_both;
 
     wire reset_request = reset_button || !control[0];
     (* ASYNC_REG = "TRUE" *) reg [1:0] reset_sync = 2'b00;
@@ -133,10 +140,11 @@ module tripwire_pynq_core (
     wire [7:0] uio_in = {uio_out[7:2] | ~uio_oe[7:2], uio1, uio0};
 
     tt_um_tripwire u_tripwire (
-        .ui_in(ui_in), .uo_out(uo_out), .uio_in(uio_in),
+        .ui_in(replay_active ? replay_ui : ui_in), .uo_out(uo_out), .uio_in(replay_active ? replay_uio : uio_in),
         .uio_out(uio_out), .uio_oe(uio_oe),
-        .ena(1'b1), .clk(clk50), .rst_n(core_rst_n)
+        .ena(1'b1), .clk(clk50), .rst_n(replay_active ? replay_rst_n : core_rst_n)
     );
+    assign chip_pins = {uio_oe, uio_out, uo_out};
     assign spi_miso = uo_out[3];
     assign irq = uo_out[6];
     assign core_running = core_rst_n;

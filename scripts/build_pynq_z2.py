@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the PYNQ-Z2 overlay (.bit and .hwh) and check its routed internal clock timing."""
+import argparse
 import hashlib
 from pathlib import Path
 import shutil
@@ -9,7 +10,7 @@ import tempfile
 from build_basys3 import CMD_EXE, WINDOWS_DRIVE, windows_argument, windows_vivado
 from check_basys3_synthesis import ROOT, project_sources
 
-BOARD = ('host_stream.v', 'peer_devices.v', 'tripwire_pynq_core.v', 'tripwire_pynq_z2.v', 'tripwire_pynq_z2.xdc',
+BOARD = ('host_stream.v', 'peer_devices.v', 'replay.v', 'tripwire_pynq_core.v', 'tripwire_pynq_z2.v', 'tripwire_pynq_z2.xdc',
          'build.tcl')
 RESULTS = ('*.bit', '*.hwh', '*.rpt', '*.dcp')
 
@@ -21,6 +22,9 @@ def windows_temp():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--patch', type=Path, help='apply this diff to the staged copy, for testing a proposed fix')
+    patch = parser.parse_args().patch
     vivado = shutil.which('vivado')
     batch = windows_vivado() if vivado is None else None
     if vivado is None and batch is None:
@@ -36,6 +40,8 @@ def main():
     for name in [*sources, *headers, *board]:
         (stage / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, stage / name)
+    if patch:
+        subprocess.run(['patch', '-p1', '--no-backup-if-mismatch', '-i', str(patch.resolve())], cwd=stage, check=True)
     run = stage / 'r'
     run.mkdir()
 
@@ -63,6 +69,8 @@ def main():
     lines = [f'commit {commit}{" (uncommitted changes)" if dirty else ""}']
     lines += [f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}'
               for path in (out / 'tripwire_pynq_z2.bit', out / 'tripwire_pynq_z2.hwh')]
+    if patch:
+        lines.insert(1, f'with {patch.name} {hashlib.sha256(patch.read_bytes()).hexdigest()}')
     (out / 'manifest.txt').write_text('\n'.join(lines) + '\n')
     print('\n'.join(lines))
     shutil.rmtree(stage)

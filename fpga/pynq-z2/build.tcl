@@ -7,12 +7,12 @@ add_files -fileset constrs_1 -norecurse [file join $root fpga pynq-z2 tripwire_p
 set_property include_dirs [list [file join $root src]] [current_fileset]
 set_property verilog_define {TRW_SLOTS_FLOPS TRW_PIN_CFG_FLOPS} [current_fileset]
 
-# PYNQ Linux has already initialized the PS DDR and MIO. This design uses only GP0 and FCLK0.
+# PYNQ Linux has already initialized the PS DDR and MIO. This design uses GP0, HP0, FCLK0 and FCLK1.
 # The board's gigabit Ethernet is declared so Vivado picks the same 1000 MHz IO PLL as the board.
 create_bd_design system
 set ps [create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7 ps7]
 set_property -dict [list CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ 50 \
-    CONFIG.PCW_USE_M_AXI_GP0 1 CONFIG.PCW_EN_CLK0_PORT 1 \
+    CONFIG.PCW_USE_M_AXI_GP0 1 CONFIG.PCW_USE_S_AXI_HP0 1 CONFIG.PCW_EN_CLK0_PORT 1 \
     CONFIG.PCW_PRESET_BANK1_VOLTAGE {LVCMOS 1.8V} CONFIG.PCW_ENET0_PERIPHERAL_ENABLE 1 CONFIG.PCW_ENET0_ENET0_IO {MIO 16 .. 27} \
     CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ 50 \
     CONFIG.PCW_EN_CLK1_PORT 1 CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ 47.619] $ps
@@ -39,6 +39,14 @@ set_property -dict [list CONFIG.C_GPIO_WIDTH 8 CONFIG.C_ALL_OUTPUTS 1 CONFIG.C_D
     CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO2_WIDTH 2 CONFIG.C_ALL_INPUTS_2 1] $gpio
 create_bd_cell -type module -reference host_stream stream
 
+# The test player reads recordings from DDR, because one can hold several megabytes.
+create_bd_cell -type module -reference replay player
+set dma [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dma player_dma]
+set_property -dict [list CONFIG.c_include_sg 0 CONFIG.c_include_s2mm 0 CONFIG.c_sg_length_width 26 \
+    CONFIG.c_m_axi_mm2s_data_width 64 CONFIG.c_m_axis_mm2s_tdata_width 64 CONFIG.c_mm2s_burst_size 16] $dma
+set ddr_bus [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect ddr_bus]
+set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] $ddr_bus
+
 # Test partners, on the 47.6 MHz clock so they are not in step with the core.
 # The SPI controller runs at 47.6 MHz / 256 = 186 kHz, which leaves the host time to service every byte.
 set uart [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_uartlite peer_uart]
@@ -50,7 +58,7 @@ set iic [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_iic peer_iic]
 set_property -dict [list CONFIG.IIC_FREQ_KHZ 100] $iic
 
 set bus [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect axi_bus]
-set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 6 CONFIG.NUM_CLKS 2] $bus
+set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 8 CONFIG.NUM_CLKS 2] $bus
 foreach {clock reset} {FCLK_CLK0 reset_core FCLK_CLK1 reset_peer} {
     create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset $reset
     connect_bd_net [get_bd_pins ps7/$clock] [get_bd_pins $reset/slowest_sync_clk]
@@ -58,21 +66,31 @@ foreach {clock reset} {FCLK_CLK0 reset_core FCLK_CLK1 reset_peer} {
 }
 connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins ps7/M_AXI_GP0_ACLK] [get_bd_pins axi_bus/aclk] \
     [get_bd_pins host_spi/s_axi_aclk] [get_bd_pins host_spi/ext_spi_clk] [get_bd_pins control/s_axi_aclk] \
-    [get_bd_pins stream/s_axi_aclk]
+    [get_bd_pins stream/s_axi_aclk] [get_bd_pins player/s_axi_aclk] [get_bd_pins ps7/S_AXI_HP0_ACLK] \
+    [get_bd_pins ddr_bus/aclk] [get_bd_pins player_dma/s_axi_lite_aclk] [get_bd_pins player_dma/m_axi_mm2s_aclk]
 connect_bd_net [get_bd_pins ps7/FCLK_CLK1] [get_bd_pins axi_bus/aclk1] [get_bd_pins peer_uart/s_axi_aclk] \
     [get_bd_pins peer_spi/s_axi_aclk] [get_bd_pins peer_spi/ext_spi_clk] [get_bd_pins peer_iic/s_axi_aclk]
 connect_bd_net [get_bd_pins reset_core/peripheral_aresetn] [get_bd_pins host_spi/s_axi_aresetn] \
-    [get_bd_pins control/s_axi_aresetn] [get_bd_pins stream/s_axi_aresetn]
-connect_bd_net [get_bd_pins reset_core/interconnect_aresetn] [get_bd_pins axi_bus/aresetn]
+    [get_bd_pins control/s_axi_aresetn] [get_bd_pins stream/s_axi_aresetn] \
+    [get_bd_pins player/s_axi_aresetn] [get_bd_pins player_dma/axi_resetn]
+connect_bd_net [get_bd_pins reset_core/interconnect_aresetn] [get_bd_pins axi_bus/aresetn] \
+    [get_bd_pins ddr_bus/aresetn]
 connect_bd_net [get_bd_pins reset_peer/peripheral_aresetn] [get_bd_pins peer_uart/s_axi_aresetn] \
     [get_bd_pins peer_spi/s_axi_aresetn] [get_bd_pins peer_iic/s_axi_aresetn]
 connect_bd_intf_net [get_bd_intf_pins ps7/M_AXI_GP0] [get_bd_intf_pins axi_bus/S00_AXI]
+connect_bd_intf_net [get_bd_intf_pins player_dma/M_AXI_MM2S] [get_bd_intf_pins ddr_bus/S00_AXI]
+connect_bd_intf_net [get_bd_intf_pins ddr_bus/M00_AXI] [get_bd_intf_pins ps7/S_AXI_HP0]
+connect_bd_intf_net [get_bd_intf_pins player_dma/M_AXIS_MM2S] [get_bd_intf_pins player/s_axis]
+assign_bd_address -offset 0x00000000 -range 512M -target_address_space [get_bd_addr_spaces player_dma/Data_MM2S] \
+    [get_bd_addr_segs ps7/S_AXI_HP0/HP0_DDR_LOWOCM]
 set index 0
 foreach {slave offset} {host_spi/AXI_LITE 0x41E00000 control/S_AXI 0x41200000 stream/s_axi 0x43C00000
-                        peer_uart/S_AXI 0x42C00000 peer_spi/AXI_LITE 0x41E10000 peer_iic/S_AXI 0x41600000} {
+                        peer_uart/S_AXI 0x42C00000 peer_spi/AXI_LITE 0x41E10000 peer_iic/S_AXI 0x41600000
+                        player/s_axi 0x43C10000 player_dma/S_AXI_LITE 0x40400000} {
     set pin [get_bd_intf_pins $slave]
     connect_bd_intf_net [get_bd_intf_pins axi_bus/M0${index}_AXI] $pin
-    assign_bd_address -offset $offset -range 64K [get_bd_addr_segs -of_objects $pin]
+    assign_bd_address -offset $offset -range 64K -target_address_space [get_bd_addr_spaces ps7/Data] \
+        [get_bd_addr_segs -of_objects $pin]
     incr index
 }
 
@@ -91,6 +109,12 @@ foreach {port pin} {spi_cs_n host_spi/ss_o spi_sck host_spi/sck_o spi_mosi host_
     create_bd_port -dir O $port
     connect_bd_net [get_bd_pins $pin] [get_bd_ports $port]
 }
+foreach {port pin width} {replay_active active 1 replay_rst_n rst_n 1 replay_ui ui_in 8 replay_uio uio_in 8} {
+    if {$width == 1} { create_bd_port -dir O $port } else { create_bd_port -dir O -from 7 -to 0 $port }
+    connect_bd_net [get_bd_pins player/$pin] [get_bd_ports $port]
+}
+create_bd_port -dir I -from 23 -to 0 chip_pins
+connect_bd_net [get_bd_ports chip_pins] [get_bd_pins player/pins]
 create_bd_port -dir I spi_miso
 connect_bd_net [get_bd_ports spi_miso] [get_bd_pins host_spi/io1_i] [get_bd_pins stream/miso]
 foreach {port pin} {irq stream/irq uart_rxd peer_uart/rx peer_miso peer_spi/io1_i

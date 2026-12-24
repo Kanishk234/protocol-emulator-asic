@@ -19,12 +19,17 @@ module tripwire_pynq_z2 (
 );
     wire clk50, clk_peer, spi_cs_n, spi_sck, spi_mosi, spi_miso, irq, core_running;
     wire stream_active, stream_cs_n, stream_sck, stream_mosi;
+    wire replay_active, replay_rst_n;
+    wire [7:0] replay_ui, replay_uio;
+    wire [23:0] chip_pins;
     wire uart_txd, uart_rxd, peer_sck, peer_mosi, peer_cs_n, peer_miso;
     wire iic_sda, iic_scl, iic_sda_o, iic_sda_t, iic_scl_o, iic_scl_t;
     wire [7:0] control;
 
     system u_system (
         .clk50(clk50), .clk_peer(clk_peer), .control_out(control), .irq(irq),
+        .replay_active(replay_active), .replay_rst_n(replay_rst_n), .replay_ui(replay_ui), .replay_uio(replay_uio),
+        .chip_pins(chip_pins),
         .stream_active(stream_active), .stream_cs_n(stream_cs_n), .stream_sck(stream_sck), .stream_mosi(stream_mosi),
         .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
@@ -43,6 +48,8 @@ module tripwire_pynq_z2 (
 
     tripwire_pynq_core u_core (
         .clk50(clk50), .clk_peer(clk_peer), .control(control), .reset_button(btn0),
+        .replay_active(replay_active), .replay_rst_n(replay_rst_n), .replay_ui(replay_ui), .replay_uio(replay_uio),
+        .chip_pins(chip_pins),
         .stream_active(stream_active), .stream_cs_n(stream_cs_n), .stream_sck(stream_sck), .stream_mosi(stream_mosi),
         .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),

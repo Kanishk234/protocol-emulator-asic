@@ -1,6 +1,6 @@
 // Hardware host for HOST_IN and HOST_OUT, with FIFOs the ARM reads over AXI-Lite. It uses the chip's real
 // host SPI port, so Linux pauses no longer lose tokens. Software enables it after loading firmware with the
-// HOST_OUT interrupt on. It reads status + data only while IRQ is high (see HOST_POLL_BUG.md).
+// HOST_OUT interrupt on. It reads status + data only while IRQ is high (see docs/BUGS.md, HOST_OUT poll).
 //   0x0 CTRL    W [0] enable, [1] clear both FIFOs (only while idle)
 //   0x4 STATUS  R [0] active, [1] TX full, [2] TX empty and nothing in flight, [31:16] RX count
 //   0x8 TX      W {tag[17:16], data[15:0]}; ignored when full

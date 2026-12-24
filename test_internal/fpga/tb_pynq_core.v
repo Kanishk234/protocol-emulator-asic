@@ -19,6 +19,7 @@ module tb_pynq_core;
 
     tripwire_pynq_core dut (
         .clk50(clk), .clk_peer(clk), .control({7'd0, host_rst_n}), .reset_button(button),
+        .replay_active(1'b0), .replay_rst_n(1'b0), .replay_ui(8'h10), .replay_uio(8'hFF), .chip_pins(),
         .stream_active(1'b0), .stream_cs_n(1'b1), .stream_sck(1'b0), .stream_mosi(1'b0),
         .uart_txd(1'b1), .peer_sck(1'b0), .peer_mosi(1'b0), .peer_cs_n(1'b1), .iic_sda_low(1'b0), .iic_scl_low(1'b0),
         .spi_cs_n(cs_n), .spi_sck(sck),

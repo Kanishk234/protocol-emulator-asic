@@ -2,11 +2,13 @@
 
 [Submission overview](../SUBMISSION.md) ·
 [Live concurrent showcase](https://tripwire-ide.netlify.app/?demo=together) ·
-[Hardware release v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
+[Hardware release v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
+[Offline model ZIP](https://github.com/Kanishk234/protocol-emulator-asic/releases/download/v1.1.0/tripwire-reviewer-kit.zip)
 
 The [frozen-RTL challenge](../reports/FROZEN_RTL_CHALLENGE.md) adds two
 programs after v1.1.0, for PDM microphone capture and BiSS-C position
 readout, and tests them against the release's Verilog sources.
+It also checks all four cases on the submitted functional gate model.
 
 ## Replay an editable session
 
@@ -77,3 +79,30 @@ git diff --exit-code cfcc3a00 v1.1.0 -- src macro info.yaml spec .github/workflo
 | Exact routed workloads and their scope | [Release notes](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) · [Protocol matrix](../guides/protocols.md) |
 | FPGA evidence and hardware setup | [PYNQ-Z2 results and bitstream hash](../../fpga/pynq-z2/RESULTS.md) · [Board guide](../../fpga/pynq-z2/README.md) |
 | Known limits and historical evidence | [Verification guide](../guides/verification.md) · [Verification report](../reports/VERIFICATION_REPORT.md) |
+
+### Replay the new firmware on the submitted netlist
+
+Get the `tt_submission` artifact from the
+[passing hardening run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189).
+On Linux x86-64, set up the [project venv](../DEVELOPMENT.md#environment),
+then run from the checkout. The script verifies the artifact files
+before using the netlist and fetches the matching cell models and
+Icarus package under `build/`.
+
+```sh
+gh run download 51475890189 --name tt_submission --dir build/v1.1.0-artifact
+scripts/replay_release_gates.sh build/v1.1.0-artifact/tt_submission
+```
+
+The [artifact checksums](v1.1.0-artifacts.sha256) identify the original
+GDS, OASIS, LEF, netlist, and nominal SPEF. The
+[public OASIS file](https://kanishk234.github.io/protocol-emulator-asic/tinytapeout.oas)
+matches the submitted OASIS byte for byte. The public GDS has different
+creation and modification timestamps in the GDS records. The remaining
+records match the original artifact.
+
+This replay checks the four PDM and BiSS-C cases against the functional
+gate model in about 2–3 minutes on the recorded test machine, after
+downloads. The script verifies the test inventory and treats a skipped
+case as a failure. The run uses no SDF delay annotation.
+[Frozen firmware and test scope](../reports/FROZEN_RTL_CHALLENGE.md)

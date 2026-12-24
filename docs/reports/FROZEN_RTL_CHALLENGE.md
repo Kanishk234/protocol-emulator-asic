@@ -53,12 +53,12 @@ loop on the captured bits.
 
 ## Results
 
-| Frozen-RTL check | Icarus 12.0 | Verilator 5.049 |
-| --- | --- | --- |
-| PDM at 1.25 and 2.5 MHz | 2 passed | 2 passed |
-| BiSS-C at 250 and 500 kHz | 2 passed | 2 passed |
+| Check | RTL Icarus 12.0 | RTL Verilator 5.049 | Submitted netlist Icarus 13 |
+| --- | --- | --- | --- |
+| PDM at 1.25 and 2.5 MHz | 2 passed | 2 passed | 2 passed |
+| BiSS-C at 250 and 500 kHz | 2 passed | 2 passed | 2 passed |
 
-Both runs used cocotb 2.0.1. Each ran 277,994 simulated chip clocks
+The runs used cocotb 2.0.1. Each ran 277,994 simulated chip clocks
 with no failures or skips. The compiler and routine-service regression
 also passed 86 tests. The checked-out RTL, macros, physical config,
 spec and generated encodings matched the release.
@@ -89,9 +89,23 @@ done
 | [BiSS-C firmware](../../programs/biss_c_encoder_read.trw) | `5b9b632586854f4e872d69848f2b347f018ebe11004841e2941d0a91deffbd84` |
 | [Challenge test](../../test_internal/chip/test_frozen_rtl_challenge.py) | `c8ae77f9ff17f7194d1c54b7f7c81a72f7edf7c2632fa3dc8314b4fccce590f7` |
 
+### Submitted netlist replay
+
+The gate replay used the unmodified Tiny Tapeout `tt_submission` netlist
+from [run 51475890189](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189).
+Its SHA-256 is
+`00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd`.
+The IHP cell models came from the artifact's PDK revision
+`e73adb4045731ddec21634146d536380057f6a26`. The same four cases used
+the Tiny Tapeout top and the gate-level harness, with the released SRAM
+functional models. The test observed the same clock counts, data and
+error responses as the RTL runs.
+[Artifact checksums](../reviewer-kit/v1.1.0-artifacts.sha256) ·
+[Reviewer replay command](../reviewer-kit/README.md#replay-the-new-firmware-on-the-submitted-netlist)
+
 The test harness, compiler and generated encodings started from
 `e63a18288e019a5f39670f7afb87aa32e932ad25`. The release input snapshot
-and the test sources are separate. These are RTL simulations using the
-released on-chip logic and SRAM functional models. Real microphones and
-encoders, external line interfaces, and post-layout timing for these
-new workloads remain untested.
+and the test sources are separate. The gate run was functional and
+used no SDF annotation. Real microphones and encoders, external line
+interfaces, and post-layout timing for these new workloads remain
+untested.

@@ -61,6 +61,7 @@ The [frozen-RTL challenge](reports/FROZEN_RTL_CHALLENGE.md) adds PDM
 microphone capture and a BiSS-C position reader using firmware on the
 v1.1.0 design. The test loads both programs over host SPI and checks
 their wire behavior and host replies.
+[Replay on the submitted gate-level netlist](reviewer-kit/README.md#replay-the-new-firmware-on-the-submitted-netlist)
 
 The [reviewer kit](reviewer-kit/README.md) includes two saved sessions
 and a walkthrough of the DHT11 target program added after v1.0. With the

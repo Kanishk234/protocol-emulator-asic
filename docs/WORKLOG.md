@@ -3120,3 +3120,44 @@ The compiler and routine-service suite passed 86 tests. Verified
 that RTL, macros, physical config, spec and generated encodings
 match v1.1.0. The frozen-RTL report identifies the fixture inputs
 and limits. No checklist items changed.
+
+## Reviewer download and unit CI follow-up
+
+Published the offline reviewer kit as a v1.1.0 release asset. Its 62
+source and session files match e63a1828. The anonymous public download
+matched the uploaded SHA-256
+`39b58379581f21f41c30281721f018f7b7627774aafc8ae5b75aa3199020f10d`.
+
+Unit run 51637844587 on 22fa3d37 failed only
+`test_worker_returns_errors_and_accepts_followup_run`. The child Python
+process could not import tripide without PYTHONPATH. Reproduced on the
+old commit and verified that 99842234 already fixed the import path.
+The pytest job passed on a2e12696 in run 51641259939. On current main,
+all 12 IDE tests also passed with PYTHONPATH unset, and the repository
+audit passed. No checklist items changed.
+
+Reviewed Jane Street's judging criteria and peer evidence again to
+prioritize the remaining work. The next candidates are a public
+release-bound artifact manifest, focused gate-level replay for the
+new firmware, a fresh reviewer run on v1.1.0, and clearer evidence
+for the architecture's multicast and concurrent workloads. No
+implementation or checklist changes in this review.
+
+## Reviewer hardware bundle and focused gate replay
+
+Downloaded the exact `tt_submission` artifact from passing run
+51475890189. Packaged the GDS, OASIS, LEF, netlist, nominal SPEF
+and origin metadata in a local release ZIP. Verified all seven
+SHA-256 entries after extraction and confirmed that the replay
+launcher rejects altered metadata. The public OASIS is byte-identical.
+The public GDS differs only in 190 library and structure timestamp
+records. Checked the packaged Git-tracked source bytes against
+v1.1.0.
+
+Ran the four PDM and BiSS-C cases on the unmodified submission
+netlist using Tiny Tapeout Icarus 13 and the exact PDK cell models.
+All four cases passed without skips or SDF annotation. Added a
+verified replay command and linked the new evidence from the
+reviewer kit. No RTL, official workflow, or checklist changes.
+The documented reviewer command also completed end to end, with all
+four functional gate cases passing in about 2.5 minutes.

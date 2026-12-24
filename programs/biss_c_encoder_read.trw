@@ -1,0 +1,105 @@
+# Fixed one-ACK, 18-bit BiSS-C position profile. MA=uo0 (idle high), SLO=ui0.
+# HOST_IN EVENT starts one read. HOST_OUT returns position low 16, then
+# nE:nW:position[17:16] in bits 3:0. ERR 1=framing, ERR 2=CRC.
+program biss_c_encoder_read
+param PERIOD = 100                      # 500 kHz at 50 MHz; 200 gives 250 kHz
+const CLK32 = 0x3020
+const SYNC = 0x5000
+const GAP = 0x4000 | 40                # 40 us after the clock burst
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=1 presc=50
+pin U1: pin_a=ui0 pin_b=uo0 rxmode=linked_rx rx_edge=fall rx_nbits=16 order=msb
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    states IDLE HIGH LOW CHECK
+    slot: when IDLE, rb == 0, I0 is EVENT do CALL clock_frame <- I0, deq then HIGH
+    slot: when HIGH, I1 is DATA do MOV r2 <- I1, deq then LOW
+    slot: when LOW, rb == 0, I1 is DATA do MOV r1 <- I1, deq then CHECK
+    slot: when CHECK do CALL validate then IDLE
+
+table RAW:
+    0, 0
+
+routine clock_frame:
+    load16 r0, CLK32
+    out O0, r0, CTRL
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    load16 r0, GAP
+    out O0, r0, CTRL
+    ret
+
+routine validate:
+    # Latency, ACK, START, CDS, and STOP for the fixed frame.
+    shr r0, r2, 11
+    ldi r3, 0x1a
+    xor r0, r0, r3
+    br framing_error if nrz
+    and r0, r1, 1
+    br framing_error if nrz
+    ldi r3, 0
+    st r2, r3, RAW
+    st r1, r3, RAW + 1
+
+    # Divide the 20 data/status bits plus uninverted CRC by x^6+x+1.
+    shl r0, r2, 5
+    ldi r1, 0
+    ldi r2, 11
+  high_bit:
+    shr r3, r0, 15
+    shl r0, r0, 1
+    shl r1, r1, 1
+    or r1, r1, r3
+    shr r3, r1, 6
+    br high_next if rz
+    ldi r3, 0x43
+    xor r1, r1, r3
+  high_next:
+    djnz r2, high_bit
+
+    ldi r3, 0
+    ld r0, r3, RAW + 1
+    ldi r3, 0x7e
+    xor r0, r0, r3
+    ldi r2, 15
+  low_bit:
+    shr r3, r0, 15
+    shl r0, r0, 1
+    shl r1, r1, 1
+    or r1, r1, r3
+    shr r3, r1, 6
+    br low_next if rz
+    ldi r3, 0x43
+    xor r1, r1, r3
+  low_next:
+    djnz r2, low_bit
+    or r1, r1, 0
+    br crc_error if nrz
+
+    ldi r3, 0
+    ld r0, r3, RAW
+    ld r1, r3, RAW + 1
+    shl r2, r0, 7
+    shr r3, r1, 9
+    or r2, r2, r3
+    out O1, r2, DATA
+    shr r0, r0, 9
+    and r0, r0, 3
+    shr r1, r1, 5
+    and r1, r1, 12
+    or r0, r0, r1
+    out O1, r0, DATA
+    ret
+  framing_error:
+    ldi r0, 1
+    out O1, r0, ERR
+    ret
+  crc_error:
+    ldi r0, 2
+    out O1, r0, ERR
+    ret

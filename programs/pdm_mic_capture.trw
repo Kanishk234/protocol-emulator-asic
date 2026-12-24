@@ -1,0 +1,31 @@
+# Single-channel PDM capture. CLK=uo0 (idle low), DATA=ui0.
+# One HOST_IN EVENT captures 64 bits, returned MSB-first as four DATA words.
+# The four lane registers hold a completed burst while the host reads.
+program pdm_mic_capture
+param PERIOD = 40                       # 1.25 MHz at 50 MHz; 20 gives 2.5 MHz
+const CLK64 = 0x3040
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=ui0 pin_b=uo0 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+lane L0:
+    K0 = CLK64
+    states IDLE W0 W1 W2 W3 SEND
+    slot: when IDLE, rb == 0, I0 is EVENT do MOVB O0 <- I0, K0, tag CTRL, deq then W0
+    slot: when W0, I1 is DATA do MOV r0 <- I1, deq then W1
+    slot: when W1, I1 is DATA do MOV r1 <- I1, deq then W2
+    slot: when W2, I1 is DATA do MOV r2 <- I1, deq then W3
+    slot: when W3, I1 is DATA do MOV r3 <- I1, deq then SEND
+    slot: when SEND do CALL send_burst then IDLE
+
+routine send_burst:
+    out O1, r0, DATA
+    out O1, r1, DATA
+    out O1, r2, DATA
+    out O1, r3, DATA
+    ret

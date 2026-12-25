@@ -482,7 +482,7 @@ This section is the text that both `tools/tripsim` and the RTL implement. Each r
 
 ### Lanes
 - **L1.** EVAL runs every clock. (The model's `fire_period = 2` R1 fallback is a model-only experiment; D-030 chose firing every clock, so the RTL has no fallback.)
-- **L2.** Selection order is given in `ISA.md` §4.3: urgent ready slots, then a waiting routine step, then other ready slots, each group lowest index first.
+- **L2.** Selection order is given in `ISA.md` §4.3. If a routine step is waiting: urgent ready slots, then the routine step, then other ready slots. If none is waiting: all ready slots, urgent or not. Lowest index first in each group.
 - **L3.** EXEC in clock n+1 executes the action selected at EVAL in clock n:
   - registers and K are read in EXEC;
   - the input head token and global time are latched at EVAL.

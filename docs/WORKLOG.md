@@ -3198,3 +3198,26 @@ a controller that writes.
 
 Next: attach the files in `build/release-v1.1.0` to the release, redeploy the IDE, record the video, and connect a real
 device.
+
+## 2026-12-25: corrections after a second review
+
+No RTL, layout or official workflow changes. A second AI review of the submission led to these changes:
+
+- **Claims.** `reports/AREA.md` and chapter 3 now say that the failed trials were on 6x4 tiles, and that we chose to
+  stop at 58%. The write-up names Loom, whose power script we use.
+- **eSPI (BUGS #174).** The clock broke the specification. The program now runs with the chip at 40 MHz, and the test
+  measures the times on the wire.
+- **I3C (BUGS #175).** The test sent the wrong broadcast command. The program did not change.
+- **Ethernet.** `eth10_tx_crc.trw` makes the CRC-32 on the chip, and `eth10_rx_crc.trw` checks it. Both are demos.
+- **Reaction time.** `test_reaction_full_lane.py` measures 7 clocks for an urgent rule at the top of a full lane, 400
+  times out of 400.
+- **Known faults.** Chapter 5 and `guides/verification.md` list all 13 faults of the chip. We reproduced each one again
+  and corrected what BUGS said about #158, #159, #161 and #165. Old state survives a load in the lanes, not in
+  the pin units.
+- **USB.** `usb_ls.trw` dates from September, so the texts no longer say that it was written after the freeze.
+- **Write-up.** The overview starts with one rule and ends with a list of words. The pin units moved to the front of
+  chapter 2.
+- **Recorder (BUGS #177).** `record_replays.py` left a simulator running after its time limit. Now it stops everything
+  that it started.
+
+Next: connect a real device and record the video. Then attach the files of v1.1.0 to the release.

@@ -17,7 +17,7 @@ digital simulation. The design also runs on an FPGA board. Silicon measurements 
 2. Connect host CS_n to `ui[4]`, SCK to `ui[5]`, MOSI to `ui[6]` and MISO to
    `uo[3]`. Read at 5 MHz or less, and keep CS_n low for the whole transfer. `uo[6]` is IRQ. Firmware assigns the other 19 digital pads through
    owner registers.
-3. Before every load after the first, pulse `rst_n` low again. The pin units keep
+3. Before every load after the first, pulse `rst_n` low again. The lanes keep
    state from the old program that nothing else clears. While the lanes are halted, load the compiled firmware, SRAM data, pin
    configuration and channel bindings. Then start the selected lanes. Reload
    after power loss or design deselection. Shared SRAM/config writes require

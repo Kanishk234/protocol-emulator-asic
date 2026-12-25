@@ -1,11 +1,31 @@
 # TRIPWIRE
 
-**A protocol chip where 24 rules watch at once and nothing polls.** Load new rules and it speaks a
+**A protocol chip where 24 rules watch at once and nothing polls.** Load a new program and it speaks a
 different protocol.
 
-Two lanes each hold 12 "when this, do that" rules and test all of them on every clock. Four pin units
-handle bit timing. One message can reach several readers without an instruction. Slower work runs as
-routines from SRAM underneath, and the rules keep watching.
+Two lanes each hold 12 "when this, do that" rules. A lane tests all 12 on every clock and carries out one that is
+ready. Four pin units handle bit timing. Slower work runs as ordinary programs from the SRAM, and the rules keep
+watching meanwhile.
+
+Each rule is a *triggered instruction*: a condition and an action, not a step in a list. This one sends the bytes
+of a UART:
+
+```
+slot: when I0 is DATA  do SHOR O0 <- I0, f=0x11, deq
+```
+
+- `when I0 is DATA`: a byte is waiting at input I0.
+- `SHOR O0 <- I0, f=0x11`: shift it up by one place, so that a 0 comes in below it as the start bit. OR in register
+  r1, which holds the stop bit. Send the result to output O0.
+- `deq`: take the byte off the input.
+
+A pin unit listens to O0 and puts the ten bits on the wire, lowest first, at the speed it was set to. The other lane
+and the host could listen at the same time, and no instruction would be spent on copying.
+
+On the RP2040's PIO, a state machine waits for one thing at a time, and its program handles every bit. Here all 12
+rules of a lane watch at once, and in one step a rule can test what has arrived, calculate with it and pass on the
+result. If several rules are ready, the one written first goes first. A rule marked *urgent* also goes ahead of a
+routine.
 
 <img src="docs/img/blocks.svg" width="100%" alt="Block diagram. The chip has 19 protocol pins, which are 5 inputs, 6 outputs and 8 two-way pins, and 5 host pins, plus clock and reset. Four pin units and the host exchange 18-bit tokens with two identical lanes over shared channels. In each lane a token reaches all 12 slots at once, priority select chooses one, and it controls the ALU, whose result goes back to the channels. The lanes and the host share one 512 by 16 SRAM.">
 
@@ -16,12 +36,13 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 
 | | |
 | --- | --- |
-| **Protocols** | UART, SPI and I²C from both ends, CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
+| **Protocols** | UART, SPI and I²C from both ends. CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more, most of them in one direction or with a few frames. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
+| **Picked by chance** | After the hardware was frozen we published lists of protocols that we had no program for, and public randomness chose 16. In simulation 12 work, 2 work in part, and 2 do not fit because they need eight data lines at once. [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
-| **Added after the freeze** | Low-speed USB, a 10BASE-T frame demo, PDM bit capture and a BiSS-C read. Only firmware changed. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
-| **Picked by chance** | Public randomness chose 16 more protocols for the frozen chip: 12 work, 2 work in part, 2 need more wires than it has. [Rules and results](docs/reports/RANDOM_DRAW.md) |
-| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone |
+| **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
+| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone. In simulation an urgent rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes |
 | **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
+| **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
 | **Not done** | No silicon yet. No real device on the other end yet. No gate-level simulation with full delays |
 
 [Write-up](writeup/README.md) ·
@@ -31,8 +52,9 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 [v1.1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
 [Datasheet](docs/info.md)
 
-We built it for the Jane Street Protocol Emulator ASIC Competition. It fills 8×4 tiles in Tiny Tapeout's
-IHP CMOS5L flow.
+We built it for the Jane Street Protocol Emulator ASIC Competition, on 8×4 tiles in Tiny Tapeout's IHP
+CMOS5L flow. The chip is 58% full, and the end of the [microarchitecture chapter](writeup/3-microarchitecture.pdf)
+says why we stopped there.
 
 ![The submitted layout, each cell colored by its block](writeup/source/layout.png)
 
@@ -68,12 +90,12 @@ or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 
 | Evidence | Result |
 | --- | --- |
-| Released ASIC | Hardening at 50 MHz, precheck, gate-level tests and viewer all passed on the v1.1.0 tag itself. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
+| Submitted layout | Hardening at 50 MHz, precheck, gate-level tests and viewer all passed on the v1.1.0 tag itself. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
 | Protocols on the gates | 22 + 28 protocol cases passed on that same netlist, without delays. [First receipt](docs/reports/phase3_host_out_protocol_replay_51461985884.json) · [Second receipt](docs/reports/phase3_host_out_showcase_replay_51461990642.json) |
-| Chip against model | 560 random programs agree on every clock, after we fixed the model and listed the chip's faults. In a second set with only bit-sync settings, 2 of 490 still differ. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
+| Chip against model | 560 random programs agree on every clock, after we fixed the model and told it about the chip's known faults. So do 490 more with the pin settings of our CAN, HDLC, USB and Ethernet programs. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
 | FPGA board | A PYNQ-Z2 at 50 MHz matched 146 recorded RTL cases and ran UART and I²C at once, with test partners inside the FPGA. [Results and limits](fpga/pynq-z2/RESULTS.md) |
 
-[Verification limits](docs/guides/verification.md#limits) · [Known bugs](docs/BUGS.md)
+[Verification limits](docs/guides/verification.md#limits) · [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) · [Full bug log](docs/BUGS.md)
 
 ## Where things live
 
@@ -88,6 +110,9 @@ or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 | [docs/](docs) | Reader guides, datasheet and release evidence |
 
 TRIPWIRE uses the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
+The way we connect the SRAM to the power grid comes from [Loom](https://github.com/thomasgilbert481/tt_um_loom),
+another entry in this competition. We use its script, [src/pdn_cfg.tcl](src/pdn_cfg.tcl), under its Apache 2.0
+license. Only a comment at the top was added.
 Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek developed the project. See [LICENSE](LICENSE),
 [SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json)
 and [verification dependencies](test_internal/vendor/) for third-party terms.

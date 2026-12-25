@@ -18,8 +18,8 @@ receipts give its SHA-256, the inputs and the decoder checks.
 [Protocol replay receipt](../reports/phase3_host_out_protocol_replay_51461985884.json) ·
 [Showcase replay receipt](../reports/phase3_host_out_showcase_replay_51461990642.json)
 
-Low-speed USB, 10BASE-T frames, PDM and BiSS-C came later as firmware for the
-frozen chip. [USB and Ethernet demos](../reports/LINK_DEMOS.md) ·
+The programs for 10BASE-T frames, PDM and BiSS-C were written after the hardware was
+frozen. Low-speed USB is older, and only its version with a UART is new. [USB and Ethernet demos](../reports/LINK_DEMOS.md) ·
 [PDM and BiSS-C](../reports/FROZEN_RTL_CHALLENGE.md) ·
 [16 protocols picked at random](../reports/RANDOM_DRAW.md)
 

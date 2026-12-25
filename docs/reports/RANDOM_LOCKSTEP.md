@@ -48,3 +48,6 @@ make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs 
 
 Set `RANDOM_PINS="can can_passive_rx hdlc usb_ls eth10_rx"` for the second row. CI runs the command above
 on every push, with this fixed seed.
+
+The pin settings are drawn from all files in `programs/`. Each new program therefore changes what a seed gives. The
+runs in the table were made when there were 110, as in commit `78a3566e`.

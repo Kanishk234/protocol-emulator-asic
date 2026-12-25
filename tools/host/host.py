@@ -179,8 +179,8 @@ class Host:
     def load(self, image, run=True):
         """Load an image into a chip that has not run since reset.
 
-        A halt freezes a lane where it stands. A routine that was waiting, a token in a channel or a pin
-        unit's cursor would then carry over into the next program, and no register write clears them all.
+        A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
+        program, and no register write clears it.
         Pulse rst_n before every load after the first (BUGS #157).
         """
         if self.started():

@@ -90,10 +90,23 @@ endmodule
 """
 
 
+ICG_BLACKBOX_SV = """\
+(* blackbox *)
+module sg13cmos5l_lgcp_1 (
+    input  wire CLK,
+    input  wire GATE,
+    output wire GCLK
+);
+endmodule
+"""
+
+
 def run_yosys_stats(variant: str, work: Path) -> dict:
     vdir = work / "variants" / variant
     make_variants.emit_variant(variant, work / "variants")
-    srcs = []
+    bb_file = work / "sg13_icg_bb.v"
+    bb_file.write_text(ICG_BLACKBOX_SV, encoding="utf-8")
+    srcs = [str(bb_file)]
     for name in YOSYS_SRCS:
         cand = vdir / name
         srcs.append(str(cand if cand.exists() else (SRC / name)))

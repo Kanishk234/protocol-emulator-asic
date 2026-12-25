@@ -81,7 +81,7 @@ jobs:
       - name: Independent I2C controller RTL peer
         run: make -C test_internal/i2c_peer
 
-      - name: SRAM bandwidth variant suite (Icarus, Issue #10)
+      - name: "SRAM bandwidth variant suite (Icarus, Issue #10)"
         env:
           IVERILOG_DUMPER: none
         run: |
@@ -157,7 +157,7 @@ jobs:
           make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
             RANDOM_SEED=6001 RANDOM_EPISODES=40 COCOTB_RESULTS_FILE=results_random.xml
 
-      - name: SRAM bandwidth variant suite, Yosys delta and formal arbiter proof (Verilator, Issue #10)
+      - name: "SRAM bandwidth variant suite, Yosys delta and formal arbiter proof (Verilator, Issue #10)"
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           for v in C0 C2 C3 C4_mod2 C4_wc; do

@@ -1,6 +1,7 @@
 # USB low-speed device, FEASIBILITY STUDY (not a claim of USB support): control endpoint 0 only,
 # model control transfers: SETUP + DATA0 -> ACK; device and configuration GET_DESCRIPTOR over IN transactions with
-# DATA0/DATA1 toggling; the OUT status stage; SET_ADDRESS. 5 slots + 2 routines, 1 pin unit.
+# DATA0/DATA1 toggling; the OUT status stage; SET_ADDRESS and SET_CONFIGURATION. 6 slots + 2 routines, 1 pin unit.
+# Not implemented: STALL (an unknown request gets no data stage), bus reset, suspend, any endpoint but 0.
 #   D- = uio0 (pin A, sensed too), D+ = uio1 (pin N: its complement; sensed as pin B for SE0).
 #   Low speed: J = D- high, D+ low (idle, the device's pull-up); K = the opposite; SE0 = both low.
 # The pin unit (BITSYNC, D-023/D-027) does NRZI, bit stuffing (a 0 after six 1s), CRC-16 of data
@@ -25,7 +26,7 @@ const NEWADDR = 6
 const TOGGLE = 7                        # DATA0 / DATA1 for our next IN data packet
 const OFFSET = 8
 const REMAIN = 9
-const REQ = 10                          # 1 GET_DESCRIPTOR data stage, 2 SET_ADDRESS status stage
+const REQ = 10                          # 1 GET_DESCRIPTOR data stage, 2 SET_ADDRESS, 3 SET_CONFIGURATION status stage
 const WAIT = 11                         # bytes in our last data packet + 1 (0: nothing to confirm)
 const FORUS = 12                        # the token just received is ours
 const SETUP = 16                        # the 8 setup bytes
@@ -187,6 +188,8 @@ routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 w
     br getd if rz
     xor r1, r2, 5
     br seta if rz
+    xor r1, r2, 9                       # SET_CONFIGURATION: zero-length status stage
+    br setc if rz
     ldi r1, 0
     st r1, r3, REQ
     br report_request
@@ -229,6 +232,12 @@ routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 w
     st r1, r3, REQ
     ld r1, r3, SETUP + 2                # the new address
     st r1, r3, NEWADDR
+    ldi r1, 0
+    st r1, r3, REMAIN
+    br report_request
+  setc:
+    ldi r1, 3
+    st r1, r3, REQ
     ldi r1, 0
     st r1, r3, REMAIN
   report_request:

@@ -1,0 +1,19 @@
+# 10BASE-T receive DEMO (not Ethernet support: no PHY, squelch, link test or MAC). Clock 50 MHz, data on ui0.
+# U0's bit-sync engine recovers the 20 Mbaud half-bit cells (period 2.5 clocks) and packs 16 cells into a word.
+# HOST_IN DATA gives the SRAM address for the next frame; the words go there and the host reads them back over SPI.
+# The host turns cells into bits: tools/protomodels/ethernet.py. Tested with up to 5 ns of edge jitter; 8 ns fails.
+program eth10_rx
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=2.5 sampleofs=0.4 sjw=1 resync=both idle=0 idle_bits=4 order=lsb rx_nbits=16
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U0.rx
+lane L0:
+    states W S
+    slot: when W, rb == 0, I0 is DATA   do MOV r2 <- I0, deq            # host: buffer pointer for the next frame
+    slot: when W, rb == 0, I1 is DATA   do MOV r1 <- I1, deq   then S
+    slot: when S                        do CALL store          then W
+    slot: when I1 is EVENT              do MOV none <- I1, deq
+    slot: when I1 is ERR                do MOV none <- I1, deq
+routine store:
+    st r1, r2, 0
+    add r2, r2, 1
+    ret

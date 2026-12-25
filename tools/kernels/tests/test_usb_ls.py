@@ -5,7 +5,7 @@ import re
 import shutil
 import subprocess
 
-from kernels import load_program
+from kernels import compile_kernel, load_program
 from protomodels.usb import USBLSHost
 from tripsim import Chip
 from tripsim.vcd import VcdRecorder
@@ -104,3 +104,22 @@ def test_configuration_descriptor_lengths_and_address():
     ]
     assert bus.contention == 0
     assert max(bus.host.delays) <= 7.5
+
+
+def test_set_configuration_after_address():
+    bus = Bus()
+    bus.run(20 * BIT)
+    bus.host.set_address(0, 7)
+    bus.host.set_configuration(7)
+    bus.host.get_descriptor(7, 8)
+    bus.run(1700 * BIT)
+    assert bus.host.results == [("set", 0, []), ("config", 7, []), ("get", 7, DESC[:8])]
+    assert bus.contention == 0 and max(bus.host.delays) <= 7.5
+
+
+def test_uart_companion_keeps_the_usb_lane():
+    """usb_ls_uart.trw is usb_ls.trw plus a second lane, so a fix to one cannot miss the other."""
+    alone, both = compile_kernel("usb_ls"), compile_kernel("usb_ls_uart")
+    assert both["lanes"]["L0"] == alone["lanes"]["L0"]
+    assert both["sram"] == alone["sram"]
+    assert both["pin_regs"]["U0"] == alone["pin_regs"]["U0"]

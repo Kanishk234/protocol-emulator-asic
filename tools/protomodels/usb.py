@@ -191,6 +191,9 @@ class USBLSHost:
     def set_address(self, addr, new):
         self._ops.append(("set", addr, new))
 
+    def set_configuration(self, addr, value=1):
+        self._ops.append(("config", addr, value))
+
     def bad_token(self, addr):
         self._ops.append(("badtok", addr))
 
@@ -211,6 +214,10 @@ class USBLSHost:
                 setup = [0x00, 0x05, op[2], 0x00, 0x00, 0x00, 0x00, 0x00]
                 r = yield from self._control_in(op[1], setup, 0)       # status: IN -> DATA1(0)
                 self.results.append(("set", op[1], r))
+            elif op[0] == "config":
+                setup = [0x00, 0x09, op[2], 0x00, 0x00, 0x00, 0x00, 0x00]
+                r = yield from self._control_in(op[1], setup, 0)
+                self.results.append(("config", op[1], r))
             elif op[0] == "badtok":
                 yield from self._send(token(IN, op[1], 0, bad_crc=True))
                 pkt = yield from self._recv()

@@ -10,9 +10,15 @@ import pathlib
 PROGRAMS = pathlib.Path(__file__).resolve().parents[2] / "programs"
 
 
+def compile_kernel(name, **params):
+    """The image of programs/<name>.trw."""
+    import tripc
+    return tripc.compile_file(PROGRAMS / f"{name}.trw", params)[0]
+
+
 def load_program(chip, name, **params):
     """Compile programs/<name>.trw with the given params and load it into `chip`."""
     import tripc
-    image, _ = tripc.compile_file(PROGRAMS / f"{name}.trw", params)
+    image = compile_kernel(name, **params)
     tripc.load(chip, image)
     return image

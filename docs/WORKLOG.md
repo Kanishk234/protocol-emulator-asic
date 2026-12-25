@@ -3221,3 +3221,17 @@ No RTL, layout or official workflow changes. A second AI review of the submissio
   that it started.
 
 Next: connect a real device and record the video. Then attach the files of v1.1.0 to the release.
+
+## 2026-12-25: three protocols at once, and two plugs for real computers
+
+No RTL, layout or official workflow changes.
+
+- **Three at once.** `uart_spi_i2c.trw` runs a UART, an SPI target and an I2C target together, each in both directions.
+  4 of 4 RTL cases pass, and the 400 kHz case passes on the submitted netlist. `reports/THREE_AT_ONCE.md` has the limits.
+- **USB keyboard.** `usb_ls_keyboard.trw` adds bus reset, STALL, HID and an interrupt endpoint in 378 SRAM words. 4 of 4
+  RTL cases pass, and 2 on the netlist. Two deliberate faults in the firmware were both caught.
+- **Monitor identity.** `edid_monitor.trw` is what a PC reads over HDMI to identify a screen. 2 of 2 RTL cases pass.
+- **PYNQ-Z2.** The adapter now reaches the I2C wires and hot-plug pin of the HDMI input, and USB on AR12 and AR13. Both
+  pass in simulation of the whole adapter.
+
+Next: rebuild the bitstream, then try both plugs on a real PC when the board is at hand, about January 11.

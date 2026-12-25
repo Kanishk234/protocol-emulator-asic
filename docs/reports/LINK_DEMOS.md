@@ -14,6 +14,8 @@ demonstrations. We do not claim USB or Ethernet support.
 | [`eth10_tx_crc.trw`](../../programs/eth10_tx_crc.trw) | 10 slots, U0, 165 SRAM words | Takes the bytes of a frame from the host. Adds the preamble, the padding and a CRC-32 that it computes, and sends it. Needs a 40 MHz clock |
 | [`eth10_rx_crc.trw`](../../programs/eth10_rx_crc.trw) | 12 slots, U0, 215 SRAM words | Stores a frame, finds where it starts, decodes it and checks its CRC-32. The host gets the bytes, or only an error. Needs a 50 MHz clock |
 
+| [`usb_ls_keyboard.trw`](../../programs/usb_ls_keyboard.trw) | 13 slots, U0 and U1, 378 SRAM words | A keyboard: bus reset, STALL, HID descriptors, and key reports on endpoint 1 |
+
 ## Results
 
 | Test | RTL | Routed netlist |
@@ -21,6 +23,9 @@ demonstrations. We do not claim USB or Ethernet support.
 | USB: descriptors, address, configuration | Pass | Pass |
 | USB: packets with a bad CRC-5 or CRC-16 are ignored | Pass | Pass |
 | USB and UART together | Pass | Pass |
+| USB keyboard: a PC sets it up and reads typed keys | Pass | Pass |
+| USB keyboard: bus reset during use, then again from the start | Pass | Pass |
+| USB keyboard: PC clock off by 1.5% either way | Pass | Not run |
 | Ethernet: send a frame | Pass | Pass |
 | Ethernet: receive with up to 3 ns of edge jitter | Pass | Pass |
 | Ethernet: receive with up to 5 ns | Pass | Not run |
@@ -30,8 +35,8 @@ demonstrations. We do not claim USB or Ethernet support.
 | The same receiver refuses damaged, short and too long frames | Pass | Pass, but the longest ones were not run |
 | Change programs with a reset between them | Pass | Pass |
 
-All 21 RTL cases run in the `unit` workflow. The netlist is the submitted one, with SHA-256
-`00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd`. We ran its 9 cases by hand on
+The 21 other RTL cases and the 4 keyboard cases run in the `unit` workflow. The netlist is the submitted one, with SHA-256
+`00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd`. We ran its 11 cases by hand on
 one machine, with functional cells and no delays. CI does not repeat them.
 
 Lengths are bytes before the CRC, from the destination address on. The tests take the right CRC from Python's
@@ -42,7 +47,9 @@ they missed, and we added cases for both.
 
 ## Limits
 
-- The USB device has no STALL, no bus reset, no suspend and no other endpoint. The host is simulated, and no real computer has talked to it.
+- The USB device in `usb_ls.trw` has no STALL, no bus reset, no suspend and no other endpoint. The host is simulated, and no real computer has talked to it.
+- The keyboard handles one key at a time, and it has no suspend and no remote wake-up. Its simulated PC sends the
+  1 ms keep-alive and bus resets, but with ideal levels. No real computer has talked to it either.
 - We chose the bit-sync settings with USB in mind (D-027). 10BASE-T was not planned.
 - The Ethernet receiver takes less jitter than a real one. The CS8900A data sheet allows 13.5 ns.
 - With `eth10_rx.trw`, a frame can have about 400 bytes. There is no MAC, link pulse, collision detection or PHY.

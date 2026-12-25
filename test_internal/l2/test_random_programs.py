@@ -189,6 +189,15 @@ def apply_known_differences(chip):
             if waiting and engine.in_frame and hard_sync:
                 engine.resynced = flag
         engine.step = keep_resync_flag
+        accept = engine.accept
+
+        def jam_with_bit_0(now, port, cmds):      # BUGS #173: JAM [0] without [4] is not ignored
+            head = port.head() if port is not None and port.avail() else (None, 0)
+            jam = head[0] == S.TAGS["CTRL"] and head[1] >> 12 == cmds["JAM"] and head[1] & 0x17 == 1
+            accept(now, port, cmds)
+            if jam and not engine.tx_off and not (engine.own and engine.in_frame):
+                engine.jam = [head[1] >> 5 & 1, (head[1] >> 8 & 15) + 1, (head[1] >> 6 & 3) + 1, False]
+        engine.accept = jam_with_bit_0
     if engine is not None and unit.cfg.delim == "flag":
         start = engine._start_frame
 

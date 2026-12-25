@@ -6,6 +6,7 @@ Slow protocols are recorded as level changes, not as one sample per clock.
 
 import pathlib
 import re
+import zlib
 
 import cocotb
 from cocotb.triggers import ClockCycles, Timer, ValueChange
@@ -430,10 +431,10 @@ async def sbus_reads_sixteen_channels(dut, error):
 # ---------------------------------------------------------------- one bidirectional wire on uio0
 
 class Bus:
-    """uio0 with a pull-up. The peer drives with `drive(level or None)`. Every change of the wire is logged."""
+    """uio0 with a resistor to `pull`. The peer drives with `drive(level or None)`. Every change is logged."""
 
-    def __init__(self, dut):
-        self.dut, self.peer, self.log, self.fights = dut, None, [], []
+    def __init__(self, dut, pull=1):
+        self.dut, self.pull, self.peer, self.log, self.fights = dut, pull, None, [], []
         self.update()
         cocotb.start_soon(self._watch(dut.uio_out))
         cocotb.start_soon(self._watch(dut.uio_oe))
@@ -455,7 +456,7 @@ class Bus:
         if chip is not None and self.peer is not None:
             self.fights.append((get_sim_time("ns"), chip, self.peer))
         drivers = [v for v in (chip, self.peer) if v is not None]
-        level = min(drivers) if drivers else 1
+        level = min(drivers) if drivers else self.pull
         if not self.log or self.log[-1][1] != level:
             self.log.append((get_sim_time("ns"), level))
             self.dut.uio_in.value = level
@@ -598,7 +599,7 @@ class I3CTarget:
             value = int("".join(map(str, self.bits[:8])), 2)
             if self.mode == "address":
                 self.events.append(("A", value >> 1, value & 1, "ACK" if self.bits[8] == 0 else "NACK"))
-                self.mode = "data" if value >> 1 == self.address else "address"
+                self.mode = "data" if value >> 1 in (0x7E, self.address) else "address"
             else:
                 self.events.append(("D", value, sum(self.bits) % 2 == 1))
             self.bits = []
@@ -623,13 +624,15 @@ async def i3c_writes_at_12_5_mhz(dut):
     await Timer(5, unit="us")
     target = I3CTarget(dut, bus, 0x2A)
     data = [0x00, 0xFF, 0x01, 0x5A, 0x80]
+    rstdaa = 0x06                                                  # a broadcast CCC without data
     for _ in range(2):
         await p.push(0, EVENT)
+        await p.push(rstdaa)
         await p.push(0x2A, CTRL)
         for b in data:
             await p.push(b)
         await p.push(0x8000, EVENT)
-    want = ["S", ("A", 0x7E, 0, "ACK"), "S", ("A", 0x2A, 0, "ACK")] + [("D", b, True) for b in data] + ["P"]
+    want = ["S", ("A", 0x7E, 0, "ACK"), ("D", rstdaa, True), "S", ("A", 0x2A, 0, "ACK")] + [("D", b, True) for b in data] + ["P"]
     await Timer(5, unit="us")
     assert target.events == want * 2, target.events
     assert await host_in_step(p, 4) == [(DATA, 0)] * 4
@@ -942,3 +945,195 @@ async def profibus_answers_the_master(dut, error):
         assert await p.pop() is None
     _, log = await ask(good)
     assert read(log)[0] == sd1(2, 5, 0)
+
+
+# ================================================================ first draw: usb_power_delivery
+
+PD_SYMBOLS = [0b11110, 0b01001, 0b10100, 0b10101, 0b01010, 0b01011, 0b01110, 0b01111,
+              0b10010, 0b10011, 0b10110, 0b10111, 0b11010, 0b11011, 0b11100, 0b11101]
+SYNC1, SYNC2, PD_EOP, RST1, RST2 = 0b11000, 0b10001, 0b01101, 0b00111, 0b11001
+
+
+class PDSource:
+    """The source side of the CC wire, from the USB PD description: biphase mark code, 4b5b, CRC-32 (zlib)."""
+
+    def __init__(self, dut, bus, rate=1.0):
+        self.dut, self.bus, self.bit = dut, bus, 1e9 / 300e3 / rate
+        self.received, self.errors, self.times, self.sent_end, self.gaps = [], [], [], 0, []
+        cocotb.start_soon(self._listen())
+
+    async def send_bits(self, bits):
+        level = 0
+        half = round(self.bit / 2, 1)
+        for bit in bits:
+            level ^= 1
+            self.bus.drive(level)
+            await Timer(half, unit="ns", round_mode="round")
+            level ^= bit
+            self.bus.drive(level)
+            await Timer(half, unit="ns", round_mode="round")
+        self.sent_end = get_sim_time("ns")
+        level ^= 1
+        self.bus.drive(level)
+        await Timer(1500, unit="ns")
+        self.bus.drive(0)
+        await Timer(1500, unit="ns")
+        self.bus.drive(None)
+
+    async def send(self, header, objects=(), spoil=False):
+        data = header.to_bytes(2, "little") + b"".join(o.to_bytes(4, "little") for o in objects)
+        data += (zlib.crc32(data) ^ spoil).to_bytes(4, "little")
+        symbols = [SYNC1] * 3 + [SYNC2] + [PD_SYMBOLS[n] for b in data for n in (b & 15, b >> 4)] + [PD_EOP]
+        await self.send_bits([0, 1] * 32 + [s >> i & 1 for s in symbols for i in range(5)])
+
+    async def hard_reset(self):
+        await self.send_bits([0, 1] * 32 + [s >> i & 1 for s in (RST1, RST1, RST1, RST2) for i in range(5)])
+
+    async def _listen(self):
+        """Every burst that the chip drives, decoded from the times of its changes."""
+        while True:
+            while self.bus.chip() is None:
+                await ValueChange(self.dut.uio_oe)
+            begin, mark = get_sim_time("ns"), len(self.bus.log) - 1
+            while self.bus.chip() is not None:
+                await ValueChange(self.dut.uio_oe)
+            end = get_sim_time("ns")
+            log = [t for t, _ in self.bus.log[mark:] if t >= begin - 1]
+            self.gaps.append(begin - self.sent_end)
+            try:
+                self.received.append(self.decode(log, end))
+                self.times.append((begin, end))
+            except AssertionError as problem:
+                self.errors.append(str(problem) or "bad packet")
+
+    def decode(self, changes, end):
+        ui, bits, i = 1e9 / 300e3, [], 0
+        while i + 1 < len(changes):
+            first = (changes[i + 1] - changes[i]) / ui
+            if abs(first - 1) < 0.1:
+                bits.append(0)
+                i += 1
+            else:
+                assert abs(first - 0.5) < 0.1, f"phase of {first} bits"
+                if i + 2 >= len(changes):
+                    break                                          # the closing edge and the final low
+                assert abs((changes[i + 2] - changes[i]) / ui - 1) < 0.1
+                bits.append(1)
+                i += 2
+        assert bits[:64] == [0, 1] * 32, "preamble"
+        symbols = [sum(b << k for k, b in enumerate(bits[j:j + 5])) for j in range(64, len(bits) - 4, 5)]
+        assert symbols[:4] == [SYNC1] * 3 + [SYNC2] and PD_EOP in symbols, symbols
+        stop = symbols.index(PD_EOP)
+        nibbles = [PD_SYMBOLS.index(s) for s in symbols[4:stop]]
+        data = bytes(a | b << 4 for a, b in zip(nibbles[::2], nibbles[1::2]))
+        assert zlib.crc32(data[:-4]) == int.from_bytes(data[-4:], "little"), "CRC"
+        assert end - changes[-1] >= 1000, "low for tHoldLowBMC"
+        words = [int.from_bytes(data[k:k + 4], "little") for k in range(2, len(data) - 4, 4)]
+        assert len(words) == (data[1] >> 4 & 7)
+        return int.from_bytes(data[:2], "little"), words
+
+    async def expect(self, count, limit_us):
+        for _ in range(limit_us // 5):
+            if len(self.received) + len(self.errors) >= count:
+                break
+            await Timer(5, unit="us")
+        assert not self.errors, self.errors
+        assert len(self.received) == count, self.received
+        return self.received[-1]
+
+
+def pd_header(kind, ident, count=0, rev=2):
+    return kind | 1 << 5 | rev << 6 | 1 << 8 | ident << 9 | count << 12
+
+
+def pd_fixed(volts, amps):
+    return round(volts * 20) << 10 | round(amps * 100)
+
+
+@cocotb.test()
+@cocotb.parametrize(rate=[0.9, 1.0, 1.1])
+async def usb_pd_sink_negotiates(dut, rate):
+    p = await start(dut)
+    bus = Bus(dut, pull=0)
+    await load(p, "usb_pd_sink")
+    source = PDSource(dut, bus, rate)
+    begin = get_sim_time("ns")
+    caps = [pd_fixed(5, 3), pd_fixed(9, 3), pd_fixed(15, 3), pd_fixed(20, 5), 0xC0DC213C]
+    good_crc = [0x0081 | ident << 9 for ident in range(8)]         # sink, revision 3
+    seen = 0
+
+    async def message(kind, ident, objects=(), **options):
+        nonlocal seen
+        await source.send(pd_header(kind, ident, len(objects)), objects, **options)
+        seen += 1
+        assert await source.expect(seen, 700) == (good_crc[ident], [])
+        assert 25_000 <= source.gaps[-1] <= 195_000, "gap before an answer"
+
+    async def request(ident, position, amps, mismatch=0):
+        """The request follows its GoodCRC, and the source acknowledges it."""
+        nonlocal seen
+        seen += 1
+        header, words = await source.expect(seen, 2000)
+        assert header == 0x1082 | ident << 9
+        value = round(amps * 100)
+        assert words == [position << 28 | mismatch << 26 | value << 10 | value], hex(words[0])
+
+    async def acknowledge(ident):
+        await Timer(40, unit="us")
+        await source.send(pd_header(1, ident))
+
+    await p.push(20 * 15)                                          # 15 V, 2.5 A
+    await p.push(250)
+    await message(1, 0, caps)
+    await request(0, 3, 2.5)
+    await acknowledge(0)
+    assert await p.pop() == (DATA, 3)
+    await Timer(300, unit="us")
+    await message(3, 1)                                            # accept
+    assert await p.pop() == (EVENT, 3)
+    await Timer(500, unit="us")
+    await message(6, 2)                                            # power ready
+    await Timer(50, unit="us")
+    assert await p.pop() == (EVENT, 6)
+    await message(6, 2)                                            # the source missed the GoodCRC
+    await Timer(50, unit="us")
+    assert await p.pop() is None
+    # damaged packets get no answer
+    await source.send(pd_header(6, 3), spoil=1)
+    await Timer(1200, unit="us")
+    await source.expect(seen, 5)
+    # 12 V is not on offer: 5 V and the mismatch bit, and the request is repeated when nobody answers
+    await p.push(20 * 12)
+    await p.push(400)
+    await message(1, 3, caps)
+    first = len(source.times)
+    for _ in range(3):
+        await request(1, 1, 3, mismatch=1)
+    times = source.times[first:]
+    waits = [(b[0] - a[1]) / 1000 for a, b in zip(times, times[1:])]
+    dut._log.info(f"answers after {min(source.gaps) / 1000:.0f} to {max(source.gaps[:1]) / 1000:.0f} us, "
+                  f"repeated after {waits} us")
+    assert all(900 <= w <= 1200 for w in waits), waits
+    assert await p.pop() == (DATA, 1)
+    await Timer(1500, unit="us")
+    assert await p.pop() == (ERR, 1)
+    await source.expect(seen, 5)
+    # a hard reset clears the message numbers
+    await source.hard_reset()
+    await Timer(100, unit="us")
+    assert await p.pop() == (ERR, 2)
+    await message(1, 0, caps[:1])
+    await request(0, 1, 3, mismatch=1)
+    await acknowledge(0)
+    await Timer(1500, unit="us")
+    await source.expect(seen, 5)
+    assert not bus.fights
+
+    log = [(t / 1000, level) for t, level in bus.log if t >= begin]
+    path = save(f"pd{round(rate * 100)}", [(log[0][0] - 50, 0)] + log, now_us(), {"CC": 0}, 100)
+    decoded = sigrok(path, "usb_power_delivery:cc1=CC:fulltext=yes", "usb_power_delivery=type:payload:warnings")
+    if decoded is not None:
+        requests = [line.split("(", 1)[1] for line in decoded.splitlines() if "(PDO" in line]
+        assert requests[0].startswith("PDO #3: Fixed 15V) 2.5A (operating) / 2.5A (max)"), decoded
+        assert len(requests) == 5 and all("PDO #1: Fixed 5V) 3A" in r and "cap_mismatch" in r for r in requests[1:])
+        assert decoded.count("Bad CRC") == 1, "only the packet that the source damaged"

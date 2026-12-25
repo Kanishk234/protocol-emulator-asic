@@ -24,10 +24,15 @@ def _field(word, bounds):
     return word >> lo & ((1 << (hi - lo + 1)) - 1)
 
 
-def routine_service(image, name, *, reflex_budget=0):
+def routine_service(image, name, *, reflex_budget=0, slot_period=4):
     if type(reflex_budget) is not int or not 0 <= reflex_budget <= 65535:
         raise ValueError('reflex_budget must be an integer in [0, 65535]')
+    if type(slot_period) is not int or slot_period not in (3, 4):
+        raise ValueError('slot_period must be 3 or 4')
     assumptions = ASSUMPTIONS.copy()
+    if slot_period == 3:
+        assumptions[1] = ('The lane owns one SRAM slot in every three clocks (experimental mod-3 '
+                          'rotation [L0, L1, HOST]); no host/configuration writes occur.')
     if reflex_budget:
         assumptions[2] = (f'At most {reflex_budget} reflex actions are selected before RET completes; '
                           'the routine is not halted or stepped.')
@@ -103,7 +108,8 @@ def routine_service(image, name, *, reflex_budget=0):
     # rotation. Charge one full rotation per selected action. The budget is
     # an explicit premise, not inferred from the number of incoming tokens.
     return {**result, 'status': 'conditional_bound',
-            'bound_clocks': 4 * accesses + 3 + 4 * reflex_budget,
+            'bound_clocks': slot_period * accesses + 3 + slot_period * reflex_budget,
+            'slot_period': slot_period,
             'reflex_budget': reflex_budget, 'reflex_budget_proven': False,
             'instruction_fetches': fetches, 'data_reads': loads, 'data_writes': stores,
             'entry_reads': 1, 'sram_accesses': accesses,

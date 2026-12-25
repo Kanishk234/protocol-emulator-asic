@@ -1,0 +1,24 @@
+--- a/src/trw_chip.v
++++ b/src/trw_chip.v
+@@ -56,7 +56,11 @@
+         if (!rst_n) tnow <= 16'd0;
+         else        tnow <= tnow + 16'd1;
+     end
+-    wire [1:0] slot = tnow[1:0];
++    reg [1:0] slot;
++    always @(posedge clk) begin
++        if (!rst_n) slot <= 2'd0;
++        else        slot <= (slot == 2'd2) ? 2'd0 : (slot + 2'd1);
++    end
+ 
+     // ---------------------------------------------------------------- fabric
+     wire [NP-1:0]    p_valid, p_seq, p_load, all_taken;
+@@ -102,7 +106,7 @@
+         .own_we (own_we), .own_waddr (own_waddr), .own_raddr (own_raddr), .own_q (own_q),
+         .hin_load_req (hin_req), .hin_tok (hin_tok), .hin_free (hin_free),
+         .hout_avail (avail[C_H]), .hout_head (head[18*C_H +: 18]), .hout_take (take[C_H]),
+-        .host_slot (slot == 2'd3), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
++        .host_slot (slot == 2'd2), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
+         .mem_rdata (s_rdata)
+     );
+ 

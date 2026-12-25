@@ -46,6 +46,15 @@ Results are in [RESULTS.md](RESULTS.md).
 - [x] Task 9: UART and I²C at once, one recording and 10 of 10 live rounds
 - [x] Task 8: results page
 
+### When the board is back, about January 11
+
+The chip RTL is the same. The adapter around it is new, so it needs a new bitstream.
+
+- [ ] Task 10: 10 rounds of self-checks and partners on the new bitstream. This includes UART, SPI and
+  I²C at the same time
+- [ ] Task 11: a PC finds a monitor called TRIPWIRE on the HDMI input
+- [ ] Task 12: a PC finds a USB keyboard and gets typed text
+
 If the chip RTL changes again, repeat only task 3: a new bitstream, new
 recordings, the 720-byte bug test, 10 rounds of self-checks and partners,
 50 UART bursts and a 1-hour stress test.
@@ -62,8 +71,8 @@ recordings, the 720-byte bug test, 10 rounds of self-checks and partners,
 - More protocols or new firmware beyond what is in `programs/`. Task 9 is the one
   exception: the shipped I²C controller plus a small UART lane
 - More test partners inside the FPGA
-- Real pins and outside devices, until jumper wires are available. Then:
-  one pass of `partners.run_all(board, inside=False)`, and one real device
+- Partners through real pins, until jumper wires are available. Then:
+  one pass of `partners.run_all(board, inside=False)`
 
 ## What this cannot show
 

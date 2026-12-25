@@ -83,7 +83,10 @@ wiring. These are self-checks, not tests against separate devices:
 | I²C | The controller drives an empty bus and must see a NACK and `ff` |
 
 It then runs the chip against the separate partners, connected inside
-the FPGA.
+the FPGA. In the last of these tests, `partners.three_at_once`, a UART, an SPI
+controller and an I²C controller talk to the chip at the same time. It needs a build
+from December 25, 2026 or later, and it runs only inside the FPGA, because two of its pins
+have no header.
 
 `tripwire_demo.ipynb` switches protocols live, runs UART and I²C at the same
 time, plots the signals and plays every recording.

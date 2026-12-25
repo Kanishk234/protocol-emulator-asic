@@ -3230,8 +3230,12 @@ No RTL, layout or official workflow changes.
   4 of 4 RTL cases pass, and the 400 kHz case passes on the submitted netlist. `reports/THREE_AT_ONCE.md` has the limits.
 - **USB keyboard.** `usb_ls_keyboard.trw` adds bus reset, STALL, HID and an interrupt endpoint in 378 SRAM words. 4 of 4
   RTL cases pass, and 2 on the netlist. Two deliberate faults in the firmware were both caught.
-- **Monitor identity.** `edid_monitor.trw` is what a PC reads over HDMI to identify a screen. 2 of 2 RTL cases pass.
+- **Monitor identity.** `edid_monitor.trw` is what a PC reads over HDMI to identify a screen. 2 of 2 RTL cases pass, and
+  one on the netlist.
 - **PYNQ-Z2.** The adapter now reaches the I2C wires and hot-plug pin of the HDMI input, and USB on AR12 and AR13. Both
   pass in simulation of the whole adapter.
+- **Three at once on the FPGA.** `partners.three_at_once` runs `uart_spi_i2c.trw` against the AMD UART, SPI and I2C
+  blocks together. UART RX and SPI MOSI swapped pins so that it fits the adapter, and the four RTL cases and the netlist
+  case pass again. The board test passes in simulation with register models of the AMD blocks, not yet on the board.
 
-Next: rebuild the bitstream, then try both plugs on a real PC when the board is at hand, about January 11.
+Next: rebuild the bitstream, run the partners on the board, then try both plugs on a real PC when the board is at hand, about January 11.

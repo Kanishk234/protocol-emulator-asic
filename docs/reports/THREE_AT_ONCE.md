@@ -23,6 +23,12 @@ report a loss, and the I²C half must ignore a message for another address.
 The netlist is the submitted one, with functional cells and no delays, run by hand. The RTL cases run in the `unit`
 workflow, where sigrok also decodes the SPI and I²C pins.
 
+## On the FPGA
+
+`partners.three_at_once` runs the same program on the PYNQ-Z2 against the AMD UART, SPI and I²C blocks in the FPGA. They
+use a clock of their own. The test checks every byte, and it fails if the three never overlapped. So far it has passed only
+in simulation, with register models in place of the AMD blocks. The board run is planned for January.
+
 ## Limits
 
 - The three share one connection from the host, and a byte that must wait there holds back the ones behind it. The host

@@ -71,6 +71,13 @@ jobs:
       - name: Chip-level, L3, rotation and Phase 3 firmware tests
         run: make -C test_internal/chip COCOTB_TEST_MODULES=test_chip,test_l3,test_rot,test_phase3,test_ack_path,test_spi_flash,test_onewire_overdrive,test_ps2_framing,test_uart_bridge,test_capture_replay,test_metamorphic_tap,test_metamorphic_loop,test_metamorphic_perm,test_metamorphic_timing
 
+      - name: Low-speed USB, 10 Mbit Ethernet and program switching
+        env:
+          IVERILOG_DUMPER: none
+        run: >
+          make -C test_internal/chip COCOTB_RESULTS_FILE=results_links.xml
+          COCOTB_TEST_MODULES=test_usb_low_speed,test_ethernet_demo,test_program_switch
+
       - name: Independent I2C controller RTL peer
         run: make -C test_internal/i2c_peer
 
@@ -133,6 +140,12 @@ jobs:
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml \
             COCOTB_TEST_MODULES=test_chip,test_l3,test_rot,test_phase3,test_ack_path,test_spi_flash,test_onewire_overdrive,test_ps2_framing,test_uart_bridge,test_capture_replay,test_metamorphic_tap,test_metamorphic_loop,test_metamorphic_perm,test_metamorphic_timing
           make -C test_internal/i2c_peer SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml
+
+      - name: Random programs, RTL against the model after every clock
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
+            RANDOM_SEED=6001 RANDOM_EPISODES=40 COCOTB_RESULTS_FILE=results_random.xml
 
       - name: Upload results
         if: always()

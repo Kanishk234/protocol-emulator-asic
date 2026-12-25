@@ -244,18 +244,20 @@ We put the version 1.1 Verilog into an FPGA, on a PYNQ-Z2 board, at the full 50 
 Recordings of simulations, played into the board and compared on all 24 outputs on every clock & 146 of 146 match, about 51 million clocks\\
 UART, SPI and I$^2$C with separate test devices, the chip on either side of SPI and I$^2$C & 10 of 10 rounds\\
 UART and I$^2$C at the same time & 10 of 10 rounds\\
+UART, SPI and I$^2$C at the same time, both directions & 2,256 of 2,256 rounds\\
 UART, 8192 bytes in one go & 50 of 50\\
-Everything mixed at random for one hour & 24,326 rounds, 0 failed\\ \bottomrule
+Everything mixed at random for one hour & 24,326 rounds, 0 failed\\
+A real audio chip on the same board, set up and read back over I$^2$C & 88,000 random bytes, 0 wrong\\ \bottomrule
 \end{tabular}
 \end{table}
 
-The recordings cover 99 of the 105 programs we had then. The test devices were inside the same FPGA, so this shows that the design works as hardware, not that it works with a real sensor on a real cable. The FPGA also uses its own kind of memory, and says nothing about the finished chip's power or top speed.
+The recordings cover 99 of the 105 programs we had then. Apart from the audio chip, the test devices were inside the same FPGA. So this shows that the design works as hardware, but not that it works with every real device, or on a cable. The first run with the audio chip failed, because our test was wrong about two of its habits. Linux saw the same habits, so we corrected the test and not the design. The FPGA also uses its own kind of memory, and says nothing about the finished chip's power or top speed.
 
 The full list, with the exceptions, is in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \section{Mistakes We Found}
 
-Our bug list, \repo{docs/BUGS.md}, has 177 numbered entries. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
+Our bug list, \repo{docs/BUGS.md}, has 178 numbered entries. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
 
 \begin{table}[H]\centering
 \caption{Five mistakes, and what found them}\label{tab:bugs}
@@ -348,7 +350,7 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 
 \begin{overview}
 \item How the finished chip behaves. It has not been made.
-\item Whether it works with real devices, with real cables and voltages.
+\item Whether it works with other real devices, with real cables and voltages. Only one was tried on the FPGA, an audio chip on the same board.
 \item How the final gates behave in a simulation with their exact delays.
 \item Whether every program works in every case. The three main protocols were tested most. Many of the 129 programs have one or two tests, and a few have run only in the model.
 \end{overview}

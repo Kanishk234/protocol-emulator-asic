@@ -154,7 +154,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
-\item It has not been connected to real devices. On the FPGA, the devices at the other end were built inside the same FPGA.
+\item It has talked to only one real device, over I$^2$C: the audio chip on our FPGA board. All other devices were built inside the same FPGA.
 \item We did not finish a simulation of the gates with their exact delays.
 \item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
 \item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 13.

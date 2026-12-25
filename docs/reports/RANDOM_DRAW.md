@@ -42,7 +42,7 @@ Nothing is redrawn, and every result is listed here.
 Round 6758002 gave `de7e0c5fe816221e1e242ec1c041a44a2981c59e264f101529438cb37420e0dc`. Drawn, in order:
 parallel, t55xx, gpib, dsi, wiegand, usb_power_delivery, rc_encode, dcf77.
 
-**Five pass, two are partial, one does not fit.**
+**Six pass, one is partial, one does not fit.** DCF77 was partial until its real-time run finished, see below.
 
 | Drawn | Result | What it does, and what is missing |
 | --- | --- | --- |
@@ -53,9 +53,20 @@ parallel, t55xx, gpib, dsi, wiegand, usb_power_delivery, rc_encode, dcf77.
 | wiegand | **Pass** | [Both ends](../../programs/wiegand.trw), 26 bits. The controller refuses cards with wrong parity |
 | usb_power_delivery | **Pass** | [A sink](../../programs/usb_pd_sink.trw) that gets 15 V, 2.5 A from a source with five supplies. It answers each message in time, repeats a lost request, and asks for 5 V if nothing matches. Not included: soft reset, role swaps, vendor messages. A real cable needs a level shifter |
 | rc_encode | **Pass** | [PT2262 remote](../../programs/pt2262_tx.trw), four code words of 12 digits |
-| dcf77 | **Partial** | [Reads](../../programs/dcf77_rx.trw) time and date, and refuses a minute with wrong parity. The test runs time 500 times faster, by changing the one constant for the sample time, because a real minute is 3 billion clocks. A real-time run has not finished |
+| dcf77 | **Pass** | [Reads](../../programs/dcf77_rx.trw) time and date, and refuses a minute with wrong parity. The test runs time 500 times faster, by changing the one constant for the sample time, because a real minute is 3 billion clocks. One minute also ran at real speed, see below |
 
 The gpib result follows from counting wires, not from a test.
+
+### DCF77 at real speed
+
+On 2026-12-25 one whole minute ran on the Verilog at real speed: 60 seconds of signal, 3 billion clocks at 50 MHz, with
+the program exactly as it is in the repository. The chip gave the three words that the test expects, `0x9407`, `0x0626` and
+`0x0526`: 14:07 summer time, Friday, 26 June 2026. The bits are those of the second minute in the fast test. That test
+gives sigrok the signal with its real times, and sigrok reads the same date.
+
+This run covers one good minute. That the program refuses wrong parity, starts in the middle of a minute and reads
+several minutes in a row was tested only with the faster time. The run took hours in Verilator, by hand on one machine, and
+CI does not repeat it. We did not run it on the netlist.
 
 # Second draw: modern, widely used protocols
 

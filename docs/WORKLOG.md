@@ -3267,3 +3267,13 @@ No RTL, layout or official workflow changes.
   right correct, no gaps, and the right number of random beeps. `fpga/pynq-z2/RESULTS.md` has the details.
 
 Next: try the HDMI and USB plugs on a real PC, and record the video.
+
+## 2026-12-25: DCF77 at real speed
+
+No RTL, layout or official workflow changes.
+
+- **It passes.** One whole minute, 3 billion clocks, ran on the Verilog at real speed and gave the right time and date. The
+  first random draw is now 6 pass, 1 partial, 1 does not fit, and both draws together 13, 1 and 2.
+  `reports/RANDOM_DRAW.md` says what the run does not cover.
+
+Next: try the HDMI and USB plugs on a real PC, and record the video.

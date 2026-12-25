@@ -5,7 +5,8 @@
 //   0x4 STATUS  R [0] active, [1] TX full, [2] TX empty and nothing in flight, [31:16] RX count
 //   0x8 TX      W {tag[17:16], data[15:0]}; ignored when full
 //   0xC RX      R {valid[31], tag[17:16], data[15:0]}; the read takes the entry
-// SCK is clk/10. A receive takes about 13.2 us at 50 MHz, and a receive plus a push about 21.6 us.
+// SCK is clk/8, the chip's limit. A receive takes about 10.8 us at 50 MHz, and a receive plus a push about 17.7 us.
+// With clk/10, three protocols at once could fill HOST_OUT, and the chip then lost an SPI byte.
 `default_nettype none
 module host_stream #(
     parameter RX_BITS = 12,
@@ -39,7 +40,7 @@ module host_stream #(
     input  wire        miso,
     input  wire        irq
 );
-    localparam HALF = 5, CS_GAP = 20;
+    localparam HALF = 4, CS_GAP = 20;
     localparam IDLE = 2'd0, SHIFT = 2'd1, GAP = 2'd2;
     localparam RECEIVE = 2'd0, STATUS = 2'd1, PUSH = 2'd2;
     wire clk = s_axi_aclk, rst_n = s_axi_aresetn;

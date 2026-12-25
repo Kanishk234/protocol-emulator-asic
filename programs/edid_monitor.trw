@@ -1,0 +1,81 @@
+# A monitor's identity memory (EDID over DDC): the I2C memory that a PC reads when a screen is plugged in.
+# Address 0x50, 128 bytes, read only: writes set the address and are otherwise ignored. No clock stretching.
+# SDA=uio0, SCL=uio1. Describes a screen named TRIPWIRE. There is no video input behind it.
+# The bytes come from tools/host/edid.py. L0 is the L0 of i2c_target_eeprom.trw.
+program edid_monitor
+param ADDR = 0x50
+const LEN8 = 0x7000
+
+pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+own uio0 U0
+connect L0.I0 <- U0.rx
+connect L0.I1 <- L1.O0
+connect U0.tx <- L0.O0
+connect L1.I1 <- L0.O1
+
+table MEMORY:
+    0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00
+    0x52, 0x57, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00
+    0x34, 0x24, 0x01, 0x03, 0x80, 0x00, 0x00, 0x78
+    0x0A, 0xEE, 0x91, 0xA3, 0x54, 0x4C, 0x99, 0x26
+    0x0F, 0x50, 0x54, 0x20, 0x00, 0x00, 0x01, 0x01
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01
+    0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x1D
+    0x00, 0x72, 0x51, 0xD0, 0x1E, 0x20, 0x6E, 0x28
+    0x55, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1E
+    0x00, 0x00, 0x00, 0xFC, 0x00, 0x54, 0x52, 0x49
+    0x50, 0x57, 0x49, 0x52, 0x45, 0x0A, 0x20, 0x20
+    0x20, 0x20, 0x00, 0x00, 0x00, 0xFE, 0x00, 0x46
+    0x52, 0x4F, 0x4D, 0x20, 0x46, 0x49, 0x52, 0x4D
+    0x57, 0x41, 0x52, 0x45, 0x00, 0x00, 0x00, 0xFD
+    0x00, 0x3B, 0x3D, 0x1F, 0x2E, 0x08, 0x00, 0x0A
+    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x62
+
+lane L0:
+    K0 = 0x00FE
+    K1 = ADDR << 1
+    K2 = LEN8
+    states IDLE ADDR ACKQ RW XFER FWD RT
+    # Preserve transaction order on the memory-service channel.
+    slot urgent: when I0 is EVENT, head15 == 0       do MOV O1 <- I0, deq, keep                then ADDR
+    slot urgent: when I0 is EVENT, head15 == 1       do MOV O1 <- I0, deq, keep                then IDLE
+    slot urgent: when ADDR, I0 is DATA              do CMPM none <- I0, mask K0 val K1 -> f0  then ACKQ
+    slot urgent: when ACKQ, f0 == 1                 do MOVB O0 <- I0, 0                       then RW
+    slot urgent: when ACKQ, f0 == 0                 do MOV none <- I0, deq                    then IDLE
+    # Forward direction (0=write, 1=read); f1 is the zero result, hence write=1.
+    slot urgent: when RW                            do AND O1 <- I0, 1, deq -> f1             then XFER
+    slot urgent: when XFER, f1 == 1, I0 is DATA     do MOVB O0 <- I0, 0                       then FWD
+    slot:        when FWD                           do MOV O1 <- I0, deq                      then XFER
+    slot urgent: when XFER, f1 == 0                 do OR O0 <- I1, K2, deq                   then RT
+    slot urgent: when RT, I0 is DATA, head0 == 0    do MOV O1 <- I0, deq                      then XFER
+    slot urgent: when RT, I0 is DATA, head0 == 1    do MOV O1 <- I0, deq                      then IDLE
+    slot:        when IDLE, I0 is DATA              do MOV none <- I0, deq
+
+lane L1:
+    r0 = 0                              # current address
+    r1 = 0                              # cached MEMORY[r0]
+    states M_IDLE M_DIR M_PTR M_REFRESH M_WRITE M_ADVANCE M_WAIT
+    slot urgent: when rb == 0, I1 is EVENT, head15 == 0  do MOV none <- I1, deq           then M_DIR
+    slot urgent: when rb == 0, I1 is EVENT, head15 == 1  do MOV none <- I1, deq           then M_IDLE
+    slot: when M_DIR, I1 is DATA, head0 == 0             do MOV none <- I1, deq           then M_PTR
+    # Read replies use the cache, never a new SRAM access on the first-bit deadline.
+    slot: when M_DIR, I1 is DATA, head0 == 1             do MOVB O0 <- I1, r1, deq        then M_ADVANCE
+    slot: when M_PTR, I1 is DATA                        do MOV r0 <- I1, deq             then M_REFRESH
+    slot: when M_REFRESH                               do CALL refresh                  then M_WRITE
+    slot: when M_WRITE, rb == 0, I1 is DATA             do MOV none <- I1, deq
+    slot: when M_ADVANCE                               do CALL advance_read             then M_WAIT
+    slot: when M_WAIT, rb == 0, I1 is DATA, head0 == 0   do MOVB O0 <- I1, r1, deq        then M_ADVANCE
+    slot: when M_WAIT, rb == 0, I1 is DATA, head0 == 1   do MOV none <- I1, deq           then M_IDLE
+
+routine refresh:
+    load16 r2, 0x7F
+    and r0, r0, r2
+    ld r1, r0, MEMORY
+    ret
+
+routine advance_read:
+    add r0, r0, 1
+    load16 r2, 0x7F
+    and r0, r0, r2
+    ld r1, r0, MEMORY
+    ret

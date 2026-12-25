@@ -1,0 +1,93 @@
+# UART, an SPI target and an I2C target at the same time, each in both directions.
+# L0 (12 slots) serves I2C and formats UART bytes; L1 (6 slots) collects results for the host. 4 pin units.
+#   UART: TX = uo0, RX = ui3, 8N1.   SPI mode 0: MOSI = ui0, SCK = ui1, CS = ui2, MISO = uio2.
+#   I2C:  SDA = uio0, SCL = uio1, no clock stretching. A read returns the last value the host set.
+# HOST_IN, by tag:  CTRL = UART byte to send, DATA = next SPI MISO byte, EVENT = I2C read value.
+#   All three share HOST_IN, and a byte that must wait there holds back what follows it. So send at most
+#   one UART byte per frame time, and at most one SPI byte ahead of the byte on the wire.
+# HOST_OUT: CTRL = UART byte, ERR = UART frame with a bad stop bit, EVENT = SPI CS (data[15] = level),
+#   DATA = SPI byte (data[15] = 0) or a byte written over I2C (data[15] = 1).
+program uart_spi_i2c
+param BAUD = 115200
+param ADDR = 0x50
+const PERIOD = 50000000 / BAUD
+const LEN8 = 0x7000                     # TX length-in-token: 8 bits
+
+pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+# One unit for both SPI directions: it drives MISO and senses MOSI through pin S.
+pin U1: pin_a=uio2 pin_s=ui0 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
+pin U2: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+pin U3: pin_a=ui3 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+own uio0 U0
+own uio2 U1
+own uo0 U2
+
+connect L0.I0 <- U0.rx
+connect L0.I1 <- HOST_IN accept=CTRL|EVENT
+connect U0.tx <- L0.O0
+connect U1.tx <- HOST_IN accept=DATA
+connect U2.tx <- L0.O1
+connect L1.I0 <- U1.rx
+connect L1.I1 <- U3.rx
+connect HOST_OUT <- L1.O1
+
+# Bytes written over I2C, on their way from L0 to the host. Bit 15 marks a full entry.
+table RING:
+    0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    K0 = 0x00FE                         # address bits (R/W masked off)
+    K1 = ADDR << 1
+    K2 = LEN8
+    r1 = 0xFF                           # I2C read value
+    r2 = 0x200                          # UART stop bit
+    r3 = 0                              # ring write position
+    states ADDR ACKQ RW XFER FWD STORE RT
+    # START or STOP: the next byte is an address (after a STOP none comes before the next START)
+    slot urgent: when I0 is EVENT                      do MOV none <- I0, deq                    then ADDR
+    slot urgent: when ADDR, I0 is DATA                 do CMPM none <- I0, mask K0 val K1 -> f0  then ACKQ
+    slot urgent: when ACKQ, f0 == 1                    do MOVB O0 <- I0, 0                       then RW
+    # not ours: stay here and drop everything until the next START
+    slot urgent: when ACKQ, f0 == 0, I0 is DATA        do MOV none <- I0, deq
+    slot urgent: when RW                               do AND none <- I0, 1, deq -> f1           then XFER
+    # write: ACK, then store the byte for L1
+    slot urgent: when XFER, f1 == 1, I0 is DATA        do MOVB O0 <- I0, 0                       then FWD
+    slot urgent: when FWD                              do MOV r0 <- I0, deq                      then STORE
+    slot urgent: when STORE                            do CALL store                             then XFER
+    # read: a NACK sets f1, so nothing more is sent
+    slot urgent: when XFER, f1 == 0                    do OR O0 <- r1, K2                        then RT
+    slot urgent: when RT, I0 is DATA                   do XOR none <- I0, 1, deq -> f1           then XFER
+    # from the host
+    slot: when I1 is EVENT                             do MOV r1 <- I1, deq
+    slot: when I1 is CTRL                              do SHOR O1 <- I1, f=0x21, deq
+
+lane L1:
+    K0 = 0x201                          # UART frame check: start and stop bits
+    K1 = 0x200
+    r1 = 0                              # ring read position
+    r3 = 0
+    states RX CHK
+    slot: when I0 is EVENT              do MOV O1 <- I0, deq, keep
+    slot: when I0 is DATA               do MOV O1 <- I0, deq
+    slot: when RX, I1 is DATA           do CMPM none <- I1, mask K0 val K1 -> f0       then CHK
+    slot: when CHK, f0 == 1             do EXT O1 <- I1, f=0x71, tag CTRL, deq         then RX
+    slot: when CHK, f0 == 0             do MOV O1 <- I1, tag ERR, deq                  then RX
+    slot: when rb == 0                  do CALL collect
+
+routine store:
+    ldih r0, 0x20                       # set bit 15; r2 must keep the stop bit
+    st r0, r3, RING
+    add r3, r3, 1
+    and r3, r3, 7
+    ret
+
+routine collect:
+    ld r2, r1, RING
+    or r2, r2, r2
+    br empty if rz
+    st r3, r1, RING
+    add r1, r1, 1
+    and r1, r1, 7
+    out O1, r2, DATA
+  empty:
+    ret

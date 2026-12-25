@@ -205,6 +205,7 @@ host SPI loading.
 | [dshot.trw](dshot.trw) | L0: 2 | 44 | — |
 | [dsi_tx.trw](dsi_tx.trw) | L0: 3 | — | — |
 | [dynamixel2_ping.trw](dynamixel2_ping.trw) | L0: 5 | 197 | — |
+| [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | — |
 | [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
 | [i2c_capture.trw](i2c_capture.trw) | L0: 1 | — | — |
@@ -239,7 +240,9 @@ host SPI loading.
 | [uart.trw](uart.trw) | L0: 4 | — | — |
 | [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
 | [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
+| [uart_spi_i2c.trw](uart_spi_i2c.trw) | L0: 12, L1: 6 | 56 | — |
 | [usb_ls.trw](usb_ls.trw) | L0: 6 | 380 | 135 clocks |
+| [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | — |
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |

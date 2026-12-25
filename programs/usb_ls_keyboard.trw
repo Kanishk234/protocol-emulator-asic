@@ -1,0 +1,408 @@
+# USB low-speed boot keyboard, FEASIBILITY STUDY (not a claim of USB support). 1 key at a time.
+# Control endpoint 0 and interrupt endpoint 1. The host PC sees bus resets handled, unknown requests refused
+# with STALL, and an 8-byte key report on endpoint 1. Suspend and remote wake-up are not implemented.
+#   D- = uio0, D+ = uio1 (see usb_ls.trw for how the pin unit does NRZI, stuffing, CRC-16 and end of packet).
+#   HOST_IN: DATA = modifiers << 8 | key code (HID usage). 0 = all keys up. The next one is taken when the
+#   PC has confirmed the one before.
+# L0 answers packets. L1 watches D- through U1: low for longer than 41 us is a bus reset.
+program usb_ls_keyboard
+const PERIOD = 50000000 / 1500000       # 1.5 Mbit/s: 33.3 clocks per bit
+const SYNCC = 0x5000                    # SYNC: a new packet when the bus is idle
+const LINE_ON = 0xA004                  # stuffing on
+const LINE_DATA = 0xA044                # stuffing on, CRC reset (after SYNC and PID)
+const LINE_CRC = 0xA00C                 # stuffing on, append CRC-16
+const LINE_EOP = 0xA110                 # SE0 for 2 bits, then J, then release
+const EP1 = 0xB080                      # token for endpoint 1 = token for endpoint 0 ^ EP1 (CRC-5 included)
+const FLIP = 0x88                       # DATA0 (0xC3) <-> DATA1 (0x4B)
+# packet types: the low half of a PID
+const T_OUT = 1
+const T_ACK = 2
+const T_DATA0 = 3
+const T_IN = 9
+const T_DATA1 = 11
+const T_SETUP = 13
+# variables
+const IDX = 0                           # bytes of the packet so far (SYNC included)
+const PID = 1
+const EXPTOK = 2                        # the token expected for our address and EP0
+const TOKW = 3
+const PEND = 4                          # type of the last token for EP0 (T_SETUP or T_OUT), else 0
+const NEWADDR = 5
+const TOGGLE = 6                        # PID of our next EP0 data packet
+const TOGGLE1 = 7                       # the same for EP1
+const OFFSET = 8                        # word offset in DESC
+const REMAIN = 9
+const REQ = 10                          # 0 none, 1 descriptor, 2 SET_ADDRESS, 3 other without data, 4 refuse
+const WAIT = 11                         # our data packet that needs an ACK: 0 none, 1 EP0, 2 EP1
+const FORUS = 12                        # the token just received: 0 not ours, 4 EP0, 2 EP1
+const SENT = 13                         # bytes in our last EP0 data packet
+const SETUP = 14                        # the 8 setup bytes
+# word offsets and byte lengths in DESC
+const CFG = 9
+const HID = 26
+const RPT = 49
+const HIDLEN = 45
+
+pin U0: pin_a=uio0 pin_n=uio1 pin_s=uio0 pin_b=uio1 txmode=bitsync rxmode=bitsync period=PERIOD sampleofs=0.5 sjw=PERIOD/4 resync=both idle=1 idle_bits=2 order=lsb nbits=8 rx_nbits=8 stuff_n=6 stuff_lvl=1 crc_width=16 crc_poly=0x8005 crc_init=0xFFFF crc_xor=0xFFFF crc_res=0x800D crc_skip=16 nrzi=true oe_auto=true delim=se0
+pin U1: pin_a=uio0 presc=256 idle=1 ev_edge=both
+own uio0 U0
+own uio1 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U0.rx
+connect U0.tx <- L0.O0
+connect L1.I0 <- U1.rx
+
+table VARS:
+    0, 0, 0x1000, 0, 0, 0, 0x4B, 0xC3, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0
+# Two bytes per word, the first one in the low half.
+table DESC:
+    # device: USB 1.1, class per interface, EP0 size 8, 0x1209:0x0001 (pid.codes, for testing), no strings
+    0x0112, 0x0110, 0x0000, 0x0800, 0x1209, 0x0001, 0x0100, 0x0000, 0x0100
+    # configuration (34 bytes): self-powered, 1 interface
+    0x0209, 0x0022, 0x0101, 0xC000, 0x0932
+    # interface: HID, boot, keyboard, 1 endpoint. Its first byte (9) is above.
+    0x0004, 0x0100, 0x0103, 0x0001
+    # HID 1.1, one report descriptor of 45 bytes. Then endpoint 1 IN, interrupt, 8 bytes, 10 ms
+    0x2109, 0x0110, 0x0100, 0x2D22, 0x0700, 0x8105, 0x0803, 0x0A00
+    # report: 8 modifier bits, 1 constant byte, 6 key codes
+    0x0105, 0x0609, 0x01A1, 0x0705, 0xE019, 0xE729, 0x0015, 0x0125
+    0x0175, 0x0895, 0x0281, 0x0195, 0x0875, 0x0181, 0x0695, 0x0875
+    0x0015, 0x6525, 0x0705, 0x0019, 0x6529, 0x0081, 0x00C0
+    # the key report that endpoint 1 sends
+    0, 0, 0, 0
+
+lane L0:
+    K0 = SYNCC
+    K1 = LINE_ON
+    K2 = LINE_EOP
+    K3 = LINE_DATA
+    states W B P K
+    slot: when W, rb == 0, I1 is DATA                 do MOV r1 <- I1                then B
+    slot: when B                                      do CALL byte <- I1, deq        then W
+    slot: when W, rb == 0, I1 is EVENT, head15 == 0   do MOVB r1 <- I1, 1, deq       then P    # CRC-16 good
+    slot: when I1 is EVENT, head15 == 1               do MOV none <- I1, deq                   # our TX status
+    slot: when W, rb == 0, I1 is ERR                  do MOVB r1 <- I1, 0, deq       then P    # (or no CRC-16)
+    slot: when P                                      do CALL pkt                    then W
+    # f1 = 1 while a key report waits for the PC
+    slot: when W, rb == 0, f1 == 0, I0 is DATA        do MOV r1 <- I0, deq           then K
+    slot: when K                                      do CALL key                    then W
+
+lane L1:
+    K0 = 0x7FF8                         # 8 ticks of 5.12 us or more
+    states T D C R
+    slot: when I0 is EVENT, head15 == 0               do MOV r0 <- I0, deq           then T
+    slot: when T, I0 is EVENT, head15 == 1            do SUB r1 <- I0, r0, deq       then D
+    slot: when D                                      do AND none <- r1, K0 -> f0    then C
+    slot: when C, f0 == 0                             do CALL reset                  then R
+    slot: when I0 is EVENT, head15 == 1               do MOV none <- I0, deq
+
+routine byte:                           # r1 = one received byte
+    ldi r3, VARS
+    ld r2, r3, IDX
+    add r2, r2, 1
+    st r2, r3, IDX
+    xor r0, r2, 2
+    br pid if rz
+    xor r0, r2, 3
+    br tok0 if rz
+    xor r0, r2, 4
+    br tok1 if rz
+    br setup
+  pid:
+    st r1, r3, PID
+    ret
+  tok0:
+    st r1, r3, TOKW
+    br setup
+  tok1:                                 # the token is complete: is it for us?
+    ld r0, r3, TOKW
+    shl r2, r1, 8
+    or r0, r0, r2
+    ld r2, r3, EXPTOK
+    xor r0, r0, r2
+    ldi r2, 4
+    br mine if rz
+    load16 r2, EP1
+    xor r0, r0, r2
+    ldi r2, 2
+    br mine if rz
+    ldi r2, 0
+  mine:
+    st r2, r3, FORUS
+    ldi r2, 4
+  setup:                                # bytes 3..10 of a data packet: keep the first 8
+    sub r2, r2, 3
+    ltu r0, r2, 8
+    br keep if rz
+    ret
+  keep:
+    add r2, r2, r3
+    st r1, r2, SETUP
+    ret
+
+routine pkt:                            # a packet ended; r1 = 1 if its CRC-16 was good
+    ldi r3, VARS
+    ldi r2, 0
+    st r2, r3, IDX
+    ld r0, r3, PID
+    st r2, r3, PID                      # the PC's 1 ms keep-alive ends a "packet" without a PID
+    shr r2, r0, 4                       # the high nibble must be the complement of the type
+    xor r2, r2, r0
+    and r2, r2, 15
+    xor r2, r2, 15
+    br notus if nrz
+    and r0, r0, 15
+    xor r2, r0, T_IN                    # IN first: the reply must start within 7.5 bits
+    br isin if rz
+    xor r2, r0, T_ACK
+    br ack if rz
+    xor r2, r0, T_DATA0
+    br data if rz
+    xor r2, r0, T_DATA1
+    br data if rz
+    xor r2, r0, T_SETUP
+    br token if rz
+    xor r2, r0, T_OUT
+    br token if rz
+    br notus
+  token:
+    ld r2, r3, FORUS
+    xor r2, r2, 4
+    br notus if nrz
+    st r0, r3, PEND                     # the data packet follows
+    ret
+  notus:
+    ldi r0, 0
+    st r0, r3, PEND
+    ret
+  isin:
+    ld r0, r3, FORUS
+    add r0, r0, 0
+    br reply if nrz
+    ret
+  data:                                 # DATA0 / DATA1 from the PC
+    ld r0, r3, PEND
+    ldi r2, 0
+    st r2, r3, PEND
+    add r0, r0, 0
+    br dfor if nrz
+    ret
+  dfor:
+    add r1, r1, 0
+    br reply if nrz
+    ret                                 # a bad CRC-16: no handshake
+  reply:                                # every reply starts alike; decide the rest while SYNC goes out
+    getk r2, K0
+    out O0, r2, CTRL
+    getk r2, K1
+    out O0, r2, CTRL
+    ldi r2, 0x80
+    out O0, r2, DATA
+    xor r2, r0, 2
+    br ep1in if rz
+    xor r2, r0, 4
+    br ep0in if rz
+    ldi r1, 0xD2                        # SETUP or OUT data: ACK
+    br handshake
+  ep0in:
+    ld r0, r3, REQ
+    ldi r1, 0x5A                        # nothing to send: NAK
+    add r0, r0, 0
+    br handshake if rz
+    ldi r1, 0x1E                        # STALL
+    xor r2, r0, 4
+    br handshake if rz
+    ld r2, r3, REMAIN
+    ltu r1, r2, 9
+    br le8 if rz
+    ldi r2, 8
+  le8:
+    st r2, r3, SENT
+    ldi r1, 1
+    st r1, r3, WAIT
+    ld r0, r3, OFFSET
+    ld r1, r3, TOGGLE
+    br send
+  ep1in:
+    ldi r1, 0x5A                        # no new key: NAK
+    tstf 1
+    br handshake if nrz
+    ldi r1, 2
+    st r1, r3, WAIT
+    ldi r2, 8
+    ldi r0, RPT
+    ld r1, r3, TOGGLE1
+  send:                                 # r0 = word offset, r1 = PID, r2 = bytes
+    out O0, r1, DATA
+    getk r1, K3
+    out O0, r1, CTRL
+    add r2, r2, 0
+    br sent if rz
+    ldi r3, 4
+  two:
+    ld r1, r0, DESC
+    out O0, r1, DATA
+    sub r2, r2, 1
+    br sent if rz
+    shr r1, r1, 8
+    out O0, r1, DATA
+    add r0, r0, 1
+    sub r2, r2, 1
+    br sent if rz
+    djnz r3, two
+  sent:
+    load16 r1, LINE_CRC
+    out O0, r1, CTRL
+    getk r1, K2
+    out O0, r1, CTRL
+    ret
+  handshake:
+    out O0, r1, DATA
+    getk r2, K2
+    out O0, r2, CTRL
+    xor r2, r0, T_SETUP
+    br setupd if rz
+    xor r2, r0, T_OUT
+    br outd if rz
+    ret
+  outd:                                 # OUT: the status stage is over
+    ldi r2, 0
+    st r2, r3, REQ
+    ret
+  ack:                                  # the PC confirmed our last data packet
+    ld r0, r3, WAIT
+    ldi r2, 0
+    st r2, r3, WAIT
+    sub r0, r0, 1
+    br ack0 if rz
+    sub r0, r0, 1
+    br ack1 if rz
+    ret
+  ack1:
+    ld r1, r3, TOGGLE1
+    ldi r2, FLIP
+    xor r1, r1, r2
+    st r1, r3, TOGGLE1
+    clrf 1
+    ret
+  ack0:
+    ld r1, r3, OFFSET
+    add r1, r1, 4
+    st r1, r3, OFFSET
+    ld r1, r3, REMAIN
+    ld r2, r3, SENT
+    sub r1, r1, r2
+    st r1, r3, REMAIN
+    ld r1, r3, TOGGLE
+    ldi r2, FLIP
+    xor r1, r1, r2
+    st r1, r3, TOGGLE
+    ld r2, r3, REQ
+    xor r2, r2, 2
+    br setnow if rz
+    ret
+  setnow:                               # SET_ADDRESS takes effect after its status stage
+    st r2, r3, REQ
+    ld r1, r3, NEWADDR
+    ldi r0, 0x1F                        # CRC-5, reflected x^5 + x^2 + 1, over 11 bits
+    ldi r3, 11
+  c5:
+    xor r2, r0, r1
+    and r2, r2, 1
+    shr r0, r0, 1
+    add r2, r2, 0
+    br c5z if rz
+    xor r0, r0, 0x14
+  c5z:
+    shr r1, r1, 1
+    djnz r3, c5
+    xor r0, r0, 0x1F
+    shl r0, r0, 11
+    ldi r3, VARS
+    ld r1, r3, NEWADDR
+    or r0, r0, r1
+    st r0, r3, EXPTOK
+    ret
+  setupd:                               # parse the setup packet
+    ldi r2, 0x4B
+    st r2, r3, TOGGLE
+    ldi r2, 0
+    st r2, r3, REMAIN
+    ld r1, r3, SETUP
+    shr r1, r1, 7                       # 1 = the PC wants data
+    ld r1, r3, SETUP + 1                # bRequest
+    br read if nrz
+    ldi r0, 3                           # no data stage: accept it
+    xor r2, r1, 9
+    br other if nrz
+    ldi r2, 0xC3                        # SET_CONFIGURATION: EP1 starts with DATA0
+    st r2, r3, TOGGLE1
+  other:
+    xor r2, r1, 5
+    br setreq if nrz
+    ld r1, r3, SETUP + 2                # SET_ADDRESS
+    st r1, r3, NEWADDR
+    ldi r0, 2
+    br setreq
+  read:
+    xor r1, r1, 6                       # only GET_DESCRIPTOR
+    br refuse if nrz
+    ld r1, r3, SETUP + 3                # descriptor type
+    ldi r0, 0
+    ldi r2, 18
+    xor r1, r1, 1
+    br found if rz
+    ldi r0, CFG
+    ldi r2, 34
+    xor r1, r1, 3
+    br found if rz
+    ldi r0, HID
+    ldi r2, HIDLEN
+    xor r1, r1, 0x20
+    br found if rz
+    br refuse
+  found:                                # r0 = word offset, r2 = length
+    st r0, r3, OFFSET
+    st r2, r3, REMAIN
+    ldi r0, 1
+    st r0, r3, REQ
+    ld r1, r3, SETUP + 7                # the PC may ask for less
+    add r1, r1, 0
+    br full if nrz
+    ld r1, r3, SETUP + 6
+    ltu r1, r1, r2
+    br short if rz
+  full:
+    ret
+  short:
+    st r1, r3, REMAIN
+    ret
+  refuse:
+    ldi r0, 4
+  setreq:
+    st r0, r3, REQ
+    ret
+
+routine key:                            # r1 = modifiers << 8 | key code
+    ldi r3, DESC + RPT
+    shr r0, r1, 8
+    st r0, r3, 0
+    shl r1, r1, 8
+    shr r1, r1, 8
+    st r1, r3, 1
+    setf 1
+    ret
+
+routine reset:                          # the bus reset is over: address 0, nothing pending
+    ldi r3, VARS
+    load16 r2, 0x1000
+    st r2, r3, EXPTOK
+    ldi r2, 0
+    st r2, r3, REQ
+    st r2, r3, PEND
+    st r2, r3, WAIT
+    st r2, r3, IDX
+    ldi r2, 0xC3
+    st r2, r3, TOGGLE1
+    ret

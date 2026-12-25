@@ -64,6 +64,8 @@ module tb_host #(
     wire [8:0]  mem_addr;
     wire [15:0] mem_wdata;
     reg  [15:0] rdata;
+    wire        legacy_idle, autonomous_write, legacy_activity;
+    wire [15:0] autonomous_addr;
 
     trw_host #(.NL (NL), .NU (NU), .NC (NC), .LDW (LDW)) u_host (
         .clk (clk), .rst_n (rst_n), .csn (s[0]), .sck (s[1]), .mosi (s[2]), .miso (miso), .irq (irq),
@@ -77,7 +79,9 @@ module tb_host #(
         .hin_load_req (hin_req), .hin_tok (hin_tok), .hin_free (hin_free),
         .hout_avail (hout_avail), .hout_head (hout_head), .hout_take (hout_take),
         .host_slot (tnow[1:0] == 2'd3), .mem_en (mem_en), .mem_we (mem_we), .mem_addr (mem_addr),
-        .mem_wdata (mem_wdata), .mem_rdata (rdata)
+        .mem_wdata (mem_wdata), .mem_rdata (rdata),
+        .legacy_idle (legacy_idle), .autonomous_write (autonomous_write), .legacy_activity (legacy_activity),
+        .autonomous_addr (autonomous_addr), .autonomous_status (16'd0)
     );
 
     trw_pins #(.NU (NU)) u_pins (
@@ -100,7 +104,7 @@ module tb_host #(
         end
     assign mem_hrd = mem[mem_haddr];
 
-    wire _unused = &{1'b0, hin_seq};
+    wire _unused = &{1'b0, hin_seq, legacy_idle, autonomous_write, legacy_activity, autonomous_addr};
     initial begin
         $dumpfile("tb_host.fst");
         $dumpvars(0, tb_host);

@@ -1,0 +1,138 @@
+# cJTAG (IEEE 1149.7) probe: switches a target to OScan1 and reads its IDCODE over two wires.
+# TCKC = uo0, TMSC = uio0. Send HOST_IN EVENT. HOST_OUT gives the IDCODE, low half first.
+# Escapes count changes of TMSC while TCKC is high: 10 are a reset, 6 a selection. Then twelve bits, LSB
+# first: OAC 1100, EC 1000, check packet. In OScan1 each JTAG clock takes three TCKC: inverted TDI, TMS, TDO.
+program cjtag_idcode
+param CHECK = 0                         # what OpenOCD sends. Some descriptions give 4
+const HIGH = 0x1800
+const LOW = 0x1000
+const RELEASE = 0x2000
+const DRIVE = 0x2800
+const SAMPLE = 0x8000
+const ACTIVATE = CHECK << 8 | 0x8C
+
+pin U0: pin_a=uo0 txmode=level idle=0
+pin U1: pin_a=uio0 txmode=level idle=0 rx_nbits=16 order=lsb
+own uo0 U0
+own uio0 U1
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O1
+connect U1.tx <- L0.O0
+connect L1.I0 <- U1.rx
+connect HOST_OUT <- L1.O0
+
+# Each phase: TMS bits (first in bit 0), then clocks | 0x100 to keep TDO
+table PHASES:
+    0x005f, 9                           # reset, idle, select, capture, shift
+    0x0000, 0x110
+    0x8000, 0x110                       # the last bit leaves Shift-DR
+    0x0001, 2                           # update, idle
+table POSITION:
+    PHASES
+
+lane L0:
+    states IDLE SELECT START SCAN
+    slot: when IDLE, rb == 0, I0 is EVENT do MOVB r3 <- I0, 5, deq then SELECT     # 10 changes
+    slot: when SELECT do CALL escape then START
+    slot: when START, rb == 0 do CALL activate then SCAN
+    slot: when SCAN, rb == 0 do CALL phase
+
+# Holds results until the host reads them
+lane L1:
+    slot: when I0 is DATA do MOV O0 <- I0, deq
+
+routine escape:                         # a reset escape, then a selection escape
+    load16 r1, HIGH
+    load16 r2, LOW
+    out O1, r1, CTRL
+  reset:
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    djnz r3, reset
+    out O1, r2, CTRL
+    ldi r3, 3
+    nop
+    out O1, r1, CTRL
+  select:
+    out O0, r1, CTRL
+    out O0, r2, CTRL
+    djnz r3, select
+    nop
+    out O1, r2, CTRL
+    ret
+
+routine activate:
+    load16 r0, ACTIVATE
+    ldi r3, 12
+  bit:
+    and r1, r0, 1
+    load16 r1, LOW
+    br zero if rz
+    load16 r1, HIGH
+  zero:
+    out O0, r1, CTRL
+    load16 r1, HIGH
+    out O1, r1, CTRL
+    load16 r1, LOW
+    shr r0, r0, 1
+    out O1, r1, CTRL
+    djnz r3, bit
+    ret
+
+routine phase:
+    ldi r2, POSITION
+    ld r1, r2, 0
+    ld r0, r1, 0
+    ld r3, r1, 1
+    add r1, r1, 2
+    st r1, r2, 0
+    clrf 0
+    shr r2, r3, 8
+    br short if rz
+    setf 0
+  short:
+    ldi r2, 0xff
+    and r3, r3, r2
+  clock:
+    load16 r1, HIGH
+    load16 r2, LOW
+    out O0, r2, CTRL                    # TDI is always 1
+    nop
+    out O1, r1, CTRL
+    nop
+    out O1, r2, CTRL
+    and r2, r0, 1
+    load16 r2, LOW
+    br tms0 if rz
+    load16 r2, HIGH
+  tms0:
+    out O0, r2, CTRL
+    load16 r2, RELEASE                  # let go while TCKC is high. The keeper holds the level
+    out O1, r1, CTRL
+    nop
+    out O0, r2, CTRL
+    load16 r2, LOW
+    out O1, r2, CTRL
+    load16 r2, SAMPLE
+    nop
+    out O1, r1, CTRL
+    tstf 0
+    br no_tdo if nrz
+    out O0, r2, CTRL
+  no_tdo:
+    shr r0, r0, 1
+    load16 r2, LOW
+    out O1, r2, CTRL
+    load16 r2, DRIVE
+    out O0, r2, CTRL
+    djnz r3, clock
+    ldi r2, POSITION
+    ld r1, r2, 0
+    ldi r0, POSITION
+    xor r0, r0, r1
+    br more if nrz
+    ldi r1, PHASES
+    st r1, r2, 0
+    setst IDLE
+  more:
+    ret

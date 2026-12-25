@@ -1,0 +1,157 @@
+# I3C controller, single data rate writes. SCL = uo0 (push-pull), SDA = uio0 with a pull-up.
+#   HOST_IN: EVENT 0 = START and the broadcast address 0x7E, CTRL a = repeated START and target address a,
+#   DATA b = one byte with its parity bit, EVENT 0x8000 = STOP. HOST_OUT DATA: 0 = ACK for each address.
+# Address 0x7E and the ACK bits are open drain, 0.3 us or more per half clock. Everything else is push-pull:
+# SCL runs at 12.5 MHz and SDA changes 20 ns after SCL falls. The host needs longer than one byte to send the
+# next command, so the last burst of clocks is over when a command starts.
+# Not included: reads, dynamic address assignment, in-band interrupts.
+program i3c_controller
+param PERIOD = 4
+const LOW = 0x1000
+const HIGH = 0x1800
+const RELEASE = 0x2000
+const DRIVE = 0x2800
+const SAMPLE = 0x8000
+const WAIT_FALL = 0x7000
+const CLK8 = 0x3008
+const CLK9 = 0x3009
+
+pin U0: pin_a=uio0 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true tx_lentok=true order=msb idle=0 rx_nbits=1
+pin U1: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+own uio0 U0
+own uo0 U1
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+connect U1.tx <- L0.O1
+connect L1.I0 <- U0.rx
+connect HOST_OUT <- L1.O0
+
+lane L0:
+    states BOOT READY ADDRESS BYTE
+    slot: when BOOT do CALL idle_bus then READY
+    slot: when READY, rb == 0, I0 is DATA do MOV r0 <- I0, deq then BYTE
+    slot: when BYTE do CALL byte then READY
+    slot: when READY, rb == 0, I0 is CTRL do MOV r0 <- I0, deq then ADDRESS
+    slot: when ADDRESS do CALL address then READY
+    slot: when READY, rb == 0, I0 is EVENT, head15 == 0 do CALL start <- I0, deq
+    slot: when READY, rb == 0, I0 is EVENT, head15 == 1 do CALL idle_bus <- I0, deq
+
+# Holds results until the host reads them
+lane L1:
+    slot: when I0 is DATA do MOV O0 <- I0, deq
+
+routine idle_bus:                       # also STOP: SDA is low here, SCL rises, then SDA
+    load16 r1, HIGH
+    out O1, r1, CTRL
+    ldi r2, 6
+  wait:
+    djnz r2, wait
+    out O0, r1, CTRL
+    ret
+
+routine start:
+    load16 r1, HIGH
+    load16 r2, LOW
+    out O0, r2, CTRL                    # START
+    ldi r3, 6
+  hold:
+    djnz r3, hold
+    out O1, r2, CTRL
+    load16 r3, RELEASE
+    out O0, r3, CTRL                    # six ones: the pull-up raises SDA
+    ldi r3, 6
+  one:
+    nop
+    nop
+    nop
+    out O1, r1, CTRL
+    nop
+    nop
+    nop
+    nop
+    out O1, r2, CTRL
+    djnz r3, one
+    load16 r3, DRIVE
+    out O0, r3, CTRL                    # a zero and the write bit
+    ldi r3, 2
+  zero:
+    nop
+    nop
+    nop
+    out O1, r1, CTRL
+    nop
+    nop
+    nop
+    nop
+    out O1, r2, CTRL
+    djnz r3, zero
+    load16 r3, RELEASE
+    out O0, r3, CTRL
+    ldi r3, 6
+  settle:
+    djnz r3, settle
+    out O1, r1, CTRL
+    load16 r3, SAMPLE
+    nop
+    nop
+    out O0, r3, CTRL
+    load16 r3, DRIVE
+    nop
+    out O1, r2, CTRL
+    out O0, r3, CTRL                    # SDA low for the next START, only now: after a NACK it is high
+    ret
+
+routine address:
+    load16 r1, HIGH
+    load16 r2, LOW
+    out O0, r1, CTRL                    # repeated START
+    nop
+    nop
+    out O1, r1, CTRL
+    ldi r3, 6
+  setup:
+    djnz r3, setup
+    out O0, r2, CTRL
+    ldi r3, 6
+  hold:
+    djnz r3, hold
+    out O1, r2, CTRL
+    shl r0, r0, 1
+    load16 r3, 0x7000                   # eight bits
+    or r0, r0, r3
+    out O0, r0, DATA
+    load16 r3, WAIT_FALL
+    out O0, r3, CTRL                    # taken when the last bit is out: waits for the eighth fall
+    load16 r3, CLK8
+    out O1, r3, CTRL
+    load16 r3, RELEASE
+    out O0, r3, CTRL
+    ldi r3, 12
+  settle:
+    djnz r3, settle
+    out O1, r1, CTRL
+    load16 r3, SAMPLE
+    nop
+    nop
+    out O0, r3, CTRL
+    load16 r3, DRIVE
+    nop
+    out O1, r2, CTRL
+    out O0, r2, CTRL
+    out O0, r3, CTRL                    # only now: after a NACK the line is high
+    ret
+
+routine byte:
+    par r1, r0, 0                       # the ninth bit makes the number of ones odd
+    ldi r1, 0
+    br odd if rz
+    ldi r1, 1
+  odd:
+    shl r0, r0, 1
+    or r0, r0, r1
+    load16 r1, 0x8000                   # nine bits
+    or r0, r0, r1
+    out O0, r0, DATA
+    load16 r1, CLK9
+    out O1, r1, CTRL
+    ret

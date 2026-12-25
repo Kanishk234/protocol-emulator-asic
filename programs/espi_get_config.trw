@@ -1,0 +1,191 @@
+# eSPI controller: GET_CONFIGURATION at 20 MHz, single I/O, with both CRCs and wait states.
+# CLK = uo0, IO0 (to the target) = uo1, CS# = uo2, IO1 (from the target) = ui0 with a pull-up.
+# HOST_IN DATA: register address. HOST_OUT: DATA value 15:0, DATA value 31:16, DATA status, or
+# ERR 0x100 (no answer), ERR 0x200 (damaged answer), ERR response code (the target refused).
+# The clock is 2.5 chip clocks long, so its halves are 20 or 40 ns. The clock and data units both start
+# from the edge of CS#, which keeps them in step. The receiver recovers the bits from the data edges, so an
+# answer must not hold 31 ones in a row.
+program espi_get_config
+param PERIOD = 2.5
+const WAIT_FALL = 0x7000
+const LEAD = 0x4000 | 40                # clocks from CS# to the first bit
+const CS_LOW = 0x1000
+const CS_HIGH = 0x1800
+const CLOCKS = 0x3062                   # 32 command, 2 turn-around, 64 answer
+const PATIENCE = 0xFE00                 # counts up to zero, two clocks each: enough for 16 wait states
+
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=PERIOD sampleofs=0.4 sjw=1 resync=both idle=1 idle_bits=31 order=msb rx_nbits=8
+pin U1: pin_a=uo0 pin_b=uo2 txmode=clkgen period=PERIOD idle=0
+pin U2: pin_a=uo1 pin_b=uo2 txmode=shift period=PERIOD nbits=16 order=msb idle=1
+pin U3: pin_a=uo2 txmode=level idle=1
+own uo0 U1
+own uo1 U2
+own uo2 U3
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- L1.O0
+connect L1.I0 <- U0.rx
+connect L1.I1 <- L0.O1 accept=EVENT
+connect U1.tx <- L1.O1
+connect U2.tx <- L0.O0
+connect U3.tx <- L0.O1 accept=CTRL
+connect HOST_OUT <- L0.O1 accept=DATA|ERR
+
+table CRC_NIBBLE:                       # x^8 + x^2 + x + 1, kept in the high byte
+    0x0000, 0x0700, 0x0e00, 0x0900, 0x1c00, 0x1b00, 0x1200, 0x1500
+    0x3800, 0x3f00, 0x3600, 0x3100, 0x2400, 0x2300, 0x2a00, 0x2d00
+table ANSWER_WORDS:
+    0, 0, 0, 0
+
+# Lane 0 sends the command, stores the answer and checks it. f1: waiting for an answer
+lane L0:
+    states IDLE SEND ANSWER KEEP
+    slot: when IDLE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL send then ANSWER
+    slot: when ANSWER, rb == 0, I1 is DATA do MOV r0 <- I1, deq then KEEP
+    slot: when KEEP do CALL keep then ANSWER
+    slot: when ANSWER, rb == 0, f1 == 1, f0 == 1 do CALL fail
+    slot: when ANSWER, rb == 0, f1 == 1, f0 == 0 do ADD r3 <- r3, 1 -> f0
+    slot: when IDLE, rb == 0, I1 is DATA do MOV none <- I1, deq
+
+# Lane 1 runs the clock and joins the bytes. A wait state (0x0F) is one more byte: the clocks are added
+# while the burst still runs
+lane L1:
+    K0 = 0x3008
+    states WATCH TEST HIGH FIRST SECOND
+    slot: when rb == 0, I1 is EVENT do CALL arm <- I1, deq then WATCH
+    slot: when WATCH, rb == 0, I0 is DATA do XOR r0 <- I0, 0x0F, deq -> f0 then TEST
+    slot: when TEST, f0 == 1 do MOVB O1 <- zero, K0, tag CTRL then WATCH
+    slot: when TEST, f0 == 0 do XOR r0 <- r0, 0x0F then HIGH
+    slot: when HIGH do SHL r0 <- r0, 8 then SECOND
+    slot: when SECOND, I0 is DATA do OR O0 <- I0, r0, deq then FIRST
+    slot: when FIRST, I0 is DATA do SHL r0 <- I0, 8, deq then SECOND
+
+routine arm:
+    load16 r1, WAIT_FALL
+    out O1, r1, CTRL
+    load16 r1, LEAD
+    out O1, r1, CTRL
+    load16 r1, CLOCKS
+    out O1, r1, CTRL
+    ret
+
+routine send:                           # r0 = register address
+    out O1, r0, EVENT
+    shr r1, r0, 8
+    load16 r2, 0x2100
+    or r1, r1, r2
+    ldi r2, ANSWER_WORDS
+    st r1, r2, 0
+    ldi r3, 4
+  command:
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    djnz r3, command
+    shl r0, r0, 8
+    xor r1, r1, r0
+    ldi r3, 2
+  low:
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    djnz r3, low
+    shr r1, r1, 8
+    or r0, r0, r1
+    load16 r1, WAIT_FALL                # a unit keeps this token until the edge comes
+    out O0, r1, CTRL
+    ldi r2, ANSWER_WORDS
+    ld r3, r2, 0
+    load16 r1, CS_LOW
+    out O1, r1, CTRL
+    load16 r1, LEAD
+    out O0, r1, CTRL
+    out O0, r3, DATA
+    out O0, r0, DATA
+    load16 r3, PATIENCE
+    setf 1
+    ret
+
+routine keep:
+    st r0, r2, 0
+    add r2, r2, 1
+    ldi r1, ANSWER_WORDS + 4
+    xor r1, r1, r2
+    br complete if rz
+    ret
+  complete:
+    clrf 1
+    load16 r1, CS_HIGH
+    out O1, r1, CTRL
+    ldi r2, ANSWER_WORDS
+    ld r0, r2, 0
+    shr r0, r0, 8
+    xor r1, r0, 8
+    br refused if nrz
+    ldi r1, 0
+    ldi r3, 4
+  word:
+    ld r0, r2, 0
+    add r2, r2, 1
+    xor r1, r1, r0
+    shr r0, r1, 12
+    shl r1, r1, 4
+    ld r0, r0, CRC_NIBBLE
+    xor r1, r1, r0
+    shr r0, r1, 12
+    shl r1, r1, 4
+    ld r0, r0, CRC_NIBBLE
+    xor r1, r1, r0
+    shr r0, r1, 12
+    shl r1, r1, 4
+    ld r0, r0, CRC_NIBBLE
+    xor r1, r1, r0
+    shr r0, r1, 12
+    shl r1, r1, 4
+    ld r0, r0, CRC_NIBBLE
+    xor r1, r1, r0
+    djnz r3, word
+    add r1, r1, 0
+    br damaged if nrz
+    ldi r3, 3                           # each result spans two words, low byte first
+    ldi r2, ANSWER_WORDS
+  result:
+    ld r0, r2, 0
+    shl r0, r0, 8
+    shr r0, r0, 8
+    ld r1, r2, 1
+    shr r1, r1, 8
+    shl r1, r1, 8
+    or r0, r0, r1
+    out O1, r0, DATA
+    add r2, r2, 1
+    djnz r3, result
+    setst IDLE
+    ret
+  damaged:
+    ldi r0, 0x200
+  refused:
+    out O1, r0, ERR
+    setst IDLE
+    ret
+
+routine fail:
+    clrf 0
+    clrf 1
+    load16 r1, CS_HIGH
+    out O1, r1, CTRL
+    ldi r3, ANSWER_WORDS
+    ldi r0, 0x100
+    xor r1, r2, r3
+    br report if rz
+    ld r0, r3, 0
+    shr r0, r0, 8
+    xor r1, r0, 8
+    br report if nrz
+    ldi r0, 0x200
+  report:
+    out O1, r0, ERR
+    setst IDLE
+    ret

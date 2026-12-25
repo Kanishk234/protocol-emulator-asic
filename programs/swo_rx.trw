@@ -1,0 +1,89 @@
+# SWO trace receiver, Manchester format, with ITM packet decoding. SWO is ui0.
+# On the wire a 1 is high-low and a 0 is low-high. A start bit (1), one to eight bytes LSB first, then low.
+# HOST_OUT gives for each source packet EVENT header (port in bits 7:3, bit 2 set for hardware packets) and
+# DATA with up to 16 bits, low half first. ERR 0x70 means that the target lost packets. Time stamps and
+# synchronisation packets are skipped.
+program swo_rx
+param BITRATE = 1000000
+const HALF = 50000000 / (2 * BITRATE)
+
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=HALF sampleofs=0.5 sjw=HALF/4 resync=both idle=0 idle_bits=4 order=msb rx_nbits=2
+connect L0.I0 <- U0.rx
+connect L1.I0 <- L0.O1
+connect HOST_OUT <- L1.O0
+
+# Each token is one bit as its two halves: 2 is a 1, 1 is a 0, 0 is the stop bit.
+lane L0:
+    K0 = 0x100                          # marks the byte: at bit 0 after eight shifts
+    states START FIRST BIT HALVES SHIFT INSERT TEST DONE NEW
+    slot: when START, I0 is DATA do SUB none <- I0, 2, deq -> f0 then FIRST
+    slot: when FIRST, f0 == 1 do MOVB r0 <- zero, K0 then BIT
+    slot: when FIRST, f0 == 0 do MOV none <- zero then START
+    slot: when BIT, I0 is DATA do PAR none <- I0 -> f1 then HALVES
+    slot: when HALVES, f1 == 0 do MOV none <- I0, deq then START
+    slot: when HALVES, f1 == 1 do EXT r1 <- I0, f=0x01, deq then SHIFT
+    slot: when SHIFT do SHR r0 <- r0, 1 then INSERT
+    slot: when INSERT do SHOR r0 <- r1, f=0x08 then TEST
+    slot: when TEST do AND none <- r0, 1 -> f0 then DONE
+    slot: when DONE, f0 == 1 do MOV none <- zero then BIT
+    slot: when DONE, f0 == 0 do EXT O1 <- r0, f=0x71 then NEW
+    slot: when NEW do MOVB r0 <- zero, K0 then BIT
+
+lane L1:
+    r1 = 0
+    states BYTE PARSE
+    slot: when BYTE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then PARSE
+    slot: when PARSE do CALL parse then BYTE
+
+routine parse:                          # r1 = payload bytes to come. f1: r2 holds the low half. f2: skip
+    tstf 2
+    br skip if rz
+    add r1, r1, 0
+    br payload if nrz
+    and r3, r0, 3
+    br protocol if rz
+    mov r1, r3, 0
+    xor r3, r1, 3
+    br sized if nrz
+    ldi r1, 4
+  sized:
+    clrf 1
+    out O0, r0, EVENT
+    ret
+  protocol:
+    ldi r3, 0x70
+    xor r3, r3, r0
+    br overflow if rz
+    ldi r3, 0x80                        # the last byte of a synchronisation packet
+    xor r3, r3, r0
+    br done if rz
+    shr r3, r0, 7                       # bit 7: more bytes follow
+    br done if rz
+    setf 2
+  done:
+    ret
+  overflow:
+    out O0, r0, ERR
+    ret
+  skip:
+    shr r3, r0, 7
+    br done2 if nrz
+    clrf 2
+  done2:
+    ret
+  payload:
+    sub r1, r1, 1
+    tstf 1
+    br high if rz
+    mov r2, r0, 0
+    add r1, r1, 0
+    br emit if rz
+    setf 1
+    ret
+  high:
+    shl r0, r0, 8
+    or r2, r2, r0
+  emit:
+    out O0, r2, DATA
+    clrf 1
+    ret

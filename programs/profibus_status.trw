@@ -1,0 +1,154 @@
+# PROFIBUS DP station, link layer (FDL): answers "request FDL status", so that a master sees the station.
+# 1.5 Mbaud, 8E1. RX = ui0, TX = uo0, driver enable = uo1, all for an RS-485 transceiver.
+# Telegrams are SD1: 0x10, destination, source, function code, sum, 0x16, after 33 idle bits.
+# HOST_OUT DATA reports the address of each master that got an answer.
+program profibus_status
+param STATION = 5
+param BAUD = 1500000
+const PERIOD = 50000000 / BAUD
+const PAUSE = 40                        # idle polls, about 29 of the 33 idle bits
+const IDX = 0
+const MASTER = 1
+const SUM = 2
+const SYNC = 0x5000
+const DELAY = 0x4000 | 600              # answer 18 bits after the request. 11 to 60 are allowed
+const ENABLE = 0x1800 | 500
+const HOLD = 0x4000 | 2000
+const DISABLE = 0x1000 | 320
+
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=11 period=PERIOD idle=1
+pin U1: pin_a=uo0 txmode=shift nbits=11 period=PERIOD idle=1
+pin U2: pin_a=uo1 txmode=level idle=0
+own uo0 U1
+own uo1 U2
+connect L0.I0 <- U0.rx
+connect U1.tx <- L0.O0
+connect U2.tx <- L0.O1 accept=CTRL
+connect HOST_OUT <- L0.O1 accept=DATA
+
+table VARS:
+    63, 0, 0
+table REPLY:                            # last byte first
+    0x16, 0, 0x00, STATION, 0, 0x10
+
+lane L0:
+    states IDLE BYTE CLEAR
+    slot: when IDLE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then BYTE
+    slot: when BYTE do CALL receive then CLEAR
+    slot: when CLEAR, rb == 0 do MOVB r3 <- zero, 0 then IDLE
+    slot: when IDLE, rb == 0 do CALL idle
+
+routine idle:
+    add r3, r3, 1
+    br full if rz
+    ret
+  full:
+    load16 r3, 0x8000
+    ret
+
+routine receive:
+    ldi r2, VARS
+    ltu r1, r3, PAUSE
+    br same if rz
+    ldi r1, 0
+    st r1, r2, IDX
+    st r1, r2, SUM
+  same:
+    ld r3, r2, IDX
+    par r1, r0, 0                       # even parity and the stop bit give an odd count
+    br no_error if rz
+    br ignore
+  no_error:
+    load16 r1, 0x401
+    and r1, r0, r1
+    shr r1, r1, 10
+    br ignore if rz
+    and r1, r0, 1
+    br ignore if nrz
+    ldi r1, 0x71
+    ext r0, r0, r1
+    add r1, r3, 1
+    st r1, r2, IDX
+    xor r1, r3, 4
+    br sum if rz
+    xor r1, r3, 5
+    br end if rz
+    add r3, r3, 0
+    br start if rz
+    ld r1, r2, SUM
+    add r1, r1, r0
+    st r1, r2, SUM
+    xor r1, r3, 1
+    br destination if rz
+    xor r1, r3, 2
+    br source if rz
+    xor r1, r3, 3
+    br function if rz
+  ignore:
+    ldi r1, 63                          # until the next pause
+    st r1, r2, IDX
+    ret
+  start:
+    xor r1, r0, 0x10
+    br ignore if nrz
+    ret
+  destination:
+    ldi r1, STATION
+    xor r1, r1, r0
+    br ignore if nrz
+    ret
+  source:
+    st r0, r2, MASTER
+    ret
+  function:
+    ldi r1, 0x4f
+    and r0, r0, r1
+    ldi r1, 0x49
+    xor r0, r0, r1
+    br ignore if nrz
+    ret
+  sum:
+    ld r1, r2, SUM
+    xor r1, r1, r0
+    shl r1, r1, 8
+    br ignore if nrz
+    ret
+  end:
+    xor r1, r0, 0x16
+    br ignore if nrz
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    out O1, r1, CTRL
+    load16 r1, DELAY
+    out O0, r1, CTRL
+    load16 r1, ENABLE
+    out O1, r1, CTRL
+    load16 r1, HOLD
+    out O1, r1, CTRL
+    ld r0, r2, MASTER
+    ldi r1, REPLY
+    st r0, r1, 4
+    ldi r3, STATION
+    add r0, r0, r3
+    shl r0, r0, 8
+    shr r0, r0, 8
+    st r0, r1, 1
+    ldi r3, 6
+  send:
+    ld r0, r3, REPLY - 1
+    shl r1, r0, 1
+    par r0, r0, 0
+    ldi r0, 0x200
+    br odd if rz
+    ldi r0, 0
+  odd:
+    or r1, r1, r0
+    load16 r0, 0x400
+    or r1, r1, r0
+    out O0, r1, DATA
+    djnz r3, send
+    load16 r1, DISABLE
+    out O1, r1, CTRL
+    ld r0, r2, MASTER
+    out O1, r0, DATA
+    ret

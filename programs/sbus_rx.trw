@@ -1,0 +1,121 @@
+# SBUS receiver for remote control: 100 kbaud, 8E2, inverted, on ui0. No external inverter is needed.
+# A frame is 0x0F, 22 bytes with sixteen 11-bit channels, flags and 0x00. A pause marks a new frame.
+# HOST_OUT gives the 16 channels as DATA and the flags as EVENT, only for a frame without any error.
+program sbus_rx
+const PERIOD = 500
+const PAUSE = 900                       # idle polls, about 0.4 ms
+const IDX = 0
+const HAVE = 1                          # bits kept from the last byte, | 0x30 as a register number for shor
+const KEPT = 2
+const NEXT = 3
+const FLAGS = 4
+const CHANNELS = 5
+
+# 12 samples: start bit, 8 data bits, parity, two stop bits
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=12 period=PERIOD idle=0
+connect L0.I0 <- U0.rx
+connect HOST_OUT <- L0.O0
+
+table VARS:
+    63, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    r3 = 0
+    states IDLE BYTE CLEAR
+    slot: when IDLE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then BYTE
+    slot: when BYTE do CALL receive then CLEAR
+    slot: when CLEAR, rb == 0 do MOVB r3 <- zero, 0 then IDLE
+    slot: when IDLE, rb == 0 do CALL idle
+
+routine idle:                           # r3 counts the polls since the last byte
+    add r3, r3, 1
+    br full if rz
+    ret
+  full:
+    load16 r3, 0x8000
+    ret
+
+routine receive:
+    ldi r2, VARS
+    load16 r1, PAUSE
+    ltu r1, r3, r1
+    br same_frame if rz
+    ldi r1, 0
+    st r1, r2, IDX
+  same_frame:
+    ld r3, r2, IDX
+    par r1, r0, 0                       # with the inverted start bit an even count of ones is right
+    br bad if rz
+    load16 r1, 0xC01
+    and r1, r0, r1
+    xor r1, r1, 1
+    br bad if nrz
+    ldi r1, 0x71
+    ext r0, r0, r1
+    ldi r1, 0xff
+    xor r0, r0, r1
+    add r1, r3, 1
+    st r1, r2, IDX
+    add r3, r3, 0
+    br header if rz
+    ltu r1, r3, 23
+    br channel if rz
+    xor r1, r3, 23
+    br flags if rz
+    xor r1, r3, 24
+    br end if rz
+  bad:
+    ldi r1, 63                          # ignore everything until the next pause
+    st r1, r2, IDX
+    ret
+  header:
+    xor r1, r0, 0x0f
+    br bad if nrz
+    st r1, r2, KEPT
+    ldi r1, 0x30
+    st r1, r2, HAVE
+    ldi r1, VARS + CHANNELS
+    st r1, r2, NEXT
+    ret
+  flags:
+    st r0, r2, FLAGS
+    ret
+  channel:
+    ld r1, r2, HAVE
+    ld r3, r2, KEPT
+    shor r3, r0, r1                     # r3 | byte << bits kept
+    add r1, r1, 8
+    ltu r1, r1, 59
+    br short if rz
+    sub r1, r1, 11
+    st r1, r2, HAVE
+    xor r1, r1, 63
+    sub r1, r1, 7                       # the bits of this byte that the channel used
+    shr r0, r0, r1
+    st r0, r2, KEPT
+    ldi r1, 0xa0
+    ext r3, r3, r1
+    ld r1, r2, NEXT
+    st r3, r1, 0
+    add r1, r1, 1
+    st r1, r2, NEXT
+    ret
+  short:
+    st r1, r2, HAVE
+    st r3, r2, KEPT
+    ret
+  end:
+    add r0, r0, 0
+    br bad if nrz
+    st r0, r2, IDX                      # the next byte is a header, even if the host reads slowly
+    ldi r3, 16
+    ldi r1, VARS + CHANNELS
+  send:
+    ld r0, r1, 0
+    out O0, r0, DATA
+    add r1, r1, 1
+    djnz r3, send
+    ld r0, r2, FLAGS
+    out O0, r0, EVENT
+    ret

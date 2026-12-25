@@ -1,0 +1,166 @@
+# DYNAMIXEL Protocol 2.0 controller: pings one servo on the half-duplex TTL wire uio0, 1 Mbaud 8N1.
+# HOST_IN DATA: servo ID. HOST_OUT: DATA ID, DATA error byte, DATA model number, DATA firmware version,
+# or ERR 1 (damaged or unexpected packet) or ERR 2 (no answer for 3 ms). The chip checks the CRC-16.
+program dynamixel2_ping
+param BAUD = 1000000
+const PERIOD = 50000000 / BAUD
+const DRIVE = 0x2800
+const RELEASE = 0x2000
+const IDX = 0                           # bytes received
+const CRC = 1
+const BUF = 2                           # the 14 bytes of the status packet
+const PATIENCE = 5500                   # idle polls, about 28 clocks each
+
+pin U0: pin_a=uio0 txmode=shift rxmode=shift_rx nbits=10 period=PERIOD idle=1 rx_echo=false
+own uio0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U0.rx
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+table CRC_NIBBLE:                       # x^16 + x^15 + x^2 + 1, most significant bit first
+    0x0000, 0x8005, 0x800f, 0x000a, 0x801b, 0x001e, 0x0014, 0x8011
+    0x8033, 0x0036, 0x003c, 0x8039, 0x0028, 0x802d, 0x8027, 0x0022
+table PING:                             # last byte first: instruction, length, ID, reserved, header
+    0x01, 0x00, 0x03, 0x00, 0x00, 0xfd, 0xff, 0xff
+table HEADER:
+    0xff, 0xff, 0xfd, 0x00
+table VARS:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    states IDLE SEND ANSWER BYTE
+    slot: when IDLE, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SEND
+    slot: when SEND do CALL ping then ANSWER
+    slot: when ANSWER, rb == 0, I1 is DATA do MOV r0 <- I1, deq then BYTE
+    slot: when BYTE do CALL receive then ANSWER
+    slot: when ANSWER, rb == 0 do CALL wait
+
+routine ping:
+    ldi r3, PING
+    st r0, r3, 3
+    ldi r1, 0
+    load16 r2, DRIVE
+    out O0, r2, CTRL
+    ldi r3, 8
+  next:
+    ld r0, r3, PING - 1
+    shl r2, r0, 8
+    xor r1, r1, r2
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    shl r0, r0, 1
+    ldi r2, 0x200
+    or r0, r0, r2
+    out O0, r0, DATA
+    djnz r3, next
+    ldi r2, 0xff
+    and r0, r1, r2
+    shl r0, r0, 1
+    ldi r2, 0x200
+    or r0, r0, r2
+    out O0, r0, DATA
+    shr r0, r1, 8
+    shl r0, r0, 1
+    or r0, r0, r2
+    out O0, r0, DATA
+    load16 r2, RELEASE                  # at the end of the last stop bit
+    out O0, r2, CTRL
+    ldi r2, VARS
+    ldi r0, 0
+    st r0, r2, IDX
+    st r0, r2, CRC
+    ldi r3, 0
+    ret
+
+routine receive:                        # r0 = start bit, 8 data bits, stop bit
+    ldi r1, 0x201
+    and r2, r0, r1
+    ldi r1, 0x200
+    xor r2, r2, r1
+    br bad if nrz
+    ldi r1, 0x71
+    ext r0, r0, r1
+    ldi r3, VARS
+    ld r2, r3, IDX
+    add r1, r2, r3
+    st r0, r1, BUF
+    add r1, r2, 1
+    st r1, r3, IDX
+    ltu r1, r2, 4                       # the header must match
+    br body if nrz
+    ld r1, r2, HEADER
+    xor r1, r1, r0
+    br bad if nrz
+  body:
+    xor r1, r2, 13
+    br last if rz
+    ltu r1, r2, 12
+    br in_crc if rz
+    ldi r3, 0
+    ret
+  in_crc:
+    ld r1, r3, CRC
+    shl r0, r0, 8
+    xor r1, r1, r0
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    shr r2, r1, 12
+    shl r1, r1, 4
+    ld r2, r2, CRC_NIBBLE
+    xor r1, r1, r2
+    st r1, r3, CRC
+    ldi r3, 0
+    ret
+  last:
+    shl r0, r0, 8
+    ld r1, r3, BUF + 12
+    or r0, r0, r1
+    ld r1, r3, CRC
+    xor r0, r0, r1
+    br bad if nrz
+    ld r0, r3, BUF + 5                  # length 7 and the status instruction 0x55
+    ld r1, r3, BUF + 7
+    shl r1, r1, 8
+    or r0, r0, r1
+    load16 r1, 0x5507
+    xor r0, r0, r1
+    br bad if nrz
+    ld r0, r3, BUF + 4
+    out O1, r0, DATA
+    ld r0, r3, BUF + 8
+    out O1, r0, DATA
+    ld r0, r3, BUF + 9
+    ld r1, r3, BUF + 10
+    shl r1, r1, 8
+    or r0, r0, r1
+    out O1, r0, DATA
+    ld r0, r3, BUF + 11
+    out O1, r0, DATA
+    setst IDLE
+    ret
+  bad:
+    ldi r0, 1
+    out O1, r0, ERR
+    setst IDLE
+    ret
+
+routine wait:
+    add r3, r3, 1
+    load16 r2, PATIENCE
+    xor r2, r2, r3
+    br silent if rz
+    ret
+  silent:
+    ldi r0, 2
+    out O1, r0, ERR
+    setst IDLE
+    ret

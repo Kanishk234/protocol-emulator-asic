@@ -54,6 +54,29 @@ class QuadSpi:
             write(SSR, 1)
         return bytes(reply)
 
+    def begin(self, data):
+        """Start a transfer of at most one FIFO and return at once. `finish` gives the reply."""
+        assert len(data) <= FIFO
+        self.regs.write(CR, CR_BASE | CR_FIFO_RESET | CR_INHIBIT)
+        self.regs.write(SSR, 0)
+        for byte in data:
+            self.regs.write(DTR, byte)
+        self.regs.write(CR, CR_BASE)
+        self.count = len(data)
+
+    def finish(self):
+        reply, deadline = bytearray(), monotonic() + self.timeout
+        try:
+            while len(reply) < self.count:
+                if not self.regs.read(SR) & SR_RX_EMPTY:
+                    reply.append(self.regs.read(DRR) & 0xFF)
+                elif monotonic() > deadline:
+                    raise TimeoutError("SPI transfer did not finish")
+        finally:
+            self.regs.write(CR, CR_BASE | CR_INHIBIT)
+            self.regs.write(SSR, 1)
+        return bytes(reply)
+
 
 class HostStream:
     """The FIFOs of fpga/pynq-z2/host_stream.v, which move HOST_IN and HOST_OUT tokens in hardware."""

@@ -17,10 +17,22 @@ from test_partners import Bench
 
 
 class QuadSpiModel:
-    def __init__(self, bench, pins, half_ns):
-        self.d, self.half = bench.dut, half_ns
+    def __init__(self, bench, pins, half_ns, poll_ns=0):
+        self.d, self.half, self.poll_ns = bench.dut, half_ns, poll_ns
         self.cs, self.sck, self.mosi, self.miso = (getattr(bench.dut, pin) for pin in pins)
         self.tx, self.rx = [], []
+
+    async def _shift(self, data):
+        for byte in data:
+            got = 0
+            for bit in range(7, -1, -1):
+                self.mosi.value = byte >> bit & 1
+                await Timer(self.half, "ns")
+                self.sck.value = 1
+                got = got << 1 | int(self.miso.value)
+                await Timer(self.half, "ns")
+                self.sck.value = 0
+            self.rx.append(got)
 
     @resume
     async def write(self, offset, value):
@@ -34,19 +46,14 @@ class QuadSpiModel:
             if value & 0x60:
                 self.tx, self.rx = [], []
             if not value & 0x100:
-                for byte in self.tx:
-                    got = 0
-                    for bit in range(7, -1, -1):
-                        self.mosi.value = byte >> bit & 1
-                        await Timer(self.half, "ns")
-                        self.sck.value = 1
-                        got = got << 1 | int(self.miso.value)
-                        await Timer(self.half, "ns")
-                        self.sck.value = 0
-                    self.rx.append(got)
-                self.tx = []
+                data, self.tx = self.tx, []                 # the block shifts on its own
+                cocotb.start_soon(self._shift(data))
+                if self.poll_ns == 0:
+                    await Timer(16 * self.half * len(data), "ns")
 
-    def read(self, offset):
+    @resume
+    async def read(self, offset):
+        await Timer(max(1, self.poll_ns), "ns")
         return int(not self.rx) if offset == pynq_z2.SR else self.rx.pop(0)
 
 
@@ -178,7 +185,7 @@ async def drive(dut, function, *args, **kwargs):
     dut.axi_rst_n.value = 1
     await FallingEdge(dut.clk50)
     host = QuadSpiModel(bench, ("spi_cs_n", "spi_sck", "spi_mosi", "spi_miso"), 80)
-    peer = QuadSpiModel(bench, ("peer_cs_n", "peer_sck", "peer_mosi", "peer_miso"), 2688)
+    peer = QuadSpiModel(bench, ("peer_cs_n", "peer_sck", "peer_mosi", "peer_miso"), 2688, 2000)
 
     @resume
     async def sleep(seconds):
@@ -231,6 +238,11 @@ async def driver_i2c_target(dut, fast):
 @cocotb.parametrize(inside=[True, False])
 async def driver_together(dut, inside):
     await drive(dut, partners.together, inside=inside, rounds=3)
+
+
+@cocotb.test()
+async def driver_three_at_once(dut):
+    await drive(dut, partners.three_at_once, rounds=2)
 
 
 @cocotb.test()

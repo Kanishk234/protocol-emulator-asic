@@ -259,12 +259,66 @@ def together(board, inside=True, period=500, rounds=32):
             f"{rounds * 8} bytes written and read back, {_where(inside)}")
 
 
+def three_at_once(board, rounds=16):
+    """UART, SPI target and I2C target in one program, each with its own Xilinx partner, all at the same time.
+
+    Everything that the chip sends is queued first, in an order that never makes one protocol wait for long:
+    a UART byte leaves in 87 us and three SPI bytes take 129 us.
+
+    The order of the tokens shows whether the three overlapped: a round counts if UART and SPI bytes arrived both
+    before and after the first I2C byte. Linux may delay a round, so not every one has to.
+    """
+    overlapped = 0
+    board.connect("uart+i2c", True)
+    board.load(build("uart_spi_i2c", BAUD=115200, ADDR=0x50))
+    sleep(0.001)                                            # the UART line was low in reset
+    board.uart.clear()
+    try:
+        for _ in range(rounds):
+            text, reply, value = os.urandom(16), os.urandom(16), os.urandom(1)[0]
+            sent, answer, data = os.urandom(48), os.urandom(48), list(os.urandom(5))
+            words = [(EVENT, value)]
+            for i, byte in enumerate(answer):
+                words.append((DATA, byte))
+                if i % 3 == 2:
+                    words.append((CTRL, reply[i // 3]))
+            for tag, word in words:
+                assert board.push(word, tag)
+            sleep(0.0005)                                   # the first SPI byte must be waiting before select
+            board.uart.send(text)
+            board.spi.begin(sent)
+            board.i2c.write(0x50, data)
+            _expect("other I2C address", board.i2c.answers(0x51), False)
+            _expect("I2C read", board.i2c.read(0x50, 0x77, 2), [value] * 2)
+            _expect("partner SPI controller", board.spi.finish(), answer)
+            _expect("partner UART", board.uart.receive(16), list(reply))
+            tokens = board.collect(48 + 2 + 16 + 6, 0.1)
+            _expect("UART", [word for tag, word in tokens if tag == CTRL], list(text))
+            _expect("SPI", [word for tag, word in tokens if tag == DATA and not word >> 15], list(sent))
+            _expect("SPI select", [word >> 15 for tag, word in tokens if tag == EVENT], [0, 1])
+            _expect("I2C", [word & 0xFF for tag, word in tokens if tag == DATA and word >> 15], [*data, 0x77])
+            kinds = ["uart" if tag == CTRL else "i2c" if word >> 15 else "spi" for tag, word in tokens if tag != EVENT]
+            first = kinds.index("i2c")
+            overlapped += all(kind in part for kind in ("uart", "spi") for part in (kinds[:first], kinds[first:]))
+    except Nack:
+        raise AssertionError("I2C target: the chip did not acknowledge") from None
+    flags = board.unit_flags()
+    _expect("unit flags", flags, [0] * len(flags))
+    if not overlapped:
+        raise AssertionError("all bytes were right, but the three protocols never overlapped")
+    return (f"UART at 115200, SPI target at 186 kHz and I2C target at 100 kHz at the same time: {rounds * 16}, "
+            f"{rounds * 48} and {rounds * 6} bytes to the chip, all right in both directions. "
+            f"They overlapped in {overlapped} of {rounds} rounds, {_where(True)}")
+
+
 def run_all(board, inside=True):
     """Every role against its partner. Returns True if all passed. Wiring for inside=False is in the README."""
     tests = [functools.partial(test, inside=inside) for test in (uart, spi_target, spi_controller, i2c_controller)]
     tests += [functools.partial(i2c_controller, inside=inside, stretch=True, period=130),
               functools.partial(i2c_target, inside=inside), functools.partial(i2c_target, inside=inside, fast=True),
               functools.partial(together, inside=inside)]
+    if inside:                                              # its extra pins have no header
+        tests.append(three_at_once)
     try:
         return run_tests(board, tests)
     finally:

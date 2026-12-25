@@ -2,7 +2,8 @@
 // or through host_stream. Test partners connect inside the FPGA or through the Arduino header.
 //
 // control: [0] core reset_n, [1] connect the partner inside the FPGA, [4:2] partner (0 none, 1 UART,
-//          2 SPI controller, 3 SPI device, 4 I2C, 5 UART and I2C, 6 HDMI input as a monitor, 7 USB plug),
+//          2 SPI controller, 3 SPI device, 4 I2C, 5 UART, I2C and SPI controller, 6 HDMI input as a monitor,
+//          7 USB plug),
 //          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, [6] I2C clock stretching,
 //          [7] I2C memory on the bus
 `default_nettype none
@@ -47,7 +48,8 @@ module tripwire_pynq_core (
     // 6 and 7 use board pins of their own, so Pmod B stays quiet as with a partner inside.
     wire use_ddc = control[4:2] == 3'd6, use_usb = control[4:2] == 3'd7;
     wire internal = use_ddc || use_usb || (control[1] && control[4:2] != 3'd0);
-    // 5 connects the UART and the I2C bus together. They share no pin.
+    // 5 connects the UART and the I2C bus together, and the SPI controller on ui1-ui3 and uio2. They share no pin.
+    // The SPI part works only inside the FPGA.
     wire use_both = control[4:2] == 3'd5;
     wire use_uart = control[4:2] == 3'd1 || use_both, use_controller = control[4:2] == 3'd2;
     wire use_device = control[4:2] == 3'd3, use_i2c = control[4:2] == 3'd4 || use_both;
@@ -106,6 +108,7 @@ module tripwire_pynq_core (
     wire peer_scl_low = use_i2c && (iic_scl_low || memory_scl_low);
     wire uio0_level = !uio_oe[0] || uio_out[0];
     wire uio1_level = !uio_oe[1] || uio_out[1];
+    wire uio2_level = !uio_oe[2] || uio_out[2];
     wire sda_bus = uio0_level && !peer_sda_low;
     wire scl_bus = uio1_level && !peer_scl_low;
 
@@ -127,7 +130,7 @@ module tripwire_pynq_core (
 
     peer_sync #(4) u_peer_in (
         .clk(clk_peer),
-        .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), internal ? uio0_level : ar_in[5],
+        .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), use_both ? uio2_level : internal ? uio0_level : ar_in[5],
             !use_i2c || (internal ? sda_bus : ar_in[10]), !use_i2c || (internal ? scl_bus : ar_in[11])}),
         .q({uart_rxd, peer_miso, iic_sda, iic_scl})
     );
@@ -145,22 +148,25 @@ module tripwire_pynq_core (
     wire host_cs_n = stream_active ? stream_cs_n : spi_cs_n;
     wire host_sck  = stream_active ? stream_sck : spi_sck;
     wire host_mosi = stream_active ? stream_mosi : spi_mosi;
-    reg ui0, ui1, ui2, uio0, uio1;
+    reg ui0, ui1, ui2, ui3, uio0, uio1;
     always @* begin
         {ui2, ui1, ui0} = internal ? 3'b101 : {pad_in[5], pad_in[2], pad_in[0]};
         {uio1, uio0} = {pad_in[6], pad_in[4]};
+        ui3 = 1'b0;
         if (internal) begin
             {uio1, uio0} = {uio1_level, uio0_level};
             if (use_uart) ui0 = uart_line;
             if (use_controller) {ui2, ui1, ui0} = {peer_cs_n, peer_sck, peer_mosi};
+            if (use_both) {ui2, ui1, ui3} = {peer_cs_n, peer_sck, peer_mosi};
             if (use_device) ui0 = device_miso;
             if (use_i2c) {uio1, uio0} = {scl_bus, sda_bus};
             if (use_ddc) {uio1, uio0} = ddc_in;
             if (use_usb) {uio1, uio0} = usb_in;
         end
     end
-    // ui3 and ui7 have no header pin and read 0. uio2-7 read back their own drive, else 1.
-    wire [7:0] ui_in  = {1'b0, host_mosi, host_sck, host_cs_n, 1'b0, ui2, ui1, ui0};
+    // ui3 and ui7 have no header pin. ui7 reads 0, and so does ui3 unless the partner above drives it.
+    // uio2-7 read back their own drive, else 1.
+    wire [7:0] ui_in  = {1'b0, host_mosi, host_sck, host_cs_n, ui3, ui2, ui1, ui0};
     wire [7:0] uio_in = {uio_out[7:2] | ~uio_oe[7:2], uio1, uio0};
 
     tt_um_tripwire u_tripwire (

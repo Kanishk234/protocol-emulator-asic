@@ -314,7 +314,7 @@ an extra file, it can also work out how quickly a slot will answer.
 
 \subsection*{In the browser}
 
-The \href{https://tripwire-ide.netlify.app/}{TRIPWIRE IDE} needs nothing but a web page. It is the quickest way to get a feeling for the chip. To run a program of your own, choose \emph{New program} and type this one, which sends every byte back to the host:
+The \href{https://tripwire-ide.netlify.app/}{TRIPWIRE IDE} needs nothing but a web page. It is the quickest way to get a feeling for the chip. Figure~\ref{fig:ide} shows it. To run a program of your own, choose \emph{New program} and type this one, which sends every byte back to the host:
 
 \begin{Verbatim}[fontsize=\small]
 program host_echo
@@ -325,6 +325,11 @@ lane L0:
 \end{Verbatim}
 
 \noindent Under \emph{Stimulus}, enter \code{4 host DATA 0x55}: at clock 4, the host sends the byte 0x55. Under \emph{Expected host tokens}, enter \code{DATA 0x55}. Press \emph{Run}. The IDE compares what comes out with what you expected.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{ide.png}
+\caption{The IDE after a run of UART and I$^2$C together. The program is at the top, the wires are at the bottom}\label{fig:ide}
+\end{figure}
 
 \subsection*{In Python}
 

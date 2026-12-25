@@ -25,7 +25,7 @@ async def run(dut, i2c_cpb, spi_half, name, spi_gap=3000, i2c_wait=3000):
     i2c_in = [[0x01, 0x02, 0xA5], [0xFF, 0x00], [0x3C]]
     i2c_value = 0x6B
 
-    p = await start(dut, ui=1 << 2 | 1 << 3, uio=0xFF)
+    p = await start(dut, ui=1 << 2 | 1, uio=0xFF)
     await load(p, "uart_spi_i2c", run=False, ADDR=ADDR)
 
     line = uart.encode(uart_in, CPB, idle_bits=6)
@@ -46,13 +46,13 @@ async def run(dut, i2c_cpb, spi_half, name, spi_gap=3000, i2c_wait=3000):
         t += 1
         sck, mosi, cs = spi.step(bus >> 2 & 1)
         scl, sda = i2c.step(bus >> 1 & 1, bus & 1)
-        return {0: mosi, 1: sck, 2: cs, 3: rx}, {0: sda, 1: scl}
+        return {0: rx, 1: sck, 2: cs, 3: mosi}, {0: sda, 1: scl}
 
     await p.write(HM["run"], [3])
     await p.push(i2c_value, EVENT)
     await p.push(spi_out[0])
     wire = Wire(p, env, {
-        "tx": lambda uo, bus: uo & 1, "rx": lambda uo, bus: p.ui >> 3 & 1,
+        "tx": lambda uo, bus: uo & 1, "rx": lambda uo, bus: p.ui & 1,
         "sck": lambda uo, bus: spi.sck, "mosi": lambda uo, bus: spi.mosi, "cs": lambda uo, bus: spi.cs,
         "miso": lambda uo, bus: bus >> 2 & 1,
         "scl": lambda uo, bus: bus >> 1 & 1, "sda": lambda uo, bus: bus & 1,

@@ -1,6 +1,6 @@
 # UART, an SPI target and an I2C target at the same time, each in both directions.
 # L0 (12 slots) serves I2C and formats UART bytes; L1 (6 slots) collects results for the host. 4 pin units.
-#   UART: TX = uo0, RX = ui3, 8N1.   SPI mode 0: MOSI = ui0, SCK = ui1, CS = ui2, MISO = uio2.
+#   UART: TX = uo0, RX = ui0, 8N1.   SPI mode 0: MOSI = ui3, SCK = ui1, CS = ui2, MISO = uio2.
 #   I2C:  SDA = uio0, SCL = uio1, no clock stretching. A read returns the last value the host set.
 # HOST_IN, by tag:  CTRL = UART byte to send, DATA = next SPI MISO byte, EVENT = I2C read value.
 #   All three share HOST_IN, and a byte that must wait there holds back what follows it. So send at most
@@ -15,9 +15,9 @@ const LEN8 = 0x7000                     # TX length-in-token: 8 bits
 
 pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
 # One unit for both SPI directions: it drives MISO and senses MOSI through pin S.
-pin U1: pin_a=uio2 pin_s=ui0 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
+pin U1: pin_a=uio2 pin_s=ui3 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
 pin U2: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
-pin U3: pin_a=ui3 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+pin U3: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
 own uio0 U0
 own uio2 U1
 own uo0 U2

@@ -54,15 +54,17 @@ class QuadSpi:
             write(SSR, 1)
         return bytes(reply)
 
-    def begin(self, data):
-        """Start a transfer of at most one FIFO and return at once. `finish` gives the reply."""
+    def prepare(self, data):
+        """Fill the FIFO, at most once. `begin` starts the transfer and returns at once. `finish` gives the reply."""
         assert len(data) <= FIFO
         self.regs.write(CR, CR_BASE | CR_FIFO_RESET | CR_INHIBIT)
-        self.regs.write(SSR, 0)
         for byte in data:
             self.regs.write(DTR, byte)
-        self.regs.write(CR, CR_BASE)
         self.count = len(data)
+
+    def begin(self):
+        self.regs.write(SSR, 0)
+        self.regs.write(CR, CR_BASE)
 
     def finish(self):
         reply, deadline = bytearray(), monotonic() + self.timeout
@@ -113,6 +115,26 @@ class HostStream:
         value = self.regs.read(self.RX)
         return (value >> 16 & 3, value & 0xFFFF) if value >> 31 else None
 
+    def waiting(self):
+        """How many received tokens can be read."""
+        return self.regs.read(self.STATUS) >> 16
+
+    def push_many(self, words, tag):
+        """The caller must know that there is room."""
+        array, words = getattr(self.regs, "array", None), [tag << 16 | word for word in words]
+        if array is None:
+            for word in words:
+                self.regs.write(self.TX, word)
+        elif words:                                         # one numpy call: 0.4 us per word instead of 15
+            array[[self.TX // 4] * len(words)] = words
+
+    def pop_many(self, count):
+        """Take `count` tokens, at most `waiting()`, without their tags."""
+        array = getattr(self.regs, "array", None)
+        if array is None or not count:
+            return [self.regs.read(self.RX) & 0xFFFF for _ in range(count)]
+        return [int(word) & 0xFFFF for word in array[[self.RX // 4] * count]]
+
     def sent(self):
         return bool(self.regs.read(self.STATUS) >> 2 & 1)
 
@@ -124,9 +146,11 @@ class Board(Host):
     host_stream. Any other register access pauses it for that transfer.
     """
 
-    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6, "usb": 7}
+    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6,
+                "usb": 7, "audio": 0}       # the audio chip is partner 0 with INSIDE
     RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
-    HOTPLUG = UART_LOW                      # the same bit, for the monitor
+    HOTPLUG = AUDIO_CLOCK_OFF = UART_LOW    # the same bit, for the monitor and the audio chip
+    AUDIO_SOUND = STRETCH
 
     def __init__(self, spi_regs, gpio_regs, stream_regs):
         self.gpio, self.fifo, self.control = gpio_regs, HostStream(stream_regs), 0
@@ -179,6 +203,16 @@ class Board(Host):
             raise RuntimeError('call connect("monitor") first')
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.HOTPLUG * there)
 
+    def audio_clock(self, on):
+        """Start or stop the 12.5 MHz clock that the FPGA gives the board's audio chip."""
+        self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.AUDIO_CLOCK_OFF * (not on))
+
+    def connect_sound(self):
+        """The audio chip's sound wires instead of its I2C control. It must already listen on them, not drive them."""
+        self.connect("audio")
+        self.control |= self.AUDIO_SOUND
+        self.gpio.write(GPIO_CONTROL, self.control)
+
     def load(self, image, run=True):
         self.reset()
         super().load(image, run)
@@ -212,6 +246,28 @@ class Board(Host):
         if sent < len(words) or not self.fifo.sent():
             raise TimeoutError(f"the chip stopped taking HOST_IN words; read {tokens[:8]}")
         return tokens
+
+    def exchange(self, words, room=1000, idle=0.05):
+        """For firmware that returns one word for each word it gets, such as i2s: keep it fed without a gap.
+
+        Returns the received words, the seconds it took, and the fewest words that were waiting to be sent.
+        """
+        fifo, received, sent, lowest = self.fifo, [], 0, room
+        start = last = monotonic()
+        while len(received) < len(words):
+            count = fifo.waiting()
+            if count:
+                received += fifo.pop_many(count)
+                last = monotonic()
+                if sent < len(words):
+                    lowest = min(lowest, sent - len(received))
+            elif monotonic() - last > idle:
+                break
+            block = words[sent:sent + room - (sent - len(received))]
+            fifo.push_many(block, TAGS["DATA"])
+            sent += len(block)
+            sleep(0.002)
+        return received, last - start, lowest
 
     def collect(self, count, timeout=1.0):
         """Read up to `count` HOST_OUT tokens, stopping after `timeout` seconds without one."""

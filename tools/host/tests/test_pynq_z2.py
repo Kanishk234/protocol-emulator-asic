@@ -186,5 +186,11 @@ def test_connect_sets_the_control_byte_and_holds_reset():
     assert board.gpio.control == 0b11011
     board.connect("usb")
     assert board.gpio.control == 0b11110
+    board.connect("audio")
+    assert board.gpio.control == 0b10
+    board.connect_sound()
+    assert board.gpio.control == 0b1000010
+    board.reset()
+    assert board.gpio.control == 0b1000011
     board.connect()
     assert board.gpio.control == 0

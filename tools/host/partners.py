@@ -270,6 +270,7 @@ def three_at_once(board, rounds=16):
     """
     overlapped = 0
     board.connect("uart+i2c", True)
+    board.i2c.fast = False                                  # i2c_target may have left it at 400 kHz
     board.load(build("uart_spi_i2c", BAUD=115200, ADDR=0x50))
     sleep(0.001)                                            # the UART line was low in reset
     board.uart.clear()
@@ -285,8 +286,9 @@ def three_at_once(board, rounds=16):
             for tag, word in words:
                 assert board.push(word, tag)
             sleep(0.0005)                                   # the first SPI byte must be waiting before select
+            board.spi.prepare(sent)                         # slow from Python, so it comes before the starts
             board.uart.send(text)
-            board.spi.begin(sent)
+            board.spi.begin()
             board.i2c.write(0x50, data)
             _expect("other I2C address", board.i2c.answers(0x51), False)
             _expect("I2C read", board.i2c.read(0x50, 0x77, 2), [value] * 2)

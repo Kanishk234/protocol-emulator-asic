@@ -40,7 +40,22 @@ Nothing is redrawn, and every result is listed here.
 ## Results
 
 Round 6758002 gave `de7e0c5fe816221e1e242ec1c041a44a2981c59e264f101529438cb37420e0dc`. Drawn, in order:
-parallel, t55xx, gpib, dsi, wiegand, usb_power_delivery, rc_encode, dcf77. Work has started.
+parallel, t55xx, gpib, dsi, wiegand, usb_power_delivery, rc_encode, dcf77.
+
+**Five pass, two are partial, one does not fit.**
+
+| Drawn | Result | What it does, and what is missing |
+| --- | --- | --- |
+| parallel | **Partial** | [Captures](../../programs/parallel4_rx.trw) 768 items at 10 and 12.5 MHz, but only 4 of the usual 8 data lines. Each pin unit samples one line, and there are four |
+| t55xx | **Pass** | [Writes](../../programs/t5577_write.trw) two blocks into a tag model, with a 125 kHz field. Reading a tag is not included |
+| gpib | **Does not fit** | One transfer needs 8 data lines and 3 handshake lines at the same time. Four pin units cannot drive or watch 11 lines. We wrote no firmware |
+| dsi | **Pass** | [Sends](../../programs/dsi_tx.trw) lamp levels. We found no original document that fixes the idle level, so it is a parameter, and both settings were tested |
+| wiegand | **Pass** | [Both ends](../../programs/wiegand.trw), 26 bits. The controller refuses cards with wrong parity |
+| usb_power_delivery | **Pass** | [A sink](../../programs/usb_pd_sink.trw) that gets 15 V, 2.5 A from a source with five supplies. It answers each message in time, repeats a lost request, and asks for 5 V if nothing matches. Not included: soft reset, role swaps, vendor messages. A real cable needs a level shifter |
+| rc_encode | **Pass** | [PT2262 remote](../../programs/pt2262_tx.trw), four code words of 12 digits |
+| dcf77 | **Partial** | [Reads](../../programs/dcf77_rx.trw) time and date, and refuses a minute with wrong parity. The test runs time 500 times faster, by changing the one constant for the sample time, because a real minute is 3 billion clocks. A real-time run has not finished |
+
+The gpib result follows from counting wires, not from a test.
 
 # Second draw: modern, widely used protocols
 
@@ -103,4 +118,44 @@ Nothing is redrawn, and every result is listed here.
 ## Results
 
 Round 6758042 gave `243dd2463f3e9f1a66209fd58cfbb2dabe93d19d7aef83a21010bc3a5fe286ea`. Drawn, in order:
-camera_dvp, sbus, dynamixel_2, i3c_sdr, swo, espi, cjtag, profibus_dp. Work has started.
+camera_dvp, sbus, dynamixel_2, i3c_sdr, swo, espi, cjtag, profibus_dp.
+
+**Seven pass, one does not fit.** Sigrok has no decoder that reads any of these wires, so the only judge is a test peer that we wrote
+from public descriptions. That is weaker than in the first draw.
+
+| Drawn | Result | What it does, and what is missing |
+| --- | --- | --- |
+| camera_dvp | **Does not fit** | Needs 8 pixel lines at one clock. Each pin unit samples one line, and there are four. We wrote no firmware |
+| sbus | **Pass** | [Receiver](../../programs/sbus_rx.trw), 16 channels, also with a sender that is 1.5% too fast or slow. Damaged frames are dropped |
+| dynamixel_2 | **Pass** | [Ping](../../programs/dynamixel2_ping.trw) and its answer, with CRC-16 both ways. Reports a wrong CRC and a missing servo |
+| i3c_sdr | **Pass** | [Controller](../../programs/i3c_controller.trw): broadcast command, then a private write, 12.5 MHz. Not included: reads, address assignment, interrupts |
+| swo | **Pass** | [Probe](../../programs/swo_rx.trw) at 1 Mbit/s, also with 1% clock error. Splits the ITM packets |
+| espi | **Pass** | [Controller](../../programs/espi_get_config.trw) at 20 MHz with both CRCs and up to 16 wait states. The clock is uneven: its halves are 20 or 40 ns |
+| cjtag | **Pass** | [Probe](../../programs/cjtag_idcode.trw): switches to OScan1 and reads three IDCODEs. Descriptions differ on the check bits, so both values were tested |
+| profibus_dp | **Pass** | [Station](../../programs/profibus_status.trw) that answers the status request at 1.5 Mbaud. This is the link layer only, without process data |
+
+# How to run them
+
+```sh
+make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_random_draw
+```
+
+The tests load the programs through the host pins of the released Verilog. CI runs them in the `random-draw` job of the
+`unit` workflow. All 28 cases pass under Verilator.
+
+Eight programs also pass on the submitted netlist, without delays, each with one setting of its test or more: parallel,
+usb_power_delivery, dynamixel_2, i3c_sdr, swo, espi, cjtag and profibus_dp. The others are too slow on the wire for a
+gate-level simulation, and we did not run them there.
+
+All of this is simulation with digital levels. No real device was connected.
+
+# Sources for the peers
+
+- T5577: [Microchip data sheet](https://ww1.microchip.com/downloads/en/DeviceDoc/ATA5577C-Read-Write-LF-RFID-IDIC-100-to-150-kHz-Data-Sheet-DS70005357B.pdf)
+- DSI: [Wikipedia](https://en.wikipedia.org/wiki/Digital_Serial_Interface)
+- cJTAG: [protocol notes of an open-source adapter](https://github.com/kuopinghsu/cjtag/blob/main/docs/PROTOCOL.md)
+- eSPI: Intel eSPI Interface Base Specification, revisions 1.5 and 1.6
+- SWO and ITM: ARM DDI 0314H, CoreSight Components, tables 11-11 and following
+- USB Power Delivery: times from the electrical tables of the TI TUSB422 data sheet, and sigrok's decoder
+- The others follow the commonly published frame formats. We did not have the official I3C, PROFIBUS or USB Power
+  Delivery documents.

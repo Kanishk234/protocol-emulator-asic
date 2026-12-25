@@ -72,6 +72,28 @@ workload's queue/entry invariants or characterize pads.
 | [PDM microphone capture](pdm_mic_capture.trw) | Single-channel, 64-clock raw capture at 1.25 and 2.5 MHz. Four words wait for the host after the burst. |
 | [BiSS-C encoder reader](biss_c_encoder_read.trw) | 18-bit point-to-point position frames at 250 and 500 kHz with fixed ACK latency, status bits, and firmware CRC-6 validation. |
 
+## Added for the random draws
+
+Public randomness picked these protocols, and the released chip stayed as it was. The
+[report](../docs/reports/RANDOM_DRAW.md) has the rules, the tests, and what did not fit.
+
+| Program | Demonstrated role |
+| --- | --- |
+| [USB Power Delivery sink](usb_pd_sink.trw) | Answers a source, picks a supply, sends the request, repeats it if needed. Not included: VDMs, role swaps, soft reset. |
+| [PT2262 remote](pt2262_tx.trw) | Sends 12 three-state digits four times, as cheap radio remotes do. |
+| [DSI lighting](dsi_tx.trw) | Sends lamp levels at 1200 baud Manchester. |
+| [T5577 tag writer](t5577_write.trw) | Makes a 125 kHz field and writes blocks with field gaps. |
+| [Wiegand](wiegand.trw) | 26-bit card reader and controller, with both parity bits. |
+| [DCF77 clock](dcf77_rx.trw) | Decodes the German radio time signal and checks its parity bits. |
+| [Parallel capture](parallel4_rx.trw) | Four data lines with a clock, 12.5 MHz. |
+| [I3C controller](i3c_controller.trw) | Broadcast command and private writes, push-pull at 12.5 MHz. |
+| [eSPI controller](espi_get_config.trw) | GET_CONFIGURATION at 20 MHz with both CRCs and wait states. |
+| [SWO trace receiver](swo_rx.trw) | Manchester format at 1 Mbit/s, with ITM packet decoding. |
+| [cJTAG probe](cjtag_idcode.trw) | Switches a target to OScan1 and reads its IDCODE over two wires. |
+| [DYNAMIXEL 2.0 ping](dynamixel2_ping.trw) | Finds a servo on one half-duplex wire at 1 Mbaud, with CRC-16. |
+| [PROFIBUS DP station](profibus_status.trw) | Answers the master's status request at 1.5 Mbaud, with driver enable. |
+| [SBUS receiver](sbus_rx.trw) | Sixteen channels from inverted 100 kbaud 8E2. |
+
 ## Additional firmware profiles
 
 | Program | Wire behavior checked in the model |
@@ -175,8 +197,13 @@ host SPI loading.
 | Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |
 | --- | --- | --- | --- |
 | [can.trw](can.trw) | L0: 12, L1: 12 | 354 | — |
+| [cjtag_idcode.trw](cjtag_idcode.trw) | L0: 6, L1: 1 | 145 | — |
+| [dcf77_rx.trw](dcf77_rx.trw) | L0: 4, L1: 7 | 140 | 19 clocks |
 | [dmx.trw](dmx.trw) | L0: 5 | 45 | — |
 | [dshot.trw](dshot.trw) | L0: 2 | 44 | — |
+| [dsi_tx.trw](dsi_tx.trw) | L0: 3 | — | — |
+| [dynamixel2_ping.trw](dynamixel2_ping.trw) | L0: 5 | 197 | — |
+| [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
 | [i2c_capture.trw](i2c_capture.trw) | L0: 1 | — | — |
 | [i2c_controller.trw](i2c_controller.trw) | L0: 11 | 62 | — |
@@ -186,12 +213,17 @@ host SPI loading.
 | [i2c_target_eeprom.trw](i2c_target_eeprom.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
 | [i2c_target_eeprom_guard.trw](i2c_target_eeprom_guard.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
 | [i2s.trw](i2s.trw) | L0: 7 | — | — |
+| [i3c_controller.trw](i3c_controller.trw) | L0: 7, L1: 1 | 149 | — |
 | [ir_nec.trw](ir_nec.trw) | L0: 2, L1: 3 | 136 | 47 clocks |
 | [jtag.trw](jtag.trw) | L0: 8 | — | — |
 | [lin.trw](lin.trw) | L0: 4, L1: 5 | 208 | — |
 | [onewire.trw](onewire.trw) | L0: 9 | 51 | — |
 | [onewire_master.trw](onewire_master.trw) | L0: 9 | 51 | — |
+| [parallel4_rx.trw](parallel4_rx.trw) | L0: 3, L1: 3 | 48 | — |
+| [profibus_status.trw](profibus_status.trw) | L0: 4 | 149 | 27 clocks |
 | [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
+| [pt2262_tx.trw](pt2262_tx.trw) | L0: 3 | 51 | — |
+| [sbus_rx.trw](sbus_rx.trw) | L0: 4 | 135 | 27 clocks |
 | [servo.trw](servo.trw) | L0: 2 | 55 | — |
 | [smbus.trw](smbus.trw) | L0: 12 | 119 | — |
 | [spi_capture.trw](spi_capture.trw) | L0: 3 | 99 | 23 clocks |
@@ -200,9 +232,13 @@ host SPI loading.
 | [spi_target.trw](spi_target.trw) | L0: 3 | — | — |
 | [spi_target_flash.trw](spi_target_flash.trw) | L0: 12 | 300 | — |
 | [swd.trw](swd.trw) | L0: 12 | 103 | — |
+| [swo_rx.trw](swo_rx.trw) | L0: 12, L1: 2 | 74 | — |
+| [t5577_write.trw](t5577_write.trw) | L0: 6 | 60 | — |
 | [uart.trw](uart.trw) | L0: 4 | — | — |
 | [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
 | [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
 | [usb_ls.trw](usb_ls.trw) | L0: 6 | 380 | 135 clocks |
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
+| [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
+| [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

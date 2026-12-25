@@ -196,6 +196,12 @@ jobs:
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml \
             COCOTB_TEST_MODULES=test_random_draw
 
+      - name: Three protocols at once, USB keyboard and monitor identity
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_plugs.xml \
+            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -203,4 +209,7 @@ jobs:
           name: random-draw-results
           path: |
             test_internal/chip/results_vl.xml
+            test_internal/chip/results_plugs.xml
             test_internal/chip/draw_*.vcd
+            test_internal/chip/all_three_*.vcd
+            test_internal/chip/edid_*.vcd

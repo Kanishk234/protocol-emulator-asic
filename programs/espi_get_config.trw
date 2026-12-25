@@ -1,12 +1,16 @@
 # eSPI controller: GET_CONFIGURATION at 20 MHz, single I/O, with both CRCs and wait states.
+# Run the chip at 40 MHz: an eSPI clock is then exactly 2 chip clocks, 25 ns high and 25 ns low. The standard asks for
+# 50 ns or more. At 50 MHz it would be 2.5 clocks, and every other period would be 40 ns.
 # CLK = uo0, IO0 (to the target) = uo1, CS# = uo2, IO1 (from the target) = ui0 with a pull-up.
 # HOST_IN DATA: register address. HOST_OUT: DATA value 15:0, DATA value 31:16, DATA status, or
 # ERR 0x100 (no answer), ERR 0x200 (damaged answer), ERR response code (the target refused).
-# The clock is 2.5 chip clocks long, so its halves are 20 or 40 ns. The clock and data units both start
-# from the edge of CS#, which keeps them in step. The receiver recovers the bits from the data edges, so an
-# answer must not hold 31 ones in a row.
+# The clock and data units both start from the edge of CS#, which keeps them in step. The receiver recovers the
+# bits from the data edges, so it reports an answer with 31 ones in a row as damaged. With 2 clocks per bit it has no
+# room when those edges fall right on a chip clock edge: in simulation it reads answers that come 0 to 22 ns after
+# the clock falls, with 3 ns of jitter. PERIOD = 4 is half the speed and has that room.
+# A longer PERIOD needs more PATIENCE.
 program espi_get_config
-param PERIOD = 2.5
+param PERIOD = 2
 const WAIT_FALL = 0x7000
 const LEAD = 0x4000 | 40                # clocks from CS# to the first bit
 const CS_LOW = 0x1000
@@ -14,7 +18,7 @@ const CS_HIGH = 0x1800
 const CLOCKS = 0x3062                   # 32 command, 2 turn-around, 64 answer
 const PATIENCE = 0xFE00                 # counts up to zero, two clocks each: enough for 16 wait states
 
-pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=PERIOD sampleofs=0.4 sjw=1 resync=both idle=1 idle_bits=31 order=msb rx_nbits=8
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=PERIOD sampleofs=0.5 sjw=1 resync=both idle=1 idle_bits=31 order=msb rx_nbits=8
 pin U1: pin_a=uo0 pin_b=uo2 txmode=clkgen period=PERIOD idle=0
 pin U2: pin_a=uo1 pin_b=uo2 txmode=shift period=PERIOD nbits=16 order=msb idle=1
 pin U3: pin_a=uo2 txmode=level idle=1

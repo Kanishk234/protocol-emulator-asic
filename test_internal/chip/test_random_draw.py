@@ -5,10 +5,12 @@ Slow protocols are recorded as level changes, not as one sample per clock.
 """
 
 import pathlib
+import random
 import re
 import zlib
 
 import cocotb
+from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, Timer, ValueChange
 from cocotb.utils import get_sim_time
 
@@ -551,15 +553,24 @@ async def dynamixel_pings_a_servo(dut):
 # ---------------------------------------------------------------- i3c_sdr
 
 class I3CTarget:
-    """Follows SCL and SDA by their edges only. Acknowledges 0x7E and its own address, checks the parity bit."""
+    """Follows SCL and SDA by their edges only, checks the parity bits and obeys the broadcast commands it knows.
 
-    def __init__(self, dut, bus, address):
-        self.dut, self.bus, self.address = dut, bus, address
-        self.events, self.high, self.low = [], [], []
+    It starts as a new device does: with a static address and no dynamic one. It always acknowledges 0x7E, and a
+    dynamic address only while it has it.
+    """
+
+    ENEC, DISEC, RSTDAA = 0x00, 0x01, 0x06                         # Microchip PIC18-Q20 data sheet, 37.2.7.2
+    SETAASA = 0x29                                                 # ST AN5879: static addresses become dynamic
+
+    def __init__(self, dut, bus, static):
+        self.dut, self.bus, self.static, self.address = dut, bus, static, None
+        self.events, self.high, self.low, self.open_low = [], [], [], []
         self.last = get_sim_time("ns")
         cocotb.start_soon(self._scl())
         cocotb.start_soon(self._sda())
         self.bits, self.mode, self.driving = [], None, False
+        self.fresh, self.broadcast, self.command = False, False, None
+        self.interrupts = 0x0B                                     # events it may raise: hot-join, role, interrupt
         self.setup = []
 
     async def _sda(self):
@@ -568,7 +579,8 @@ class I3CTarget:
             self.changed = get_sim_time("ns")
             if int(self.dut.uo_out.value) & 1 and self.changed > self.last:
                 if self.bus.level == 0:
-                    self.events.append("S")
+                    self.fresh = self.mode is None
+                    self.events.append("S" if self.fresh else "Sr")
                     self.bits, self.mode = [], "address"
                 else:
                     self.events.append("P")
@@ -582,7 +594,7 @@ class I3CTarget:
             if now == level:
                 continue
             level, t = now, get_sim_time("ns")
-            (self.low if level else self.high).append(t - self.last)
+            (self.low if level else self.high).append(round(t - self.last, 3))
             self.last = t
             if level:
                 self.rise()
@@ -591,18 +603,40 @@ class I3CTarget:
                 self.fall()
 
     def rise(self):
-        if self.mode is None:
+        if self.mode in (None, "not mine"):
             return
         self.setup.append(get_sim_time("ns") - self.bus.log[-1][0])
+        # SDA is open drain in the whole address after a START, where devices may arbitrate, and in the ACK of every
+        # address, but not in an address after a repeated START (MIPI I3C FAQ; Microchip I3CC, SCL timings)
+        if self.mode == "address" and (self.fresh or len(self.bits) == 8):
+            self.open_low.append(self.low[-1])
+            assert self.bus.chip() != 1, "SDA is open drain here: the chip may pull it low or let go"
         self.bits.append(self.bus.level)
         if len(self.bits) == 9:
             value = int("".join(map(str, self.bits[:8])), 2)
             if self.mode == "address":
                 self.events.append(("A", value >> 1, value & 1, "ACK" if self.bits[8] == 0 else "NACK"))
-                self.mode = "data" if value >> 1 in (0x7E, self.address) else "address"
+                self.mode = "data" if self.bits[8] == 0 else "not mine"        # until the next START or STOP
+                self.broadcast, self.command = value >> 1 == 0x7E, None
             else:
-                self.events.append(("D", value, sum(self.bits) % 2 == 1))
+                parity = sum(self.bits) % 2 == 1
+                self.events.append(("D", value, parity))
+                if self.broadcast and parity:
+                    self.obey(value)
             self.bits = []
+
+    def obey(self, value):
+        """The first byte after 0x7E is a command. ENEC and DISEC have one more byte, which names the events."""
+        if self.command is None:
+            self.command = value
+            assert value in (self.ENEC, self.DISEC, self.RSTDAA, self.SETAASA), f"unknown command {value:#x}"
+            if value == self.RSTDAA:
+                self.address = None
+            if value == self.SETAASA:
+                self.address = self.static
+        else:
+            assert self.command in (self.ENEC, self.DISEC), f"command {self.command:#x} has no data"
+            self.interrupts = self.interrupts | value if self.command == self.ENEC else self.interrupts & ~value
 
     def fall(self):
         if self.driving:
@@ -624,29 +658,39 @@ async def i3c_writes_at_12_5_mhz(dut):
     await Timer(5, unit="us")
     target = I3CTarget(dut, bus, 0x2A)
     data = [0x00, 0xFF, 0x01, 0x5A, 0x80]
-    rstdaa = 0x06                                                  # a broadcast CCC without data
-    for _ in range(2):
-        await p.push(0, EVENT)
-        await p.push(rstdaa)
-        await p.push(0x2A, CTRL)
-        for b in data:
-            await p.push(b)
-        await p.push(0x8000, EVENT)
-    want = ["S", ("A", 0x7E, 0, "ACK"), ("D", rstdaa, True), "S", ("A", 0x2A, 0, "ACK")] + [("D", b, True) for b in data] + ["P"]
-    await Timer(5, unit="us")
-    assert target.events == want * 2, target.events
-    assert await host_in_step(p, 4) == [(DATA, 0)] * 4
-    target.events.clear()
-    await p.push(0, EVENT)
-    await p.push(0x11, CTRL)                                       # nobody has this address
-    await p.push(0x8000, EVENT)
-    await Timer(5, unit="us")
-    assert target.events == ["S", ("A", 0x7E, 0, "ACK"), "S", ("A", 0x11, 0, "NACK"), "P"], target.events
-    assert await host_in_step(p, 2) == [(DATA, 0), (DATA, 1)]
-    dut._log.info(f"SCL high {min(target.high)}..{max(target.high)} ns, shortest low {min(target.low)} ns, "
-                  f"shortest setup {min(target.setup)} ns, fights {bus.fights[:4]}")
+
+    async def send(*transfers):
+        """Each transfer is a broadcast command, a private write, and the answer its address must get."""
+        target.events.clear()
+        want, replies = [], []
+        for command, address, data, answer in transfers:
+            await p.push(0, EVENT)
+            for b in command:
+                await p.push(b)
+            await p.push(address, CTRL)
+            for b in data:
+                await p.push(b)
+            await p.push(0x8000, EVENT)
+            want += ["S", ("A", 0x7E, 0, "ACK")] + [("D", b, True) for b in command]
+            want += ["Sr", ("A", address, 0, answer)] + [("D", b, True) for b in data] + ["P"]
+            replies += [(DATA, 0), (DATA, 0 if answer == "ACK" else 1)]
+        await Timer(5, unit="us")
+        assert target.events == want, target.events
+        assert await host_in_step(p, len(replies)) == replies
+        assert await p.pop() is None
+
+    # SETAASA turns the static address into the dynamic one. DISEC forbids interrupts, which the program cannot take
+    await send(([target.SETAASA], 0x2A, data, "ACK"), ([target.DISEC, 0x0B], 0x2A, data, "ACK"))
+    assert target.interrupts == 0
+    await send(([target.DISEC, 0x0B], 0x11, [], "NACK"))           # nobody has this address
+    await send(([target.RSTDAA], 0x2A, [], "NACK"))                # the target has just lost its address
+    await send(([target.SETAASA], 0x2A, data, "ACK"))
+    dut._log.info(f"SCL high {min(target.high)}..{max(target.high)} ns, shortest low {min(target.low)} ns and "
+                  f"{min(target.open_low)} ns in open drain, shortest setup {min(target.setup)} ns, "
+                  f"fights {bus.fights[:4]}")
     assert min(target.high) >= 24 and min(target.low) >= 24, "tDIG_H and tDIG_L"
     assert min(target.high) == min(target.low) == 40, "12.5 MHz"
+    assert min(target.open_low) >= 200, "tLOW_OD, as I3C_BUS_TLOW_OD_MIN_NS in Linux's include/linux/i3c/master.h"
     assert min(target.setup) >= 3 and not [f for f in bus.fights if f[1] != f[2]]
 
 
@@ -714,35 +758,62 @@ def crc8(data):
 
 
 class ESPITarget:
-    """Samples on the rising clock and drives after the falling clock, `delay` ns later (single I/O)."""
+    """Samples on the rising clock and drives `delay` ns after the falling clock, give or take `jitter` ns (single I/O).
 
-    def __init__(self, dut, p, delay):
-        self.p, self.delay, self.registers = p, delay, {0x0008: 0x03070001, 0x0004: 0x01, 0x0010: 0xA55A1331}
-        self.waits, self.spoil, self.refuse, self.frames, self.periods = 0, False, None, [], []
+    It also keeps the shortest of each time on the wire, in ns, for the 20 MHz column of table 23 in Intel's
+    specification 1.6.
+    """
+
+    LEAST = {"tCK": 50, "tCKH": 20, "tCKL": 20, "tSLCH": 75, "tCLSH": 50, "tSHSL": 50, "tDVCH": 12, "tCHDX": 12}
+    SLOWEST_ANSWER = 20                                            # tCLQV
+
+    def __init__(self, dut, p, delay, jitter):
+        self.p, self.delay, self.jitter, self.rng, self.least = p, delay, jitter, random.Random(5), {}
+        self.registers = {0x0008: 0x03070001, 0x0004: 0x01, 0x0010: 0xA55A1331, 0x0020: 0, 0x0040: 0xFFFFFF3F}
+        self.waits, self.spoil, self.refuse, self.frames = 0, False, None, []
         self.dut = dut
         cocotb.start_soon(self._run())
+
+    def time(self, name, value):
+        value = round(value, 3)                                    # ps: the difference of two floats can be 49.99999
+        self.least[name] = min(value, self.least.get(name, value))
 
     async def _run(self):
         old = int(self.dut.uo_out.value)
         rx, tx, falls, rises = [], [], 0, []
-        cs_time = 0
+        selected = released = fall = data = None
         while True:
             await ValueChange(self.dut.uo_out)
             new = int(self.dut.uo_out.value)
             t = get_sim_time("ns")
             if old & ~new & 4:
-                rx, tx, falls, rises, cs_time = [], [], 0, [], t
+                rx, tx, falls, rises, selected, data = [], [], 0, [], t, t
+                if released is not None:
+                    self.time("tSHSL", t - released)
             if new & ~old & 4:
-                self.frames.append((bytes(int("".join(map(str, rx[i:i + 8])), 2) for i in range(0, 32, 8)),
-                                    len(rises), rises, t, cs_time))
+                self.time("tCLSH", t - fall)
+                self.frames.append((bytes(int("".join(map(str, rx[i:i + 8])), 2) for i in range(0, 32, 8)), rises))
+                released = t
                 cocotb.start_soon(self._out(1))
             if not new & 4:
+                if (new ^ old) & 2:
+                    data = t
+                    if rises:
+                        self.time("tCHDX", t - rises[-1])
                 if new & ~old & 1:
+                    if rises:
+                        self.time("tCK", t - rises[-1])
+                        self.time("tCKL", t - fall)
+                    else:
+                        self.time("tSLCH", t - selected)
                     rises.append(t)
+                    assert len(rises) != 33 or new & 2, "IO0 is high in the first clock of the turn-around"
                     if len(rx) < 32:
+                        self.time("tDVCH", t - data)
                         rx.append(new >> 1 & 1)
                 if old & ~new & 1:
-                    falls += 1
+                    self.time("tCKH", t - rises[-1])
+                    falls, fall = falls + 1, t
                     if falls == 32:
                         tx = self.answer(bytes(int("".join(map(str, rx[i:i + 8])), 2) for i in range(0, 32, 8)))
                     if falls >= 34:                                # after two clocks of turn-around
@@ -750,7 +821,8 @@ class ESPITarget:
             old = new
 
     async def _out(self, level):
-        await Timer(self.delay, unit="ns")
+        late = self.delay + self.rng.uniform(-self.jitter, self.jitter)
+        await Timer(round(max(0.1, late), 2), unit="ns", round_mode="round")
         self.p.ui = self.p.ui & ~1 | level
         self.dut.ui_drv.value = self.p.ui
 
@@ -767,11 +839,13 @@ class ESPITarget:
 
 
 @cocotb.test()
-@cocotb.parametrize(delay=[1, 8, 15])
-async def espi_reads_configuration(dut, delay):
-    p = await start(dut, ui=1)
+@cocotb.parametrize((("delay", "jitter"), [(0, 3), (8, 0), (ESPITarget.SLOWEST_ANSWER, 0), (22, 3)]))
+async def espi_reads_configuration(dut, delay, jitter):
+    """The program wants the chip at 40 MHz. Registers hold up to 30 ones and 32 zeros in a row."""
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    p = await start(dut, ui=1, clock=False)
     await load(p, "espi_get_config")
-    target = ESPITarget(dut, p, delay)
+    target = ESPITarget(dut, p, delay, jitter)
     await Timer(3, unit="us")
 
     async def ask(address, count):
@@ -785,19 +859,22 @@ async def espi_reads_configuration(dut, delay):
         target.waits = waits
         for address, value in target.registers.items():
             assert await ask(address, 3) == [(DATA, value & 0xFFFF), (DATA, value >> 16), (DATA, 0x030F)], waits
-            command, clocks, rises, end, begin = target.frames[-1]
+            command, rises = target.frames[-1]
             assert command[:3] == bytes([0x21, address >> 8, address & 255])
-            assert clocks == 98 + 8 * waits
-            steps = [b - a for a, b in zip(rises, rises[1:])]
-            assert set(steps) <= {40, 60} and near((rises[-1] - rises[0]) / len(steps), 50, 0.02), "20 MHz"
-            assert rises[0] - begin >= 25 and end - rises[-1] >= 25
-    target.waits, target.spoil = 0, True
+            assert len(rises) == 98 + 8 * waits
+            assert near((rises[-1] - rises[0]) / (len(rises) - 1), 50, 0.02), "20 MHz"
+    target.waits, target.registers[0x0044] = 0, 0xFFFFFFFF
+    assert await ask(0x0044, 1) == [(ERR, 0x200)]                  # more ones in a row than the receiver can follow
+    target.spoil = True
     assert await ask(0x0008, 1) == [(ERR, 0x200)]
     target.spoil, target.refuse = False, 0x02
     assert await ask(0x0008, 1) == [(ERR, 0x02)]
     target.refuse = None
     assert await ask(0x0F00, 1) == [(ERR, 0x100)]                  # nobody answers
     assert await ask(0x0010, 3) == [(DATA, 0x1331), (DATA, 0xA55A), (DATA, 0x030F)]
+    dut._log.info(f"answers after {delay} ns, shortest times in ns: {target.least}")
+    for name, least in target.LEAST.items():
+        assert target.least[name] >= least, name
 
 
 # ---------------------------------------------------------------- cjtag

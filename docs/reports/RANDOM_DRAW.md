@@ -128,11 +128,28 @@ from public descriptions. That is weaker than in the first draw.
 | camera_dvp | **Does not fit** | Needs 8 pixel lines at one clock. Each pin unit samples one line, and there are four. We wrote no firmware |
 | sbus | **Pass** | [Receiver](../../programs/sbus_rx.trw), 16 channels, also with a sender that is 1.5% too fast or slow. Damaged frames are dropped |
 | dynamixel_2 | **Pass** | [Ping](../../programs/dynamixel2_ping.trw) and its answer, with CRC-16 both ways. Reports a wrong CRC and a missing servo |
-| i3c_sdr | **Pass** | [Controller](../../programs/i3c_controller.trw): broadcast command, then a private write, 12.5 MHz. Not included: reads, address assignment, interrupts |
+| i3c_sdr | **Pass** | [Controller](../../programs/i3c_controller.trw): broadcast command, then a private write, 12.5 MHz. It needs a bus without I²C devices. Not included: reads, address assignment with ENTDAA, interrupts. Test corrected, see below |
 | swo | **Pass** | [Probe](../../programs/swo_rx.trw) at 1 Mbit/s, also with 1% clock error. Splits the ITM packets |
-| espi | **Pass** | [Controller](../../programs/espi_get_config.trw) at 20 MHz with both CRCs and up to 16 wait states. The clock is uneven: its halves are 20 or 40 ns |
+| espi | **Pass** | [Controller](../../programs/espi_get_config.trw) at 20 MHz with both CRCs and up to 16 wait states. The chip has to run at 40 MHz. Program corrected, see below |
 | cjtag | **Pass** | [Probe](../../programs/cjtag_idcode.trw): switches to OScan1 and reads three IDCODEs. Descriptions differ on the check bits, so both values were tested |
 | profibus_dp | **Pass** | [Station](../../programs/profibus_status.trw) that answers the status request at 1.5 Mbaud. This is the link layer only, without process data |
+
+### Corrected on 2026-12-25, after the draw
+
+A review found two mistakes in what we had first reported here.
+
+- **eSPI, in the program.** It ran the chip at 50 MHz and made each eSPI clock 2.5 chip clocks long. The periods were
+  40 and 60 ns in turn. That is 20 MHz on average, but the specification asks for at least 50 ns every time. Now the
+  chip runs at 40 MHz and every period is 50 ns. The rules above fix the speed on the wire, not the clock of the chip,
+  so the result stays a pass. The test now measures each time that table 23 of the specification sets for the
+  controller's signals, and the old program fails it.
+- **I3C, in the test.** It sent RSTDAA, which makes a device forget its address, and then expected an answer at that
+  address. The test device now obeys the commands it gets. The program did not change, and it reports the missing
+  answer correctly. The test also checks the slow part of an address now, where SCL has to stay low for 200 ns.
+
+One limit of the eSPI program would show only on a real board. With 2 chip clocks per bit, an answer whose edges fall
+right on a chip clock edge can be read wrongly. In simulation the program reads answers that come 0 to 22 ns after the
+clock falls, with 3 ns of jitter. The specification allows up to 20 ns, but the delays of pads and wires come on top.
 
 # How to run them
 
@@ -141,7 +158,7 @@ make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_random_draw
 ```
 
 The tests load the programs through the host pins of the released Verilog. CI runs them in the `random-draw` job of the
-`unit` workflow. All 28 cases pass under Verilator.
+`unit` workflow. All 29 cases pass under Verilator.
 
 Eight programs also pass on the submitted netlist, without delays, each with one setting of its test or more: parallel,
 usb_power_delivery, dynamixel_2, i3c_sdr, swo, espi, cjtag and profibus_dp. The others are too slow on the wire for a
@@ -155,6 +172,10 @@ All of this is simulation with digital levels. No real device was connected.
 - DSI: [Wikipedia](https://en.wikipedia.org/wiki/Digital_Serial_Interface)
 - cJTAG: [protocol notes of an open-source adapter](https://github.com/kuopinghsu/cjtag/blob/main/docs/PROTOCOL.md)
 - eSPI: Intel eSPI Interface Base Specification, revisions 1.5 and 1.6
+- I3C: MIPI's [frequently asked questions](https://mipi.org/resources/I3C-frequently-asked-questions), the
+  [commands](https://onlinedocs.microchip.com/oxy/GUID-20DC4AC0-78C3-43D4-B405-15D8B752B254-en-US-5/GUID-2B0570AE-C928-451F-9709-2B2F4B570D1C.html)
+  in a Microchip data sheet, ST's application note AN5879, and the bus times in
+  [Linux](https://github.com/torvalds/linux/blob/v6.12/include/linux/i3c/master.h)
 - SWO and ITM: ARM DDI 0314H, CoreSight Components, tables 11-11 and following
 - USB Power Delivery: times from the electrical tables of the TI TUSB422 data sheet, and sigrok's decoder
 - The others follow the commonly published frame formats. We did not have the official I3C, PROFIBUS or USB Power

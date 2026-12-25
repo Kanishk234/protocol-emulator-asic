@@ -1,50 +1,50 @@
 # TRIPWIRE
 
-Load one program and TRIPWIRE echoes a UART byte while sending a copy
-to the host. Load another and the same chip answers I²C reads from
-its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
-Competition using Tiny Tapeout's IHP CMOS5L flow.
+**A protocol chip where 24 rules watch at once and nothing polls.** Load new rules and it speaks a
+different protocol.
 
-**New here? Start with the [write-up](writeup/README.md)**, six short documents on the architecture, ISA,
-microarchitecture, toolchain and verification.
+Two lanes each hold 12 "when this, do that" rules and test all of them on every clock. Four pin units
+handle bit timing. One message can reach several readers without an instruction. Slower work runs as
+routines from SRAM underneath, and the rules keep watching.
 
-[Download v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
-[Submission overview](docs/SUBMISSION.md) ·
-[Reviewer kit](docs/reviewer-kit/README.md) ·
-[View the chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
-[Try TRIPWIRE IDE](https://tripwire-ide.netlify.app/) ·
-[Read the datasheet](docs/info.md)
+![Pin units, channels, two lanes, SRAM and the host interface](writeup/architecture.png)
 
-![Simulated UART input and echo output with decoded bytes](docs/reports/demo/uart-multicast.png)
+| | |
+| --- | --- |
+| **Protocols** | UART, SPI and I²C from both ends, CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
+| **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
+| **Added after the freeze** | Low-speed USB, a 10BASE-T frame demo, PDM bit capture and a BiSS-C read. Only firmware changed. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
+| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone |
+| **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
+| **Not done** | No silicon yet. No real device on the other end yet. No gate-level simulation with full delays |
 
-In this simulation, a pin unit samples a UART frame and hands it to a
-lane. The lane publishes the result on a channel shared by the host and
-a second lane. The host can record framing errors, and the second lane
-echoes valid bytes. [Firmware](programs/uart_bridge_capture.trw) ·
-[Capture and test instructions](docs/reports/demo/README.md)
+[Write-up](writeup/README.md) ·
+[How it differs from PIO and PRU](writeup/0-overview.pdf) ·
+[How we used AI](docs/SUBMISSION.md#how-we-used-ai) ·
+[Chip in 3D](https://kanishk234.github.io/protocol-emulator-asic/) ·
+[v1.1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
+[Datasheet](docs/info.md)
 
-## How it works
+We built it for the Jane Street Protocol Emulator ASIC Competition. It fills 8×4 tiles in Tiny Tapeout's
+IHP CMOS5L flow.
 
-A pin unit samples or drives the wire on a programmed schedule.
-The two programmable lanes respond to messages called tokens. Each
-lane holds twelve short instructions that can fire when their input
-and output conditions are ready. The lane doesn't fetch an instruction
-on that reaction path. Longer operations, such as fetching the next
-byte for an I²C read, run as routines in the shared 512×16 SRAM.
-
-The same pin units, lanes and channels handle all of the examples.
-The [architecture walkthrough](docs/guides/architecture.md) explains
-where timing, pin direction and buffering come from.
+![The submitted layout, each cell colored by its block](writeup/source/layout.png)
 
 ## Try it
 
-Run UART and I²C at the same time in the browser, or try the individual
-UART, SPI, and I²C examples. You can edit the firmware, change the inputs,
-and inspect the pin trace. [Run the concurrent demo](https://tripwire-ide.netlify.app/?demo=together) ·
-[IDE guide](tools/tripide/README.md)
+In a browser, open the [concurrent UART and I²C demo](https://tripwire-ide.netlify.app/?demo=together),
+press Run and look at the pins. You can edit the firmware and the inputs. [IDE guide](tools/tripide/README.md)
 
-Follow the [environment setup](docs/DEVELOPMENT.md#environment), then
-run this from the repository root with the project venv active.
+From a checkout, with only Python 3.11 or newer:
+
+```sh
+PYTHONPATH=tools python3 -m tripide --replay docs/reviewer-kit/uart-i2c.json
+```
+
+It runs the same demo in the software model and prints `"passed": true`.
+
+For the Verilog, follow the [environment setup](docs/DEVELOPMENT.md#environment) first. Then, with the
+project venv active:
 
 ```sh
 mkdir -p build
@@ -54,22 +54,20 @@ python -m pytest -q tools/kernels/tests/test_uart.py
 make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
-Expect eight model tests and one top-port RTL test to pass. The RTL
-test loads the firmware over host SPI and checks UART output at
-three baud rates. Try the [SPI and I²C recipes](programs/RECIPES.md)
-next, or see the [full regression instructions](docs/DEVELOPMENT.md#choose-the-right-check).
+Eight model tests and one RTL test should pass. The RTL test loads the firmware over host SPI and
+checks the UART output at three baud rates. Next, try the [SPI and I²C recipes](programs/RECIPES.md)
+or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 
 ## What passed
 
 | Evidence | Result |
 | --- | --- |
-| Released ASIC | The 50 MHz design fits 8×4 Tiny Tapeout tiles. Official hardening, precheck, gate-level tests and viewer passed on the physical inputs used by v1.1.0. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) · [Release-commit audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) |
-| Protocol behavior | UART TX, SPI controller and I²C controller passed the official top-port gate-level tests. The [protocol matrix](docs/guides/protocols.md) lists the broader scenarios with their exact scope. |
-| Model agreement | The earlier freeze campaign compared 100 million model and RTL clocks with zero differences. [Verification report](docs/reports/VERIFICATION_REPORT.md) |
-| FPGA board | The 50 MHz PYNQ-Z2 run matched 146 recorded RTL cases and exercised concurrent UART and I²C with on-FPGA partners. [Board results and limits](fpga/pynq-z2/RESULTS.md) |
+| Released ASIC | Hardening at 50 MHz, precheck, gate-level tests and viewer all passed on the v1.1.0 tag itself. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
+| Protocols on the gates | 22 + 28 protocol cases passed on that same netlist, without delays. [First receipt](docs/reports/phase3_host_out_protocol_replay_51461985884.json) · [Second receipt](docs/reports/phase3_host_out_showcase_replay_51461990642.json) |
+| Chip against model | 560 random programs agree on every clock, after we fixed the model and listed the chip's faults. In a second set with only bit-sync settings, 2 of 490 still differ. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
+| FPGA board | A PYNQ-Z2 at 50 MHz matched 146 recorded RTL cases and ran UART and I²C at once, with test partners inside the FPGA. [Results and limits](fpga/pynq-z2/RESULTS.md) |
 
-External-device interoperability, silicon measurements, and full SDF
-replay remain open. [Verification limits](docs/guides/verification.md#limits)
+[Verification limits](docs/guides/verification.md#limits) · [Known bugs](docs/BUGS.md)
 
 ## Where things live
 

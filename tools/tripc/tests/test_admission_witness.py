@@ -400,6 +400,12 @@ def test_negative_gcd_rejects_multicast_tap_and_partial_mask():
     w_partial = build_gcd_certificate(image_partial, 'HOST_IN', 'L0.I0', 'no_overrun')
     assert verify_witness(image_partial, sched_partial, w_partial)['valid'] is False
 
+    # Overrun certificate omitting first_reject_clock must be rejected.
+    image_full = _image([['L0.I0', 'HOST_IN', 'blocking', 0xf]])
+    sched_over = _periodic_schedule('HOST_IN', 3, {'L0.I0': {'service_period': 3, 'service_phase': 0}})
+    w_missing_clk = build_gcd_certificate(image_full, 'HOST_IN', 'L0.I0', 'overrun')
+    assert verify_witness(image_full, sched_over, w_missing_clk)['valid'] is False
+
 
 def test_negative_boolean_and_malformed_fields_never_raise():
     image = _image([['L0.I0', 'HOST_IN', 'blocking', 0xf]])

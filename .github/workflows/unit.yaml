@@ -62,6 +62,7 @@ jobs:
           for d in chan alu lane slots pins host; do
             make -C test_internal/$d
           done
+          make -C test_internal/chan SIM=icarus SIM_BUILD=sim_build/adm_ic COCOTB_RESULTS_FILE=results_admission.xml COCOTB_TEST_MODULES=test_admission_monitor
 
       - name: L1 pin unit (lean and full builds)
         run: |
@@ -135,6 +136,7 @@ jobs:
           for d in chan alu lane slots pins host; do
             make -C test_internal/$d SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml
           done
+          make -C test_internal/chan SIM=verilator SIM_BUILD=sim_build/adm_vl COCOTB_RESULTS_FILE=results_admission_vl.xml COCOTB_TEST_MODULES=test_admission_monitor
           make -C test_internal/pin SIM=verilator FULL=0 SIM_BUILD=sim_build/vl0 COCOTB_RESULTS_FILE=results_vl0.xml
           make -C test_internal/pin SIM=verilator FULL=1 SIM_BUILD=sim_build/vl1 COCOTB_RESULTS_FILE=results_vl1.xml
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml \

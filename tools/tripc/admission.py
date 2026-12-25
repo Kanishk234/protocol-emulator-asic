@@ -1422,35 +1422,6 @@ def _run_bounded_trace(image, producer, ordered_subs, final_bindings, req_set, c
         "horizon": horizon,
     }
 
-    # If simulation hit max_cycle before orbit closure, try exact O(log P) GCD fast-path.
-    if (
-        horizon is None
-        and sustainable_verdict == "unknown"
-        and len(ordered_subs) == 1
-        and final_bindings[ordered_subs[0]][1] == "blocking"
-        and final_bindings[ordered_subs[0]][2] in (0x0, 0xF)
-        and len(arrival_tags) == 1
-    ):
-        only_port = ordered_subs[0]
-        gcd_res = _gcd_fastpath_result(
-            image=image,
-            producer=producer,
-            only_port=only_port,
-            accept_mask=final_bindings[only_port][2],
-            req_set=req_set,
-            arrival_period=arrival_period,
-            arrival_phase=arrival_phase,
-            arrival_tags=arrival_tags,
-            sp=consumers_cfg[only_port]["service_period"],
-            sph=consumers_cfg[only_port]["service_phase"],
-            base_period=base_period,
-            max_cycle=max_cycle,
-            assumptions_user=assumptions_user,
-            properties_derived=properties_derived,
-        )
-        if gcd_res is not None:
-            return gcd_res
-
     result = _finalize_result(
         image=image,
         producer=producer,

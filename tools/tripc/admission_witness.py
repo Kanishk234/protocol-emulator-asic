@@ -678,14 +678,15 @@ def _verify_gcd_certificate(subs, schedule, mode, witness):
         if has_clock:
             return _result(False, kind, ['no_overrun certificate must not include first_reject_clock'])
     else:
-        if has_clock:
-            claimed_clock = witness['first_reject_clock']
-            if not _is_int(claimed_clock) or claimed_clock < 0:
-                return _result(False, kind, ['first_reject_clock must be a non-negative int'])
-            if claimed_clock != expected_clock:
-                return _result(False, kind, [
-                    f'first_reject_clock mismatch: claimed {claimed_clock}, expected {expected_clock}'
-                ])
+        if not has_clock:
+            return _result(False, kind, ['overrun certificate must include first_reject_clock'])
+        claimed_clock = witness['first_reject_clock']
+        if not _is_int(claimed_clock) or claimed_clock < 0:
+            return _result(False, kind, ['first_reject_clock must be a non-negative int'])
+        if claimed_clock != expected_clock:
+            return _result(False, kind, [
+                f'first_reject_clock mismatch: claimed {claimed_clock}, expected {expected_clock}'
+            ])
 
     return _result(True, kind, [], 0)
 

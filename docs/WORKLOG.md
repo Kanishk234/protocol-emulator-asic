@@ -3175,3 +3175,26 @@ qualified v1.1 build used the earlier line, so its recorded hashes
 stay as they were. `verify_integrated_candidate.py` now accepts a
 different author line and still rejects any other change to the file.
 New tests cover both cases. No RTL or official workflow changes.
+
+## 2026-12-24: review fixes and two random draws
+
+No RTL, layout or official workflow changes. An internal review of the submission led to these fixes:
+
+- **Evidence.** USB, Ethernet and program switching now run on the RTL and on the submitted netlist. Random programs
+  run on RTL and model with a compare after every clock: 560 of 560 agree, and 490 of 490 with bit-sync settings.
+  BUGS #157 to #173 log what this found. #173 is a chip fault: the frozen Verilog acts on a `JAM` token that D-063
+  says to ignore. No shipped program sends it. D-214 lists the known differences.
+- **Documents.** New first screen of the README, a rewritten overview, narrower claims, area by block, the AI-use
+  section, `reports/LINK_DEMOS.md`, and a shot list for the video.
+- **Tools.** The host library refuses to load a chip that has already run. The IDE demo link opens without a dialog.
+
+Then two random draws, `reports/RANDOM_DRAW.md`. Pools and rules were pushed before each drand round: `f3d8ec2a` for
+round 6758002, `69f3daa6` for round 6758042. Of 16 protocols, 12 pass, 2 are partial
+(parallel bus with 4 of 8 lines, DCF77 tested only with shortened time) and 2 do not fit (GPIB, 8-bit camera bus). The
+firmware is 14 new programs. 28 of 28 cases pass under Verilator, and 8 programs pass on the submitted netlist.
+
+The draw also corrected us: the write-up said that I3C at 12.5 MHz is out of reach. That holds for a target, not for
+a controller that writes.
+
+Next: attach the files in `build/release-v1.1.0` to the release, redeploy the IDE, record the video, and connect a real
+device.

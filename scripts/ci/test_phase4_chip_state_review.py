@@ -59,6 +59,12 @@ def test_current_parameter_mapping():review.check_context()
     ('test_internal/chip/tb_chip.v','RX_EXTRA_SLOT_UNIT = -1,','RX_EXTRA_SLOT_UNIT = 0,','default native chip bench'),
     ('test_internal/chip/tb_chip.v','RX_EVENT_FENCE_UNIT = -1','RX_EVENT_FENCE_UNIT = 0','default native chip bench'),
     ('test_internal/chip/tb_chip.v','.RX_EVENT_FENCE_UNIT (RX_EVENT_FENCE_UNIT)','.RX_EVENT_FENCE_UNIT (0)','default native chip bench'),
+    ('src/trw_chip.v','parameter integer ENABLE_AUTONOMOUS = 0','parameter integer ENABLE_AUTONOMOUS = 1','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','.ENABLE_AUTONOMOUS(ENABLE_AUTONOMOUS)','.ENABLE_AUTONOMOUS(0)','chip FULL/cache/reset mapping'),
+    ('src/trw_chip.v','.ENABLE_AUTONOMOUS(ENABLE_AUTONOMOUS)','.ENABLE_AUTONOMOUS(1)','chip FULL/cache/reset mapping'),
+    ('test_internal/chip/tb_chip.v','ENABLE_AUTONOMOUS=0','ENABLE_AUTONOMOUS=1','default native chip bench'),
+    ('test_internal/chip/tb_chip.v','.ENABLE_AUTONOMOUS(ENABLE_AUTONOMOUS)','.ENABLE_AUTONOMOUS(0)','default native chip bench'),
+    ('test_internal/chip/tb_chip.v','.ENABLE_AUTONOMOUS(ENABLE_AUTONOMOUS)','.ENABLE_AUTONOMOUS(1)','default native chip bench'),
 ])
 def test_changed_chip_opt_in_controls_are_rejected(tmp_path,monkeypatch,name,old,new,diagnostic):
     files=['src/trw_defs.vh','src/trw_chip.v','src/trw_pin_unit.v','src/trw_pin_tx.v','test_internal/chip/tb_chip.v']

@@ -8,12 +8,15 @@ greenlet in the Python that cocotb runs under.
 import argparse
 import ast
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
 import gzip
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +45,42 @@ def profiles(pattern, env):
         program, profile = line.split(maxsplit=1)
         if re.search(pattern, f'profile.{program}'):
             yield 'test_profiles', 'test_profile', program, profile
+
+
+class Runner:
+    """Runs each command in its own process group. Stopping only make would leave the simulator running."""
+
+    def __init__(self):
+        self.lock, self.active, self.stopped = threading.Lock(), set(), False
+
+    def run(self, command, timeout, **options):
+        with self.lock:
+            if self.stopped:
+                raise InterruptedError
+            process = subprocess.Popen(command, start_new_session=True, **options)
+            self.active.add(process)
+        try:
+            process.wait(timeout)
+        except subprocess.TimeoutExpired:
+            self.kill(process)
+            process.wait()
+            raise
+        finally:
+            with self.lock:
+                self.active.discard(process)
+
+    def stop(self):
+        """Stop everything that still runs, and start nothing new."""
+        with self.lock:
+            self.stopped = True
+            for process in self.active:
+                self.kill(process)
+
+    @staticmethod
+    def kill(process):
+        if process.poll() is None:
+            with contextlib.suppress(ProcessLookupError):   # it ended just now
+                os.killpg(process.pid, signal.SIGKILL)
 
 
 def main():
@@ -79,10 +118,10 @@ def main():
         for settings in attempts:
             with log.open('w') as stream:
                 try:
-                    subprocess.run([*base, f'COCOTB_TEST_MODULES={module}', f'COCOTB_PLUSARGS=+trace={trace} -none',
-                                    f'COCOTB_RESULTS_FILE={out}/work/{name}.xml'],
-                                   env=dict(env, **settings, COCOTB_TEST_FILTER=rf'\.{test}\\b'),
-                                   stdout=stream, stderr=subprocess.STDOUT, timeout=args.timeout)
+                    runner.run([*base, f'COCOTB_TEST_MODULES={module}', f'COCOTB_PLUSARGS=+trace={trace} -none',
+                                f'COCOTB_RESULTS_FILE={out}/work/{name}.xml'], args.timeout,
+                               env=dict(env, **settings, COCOTB_TEST_FILTER=rf'\.{test}\\b'),
+                               stdout=stream, stderr=subprocess.STDOUT)
                 except subprocess.TimeoutExpired:
                     return f'TIMEOUT {name}'
             summary = re.search(r'TESTS=(\d+) PASS=(\d+) FAIL=0 SKIP=0', log.read_text())
@@ -96,9 +135,16 @@ def main():
         clocks = sum(int.from_bytes(words[i:i + 8], 'little') >> 43 for i in range(0, len(words), 8))
         return f'OK {name}: {summary[1]} tests, {clocks} clocks, {len(words) // 8} words, {time.time() - start:.0f} s'
 
+    runner = Runner()
+    for number in (signal.SIGTERM, signal.SIGHUP):          # end like Ctrl-C, so that the simulators stop too
+        if signal.getsignal(number) != signal.SIG_IGN:      # nohup ignores SIGHUP
+            signal.signal(number, lambda *_: sys.exit(1))
     with ThreadPoolExecutor(args.jobs) as pool:
-        for line in pool.map(record, [*tests(args.match), *profiles(args.match, env)]):
-            print(line, flush=True)
+        try:
+            for line in pool.map(record, [*tests(args.match), *profiles(args.match, env)]):
+                print(line, flush=True)
+        finally:
+            runner.stop()
 
 
 if __name__ == '__main__':

@@ -812,6 +812,7 @@ not expanded CAN or a whole functional/matrix gate claim.
 | Random programs agree between RTL and model, 560 of 560, and 490 of 490 with bit-sync settings | [Report](reports/RANDOM_LOCKSTEP.md), BUGS #157–#173 | Known chip faults are told to the model. RTL simulation, not a proof |
 | UART, SPI target and I²C target at once, each in both directions | [Report](reports/THREE_AT_ONCE.md) | One simulated partner each, UART 115200, SPI up to 200 kHz, I²C 100 and 400 kHz. The host must pace what it sends |
 | On an FPGA, the shipped I²C controller sets up a real audio chip and reads it back at 100 and 385 kHz | [Results](../fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip) | One device, on short wires of the same board. Not our silicon |
+| On an FPGA, it plays sound through that audio chip at 24,414 samples per second for each ear | [Results](../fpga/pynq-z2/RESULTS.md#sound-in-headphones) | One listener, no measurement of the sound. Up to 60 s at a time. Not our silicon |
 | A USB low-speed keyboard as a firmware demo | [Report](reports/LINK_DEMOS.md) | Not USB support. Simulated PC, no delays |
 | A monitor's identity memory (EDID) that a PC can read over I²C at 100 kHz | `test_internal/chip/test_edid_monitor.py` | RTL simulation, and one of its two cases on the submitted netlist. No real PC, and no picture |
 | Low-speed USB control transfers and 10BASE-T frames as firmware demos | [Report](reports/LINK_DEMOS.md) | Not USB or Ethernet support. Simulated peers, no delays |

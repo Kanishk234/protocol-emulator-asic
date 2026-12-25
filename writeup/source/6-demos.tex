@@ -1,0 +1,132 @@
+\documentclass[10pt,twoside]{book}
+\usepackage{manual}
+\hypersetup{pdftitle={TRIPWIRE, Chapter 6: Demos}}
+% A marked space for a photo or video that we do not have yet. None may be left when this is published.
+\newcommand{\missing}[2]{\fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small\bfseries STILL TO COME\\[3pt]\mdseries #2}}}
+\begin{document}
+\setcounter{chapter}{5}
+\chapter{Demos}
+
+The other chapters explain the chip and how we tested it. This one shows it doing something you can see or hear.
+
+A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with a device that we did not design. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
+\newhere
+
+\section{TRIPWIRE Plays Music}\label{sec:music}
+
+Plug headphones into the board, and TRIPWIRE plays a recording through them. The chip has no circuits made for sound. It speaks the two protocols that an audio chip understands, and each one is a program.
+
+\begin{figure}[H]\centering
+\missing{4.6cm}{Video: the board playing in the headphones, about 30 seconds.\\A still picture goes here, with the link and a QR code for readers on paper.}
+\caption{The demo on video}\label{fig:video}
+\end{figure}
+
+\subsection*{Who does what}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[blk,minimum width=2.5cm,minimum height=30mm] (cpu) at (1.25,0) {\textbf{Processor}\\\scriptsize reads the file,\\\scriptsize sends samples};
+\node[blk,line width=1.3pt,minimum width=2.6cm,minimum height=30mm] (tw) at (5.0,0) {\textbf{TRIPWIRE}\\\scriptsize speaks I$^2$C,\\\scriptsize then I$^2$S};
+\node[dev,minimum width=2.4cm,minimum height=30mm] (codec) at (9.6,0) {\textbf{Audio chip}\\\scriptsize ADAU1761,\\\scriptsize makes the sound};
+\node[dev,minimum width=1.6cm,minimum height=10mm] (hp) at (12.9,0) {\textbf{Head-}\\\textbf{phones}};
+\draw[hw] (cpu.east) -- node[s,above=1mm] {samples} (tw.west);
+\draw[bi] ([yshift=11mm]tw.east) -- node[s,above=0.3mm] {I$^2$C: 2 wires} ([yshift=11mm]codec.west);
+\draw[c] ([yshift=3mm]tw.east) -- node[s,above=0.3mm] {bit clock} ([yshift=3mm]codec.west);
+\draw[c] ([yshift=-4mm]tw.east) -- node[s,above=0.3mm] {left or right} ([yshift=-4mm]codec.west);
+\draw[hw] ([yshift=-11mm]tw.east) -- node[s,above=0.6mm] {sound} ([yshift=-11mm]codec.west);
+\draw[hw] (codec.east) -- (hp.west);
+\draw (3.7,-1.7) -- (3.7,-1.85) -- (6.3,-1.85) -- (6.3,-1.7);
+\node[t] at (5.0,-2.12) {on the FPGA};
+\end{tikzpicture}
+\caption[From the file to the headphones]{From the file to the headphones. Dashed boxes are devices that we did not design. The lower three wires are I$^2$S. A fourth, not drawn, carries sound back from the audio chip. We do not use it}\label{fig:chain}
+\end{figure}
+
+The processor is on the same board. It opens the sound file and turns it into plain numbers, called \emph{samples}. Each one says where the headphone's membrane should be at one moment. The audio chip turns the numbers into a voltage. TRIPWIRE sits between them. It has to talk to the audio chip in the audio chip's own language, and at exactly the right time.
+
+\subsection*{Step 1: set it up over I$^2$C}
+
+The audio chip is silent when it starts. It wants to be told the sample rate, the volume and which outputs to switch on. These settings go over I$^2$C, so we load \repo{programs/i2c_controller.trw}. TRIPWIRE writes each one and reads it back to check.
+
+One setting matters more than the rest. The audio chip can drive the I$^2$S clocks itself, and two outputs on one wire can harm each other. So the FPGA leaves those wires alone until the audio chip has confirmed that it will only listen.
+
+\subsection*{Step 2: play over I$^2$S}
+
+Then we load \repo{programs/i2s_play.trw} in its place. I$^2$S needs three wires for playing, and Figure~\ref{fig:i2s} shows them.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.36cm,y=1cm]
+\foreach \y/\n in {0/bit clock,-1/left or right,-2/sound} \node[font=\scriptsize,anchor=east] at (-0.3,\y+0.25) {\n};
+\foreach \i in {0,...,33} \draw (\i,0) -- (\i+0.5,0) -- (\i+0.5,0.5) -- (\i+1,0.5) -- (\i+1,0);
+\draw (0,-0.5) -- (0.0,-1) -- (16,-1) -- (16,-0.5) -- (32,-0.5) -- (32,-1) -- (34,-1);
+\draw (0,-0.5) -- (-0.25,-0.5);
+\node[s] at (8,-0.72) {low: left}; \node[s] at (24,-0.77) {high: right};
+\draw (0,-2) rectangle (1,-1.5);
+\foreach \i in {1,...,32} \draw (\i,-2) rectangle (\i+1,-1.5);
+\draw (33,-2) rectangle (34,-1.5);
+\foreach \s in {1,17} {\foreach \b in {15,...,0} \node[font=\fontsize{4.6}{5}\selectfont,inner sep=0pt] at (\s+15-\b+0.5,-1.75) {\b};}
+\draw (1,-2.12) -- (1,-2.25) -- (17,-2.25) -- (17,-2.12); \draw (17,-2.25) -- (33,-2.25) -- (33,-2.12);
+\node[s] at (9,-2.45) {one sample for the left ear}; \node[s] at (25,-2.45) {one sample for the right ear};
+\end{tikzpicture}
+\caption[One sample for each ear]{One sample for each ear. The highest bit, 15, goes first. The left-or-right wire changes one bit \emph{before} the sample does, as the I$^2$S standard asks}\label{fig:i2s}
+\end{figure}
+
+That early change is the awkward part of I$^2$S. Here it needs no special circuit. Pin unit U2 simply sends a second pattern of 16 bits next to the sound, and the program puts the change one place early in that pattern.
+
+\needroom{3cm}
+These three rules send a sample to the left ear:
+
+\begin{Verbatim}[fontsize=\footnotesize,xleftmargin=1em]
+slot: when L, I0 is DATA   do MOV O0 <- I0, deq               then L2
+slot: when L2              do MOVB O1 <- zero, K0             then L3
+slot: when L3              do MOVB O0 <- zero, K2, tag CTRL   then R
+\end{Verbatim}
+
+The first passes the sample to pin unit U1. The second gives U2 its pattern, \code{0x0001}, which is 15 zeros and then the early 1. The third tells U0 to make 16 clock ticks. Three more rules do the same for the right ear. A seventh tells the processor that a pair is done, so that it knows when to send more. That is the whole program.
+
+Both chips take their time from the same 50 MHz clock. One sample for each ear takes exactly 2{,}048 of its ticks, so the two can never drift apart. In that time the lane carries out seven rules. For the rest it waits.
+
+\subsection*{What happened}
+
+\begin{table}[H]\centering
+\caption{Playing sound on the FPGA board, 25 December 2026}\label{tab:sound}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+Speed & 24{,}414 samples per second for each ear, about 780{,}000 bits per second\\
+Samples sent in time & All, in every run. The longest was 60 seconds\\
+A tone in one ear, then in the other & Each was heard only in the correct ear\\
+First line of the \emph{Ode to Joy} & Recognized, without crackling or gaps\\
+A random number of beeps, from 3 to 9 & The listener counted 3, and 3 was right. Nobody knew the number before\\ \bottomrule
+\end{tabular}
+\end{table}
+
+After the tones we played real recordings: Neil Armstrong's first words on the Moon, and a march by the United States Marine Band. The march sounded clean to our listener. The static in the Armstrong recording is in the original, which came by radio in 1969.
+
+\subsection*{What this does not show}
+
+\begin{overview}
+\item It ran on an FPGA. This says nothing about the power or the top speed of a manufactured chip.
+\item One person listened. We did not measure the sound with instruments.
+\item The audio chip is on the same board, a short distance away. We have not tried a cable.
+\item It played one protocol at a time. We have not run a second one next to the music.
+\item The sound is not CD quality. We play 24{,}414 samples per second for each ear, and a CD has 44{,}100, so the highest notes are missing. The limit is the link that brings the samples from the processor.
+\end{overview}
+
+\needroom{5cm}
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board and wired headphones.
+
+\begin{enumerate}[itemsep=1pt]
+\item Set the board up as its \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md}{guide} describes, and open \code{tripwire\_audio.ipynb}.
+\item Plug the headphones into the \textbf{HP+MIC} jack. Hold them near your ear at first. Do not put them on yet.
+\item Run the cells. The last one plays any WAV file that you upload.
+\end{enumerate}
+
+\begin{figure}[H]\centering
+\missing{4.2cm}{Photo: the board with the headphones plugged in.\\Mark the FPGA, the audio chip and the HP+MIC jack.}
+\caption{The board}\label{fig:board}
+\end{figure}
+
+\noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Neil_Armstrong_small_step.wav}{Armstrong} (NASA) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\end{document}

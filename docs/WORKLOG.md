@@ -3277,3 +3277,13 @@ No RTL, layout or official workflow changes.
   `reports/RANDOM_DRAW.md` says what the run does not cover.
 
 Next: try the HDMI and USB plugs on a real PC, and record the video.
+
+## 2026-12-25: better sound, any WAV file
+
+No RTL, layout or official workflow changes.
+
+- **Faster.** The new `programs/i2s_play.trw` only plays, so the FPGA host keeps up at 24,414 samples per second instead of
+  16,276. BUGS #179 says what stalled before.
+- **Any WAV file.** The audio notebook now plays one that you upload. Full volume must be asked for.
+
+Next: film the board for chapter 6 of the write-up, then try the HDMI and USB plugs on a real PC.

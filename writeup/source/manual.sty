@@ -11,7 +11,7 @@
 \makeatletter\newcommand{\rows}[1]{\@@input gen/#1.tex }\makeatother % table rows, usable before \bottomrule
 \newcommand{\code}[1]{\texttt{#1}}
 % links between the documents, and to files in the repository
-\newcommand{\chapfile}[1]{\ifcase#1 0-overview\or 1-architecture\or 2-isa\or 3-microarchitecture\or 4-toolchain\or 5-verification\fi.pdf}
+\newcommand{\chapfile}[1]{\ifcase#1 0-overview\or 1-architecture\or 2-isa\or 3-microarchitecture\or 4-toolchain\or 5-verification\or 6-demos\fi.pdf}
 \newcommand{\chap}[1]{\href{\chapfile{#1}}{Chapter~#1}}
 \newcommand{\repo}[1]{\href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/#1}{\nolinkurl{#1}}}
 \urlstyle{tt}

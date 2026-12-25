@@ -10,6 +10,7 @@ Start with the [overview](0-overview.pdf). It takes about ten minutes.
 | [3. Microarchitecture](3-microarchitecture.pdf) | What the circuits do on each clock, the layout and the area |
 | [4. Toolchain](4-toolchain.pdf) | How to write a program and run it |
 | [5. Verification](5-verification.pdf) | How we know that it works, what we do not know, and how we used AI |
+| [6. Demos](6-demos.pdf) | What it has done with a real device: TRIPWIRE plays music through an audio chip |
 
 If you have half an hour, read 1 and 5. To learn to program the chip, read 4. The last page of 0 explains the words that
 the others use.
@@ -26,7 +27,7 @@ model. With the project's Python environment active and [Tectonic](https://tecto
 ```sh
 cd writeup/source
 python gen.py
-for f in [0-5]-*.tex; do tectonic -o .. "$f"; done
+for f in [0-6]-*.tex; do tectonic -o .. "$f"; done
 ```
 
 `source/examples/trace.json` holds the recordings behind the clock-by-clock tables in document 3.

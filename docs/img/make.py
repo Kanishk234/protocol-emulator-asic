@@ -1,4 +1,4 @@
-"""Draw the README's block diagram, for light and dark pages.
+"""Draw the README's block diagram.
 
     python docs/img/make.py
 """
@@ -7,20 +7,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SERIF = "'Times New Roman',Times,'Liberation Serif',serif"
 CODE = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
-THEMES = {"light": dict(bg="#ffffff", ink="#191919"), "dark": dict(bg="#191919", ink="#efefef")}
+INK, PAPER = "#191919", "#ffffff"
 
 
-def svg(name, theme, width, height, label, body):
+def svg(name, width, height, label, body):
     text = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
             f'role="img" aria-label="{label}" font-family="{SERIF}">\n'
-            f'<rect width="{width}" height="{height}" rx="8" fill="{THEMES[theme]["bg"]}"/>\n' + "\n".join(body) + "\n</svg>\n")
-    (HERE / f"{name}-{theme}.svg").write_text(text)
+            f'<rect width="{width}" height="{height}" rx="8" fill="{PAPER}"/>\n' + "\n".join(body) + "\n</svg>\n")
+    (HERE / f"{name}.svg").write_text(text)
 
 
-def blocks(theme):
+def blocks():
     """The whole chip, from its pads to the memory. Heavy lines are the way in, through a lane and out."""
-    c, s = THEMES[theme], []
-    ink, bg = c["ink"], c["bg"]
+    s, ink, bg = [], INK, PAPER
 
     def text(x, y, what, size=14, anchor="middle", bold=False, code=False, turn=False):
         extra = (' font-weight="bold"' if bold else "") + (f' font-family="{CODE}"' if code else "")
@@ -126,9 +125,8 @@ def blocks(theme):
     wire((665, 590), (665, 657), (600, 657), start=True, bits=(665, 618, 16, "right"))
     wire((850, 239), (874, 239), (874, 694), (450, 694), (450, 680), start=True, bits=(760, 694, 16, "above"))
     text(26, 697, "tt_um_tripwire", 16, "start", bold=True, code=True)
-    svg("blocks", theme, 900, 722, "Block diagram. The chip has 19 protocol pins, which are 5 inputs, 6 outputs and 8 two-way pins, and 5 host pins, plus clock and reset. Four pin units and the host exchange 18-bit tokens with two identical lanes over shared channels. In each lane a token reaches all 12 slots at once, priority select chooses one, and it controls the ALU, whose result goes back to the channels. The lanes and the host share one 512 by 16 SRAM", s)
+    svg("blocks", 900, 722, "Block diagram. The chip has 19 protocol pins, which are 5 inputs, 6 outputs and 8 two-way pins, and 5 host pins, plus clock and reset. Four pin units and the host exchange 18-bit tokens with two identical lanes over shared channels. In each lane a token reaches all 12 slots at once, priority select chooses one, and it controls the ALU, whose result goes back to the channels. The lanes and the host share one 512 by 16 SRAM", s)
 
 
 if __name__ == "__main__":
-    for theme in THEMES:
-        blocks(theme)
+    blocks()

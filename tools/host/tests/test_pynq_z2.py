@@ -1,11 +1,13 @@
 """PYNQ-Z2 transport against a register model of AXI Quad SPI, AXI GPIO and the chip's SPI framing."""
 
+import math
 import pathlib
+import wave
 
 import pytest
 
 import tripc
-from host import RegisterModel, load_sequence
+from host import RegisterModel, audio_sound, load_sequence
 from host.host import HM
 from host.pynq_z2 import (CR, CR_BASE, CR_INHIBIT, DRR, DTR, FIFO, GPIO_CONTROL, GPIO_STATUS, SR, SRR, SSR,
                           Board, HostStream, QuadSpi)
@@ -194,3 +196,73 @@ def test_connect_sets_the_control_byte_and_holds_reset():
     assert board.gpio.control == 0b1000011
     board.connect()
     assert board.gpio.control == 0
+
+
+def save_wav(path, rate, size, ears, seconds=0.5):
+    """`ears` are functions of time from -1 to 1, one for each channel."""
+    with wave.open(str(path), "wb") as file:
+        file.setparams((len(ears), size, rate, 0, "NONE", None))
+        top, offset = 2 ** (8 * size - 1) - 1, 128 if size == 1 else 0
+        file.writeframes(b"".join((round(top * ear(i / rate)) + offset).to_bytes(size, "little", signed=size > 1)
+                                  for i in range(round(rate * seconds)) for ear in ears))
+    return str(path)
+
+
+def strength(words, frequency):
+    """How much of this frequency is in the samples of one ear, as a peak from 0 to 1, without the faded ends."""
+    values = [(word ^ 0x8000) - 0x8000 for word in words][1000:-1000]
+    parts = [sum(v * turn(2 * math.pi * frequency * (i + 1000) / audio_sound.RATE) for i, v in enumerate(values))
+             for turn in (math.sin, math.cos)]
+    return 2 * math.hypot(*parts) / len(values) / 32768
+
+
+@pytest.mark.parametrize("rate", [8000, 11025, 44100, 48000])
+@pytest.mark.parametrize("size", [1, 2, 3, 4])
+def test_wav_keeps_pitch_and_ears(tmp_path, rate, size):
+    path = save_wav(tmp_path / "a.wav", rate, size, [lambda t: 0.8 * math.sin(2 * math.pi * 500 * t),
+                                                     lambda t: 0.4 * math.sin(2 * math.pi * 900 * t)])
+    words = audio_sound.read_wav(path)
+    assert abs(len(words) / 2 / audio_sound.RATE - 0.5) < 0.001
+    left, right = words[::2], words[1::2]
+    assert strength(left, 500) == pytest.approx(0.25, abs=0.01)
+    assert strength(right, 900) == pytest.approx(0.125, abs=0.01)
+    assert strength(left, 900) < 0.005 and strength(right, 500) < 0.005
+    assert words[:2] == words[-2:] == [0, 0]
+
+
+def test_wav_mono_part_and_high_notes(tmp_path):
+    def sound(t):                       # 500 Hz, then 1000 Hz. The 15 kHz must not come back as noise
+        return 0.4 * math.sin(2 * math.pi * (500 if t < 0.5 else 1000) * t) + 0.4 * math.sin(2 * math.pi * 15000 * t)
+    path = save_wav(tmp_path / "a.wav", 48000, 2, [sound], 1)
+    words = audio_sound.read_wav(path, start=0.6, seconds=0.3, loud=0.9)
+    assert words[::2] == words[1::2] and abs(len(words) / 2 / audio_sound.RATE - 0.3) < 0.001
+    assert strength(words[::2], 1000) == pytest.approx(0.9, abs=0.03) and strength(words[::2], 500) < 0.01
+    assert strength(words[::2], audio_sound.RATE - 15000) < 0.01
+    with pytest.raises(ValueError, match="less than"):
+        audio_sound.read_wav(path, start=5)
+
+
+def test_loud_sound_needs_permission(tmp_path, monkeypatch):
+    path, played = save_wav(tmp_path / "a.wav", 16000, 2, [lambda t: math.sin(3000 * t)]), []
+
+    class Codec:
+        def __init__(self, *_):
+            played.append("reached the audio chip")
+            raise RuntimeError
+    monkeypatch.setattr(audio_sound, "AudioCodec", Codec)
+    for level, off_ears in ((-19, False), (0, False), (1, True), (-58, True)):
+        with pytest.raises(ValueError, match="level"):
+            audio_sound.play_wav(None, path, level, off_ears=off_ears)
+    assert not played
+    for level, off_ears in ((-20, False), (0, True)):
+        with pytest.raises(RuntimeError):
+            audio_sound.play_wav(None, path, level, off_ears=off_ears)
+
+
+def test_late_or_lost_samples_are_noticed():
+    words = [0] * round(2 * audio_sound.RATE)
+    replies = [0] * (len(words) // 2)
+    assert "in time" in audio_sound.in_time(words, (replies, 1.0, 500))
+    for result in ((replies[1:], 1.0, 500), (replies, 1.1, 500), (replies, 1.0, 3)):
+        with pytest.raises(AssertionError):
+            audio_sound.in_time(words, result)

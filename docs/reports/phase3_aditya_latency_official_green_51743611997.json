@@ -1,0 +1,96 @@
+{
+  "official_run": 51743611997,
+  "source_sha": "1c877faf2cb799cf5f8663eac9db6965fc5b133f",
+  "branch": "tripwire-latency-optin-v2-aditya",
+  "jobs": {
+    "gds": "success",
+    "gl_test": "success",
+    "viewer": "success",
+    "precheck": "success"
+  },
+  "physical_inputs": {
+    "info.yaml": "4ea32b470adddfc433249cc9af8a12b5b15dc6d41d5b8bc964a477e41097020b",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.gds": "478b0e29801c2c3d285c42b668a2e51f3326efc31c67793b77a5ee7c4ea11bf6",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.lef": "845c080938b5e9d1200774190430dad67eea7f1e209fb3094488614e70bb1c2c",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "fc8a03068bc692d3db8e836446b0376a7bbf97ef1cbfda8fd1f29d77255eba01",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_fast_1p32V_m55C.lib": "4cb993f5108050e09de3bd01a5bf0ad433d25380f5dd873e9903f415e1d4c1e2",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_slow_1p08V_125C.lib": "cacb40bf9fd25a5fdde0493415455353c40160e25ef8aa17bcb67b29eee02df5",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
+    "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
+    "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/autonomous_prefetch.sv": "3c1d23aa91efc33a26f716934e37e2b223fbe0183e766117d36913edfbefb010",
+    "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/lease_release_observer.sv": "7b936356e1d29b1a928c0a5e262107829bd7a39c941b3c815a689c215d737c9e",
+    "src/leased_spi_query.sv": "da8ee8ea41dfabbead7dd321e5380f1ad0d32954e2942cef2a5ff8e823d0651a",
+    "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
+    "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
+    "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
+    "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_autonomous_session.sv": "0dd04719994b9b52e3d6419a5a63416fd75e5f552dcc81e0008bffd6c3798b19",
+    "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
+    "src/trw_chan_prod.v": "4886ea099ad0868a12220d0ef339937b1d16442163f28adb5a51dd516cf59460",
+    "src/trw_chip.v": "65a61c58c03abf87dd23209f37f5e4e920fe4a56792fc3db8046c9a0b41e8a3e",
+    "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
+    "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
+    "src/trw_host.v": "e7e992b817493a547af4d5d58fa1d602960488fed8ecb594ce6c60fbf978b533",
+    "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
+    "src/trw_pin_cfg.v": "0a1c00d81bf95f1d3c499cddbbd3a9a4b49b046f9de412f5ada0997e07a7daa8",
+    "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
+    "src/trw_pin_rx.v": "b4a4184cb9427dc9b92843769b2410e8ca4e97b7f53bd12cc0a0b2599193f65a",
+    "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
+    "src/trw_pin_unit.v": "1706b7b267afa07c7263861fefdc4fbe502bb5196d42ff089c901817f067c011",
+    "src/trw_pins.v": "0340599a644ae8315ddce575ddbd76cf5683cc14323668c138e66b94aeb16572",
+    "src/trw_slots.v": "255aaeeb40fd53477eda811f5781d3d9c75e701510600033799be7465b6151e0",
+    "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
+    "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
+    "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
+    "src/tt_um_tripwire.v": "0df26dc13b0c9dbea8740660c5c916e94bf907dc0a57dfcca4c3f1156a2d79e9"
+  },
+  "artifact_hashes": {
+    "final/odb/tt_um_tripwire.odb": "d2f956b078119f123466440fd26df35d83902dd061483fc80c75ec82eeabeb82",
+    "final/nl/tt_um_tripwire.nl.v": "2de6de6ba5a2c62bb36811076ad39e0495b72779f71070f058b379be1642cc76",
+    "final/spef/nom/tt_um_tripwire.nom.spef": "381b2255befa4a16d9dea440cc9b093ed00113061c6ac2bf97b0646c944ecff1"
+  },
+  "metrics": {
+    "route__drc_errors": 0,
+    "klayout__drc_error__count": 0,
+    "route__antenna_violation__count": 0,
+    "design__lvs_error__count": 0,
+    "design__power_grid_violation__count": 0,
+    "timing__setup_vio__count": 0,
+    "timing__hold_vio__count": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "design__max_fanout_violation__count": 0
+  },
+  "hold_ws_ns": {
+    "nom_fast_1p32V_m40C": 0.1439358672990349,
+    "nom_typ_1p20V_25C": 0.36146908711576153,
+    "nom_slow_1p08V_125C": 0.7669793905963441
+  },
+  "setup_ws_ns": {
+    "nom_fast_1p32V_m40C": 0,
+    "nom_typ_1p20V_25C": 0,
+    "nom_slow_1p08V_125C": 0
+  },
+  "area_um2": 1198260,
+  "official_workflow_sha256": "b0f8ddf2e0f5a4fdaf824f662afdfc6ce84da791d127c299884481d099b1aa4e",
+  "functional_gate_level_only": true,
+  "sdf_annotated": false,
+  "raw_info_yaml_sha256": "a512b8e1e2bf0671c025702b450b0186e7b6e7469796864003cc25d3d1c4b673",
+  "artifact_archives": {
+    "GDS_logs": {
+      "id": 17836918884,
+      "sha256": "f3b70a855e544b4fde1374492752d716901a050d62bda8cb0d4b9240d1744284"
+    },
+    "tt_submission": {
+      "id": 17838047478,
+      "sha256": "eee1e7c2e311f1396073b6447e696fade6521e8fce0ba0f006b6d89fc6f8b13d"
+    }
+  },
+  "physical_inventory_scope": "Source archive matches committed physical src and raw info.yaml bytes; unchanged macro files are pinned by exact source checkout and historical inventory, not archived in submission."
+}

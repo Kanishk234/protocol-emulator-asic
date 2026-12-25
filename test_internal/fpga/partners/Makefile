@@ -8,6 +8,6 @@ VERILOG_SOURCES = $(addprefix $(ROOT)/,$(CHIP)) $(ROOT)/fpga/pynq-z2/host_stream
                   $(CURDIR)/tb_partners.v
 COMPILE_ARGS += -I$(ROOT)/src -DTRW_SLOTS_FLOPS -DTRW_PIN_CFG_FLOPS -gno-strict-declaration
 TOPLEVEL = tb_partners
-COCOTB_TEST_MODULES = test_partners,test_driver
+COCOTB_TEST_MODULES = test_partners,test_driver,test_plugs
 export PYTHONPATH := $(ROOT)/tools:$(PYTHONPATH)
 include $(shell cocotb-config --makefiles)/Makefile.sim

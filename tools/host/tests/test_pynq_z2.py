@@ -175,5 +175,16 @@ def test_connect_sets_the_control_byte_and_holds_reset():
     assert board.gpio.control == 0b11010011
     board.connect("spi_device", inside=False)
     assert board.gpio.control == 0b01100
+    with pytest.raises(RuntimeError, match="monitor"):
+        board.plug_monitor()
+    board.connect("monitor")
+    board.reset()
+    assert board.gpio.control == 0b11011
+    board.plug_monitor()
+    assert board.gpio.control == 0b111011
+    board.plug_monitor(False)
+    assert board.gpio.control == 0b11011
+    board.connect("usb")
+    assert board.gpio.control == 0b11110
     board.connect()
     assert board.gpio.control == 0

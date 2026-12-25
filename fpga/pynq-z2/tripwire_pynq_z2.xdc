@@ -1,6 +1,6 @@
 # PYNQ-Z2 package pins from the TUL PYNQ-Z2 Reference Manual v1.1, tables 9, 11, 13, 14, 16 and 17.
 # The PS supplies the 50 MHz clock, so there is no board clock pin here.
-set_property IOSTANDARD LVCMOS33 [get_ports {btn0 pmoda[*] pmodb[*] ar[*] led[*]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {btn0 pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd usb[*]}]
 set_property PACKAGE_PIN D19 [get_ports btn0]
 
 # Pmod B, the protocol header. Comments give the connector pin and the TRIPWIRE signal.
@@ -42,6 +42,15 @@ set_property PACKAGE_PIN R17 [get_ports {ar[11]}] ;# SCL
 set_property PULLUP TRUE [get_ports {ar[0] ar[1] ar[3] ar[4] ar[5] ar[7] ar[8] ar[9] ar[10] ar[11]}]
 set_property PULLDOWN TRUE [get_ports {ar[2] ar[6]}]
 
+# HDMI input: only the wires that a PC uses to identify a monitor. Pins from the PYNQ base overlay's base.xdc.
+set_property PACKAGE_PIN U15 [get_ports {ddc[0]}] ;# SDA  uio0
+set_property PACKAGE_PIN U14 [get_ports {ddc[1]}] ;# SCL  uio1
+set_property PACKAGE_PIN T19 [get_ports hdmi_hpd]
+
+# USB low speed on AR12 and AR13. No internal pull-ups: D+ must stay low, and D- needs 1.5 kohm to 3.3 V outside.
+set_property PACKAGE_PIN P18 [get_ports {usb[0]}] ;# AR12  D-  uio0
+set_property PACKAGE_PIN N17 [get_ports {usb[1]}] ;# AR13  D+  uio1
+
 set_property PACKAGE_PIN R14 [get_ports {led[0]}] ;# heartbeat
 set_property PACKAGE_PIN P14 [get_ports {led[1]}] ;# core out of reset
 set_property PACKAGE_PIN N16 [get_ports {led[2]}] ;# IRQ
@@ -49,8 +58,8 @@ set_property PACKAGE_PIN M14 [get_ports {led[3]}] ;# host SPI active
 
 # Header signals are asynchronous to both clocks: inputs enter through 2-FF synchronizers,
 # and outputs have no board-level clock relationship.
-set_false_path -from [get_ports {btn0 pmodb[*] ar[*]}]
-set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*]}]
+set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] usb[*]}]
+set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd usb[*]}]
 
 # The core and the partners use unrelated clocks. Every crossing ends at the first flop of a synchronizer,
 # except the control byte, which software changes only while the core is in reset.

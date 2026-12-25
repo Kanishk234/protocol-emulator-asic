@@ -2,7 +2,8 @@
 // or through host_stream. Test partners connect inside the FPGA or through the Arduino header.
 //
 // control: [0] core reset_n, [1] connect the partner inside the FPGA, [4:2] partner (0 none, 1 UART,
-//          2 SPI controller, 3 SPI device, 4 I2C), [5] hold the UART line low, [6] I2C clock stretching,
+//          2 SPI controller, 3 SPI device, 4 I2C, 5 UART and I2C, 6 HDMI input as a monitor, 7 USB plug),
+//          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, [6] I2C clock stretching,
 //          [7] I2C memory on the bus
 `default_nettype none
 module tripwire_pynq_core (
@@ -37,10 +38,15 @@ module tripwire_pynq_core (
     output wire        iic_scl,
     inout  wire [7:0]  pmodb,
     inout  wire [11:0] ar,
+    inout  wire [1:0]  ddc,              // HDMI input: {SCL, SDA}, open drain
+    output wire        hdmi_hpd,
+    inout  wire [1:0]  usb,              // {D+, D-}
     output wire [7:0]  pmoda,
     output wire [3:0]  led
 );
-    wire internal = control[1] && control[4:2] != 3'd0;
+    // 6 and 7 use board pins of their own, so Pmod B stays quiet as with a partner inside.
+    wire use_ddc = control[4:2] == 3'd6, use_usb = control[4:2] == 3'd7;
+    wire internal = use_ddc || use_usb || (control[1] && control[4:2] != 3'd0);
     // 5 connects the UART and the I2C bus together. They share no pin.
     wire use_both = control[4:2] == 3'd5;
     wire use_uart = control[4:2] == 3'd1 || use_both, use_controller = control[4:2] == 3'd2;
@@ -75,6 +81,22 @@ module tripwire_pynq_core (
             );
         end
     endgenerate
+
+    // SDA and D- are uio0, SCL and D+ are uio1. The firmware sets open drain for I2C.
+    wire [1:0] ddc_in, usb_in;
+    generate
+        for (bit_index = 0; bit_index < 2; bit_index = bit_index + 1) begin : g_plug
+            IOBUF u_ddc (
+                .I(uio_out[bit_index]), .T(!(use_ddc && uio_oe[bit_index]) || release_pads),
+                .O(ddc_in[bit_index]), .IO(ddc[bit_index])
+            );
+            IOBUF u_usb (
+                .I(uio_out[bit_index]), .T(!(use_usb && uio_oe[bit_index]) || release_pads),
+                .O(usb_in[bit_index]), .IO(usb[bit_index])
+            );
+        end
+    endgenerate
+    assign hdmi_hpd = use_ddc && control[5] && !release_pads;
 
     // ---------------------------------------------------------------- test partners
     wire device_miso, memory_scl_low, memory_sda_low;
@@ -133,6 +155,8 @@ module tripwire_pynq_core (
             if (use_controller) {ui2, ui1, ui0} = {peer_cs_n, peer_sck, peer_mosi};
             if (use_device) ui0 = device_miso;
             if (use_i2c) {uio1, uio0} = {scl_bus, sda_bus};
+            if (use_ddc) {uio1, uio0} = ddc_in;
+            if (use_usb) {uio1, uio0} = usb_in;
         end
     end
     // ui3 and ui7 have no header pin and read 0. uio2-7 read back their own drive, else 1.

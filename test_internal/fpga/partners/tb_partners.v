@@ -22,6 +22,16 @@ module tb_partners (
     wire cs_n, sck, mosi;
     wire [7:0] pmodb;
     wire [11:0] ar;
+    // The PC at the HDMI input (open drain, pull-ups) or at the USB plug (pull-up on D-, pull-downs in the PC).
+    wire [1:0] ddc, usb;
+    wire hdmi_hpd;
+    reg [1:0] pc_ddc_low = 0, pc_usb = 0;
+    reg pc_usb_drive = 0;
+    assign (weak1, weak0) ddc = 2'b11;
+    assign (weak1, weak0) usb = 2'b01;
+    assign ddc[0] = pc_ddc_low[0] ? 1'b0 : 1'bz;
+    assign ddc[1] = pc_ddc_low[1] ? 1'b0 : 1'bz;
+    assign usb = pc_usb_drive ? pc_usb : 2'bzz;
     // Outside wiring, as jumper wires would make it. The bus lines have pull-ups.
     reg wired = 0;
     tranif1 w0 (pmodb[3], ar[0], wired && (control[4:2] == 1 || control[4:2] == 5));
@@ -57,7 +67,7 @@ module tb_partners (
         .irq(irq), .core_running(), .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
         .iic_sda_low(iic_sda_low), .iic_scl_low(iic_scl_low), .iic_sda(iic_sda), .iic_scl(iic_scl),
-        .pmodb(pmodb), .ar(ar), .pmoda(), .led()
+        .pmodb(pmodb), .ar(ar), .pmoda(), .led(), .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb)
     );
 endmodule
 `default_nettype wire

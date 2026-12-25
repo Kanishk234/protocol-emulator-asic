@@ -101,8 +101,9 @@ class Board(Host):
     host_stream. Any other register access pauses it for that transfer.
     """
 
-    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5}
+    PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6, "usb": 7}
     RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
+    HOTPLUG = UART_LOW                      # the same bit, for the monitor
 
     def __init__(self, spi_regs, gpio_regs, stream_regs):
         self.gpio, self.fifo, self.control = gpio_regs, HostStream(stream_regs), 0
@@ -148,6 +149,12 @@ class Board(Host):
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.UART_LOW)
         sleep(seconds)
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N)
+
+    def plug_monitor(self, there=True):
+        """With partner "monitor", after loading edid_monitor: tell the PC at the HDMI input that a screen is there."""
+        if self.control >> 2 & 7 != self.PARTNERS["monitor"]:
+            raise RuntimeError('call connect("monitor") first')
+        self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.HOTPLUG * there)
 
     def load(self, image, run=True):
         self.reset()

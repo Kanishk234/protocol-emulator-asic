@@ -102,6 +102,39 @@ this board, so no ground wire is needed.
 
 The FPGA's own pull-ups are weak. Use 2.2 to 4.7 kΩ resistors for I²C.
 
+## Plugs on the board
+
+These need a build from December 25, 2026 or later. Simulated only so far. No real PC has been connected.
+
+**A PC sees a monitor.** An HDMI cable from the PC to the HDMI **input**. Only the wires that identify a monitor are
+connected, so there is no picture.
+
+```python
+board.connect("monitor")
+board.load(tripc.compile_file("programs/edid_monitor.trw")[0])
+board.plug_monitor()            # the PC now looks for a screen, and should find one called TRIPWIRE
+```
+
+**A PC sees a USB keyboard.** Load the firmware before you plug in.
+
+| USB wire | Goes to |
+| --- | --- |
+| D− (usually white) | AR12, and 1.5 kΩ from there to 3.3 V |
+| D+ (usually green) | AR13 |
+| Ground (usually black) | GND |
+| 5 V (usually red) | **Nothing.** It can damage the board. Tape it off |
+
+Cable colors vary, so check them with a meter. Use a USB hub between the PC and the board.
+
+```python
+from host.keyboard import type_text
+board.connect("usb")
+board.load(tripc.compile_file("programs/usb_ls_keyboard.trw")[0])
+# plug in, wait until the PC has found the keyboard, and click into an empty text editor
+for value in type_text("Hello from TRIPWIRE"):
+    board.push(value)
+```
+
 ## LEDs
 
 LED0 blinks with the core clock, LED1 shows the core is out of reset,

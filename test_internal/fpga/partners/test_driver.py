@@ -12,7 +12,8 @@ from cocotb.simtime import get_sim_time
 from cocotb.task import bridge, resume
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
-from host import partners, pynq_z2, selftest
+from host import audio_codec, audio_sound, partners, pynq_z2, selftest
+from host.audio_codec import ADDRESS
 from test_partners import Bench
 
 
@@ -172,8 +173,8 @@ class IicModel:
         return self.isr if offset == 0x20 else self.rx.pop(0)
 
 
-async def drive(dut, function, *args, **kwargs):
-    """Build a Board on the RTL and run blocking driver code in a thread."""
+async def drive(dut, function, *args, pause=1.0, **kwargs):
+    """Build a Board on the RTL and run blocking driver code in a thread. `pause` scales every sleep."""
     bench = Bench(dut)
     cocotb.start_soon(Clock(dut.clk50, 20, unit="ns").start())
     cocotb.start_soon(Clock(dut.clk_peer, 21, unit="ns").start())
@@ -189,13 +190,13 @@ async def drive(dut, function, *args, **kwargs):
 
     @resume
     async def sleep(seconds):
-        await Timer(max(1, round(seconds * 1e9)), "ns")
+        await Timer(max(1, round(seconds * pause * 1e9)), "ns")
 
     now = lambda: get_sim_time("ns") * 1e-9
-    for module in (pynq_z2, partners):
+    for module in (pynq_z2, partners, audio_codec, audio_sound):
         module.sleep, module.monotonic = sleep, now
     generator = random.Random(1)
-    partners.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
+    partners.os = audio_codec.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
 
     def body():
         board = pynq_z2.Board(host, GpioModel(dut), StreamRegs(bench))
@@ -243,6 +244,68 @@ async def driver_together(dut, inside):
 @cocotb.test()
 async def driver_three_at_once(dut):
     await drive(dut, partners.three_at_once, rounds=2)
+
+
+@cocotb.test()
+@cocotb.parametrize(period=[500, 130])
+async def driver_audio_registers(dut, period):
+    """The audio chip's registers at 100 kHz and near 400 kHz, with the I2C limits of its data sheet."""
+    await drive(dut, audio_codec.registers, pause=0.05, period=period, rounds=2, addresses=range(0x3A, 0x3D), reads=5)
+    assert dut.codec.starts.value > 25
+    assert dut.codec.timing_errors.value == 0
+
+
+@cocotb.test()
+async def driver_audio_needs_clock(dut):
+    await drive(dut, audio_codec.needs_clock, pause=0.05, period=130, reads=8)
+    assert dut.codec.timing_errors.value == 0
+
+
+@cocotb.test()
+@cocotb.parametrize(index=[0, 1, 2, 3, 4])
+async def driver_audio_finds(dut, index):
+    """Each fault in the audio chip's model must make the test fail."""
+    fault = ["sticky_bit", "no_ack", "never_locks", "locks_without_clock", "stuck_locked"][index]
+    getattr(dut.codec, f"fault_{fault}").value = 1
+    test = audio_codec.needs_clock if fault == "locks_without_clock" else audio_codec.registers
+    options = dict(reads=8) if fault == "locks_without_clock" else dict(rounds=1, addresses=[ADDRESS], reads=8)
+    try:
+        await drive(dut, test, pause=0.05, period=130, **options)
+    except AssertionError as error:
+        dut._log.info(f"found: {error}")
+        return
+    raise RuntimeError(f"{fault} was not noticed")
+
+
+@cocotb.test()
+async def driver_audio_sound(dut):
+    """Samples reach the audio chip's DACs, in the right ear and at a steady rate, and its ADC samples come back."""
+    words = [random.Random(2).randrange(1 << 16) for _ in range(48)]
+    results = []
+    await drive(dut, lambda board: results.append(audio_sound.play(board, words, reads=8)), pause=0.05)
+    codec = dut.codec
+    heard = [int(codec.heard[i].value) for i in range(codec.count.value)]
+    # The first word can be lost, because the audio chip looks for a change of the left/right clock.
+    pairs = [(i & 1) << 16 | word for i, word in enumerate(words)]
+    assert len(heard) >= len(words) - 2 and heard == pairs[len(pairs) - len(heard):], (heard, pairs)
+    assert codec.rate_errors.value == 0 and codec.conflicts.value == 0 and codec.timing_errors.value == 0
+    received, _, _ = results[0]
+    assert received == [0xC000 + i for i in range(len(words))], received
+    changed = {i: int(codec.r[i].value) for i in range(8, 256) if codec.r[i].value != 0}
+    assert changed == {0x2D: 0xAA, 0x2F: 0xAA, 0x36: 3, 0xEB: 1}, changed
+
+
+@cocotb.test()
+async def driver_audio_sound_refuses(dut):
+    """If the audio chip drives the clock wires itself, ours must stay off."""
+    dut.codec.fault_master.value = 1
+    try:
+        await drive(dut, lambda board: audio_sound.play(board, [1, 2], reads=8), pause=0.05)
+    except AssertionError as error:
+        assert "0x4015" in str(error), error
+        assert dut.codec.conflicts.value == 0 and dut.codec.timing_errors.value == 0
+        return
+    raise RuntimeError("it did not notice")
 
 
 @cocotb.test()

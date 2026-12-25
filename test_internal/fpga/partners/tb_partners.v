@@ -50,6 +50,13 @@ module tb_partners (
     generate for (b = 0; b < 8; b = b + 1) if (b != 2) assign (weak1, weak0) pmodb[b] = 1'b1; endgenerate
     assign (weak1, weak0) pmodb[2] = 1'b0;
 
+    wire codec_sda, codec_scl, codec_mclk;
+    wire [1:0] codec_addr;
+    wire [2:0] codec_dac;
+    wire codec_adc;
+    assign (weak1, weak0) codec_sda = 1'b1;
+    assign (weak1, weak0) codec_scl = 1'b1;
+
     host_stream stream (
         .s_axi_aclk(clk50), .s_axi_aresetn(axi_rst_n),
         .s_axi_awaddr(awaddr), .s_axi_awprot(3'd0), .s_axi_awvalid(awvalid), .s_axi_awready(awready),
@@ -67,7 +74,11 @@ module tb_partners (
         .irq(irq), .core_running(), .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
         .iic_sda_low(iic_sda_low), .iic_scl_low(iic_scl_low), .iic_sda(iic_sda), .iic_scl(iic_scl),
-        .pmodb(pmodb), .ar(ar), .pmoda(), .led(), .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb)
+        .pmodb(pmodb), .ar(ar), .pmoda(), .led(), .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb),
+        .codec_sda(codec_sda), .codec_scl(codec_scl), .codec_mclk(codec_mclk), .codec_addr(codec_addr),
+        .codec_dac(codec_dac), .codec_adc(codec_adc)
     );
+    codec_model codec (.sda(codec_sda), .scl(codec_scl), .mclk(codec_mclk), .addr(codec_addr),
+                       .dac(codec_dac), .adc(codec_adc));
 endmodule
 `default_nettype wire

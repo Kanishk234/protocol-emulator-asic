@@ -7,7 +7,11 @@ rm -rf "$out" && mkdir -p "$out"
 tests=(uart/inside=True uart/inside=False spi_target/inside=True spi_target/inside=False
        spi_controller/inside=True spi_controller/inside=False spi_controller_echo slow_reader_keeps_every_token driver_uart driver_spi_target
        driver_spi_controller driver_i2c_controller driver_i2c_target/fast=True
-       driver_i2c_target/fast=False driver_together/inside=True driver_together/inside=False driver_selftest driver_three_at_once monitor_plug usb_plug)
+       driver_i2c_target/fast=False driver_together/inside=True driver_together/inside=False driver_selftest
+       driver_three_at_once monitor_plug usb_plug
+       driver_audio_registers/period=500 driver_audio_registers/period=130 driver_audio_needs_clock
+       driver_audio_finds/index=0 driver_audio_finds/index=1 driver_audio_finds/index=2 driver_audio_finds/index=3
+       driver_audio_finds/index=4 driver_audio_sound driver_audio_sound_refuses)
 [ $# -gt 0 ] && tests=("$@") || for inside in True False; do
   for stretch in 0 64; do tests+=("i2c_controller/inside=$inside/stretch=$stretch"); done
   for quarter in 2500 625; do tests+=("i2c_target/inside=$inside/quarter=$quarter"); done

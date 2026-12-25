@@ -79,6 +79,7 @@ setundef -anyseq
         scope='Both edge polarities, all 12 highest-priority EVENT reflex positions, immediate LEVEL command, '
               'idle selected TX, native full fabric/units/owner mux; no universal program claim',
         phase4_gate_complete=False),indent=2)+'\n')
+    print('Pin reaction checks PASS; receipt:',out/'result.json')
 
 
 if __name__=='__main__':main()

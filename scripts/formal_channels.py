@@ -47,7 +47,8 @@ def run(config,cwd,task,out,expect,engine=None):
             'engine':engine,
             'cover_steps':list(map(int,re.findall(r'reached cover statement .* step (\d+)',text))),
             'witnesses_sha256':{str(p.relative_to(out)):sha(p) for p in witnesses}}
-    print(task,expect,record['seconds'],'s',flush=True)
+    # A FAIL line here is a control: a planted fault that the proof must catch.
+    print(task,'PASS' if expect=='PASS' else 'planted fault caught (expected FAIL)',record['seconds'],'s',flush=True)
     return record
 
 

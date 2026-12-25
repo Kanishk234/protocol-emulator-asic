@@ -3258,3 +3258,12 @@ No RTL, layout or official workflow changes.
 - **Sound.** `i2s` can play through the audio chip. The samples leave in time, but nobody has listened yet.
 
 Next: listen with headphones, then try both plugs on a real PC.
+
+## 2026-12-25: sound in headphones
+
+No RTL, layout or official workflow changes.
+
+- **It plays.** The shipped `i2s` sent a short tune to the audio chip, and a team member heard it in headphones: left and
+  right correct, no gaps, and the right number of random beeps. `fpga/pynq-z2/RESULTS.md` has the details.
+
+Next: try the HDMI and USB plugs on a real PC, and record the video.

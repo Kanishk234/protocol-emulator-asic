@@ -51,8 +51,19 @@ The bitstream was built from `28da6caa` plus the audio wiring, which was not com
 `02301d2d7f2f3a0d1077ebe4a1bf1f54f65333aa896920c8b39e047e6dcb9dfc`. Timing is met with 1.003 ns setup and 0.022 ns
 hold slack.
 
-This is one device on short board wires at 3.3 V. The FPGA drove the pins, not our chip, and no sound was played. We
+This is one device on short board wires at 3.3 V. The FPGA drove the pins, not our chip. We
 have not measured the wires with a scope or a logic analyzer.
+
+## Sound in headphones
+
+On 2026-12-25 TRIPWIRE also played sound. The shipped `i2c_controller` set the audio chip up, and then the shipped `i2s`
+sent it 16,276 stereo samples per second for 13.5 seconds. Every sample left in time.
+
+A team member listened with wired headphones. They heard the first tone only on the left and the second only on the
+right, recognized the *Ode to Joy*, and heard no crackling or gaps. At the end came a random number of beeps, from 3 to
+9, which nobody knew before. They counted 4, and 4 was right.
+
+This was one listener, and one count. We did not measure the sound. It used the build described in the next section.
 
 ## Three protocols at once
 

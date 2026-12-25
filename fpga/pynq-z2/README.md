@@ -111,7 +111,7 @@ over I²C that it only listens. The first test switches no audio output on. With
 Pmod A, pins 9 and 10.
 
 The last part of the notebook plays sound with the shipped `i2s` program. It needs wired headphones in the HP+MIC jack.
-So far we have only checked that the samples leave in time. Nobody has listened yet.
+One person has listened to it so far. [What they heard](RESULTS.md#sound-in-headphones).
 
 ## Partners through real pins
 

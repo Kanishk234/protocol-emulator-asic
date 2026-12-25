@@ -1,0 +1,8206 @@
+{
+  "issue": 10,
+  "base_commit": "c2a8d87c264cfcd5403d1f36ac784d6d35efb132",
+  "base_tree": "81cbd21167310863841a1b15fbd2eddbef13a2f7",
+  "clock_hz": 50000000,
+  "sram_macro": "RM_IHPSG13_1P_512x16_c2_bm_bist",
+  "static_program_summary": {
+    "total_sram_programs": 114,
+    "compile_errors": [],
+    "total_routine_words": 5757,
+    "instruction_fetch_share_pct": 90.1,
+    "data_ld_st_share_pct": 9.9,
+    "non_control_share_pct": 83.8,
+    "control_share_pct": 16.2
+  },
+  "stock_baseline_workloads": [
+    {
+      "name": "W1_single_straight_alu_64",
+      "cycles": 267,
+      "slot_total": [
+        67,
+        67,
+        67,
+        66
+      ],
+      "slot_used": [
+        66,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.51,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.09,
+      "overall_sram_util_pct": 24.72,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 66,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 66
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 65
+      },
+      "classification": {
+        "useful_consumed": 66,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.2472,
+      "useful_bytes_per_sec_50mhz": 24719101,
+      "total_access_per_clk": 0.2472,
+      "grant_latency": {
+        "L0": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 65,
+          "min": 1,
+          "p50": 1,
+          "p95": 1.0,
+          "p99": 1.72,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 65,
+          "min": 1,
+          "p50": 1,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 136
+      },
+      "blocked_cycles": {
+        "L0": 70
+      },
+      "concurrent_demand_hist": {
+        "0": 131,
+        "1": 136
+      },
+      "outstanding_hist": {
+        "0": 263,
+        "1": 4
+      },
+      "limiting_resource": "SRAM slot rotation (4 clk/insn; L0 slot 0 only)",
+      "notes": "Finished in 267 clk (4.11 clk/insn); r0=64"
+    },
+    {
+      "name": "W2_single_seq_ld_st_wrap_64",
+      "cycles": 1815,
+      "slot_total": [
+        454,
+        454,
+        454,
+        453
+      ],
+      "slot_used": [
+        453,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        99.78,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.01,
+      "overall_sram_util_pct": 24.96,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 389,
+      "writes_total": 64,
+      "reads_by_req": {
+        "L0": 389
+      },
+      "writes_by_req": {
+        "L0": 64
+      },
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 324,
+        "ST": 64,
+        "LD": 64
+      },
+      "classification": {
+        "useful_consumed": 453,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 315,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.2496,
+      "useful_bytes_per_sec_50mhz": 24958678,
+      "total_access_per_clk": 0.2496,
+      "grant_latency": {
+        "L0": {
+          "n": 453,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.29
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 324,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.4
+        },
+        "ST": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 324,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD_TO_EVAL": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 1038
+      },
+      "blocked_cycles": {
+        "L0": 585
+      },
+      "concurrent_demand_hist": {
+        "0": 777,
+        "1": 1038
+      },
+      "outstanding_hist": {
+        "0": 1555,
+        "1": 260
+      },
+      "limiting_resource": "SRAM slot rotation (4 clk/fetch + 4 clk/LD + 4 clk/ST)",
+      "notes": "Exact wrap 480..511->0..31 verified; finished in 1815 clk"
+    },
+    {
+      "name": "W3_single_strided_ld_st_64",
+      "cycles": 1815,
+      "slot_total": [
+        454,
+        454,
+        454,
+        453
+      ],
+      "slot_used": [
+        453,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        99.78,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.01,
+      "overall_sram_util_pct": 24.96,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 389,
+      "writes_total": 64,
+      "reads_by_req": {
+        "L0": 389
+      },
+      "writes_by_req": {
+        "L0": 64
+      },
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 324,
+        "ST": 64,
+        "LD": 64
+      },
+      "classification": {
+        "useful_consumed": 453,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 315,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.2496,
+      "useful_bytes_per_sec_50mhz": 24958678,
+      "total_access_per_clk": 0.2496,
+      "grant_latency": {
+        "L0": {
+          "n": 453,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.29
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 324,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.4
+        },
+        "ST": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 324,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD_TO_EVAL": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 1038
+      },
+      "blocked_cycles": {
+        "L0": 585
+      },
+      "concurrent_demand_hist": {
+        "0": 777,
+        "1": 1038
+      },
+      "outstanding_hist": {
+        "0": 1555,
+        "1": 260
+      },
+      "limiting_resource": "SRAM slot rotation (zero locality penalty on single-port SRAM)",
+      "notes": "Identical cycle count to sequential W2: 1815 clk"
+    },
+    {
+      "name": "W4_single_tight_djnz_64",
+      "cycles": 271,
+      "slot_total": [
+        68,
+        68,
+        68,
+        67
+      ],
+      "slot_used": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.53,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.09,
+      "overall_sram_util_pct": 24.72,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 67,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 67
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 66
+      },
+      "classification": {
+        "useful_consumed": 67,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 63,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.2472,
+      "useful_bytes_per_sec_50mhz": 24723247,
+      "total_access_per_clk": 0.2472,
+      "grant_latency": {
+        "L0": {
+          "n": 67,
+          "min": 1,
+          "p50": 1,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.7,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 138
+      },
+      "blocked_cycles": {
+        "L0": 71
+      },
+      "concurrent_demand_hist": {
+        "0": 133,
+        "1": 138
+      },
+      "outstanding_hist": {
+        "0": 267,
+        "1": 4
+      },
+      "limiting_resource": "SRAM slot rotation + instruction re-fetch (no I-buffer)",
+      "notes": "Loop fetched DJNZ 63 redundant times (same SRAM word unchanged)"
+    },
+    {
+      "name": "W5_dual_straight_alu_in_phase",
+      "cycles": 267,
+      "slot_total": [
+        67,
+        67,
+        67,
+        66
+      ],
+      "slot_used": [
+        66,
+        66,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.51,
+        98.51,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.09,
+      "overall_sram_util_pct": 49.44,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 132,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L1": 66,
+        "L0": 66
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 130
+      },
+      "classification": {
+        "useful_consumed": 132,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.4944,
+      "useful_bytes_per_sec_50mhz": 49438202,
+      "total_access_per_clk": 0.4944,
+      "grant_latency": {
+        "L1": {
+          "n": 66,
+          "min": 0,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.7,
+          "max": 3,
+          "mean": 1.02
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 0,
+          "p50": 1.5,
+          "p95": 2.85,
+          "p99": 2.97,
+          "max": 3,
+          "mean": 1.5
+        },
+        "L0": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "FETCH": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 2.42,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 1,
+          "p50": 2.5,
+          "p95": 3.85,
+          "p99": 3.97,
+          "max": 4,
+          "mean": 2.5
+        },
+        "FETCH_TO_EVAL": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 136,
+        "L1": 133
+      },
+      "blocked_cycles": {
+        "L0": 70,
+        "L1": 67
+      },
+      "concurrent_demand_hist": {
+        "0": 67,
+        "1": 67,
+        "2": 64,
+        "3": 69
+      },
+      "outstanding_hist": {
+        "0": 263,
+        "1": 3,
+        "2": 1
+      },
+      "limiting_resource": "Fixed mod-4 rotation caps L0+L1 at 50% (dead slot 2 = 25%, host slot 3 = 25%)",
+      "notes": "Both finished in 267 clk"
+    },
+    {
+      "name": "W6_dual_ldst_plus_host_spi_burst16",
+      "cycles": 4401,
+      "slot_total": [
+        1101,
+        1100,
+        1100,
+        1100
+      ],
+      "slot_used": [
+        229,
+        229,
+        0,
+        34
+      ],
+      "slot_util_pct": [
+        20.8,
+        20.82,
+        0.0,
+        3.09
+      ],
+      "dead_slot2_pct": 24.99,
+      "overall_sram_util_pct": 11.18,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 428,
+      "writes_total": 64,
+      "reads_by_req": {
+        "L1": 197,
+        "L0": 197,
+        "HOST": 34
+      },
+      "writes_by_req": {
+        "L1": 32,
+        "L0": 32
+      },
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 328,
+        "HOST_RD": 34,
+        "ST": 64,
+        "LD": 64
+      },
+      "classification": {
+        "useful_consumed": 490,
+        "speculative_consumed": 0,
+        "speculative_discarded": 2,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 310,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 0.9959,
+      "useful_words_per_clk": 0.1113,
+      "useful_bytes_per_sec_50mhz": 11133833,
+      "total_access_per_clk": 0.1118,
+      "grant_latency": {
+        "L1": {
+          "n": 229,
+          "min": 0,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.28
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 0,
+          "p50": 1.5,
+          "p95": 2.85,
+          "p99": 2.97,
+          "max": 3,
+          "mean": 1.5
+        },
+        "L0": {
+          "n": 229,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.3
+        },
+        "FETCH": {
+          "n": 328,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.4
+        },
+        "HOST": {
+          "n": 34,
+          "min": 1,
+          "p50": 2.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 2.0
+        },
+        "ST": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 1,
+          "p50": 2.5,
+          "p95": 3.85,
+          "p99": 3.97,
+          "max": 4,
+          "mean": 2.5
+        },
+        "FETCH_TO_EVAL": {
+          "n": 328,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "HOST": {
+          "n": 34,
+          "min": 2,
+          "p50": 3.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 3.0
+        },
+        "ST": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD": {
+          "n": 64,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD_TO_EVAL": {
+          "n": 64,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 526,
+        "L1": 523,
+        "HOST": 102
+      },
+      "blocked_cycles": {
+        "L0": 297,
+        "L1": 294,
+        "HOST": 68
+      },
+      "concurrent_demand_hist": {
+        "0": 3556,
+        "1": 222,
+        "2": 226,
+        "3": 295,
+        "4": 92,
+        "5": 8,
+        "6": 1,
+        "7": 1
+      },
+      "outstanding_hist": {
+        "0": 4041,
+        "1": 357,
+        "2": 3
+      },
+      "limiting_resource": "Lanes: mod-4 rotation (50% cap). Host: SPI SCK<=clk/8 (128 clk/word; slot 3 <1% used)",
+      "notes": "2x 16-word host reads => 2 speculative trailing (N+1) reads discarded on CS_n rise"
+    },
+    {
+      "name": "W7_host_spi_single_word_reads_16x",
+      "cycles": 4000,
+      "slot_total": [
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "slot_used": [
+        117,
+        117,
+        0,
+        32
+      ],
+      "slot_util_pct": [
+        11.7,
+        11.7,
+        0.0,
+        3.2
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 6.65,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 234,
+      "writes_total": 32,
+      "reads_by_req": {
+        "L1": 101,
+        "L0": 101,
+        "HOST": 32
+      },
+      "writes_by_req": {
+        "L1": 16,
+        "L0": 16
+      },
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 168,
+        "HOST_RD": 32,
+        "ST": 32,
+        "LD": 32
+      },
+      "classification": {
+        "useful_consumed": 250,
+        "speculative_consumed": 0,
+        "speculative_discarded": 16,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 150,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 0.9398,
+      "useful_words_per_clk": 0.0625,
+      "useful_bytes_per_sec_50mhz": 6250000,
+      "total_access_per_clk": 0.0665,
+      "grant_latency": {
+        "L1": {
+          "n": 117,
+          "min": 0,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.28
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 0,
+          "p50": 1.5,
+          "p95": 2.85,
+          "p99": 2.97,
+          "max": 3,
+          "mean": 1.5
+        },
+        "L0": {
+          "n": 117,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.31
+        },
+        "FETCH": {
+          "n": 168,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.4
+        },
+        "HOST": {
+          "n": 32,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 32,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "LD": {
+          "n": 32,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 1,
+          "p50": 2.5,
+          "p95": 3.85,
+          "p99": 3.97,
+          "max": 4,
+          "mean": 2.5
+        },
+        "FETCH_TO_EVAL": {
+          "n": 168,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "HOST": {
+          "n": 32,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "ST": {
+          "n": 32,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD": {
+          "n": 32,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD_TO_EVAL": {
+          "n": 32,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 270,
+        "L1": 267,
+        "HOST": 64
+      },
+      "blocked_cycles": {
+        "L0": 153,
+        "L1": 150,
+        "HOST": 32
+      },
+      "concurrent_demand_hist": {
+        "0": 3556,
+        "1": 113,
+        "2": 115,
+        "3": 152,
+        "4": 59,
+        "5": 5
+      },
+      "outstanding_hist": {
+        "0": 3804,
+        "1": 195,
+        "2": 1
+      },
+      "limiting_resource": "trw_spi.v prefetches N+1 word => 50% of host SRAM reads discarded on 1-word reads!",
+      "notes": "16x 1-word reads issue 32 host SRAM reads (16 useful, 16 speculative discarded)"
+    },
+    {
+      "name": "W8_dual_alu_phase_1",
+      "cycles": 268,
+      "slot_total": [
+        67,
+        67,
+        67,
+        67
+      ],
+      "slot_used": [
+        66,
+        66,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.51,
+        98.51,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 49.25,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 132,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 66,
+        "L1": 66
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 130
+      },
+      "classification": {
+        "useful_consumed": 132,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.4925,
+      "useful_bytes_per_sec_50mhz": 49253731,
+      "total_access_per_clk": 0.4925,
+      "grant_latency": {
+        "L0": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 3,
+          "p50": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 3.0
+        },
+        "L1": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "FETCH": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 2.42,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 4,
+          "p50": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 136,
+        "L1": 136
+      },
+      "blocked_cycles": {
+        "L0": 70,
+        "L1": 70
+      },
+      "concurrent_demand_hist": {
+        "0": 67,
+        "1": 65,
+        "2": 65,
+        "3": 71
+      },
+      "outstanding_hist": {
+        "0": 263,
+        "1": 2,
+        "2": 3
+      },
+      "limiting_resource": "Fixed mod-4 rotation (slot 2 idle)",
+      "notes": "L1 delayed by 1 clk; total=268 clk"
+    },
+    {
+      "name": "W8_dual_alu_phase_2",
+      "cycles": 268,
+      "slot_total": [
+        67,
+        67,
+        67,
+        67
+      ],
+      "slot_used": [
+        66,
+        66,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.51,
+        98.51,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 49.25,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 132,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 66,
+        "L1": 66
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 130
+      },
+      "classification": {
+        "useful_consumed": 132,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.4925,
+      "useful_bytes_per_sec_50mhz": 49253731,
+      "total_access_per_clk": 0.4925,
+      "grant_latency": {
+        "L0": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 2,
+          "p50": 2.5,
+          "p95": 2.95,
+          "p99": 2.99,
+          "max": 3,
+          "mean": 2.5
+        },
+        "L1": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 2.35,
+          "max": 3,
+          "mean": 1.05
+        },
+        "FETCH": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 2.42,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 3,
+          "p50": 3.5,
+          "p95": 3.95,
+          "p99": 3.99,
+          "max": 4,
+          "mean": 3.5
+        },
+        "FETCH_TO_EVAL": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 136,
+        "L1": 135
+      },
+      "blocked_cycles": {
+        "L0": 70,
+        "L1": 69
+      },
+      "concurrent_demand_hist": {
+        "0": 67,
+        "1": 66,
+        "2": 65,
+        "3": 70
+      },
+      "outstanding_hist": {
+        "0": 263,
+        "1": 3,
+        "2": 2
+      },
+      "limiting_resource": "Fixed mod-4 rotation (slot 2 idle)",
+      "notes": "L1 delayed by 2 clk; total=268 clk"
+    },
+    {
+      "name": "W8_dual_alu_phase_3",
+      "cycles": 268,
+      "slot_total": [
+        67,
+        67,
+        67,
+        67
+      ],
+      "slot_used": [
+        66,
+        66,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        98.51,
+        98.51,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 49.25,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 132,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 66,
+        "L1": 66
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 2,
+        "FETCH": 130
+      },
+      "classification": {
+        "useful_consumed": 132,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.4925,
+      "useful_bytes_per_sec_50mhz": 49253731,
+      "total_access_per_clk": 0.4925,
+      "grant_latency": {
+        "L0": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.06
+        },
+        "ENTRY": {
+          "n": 2,
+          "min": 1,
+          "p50": 2.0,
+          "p95": 2.9,
+          "p99": 2.98,
+          "max": 3,
+          "mean": 2.0
+        },
+        "L1": {
+          "n": 66,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.7,
+          "max": 3,
+          "mean": 1.03
+        },
+        "FETCH": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 2.42,
+          "max": 3,
+          "mean": 1.03
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 2,
+          "min": 2,
+          "p50": 3.0,
+          "p95": 3.9,
+          "p99": 3.98,
+          "max": 4,
+          "mean": 3.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 130,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 136,
+        "L1": 134
+      },
+      "blocked_cycles": {
+        "L0": 70,
+        "L1": 68
+      },
+      "concurrent_demand_hist": {
+        "0": 67,
+        "1": 67,
+        "2": 65,
+        "3": 69
+      },
+      "outstanding_hist": {
+        "0": 263,
+        "1": 4,
+        "2": 1
+      },
+      "limiting_resource": "Fixed mod-4 rotation (slot 2 idle)",
+      "notes": "L1 delayed by 3 clk; total=268 clk"
+    },
+    {
+      "name": "W9_urgent_reflex_preempt_routine",
+      "cycles": 140,
+      "slot_total": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "slot_used": [
+        34,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        97.14,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 24.29,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 34,
+      "writes_total": 0,
+      "reads_by_req": {
+        "L0": 34
+      },
+      "writes_by_req": {},
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 33
+      },
+      "classification": {
+        "useful_consumed": 1,
+        "speculative_consumed": 33,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 0,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.2429,
+      "useful_bytes_per_sec_50mhz": 24285714,
+      "total_access_per_clk": 0.2429,
+      "grant_latency": {
+        "L0": {
+          "n": 34,
+          "min": 0,
+          "p50": 0.0,
+          "p95": 1.05,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 0.18
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 33,
+          "min": 0,
+          "p50": 0,
+          "p95": 0.0,
+          "p99": 2.04,
+          "max": 3,
+          "mean": 0.09
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 33,
+          "min": 2,
+          "p50": 2,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 40
+      },
+      "blocked_cycles": {
+        "L0": 6
+      },
+      "concurrent_demand_hist": {
+        "0": 100,
+        "1": 40
+      },
+      "outstanding_hist": {
+        "0": 136,
+        "1": 4
+      },
+      "limiting_resource": "Urgent reflex preemption (delays EVAL, holds fetched insn in RIR)",
+      "notes": "r0=32 r2=69 preempted=33"
+    },
+    {
+      "name": "W10_abort_halt_and_active_host_wr",
+      "cycles": 100,
+      "slot_total": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "slot_used": [
+        19,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        76.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 19.0,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 17,
+      "writes_total": 2,
+      "reads_by_req": {
+        "L0": 17
+      },
+      "writes_by_req": {
+        "L0": 2
+      },
+      "kind_counts": {
+        "ENTRY": 1,
+        "FETCH": 14,
+        "ST": 2,
+        "LD": 2
+      },
+      "classification": {
+        "useful_consumed": 19,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 3,
+        "in_flight_at_end": 1,
+        "loop_instr_refetches": 6,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.19,
+      "useful_bytes_per_sec_50mhz": 19000000,
+      "total_access_per_clk": 0.19,
+      "grant_latency": {
+        "L0": {
+          "n": 19,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.42
+        },
+        "ENTRY": {
+          "n": 1,
+          "min": 3,
+          "p50": 3,
+          "p95": 3,
+          "p99": 3,
+          "max": 3,
+          "mean": 3.0
+        },
+        "FETCH": {
+          "n": 14,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.43
+        },
+        "ST": {
+          "n": 2,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "LD": {
+          "n": 2,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 1,
+          "min": 4,
+          "p50": 4,
+          "p95": 4,
+          "p99": 4,
+          "max": 4,
+          "mean": 4.0
+        },
+        "FETCH_TO_EVAL": {
+          "n": 14,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 2,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD": {
+          "n": 2,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        },
+        "LD_TO_EVAL": {
+          "n": 2,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 47
+      },
+      "blocked_cycles": {
+        "L0": 28
+      },
+      "concurrent_demand_hist": {
+        "0": 53,
+        "1": 47
+      },
+      "outstanding_hist": {
+        "0": 67,
+        "1": 33
+      },
+      "limiting_resource": "Host write gated off while |run; lane halted cleanly",
+      "notes": "halted at t=80 with rb=1, rir=False, mem_req=('ST', 482, 2)"
+    },
+    {
+      "name": "W11_fw_uart_rolling_capture_115200",
+      "cycles": 35220,
+      "slot_total": [
+        8805,
+        8805,
+        8805,
+        8805
+      ],
+      "slot_used": [
+        119,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        1.35,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 0.34,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 105,
+      "writes_total": 14,
+      "reads_by_req": {
+        "L0": 105
+      },
+      "writes_by_req": {
+        "L0": 14
+      },
+      "kind_counts": {
+        "ENTRY": 7,
+        "FETCH": 98,
+        "ST": 14
+      },
+      "classification": {
+        "useful_consumed": 119,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 84,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.0034,
+      "useful_bytes_per_sec_50mhz": 337876,
+      "total_access_per_clk": 0.0034,
+      "grant_latency": {
+        "L0": {
+          "n": 119,
+          "min": 0,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.31
+        },
+        "ENTRY": {
+          "n": 7,
+          "min": 0,
+          "p50": 0,
+          "p95": 1.4,
+          "p99": 1.88,
+          "max": 2,
+          "mean": 0.29
+        },
+        "FETCH": {
+          "n": 98,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.43
+        },
+        "ST": {
+          "n": 14,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 7,
+          "min": 1,
+          "p50": 1,
+          "p95": 2.4,
+          "p99": 2.88,
+          "max": 3,
+          "mean": 1.29
+        },
+        "FETCH_TO_EVAL": {
+          "n": 98,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 14,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 275
+      },
+      "blocked_cycles": {
+        "L0": 156
+      },
+      "concurrent_demand_hist": {
+        "0": 34945,
+        "1": 275
+      },
+      "outstanding_hist": {
+        "0": 35183,
+        "1": 37
+      },
+      "limiting_resource": "Wire baud rate (4340 clk/byte << ~100 clk capture routine)",
+      "notes": "8 UART bytes over 35220 clk; published=7"
+    },
+    {
+      "name": "W12_fw_uart_rolling_capture_2Mbaud",
+      "cycles": 8500,
+      "slot_total": [
+        2125,
+        2125,
+        2125,
+        2125
+      ],
+      "slot_used": [
+        527,
+        0,
+        0,
+        0
+      ],
+      "slot_util_pct": [
+        24.8,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dead_slot2_pct": 25.0,
+      "overall_sram_util_pct": 6.2,
+      "slot_blocked_ex_rt": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slot_blocked_rir": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "reads_total": 465,
+      "writes_total": 62,
+      "reads_by_req": {
+        "L0": 465
+      },
+      "writes_by_req": {
+        "L0": 62
+      },
+      "kind_counts": {
+        "ENTRY": 31,
+        "FETCH": 434,
+        "ST": 62
+      },
+      "classification": {
+        "useful_consumed": 527,
+        "speculative_consumed": 0,
+        "speculative_discarded": 0,
+        "aborted_invalidated": 0,
+        "in_flight_at_end": 0,
+        "loop_instr_refetches": 420,
+        "data_rereads_unchanged": 0
+      },
+      "useful_access_ratio": 1.0,
+      "useful_words_per_clk": 0.062,
+      "useful_bytes_per_sec_50mhz": 6200000,
+      "total_access_per_clk": 0.062,
+      "grant_latency": {
+        "L0": {
+          "n": 527,
+          "min": 0,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.35
+        },
+        "ENTRY": {
+          "n": 31,
+          "min": 0,
+          "p50": 0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 0.97
+        },
+        "FETCH": {
+          "n": 434,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.43
+        },
+        "ST": {
+          "n": 62,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        }
+      },
+      "comp_latency": {
+        "ENTRY": {
+          "n": 31,
+          "min": 1,
+          "p50": 1,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 1.97
+        },
+        "FETCH_TO_EVAL": {
+          "n": 434,
+          "min": 1,
+          "p50": 1.0,
+          "p95": 1.0,
+          "p99": 1.0,
+          "max": 1,
+          "mean": 1.0
+        },
+        "ST": {
+          "n": 62,
+          "min": 2,
+          "p50": 2.0,
+          "p95": 2.0,
+          "p99": 2.0,
+          "max": 2,
+          "mean": 2.0
+        }
+      },
+      "demand_cycles": {
+        "L0": 1239
+      },
+      "blocked_cycles": {
+        "L0": 712
+      },
+      "concurrent_demand_hist": {
+        "0": 7261,
+        "1": 1239
+      },
+      "outstanding_hist": {
+        "0": 8315,
+        "1": 185
+      },
+      "limiting_resource": "Capture routine (~60-80 clk/byte) approaches 250 clk/byte at 2 Mbaud",
+      "notes": "32 UART bytes over 8500 clk; overrun=0 L0_r0=31"
+    }
+  ],
+  "model_ablation_results": {
+    "C0": {
+      "W1_single_alu64": {
+        "policy": "C0",
+        "workload": "W1_single_alu64",
+        "cycles": 267,
+        "sram_util_pct": 24.72,
+        "dead_slot2_pct": 25.09,
+        "slot_used_by": {
+          "IDLE": 201,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2472,
+        "useful_mb_per_s_50mhz": 24.72,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 2.35,
+            "max": 3,
+            "mean": 1.05
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.36,
+            "max": 2,
+            "mean": 1.02
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 135
+        },
+        "blocked_cycles": {
+          "L0": 69
+        }
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C0",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1815,
+        "sram_util_pct": 24.96,
+        "dead_slot2_pct": 25.01,
+        "slot_used_by": {
+          "IDLE": 1362,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2496,
+        "useful_mb_per_s_50mhz": 24.96,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 1,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.29
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 1037
+        },
+        "blocked_cycles": {
+          "L0": 584
+        }
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C0",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1815,
+        "sram_util_pct": 24.96,
+        "dead_slot2_pct": 25.01,
+        "slot_used_by": {
+          "IDLE": 1362,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2496,
+        "useful_mb_per_s_50mhz": 24.96,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 1,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.29
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 1037
+        },
+        "blocked_cycles": {
+          "L0": 584
+        }
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C0",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 271,
+        "sram_util_pct": 24.72,
+        "dead_slot2_pct": 25.09,
+        "slot_used_by": {
+          "IDLE": 204,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2472,
+        "useful_mb_per_s_50mhz": 24.72,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 2.34,
+            "max": 3,
+            "mean": 1.04
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 1.02
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 137
+        },
+        "blocked_cycles": {
+          "L0": 70
+        }
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C0",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 267,
+        "sram_util_pct": 49.44,
+        "dead_slot2_pct": 25.09,
+        "slot_used_by": {
+          "IDLE": 135,
+          "L1": 66,
+          "L0": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4944,
+        "useful_mb_per_s_50mhz": 49.44,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 1.0
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.5,
+            "p95": 2.85,
+            "p99": 2.97,
+            "max": 3,
+            "mean": 1.5
+          },
+          "L0": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 2.35,
+            "max": 3,
+            "mean": 1.05
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.71,
+            "max": 2,
+            "mean": 1.02
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L0": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 135,
+          "L1": 132
+        },
+        "blocked_cycles": {
+          "L0": 69,
+          "L1": 66
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C0",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 25.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L1": 229,
+          "L0": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.28
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.5,
+            "p95": 2.85,
+            "p99": 2.97,
+            "max": 3,
+            "mean": 1.5
+          },
+          "L0": {
+            "n": 229,
+            "min": 1,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.29
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.4
+          },
+          "HOST": {
+            "n": 34,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 228,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L0": {
+            "n": 228,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "HOST": {
+            "n": 33,
+            "min": 64,
+            "p50": 128,
+            "p95": 128.0,
+            "p99": 182.4,
+            "max": 208,
+            "mean": 126.55
+          }
+        },
+        "demand_cycles": {
+          "L0": 525,
+          "L1": 522,
+          "HOST": 102
+        },
+        "blocked_cycles": {
+          "L0": 296,
+          "L1": 293,
+          "HOST": 68
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C0",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 25.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L1": 117,
+          "L0": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.27
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.5,
+            "p95": 2.85,
+            "p99": 2.97,
+            "max": 3,
+            "mean": 1.5
+          },
+          "L0": {
+            "n": 117,
+            "min": 1,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.3
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.39
+          },
+          "HOST": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "ST": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 116,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L0": {
+            "n": 116,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "HOST": {
+            "n": 31,
+            "min": 64,
+            "p50": 64,
+            "p95": 176.0,
+            "p99": 176.0,
+            "max": 176,
+            "mean": 118.19
+          }
+        },
+        "demand_cycles": {
+          "L0": 269,
+          "L1": 266,
+          "HOST": 64
+        },
+        "blocked_cycles": {
+          "L0": 152,
+          "L1": 149,
+          "HOST": 32
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C0",
+        "workload": "W9_urgent_preempt",
+        "cycles": 140,
+        "sram_util_pct": 24.29,
+        "dead_slot2_pct": 25.0,
+        "slot_used_by": {
+          "IDLE": 106,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2429,
+        "useful_mb_per_s_50mhz": 24.29,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 33,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.7,
+            "p99": 2.67,
+            "max": 3,
+            "mean": 0.15
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 1.36,
+            "max": 2,
+            "mean": 0.06
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 39
+        },
+        "blocked_cycles": {
+          "L0": 5
+        }
+      },
+      "W10_abort_halt": {
+        "policy": "C0",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 19.0,
+        "dead_slot2_pct": 25.0,
+        "slot_used_by": {
+          "IDLE": 81,
+          "L0": 19
+        },
+        "reads_total": 17,
+        "writes_total": 2,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.19,
+        "useful_mb_per_s_50mhz": 19.0,
+        "classification": {
+          "useful_consumed": 19,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 1,
+          "loop_instr_refetches": 6,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 19,
+            "min": 1,
+            "p50": 1,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.37
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 3,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3,
+            "max": 3,
+            "mean": 3.0
+          },
+          "FETCH": {
+            "n": 14,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.36
+          },
+          "ST": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 18,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 46
+        },
+        "blocked_cycles": {
+          "L0": 27
+        }
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C0",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 267,
+        "sram_util_pct": 74.16,
+        "dead_slot2_pct": 25.09,
+        "slot_used_by": {
+          "IDLE": 69,
+          "L1": 66,
+          "HOST": 66,
+          "L0": 66
+        },
+        "reads_total": 198,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.7416,
+        "useful_mb_per_s_50mhz": 74.16,
+        "classification": {
+          "useful_consumed": 198,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 62
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 1.0
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.5,
+            "p95": 2.85,
+            "p99": 2.97,
+            "max": 3,
+            "mean": 1.5
+          },
+          "HOST": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 2.35,
+            "max": 3,
+            "mean": 1.05
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.71,
+            "max": 2,
+            "mean": 1.02
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "HOST": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L0": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 135,
+          "L1": 132,
+          "HOST": 266
+        },
+        "blocked_cycles": {
+          "L0": 69,
+          "HOST": 200,
+          "L1": 66
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 28,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 19.73
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 23,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 19.45
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 19,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 18.55
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 17,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 18.65
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 15,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 18.14
+        }
+      }
+    },
+    "C2": {
+      "W1_single_alu64": {
+        "policy": "C2",
+        "workload": "W1_single_alu64",
+        "cycles": 201,
+        "sram_util_pct": 32.84,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 135,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3284,
+        "useful_mb_per_s_50mhz": 32.84,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 0.05
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.36,
+            "max": 1,
+            "mean": 0.02
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 69
+        },
+        "blocked_cycles": {
+          "L0": 3
+        }
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C2",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1362,
+        "sram_util_pct": 33.26,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 909,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3326,
+        "useful_mb_per_s_50mhz": 33.26,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.29
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 584
+        },
+        "blocked_cycles": {
+          "L0": 131
+        }
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C2",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1362,
+        "sram_util_pct": 33.26,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 909,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3326,
+        "useful_mb_per_s_50mhz": 33.26,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.29
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 584
+        },
+        "blocked_cycles": {
+          "L0": 131
+        }
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C2",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 204,
+        "sram_util_pct": 32.84,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 137,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3284,
+        "useful_mb_per_s_50mhz": 32.84,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 1.34,
+            "max": 2,
+            "mean": 0.04
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 70
+        },
+        "blocked_cycles": {
+          "L0": 3
+        }
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C2",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 201,
+        "sram_util_pct": 65.67,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 69,
+          "L1": 66,
+          "L0": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.6567,
+        "useful_mb_per_s_50mhz": 65.67,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.9,
+            "p99": 1.98,
+            "max": 2,
+            "mean": 1.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 0.05
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.71,
+            "max": 1,
+            "mean": 0.02
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "L0": {
+            "n": 65,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 69,
+          "L1": 67
+        },
+        "blocked_cycles": {
+          "L0": 3,
+          "L1": 1
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C2",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L1": 229,
+          "L0": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.28
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.9,
+            "p99": 1.98,
+            "max": 2,
+            "mean": 1.0
+          },
+          "L0": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.29
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.4
+          },
+          "HOST": {
+            "n": 34,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.94
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 228,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "L0": {
+            "n": 228,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "HOST": {
+            "n": 33,
+            "min": 63,
+            "p50": 129,
+            "p95": 129.0,
+            "p99": 182.04,
+            "max": 207,
+            "mean": 126.45
+          }
+        },
+        "demand_cycles": {
+          "L0": 296,
+          "L1": 294,
+          "HOST": 66
+        },
+        "blocked_cycles": {
+          "L0": 67,
+          "L1": 65,
+          "HOST": 32
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C2",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L1": 117,
+          "L0": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.28
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.9,
+            "p99": 1.98,
+            "max": 2,
+            "mean": 1.0
+          },
+          "L0": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.3
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.39
+          },
+          "HOST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.5
+          },
+          "ST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 116,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "L0": {
+            "n": 116,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "HOST": {
+            "n": 31,
+            "min": 63,
+            "p50": 63,
+            "p95": 177.0,
+            "p99": 177.0,
+            "max": 177,
+            "mean": 118.16
+          }
+        },
+        "demand_cycles": {
+          "L0": 152,
+          "L1": 150,
+          "HOST": 48
+        },
+        "blocked_cycles": {
+          "L0": 35,
+          "L1": 33,
+          "HOST": 16
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C2",
+        "workload": "W9_urgent_preempt",
+        "cycles": 202,
+        "sram_util_pct": 16.83,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 168,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.1683,
+        "useful_mb_per_s_50mhz": 16.83,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 33,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 1.97
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 1,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 1.97
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 3,
+            "p50": 6,
+            "p95": 6.0,
+            "p99": 6.0,
+            "max": 6,
+            "mean": 5.91
+          }
+        },
+        "demand_cycles": {
+          "L0": 101
+        },
+        "blocked_cycles": {
+          "L0": 67
+        }
+      },
+      "W10_abort_halt": {
+        "policy": "C2",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 26.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 74,
+          "L0": 26
+        },
+        "reads_total": 23,
+        "writes_total": 3,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.26,
+        "useful_mb_per_s_50mhz": 26.0,
+        "classification": {
+          "useful_consumed": 26,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 1,
+          "loop_instr_refetches": 11,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 26,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.35
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 2,
+            "p50": 2,
+            "p95": 2,
+            "p99": 2,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 19,
+            "min": 0,
+            "p50": 0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 0.37
+          },
+          "ST": {
+            "n": 3,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 3,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 25,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 35
+        },
+        "blocked_cycles": {
+          "L0": 9
+        }
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C2",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 201,
+        "sram_util_pct": 99.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 2,
+          "L1": 66,
+          "HOST": 67,
+          "L0": 66
+        },
+        "reads_total": 199,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.99,
+        "useful_mb_per_s_50mhz": 99.0,
+        "classification": {
+          "useful_consumed": 199,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 51
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.9,
+            "p99": 1.98,
+            "max": 2,
+            "mean": 1.0
+          },
+          "HOST": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 0.05
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.71,
+            "max": 1,
+            "mean": 0.02
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "HOST": {
+            "n": 66,
+            "min": 3,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          },
+          "L0": {
+            "n": 65,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 3.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 69,
+          "L1": 67,
+          "HOST": 200
+        },
+        "blocked_cycles": {
+          "L0": 3,
+          "HOST": 133,
+          "L1": 1
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 22.55
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 30,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 25.37
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 25,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 24.41
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 22,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 24.13
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 19,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 22.97
+        }
+      }
+    },
+    "C2b": {
+      "W1_single_alu64": {
+        "policy": "C2b",
+        "workload": "W1_single_alu64",
+        "cycles": 263,
+        "sram_util_pct": 25.1,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 197,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.251,
+        "useful_mb_per_s_50mhz": 25.1,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.97
+          }
+        },
+        "demand_cycles": {
+          "L0": 131
+        },
+        "blocked_cycles": {
+          "L0": 65
+        }
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C2b",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1683,
+        "sram_util_pct": 26.92,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 1230,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2692,
+        "useful_mb_per_s_50mhz": 26.92,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.71
+          }
+        },
+        "demand_cycles": {
+          "L0": 905
+        },
+        "blocked_cycles": {
+          "L0": 452
+        }
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C2b",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1683,
+        "sram_util_pct": 26.92,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 1230,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2692,
+        "useful_mb_per_s_50mhz": 26.92,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.71
+          }
+        },
+        "demand_cycles": {
+          "L0": 905
+        },
+        "blocked_cycles": {
+          "L0": 452
+        }
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C2b",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 267,
+        "sram_util_pct": 25.09,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 200,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2509,
+        "useful_mb_per_s_50mhz": 25.09,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.99
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.97
+          }
+        },
+        "demand_cycles": {
+          "L0": 133
+        },
+        "blocked_cycles": {
+          "L0": 66
+        }
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C2b",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 263,
+        "sram_util_pct": 50.19,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 131,
+          "L1": 66,
+          "L0": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.5019,
+        "useful_mb_per_s_50mhz": 50.19,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.97
+          },
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.97
+          }
+        },
+        "demand_cycles": {
+          "L0": 131,
+          "L1": 130
+        },
+        "blocked_cycles": {
+          "L0": 65,
+          "L1": 64
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C2b",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L1": 229,
+          "L0": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.99
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 229,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.05
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.02
+          },
+          "HOST": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.74,
+            "max": 3,
+            "mean": 1.03
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 228,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.71
+          },
+          "L0": {
+            "n": 228,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 6.0,
+            "max": 6,
+            "mean": 3.76
+          },
+          "HOST": {
+            "n": 33,
+            "min": 64,
+            "p50": 128,
+            "p95": 128.0,
+            "p99": 181.04,
+            "max": 206,
+            "mean": 126.48
+          }
+        },
+        "demand_cycles": {
+          "L0": 469,
+          "L1": 456,
+          "HOST": 34
+        },
+        "blocked_cycles": {
+          "L0": 240,
+          "L1": 227
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C2b",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L1": 117,
+          "L0": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 117,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 2.68,
+            "max": 3,
+            "mean": 1.03
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 3,
+            "mean": 1.0
+          },
+          "HOST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 2.38,
+            "max": 3,
+            "mean": 1.06
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 116,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.71
+          },
+          "L0": {
+            "n": 116,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 6,
+            "mean": 3.74
+          },
+          "HOST": {
+            "n": 31,
+            "min": 64,
+            "p50": 64,
+            "p95": 176.0,
+            "p99": 176.0,
+            "max": 176,
+            "mean": 118.19
+          }
+        },
+        "demand_cycles": {
+          "L0": 237,
+          "L1": 232,
+          "HOST": 32
+        },
+        "blocked_cycles": {
+          "L0": 120,
+          "L1": 115
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C2b",
+        "workload": "W9_urgent_preempt",
+        "cycles": 136,
+        "sram_util_pct": 25.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 102,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.25,
+        "useful_mb_per_s_50mhz": 25.0,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 33,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.67,
+            "max": 1,
+            "mean": 0.03
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.94
+          }
+        },
+        "demand_cycles": {
+          "L0": 35
+        },
+        "blocked_cycles": {
+          "L0": 1
+        }
+      },
+      "W10_abort_halt": {
+        "policy": "C2b",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 22.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 78,
+          "L0": 22
+        },
+        "reads_total": 19,
+        "writes_total": 3,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.22,
+        "useful_mb_per_s_50mhz": 22.0,
+        "classification": {
+          "useful_consumed": 22,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 7,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 22,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.95
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 15,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.93
+          },
+          "ST": {
+            "n": 3,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 3,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 21,
+            "min": 2,
+            "p50": 4,
+            "p95": 4,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.62
+          }
+        },
+        "demand_cycles": {
+          "L0": 43
+        },
+        "blocked_cycles": {
+          "L0": 21
+        }
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C2b",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 266,
+        "sram_util_pct": 74.81,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 67,
+          "HOST": 67,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 199,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.7481,
+        "useful_mb_per_s_50mhz": 74.81,
+        "classification": {
+          "useful_consumed": 199,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 63
+        },
+        "grant_lat": {
+          "HOST": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.5,
+            "p95": 1.95,
+            "p99": 1.99,
+            "max": 2,
+            "mean": 1.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 1.03
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.97
+          },
+          "HOST": {
+            "n": 66,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L1": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 131,
+          "L1": 134,
+          "HOST": 265
+        },
+        "blocked_cycles": {
+          "L0": 65,
+          "L1": 68,
+          "HOST": 198
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 22.55
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 26,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 21.99
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 22,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 21.48
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 19,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 20.84
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 17,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 20.55
+        }
+      }
+    },
+    "C3": {
+      "W1_single_alu64": {
+        "policy": "C3",
+        "workload": "W1_single_alu64",
+        "cycles": 198,
+        "sram_util_pct": 33.33,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 132,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3333,
+        "useful_mb_per_s_50mhz": 33.33,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.98
+          }
+        },
+        "demand_cycles": {
+          "L0": 66
+        },
+        "blocked_cycles": {}
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C3",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1231,
+        "sram_util_pct": 36.8,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 778,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.368,
+        "useful_mb_per_s_50mhz": 36.8,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.71
+          }
+        },
+        "demand_cycles": {
+          "L0": 453
+        },
+        "blocked_cycles": {}
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C3",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1231,
+        "sram_util_pct": 36.8,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 778,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.368,
+        "useful_mb_per_s_50mhz": 36.8,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.71
+          }
+        },
+        "demand_cycles": {
+          "L0": 453
+        },
+        "blocked_cycles": {}
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C3",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 201,
+        "sram_util_pct": 33.33,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 134,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3333,
+        "useful_mb_per_s_50mhz": 33.33,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 2,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.98
+          }
+        },
+        "demand_cycles": {
+          "L0": 67
+        },
+        "blocked_cycles": {}
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C3",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 199,
+        "sram_util_pct": 66.33,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 67,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.6633,
+        "useful_mb_per_s_50mhz": 66.33,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.98
+          },
+          "L1": {
+            "n": 65,
+            "min": 2,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.98
+          }
+        },
+        "demand_cycles": {
+          "L0": 66,
+          "L1": 67
+        },
+        "blocked_cycles": {
+          "L1": 1
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C3",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L0": 229,
+          "L1": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.07
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.1
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.11
+          },
+          "HOST": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.37,
+            "max": 1,
+            "mean": 0.02
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 228,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 4,
+            "mean": 2.79
+          },
+          "L1": {
+            "n": 228,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.81
+          },
+          "HOST": {
+            "n": 33,
+            "min": 64,
+            "p50": 128,
+            "p95": 128.0,
+            "p99": 181.04,
+            "max": 206,
+            "mean": 126.48
+          }
+        },
+        "demand_cycles": {
+          "L0": 245,
+          "L1": 252,
+          "HOST": 34
+        },
+        "blocked_cycles": {
+          "L1": 23,
+          "L0": 16
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C3",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L0": 117,
+          "L1": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.1
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.14
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.15
+          },
+          "HOST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.69,
+            "max": 1,
+            "mean": 0.03
+          },
+          "LD": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 116,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.82
+          },
+          "L1": {
+            "n": 116,
+            "min": 1,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.85,
+            "max": 4,
+            "mean": 2.84
+          },
+          "HOST": {
+            "n": 31,
+            "min": 64,
+            "p50": 64,
+            "p95": 176.0,
+            "p99": 176.0,
+            "max": 176,
+            "mean": 118.19
+          }
+        },
+        "demand_cycles": {
+          "L0": 129,
+          "L1": 133,
+          "HOST": 32
+        },
+        "blocked_cycles": {
+          "L1": 16,
+          "L0": 12
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C3",
+        "workload": "W9_urgent_preempt",
+        "cycles": 134,
+        "sram_util_pct": 25.37,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 100,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2537,
+        "useful_mb_per_s_50mhz": 25.37,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 32,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.91
+          }
+        },
+        "demand_cycles": {
+          "L0": 34
+        },
+        "blocked_cycles": {}
+      },
+      "W10_abort_halt": {
+        "policy": "C3",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 30.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 70,
+          "L0": 30
+        },
+        "reads_total": 26,
+        "writes_total": 4,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.29,
+        "useful_mb_per_s_50mhz": 29.0,
+        "classification": {
+          "useful_consumed": 30,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 1,
+          "loop_instr_refetches": 13,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 30,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 21,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 4,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 4,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 29,
+            "min": 1,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.69
+          }
+        },
+        "demand_cycles": {
+          "L0": 30
+        },
+        "blocked_cycles": {}
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C3",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 265,
+        "sram_util_pct": 74.72,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 67,
+          "HOST": 66,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 198,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.7472,
+        "useful_mb_per_s_50mhz": 74.72,
+        "classification": {
+          "useful_consumed": 198,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 62
+        },
+        "grant_lat": {
+          "HOST": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.5,
+            "p95": 1.95,
+            "p99": 1.99,
+            "max": 2,
+            "mean": 1.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 1.02
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.98
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.95
+          },
+          "HOST": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L1": {
+            "n": 65,
+            "min": 3,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.98
+          }
+        },
+        "demand_cycles": {
+          "L0": 130,
+          "L1": 133,
+          "HOST": 264
+        },
+        "blocked_cycles": {
+          "L0": 64,
+          "L1": 67,
+          "HOST": 198
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 22.55
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 27.06
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 28,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 27.34
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 25,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 27.42
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 22,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 26.6
+        }
+      }
+    },
+    "C4_mod2": {
+      "W1_single_alu64": {
+        "policy": "C4_mod2",
+        "workload": "W1_single_alu64",
+        "cycles": 135,
+        "sram_util_pct": 48.89,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 69,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4889,
+        "useful_mb_per_s_50mhz": 48.89,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 67
+        },
+        "blocked_cycles": {
+          "L0": 1
+        }
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C4_mod2",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1293,
+        "sram_util_pct": 35.03,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 840,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3503,
+        "useful_mb_per_s_50mhz": 35.03,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.57
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.85
+          }
+        },
+        "demand_cycles": {
+          "L0": 710
+        },
+        "blocked_cycles": {
+          "L0": 257
+        }
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C4_mod2",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1293,
+        "sram_util_pct": 35.03,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 840,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.3503,
+        "useful_mb_per_s_50mhz": 35.03,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.57
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.4
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.85
+          }
+        },
+        "demand_cycles": {
+          "L0": 710
+        },
+        "blocked_cycles": {
+          "L0": 257
+        }
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C4_mod2",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 265,
+        "sram_util_pct": 25.28,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 198,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.2528,
+        "useful_mb_per_s_50mhz": 25.28,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 2,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.94
+          }
+        },
+        "demand_cycles": {
+          "L0": 132
+        },
+        "blocked_cycles": {
+          "L0": 65
+        }
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C4_mod2",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 135,
+        "sram_util_pct": 97.78,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3,
+          "L1": 66,
+          "L0": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.9778,
+        "useful_mb_per_s_50mhz": 97.78,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          },
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 67,
+          "L1": 66
+        },
+        "blocked_cycles": {
+          "L0": 1
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C4_mod2",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L1": 229,
+          "L0": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.56
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 229,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 2.0,
+            "max": 3,
+            "mean": 0.6
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.4
+          },
+          "HOST": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 1.06
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 228,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.84
+          },
+          "L0": {
+            "n": 228,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 6,
+            "mean": 2.88
+          },
+          "HOST": {
+            "n": 33,
+            "min": 64,
+            "p50": 128,
+            "p95": 128.0,
+            "p99": 181.04,
+            "max": 206,
+            "mean": 126.48
+          }
+        },
+        "demand_cycles": {
+          "L0": 366,
+          "L1": 357,
+          "HOST": 34
+        },
+        "blocked_cycles": {
+          "L0": 137,
+          "L1": 128
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C4_mod2",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L1": 117,
+          "L0": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.55
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L0": {
+            "n": 117,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.57
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.39
+          },
+          "HOST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 32,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L1": {
+            "n": 116,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.83
+          },
+          "L0": {
+            "n": 116,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.84
+          },
+          "HOST": {
+            "n": 31,
+            "min": 64,
+            "p50": 64,
+            "p95": 176.0,
+            "p99": 176.0,
+            "max": 176,
+            "mean": 118.19
+          }
+        },
+        "demand_cycles": {
+          "L0": 184,
+          "L1": 181,
+          "HOST": 32
+        },
+        "blocked_cycles": {
+          "L0": 67,
+          "L1": 64
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C4_mod2",
+        "workload": "W9_urgent_preempt",
+        "cycles": 136,
+        "sram_util_pct": 25.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 102,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.25,
+        "useful_mb_per_s_50mhz": 25.0,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 33,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 0,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.97
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 2,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 3.94
+          }
+        },
+        "demand_cycles": {
+          "L0": 67
+        },
+        "blocked_cycles": {
+          "L0": 33
+        }
+      },
+      "W10_abort_halt": {
+        "policy": "C4_mod2",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 28.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 72,
+          "L0": 28
+        },
+        "reads_total": 24,
+        "writes_total": 4,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.28,
+        "useful_mb_per_s_50mhz": 28.0,
+        "classification": {
+          "useful_consumed": 28,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 1,
+          "loop_instr_refetches": 12,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 28,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.54
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "p99": 1,
+            "max": 1,
+            "mean": 1.0
+          },
+          "FETCH": {
+            "n": 20,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.35
+          },
+          "ST": {
+            "n": 4,
+            "min": 1,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          },
+          "LD": {
+            "n": 3,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 27,
+            "min": 2,
+            "p50": 2,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 2.74
+          }
+        },
+        "demand_cycles": {
+          "L0": 44
+        },
+        "blocked_cycles": {
+          "L0": 16
+        }
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C4_mod2",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 266,
+        "sram_util_pct": 74.81,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 67,
+          "HOST": 67,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 199,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.7481,
+        "useful_mb_per_s_50mhz": 74.81,
+        "classification": {
+          "useful_consumed": 199,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 63
+        },
+        "grant_lat": {
+          "HOST": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.5,
+            "p95": 1.95,
+            "p99": 1.99,
+            "max": 2,
+            "mean": 1.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 2,
+            "p50": 2.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 1.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          },
+          "HOST": {
+            "n": 66,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L1": {
+            "n": 65,
+            "min": 4,
+            "p50": 4,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 67,
+          "L1": 198,
+          "HOST": 265
+        },
+        "blocked_cycles": {
+          "L0": 1,
+          "L1": 132,
+          "HOST": 198
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 22.55
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 27.06
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 30,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 29.29
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 26,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 28.52
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 23,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 27.81
+        }
+      }
+    },
+    "C4_wc": {
+      "W1_single_alu64": {
+        "policy": "C4_wc",
+        "workload": "W1_single_alu64",
+        "cycles": 134,
+        "sram_util_pct": 49.25,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 68,
+          "L0": 66
+        },
+        "reads_total": 66,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4925,
+        "useful_mb_per_s_50mhz": 49.25,
+        "classification": {
+          "useful_consumed": 66,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 65,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 66
+        },
+        "blocked_cycles": {}
+      },
+      "W2_single_seq_ldst_wrap64": {
+        "policy": "C4_wc",
+        "workload": "W2_single_seq_ldst_wrap64",
+        "cycles": 1036,
+        "sram_util_pct": 43.73,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 583,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4373,
+        "useful_mb_per_s_50mhz": 43.73,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.28
+          }
+        },
+        "demand_cycles": {
+          "L0": 453
+        },
+        "blocked_cycles": {}
+      },
+      "W3_single_stride17_ldst64": {
+        "policy": "C4_wc",
+        "workload": "W3_single_stride17_ldst64",
+        "cycles": 1036,
+        "sram_util_pct": 43.73,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 583,
+          "L0": 453
+        },
+        "reads_total": 389,
+        "writes_total": 64,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4373,
+        "useful_mb_per_s_50mhz": 43.73,
+        "classification": {
+          "useful_consumed": 453,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 315,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 453,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 324,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 452,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.28
+          }
+        },
+        "demand_cycles": {
+          "L0": 453
+        },
+        "blocked_cycles": {}
+      },
+      "W4_single_tight_djnz64": {
+        "policy": "C4_wc",
+        "workload": "W4_single_tight_djnz64",
+        "cycles": 200,
+        "sram_util_pct": 33.5,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 133,
+          "L0": 67
+        },
+        "reads_total": 67,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.335,
+        "useful_mb_per_s_50mhz": 33.5,
+        "classification": {
+          "useful_consumed": 67,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 63,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 67,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 66,
+            "min": 2,
+            "p50": 3.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.97
+          }
+        },
+        "demand_cycles": {
+          "L0": 67
+        },
+        "blocked_cycles": {}
+      },
+      "W5_dual_alu64_inphase": {
+        "policy": "C4_wc",
+        "workload": "W5_dual_alu64_inphase",
+        "cycles": 135,
+        "sram_util_pct": 97.78,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 132,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.9778,
+        "useful_mb_per_s_50mhz": 97.78,
+        "classification": {
+          "useful_consumed": 132,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.35,
+            "max": 1,
+            "mean": 0.02
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          },
+          "L1": {
+            "n": 65,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 66,
+          "L1": 67
+        },
+        "blocked_cycles": {
+          "L1": 1
+        }
+      },
+      "W6_dual_ldst_host_burst16": {
+        "policy": "C4_wc",
+        "workload": "W6_dual_ldst_host_burst16",
+        "cycles": 4500,
+        "sram_util_pct": 10.93,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 4008,
+          "L0": 229,
+          "L1": 229,
+          "HOST": 34
+        },
+        "reads_total": 428,
+        "writes_total": 64,
+        "useful_access_ratio": 0.9959,
+        "useful_words_per_clk": 0.1089,
+        "useful_mb_per_s_50mhz": 10.89,
+        "classification": {
+          "useful_consumed": 490,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 2,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 310,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.16
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 229,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.16
+          },
+          "FETCH": {
+            "n": 328,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 2,
+            "mean": 0.22
+          },
+          "HOST": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.37,
+            "max": 1,
+            "mean": 0.02
+          },
+          "LD": {
+            "n": 64,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 228,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.44
+          },
+          "L1": {
+            "n": 228,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 4,
+            "mean": 2.44
+          },
+          "HOST": {
+            "n": 33,
+            "min": 64,
+            "p50": 128,
+            "p95": 128.0,
+            "p99": 181.04,
+            "max": 206,
+            "mean": 126.48
+          }
+        },
+        "demand_cycles": {
+          "L0": 265,
+          "L1": 266,
+          "HOST": 34
+        },
+        "blocked_cycles": {
+          "L1": 37,
+          "L0": 36
+        }
+      },
+      "W7_host_spi_1word_16x": {
+        "policy": "C4_wc",
+        "workload": "W7_host_spi_1word_16x",
+        "cycles": 4000,
+        "sram_util_pct": 6.65,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 3734,
+          "L0": 117,
+          "L1": 117,
+          "HOST": 32
+        },
+        "reads_total": 234,
+        "writes_total": 32,
+        "useful_access_ratio": 0.9398,
+        "useful_words_per_clk": 0.0625,
+        "useful_mb_per_s_50mhz": 6.25,
+        "classification": {
+          "useful_consumed": 250,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 16,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 150,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.15
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 0,
+            "p50": 0.5,
+            "p95": 0.95,
+            "p99": 0.99,
+            "max": 1,
+            "mean": 0.5
+          },
+          "L1": {
+            "n": 117,
+            "min": 0,
+            "p50": 0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.15
+          },
+          "FETCH": {
+            "n": 168,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.2
+          },
+          "HOST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 32,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 116,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.42
+          },
+          "L1": {
+            "n": 116,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.42
+          },
+          "HOST": {
+            "n": 31,
+            "min": 64,
+            "p50": 64,
+            "p95": 176.0,
+            "p99": 176.0,
+            "max": 176,
+            "mean": 118.19
+          }
+        },
+        "demand_cycles": {
+          "L0": 134,
+          "L1": 135,
+          "HOST": 32
+        },
+        "blocked_cycles": {
+          "L1": 18,
+          "L0": 17
+        }
+      },
+      "W9_urgent_preempt": {
+        "policy": "C4_wc",
+        "workload": "W9_urgent_preempt",
+        "cycles": 70,
+        "sram_util_pct": 48.57,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 36,
+          "L0": 34
+        },
+        "reads_total": 34,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.4857,
+        "useful_mb_per_s_50mhz": 48.57,
+        "classification": {
+          "useful_consumed": 34,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 34,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 33,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 33,
+            "min": 2,
+            "p50": 2,
+            "p95": 2.0,
+            "p99": 2.0,
+            "max": 2,
+            "mean": 2.0
+          }
+        },
+        "demand_cycles": {
+          "L0": 34
+        },
+        "blocked_cycles": {}
+      },
+      "W10_abort_halt": {
+        "policy": "C4_wc",
+        "workload": "W10_abort_halt",
+        "cycles": 100,
+        "sram_util_pct": 35.0,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 65,
+          "L0": 35
+        },
+        "reads_total": 30,
+        "writes_total": 5,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.35,
+        "useful_mb_per_s_50mhz": 35.0,
+        "classification": {
+          "useful_consumed": 35,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 3,
+          "in_flight_at_end": 1,
+          "loop_instr_refetches": 17,
+          "data_rereads_unchanged": 0
+        },
+        "grant_lat": {
+          "L0": {
+            "n": 35,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ENTRY": {
+            "n": 1,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "FETCH": {
+            "n": 25,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "ST": {
+            "n": 5,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "LD": {
+            "n": 4,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 34,
+            "min": 1,
+            "p50": 2.0,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.24
+          }
+        },
+        "demand_cycles": {
+          "L0": 35
+        },
+        "blocked_cycles": {}
+      },
+      "W13_adv_host_every_clk": {
+        "policy": "C4_wc",
+        "workload": "W13_adv_host_every_clk",
+        "cycles": 179,
+        "sram_util_pct": 98.88,
+        "dead_slot2_pct": 0.0,
+        "slot_used_by": {
+          "IDLE": 2,
+          "HOST": 45,
+          "L0": 66,
+          "L1": 66
+        },
+        "reads_total": 177,
+        "writes_total": 0,
+        "useful_access_ratio": 1.0,
+        "useful_words_per_clk": 0.9888,
+        "useful_mb_per_s_50mhz": 98.88,
+        "classification": {
+          "useful_consumed": 177,
+          "delayed_buffered_instr": 0,
+          "speculative_discarded": 0,
+          "aborted_invalidated": 0,
+          "in_flight_at_end": 0,
+          "loop_instr_refetches": 0,
+          "data_rereads_unchanged": 41
+        },
+        "grant_lat": {
+          "HOST": {
+            "n": 45,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0,
+            "mean": 0.0
+          },
+          "L0": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.67
+          },
+          "ENTRY": {
+            "n": 2,
+            "min": 1,
+            "p50": 1.5,
+            "p95": 1.95,
+            "p99": 1.99,
+            "max": 2,
+            "mean": 1.5
+          },
+          "L1": {
+            "n": 66,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.35,
+            "max": 2,
+            "mean": 0.68
+          },
+          "FETCH": {
+            "n": 130,
+            "min": 0,
+            "p50": 1.0,
+            "p95": 1.0,
+            "p99": 1.0,
+            "max": 1,
+            "mean": 0.66
+          }
+        },
+        "access_gaps": {
+          "L0": {
+            "n": 65,
+            "min": 2,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.66
+          },
+          "HOST": {
+            "n": 44,
+            "min": 4,
+            "p50": 4.0,
+            "p95": 4.0,
+            "p99": 4.0,
+            "max": 4,
+            "mean": 4.0
+          },
+          "L1": {
+            "n": 65,
+            "min": 2,
+            "p50": 3,
+            "p95": 3.0,
+            "p99": 3.0,
+            "max": 3,
+            "mean": 2.66
+          }
+        },
+        "demand_cycles": {
+          "L0": 110,
+          "L1": 111,
+          "HOST": 178
+        },
+        "blocked_cycles": {
+          "L0": 44,
+          "L1": 45,
+          "HOST": 133
+        }
+      },
+      "uart_sweep": {
+        "115200": {
+          "byte_clk": 4340.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 0.39
+        },
+        "2000000": {
+          "byte_clk": 250.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 6.44
+        },
+        "6000000": {
+          "byte_clk": 83.3,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 17.65
+        },
+        "8000000": {
+          "byte_clk": 62.5,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 22.55
+        },
+        "10000000": {
+          "byte_clk": 50.0,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 27.06
+        },
+        "12000000": {
+          "byte_clk": 41.7,
+          "published": 32,
+          "expected": 32,
+          "overrun": 0,
+          "sram_util_pct": 31.25
+        },
+        "14000000": {
+          "byte_clk": 35.7,
+          "published": 30,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 32.9
+        },
+        "16000000": {
+          "byte_clk": 31.2,
+          "published": 26,
+          "expected": 32,
+          "overrun": 1,
+          "sram_util_pct": 31.44
+        }
+      }
+    },
+    "C1_fw_on_C0": {
+      "6000000": {
+        "published": 32,
+        "overrun": 0
+      },
+      "8000000": {
+        "published": 32,
+        "overrun": 0
+      },
+      "10000000": {
+        "published": 26,
+        "overrun": 1
+      }
+    }
+  }
+}

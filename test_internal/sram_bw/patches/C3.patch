@@ -1,0 +1,81 @@
+--- a/src/trw_chip.v
++++ b/src/trw_chip.v
+@@ -56,7 +56,27 @@
+         if (!rst_n) tnow <= 16'd0;
+         else        tnow <= tnow + 16'd1;
+     end
+-    wire [1:0] slot = tnow[1:0];
++    reg  [1:0] h_cool;
++    reg        rr_last;
++    wire       host_slot = (h_cool == 2'd0);
++    wire       h_grant   = h_en;
++    wire [NL-1:0] l_req;
++    wire [1:0] slot = h_grant ? 2'd2
++                    : (l_req[0] && l_req[1]) ? (rr_last ? 2'd0 : 2'd1)
++                    : l_req[0] ? 2'd0
++                    : l_req[1] ? 2'd1
++                    : 2'd2;
++    always @(posedge clk) begin
++        if (!rst_n) begin
++            h_cool  <= 2'd0;
++            rr_last <= 1'b1;
++        end else begin
++            if (h_grant)             h_cool <= 2'd3;
++            else if (h_cool != 2'd0) h_cool <= h_cool - 2'd1;
++            if (!h_grant && (l_req[0] || l_req[1]))
++                rr_last <= slot[0];
++        end
++    end
+ 
+     // ---------------------------------------------------------------- fabric
+     wire [NP-1:0]    p_valid, p_seq, p_load, all_taken;
+@@ -102,7 +122,7 @@
+         .own_we (own_we), .own_waddr (own_waddr), .own_raddr (own_raddr), .own_q (own_q),
+         .hin_load_req (hin_req), .hin_tok (hin_tok), .hin_free (hin_free),
+         .hout_avail (avail[C_H]), .hout_head (head[18*C_H +: 18]), .hout_take (take[C_H]),
+-        .host_slot (slot == 2'd3), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
++        .host_slot (host_slot), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
+         .mem_rdata (s_rdata)
+     );
+ 
+@@ -141,7 +161,7 @@
+                 .in_avail (avail[2*k +: 2]), .in_head (head[36*k +: 36]), .in_take (take[2*k +: 2]),
+                 .out_all_taken (all_taken[P_L+2*k +: 2]), .out_valid (ov), .out_seq (os), .out_tok (ot),
+                 .out_load (p_load[P_L+2*k +: 2]),
+-                .my_slot (slot == k), .mem_rdata (s_rdata), .mem_en (l_en[k]), .mem_we (l_we[k]),
++                .my_slot (!h_grant && (slot == k)), .mem_rdata (s_rdata), .mem_req (l_req[k]), .mem_en (l_en[k]), .mem_we (l_we[k]),
+                 .mem_addr (l_addr[9*k +: 9]), .mem_wdata (l_wd[16*k +: 16]),
+                 .host_we (lane_hwe[k]), .host_sel (lane_hsel), .host_wdata (hwd),
+                 .dbg_regs (regs), .dbg_state (state), .dbg_flags (flags), .dbg_pend (pend), .dbg_rpc (rpc),
+@@ -162,8 +182,9 @@
+     integer j;
+     always @* begin
+         s_en = h_en;  s_we = h_we;  s_addr = h_addr;  s_wd = h_wd;          // slot 3 (the host)
+-        for (j = 0; j < NL; j = j + 1)
+-            if ({30'd0, slot} == j) begin
++        if (!h_grant)
++            for (j = 0; j < NL; j = j + 1)
++                if ({30'd0, slot} == j) begin
+                 s_en = l_en[j];  s_we = l_we[j];  s_addr = l_addr[9*j +: 9];  s_wd = l_wd[16*j +: 16];
+             end
+     end
+--- a/src/trw_lane.v
++++ b/src/trw_lane.v
+@@ -44,6 +44,7 @@
+     // SRAM rotation slot
+     input  wire                         my_slot,
+     input  wire [15:0]                  mem_rdata,
++    output wire                         mem_req,
+     output wire                         mem_en,
+     output wire                         mem_we,
+     output wire [AW-1:0]                mem_addr,
+@@ -337,7 +338,8 @@
+     // A step "waits to execute" while it is in EXEC; a fetch then could read a stale RPC (R2).
+     wire   mem_go = my_slot && eval_en;
+     wire   do_acc = mem_go && acc_v;                                   // R3: data access first
+-    wire   do_fet = mem_go && !acc_v && rb && !st_v && !ex_rt;         // R2
++    wire   do_fet = mem_go && !acc_v && rb && !st_v && (ret != 2'd2) && !ex_rt; // R2
++    assign mem_req = eval_en && (acc_v || (rb && !st_v && (ret != 2'd2) && !ex_rt));
+     assign mem_en    = do_acc || do_fet;
+     assign mem_we    = do_acc && (acc_kind == 2'd2);
+     assign mem_addr  = do_acc ? acc_addr : rpc;

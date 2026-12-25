@@ -38,7 +38,8 @@ routine keep01:
     st r0, r2, 0
     st r1, r2, 1
     add r2, r2, 2
-    djnz r3, more
+    sub r3, r3, 1
+    br more if nrz
     setst FULL
   more:
     ret
@@ -47,7 +48,8 @@ routine keep23:
     st r0, r2, 0
     st r1, r2, 1
     add r2, r2, 2
-    djnz r3, more
+    sub r3, r3, 1
+    br more if nrz
     setst FULL
     load16 r0, GROUPS * 16
     out O0, r0, EVENT

@@ -31,11 +31,13 @@ table POSITION:
     PHASES
 
 lane L0:
-    states IDLE SELECT START SCAN
-    slot: when IDLE, rb == 0, I0 is EVENT do MOVB r3 <- I0, 5, deq then SELECT     # 10 changes
+    states IDLE SELECT START SCAN CLOCK NEXT
+    slot: when IDLE, rb == 0, I0 is EVENT do MOV none <- I0, deq then SELECT
     slot: when SELECT do CALL escape then START
     slot: when START, rb == 0 do CALL activate then SCAN
-    slot: when SCAN, rb == 0 do CALL phase
+    slot: when SCAN, rb == 0 do CALL phase then CLOCK
+    slot: when CLOCK, rb == 0 do CALL clock
+    slot: when NEXT, rb == 0 do CALL next
 
 # Holds results until the host reads them
 lane L1:
@@ -45,6 +47,7 @@ routine escape:                         # a reset escape, then a selection escap
     load16 r1, HIGH
     load16 r2, LOW
     out O1, r1, CTRL
+    ldi r3, 5                           # 10 changes
   reset:
     out O0, r1, CTRL
     out O0, r2, CTRL
@@ -93,7 +96,9 @@ routine phase:
   short:
     ldi r2, 0xff
     and r3, r3, r2
-  clock:
+    ret
+
+routine clock:                          # r0 = TMS bits, r3 = clocks to go
     load16 r1, HIGH
     load16 r2, LOW
     out O0, r2, CTRL                    # TDI is always 1
@@ -125,7 +130,14 @@ routine phase:
     out O1, r2, CTRL
     load16 r2, DRIVE
     out O0, r2, CTRL
-    djnz r3, clock
+    sub r3, r3, 1
+    br last if rz
+    ret
+  last:
+    setst NEXT
+    ret
+
+routine next:
     ldi r2, POSITION
     ld r1, r2, 0
     ldi r0, POSITION
@@ -134,5 +146,7 @@ routine phase:
     ldi r1, PHASES
     st r1, r2, 0
     setst IDLE
+    ret
   more:
+    setst SCAN
     ret

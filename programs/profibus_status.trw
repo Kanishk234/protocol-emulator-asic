@@ -84,10 +84,7 @@ routine receive:
     br source if rz
     xor r1, r3, 3
     br function if rz
-  ignore:
-    ldi r1, 63                          # until the next pause
-    st r1, r2, IDX
-    ret
+    br ignore
   start:
     xor r1, r0, 0x10
     br ignore if nrz
@@ -151,4 +148,8 @@ routine receive:
     out O1, r1, CTRL
     ld r0, r2, MASTER
     out O1, r0, DATA
+    ret
+  ignore:
+    ldi r1, 63                          # until the next pause
+    st r1, r2, IDX
     ret

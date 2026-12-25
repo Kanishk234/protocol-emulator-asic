@@ -65,10 +65,7 @@ routine receive:
     br flags if rz
     xor r1, r3, 24
     br end if rz
-  bad:
-    ldi r1, 63                          # ignore everything until the next pause
-    st r1, r2, IDX
-    ret
+    br bad
   header:
     xor r1, r0, 0x0f
     br bad if nrz
@@ -118,4 +115,8 @@ routine receive:
     djnz r3, send
     ld r0, r2, FLAGS
     out O0, r0, EVENT
+    ret
+  bad:
+    ldi r1, 63                          # ignore everything until the next pause
+    st r1, r2, IDX
     ret

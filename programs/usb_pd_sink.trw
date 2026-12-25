@@ -123,12 +123,13 @@ routine idle:                           # silence for some bits: look for a new 
     ret
 
 lane L1:
-    states LISTEN MARK SYMBOL SEND SENT ACT REQUEST VOLT
+    states LISTEN MARK SYMBOL SEND NIBBLE SENT ACT REQUEST VOLT
     slot: when LISTEN, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then MARK
     slot: when MARK do CALL mark then LISTEN
     slot: when LISTEN, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SYMBOL
     slot: when SYMBOL do CALL symbol then LISTEN
-    slot: when SEND, rb == 0 do CALL transmit then SENT
+    slot: when SEND, rb == 0 do CALL transmit then NIBBLE
+    slot: when NIBBLE, rb == 0 do CALL nibble
     slot: when SENT, rb == 0, f1 == 1 do CALL act then LISTEN
     slot: when SENT, rb == 0, f1 == 0 do MOV none <- zero then LISTEN
     slot: when REQUEST, rb == 0 do CALL request then SEND
@@ -171,10 +172,7 @@ routine symbol:                         # r0 = five bits
     br data if rz
     xor r2, r1, 0x10
     br end if rz
-  spoil:
-    ldi r1, 0xff
-    st r1, r3, K
-    ret
+    br spoil
   data:
     ld r0, r3, K
     ldi r2, 68
@@ -235,6 +233,10 @@ routine symbol:                         # r0 = five bits
     setf 1
     setst SEND
     ret
+  spoil:
+    ldi r1, 0xff
+    st r1, r3, K
+    ret
   good_crc:
     ext r0, r0, 0x29
     ld r1, r3, MYID
@@ -275,7 +277,10 @@ routine transmit:
     out O0, r0, DATA
     load16 r0, SYNC2
     out O0, r0, DATA
-  nibble:
+    ret
+
+routine nibble:
+    ldi r3, VARS
     ld r0, r3, K
     shr r1, r0, 2
     add r1, r1, r3
@@ -308,7 +313,9 @@ routine transmit:
     sub r2, r2, r1
     br done if rz
     xor r2, r2, 8
-    br nibble if nrz
+    br crc if rz
+    ret
+  crc:
     shr r1, r1, 2                       # the data is out: append the inverted CRC
     add r1, r1, r3
     ldi r2, 0
@@ -318,7 +325,7 @@ routine transmit:
     ld r0, r3, HI
     xor r0, r0, r2
     st r0, r1, TX + 1
-    br nibble
+    ret
   done:
     load16 r0, EOP
     out O0, r0, DATA
@@ -326,6 +333,7 @@ routine transmit:
     out O0, r0, DATA
     load16 r0, LOW
     out O0, r0, CTRL
+    setst SENT
     ret
 
 routine act:                            # a message has arrived and its GoodCRC is out
@@ -351,39 +359,37 @@ routine act:                            # a message has arrived and its GoodCRC 
   capabilities:
     ldi r1, 0
     st r1, r3, POS
-    st r1, r3, NIB                      # supplies seen
-  supply:
-    ld r2, r3, NIB
-    shl r2, r2, 1
-    add r2, r2, r3
-    ld r1, r2, RX + 2
-    shr r0, r1, 14
+    ldi r3, 7
+  supply:                               # r3 = position, from the last to the first
+    ldi r2, VARS
+    ld r0, r2, RX
+    shr r0, r0, 12
+    ltu r0, r0, r3
+    br next if rz                       # the source has fewer
+    shl r1, r3, 1
+    ld r0, r1, VARS + RX
+    shr r2, r0, 14
     br next if nrz                      # not a fixed supply
-    and r1, r1, 15
-    shl r1, r1, 6
-    ld r0, r2, RX + 1
-    shr r0, r0, 10
-    or r1, r1, r0
-    ld r0, r3, VOLTAGE
-    xor r1, r1, r0
+    and r0, r0, 15
+    shl r0, r0, 6
+    ld r1, r1, VARS + RX - 1
+    shr r2, r1, 10
+    or r0, r0, r2
+    ldi r2, VARS
+    ld r2, r2, VOLTAGE
+    xor r0, r0, r2
     br next if nrz
-    ld r1, r2, RX + 1
     shl r1, r1, 6
     shr r1, r1, 6
-    ld r0, r3, CURRENT
-    ltu r1, r1, r0
+    ldi r2, VARS
+    ld r2, r2, CURRENT
+    ltu r1, r1, r2
     br next if rz
-    ld r1, r3, NIB
-    add r1, r1, 1
-    st r1, r3, POS
+    ldi r2, VARS
+    st r3, r2, POS
   next:
-    ld r1, r3, NIB
-    add r1, r1, 1
-    st r1, r3, NIB
-    ld r0, r3, RX
-    shr r0, r0, 12
-    xor r0, r0, r1
-    br supply if nrz
+    djnz r3, supply
+    ldi r3, VARS
     ld r0, r3, CURRENT
     ld r1, r3, POS
     shl r1, r1, 12

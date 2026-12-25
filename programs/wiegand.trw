@@ -137,13 +137,7 @@ routine receive:                        # r2 = bit << 15 | time, r0 = the bits s
     st r1, r3, COUNT
     ld r1, r3, FIRST13
     par r2, r0, 0
-    br low_good if rz
-  bad:
-    ldi r2, 1
-    out O0, r2, ERR
-    ldi r0, 0
-    ret
-  low_good:
+    br bad if nrz
     par r2, r1, 0
     br bad if rz
     shl r2, r1, 12
@@ -154,5 +148,10 @@ routine receive:                        # r2 = bit << 15 | time, r0 = the bits s
     and r1, r1, r3
     out O0, r1, DATA
     out O0, r2, DATA
+    ldi r0, 0
+    ret
+  bad:
+    ldi r2, 1
+    out O0, r2, ERR
     ldi r0, 0
     ret

@@ -3,8 +3,9 @@
 //
 // control: [0] core reset_n, [1] connect the partner inside the FPGA, [4:2] partner (0 none, 1 UART,
 //          2 SPI controller, 3 SPI device, 4 I2C, 5 UART, I2C and SPI controller, 6 HDMI input as a monitor,
-//          7 USB plug),
-//          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, [6] I2C clock stretching,
+//          7 USB plug), or the board's audio chip if [1] is set and the partner is 0,
+//          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, or with the audio chip: stop its
+//          clock, [6] I2C clock stretching, or with the audio chip: drive its sound wires,
 //          [7] I2C memory on the bus
 `default_nettype none
 module tripwire_pynq_core (
@@ -43,11 +44,18 @@ module tripwire_pynq_core (
     output wire        hdmi_hpd,
     inout  wire [1:0]  usb,              // {D+, D-}
     output wire [7:0]  pmoda,
-    output wire [3:0]  led
+    output wire [3:0]  led,
+    inout  wire        codec_sda,        // the board's ADAU1761 audio chip
+    inout  wire        codec_scl,
+    output reg         codec_mclk,
+    output wire [1:0]  codec_addr,
+    inout  wire [2:0]  codec_dac,        // {left/right clock, data, bit clock}, driven only on request
+    input  wire        codec_adc
 );
-    // 6 and 7 use board pins of their own, so Pmod B stays quiet as with a partner inside.
+    // 6 and 7 use board pins of their own, so Pmod B stays quiet as with a partner inside. So does the audio chip.
     wire use_ddc = control[4:2] == 3'd6, use_usb = control[4:2] == 3'd7;
-    wire internal = use_ddc || use_usb || (control[1] && control[4:2] != 3'd0);
+    wire use_codec = control[1] && control[4:2] == 3'd0;
+    wire internal = use_ddc || use_usb || control[1];
     // 5 connects the UART and the I2C bus together, and the SPI controller on ui1-ui3 and uio2. They share no pin.
     // The SPI part works only inside the FPGA.
     wire use_both = control[4:2] == 3'd5;
@@ -128,6 +136,26 @@ module tripwire_pynq_core (
         end
     endgenerate
 
+    // The audio chip. Its I2C wires have pull-ups, and the only level this design can drive on them is 0.
+    wire codec_sda_in, codec_scl_in;
+    wire codec_on = use_codec && !release_pads;
+    IOBUF u_codec_sda (.I(1'b0), .T(!(codec_on && !uio0_level)), .O(codec_sda_in), .IO(codec_sda));
+    IOBUF u_codec_scl (.I(1'b0), .T(!(codec_on && !uio1_level)), .O(codec_scl_in), .IO(codec_scl));
+    assign codec_addr = 2'b11;                                          // I2C address 0x3B
+    reg [1:0] codec_divider = 2'd0;
+    initial codec_mclk = 1'b0;
+    always @(posedge clk50) begin                                       // 50 MHz / 4 = 12.5 MHz
+        codec_divider <= use_codec && !control[5] ? codec_divider + 2'd1 : 2'd0;
+        codec_mclk <= codec_divider[1];
+    end
+    // I2S: uo0 bit clock, uo1 data, uo2 left/right clock. The audio chip can drive two of these itself, so software
+    // must first read back that it does not. Only then does it set control[6].
+    generate
+        for (bit_index = 0; bit_index < 3; bit_index = bit_index + 1) begin : g_dac
+            IOBUF u_dac (.I(uo_out[bit_index]), .T(!(codec_on && control[6])), .O(), .IO(codec_dac[bit_index]));
+        end
+    endgenerate
+
     peer_sync #(4) u_peer_in (
         .clk(clk_peer),
         .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), use_both ? uio2_level : internal ? uio0_level : ar_in[5],
@@ -162,6 +190,7 @@ module tripwire_pynq_core (
             if (use_i2c) {uio1, uio0} = {scl_bus, sda_bus};
             if (use_ddc) {uio1, uio0} = ddc_in;
             if (use_usb) {uio1, uio0} = usb_in;
+            if (use_codec) {uio1, uio0, ui0} = {codec_scl_in, codec_sda_in, codec_adc};
         end
     end
     // ui3 and ui7 have no header pin. ui7 reads 0, and so does ui3 unless the partner above drives it.

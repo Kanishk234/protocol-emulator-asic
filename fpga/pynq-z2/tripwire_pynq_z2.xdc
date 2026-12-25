@@ -56,10 +56,26 @@ set_property PACKAGE_PIN P14 [get_ports {led[1]}] ;# core out of reset
 set_property PACKAGE_PIN N16 [get_ports {led[2]}] ;# IRQ
 set_property PACKAGE_PIN M14 [get_ports {led[3]}] ;# host SPI active
 
+# ADAU1761 audio chip, on the pins of the PYNQ base design. The clock and address pins are outputs only.
+# The three sound wires stay undriven until software asks for them.
+set_property IOSTANDARD LVCMOS33 [get_ports {codec_sda codec_scl codec_mclk codec_addr[*] codec_dac[*] codec_adc}]
+set_property PACKAGE_PIN T9 [get_ports codec_sda]
+set_property PACKAGE_PIN U9 [get_ports codec_scl]
+set_property PACKAGE_PIN U5 [get_ports codec_mclk]
+set_property PACKAGE_PIN M17 [get_ports {codec_addr[0]}]
+set_property PACKAGE_PIN M18 [get_ports {codec_addr[1]}]
+set_property PULLUP TRUE [get_ports {codec_sda codec_scl}]
+set_property PACKAGE_PIN R18 [get_ports {codec_dac[0]}] ;# bit clock         uo0
+set_property PACKAGE_PIN G18 [get_ports {codec_dac[1]}] ;# data to the DACs  uo1
+set_property PACKAGE_PIN T17 [get_ports {codec_dac[2]}] ;# left/right clock  uo2
+set_property PACKAGE_PIN F17 [get_ports codec_adc]      ;# data from the ADCs ui0
+set_property PULLDOWN TRUE [get_ports {codec_dac[*] codec_adc}]
+
 # Header signals are asynchronous to both clocks: inputs enter through 2-FF synchronizers,
 # and outputs have no board-level clock relationship.
-set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] usb[*]}]
+set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] usb[*] codec_sda codec_scl codec_adc}]
 set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd usb[*]}]
+set_false_path -to [get_ports {codec_sda codec_scl codec_mclk codec_addr[*] codec_dac[*]}]
 
 # The core and the partners use unrelated clocks. Every crossing ends at the first flop of a synchronizer,
 # except the control byte, which software changes only while the core is in reset.

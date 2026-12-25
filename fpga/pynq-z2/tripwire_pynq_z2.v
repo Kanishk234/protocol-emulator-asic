@@ -9,6 +9,11 @@ module tripwire_pynq_z2 (
     inout  wire [1:0]  usb,
     output wire [7:0]  pmoda,
     output wire [3:0]  led,
+    inout  wire        codec_sda, codec_scl,
+    output wire        codec_mclk,
+    output wire [1:0]  codec_addr,
+    inout  wire [2:0]  codec_dac,
+    input  wire        codec_adc,
     inout  wire [14:0] DDR_addr,
     inout  wire [2:0]  DDR_ba,
     inout  wire        DDR_cas_n, DDR_ck_n, DDR_ck_p, DDR_cke, DDR_cs_n,
@@ -60,7 +65,9 @@ module tripwire_pynq_z2 (
         .iic_sda(iic_sda), .iic_scl(iic_scl), .ar(ar),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
         .irq(irq), .core_running(core_running), .pmodb(pmodb), .pmoda(pmoda), .led(led),
-        .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb)
+        .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb),
+        .codec_sda(codec_sda), .codec_scl(codec_scl), .codec_mclk(codec_mclk), .codec_addr(codec_addr),
+        .codec_dac(codec_dac), .codec_adc(codec_adc)
     );
 endmodule
 `default_nettype wire

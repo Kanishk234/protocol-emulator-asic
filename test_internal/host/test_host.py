@@ -145,6 +145,16 @@ async def test_step_makes_units_live(dut):
 
 
 @cocotb.test()
+async def test_run_and_step_of_no_lane_keep_units_off(dut):
+    """D-041 B: only a RUN or STEP that names a lane makes the pin units live."""
+    h = await Host.start(dut)
+    for reg in ("run", "step"):
+        await h.write(HM[reg], [0])
+        assert int(dut.live.value) == 0, reg
+    assert await h.read(HM["run"]) == [0]
+
+
+@cocotb.test()
 async def test_write_decode(dut):
     h = await Host.start(dut)
     await h.write(HM["run"], [0b001])                   # lane 0 running

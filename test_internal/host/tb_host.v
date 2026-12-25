@@ -97,7 +97,8 @@ module tb_host #(
         if (mem_en) begin
             if (mem_we) mem[mem_addr] <= mem_wdata;
             rdata <= mem[mem_addr];
-        end
+        end else
+            rdata <= ~tnow;                 // a lane's read in its own turn: the host must not keep it
     assign mem_hrd = mem[mem_haddr];
 
     wire _unused = &{1'b0, hin_seq};

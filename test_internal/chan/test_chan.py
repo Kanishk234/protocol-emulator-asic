@@ -298,6 +298,26 @@ async def test_sel_beyond_the_list(dut):
 
 
 @cocotb.test()
+async def test_every_link_holds_its_sender(dut):
+    """Each legal link on its own: the sender waits until the blocking consumer has taken the token."""
+    h = await Harness.start(dut)
+    for c in range(NC):
+        for sel, p in enumerate(SRC[c]):
+            await h.clock(cfg=(1 << c, 1, 0, sel, ALL_TAGS))
+            r = await h.clock(load={p: 0x1000 | c << 4 | sel})
+            assert r["load"], (CONS[c], PROD[p])
+            for _ in range(3):
+                r = await h.clock(load={p: 0x2FFF})
+                assert not r["load"], (CONS[c], PROD[p], "a token was overwritten")
+            r = await h.clock(take=1 << c)
+            assert r["take"] == [(c, 0x1000 | c << 4 | sel)]
+            r = await h.clock(load={p: 0x3000})
+            assert r["load"], (CONS[c], PROD[p], "not released")
+            await h.clock(take=1 << c)
+        await h.clock(cfg=(1 << c, 0, 0, 0, ALL_TAGS))
+
+
+@cocotb.test()
 async def test_random_against_model(dut):
     """Random loads, takes, configuration writes and clears on every producer and port, compared with
     the model every clock (the harness asserts every output)."""

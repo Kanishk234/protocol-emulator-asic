@@ -336,6 +336,23 @@ async def test_routine_steps(dut):
 
 
 @cocotb.test()
+async def test_routine_sends_twice_on_each_output(dut):
+    """Each OUT gives its reservation back, so the next OUT and a slot can use the same output (R5)."""
+    for port in (0, 1):
+        h = await Lane.start(dut)
+        await h.mem_write(3, [0x40])
+        await h.mem_write(0x40, [ctrl("LDI", rd=0, imm=0x11), ctrl("OUT", port=port, tag=DATA, ra=0),
+                                 ctrl("LDI", rd=0, imm=0x22), ctrl("OUT", port=port, tag=ERR, ra=0),
+                                 ctrl("SYS", fn=SYS["RET"])])
+        h.set_slots([slot(SE=1, SV=0, OP=OP["CALL"], IMM=3, DST=DST["none"], NSE=1, NS=1),
+                     slot(SE=1, SV=1, FM=8, FV=0, OP=OP["MOV"], ASRC=ASRC["r0"], DST=DST[f"O{port}"], NSE=1, NS=2)])
+        await h.ticks(80, run=1)
+        sent = [(h.recs[i + 1]["out_tok"] >> 18 * port) & 0x3FFFF for i, r in enumerate(h.recs[:-1])
+                if (r["out_seq"] ^ h.recs[i + 1]["out_seq"]) >> port & 1]
+        assert sent == [DATA << 16 | 0x11, ERR << 16 | 0x22, DATA << 16 | 0x22], [hex(t) for t in sent]
+
+
+@cocotb.test()
 async def test_urgent_beats_routine(dut):
     """§4.3 / ISA §5.3: a waiting routine step beats a non-urgent ready slot (which loses exactly one clock
     per step) but loses to an urgent one."""

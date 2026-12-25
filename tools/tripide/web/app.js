@@ -745,7 +745,7 @@ try {
     && Object.hasOwn(samples, "together");
   const first = showcase ? "together" : last === "sandbox" || Object.hasOwn(samples, last) ? last : "uart";
   await loadExample(first);
-  if (workspaceLoaded && !last && !readLocal("guide-seen")) guide.showModal();
+  if (workspaceLoaded && !showcase && !last && !readLocal("guide-seen")) guide.showModal();
   if (workspaceLoaded && (showcase || (!readLocal(first) && first === "uart"))) await execute("run");
 } catch (error) {
   reportStatus(error.message, "fail");

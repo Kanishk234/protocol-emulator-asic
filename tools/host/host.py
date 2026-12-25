@@ -56,7 +56,9 @@ def lane_addr(lane, name):
 def load_sequence(image, run=True):
     """Every host write that loads a tripc image, in §14 H1 order, as [(address, [words]), ...]:
     halt, every pin unit's block, owners, every fabric port (unused ones disabled), each used lane's 12
-    slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN for the used lanes."""
+    slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN for the used lanes.
+
+    The sequence starts from a reset chip. To switch programs, pulse rst_n first (BUGS #157)."""
     seq = [(HM["run"], [0])]
     for u in range(UNITS):
         regs = [int(w, 16) for w in image["pin_regs"][f"U{u}"]]
@@ -170,7 +172,19 @@ class Host:
         status, data = self.read(HM["host_status"], 2)
         return (status & 3, data) if status >> 15 & 1 else None
 
+    def started(self):
+        """True once a lane has run since the last reset: RUN bit 15, which only rst_n clears."""
+        return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
+
     def load(self, image, run=True):
+        """Load an image into a chip that has not run since reset.
+
+        A halt freezes a lane where it stands. A routine that was waiting, a token in a channel or a pin
+        unit's cursor would then carry over into the next program, and no register write clears them all.
+        Pulse rst_n before every load after the first (BUGS #157).
+        """
+        if self.started():
+            raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         for addr, words in load_sequence(image, run):
             self.write(addr, words)
 

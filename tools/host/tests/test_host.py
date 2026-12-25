@@ -124,6 +124,24 @@ def test_client_push_pop_and_load():
     h.load(image)
     assert chip.m.run == sum(1 << int(n[1:]) for n in image["lanes"])
 
+
+def test_load_refuses_a_chip_that_has_run():
+    """BUGS #157: only a reset clears a halted routine, so a second load must not go ahead."""
+    writes = []
+
+    def xfer(frame):
+        if frame[0] & 0x80:
+            writes.append(frame)
+            return bytes(len(frame))
+        assert frame[1:3] == HM["run"].to_bytes(2, "big")
+        return bytes([0, 0, 0, 0, 0x80, 0])                    # halted, but live since the last RUN
+
+    image, _ = tripc.compile_file(PROGRAMS[0])
+    with pytest.raises(RuntimeError, match="rst_n"):
+        Host(xfer).load(image)
+    assert not writes
+
+
 def test_pop_reads_status_and_token_in_one_frame():
     seen = []
     replies = iter([bytes.fromhex("00000000800355aa"), bytes.fromhex("000000000003aaaa")])

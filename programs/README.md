@@ -53,7 +53,10 @@ workload's queue/entry invariants or characterize pads.
 | `lin.trw` | LIN 2.x commander with bus monitor: publish/subscribe, both checksums, slot pacing | 4 + 5 (2 lanes) | 4 | Reference LIN responder and sigrok `lin` |
 | `i2s.trw` | I2S controller, 16-bit stereo out and in | 7 | — | Reference I2S receiver/ADC and sigrok `i2s` |
 | `hdlc.trw` | HDLC/SDLC framing: flags, zero insertion, FCS-16, aborts | 6 | 2 | Reference ISO/IEC 13239 codec |
-| `usb_ls.trw` | USB low-speed control endpoint 0 (**feasibility study**) | 6 | 2 | Device and configuration descriptors, SET_ADDRESS, and bad-CRC recovery with a model host |
+| `usb_ls.trw` | USB low-speed control endpoint 0 (**demo, not USB support**) | 6 | 2 | Descriptors, SET_ADDRESS, SET_CONFIGURATION and bad CRCs with a simulated host, on model, RTL and routed netlist; [scope](../docs/reports/LINK_DEMOS.md) |
+| `usb_ls_uart.trw` | The same, with a UART echo in the other lane | 6 + 1 (2 lanes) | 2 | Both at once, 460,800 baud, on model, RTL and routed netlist |
+| `eth10_rx.trw` | 10BASE-T frame receive (**demo, not Ethernet support**) | 5 | 1 | Simulated frames with random phase and jitter, on model, RTL and routed netlist |
+| `eth10_tx.trw` | 10BASE-T frame send at a 40 MHz chip clock (**demo**) | 1 | 1 | Independent Manchester decoder and CRC-32, on model, RTL and routed netlist |
 
 **Build and run:**
 - `cd tools && python -m tripc ../programs/uart.trw -p BAUD=1000000` prints the report (slot/SRAM usage, routine bounds, pre-emption).
@@ -200,5 +203,6 @@ host SPI loading.
 | [uart.trw](uart.trw) | L0: 4 | — | — |
 | [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
 | [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
-| [usb_ls.trw](usb_ls.trw) | L0: 6 | 336 | 135 clocks |
+| [usb_ls.trw](usb_ls.trw) | L0: 6 | 380 | 135 clocks |
+| [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import yaml
 ARCHIVED_QUALIFICATION = 'docs/archive/qualification'
@@ -17,6 +18,30 @@ SRAM_SIGNOFF_CHANGES = {
     'ERROR_ON_KLAYOUT_DRC': True,
     'KLAYOUT_DRC_RUNSET': 'pdk_dir::libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc',
 }
+
+# The author line of info.yaml when the qualified chip was built.
+QUALIFIED_AUTHOR_LINE = b'  author: Kanishk, Krithik'
+
+
+def with_qualified_author(data):
+    """Return info.yaml with its author line as it was in the qualified build.
+
+    Credits may be corrected after the build. The caller compares the result
+    with the recorded hash, so every other byte must still match.
+    """
+    restored, count = re.subn(rb'(?m)^  author: [^\r\n]+$', lambda _: QUALIFIED_AUTHOR_LINE, data)
+    if count != 1:
+        return data
+    try:
+        current, qualified = (yaml.safe_load(text)['project'] for text in (data, restored))
+        author = current.pop('author')
+        qualified.pop('author')
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError):
+        return data
+    # The new line must not change how the rest of the file is read.
+    if not isinstance(author, str) or not author.strip() or current != qualified:
+        return data
+    return restored
 
 
 def manifest_path(root):
@@ -144,7 +169,10 @@ def verify(root):
         path = (root / name).resolve()
         if not path.is_relative_to(root) or not path.is_file():
             raise ValueError('Missing/unsafe physical input: ' + name)
-        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        data = path.read_bytes()
+        if name == 'info.yaml':
+            data = with_qualified_author(data)
+        if hashlib.sha256(data).hexdigest() != expected:
             raise ValueError('Changed qualified physical input: ' + name)
     for name, key in [
         ('tools/tripwire_spec.py', 'python_tables_sha256'),

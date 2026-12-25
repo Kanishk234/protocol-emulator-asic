@@ -1,6 +1,6 @@
 project:
   title: 'TRIPWIRE: programmable protocol emulator'
-  author: Kanishk, Krithik
+  author: Kanishk Sama, Krithik Sama, Aditya Patra, Anish Vivek
   discord: ''
   description: 2 lanes, 4 timed pin units, multicast channels and programmable SRAM
     routines; UART, SPI and I2C demonstrated in simulation

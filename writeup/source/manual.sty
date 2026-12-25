@@ -1,0 +1,52 @@
+\usepackage[letterpaper,textwidth=13.8cm,textheight=21cm,headsep=8mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}\renewcommand{\ttdefault}{txtt}\usepackage[scaled=0.9]{helvet}
+\usepackage{microtype,booktabs,longtable,array,enumitem,fancyhdr,fancyvrb,caption,float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\makeatletter\newcommand{\rows}[1]{\@@input gen/#1.tex }\makeatother % table rows, usable before \bottomrule
+\newcommand{\code}[1]{\texttt{#1}}
+% links between the documents, and to files in the repository
+\newcommand{\chapfile}[1]{\ifcase#1 0-overview\or 1-architecture\or 2-isa\or 3-microarchitecture\or 4-toolchain\or 5-verification\fi.pdf}
+\newcommand{\chap}[1]{\href{\chapfile{#1}}{Chapter~#1}}
+\newcommand{\repo}[1]{\href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/#1}{\nolinkurl{#1}}}
+\urlstyle{tt}
+\newcommand{\newhere}{\par\medskip\noindent{\itshape New to the chip? \chap{0} explains the idea in a few pages, and ends with a list of the words used in all of these
+documents.\par}}
+\captionsetup{font=small,skip=6pt}
+\setlength{\headheight}{14pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\itshape\leftmark}
+\fancyhead[LO]{\itshape\rightmark}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{CHAPTER \thechapter. \MakeUppercase{#1}}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection. \MakeUppercase{#1}}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}
+\newlist{overview}{itemize}{1}
+\setlist[overview]{label=\textbullet,leftmargin=1.6em,itemsep=4pt}
+% ---- instruction pages
+\newcommand{\instr}[2]{\clearpage\phantomsection\label{ins:#1}%
+  \noindent{\LARGE\bfseries #1}\hfill{\large\bfseries #2}\par\vspace{1mm}}
+\newcommand{\inshort}[1]{\par\vspace{1mm}\noindent{\itshape #1}\par}
+\newcommand{\ihead}[1]{\par\vspace{4.5mm}\noindent{\bfseries #1}\par\nopagebreak\vspace{2mm}\noindent\ignorespaces}
+\newcommand{\encname}[1]{\par\noindent{\small\itshape #1}\par\nopagebreak\vspace{0.5mm}\noindent\ignorespaces}
+\newenvironment{formats}{\begin{tabular}{@{\hspace{1.5em}}l@{\hspace{1em}}l}}{\end{tabular}\par}
+\newenvironment{operation}{\begingroup\obeylines\obeyspaces\parindent=1.5em\relax}{\endgroup}
+\newenvironment{exlist}{\begin{list}{}{\leftmargin=1.5em\itemsep=2pt\parsep=0pt\topsep=0pt}}{\end{list}}
+\newcommand{\ex}[3]{\item #1 \hfill{\small\texttt{#3}}\\{\small #2}}
+% ---- figures
+\tikzset{
+  blk/.style={draw,thick,align=center,font=\sffamily\footnotesize,minimum height=7mm},
+  sreg/.style={blk,fill=black!7},
+  mux/.style={draw,thick,trapezium,trapezium angle=65,shape border rotate=180,align=center,font=\sffamily\scriptsize,inner sep=2pt,minimum width=2.5cm},
+  st/.style={draw,thick,rounded corners=8pt,align=center,font=\sffamily\scriptsize,minimum width=27mm,minimum height=10mm},
+  w/.style={-{Latex[length=2mm]},thick}, c/.style={-{Latex[length=1.6mm]},densely dashed},
+  box/.style={blk,minimum width=2.4cm,minimum height=11mm},
+  dev/.style={blk,rounded corners=2pt,dashed},
+  bi/.style={{Latex[length=2mm]}-{Latex[length=2mm]},thick},
+  t/.style={font=\sffamily\scriptsize,align=center}}

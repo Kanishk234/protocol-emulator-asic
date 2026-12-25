@@ -5,6 +5,9 @@ to the host. Load another and the same chip answers I²C reads from
 its own SRAM. We built it for the Jane Street Protocol Emulator ASIC
 Competition using Tiny Tapeout's IHP CMOS5L flow.
 
+**New here? Start with the [write-up](writeup/README.md)**, six short documents on the architecture, ISA,
+microarchitecture, toolchain and verification.
+
 [Download v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
 [Submission overview](docs/SUBMISSION.md) ·
 [Reviewer kit](docs/reviewer-kit/README.md) ·
@@ -81,6 +84,6 @@ replay remain open. [Verification limits](docs/guides/verification.md#limits)
 | [docs/](docs) | Reader guides, datasheet and release evidence |
 
 TRIPWIRE uses the [Tiny Tapeout IHP Verilog template](https://github.com/TinyTapeout/ttihp-verilog-template).
-Kanishk and Krithik developed the project. See [LICENSE](LICENSE),
+Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek developed the project. See [LICENSE](LICENSE),
 [SRAM provenance](macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json)
 and [verification dependencies](test_internal/vendor/) for third-party terms.

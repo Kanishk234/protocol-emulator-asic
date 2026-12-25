@@ -88,7 +88,7 @@ reconciliation. Simulator outcomes, independent oracles, fault controls,
 formal logs and source hashes provide the evidence. Tool assistance
 does not constitute an independent oracle.
 
-No laboratory FPGA or fabricated ASIC results are available. The FPGA
-receipt describes implementation and timing, while digital simulation
+Version 1.1 has since [run on a PYNQ-Z2 board](../../fpga/pynq-z2/RESULTS.md).
+No fabricated ASIC results are available. The Basys 3 receipt describes implementation and timing, while digital simulation
 does not characterize electrical rise times, analog effects or universal
 protocol interoperability.

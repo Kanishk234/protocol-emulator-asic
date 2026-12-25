@@ -6,9 +6,9 @@ output timing, and a channel fabric can deliver one message to multiple
 consumers. A host loads the program and configuration over SPI.
 
 The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz
-internal clock. The v1.0 ASIC build passed hardening, precheck, top-port
+internal clock. The v1.1 ASIC build passed hardening, precheck, top-port
 gate-level tests and the layout viewer. Protocol results come from
-digital simulation. Board and silicon measurements remain open.
+digital simulation. The design also runs on an FPGA board. Silicon measurements remain open.
 
 ## How to test
 

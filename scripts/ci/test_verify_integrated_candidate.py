@@ -45,3 +45,29 @@ def test_changed_reference_config_rejected(tmp_path):
     root=package(tmp_path);row=json.loads((root/manifest_path(root)).read_text())
     reference=root/row['signoff_policy']['reference_config'];reference.write_bytes(reference.read_bytes()+b'\n')
     with pytest.raises(ValueError,match='Changed qualified reference'):verify(root)
+
+
+def edit_info(root,old,new):
+    import re
+    p=root/'info.yaml';text=p.read_text();changed,count=re.subn(old,lambda _:new,text,flags=re.M)
+    assert count==1 and changed!=text;p.write_text(changed)
+
+
+def test_corrected_author_credit_accepted(tmp_path):
+    root=package(tmp_path);edit_info(root,r'^  author: .*$','  author: Somebody Else, Another Person')
+    assert verify(root)['physical_inputs_match']
+
+
+@pytest.mark.parametrize('old,new',[
+    (r'clock_hz: *50000000','clock_hz: 25000000'),
+    (r'^  tiles: .*$','  tiles: "1x1"'),
+    (r'^  title: .*$',"  title: 'Another design'"),
+    (r'^  author: .*$','  author: Kanishk, Krithik\n  extra: 1'),
+    (r'^  author: .*$','  author: |'),
+    (r'^  author: .*$','  author: ""'),
+    (r'^  author: .*$','  author: [Kanishk, Krithik]'),
+    (r'^  author: .*$','  writer: Kanishk, Krithik'),
+])
+def test_other_project_metadata_changes_rejected(tmp_path,old,new):
+    root=package(tmp_path);edit_info(root,old,new)
+    with pytest.raises(ValueError,match='Changed qualified physical input: info.yaml'):verify(root)

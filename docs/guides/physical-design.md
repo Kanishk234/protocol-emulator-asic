@@ -16,7 +16,8 @@ abstract. The qualified flow checks the complete merged layout with KLayout.
 The [physical design reference](../design/PHYSICAL_DESIGN_AND_CI.md) records
 the constraints, power-grid approach and reviewed verification exceptions.
 
-The [v1.0 qualification](../reports/PHASE6_RELEASE_CANDIDATE.md) binds the official
-run, exact commit and published Pages layouts. Use the [release archive](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0)
-for the GDS, OAS and netlist. [Area and timing history](../reports/AREA.md)
+The current design is the [v1.1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0), which has the GDS,
+OAS and netlist. All four jobs of its [official ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) passed.
+The [v1.0 qualification](../reports/PHASE6_RELEASE_CANDIDATE.md) records the
+earlier release. [Area and timing history](../reports/AREA.md)
 shows how earlier candidates got to the frozen design.

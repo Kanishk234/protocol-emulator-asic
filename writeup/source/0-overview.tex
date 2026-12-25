@@ -1,0 +1,119 @@
+\documentclass[10pt,twoside]{book}
+\usepackage{manual}
+\hypersetup{pdftitle={TRIPWIRE, Chapter 0: Overview}}
+\begin{document}
+\setcounter{chapter}{-1}
+\renewcommand{\thefigure}{0.\arabic{figure}}\renewcommand{\thetable}{0.\arabic{table}}
+\chapter{Overview}
+
+TRIPWIRE is a small chip that can speak many wire protocols. Load one program and it is a UART. Load another and it is an I$^2$C device, a microphone interface or a CAN node. The hardware
+stays the same.
+
+It was made for the Jane Street Protocol Emulator ASIC Competition, on Tiny Tapeout's IHP CMOS5L process, by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
+
+This document takes about ten minutes. It gives the idea, the results and the limits, and says where to find the rest. It assumes no knowledge of the chip.
+
+\section{The Idea}
+
+\input{idea}
+
+\section{What Is Different About It}
+
+\begin{overview}
+\item \textbf{Rules that all watch at once.}\quad An ordinary processor asks one question after another: has this happened? Has that? A TRIPWIRE lane holds 12 rules of the form ``when this, do that,'' called \emph{reflexes}, and checks all
+of them on every clock. In the shortest case it answers a change on one pin with a change on another in 7 clocks, or 140 billionths of a second.
+\item \textbf{Slow work does not block fast work.}\quad Checksums, tables and longer sequences run as ordinary step-by-step programs, called \emph{routines}, while the rules keep watching.
+\item \textbf{No protocol blocks.}\quad The pin units can shift bits, make clocks, measure time and wait for each other. They know no protocol. UART, SPI and I$^2$C are all programs.
+\item \textbf{One message, many readers.}\quad When a byte arrives, the host and both lanes can all receive it, and no instruction is spent on copying.
+\end{overview}
+
+\chap{1} explains these ideas and the reasons for them.
+
+\section{What It Can Speak}
+
+\begin{table}[H]\centering
+\caption{The three starting protocols, as tested in simulation of the chip's Verilog}\label{tab:three}
+\small\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8.4cm}@{}}\toprule
+\textbf{Protocol} & \textbf{Role} & \textbf{Speeds and features}\\ \midrule
+UART & sending & 9600, 115,200 and 1,000,000 bits per second\\
+ & receiving & 115,200 and 460,800, with damaged frames reported\\
+SPI & controller & 1, 5 and 8.3 MHz in mode 0. All four modes, with 8- and 16-bit words, at 1 and 2.5 MHz\\
+ & target & about 400 kHz\\
+I$^2$C & controller & 100 kHz, about 400 kHz and 1 MHz, also when the device holds up the clock\\
+ & target & 400 kHz and 1 MHz\\ \bottomrule
+\end{tabular}
+\end{table}
+
+These programs were tested in the same way: MIDI, DMX, LIN, CAN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S audio, HDLC, infrared remotes, WS2812 lamps, DShot motor controllers and servos. The repository has 107 programs altogether.
+
+\subsection*{Protocols it was not designed for}
+
+After the version 1.1 hardware was frozen, two more were added: a digital microphone (PDM) and an industrial position sensor (BiSS-C). Each needed only a new program. Both pass their tests on the final list of gates of the submitted chip. Section 1.10 of \chap{1} walks through the microphone program, which
+fits on half a page.
+
+\section{Two Protocols at Once}
+
+The chip has two lanes, so it can run two programs side by side. Figure~\ref{fig:together} shows the pins during such a run. The UART receives capital letters and answers in small ones. At the same time the I$^2$C controller writes to a device and reads three bytes back.
+
+\begin{figure}[ht]\centering
+\input{gen/together}
+\caption{UART and I$^2$C on one chip, from a run of the chip's software model. S is an I$^2$C start and P a stop. The numbers are the bytes, in base 16}\label{fig:together}
+\end{figure}
+
+Notice that `t' comes out while the I$^2$C half is in the middle of a transfer. Neither half waits for the other. You can
+\href{https://tripwire-ide.netlify.app/?demo=together}{run this in your browser}, change the speeds and look again. The same pair has also run on an FPGA board.
+
+\section{Results}
+
+\begin{table}[H]\centering
+\caption{Version 1.1 at a glance}\label{tab:results}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}\toprule
+\textbf{Question} & \textbf{Result}\\ \midrule
+Can it be made? & Yes. It fits in 8$\times$4 tiles at 50 MHz and passes the full Tiny Tapeout flow and precheck\\
+Does the finished layout work? & UART, SPI and I$^2$C pass on the final list of gates\\
+Does the Verilog work? & 314 tests pass in each of two different simulators\\
+Does it match its specification? & An earlier version was compared with an independent software model for 100 million clocks, with no difference\\
+Would the tests notice a mistake? & On that earlier version we put in 112 mistakes on purpose, one at a time. The tests caught all of them\\
+Does it work in real hardware? & Inside an FPGA, yes. 146 recordings match on every pin and every clock, and a one-hour stress test ran 24,326 rounds without a failure\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\chap{5} explains what each of these means, how it was done and which version it applies to.
+
+\section{What We Have Not Shown}
+
+\begin{overview}
+\item The chip has not been manufactured, so there are no measurements of real silicon.
+\item It has not been connected to real devices. On the FPGA, the devices at the other end were built inside the same FPGA.
+\item We could not finish a simulation of the final gates with their exact delays, because the simulators we had could not read all of the timing file. Timing was checked by calculation instead, which is the usual method, and passes.
+\item 10 Mbit Ethernet is out of reach. For USB there is only a study in the software model.
+\end{overview}
+
+\section{Try It Yourself}
+
+\begin{overview}
+\item \textbf{In a browser, with nothing to install:} open the \href{https://tripwire-ide.netlify.app/?demo=together}{TRIPWIRE IDE}, press Run and look at the pins.
+\item \textbf{See the layout:} the \href{https://kanishk234.github.io/protocol-emulator-asic/}{chip viewer} shows the finished chip in 3D.
+\item \textbf{On your own computer:}\quad \chap{4} shows how to write and run a program, and the last section of \chap{5} lists the commands for the tests.
+\end{overview}
+
+\section{What to Read Next}
+
+\begin{table}[H]\centering
+\caption{The documents}\label{tab:docs}
+\small\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}\toprule
+\textbf{Document} & \textbf{Read it to find out}\\ \midrule
+\href{1-architecture.pdf}{1. Architecture} & how the chip is organized, and why\\
+\href{2-isa.pdf}{2. ISA} & every instruction, setting and register. This is for looking things up\\
+\href{3-microarchitecture.pdf}{3. Microarchitecture} & what the circuits do on each clock, and what the finished layout looks like\\
+\href{4-toolchain.pdf}{4. Toolchain} & how to write a program, and the tools that turn it into a running chip\\
+\href{5-verification.pdf}{5. Verification} & how we know that it works, and what we do not know\\ \bottomrule
+\end{tabular}
+\end{table}
+
+If you have half an hour, read Chapters 1 and 5. To learn to program the chip, read Chapter 4.
+
+\section{Words to Know}
+
+\input{words}
+\end{document}

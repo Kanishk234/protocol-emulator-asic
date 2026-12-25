@@ -1,5 +1,7 @@
 # Project status
 
+The current release is [v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0). It passed the official ASIC flow and [runs on a PYNQ-Z2 board](../fpga/pynq-z2/RESULTS.md). The [write-up](../writeup/README.md) describes it. The paragraph below records the earlier v1.0 release.
+
 The published [v1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.0) points to commit `6e0462ef`. It passed the official ASIC flow, the full-design Basys 3 build, and a clean-clone regression. The published layout matches the release artifacts. The FPGA result is a bitstream build and timing check.
 
 ## Submission work

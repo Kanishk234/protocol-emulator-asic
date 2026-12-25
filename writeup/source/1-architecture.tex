@@ -1,0 +1,309 @@
+\documentclass[10pt,twoside]{book}
+\usepackage{manual}
+\hypersetup{pdftitle={TRIPWIRE, Chapter 1: Architecture}}
+\begin{document}
+\setcounter{chapter}{0}
+\chapter{Architecture}
+
+This chapter explains how TRIPWIRE is organized and, above all, why. It starts from the problem, shows the parts of the chip and how they work together, and then
+puts the design to the test: three common protocols, two protocols at the same time, and one that nobody had planned for.
+
+It stays on the level of ideas. The exact instructions are in \chap{2}, and the circuits are in \chap{3}.
+\newhere
+
+\section{The Problem}\label{sec:problem}
+
+We want one chip that can speak many protocols, including ones that we did not think of when we designed it. So the protocol cannot be built into the hardware. It has to
+be a program.
+
+That is harder than it sounds, because speaking a protocol is really three different jobs.
+
+\begin{overview}
+\item \textbf{Keeping time.}\quad Wires must change at exact moments. A UART at 115,200 bits per second needs a new bit every 434.03 clocks. If each bit is only a little late,
+the error adds up.
+\item \textbf{Reacting.}\quad Something happens on a wire, and an answer is due very soon. An I$^2$C device that recognizes its address has to pull the data wire low before the next clock pulse.
+\item \textbf{Bookkeeping.}\quad Which byte is this? What is the checksum? What comes next? This work is long, but it is not in such a hurry.
+\end{overview}
+
+An ordinary processor does all three with the same tool: one instruction after another. That is where the trouble starts. To react quickly, it has to keep asking whether something has happened, and
+while it is asking it cannot do its bookkeeping. If it uses interrupts instead, it has to drop what it is doing first, and on a small microcontroller that takes a dozen clocks or more. And if it times the wires by counting instructions, any extra work disturbs the
+timing.
+
+TRIPWIRE gives each job to a part that is good at it.
+
+\begin{table}[H]\centering
+\caption{Three jobs, three kinds of hardware}\label{tab:jobs3}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Job} & \textbf{Who does it} & \textbf{How}\\ \midrule
+Keeping time & pin units & exact timers next to the pins\\
+Reacting & reflexes & rules that all watch at the same time\\
+Bookkeeping & routines & ordinary step-by-step programs in memory\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Parts}\label{sec:parts}
+
+Figure~\ref{fig:parts} shows how the parts are connected.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.9cm,y=1cm]
+\node[blk,minimum width=2.2cm,minimum height=4.6cm] (pu) at (0,0) {Pin units\\[1mm]\scriptsize U0 to U3\\[2mm]\scriptsize keep time};
+\node[blk,fill=black!7,minimum width=1.9cm,minimum height=4.6cm] (fab) at (3.6,0) {Channels\\[2mm]\scriptsize carry\\\scriptsize tokens};
+\node[blk,minimum width=3cm,minimum height=1.9cm] (l0) at (7.6,1.35) {Lane L0\\[1mm]\scriptsize 12 reflexes: react\\\scriptsize routines: keep the books};
+\node[blk,minimum width=3cm,minimum height=1.9cm] (l1) at (7.6,-1.35) {Lane L1\\[1mm]\scriptsize the same again};
+\node[blk,minimum width=1.7cm,minimum height=4.6cm] (mem) at (11.1,0) {SRAM\\[2mm]\scriptsize routines\\\scriptsize and data};
+\node[blk,minimum width=3.2cm,minimum height=10mm] (host) at (3.6,-3.9) {Host interface};
+\foreach \y in {1.5,0.5,-0.5,-1.5} \draw[bi] (-2.4,\y) -- (pu.west |- 0,\y);
+\node[t] at (-1.75,2.0) {wires};
+\draw[bi] (pu) -- (fab);
+\draw[bi] (l0.west -| fab.east) -- (l0.west); \draw[bi] (l1.west -| fab.east) -- (l1.west);
+\draw[bi] (l0.east) -- (l0.east -| mem.west); \draw[bi] (l1.east) -- (l1.east -| mem.west);
+\draw[bi] (host.north) -- (fab.south);
+\draw[bi] (host.east) -| (mem.south);
+\draw[bi] (-2.4,-3.9) -- node[t,above]{to a computer} (host.west);
+\end{tikzpicture}
+\caption{The parts of TRIPWIRE. Everything that passes through the channels is a token}\label{fig:parts}
+\end{figure}
+
+\begin{overview}
+\item \textbf{Four pin units} sit next to the wires. They know about bits and timing, and nothing about protocols.
+\item \textbf{Two lanes} are small processors. They know about the protocol, and never touch a wire.
+\item \textbf{Channels} carry messages, called \emph{tokens}, between all the parts.
+\item \textbf{One memory} of 512 words holds the routines and their data.
+\item \textbf{The host interface} lets a computer load a program, start it, and exchange tokens with it.
+\end{overview}
+
+The most important line in the picture is the one between pin units and lanes. A pin unit says ``a byte has arrived'' or ``this wire just fell.'' A lane says ``send these ten bits.'' Neither has to do the other's work. So a lane can be busy for
+a while without making a wire late, and a pin unit never needs to understand what it is sending.
+
+There is no UART block, SPI block or I$^2$C block anywhere on the chip. All three are programs.
+
+\section{Pin Units: Keeping Time}
+
+A pin unit is set up by the host before the program starts, and then takes orders from a lane. A typical order is a single token: here are ten bits, send them. The unit then puts them on the wire one by one, each at its proper moment.
+
+\subsection*{No drift}
+
+When does the next bit begin? The unit does not measure from the moment the order arrives, because orders can come a little early or late. It measures from its own last action. The bit time can also have a
+fraction: 434.03 clocks, not 434. Each edge falls on a whole clock, but the fraction is carried along, so over a long message the edges stay where they should be. If an order comes
+too late to be on time, the unit says so by setting a flag. It does not hide it.
+
+\subsection*{Building blocks, not protocols}
+
+When a new protocol needed something the pin units could not do, we asked a question first: what is the general need behind it? Table~\ref{tab:blocks} shows what came out. Each ability serves several protocols, and that is what lets the chip run protocols it was not designed for.
+
+\begin{table}[H]\centering
+\caption{What pin units can do, and who uses it}\label{tab:blocks}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}\toprule
+\textbf{Ability} & \textbf{Used by, for example}\\ \midrule
+Send or receive bits at a steady rate & UART, MIDI, DMX, LIN\\
+Send or receive bits in step with a clock wire & SPI, I$^2$C, JTAG, SWD, PS/2, I$^2$S\\
+Make a clock, and pause if somebody holds the wire & SPI, I$^2$C, JTAG, SWD\\
+Report when a wire changes, with the time & I$^2$C start and stop, infrared, sensors\\
+Wait for another wire before acting & I$^2$C, SWD\\
+Drive a wire only low, or let go of it & I$^2$C, 1-Wire, PS/2\\ \midrule
+\multicolumn{2}{@{}l}{\textit{Only in U0, which is larger than the others}}\\
+Send each bit as a short or long pulse & WS2812 lamps, DShot motor controllers, 1-Wire\\
+Make a carrier & infrared remotes\\
+Follow the sender's timing, handle stuffed bits and checksums & CAN, HDLC\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reflexes: Reacting}
+
+A \emph{reflex} is a rule: when this is true, do that one thing. A lane holds 12 of them. Figure~\ref{fig:loop} shows the difference from an ordinary program.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+% left: polling loop
+\node[t] at (0,3.6) {\normalsize An ordinary processor};
+\foreach \y/\n in {2.6/A,1.3/B,0/C} {
+  \node[blk,minimum width=2.5cm] (q\n) at (-0.6,\y) {Has \n\ happened?};
+  \node[blk,minimum width=1.3cm] (d\n) at (2.3,\y) {do \n};
+  \draw[w] (q\n) -- node[t,above]{yes} (d\n);}
+\draw[w] (qA) -- node[t,right]{no} (qB); \draw[w] (qB) -- node[t,right]{no} (qC);
+\draw[w] (qC.south) -- ++(0,-0.45) -| (-2.45,2.6) -- (qA.west);
+\node[t] at (0,-1.35) {asks one question at a time};
+% right: reflexes
+\node[t] at (7.6,3.6) {\normalsize A TRIPWIRE lane};
+\foreach \y/\n in {2.6/A,1.3/B,0/C} \node[blk,minimum width=2.1cm] (r\n) at (5.6,\y) {when \n, do \n};
+\node[blk,fill=black!7,minimum width=1.5cm,minimum height=3.3cm] (pick) at (8.3,1.3) {choose\\one that\\is ready};
+\foreach \n in {A,B,C} \draw[w] (r\n.east) -- (r\n.east -| pick.west);
+\node[blk,minimum width=1.2cm] (do) at (10.4,1.3) {do it};
+\draw[w] (pick) -- (do);
+\node[t] at (7.6,-1.35) {every rule watches, on every clock};
+\draw[densely dotted] (3.75,-1.5) -- (3.75,3.8);
+\end{tikzpicture}
+\caption{Asking in turn, and watching all at once}\label{fig:loop}
+\end{figure}
+
+Each of the 12 rules has its own small circuit that checks its condition on every clock. Nothing is fetched from memory and nobody has to ask. If several rules are ready, the one written first wins.
+
+\begin{overview}
+\item \textbf{Fast.}\quad In the shortest case a change on an input pin causes a change on an output pin 7 clocks later, which is 140 ns. Two of those clocks are needed just to receive an outside signal safely.
+Section 3.9 of \chap{3} shows all seven.
+\item \textbf{Safe by default.}\quad A rule that needs a token is not ready until the token is there. A rule that sends one is not ready until there is room. The programmer does not write these checks, and so cannot forget them.
+\item \textbf{Natural.}\quad ``When a byte arrives and we are waiting for an address, compare it'' is how a protocol's own documents are written.
+\end{overview}
+
+The 7 clocks hold when nothing else is competing: the rule is the most urgent one ready, and the output is free. It is a property of the hardware path, not a promise about every program.
+
+\section{Routines: Keeping the Books}
+
+Twelve rules are not many, and some work is just a list of steps. Such work goes into a \emph{routine}, an ordinary little program in the SRAM. A reflex starts it. Routines compute checksums, look things up in tables and
+arrange longer sequences on the wires.
+
+The reflexes keep watching while a routine runs. A rule can be marked \emph{urgent}, and then it goes ahead of the routine's next step. So a long calculation does not make the chip deaf.
+
+The two kinds of program pay for different things. Reflexes are fast, but each one costs hardware. Routines run slower, at most one step every 4 clocks, but they only cost memory. A program uses each where it is worth it.
+
+\section{Channels: Passing Messages}
+
+A token is a 16-bit number with a tag that says what kind of number it is: data, a command, an event or an error. Because of the tag, a damaged byte can travel along the same path as a good one and never be mistaken for it.
+
+Channels work like a subscription. The sender does not choose who receives. Each receiver chooses whom to listen to, and several can listen to the same sender. Figure~\ref{fig:cast} is one of our programs, a UART that echoes what it receives while the host keeps a record.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,minimum width=2.1cm] (u1) at (0.6,0) {U1\\\scriptsize receives bits};
+\node[box,minimum width=2.1cm] (l0) at (3.5,0) {Lane L0\\\scriptsize checks frames};
+\node[box,minimum width=2.1cm] (h) at (7.6,1.1) {Host\\\scriptsize keeps a record};
+\node[box,minimum width=2.1cm] (l1) at (7.6,-1.1) {Lane L1\\\scriptsize picks good bytes};
+\node[box,minimum width=2.1cm] (u0) at (10.7,-1.1) {U0\\\scriptsize sends bits};
+\draw[w] (-1.1,0) -- (u1); \draw[w] (u1) -- (l0);
+\draw[thick] (l0.east) -- (5.5,0); \fill (5.5,0) circle (1.6pt);
+\draw[w] (5.5,0) |- (h.west); \draw[w] (5.5,0) |- (l1.west);
+\draw[w] (l1) -- (u0); \draw[w] (u0.east) -- ++(0.6,0);
+\node[t] at (5.2,-1.7) {one token,\\two receivers};
+\end{tikzpicture}
+\caption{One sender, two receivers (\repo{programs/uart_bridge_capture.trw})}\label{fig:cast}
+\end{figure}
+
+Lane L0 sends each token once. It does not copy anything, and it does not know how many are listening.
+
+A receiver can listen in one of two ways. A \emph{blocking} receiver must take each token before the sender may send the next, so nothing between them is lost. A \emph{tap} only looks on. If it is too slow it misses tokens, and the chip counts how many, but it never holds
+anybody up.
+
+\section{Sharing Without Surprises}
+
+Several things on the chip are shared. We chose simple, fixed rules for sharing, even where a clever rule would be faster on average, because a fixed rule is easier to predict and to check.
+
+\begin{overview}
+\item \textbf{The memory} is shared by turns. Each lane gets one clock in every four, and so does the host. An unused turn is wasted, but nobody ever waits for somebody else.
+\item \textbf{Each output pin} has exactly one owner, set before the program starts. Two units can never fight over a pin.
+\item \textbf{Everything runs from one clock,} at 50 MHz. The host's own clock is treated as an ordinary input signal.
+\end{overview}
+
+The lanes can still affect each other, in two ways that the programmer chooses: by sending each other tokens, and by writing to the same place in memory.
+
+\section{Three Protocols, One Chip}
+
+Table~\ref{tab:usage} shows what some of our programs use. It is counted from the compiled programs.
+
+\begin{table}[H]\centering
+\caption{What programs use, out of 2 lanes, 12 reflexes per lane and 4 pin units}\label{tab:usage}
+\small\begin{tabular}{@{}lcccc@{}}\toprule
+\textbf{Program} & \textbf{Lanes} & \textbf{Reflexes} & \textbf{Pin units} & \textbf{Routines}\\ \midrule
+\rows{usage}\bottomrule
+\end{tabular}
+\end{table}
+
+The three protocols that the competition starts with lean on different parts of the chip.
+
+\begin{overview}
+\item \textbf{UART} is about timing. The pin units do nearly everything, and the lane only adds and checks the start and stop bits.
+\item \textbf{SPI} is about several wires in step: a clock, data in each direction, and a wire that selects the device. A controller uses all four pin units, one per wire.
+\item \textbf{I$^2$C} is about conversation. Both sides share a data wire, answer each other after every byte, and may even hold up the clock. So it needs few wires but many rules.
+\end{overview}
+
+The chip can play either side of SPI and I$^2$C: the controller that asks, or the target that answers.
+
+\section{Two Protocols at Once}
+
+Since there are two lanes, two protocols can run at the same time. Figure~\ref{fig:two} shows how the chip is divided when lane L0 is an I$^2$C controller and lane L1 is a UART that changes the case of each letter.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \y/\l/\s/\a/\an/\b/\bn/\d in {1.6/L0/{11 reflexes, 2 routines}/U0/data wire/U1/clock wire/{I$^2$C\\device},-1.6/L1/{3 reflexes}/U3/receives/U2/sends/{UART\\partner}} {
+  \node[box,minimum width=3.0cm,minimum height=1.9cm] (l) at (4.0,\y) {Lane \l\\\scriptsize \s};
+  \node[blk,minimum width=2.2cm] (a) at (8.0,\y+0.55) {\a\ \scriptsize \an};
+  \node[blk,minimum width=2.2cm] (b) at (8.0,\y-0.55) {\b\ \scriptsize \bn};
+  \node[dev,minimum width=1.7cm,minimum height=1.9cm] (d) at (11.6,\y) {\d};
+  \ifdim\y pt>0pt
+    \draw[bi] (l.east |- a) -- (a); \draw[w] (l.east |- b) -- (b); \draw[bi] (a) -- (a -| d.west); \draw[bi] (b) -- (b -| d.west);
+    \node[box,minimum width=1.7cm] (h) at (0,\y) {Host}; \draw[bi] (h) -- (l);
+  \else
+    \draw[w] (a) -- (l.east |- a); \draw[w] (l.east |- b) -- (b); \draw[w] (a -| d.west) -- (a); \draw[w] (b) -- (b -| d.west);
+  \fi}
+\draw[densely dotted,thick] (2.1,-2.95) rectangle (9.5,3.3);
+\node[t,anchor=north west] at (2.15,3.27) {TRIPWIRE};
+\draw[densely dotted] (2.1,0) -- (9.5,0);
+\end{tikzpicture}
+\caption{UART and I$^2$C at the same time. The two halves share only the clock and the host interface}\label{fig:two}
+\end{figure}
+
+Neither program knows about the other. The I$^2$C half is the same file that runs by itself. \chap{0} shows the four wires during such a run, and you can
+\href{https://tripwire-ide.netlify.app/?demo=together}{try it in a browser}: slow down the I$^2$C clock, and the UART carries on as before.
+
+\section{A Protocol Nobody Planned For}\label{sec:pdm}
+
+The real test of a programmable chip is a protocol that did not shape its design. After the hardware of version 1.1 was frozen, we picked two that had been on our wish list and had no program yet: a digital microphone (PDM) and an industrial position
+sensor (BiSS-C).
+
+Figure~\ref{fig:pdm} is the whole program for the microphone. The microphone has a clock input and a data output. Each clock pulse gives one bit of sound.
+
+\begin{figure}[ht]
+\input{gen/pdm.lst}
+\caption{The microphone program (\repo{programs/pdm_mic_capture.trw})}\label{fig:pdm}
+\end{figure}
+
+\begin{overview}
+\item \textbf{Pin units, lines 8 and 9.}\quad U0 makes a clock. U1 samples the data on each rising edge of that clock and collects 16 bits at a time. Both abilities were already there for SPI.
+\item \textbf{Reflexes, lines 19 to 24.}\quad When the host asks, the first rule orders 64 clock pulses. The next four put the words that come back into the four registers. The last starts the routine.
+\item \textbf{Routine, lines 26 to 31.}\quad It hands the four words to the host. The microphone is finished by then, so the host can take its time.
+\end{overview}
+
+The position sensor needs a little more: its answer carries a checksum, which a routine computes. Both programs were tested on the frozen Verilog and on the final list of gates of the submitted chip, with simulated devices at the other end. No hardware was changed.
+The details are in \repo{docs/reports/FROZEN_RTL_CHALLENGE.md}.
+
+This was our own test, not an independent one: we picked the two protocols ourselves. The repository holds 107 programs altogether, all written for this one chip. \chap{5} says how far they were tested.
+
+\section{Choosing the Sizes}
+
+Why 12 reflexes, 4 registers and 4 pin units? Before writing any Verilog we built a software model of the chip and wrote 20 protocol programs for it. Then we counted what they needed.
+
+\begin{table}[H]\centering
+\caption{How the sizes were chosen}\label{tab:sizes}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{10.4cm}@{}}\toprule
+\textbf{Choice} & \textbf{What the 20 programs showed}\\ \midrule
+12 reflexes & All fit. Six lanes used exactly 12, so fewer would have lost protocols\\
+4 registers & Only the CAN program used all four. More state goes into the memory\\
+4 constants & Without them, five lanes would have run out of registers\\
+Tests built into the rules & Without the test of a token's top or bottom bit, five lanes would no longer have fitted\\
+1 routine step every 4 clocks & Enough, as long as the most urgent work is left to pin units and reflexes\\
+4 pin units & No program needed more. With three, I$^2$S and JTAG would be lost, for example\\
+2 lanes & One lane would be too few for CAN, LIN and infrared\\ \bottomrule
+\end{tabular}
+\end{table}
+
+We first planned three lanes and six pin units. That did not fit the area. Going down to two and four kept every protocol, and gave up some room for running several at once. Later we also made three of the four pin units simpler, because no program used the special abilities of more
+than one.
+
+\section{What It Cannot Do}
+
+\begin{overview}
+\item \textbf{Very fast protocols.}\quad 10 Mbit Ethernet would need a change on the wire every 2.5 clocks. That is out of reach at 50 MHz.
+\item \textbf{USB.}\quad A study program answers a simulated low-speed host in our software model. We have not tested it on the Verilog, and we do not claim USB support.
+\item \textbf{Many protocols at once.}\quad Two is the limit, and a program such as CAN needs both lanes for itself.
+\item \textbf{Long recordings.}\quad There are 512 words of memory. The host can fetch about 89,000 tokens per second, so a UART that receives nonstop above about 460,000 bits per second needs a program that stores bytes first.
+\item \textbf{Electrical work.}\quad The pins are digital. A real CAN bus needs a transceiver chip, and I$^2$C needs its usual pull-up resistors.
+\item \textbf{Remembering.}\quad The program is lost when the power goes off, and the host has to load it again.
+\end{overview}
+
+\section{Where the Ideas Come From}
+
+Rules that fire when their conditions are met, instead of a program counter, are known as \emph{triggered instructions}. They were proposed for large grids of processors by Parashar and others (ISCA, 2013). Timers next to the pins exist in other chips too, such as the XMOS processors and
+the FlexPRET research processor.
+
+What we added is the combination, for this purpose: triggered rules for reacting, ordinary routines beside them for everything else, pin units with general abilities instead of protocol blocks, and channels that let one message reach several places at no cost.
+\end{document}

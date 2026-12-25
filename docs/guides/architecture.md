@@ -100,13 +100,14 @@ components required by each bus, such as I2C pull-ups or suitable transceivers.
 
 ## What has actually been checked?
 
-The [v1.0 release](../reports/PHASE6_RELEASE_CANDIDATE.md) passed the official
+The [v1.1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) passed the official
 GDS flow, precheck and gate-level tests. The [protocol matrix](protocols.md)
 identifies which scenarios were exercised on the release and in earlier
 extended replays.
 
-These results are simulations and physical-design checks. We have no measured
-TRIPWIRE silicon or board results. Internal 20 ns clocks are not a claim about
+Version 1.1 also [runs on a PYNQ-Z2 FPGA board](../../fpga/pynq-z2/RESULTS.md)
+with test devices inside the same FPGA. We have no measured TRIPWIRE silicon
+and no tests with external devices. Internal 20 ns clocks are not a claim about
 external pad delays or universal protocol compatibility.
 
 ## Read next

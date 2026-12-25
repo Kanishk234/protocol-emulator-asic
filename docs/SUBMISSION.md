@@ -8,10 +8,13 @@ unit and the host. Loading a new program changes the protocol without
 changing the hardware.
 
 [Released source and downloads](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
+[Write-up](../writeup/README.md) ·
 [Reviewer kit](reviewer-kit/README.md) ·
 [Browser IDE](https://tripwire-ide.netlify.app/) ·
 [Chip layout](https://kanishk234.github.io/protocol-emulator-asic/) ·
 [Datasheet](info.md)
+
+TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
 ## See two protocols run together
 

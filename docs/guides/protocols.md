@@ -11,7 +11,7 @@ result. [Firmware catalog](../../programs/README.md)
 | SPI | Controller and target transfers. The later firmware matrix adds controller modes 0–3 and 8- and 16-bit words. | [Firmware matrix](../reports/PHASE4_FIRMWARE_MATRIX.md), [SPI flash target](../reports/PHASE3_SPI_MEMORY.md) |
 | I²C | Controller transactions and target operation. SRAM-backed target cases cover read/write, repeated START and selected recovery scenarios. | [Memory target](../reports/PHASE3_I2C_MEMORY.md), [guarded target](../reports/PHASE3_I2C_GUARD.md), [program proofs](../reports/phase4_l5b_combined_ci_1412f52b.json) |
 
-The [v1.0 ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50987834801)
+The [v1.1.0 ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189)
 passed the three official top-port gate-level tests. The extended
 22-case and 28-case replays below ran on the earlier netlist identified
 by [GDS 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170).

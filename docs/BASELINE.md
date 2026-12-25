@@ -1,7 +1,9 @@
 # Physical baseline and integration status
 
-The published ASIC baseline is [v1.0 qualification](reports/PHASE6_RELEASE_CANDIDATE.md)
-at `6e0462ef`. The [physical design guide](guides/physical-design.md) links to
+The published ASIC baseline is the [v1.1.0 release](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
+at `a0466138`. All four jobs of its [official ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) passed.
+The earlier [v1.0 qualification](reports/PHASE6_RELEASE_CANDIDATE.md)
+is at `6e0462ef`. The [physical design guide](guides/physical-design.md) links to
 the release artifacts and implementation settings.
 
 ## Earlier integration baseline

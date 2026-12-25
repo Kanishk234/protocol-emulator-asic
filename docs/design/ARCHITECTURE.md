@@ -218,6 +218,8 @@ Moved to **`ISA.md`** §5. Routines use 16-bit words in SRAM with the same opera
 
 ## 7. Pin units (U0–U5)
 
+The chip as built has four pin units: U0 is full, and U1–U3 are lean. The text below describes the original six-unit plan where it names U4 or U5, or calls U1 full. The generated tables show the chip as built.
+
 U0 and U1 are **full** units. U2–U5 are **lean**: they have every core mode (LEVEL, SHIFT, CLKGEN, SHIFT_RX, LINKED_RX), the cursor, the event generator and pins A, B, C, S and N, but not PULSE, the carrier or BITSYNC (D-040). The generated table in §7.2 marks which units have each field. tripc rejects a configuration that uses a feature its unit lacks.
 
 ### 7.1 Attachment

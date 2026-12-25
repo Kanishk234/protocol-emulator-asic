@@ -1,0 +1,397 @@
+\documentclass[10pt,twoside]{book}
+\usepackage{manual}
+\hypersetup{pdftitle={TRIPWIRE, Chapter 4: Toolchain}}
+\begin{document}
+\setcounter{chapter}{3}
+\chapter{Toolchain}
+
+A programmable chip is only as useful as the tools for programming it. This chapter follows a program all the way: written as text, translated into numbers, tried out in a simulator, and loaded into the chip.
+
+The first half teaches the TRIPWIRE assembly language from the beginning. The second half shows the tools at work. By the end you should be able to read a program, change it, and run it.
+\newhere
+
+\section{From Text to a Running Chip}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box] (src) at (0,0) {Program\\\scriptsize \code{uart.trw}};
+\node[box,fill=black!7] (tc) at (3.4,0) {Compiler\\\scriptsize \code{tripc}};
+\node[box] (img) at (6.8,0) {Image\\\scriptsize \code{uart.json}};
+\node[box,minimum width=2.9cm] (rep) at (3.4,-2.1) {Report\\\scriptsize for the programmer};
+\node[box,fill=black!7,minimum width=3.1cm] (sim) at (10.9,1.1) {Software model\\\scriptsize \code{tripsim}, browser IDE};
+\node[box,fill=black!7,minimum width=3.1cm] (host) at (10.9,-1.1) {Host library\\\scriptsize \code{tools/host}};
+\node[box,minimum width=3.1cm] (chip) at (10.9,-3.1) {Chip or FPGA};
+\draw[w] (src) -- (tc); \draw[w] (tc) -- (img); \draw[w] (tc) -- (rep);
+\draw[thick] (img.east) -- (8.6,0); \draw[w] (8.6,0) |- (sim.west); \draw[w] (8.6,0) |- (host.west);
+\draw[w] (host) -- node[t,right]{SPI} (chip);
+\end{tikzpicture}
+\caption{The path of a program. Shaded boxes are tools}\label{fig:flow}
+\end{figure}
+
+\begin{table}[ht]\centering
+\caption{The tools. All are in the \code{tools} directory and are written in Python}\label{tab:tools}
+\small\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8.0cm}@{}}\toprule
+\textbf{Tool} & \textbf{Name} & \textbf{What it does}\\ \midrule
+Compiler & \code{tripc} & Checks a program and translates it into the numbers the chip needs\\
+Software model & \code{tripsim} & Behaves like the chip, clock by clock\\
+Browser IDE & \code{tripide} & An editor with the compiler and the model built in. Shows the pins\\
+Host library & \code{host} & Loads the image into a chip and exchanges tokens with it\\
+Test devices & \code{protomodels} & Simulated devices for the other end of a protocol\\ \bottomrule
+\end{tabular}
+\end{table}
+
+A program is loaded as a few hundred binary numbers: slots, routine words, connections and pin settings. Nobody wants to write those by hand. The TRIPWIRE assembly language lets us write it with names we can
+remember. Files in this language end in \code{.trw}.
+
+\section{A First Program}
+
+\subsection*{The job}
+
+A UART sends a byte over a single wire, one bit after another. Figure~\ref{fig:frame} shows the byte 0x55. When nothing is being sent, the wire is high. The
+sender first pulls it low for the length of one bit. This \emph{start bit} says: a byte is coming. Then come the eight bits of the byte, lowest first, and finally a high
+\emph{stop bit}. These ten bits together are called a \emph{frame}. There is no clock wire. Both sides simply agree on the length of a bit. At 115,200 bits per second it is 8.7 millionths of a second,
+or about 434 of the chip's clocks.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.95cm,y=0.8cm]
+\draw[very thick] (-1.2,1) -- (0,1) -- (0,0) \foreach \b [count=\i] in {1,0,1,0,1,0,1,0,1} { -- (\i,{1-\b}) -- (\i,\b) -- (\i+1,\b) -- (\i+1,\b)} -- (11.2,1);
+\foreach \x in {0,...,10} \draw[densely dotted,gray] (\x,-0.35) -- (\x,1.35);
+\foreach \t [count=\i from 0] in {start,1,0,1,0,1,0,1,0,stop} \node[t] at (\i+0.5,-0.65) {\t};
+\node[t] at (-0.7,-0.65) {idle}; \node[t] at (10.7,-0.65) {idle};
+\draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (1,1.6) -- node[t,above]{the byte 0x55, lowest bit first} (9,1.6);
+\end{tikzpicture}
+\caption{One UART frame on the wire}\label{fig:frame}
+\end{figure}
+
+\subsection*{The program}
+
+Figure~\ref{fig:uart} is a complete UART program. A byte from the host is sent on one pin. A byte received on another pin is passed to the host. If a received frame is
+damaged, the whole frame is passed on and marked as an error. The numbers on the left are not part of the program. They let us refer
+to the lines.
+
+\begin{figure}[H]
+\input{gen/uart.lst}
+\caption{A UART in the TRIPWIRE assembly language (\code{programs/uart.trw})}\label{fig:uart}
+\end{figure}
+
+Do not worry if it looks like a lot. Table~\ref{tab:lines} says what each line does.
+
+\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{11.6cm}@{}}
+\caption{The UART program, line by line}\label{tab:lines}\\ \toprule
+\textbf{Line} & \textbf{What it does}\\ \midrule\endfirsthead
+\toprule\textbf{Line} & \textbf{What it does}\\ \midrule\endhead \bottomrule\endfoot
+\multicolumn{2}{@{}l}{\textit{Setting up}}\\*
+1--3 & Comments, for people. The assembler skips everything after a \code{\#}.\\
+4 & The program's name.\\
+5--6 & The speed, and from it the length of one bit in clocks.\\
+8 & Pin unit U0 will send: 10 bits at a time, on pad uo0, with the wire high when idle.\\
+9 & Pin unit U1 will receive: 10 bits at a time, on pad ui0.\\
+10 & U0 is allowed to drive pad uo0.\\ \midrule
+\multicolumn{2}{@{}l}{\textit{Connecting the parts. Read the arrow as ``listens to''}}\\*
+11 & Input I0 listens to the host: bytes to send.\\
+12 & Input I1 listens to U1: frames received.\\
+13 & U0 listens to output O0: frames to send.\\
+14 & The host listens to output O1: bytes received.\\ \midrule
+\multicolumn{2}{@{}l}{\textit{The lane's program}}\\*
+17--19 & Three numbers to have ready. In binary, 0x201 is 10\,0000\,0001: it marks the start and stop bits. 0x200 is a stop bit alone.\\
+20 & Two states: RX, waiting for a frame, and CHK, a frame has been checked.\\
+22 & \textbf{Send.} When a byte comes from the host, wrap it in a start and a stop bit and hand it to U0.\\
+24 & \textbf{Check.} When a frame has come in, look at its start and stop bits. Save the answer in f0.\\
+25 & \textbf{Good frame.} Cut out the eight bits in the middle and give them to the host.\\
+26 & \textbf{Bad frame.} Give the host the whole frame, with the tag ERR.\\
+\end{longtable}
+
+Lines 22 to 26 are four reflexes. They are not run in order. The lane watches all four at the same time, and each one runs
+when its own condition is true. That is why the program can send and receive at once, although it says nothing about doing two things.
+
+\subsection*{Following one byte}
+
+The host sends 0x55.
+\begin{enumerate}[itemsep=1pt]
+\item It arrives at I0 as a DATA token. Now the condition on line 22, \code{I0 is DATA}, is true.
+\item SHOR shifts the byte left by one place. That leaves a 0 on the right: the start bit. It then puts in the 1 from r1 on the left: the stop bit.
+\code{f=0x11} says exactly this: shift by 1, and use r1.
+\item The result, 0x2AA, goes to O0. In binary it is 10\,1010\,1010. Read it from right to left and compare it with Figure~\ref{fig:frame}.
+\item \code{deq} removes the byte from I0, so there is room for the next one.
+\item U0 has been listening to O0. It puts the ten bits on the wire, each for the right length of time.
+\end{enumerate}
+The lane used one action for the whole byte. It never dealt with a single bit.
+
+\section{Statements}
+
+Each statement takes one line. A \code{\#} begins a comment, which runs to the end of the line. Spaces between the parts of a line do not
+matter. The lines that belong to a lane, a routine or a table come below its heading and are indented. Capital and small letters are different.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\caption{Statements}\label{tab:st}\\ \toprule
+\textbf{Statement} & \textbf{Meaning}\\ \midrule\endfirsthead
+\toprule\textbf{Statement} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
+\code{program NAME} & The program's name.\\
+\code{param NAME = value} & A number that can be changed when the program is assembled, such as a baud rate.\\
+\code{const NAME = value} & A number computed from others.\\
+\code{pin U0: name=value ...} & The settings of a pin unit. The names are those in Table 2.11 of \chap{2}. Pads are written ui0, uo0, uio0.\\
+\code{own uo0 U0} & Pad uo0 is driven by unit U0.\\
+\code{connect C <- P} & Consumer C listens to producer P. Add \code{tap} if P must not wait for it. Add
+\code{accept=DATA|ERR} to receive only those tags.\\
+\code{lane L0:} & The lines below are the program of lane L0.\\
+\code{routine NAME:} & The lines below are a routine.\\
+\code{table NAME:} & The lines below are constants, separated by commas, to be put in the SRAM. NAME stands for the address of the
+first.\\
+\end{longtable}
+
+A value can be a decimal or hexadecimal number, a name, or a calculation with them. The period on line 6 is not a whole number of
+clocks: 50,000,000 divided by 115,200 is about 434.03. The pin unit keeps eight bits after the binary point, so the error
+does not add up over a frame.
+
+\subsection*{Inside a lane}
+
+\code{K0 = value} gives a constant its value. \code{r1 = value} gives a register its value at the start. \code{states RX CHK} names the
+states. The first name is state 0, where the lane begins, the second is state 1, and so on, up to 16.
+
+\section{Reflexes}
+
+A reflex is a sentence. It has the form
+
+\begin{center}\code{slot: when} \textit{conditions} \code{do} \textit{action} \code{then} \textit{state}\end{center}
+
+\noindent Line 24 of Figure~\ref{fig:uart} can be read aloud: \emph{when} the state is RX and I1 holds a DATA token, \emph{do} compare that token under a mask and
+put the answer in f0, \emph{then} go to state CHK.
+
+The parts \code{when} and \code{then} can be left out. Write \code{slot urgent:} for a reflex that must go ahead of a waiting
+routine instruction. The first slot in the lane is slot 0. Order matters, because the lowest-numbered ready slot runs.
+
+Conditions are separated by commas, and all of them must be true.
+
+\begin{table}[H]\centering
+\caption{Conditions}\label{tab:cond}
+\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Condition} & \textbf{True when}\\ \midrule
+\code{CHK} & STATE is CHK\\
+\code{f0 == 1} & Flag f0 is 1. Also f1 and f2, and 0 in place of 1\\
+\code{rb == 0} & No routine is running\\
+\code{I0 is DATA} & The token waiting at I0 has the tag DATA. Also I1, and the other tags\\
+\code{head15 == 0} & Bit [15] of the waiting token is 0. For an EVENT this is the new level of the pin\\
+\code{head0 == 1} & Bit [0] of the waiting token is 1\\ \bottomrule
+\end{tabular}
+\end{table}
+
+An action is an operation, a destination, an arrow and the operands:
+
+\begin{center}\code{CMPM none <- I1, mask K0 val K1 -> f0}\end{center}
+
+\noindent The operations are described in \chap{2}. After the operands, any of these may follow:
+
+\begin{table}[H]\centering
+\caption{Endings of an action}\label{tab:end}
+\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Ending} & \textbf{Meaning}\\ \midrule
+\code{deq} & Remove the token from the input\\
+\code{tag ERR} & Send the result with this tag. Without it the tag is DATA\\
+\code{keep} & Send the result with the tag of the input token\\
+\code{-> f0} & Store the result bit R in flag f0\\ \bottomrule
+\end{tabular}
+\end{table}
+
+A common mistake is to forget \code{deq}. The token then stays at the input, and the slot runs again. Sometimes that is
+what we want. In Figure~\ref{fig:uart}, line 24 tests a frame but leaves it at I1, so that line 25 or 26 can use it.
+
+\section{Routines}
+
+A routine is a list of instructions, one per line, that ends with \code{ret}. The instructions are described in \chap{2}. A line that is a
+name followed by a colon is a \emph{label}. It names the address of the next instruction, so that \code{br} and \code{djnz} can refer to it.
+
+Why have routines at all? A lane has only 12 slots, and some work is simply a list of steps. Such work goes into a routine, and a reflex starts it with CALL. The reflexes keep
+watching while the routine runs.
+
+Figure~\ref{fig:hex} is a program with a routine. The host sends a byte, and the chip answers with the character for
+its low four bits: 0x3C is answered with the letter C.
+
+\begin{figure}[H]
+\input{gen/hexdigit.lst}
+\caption{A program with a routine (\code{writeup/source/examples/hexdigit.trw})}\label{fig:hex}
+\end{figure}
+
+Follow 0x3C through it. Line 8 keeps the low four bits, 0xC, which is 12, in r0, and line 9 starts the routine. Is 12 less than 10? No, so the branch on line 13 is not taken, and
+line 14 adds 7, giving 19. Line 16 adds 0x30, or 48, giving 67. That is the code for the letter C, and line 17 sends it. For a number below 10, line 14 is jumped over. The 7 is there because in the
+character code there are seven other characters between 9 and A.
+
+Notice \code{rb == 0} on line 8. After the CALL, the reflexes go on running next to the routine. Without that condition, a second byte could
+replace the number in r0 while the routine is still using it.
+
+The assembler helps with two things here. \code{load16 rX, value} loads any 16-bit constant. It becomes LDI, followed by LDIH if the value
+needs more than ten bits. And for every routine the assembler works out the largest number of steps it can take, if all of its loops are
+counted by \code{djnz}. This one takes at most 6.
+
+\section{How the Compiler Works}
+
+The compiler, \code{tripc}, translates the whole program, checks it, and writes a report. For the routines it needs to go through the
+instructions twice. To see why, look at line 13 of Figure~\ref{fig:hex}. The branch needs the distance to \code{num}, but \code{num} has
+not appeared yet.
+
+\subsection*{The first pass: finding the names}
+
+The first time through, the assembler counts words and writes down the position of every label. Routines go into the SRAM one after the other, after
+the 32 words of the entry table and any tables. States and routines are numbered in the order in which they appear. The result is a symbol table.
+
+\begin{table}[H]\centering
+\caption{Symbol table of the program in Figure~\ref{fig:hex}}\label{tab:sym}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Symbol} & \textbf{Kind} & \textbf{Value}\\ \midrule
+IDLE & state & 0\\
+GO & state & 1\\
+digit & routine & number 0, at address 0x020\\
+num & label & address 0x023\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{The second pass: making the words}
+
+The second time through, each instruction becomes one word. The branch is at 0x021. Its offset is counted from the next word, 0x022, so the
+offset to \code{num} is 0x023 $-$ 0x022 = 1. In Table~\ref{tab:words} it is the 1 at the right end of the third row.
+
+\begin{table}[H]\centering
+\caption{SRAM contents of the program in Figure~\ref{fig:hex}}\label{tab:words}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Address} & \textbf{Word} & \textbf{Instruction}\\ \midrule
+\rows{hexwords}\bottomrule
+\end{tabular}
+\end{table}
+
+Each reflex becomes one slot, written as four words. Table~\ref{tab:hexslots} shows the two slots of this program. The host writes the other ten
+slots with zeros, so that they never run.
+
+\begin{table}[H]\centering
+\caption{The slots of the program in Figure~\ref{fig:hex}}\label{tab:hexslots}
+\begin{tabular}{@{}rllll@{}}\toprule
+\textbf{Slot} & \textbf{w0} & \textbf{w1} & \textbf{w2} & \textbf{w3}\\ \midrule
+\rows{hexslots}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{What the assembler checks}
+
+The assembler stops with a message that names the line if, for example, a lane has more than 12 slots, a value does not fit in its
+field, a label does not exist, a consumer is connected to a producer it cannot hear, or a pin unit is asked to do something it is not built for.
+It cannot tell whether the program does what we meant. That takes a test.
+
+\subsection*{When it does not work}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\caption{Common mistakes}\label{tab:err}\\ \toprule
+\textbf{What you see} & \textbf{What to check}\\ \midrule\endfirsthead
+\toprule\textbf{What you see} & \textbf{What to check}\\ \midrule\endhead \bottomrule\endfoot
+A reflex runs again and again & Is \code{deq} missing?\\
+A reflex never runs & Is its state ever entered? Does a slot above it always run first? Is its output full, because nobody takes the tokens?\\
+Nothing comes out of the pin & Is there an \code{own} line for the pad? Does the unit listen to the right output?\\
+Received bytes are wrong & Do both sides use the same speed and the same bit order?\\
+A routine works on the wrong number & Did a reflex change a register while the routine was using it? Test \code{rb == 0}.\\
+\end{longtable}
+
+\section{Running the Compiler}
+
+From the top of the repository:
+
+\begin{Verbatim}[fontsize=\small]
+PYTHONPATH=tools python -m tripc programs/uart.trw -p BAUD=9600 -o uart.json
+\end{Verbatim}
+
+\noindent \code{-p} changes a parameter, and \code{-o} names the file for the image. The report is printed on the screen. For the program of Figure~\ref{fig:hex} it contains these lines:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+| Lane | Slots  | Urgent | States | K used |
+| L0   | 2 / 12 | 0      | 2      | 0      |
+
+| Routine | Words | Worst-case steps |
+| digit   | 6     | 6                |
+
+SRAM: 38 of 512 words (entry table 32 + routines).
+\end{Verbatim}
+
+\noindent So it uses 2 of the 12 slots, and the routine takes at most 6 steps. The report also lists situations in which tokens could get stuck, for example a kind of token that arrives but that no slot ever takes. These are hints, not proof: the compiler does not know what the other side will send. If you tell it, with
+an extra file, it can also work out how quickly a slot will answer.
+
+\section{Trying It Without a Chip}
+
+\subsection*{In the browser}
+
+The \href{https://tripwire-ide.netlify.app/}{TRIPWIRE IDE} needs nothing but a web page. It is the quickest way to get a feeling for the chip. To run a program of your own, choose \emph{New program} and type this one, which sends every byte back to the host:
+
+\begin{Verbatim}[fontsize=\small]
+program host_echo
+connect L0.I0 <- HOST_IN
+connect HOST_OUT <- L0.O0
+lane L0:
+    slot: when I0 is DATA do MOV O0 <- I0, deq
+\end{Verbatim}
+
+\noindent Under \emph{Stimulus}, enter \code{4 host DATA 0x55}: at clock 4, the host sends the byte 0x55. Under \emph{Expected host tokens}, enter \code{DATA 0x55}. Press \emph{Run}. The IDE compares what comes out with what you expected.
+
+\subsection*{In Python}
+
+The same model can be used from a few lines of Python. This runs the program of Figure~\ref{fig:hex}:
+
+\begin{Verbatim}[fontsize=\footnotesize]
+import tripc
+from tripsim import Chip
+
+image, report = tripc.compile_file("writeup/source/examples/hexdigit.trw")
+chip = Chip()
+tripc.load(chip, image)
+chip.host_push(0x3C)
+for clock in range(200):
+    chip.step()
+print(chip.host_out)                 # deque([(0, 67)])
+\end{Verbatim}
+
+\noindent The answer is one token with the tag 0, DATA, and the value 67, the letter C. Save it as \code{try.py} and run it with \code{PYTHONPATH=tools python try.py}.
+
+\section{Loading a Chip}
+
+The host library knows the order in which things must be loaded, and how to talk to the chip over SPI. It has to be given one thing: a function, here called \code{xfer}, that sends some bytes over SPI and returns the bytes that come back. That function depends on the computer.
+
+\begin{Verbatim}[fontsize=\footnotesize]
+import json
+from host import Host
+
+host = Host(xfer)
+print(host.ident())                  # the version and the chip's ID
+host.load(json.load(open("uart.json")))
+host.push(0x55)                      # send a byte
+print(host.pop())                    # a received token, or None
+\end{Verbatim}
+
+For the PYNQ-Z2 board, which holds the whole design in an FPGA, everything is ready. A notebook loads one program after another and shows the pins, and changing from UART to I$^2$C takes about 90 milliseconds. \repo{fpga/pynq-z2/README.md} explains how to set it up.
+
+\section{Adding a Protocol}
+
+This is how our own programs were made.
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Read the protocol's document} and sort the work. What must happen at an exact time? What is an answer to an event? What is just calculation?
+\item \textbf{Choose the pin settings.}\quad Which wires need a clock, which carry bits, which are only watched? Table 2.11 of \chap{2} lists the settings. Start from a similar program: \code{uart.trw} if there is no clock wire, \code{spi\_controller.trw} if there is one.
+\item \textbf{Write the reflexes.}\quad Give each step of the conversation a state. For each state, write down what may happen and what to do about it.
+\item \textbf{Move long work into routines.}\quad Checksums are the usual case.
+\item \textbf{Write the device at the other end} in Python, from the protocol's document and not from your program. Otherwise both may contain the same mistake.
+\item \textbf{Test in the model,} at several speeds, and with damaged data too. Then run the same program on the Verilog.
+\end{enumerate}
+
+If it does not fit in 12 slots, look for two rules that do nearly the same thing, or for work that is not urgent and could move into a routine.
+
+\section{One Source for All the Numbers}
+
+The Verilog, the compiler, the model and the host library must all agree on where each bit goes. If each had its own list, sooner or later one of them would be wrong.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,minimum width=3.4cm] (y) at (0,0) {One list\\\scriptsize \code{spec/tripwire.yaml}};
+\node[box,fill=black!7] (g) at (4.0,0) {Generator};
+\node[box,minimum width=5.2cm] (v) at (9.2,1.5) {Constants for the Verilog};
+\node[box,minimum width=5.2cm] (p) at (9.2,0) {Tables for compiler, model\\and host library};
+\node[box,minimum width=5.2cm] (d) at (9.2,-1.5) {Tables in the documents,\\including \chap{2}};
+\draw[w] (y) -- (g); \draw[thick] (g.east) -- (5.9,0); \draw[w] (5.9,0) -- (p); \draw[w] (5.9,0) |- (v.west); \draw[w] (5.9,0) |- (d.west);
+\end{tikzpicture}
+\caption{Every bit position is written down once}\label{fig:gen}
+\end{figure}
+
+On every change, an automatic check makes sure that the generated files are up to date.
+\end{document}

@@ -3161,3 +3161,17 @@ verified replay command and linked the new evidence from the
 reviewer kit. No RTL, official workflow, or checklist changes.
 The documented reviewer command also completed end to end, with all
 four functional gate cases passing in about 2.5 minutes.
+
+## Write-up, credits and author-line rule
+
+Added `writeup/`: six documents on the architecture, ISA,
+microarchitecture, toolchain and verification. They replace
+`docs/manual`. Updated the guides that still named v1.0 as the
+current design.
+
+Corrected the author line of `info.yaml` to name all four authors:
+Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. The
+qualified v1.1 build used the earlier line, so its recorded hashes
+stay as they were. `verify_integrated_candidate.py` now accepts a
+different author line and still rejects any other change to the file.
+New tests cover both cases. No RTL or official workflow changes.

@@ -1,0 +1,383 @@
+\documentclass[10pt,twoside]{book}
+\usepackage{manual}
+\hypersetup{pdftitle={TRIPWIRE, Chapter 2: The ISA}}
+\begin{document}
+\setcounter{chapter}{1}
+\chapter{The TRIPWIRE ISA}
+
+This chapter is the reference for programmers. An \emph{Instruction Set Architecture} (ISA) is the list of everything a program can see and do: its registers,
+its memory and its instructions. This one describes version~1.1 of the chip.
+
+You do not have to read it from front to back. If TRIPWIRE is new to you, read \chap{0} and then \chap{4}, which builds a
+program step by step. Come back when you want to look something up. Table~\ref{tab:jobs} finds an instruction by what it is for.
+
+\section{Words to Know}\label{sec:start}
+
+\input{words}
+
+\section{Overview}
+
+The ISA is defined as follows. The list begins with how a program runs, goes on to what it can store, and ends with how it reaches the outside.
+
+\begin{overview}
+\item \textbf{Lanes}\quad The chip has two processors, called lanes, numbered L0 and L1. They are identical and they run at the
+same time. Each has its own registers and its own program.
+
+\item \textbf{Two kinds of program}\quad A lane runs \emph{reflexes} and \emph{routines}. A reflex is a rule: when this condition
+is true, do this one thing. A routine is an ordinary sequence of instructions, one after the other. Reflexes are for work that
+must be done at once. Routines are for work that can take a little longer.
+
+\item \textbf{Reflex slots}\quad Each lane holds 12 reflexes, in slots 0 through 11. A slot is 53 bits wide. There is no program
+counter for reflexes. The hardware checks all 12 conditions on every clock and picks one slot that is ready.
+
+\item \textbf{Routine words}\quad A routine instruction is 16 bits wide and is stored in the SRAM. Bit [15] is 0 for an operation and
+1 for a control instruction.
+
+\item \textbf{One set of operations}\quad Reflexes and routines share the same 16 operations, such as ADD and CMPM. An operation means
+the same thing in both. CALL is the only exception. Only a reflex can use it.
+
+\item \textbf{Memory address space}\quad 9 bits, corresponding to 512 locations, numbered 0 (0x000) through 511 (0x1FF). Both lanes and
+the host share this one SRAM. See Figure~\ref{fig:map}.
+
+\item \textbf{Memory addressability}\quad Each location holds one word of 16 bits. There are no byte addresses, and so no question
+of alignment or byte order. An address that is too large wraps around: only its low 9 bits are used.
+
+\item \textbf{Bit numbering}\quad Bits are numbered from right to left, starting with bit 0.
+
+\item \textbf{General purpose registers}\quad Four 16-bit registers per lane, r0 through r3.
+
+\item \textbf{Constants}\quad Four 16-bit constants per lane, K0 through K3. The host writes them before the program runs. The
+program can read them but not change them.
+
+\item \textbf{State}\quad A 4-bit register, STATE, that says what the lane is in the middle of. A reflex can require a certain
+STATE, and can change it. This takes the place of most of the branches of an ordinary program.
+
+\item \textbf{Flags}\quad Three 1-bit flags, f0, f1 and f2, hold the results of tests. A fourth, RB (routine busy), is 1 while a
+routine is running. It has position f3. The hardware sets and clears it, and the program can only read it.
+
+\item \textbf{Result bit}\quad Every operation except CALL produces a 16-bit result, d, and a 1-bit result, R. For most operations R is 1 when
+d is zero. A reflex can store R in a flag. A routine always stores it in RZ, a bit that only routines can see.
+
+\item \textbf{Tokens}\quad Blocks of the chip talk to each other by sending tokens. A token is 16 bits of data and a 2-bit tag that
+says what kind of data it is. See Section~\ref{sec:tokens}.
+
+\item \textbf{Inputs and outputs}\quad Each lane has two inputs, I0 and I1, and two outputs, O0 and O1. Each one carries tokens. There are no
+instructions that read or drive a pin directly.
+
+\item \textbf{Pin units}\quad Four pin units, U0 through U3, handle the pins. They shift bits, sample them, make clocks and measure
+time. A lane sends them bytes and commands, and receives bytes and events. See Section~\ref{sec:pins}.
+
+\item \textbf{Time}\quad A 16-bit counter that starts at 0 at reset and adds 1 on every clock. At 50 MHz a clock is 20 ns, and the
+counter wraps around every 1.31 ms.
+
+\item \textbf{Host}\quad A computer outside the chip loads the programs, starts and stops the lanes, and exchanges tokens with them. It uses
+five pins. See Section~\ref{sec:host}.
+\end{overview}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[y=1cm]
+\foreach \y/\h/\t in {0/1.0/{Entry table: where each\\routine starts (32 words)},-1.7/1.7/{Tables of constants\\(if the program has any)},-3.4/1.7/Routines,-5.1/1.7/{Free for data}}
+  \node[draw,thick,minimum width=5cm,minimum height=\h cm,anchor=north,align=center,font=\footnotesize,outer sep=0] at (0,{\y+\h}) {\t};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.85) {0x000};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.15) {0x01F};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-0.15) {0x020};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-4.95) {0x1FF};
+\end{tikzpicture}
+\caption{Memory map of the SRAM. Only the entry table has a fixed size.}\label{fig:map}
+\end{figure}
+
+\section{Notation}
+
+This section is for looking things up. Skip it on a first reading.
+
+The notation in Table~\ref{tab:notation} is used in the descriptions of the instructions.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{10.3cm}@{}}
+\caption{Notational conventions}\label{tab:notation}\\ \toprule
+\textbf{Notation} & \textbf{Meaning}\\ \midrule\endfirsthead
+\toprule\textbf{Notation} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
+0xNumber & The number in hexadecimal notation.\\
+X[l:r] & The field of X from bit l on the left to bit r on the right. X[3:0] is the low four bits.\\
+\{X, Y\} & X and Y placed side by side, X on the left.\\
+A & The first operand. In a reflex: r0--r3, I0, I1, zero or time. In a routine: r0--r3.\\
+B & The second operand. In a reflex: r0--r3, K0--K3 or an 8-bit immediate. In a routine: r0--r3 or a 6-bit immediate. Immediates are
+zero-extended.\\
+d & The 16-bit result of an operation.\\
+deq & Remove the token from the input after using it. Without it the token stays there to be used again.\\
+DST & The destination in a reflex: r0--r3, O0, O1 or none.\\
+F & Eight bits that some operations use to describe a field, a shift or a pair of registers. In a reflex F is the immediate. In a
+routine it is the low eight bits of B.\\
+f[N] & Flag number N.\\
+imm6, imm10 & An unsigned immediate of 6 or 10 bits.\\
+K[N], r[N] & Constant number N, register number N.\\
+LSHF(A, n) & A shifted left by n bits. Zeros fill the vacated bits.\\
+mask(n) & A number whose low n bits are 1 and whose other bits are 0.\\
+MEM[X] & The SRAM word at address X.\\
+R & The 1-bit result of an operation.\\
+ra, rb, rd & Register numbers in a routine word: the two sources and the destination.\\
+RB & Routine busy: 1 while a routine is running.\\
+RPC & Routine program counter: the address of the next routine word. RPC* is its value after it has been incremented.\\
+RSHF(A, n) & A shifted right by n bits. Zeros fill the vacated bits.\\
+RZ & The routine's own result bit, tested by BR.\\
+SEXT(X) & X sign-extended.\\
+TAG & The 2-bit tag of a token: DATA, CTRL, EVENT or ERR.\\
+ZEXT(X) & X zero-extended.\\
+\end{longtable}
+
+\section{Reflex Slots}\label{sec:slots}
+
+A slot has two parts. The \emph{condition} says when the slot may run. The \emph{action} says what it does.
+Figure~\ref{fig:slot} shows the 53 bits as the host writes them, in four words of 16 bits, and Table~\ref{tab:slot} explains
+each field.
+
+\begin{figure}[H]\centering
+\input{gen/slotformat}
+\caption{Format of a reflex slot. Word w0 holds bits [15:0].}\label{fig:slot}
+\end{figure}
+
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{9.6cm}@{}}
+\caption{Fields of a reflex slot}\label{tab:slot}\\ \toprule
+\textbf{Bits} & \textbf{Field} & \textbf{Meaning}\\ \midrule\endfirsthead
+\toprule\textbf{Bits} & \textbf{Field} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
+\rows{fields}
+\end{longtable}
+
+\subsection*{An example, field by field}
+
+The UART program in \chap{4} has this reflex. It checks whether a received frame is in order:
+
+\begin{center}\small\code{slot: when RX, I1 is DATA do CMPM none <- I1, mask K0 val K1 -> f0 then CHK}\end{center}
+
+\noindent In words: when the state is RX and a DATA token is waiting at I1, compare the token with K1, looking only at the bits marked in K0. Remember the answer
+in f0, and go to state CHK. Table~\ref{tab:decode} shows how that sentence becomes numbers. The condition comes first, then the action.
+
+\begin{table}[H]\centering
+\caption{The fields of one slot. The fields that are not shown do not matter here}\label{tab:decode}
+\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Field} & \textbf{Value} & \textbf{Meaning}\\ \midrule
+\rows{decode}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{When a slot is ready}
+
+A slot is ready when all of these are true:
+\begin{enumerate}[itemsep=1pt]
+\item V is 1.
+\item If SE is 1, STATE equals SV.
+\item Every flag chosen by FM has the value given in FV, and none of them is about to be written by the action selected on the
+previous clock.
+\item If A is an input, a token is waiting there, and it passes the TE and HE tests.
+\item If DST is an output, that output is free.
+\item If the operation is CALL, no routine is running.
+\end{enumerate}
+The programmer writes the first three and the tag and bit tests. The hardware adds the rest. A slot can therefore never read an
+empty input or overwrite an output.
+
+\subsection*{Which slot runs}
+
+Each lane starts at most one action per clock. If several slots are ready, the one with the lowest number runs. If a routine
+instruction is also waiting, the order is:
+\begin{enumerate}[itemsep=1pt]
+\item a ready slot marked urgent (U = 1), lowest number first;
+\item the routine instruction;
+\item any other ready slot, lowest number first.
+\end{enumerate}
+
+\subsection*{When results appear}
+
+A slot is selected in one clock and its operation is carried out in the next. The change of STATE and the removal of the input
+token happen at the end of the first clock, so they are seen by the very next selection. A register written by one action can be read
+by the action right after it. A flag takes one clock longer: a slot that tests a flag which is still being computed waits one extra clock.
+
+\section{The Instruction Set}\label{sec:set}
+
+Table~\ref{tab:ops} lists the 16 operations that reflexes and routines share. Figure~\ref{fig:rt} shows the format of every
+routine word. The pages that follow describe each instruction, in alphabetical order. For each one they give the assembly
+language form, the format, the operation, a description in English and one or more examples. The encodings in the examples were
+produced by the assembler, and the results of the operations were computed by the software model of the chip.
+
+If you are looking for an instruction to do a certain job, start with Table~\ref{tab:jobs}.
+
+In the slot examples, only the action is given. The slot has no condition of its own (SE = 0, FM = 0) and V = 1.
+
+\begin{table}[H]\centering
+\caption{The 16 operations}\label{tab:ops}
+\begin{tabular}{@{}rlll@{}}\toprule
+\textbf{OP} & \textbf{Name} & \textbf{Result d} & \textbf{Result R}\\ \midrule
+\rows{ops}\bottomrule
+\end{tabular}\\[2mm]
+{\footnotesize For CMPM, M and V are the mask and value registers chosen by F.}
+\end{table}
+
+\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.6cm}r@{}}
+\caption{Instructions by what they are for}\label{tab:jobs}\\ \toprule
+\textbf{Name} & \textbf{Use} & \textbf{Page}\\ \midrule\endfirsthead
+\toprule\textbf{Name} & \textbf{Use} & \textbf{Page}\\ \midrule\endhead \bottomrule\endfoot
+\rows{jobs}
+\end{longtable}
+\normalsize
+
+\begin{figure}[p]\centering
+\input{gen/rtformat}
+\caption{Format of the routine words. NOTE: $^{+}$ indicates instructions that write RZ. An ALU word whose OP is 14 does nothing.}\label{fig:rt}
+\end{figure}
+
+\input{gen/instructions}
+
+\clearpage
+\section{Tokens and Channels}\label{sec:tokens}
+
+A token is a number with a tag. The tag tells the receiver what to make of the number, so that a byte is never mistaken for a command.
+
+\begin{table}[H]\centering
+\caption{Token tags}\label{tab:tags}
+\begin{tabular}{@{}rll@{}}\toprule
+\textbf{Code} & \textbf{Tag} & \textbf{Used for}\\ \midrule
+0 & DATA & Bytes and words of the protocol\\
+1 & CTRL & Commands to a pin unit\\
+2 & EVENT & Something happened on a pin. Bit [15] is the new level of the pin\\
+3 & ERR & An error report\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Tokens travel over \emph{channels}. A channel works like a newspaper subscription: the sender does not choose who reads, the readers choose whom to listen to.
+A producer is anything that sends tokens: the receive half of a pin unit, a lane output, or the host. A consumer is
+anything that takes them: the transmit half of a pin unit, a lane input, or the host. There are nine of each. Before the program
+starts, every consumer is connected to at most one producer. Table~\ref{tab:sources} shows the choices.
+
+\begin{table}[H]\centering
+\caption{What each consumer can listen to. The number is the code for \code{sel}}\label{tab:sources}
+\small\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Consumer} & \textbf{Producers}\\ \midrule
+\rows{sources}\bottomrule
+\end{tabular}
+\end{table}
+
+Three rules describe a channel:
+\begin{overview}
+\item \textbf{One producer can feed several consumers.}\quad Each of them receives every token.
+\item \textbf{A consumer is either blocking or a tap.}\quad The producer keeps a token until every blocking consumer has taken it. It does
+not wait for a tap. A tap that is too slow loses the token, and the loss is counted.
+\item \textbf{A consumer can ignore tags.}\quad A token whose tag is not in the consumer's accept list is thrown away for that
+consumer.
+\end{overview}
+
+The pins do not wait. If a pin unit receives a new token while the last one is still held for a blocking consumer, the new token is
+lost and the unit's OVERRUN flag is set, so the host can find out.
+
+\section{Pin Units}\label{sec:pins}
+
+A pin unit has a transmit half and a receive half. Its settings, which the host writes before the program
+starts, say what it does and on which pads.
+
+All four units can hold a wire at a level, send and receive words bit by bit, make a clock, and report when a wire changes. That is enough for UART, SPI and
+I$^2$C. U0 can do three more things. It can send each bit as a pulse of a certain length, as some lamps and motor controllers want. It can make a carrier, the rapid
+flicker that infrared remotes use. And it can handle \emph{bit-synchronous} buses such as CAN, HDLC and USB, where the receiver has to follow
+the sender's timing and pick out extra bits and checksums.
+
+\subsection*{Commands}
+
+A DATA token sent to a pin unit is a word to send. A CTRL token is a command: bits [15:12] are the command's code and bits
+[11:0] its argument. Delays are counted in \emph{ticks}. One tick is a number of clocks chosen by the setting \code{presc}.
+
+A delay is measured from the unit's last action, not from the moment the command arrives. The unit remembers that time and calls it the \emph{cursor}. So if a program asks for
+a change every 100 ticks, the changes are exactly 100 ticks apart, even if the commands come at uneven times. If a command comes too
+late, it is carried out at once and the unit's LATE flag is set.
+
+\footnotesize
+\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Commands for every pin unit}\label{tab:pc}\\ \toprule
+\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
+\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pincommands}
+\end{longtable}
+\normalsize
+
+Table~\ref{tab:pcu0} lists three more commands. They work only on U0 and only on bit-synchronous buses (BITSYNC). They are for people who already know such a bus well, and
+everybody else can skip them. SE0 is the USB signal for the end of a packet, and stuffing is the insertion of extra bits.
+
+\footnotesize
+\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Commands for bit-synchronous buses, U0 only}\label{tab:pcu0}\\ \toprule
+\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
+\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pincommands_u0}
+\end{longtable}
+\normalsize
+
+\subsection*{Configuration}
+
+Table~\ref{tab:pincfg} lists the settings, grouped by what they are for. A simple protocol needs only a few of them. The UART in \chap{4} sets five for sending: \code{txmode}, \code{pin\_a}, \code{nbits},
+\code{period} and \code{idle}. The assembler fills in the rest.
+
+The middle column matters only to somebody who writes the settings without the assembler. It gives the word and the bits inside the unit's block, which starts at host address
+0x3000 + 32u for unit u. There, pads are numbered 0--7 for ui0--ui7, 8--15 for uo0--uo7 and 16--23 for uio0--uio7, and 31 means no pad.
+\code{period}, \code{sampleofs}, \code{carrier} and \code{sjw} have 8 bits after the binary point.
+
+\footnotesize
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{8.3cm}@{}}
+\caption{Pin unit settings}\label{tab:pincfg}\\ \toprule
+\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endfirsthead
+\toprule\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pinconfig}
+\end{longtable}
+\normalsize
+
+\section{The Host Interface}\label{sec:host}
+
+The host is the computer that controls the chip. Our host software does everything in this section by itself, so most people will never need these details. They are here for anybody who
+wants to write their own.
+
+The host talks to the chip through SPI, mode 0: one wire selects the chip, one is a clock, and one carries data in each direction. Its clock may be at most one eighth of the chip's clock, which is 6.25 MHz at
+50 MHz.
+
+\begin{table}[H]\centering
+\caption{The pads}\label{tab:pads}
+\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Pad} & \textbf{Use}\\ \midrule
+ui4, ui5, ui6 & Host SPI: chip select (active low), clock, data to the chip\\
+uo3 & Host SPI: data from the chip\\
+uo6 & Interrupt request to the host\\
+ui0--ui3, ui7 & 5 inputs for protocols\\
+uo0--uo2, uo4, uo5, uo7 & 6 outputs for protocols\\
+uio0--uio7 & 8 pads for protocols that can be inputs, outputs or open drain\\ \bottomrule
+\end{tabular}
+\end{table}
+
+A transfer begins with one command byte, whose bit [7] is 1 for a write and 0 for a read, and two bytes of address, high byte first. Then
+come the 16-bit words, high byte first. After each word the address goes up by one. In a read, one unused byte separates the address from
+the first word.
+
+\footnotesize
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+\caption{Host register map}\label{tab:hostmap}\\ \toprule
+\textbf{Address} & \textbf{Name} & \textbf{Access} & \textbf{Contents}\\ \midrule\endfirsthead
+\toprule\textbf{Address} & \textbf{Name} & \textbf{Access} & \textbf{Contents}\\ \midrule\endhead \bottomrule\endfoot
+\rows{hostmap}
+\end{longtable}
+\normalsize
+
+R means read and W means write. An address that is not listed reads as 0. The chip ID is
+0x7157. The \code{version} register holds the version of this instruction set, 1.2 (0x0102). That is not the version of the chip.
+The words of a lane's block at 0x5000 are, in order: \input{gen/lanewords}.
+
+\section{Reset and Loading}
+
+After reset both lanes are halted. The registers, STATE, the flags and RB are 0, and no channel is connected. The slots, the constants, the
+pin unit settings and the SRAM are \emph{not} cleared, and their contents are unknown. The host therefore loads a program in this order:
+
+\begin{enumerate}[itemsep=1pt]
+\item Halt the lanes by writing 0 to \code{run}.
+\item Write the settings of all four pin units, including the unused ones.
+\item Write the owner of each output pad. Only its owner can drive a pad.
+\item Write all nine channel connections.
+\item For each lane that will run, write all 12 slots (0 in the unused ones), K0--K3, r0--r3 and STATE.
+\item If there are routines, write the entry table, the tables and the routines into the SRAM.
+\item Start the lanes by writing \code{run}. The pin units also start here, the first time.
+\end{enumerate}
+
+Writes to the slots and registers of a running lane are ignored. Writes from the host to the SRAM and to the pin unit settings are ignored while
+either lane is running.
+\end{document}

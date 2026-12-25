@@ -22,17 +22,18 @@ their entry and service assumptions.
 
 ## Current status and limits
 
-The published v1.0 design occupies 8×4 IHP CMOS5L tiles and has a
+The published v1.1 design occupies 8×4 IHP CMOS5L tiles and has a
 20 ns internal clock constraint. The official GDS, precheck,
-gate-level tests and viewer passed. Basys 3 implementation also
-met the 50 MHz internal clock constraint.
+gate-level tests and viewer passed in its [official ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189).
+Version 1.0 also met the 50 MHz constraint in a Basys 3 build.
 
 The [protocol matrix](../guides/protocols.md) describes the demonstrated
 firmware and test conditions. The [verification guide](../guides/verification.md)
-records the limits of the SDF replay and the reproduced BITSYNC edge case.
-Board and silicon results remain open.
+records the limits of the SDF replay and the BITSYNC edge case that
+version 1.1 corrects.
+Version 1.1 also [runs on a PYNQ-Z2 board](../../fpga/pynq-z2/RESULTS.md). Silicon results remain open.
 
-[Release qualification and artifact hashes](../reports/PHASE6_RELEASE_CANDIDATE.md)
+[v1.0 qualification and artifact hashes](../reports/PHASE6_RELEASE_CANDIDATE.md)
 
 ## Historical planning
 

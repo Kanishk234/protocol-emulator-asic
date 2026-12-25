@@ -12,7 +12,7 @@ sigrok decoders provide independent checks on selected waveforms.
 | Internal simulation | Individual blocks, SRAM scheduling, recovery and extended whole-chip traffic | [test_internal/](../../test_internal/README.md) |
 | Formal | Stated scheduling, isolation and program-specific properties under documented premises | [Verification plan](../design/VERIFICATION.md), [program proof receipt](../reports/phase4_l5b_combined_ci_1412f52b.json), [formal source map](../../formal/README.md) |
 | Coverage and mutation | Which code directions were exercised or explained and which injected faults the tests detected | [Coverage receipt](../reports/phase4_coverage_closure.json), [mutation report](../reports/PHASE5_MUTATION.md) |
-| Hardened ASIC | Top-port tests on the released netlist and static timing checks on the extracted design | [Release qualification](../reports/PHASE6_RELEASE_CANDIDATE.md) |
+| Hardened ASIC | Top-port tests on the released netlist and static timing checks on the extracted design | [v1.1.0 official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189), [v1.0 qualification](../reports/PHASE6_RELEASE_CANDIDATE.md) |
 
 The [verification report](../reports/VERIFICATION_REPORT.md) summarizes the
 numbers and methods. The [protocol matrix](protocols.md) records the

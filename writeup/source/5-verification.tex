@@ -104,7 +104,7 @@ channels, and the pads.
 The first runs did not agree. We traced every difference to its cause.
 
 \begin{overview}
-\item Seven were faults of the chip. All are in special cases that our protocol programs do not reach, or that need a rare coincidence. The one to know about: an SPI target can send its answer one bit late if the answer arrives in the very clock in which the chip is deselected.
+\item Eight were faults of the chip. All are in special cases that our protocol programs do not reach, or that need a rare coincidence. The one to know about: an SPI target can send its answer one bit late if the answer arrives in the very clock in which the chip is deselected.
 \item About a dozen were small faults of the model. We corrected them. Where the specification was silent, we made the model follow the chip.
 \end{overview}
 
@@ -115,11 +115,11 @@ The hardware was frozen, so the chip's faults stay. The test tells the model abo
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}rrr@{}}\toprule
 \textbf{Pin settings} & \textbf{Programs} & \textbf{Agree} & \textbf{Clocks}\\ \midrule
 From all programs & 560 & 560 & 1,400,031\\
-Only CAN, HDLC, USB and Ethernet & 490 & 488 & 1,152,370\\ \bottomrule
+Only CAN, HDLC, USB and Ethernet & 490 & 490 & 1,156,486\\ \bottomrule
 \end{tabular}
 \end{table}
 
-Two programs with HDLC settings still differ, and we have not found out why. A few programs, 3 and 41, were ended early because they reached a case that the test cannot follow. \repo{docs/reports/RANDOM_LOCKSTEP.md} has the details.
+A few programs, 3 and 41, were ended early because they reached a case that the test cannot follow. \repo{docs/reports/RANDOM_LOCKSTEP.md} has the details.
 
 What this method cannot find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
 
@@ -327,7 +327,6 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \item How the finished chip behaves. It has not been made.
 \item Whether it works with real devices, with real cables and voltages.
 \item How the final gates behave in a simulation with their exact delays.
-\item Why two random programs with HDLC settings differ from the model.
 \item Whether every program works in every case. The three main protocols were tested most. Many of the 110 programs have one or two tests, and a few have run only in the model.
 \end{overview}
 

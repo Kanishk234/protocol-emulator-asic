@@ -462,6 +462,8 @@ Symptom: the first four-bank configuration staging prototype fails the carrier-a
 
 **2026-12-25:** `i2c_target.trw` does the same on the model. After a STOP that follows seven bits of a byte it does not acknowledge
 the next address. It acknowledges the one after that.
+`edid_monitor.trw` and `uart_spi_i2c.trw` use the same rules and do the same, on the model at 100 and 400 kHz.
+`i2c_target_eeprom_guard.trw` does not. Its fix needs a second pin unit, and `uart_spi_i2c.trw` has none left.
 
 - Symptom: after seven address or payload prefix bits, STOP preparation clocks bit eight; an observed STOP is followed by a new START, but the next address is NACKed. Reproduced on the independent model and pin-only RTL. Earlier incomplete-byte STOP cases and read bus-clear cases pass.
 - Root cause: model-state tracing shows a pending low ACK surviving STOP/START and corrupting the next address's first bit. A separate Icarus RTL trace also confirms rem=1 across STOP/START and target low drive corrupting the next first address bit. The diagnostic asserts the failure mechanism, not successful recovery. Do not conflate an observed STOP in this case with a read-side requested STOP masked by target SDA drive.

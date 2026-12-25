@@ -539,7 +539,7 @@ def test_p25_wait_sp_releases_and_accepts_tx_token_on_sample_clock():
 def test_p25_own_frame_opens_at_next_bit_boundary_with_started_event():
     chip = bitsync_unit()
     bs = chip.pins[0].bs
-    bs.newframe, bs.idle_cnt, bs.sampled = True, chip.pins[0].cfg.idle_bits, True
+    bs.newframe, bs.bus_idle, bs.sampled = True, True, True
     bs.t = 0
     bs.q.append(("b", 0, True))
     bs.step(19, 1, 1)                                        # one clock before t + P
@@ -568,7 +568,7 @@ def test_p25_tx_stuffing_run_restarts_at_frame_start():
 def test_p25_released_line_is_not_own_edge_and_allows_idle_close():
     chip = bitsync_unit(idle_bits=2)
     bs = chip.pins[0].bs
-    bs.prev, bs.idle_cnt, bs.tx_line, bs.tx_bit = bs.rec, 2, None, None
+    bs.prev, bs.bus_idle, bs.tx_line, bs.tx_bit = bs.rec, True, None, None
     bs.step(1, 0, 1)                                          # external dominant edge
     assert bs.in_frame and not bs.own                       # release did not claim this edge
 

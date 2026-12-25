@@ -13,7 +13,8 @@ Line coding between the bit clock and the words:
 - readback: compare each bit we drive with the sampled line, abort or report.
 Nothing here is specific to one protocol; CAN is one configuration of it.
 
-Time and edges follow pinunit.py: a TX level set in clock t is on the pad from clock t+1.
+Time and edges follow pinunit.py: a TX level set in clock t is on the pad from clock t+1. A bit boundary or
+a sample point between two clock edges acts in the clock that contains it (section 14, P33 for CLKGEN).
 """
 
 from collections import deque
@@ -38,6 +39,8 @@ class BitSync:
         self.t = 0                              # start of the current bit (1/256 clock)
         self.sampled = self.resynced = False
         self.idle_cnt = 0
+        self.queued = False                     # bits were queued when this clock began
+        self.bus_idle = False                   # set by a sample while we drive nothing, cleared by a frame
         self.prev = None
         # RX frame
         self.in_frame = False
@@ -110,6 +113,7 @@ class BitSync:
         self.t = now_q8
         self.sampled = self.resynced = False
         self.in_frame, self.rx_on = True, True
+        self.bus_idle = False
         self.bitno = self.frame_bits = 0
         self.frame_n, self.frame_n_next = self.frame_n_next, 0
         self.rx_stuff = c.stuff_n > 0
@@ -126,11 +130,12 @@ class BitSync:
         """Called once per clock with the synchronised sense level s (and pin B)."""
         c = self.u.cfg
         self.sense_b = b
+        self.queued = self._sending()
         now_q8 = now << 8
-        if (self.newframe and not self.in_frame and self.idle_cnt >= c.idle_bits
+        if (self.newframe and not self.in_frame and self.bus_idle
                 and self.sampled and any(k[0] == "b" for k in self.q)):
             # our frame starts at the next bit boundary after bus idle (§14 P21)
-            if now_q8 >= self.t + self.P:
+            if now >= (self.t + self.P) >> 8:
                 self.newframe = False
                 self._start_frame(now_q8)
                 self.own = True
@@ -138,11 +143,11 @@ class BitSync:
                 self._tx_bit_start(now)
         edge = self.prev is not None and s != self.prev
         if edge and (s != self.rec or c.resync == "both"):
-            if (not self.in_frame and self.idle_cnt >= c.idle_bits and s != self.rec
+            if (not self.in_frame and self.bus_idle and s != self.rec
                     and self.tx_line is not None and self.tx_line != self.rec):
                 self._start_frame(self.t)       # the echo of our own first bit: keep our timing
                 self.own = True
-            elif not self.in_frame and self.idle_cnt >= c.idle_bits and s != self.rec:
+            elif not self.in_frame and self.bus_idle and s != self.rec:
                 self._start_frame(now_q8)                              # hard sync
                 self.own = False
                 first = next((k for k in self.q if k[0] == "b"), None)
@@ -150,7 +155,7 @@ class BitSync:
                     self.newframe = False       # join: our dominant first bit is this bit (P21)
                     self.own = True
                     self._emit(isa.TAG_EVENT, EV_STARTED)
-                self._tx_bit_start(now)
+                    self._tx_bit_start(now)
             elif (self.SJW and not self.resynced
                   and not (self.tx_line is not None and s == self.tx_line)):   # not our own edge
                 e = now_q8 - self.t
@@ -159,15 +164,18 @@ class BitSync:
                 else:                                                  # early edge: shorten
                     self.t -= min(self.t + self.P - now_q8, self.SJW)
                 self.resynced = True
-        if now_q8 >= self.t + self.P:
+        if now >= (self.t + self.P) >> 8:
             self.t += self.P
             self.sampled = self.resynced = False
             self._tx_bit_start(now)
-        if not self.sampled and now_q8 >= self.t + self.SP:
+        if not self.sampled and now >= (self.t + self.SP) >> 8:
             self.sampled = True
             self._sample(s)
             self.wait_sp = False
         self.prev = s
+        self._load_waiting()
+
+    def _load_waiting(self):
         prod = self.u.rx_prod
         if self.out and prod.free() and prod._load is None:
             prod.load(*self.out.popleft())
@@ -182,6 +190,8 @@ class BitSync:
         """Process one sample; True if it was a stuff bit (removed)."""
         c = self.u.cfg
         self.idle_cnt = self.idle_cnt + 1 if s == self.rec else 0
+        if self.idle_cnt >= c.idle_bits and self.tx_bit is None and not (c.delim == "se0" and self.in_frame):
+            self.bus_idle = True
         if self.tx_bit is not None and self.tx_rb:           # readback (§14 P26)
             pos = s << 14 | (self.bitno & 0x7FF) << 1
             if self.tx_rb == 2:                                  # expect another node to override
@@ -280,7 +290,7 @@ class BitSync:
             w = self._word(self.bits) & 0xFFF
             self._emit(isa.TAG_EVENT if ok else isa.TAG_ERR, w | self.own << 14 if ok else ERR_CRC << 12 | w)
         self.held, self.bits, self.frame_bits, self.hunting = [], [], 0, False
-        self.crc = c.crc_init
+        self.bitno, self.crc = 0, c.crc_init
 
     def _stuff_due(self):
         return self.run_n >= self.u.cfg.stuff_n
@@ -374,8 +384,8 @@ class BitSync:
                 val = self.tcrc ^ c.crc_xor
                 for i in reversed(range(c.crc_width)):
                     self.q.appendleft(("b", (val >> (c.crc_width - 1 - i)) & 1, False))
-        if self.newframe and not self.in_frame:
-            self.tx_bit = None                  # waiting for bus idle
+        if self.newframe:
+            self.tx_bit = None                  # waiting for bus idle, or for another node's frame to end
             self._drive(now, None)
             return
         if not due and self.q and self.q[0][0] == "x":          # SE0, then J, then release
@@ -407,6 +417,11 @@ class BitSync:
         self.tx_bit, self.tx_rb = v, self.rb
         self._drive(now, v)
 
+    def _sending(self):
+        """Bits, a CRC or an SE0 are still queued."""
+        return any(k[0] in ("b", "x") or k[0] == "line" and (k[1] & 0x10 or k[1] & 8 and self.u.cfg.crc_width)
+                   for k in self.q)
+
     def accept(self, now, port, cmds):
         """TX half: take one token if it may be taken now (§14 P25)."""
         if port is None or not port.avail():
@@ -417,7 +432,7 @@ class BitSync:
         rx_cmd = tag == isa.TAG_CTRL and (op in (cmds["FRAME"], cmds["JAM"])
                                           or (op == cmds["SETN"] and arg & 0x20))
         if not rx_cmd:
-            if self.wait_sp or any(k[0] in ("b", "x") for k in self.q):
+            if self.wait_sp or self.queued or self._sending():
                 return
         port.take()
         self.u.stats["tx_tokens"] += 1
@@ -455,6 +470,7 @@ class BitSync:
         if self.tx_off:                         # listen-only: every TX token is dropped
             if tag == isa.TAG_CTRL and op == cmds["SYNC"]:
                 self._emit(isa.TAG_EVENT, EV_REFUSED)
+                self._load_waiting()
             return
         if tag == isa.TAG_CTRL and op == cmds["SYNC"]:
             self.discard = False

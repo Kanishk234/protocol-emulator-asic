@@ -11,6 +11,10 @@ and record effects; commit() applies them at the clock edge.
 from . import isa
 from .isa import A_I0, A_I1, A_TIME, A_ZERO, DST_NONE, DST_O0, DST_O1
 
+import tripwire_spec as _S
+
+RPC_MASK = _S.HOST_MAP["sram"][1] - 1       # RPC is as wide as an SRAM address
+
 
 class Lane:
     def __init__(self, idx, nslots, in_ports, out_prods, fire_period=1):
@@ -149,12 +153,12 @@ class Lane:
             take = {isa.BR_ALWAYS: True, isa.BR_RZ: self.rz == 1,
                     isa.BR_NRZ: self.rz == 0}.get(w["cond"], False)
             if take:
-                x["rpc"] = (self.rpc + w["off"]) & 0x3FF
+                x["rpc"] = (self.rpc + w["off"]) & RPC_MASK
         elif k == "DJNZ":
             v = (regs[w["rd"]] - 1) & isa.MASK16
             x["reg"] = (w["rd"], v)
             if v != 0:
-                x["rpc"] = (self.rpc + w["off"]) & 0x3FF
+                x["rpc"] = (self.rpc + w["off"]) & RPC_MASK
         elif k in ("LD", "ST"):
             addr = (regs[w["ra"]] + w["off"]) & 0xFFFF
             if k == "LD":
@@ -293,7 +297,7 @@ class Lane:
         elif self.rb and self.rir is None and not self.rstep_inflight:
             # rule R2: fetch only when no step is waiting or executing, so RPC is final
             m["rir"] = ("instr", sram.read(self.rpc))
-            m["rpc"] = (self.rpc + 1) & 0x3FF
+            m["rpc"] = (self.rpc + 1) & RPC_MASK
 
     # -------------------------------------------------------------- commit
     def commit(self):
@@ -324,7 +328,7 @@ class Lane:
         if m.get("mem_done"):
             self.mem_req = None
         if "rpc" in m:
-            self.rpc = m["rpc"] & 0x3FF
+            self.rpc = m["rpc"] & RPC_MASK
         if "rir" in m:
             self.rir = m["rir"]
         # EVAL effects

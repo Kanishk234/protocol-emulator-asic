@@ -132,7 +132,7 @@ class PinUnit:
     def reset_state(self):
         c = getattr(self, "cfg", PinConfig())
         self.level = c.idle             # TX output register
-        self.oe = 1
+        self.oe = int(not (c.txmode == "bitsync" and c.oe_auto))    # OE_AUTO: released until we send
         self.cursor_q8 = 0
         self.tx_nbits = c.nbits
         self.actions = []               # timed: pending (edge, kind, value), sorted by edge
@@ -181,7 +181,7 @@ class PinUnit:
                 toggles = (((self._car_n + 1) * 512) - 1) // p
                 v = self.level if toggles % 2 == 0 else c.idle
         if od:
-            return 0, int(v == 0)
+            return 0, int(v == 0 and self.oe)
         return v, self.oe
 
     def pad_drive_n(self):
@@ -234,20 +234,23 @@ class PinUnit:
             self.bs.accept(now, self.tx_port, _BITSYNC_CMDS)
             return
         apply = self._tx_apply = []
+        shifting = self._linked() and (self.linked_bits or any(kind == "sbit" for _, kind, _ in self.actions))
         if self._deselect and (self.linked_bits or self.linked_end):
             # §14 P15: deselect aborts a linked shift in progress; pin A returns to IDLE
             self.linked_bits, self.linked_end = [], False
+            self.actions = [x for x in self.actions if x[1] != "sbit"]     # a preload not yet on the pin
             apply.append((now, "send", c.idle))
         if self.wait_edge is not None and self._edge(self._prev_b_tx, b, self.wait_edge):
             # §14 P16: WAIT satisfied; the unit's timeline restarts at this edge
             self.wait_edge = None
             self.cursor_q8 = (now + 1) << 8
         port = self.tx_port
+        idle, taken = not self.linked_end, self.stats["tx_tokens"]
         if port is not None and port.avail():
             tag, data = port.head()
             clk_more = (self.clk is not None and tag == isa.TAG_CTRL and data >> 12 == CMD_CLK
                         and self.clk["n"] + (data & 0xFF) <= 511)       # §14 P34: 9-bit count
-            if (self._tx_ready(now) and self._cursor_fits(now, tag, data)) or clk_more:
+            if (self._tx_ready(now) and not shifting and self._cursor_fits(now, tag, data)) or clk_more:
                 port.take()
                 self.stats["tx_tokens"] += 1
                 self._accept(now, tag, data)
@@ -270,7 +273,9 @@ class PinUnit:
                 apply.append((_, kind, value))
         if self.clk is not None:
             self._clk_step(now, a, apply)
-        if (self._linked() and self._sel_next
+        # a word taken from idle in this clock waits for the next edge; the end of a word joins this one
+        started = idle and self.stats["tx_tokens"] > taken
+        if (self._linked() and self._sel_next and not started
                 and (self._preload_clk is None or now - self._preload_clk > 1)
                 and self._edge(self._prev_b_tx, b, c.tx_edge)):
             # §14 P6: a linked shift changes pin A at the edge of the clock that sees pin B's edge,
@@ -370,6 +375,7 @@ class PinUnit:
                 elif n:
                     start_q8 = max(self.cursor_q8, earliest_q8)
                     self.clk = {"n": n, "phase": "idle", "t9": 2 * start_q8 + c.period_q8}
+                    self._schedule(start_q8 >> 8, "level", c.idle)      # the first IDLE half
             elif op == CMD_WAIT:
                 self.wait_edge = "rise" if arg & 1 else "fall"
             else:

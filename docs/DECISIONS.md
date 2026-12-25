@@ -2386,3 +2386,17 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Cost:** the model is less independent of the RTL in these corners.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a new hardening takes hours, may fail, and none of the faults stops a tested protocol.
 - **Status:** proposed by the review and carried out at the team's request to apply its fixes. Team to confirm.
+
+## D-215 (2026-12-25): experiment, START and STOP drop a waiting I2C answer on U1
+- **Context:** a controller that stops, or starts again, before the last bit of a byte leaves the target's ACK waiting in the
+  pin unit. It then goes out in the next address, and the target misses that message (BUGS, "late-byte STOP").
+- **Change, on the branch `i2c-hw-fix` only:** `RX_EVENT_FENCE_UNIT` is 1 instead of -1. The logic was already in
+  `trw_pin_unit.v` and off. The four simple I2C target programs move to U1.
+- **Why not U0:** the fence also acts on our own START. On U0 the tests of `i2c_controller` and `smbus` do not finish.
+  Controllers stay on U0, and so does the full unit's bit sync.
+- **Cost:** a little logic in U1. An I2C target now has to use U1, and an I2C controller must not. The model does not have
+  the fence.
+- **Alternatives:** a configuration bit for each unit would remove that rule, but it changes the encoding. The guarded
+  program needs no chip change, but a second pin unit.
+- **Status:** experiment. v1.1.0 stays the submission. The repository audit is expected to fail on this branch, because the
+  chip source is no longer the qualified one.

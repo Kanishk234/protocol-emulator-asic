@@ -319,7 +319,7 @@ Storage: latch array, no reset (D-038). Host-readable: no (D-039).
 | 11 | JAM | [11:8] n-1, [7:6] d, [5] level, [4] on error, [2] TX on, [1] TX off, [0] disarm (with [4]) | BITSYNC: drive level for n bits, bypassing the TX queue. [4]=0: after d more sample points (a response: skipped in a frame this unit transmits); [4]=1: armed, fires from the next bit after the next detected error (stuff error, bit error, missing override). [1]/[2] (alone): TX off/on switch (off = listen-only): while off nothing is driven and a frame's SYNC is refused with EVENT 0xC001 |
 <!-- /GENERATED:pin_commands -->
 
-**Drift-free scheduling:** each TX half keeps a **cursor**, the scheduled time of its last action. Delays are relative to the cursor, not to when the token arrived, so a sequence of commands never accumulates error. If a token arrives after its computed time, it executes immediately and sets the sticky **LATE** flag. Lateness is detectable, never silent.
+**Drift-free scheduling:** each TX half keeps a **cursor**, the scheduled time of its last action. Delays are relative to the cursor, not to when the token arrived, so a sequence of commands never accumulates error. If a token arrives after its computed time, it executes immediately. A timed command (LEVEL, OE) then sets the sticky **LATE** flag. Late DATA does not (D-214).
 
 ### 7.4 RX half: tokens produced
 

@@ -304,7 +304,7 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
 1. **Model and RTL are written independently** from `ARCHITECTURE.md` and the YAML. The model author does not read `src/`; the RTL author does not read `tripsim`. Tests may look at both.
 2. **Protocol reference models are written from the protocol specs**, not from our firmware.
 3. **Oracles we did not write** (sigrok decoders, third-party RTL, real captures) are required for every protocol claim.
-4. **AI use is logged:** which files or tests were AI-drafted, who reviewed them, and which bugs AI-written tests found vs missed. The mutation kill rate (L7) is the objective score of test quality, whoever wrote the tests.
+4. **AI use is disclosed** in `docs/SUBMISSION.md` and the write-up. We planned a log per file and did not keep one. The mutation kill rate (L7) is the objective score of test quality, whoever wrote the tests.
 5. **The OCaml model (L9 H2) is a third independent implementation:** its author reads neither `tools/tripsim` nor `src/`.
 6. **A spec ambiguity found by any layer** becomes a `DECISIONS.md` entry and a spec change, never a silent RTL fix.
 
@@ -324,7 +324,7 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
 | `formal` (ours) | Native L5 proofs, covers and fault controls; conditional default UART acceptance and scoped protocol composition; full L5b gate remains open | Push or manual |
 | `phase4-functional` (ours) | Runtime lane/channel/pin/rotation bins and additional firmware matrices under both RTL simulators; model and independent decoder checks where required | Push or manual |
 | `hardcaml` (ours) | L9: Hardcaml expect tests and the OCaml-model lockstep | Push to `src/`, `spec/` or `hardcaml/` |
-| `nightly` (ours) | Long L2 lockstep, L4-IMP sweeps, L7 mutation | Scheduled |
+| `nightly` (ours) | Planned: long L2 lockstep, L4-IMP sweeps and L7 mutation. The lockstep and mutation campaigns ran by hand instead | Scheduled |
 
 The template's own jobs are never edited, apart from the `gds` trigger paths. Our workflows are added as separate files.
 

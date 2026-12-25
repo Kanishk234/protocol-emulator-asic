@@ -74,7 +74,7 @@ git diff --exit-code cfcc3a00 v1.1.0 -- src macro info.yaml spec .github/workflo
 
 | Evidence | Where to check it |
 | --- | --- |
-| GDS, precheck, gate-level smoke tests, and viewer | [Main hardening run and artifacts](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) |
+| GDS, precheck, gate-level smoke tests, and viewer | [Run on the tag](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) · [Main hardening run and artifacts](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) |
 | Maintained source, workflows, and qualification receipts | [Release-commit repository audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) · [Run the audit locally](../DEVELOPMENT.md) |
 | Exact routed workloads and their scope | [Release notes](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) · [Protocol matrix](../guides/protocols.md) |
 | FPGA evidence and hardware setup | [PYNQ-Z2 results and bitstream hash](../../fpga/pynq-z2/RESULTS.md) · [Board guide](../../fpga/pynq-z2/README.md) |
@@ -102,7 +102,7 @@ creation and modification timestamps in the GDS records. The remaining
 records match the original artifact.
 
 This replay checks the four PDM and BiSS-C cases against the functional
-gate model in about 2–3 minutes on the recorded test machine, after
+gate model in about 2–3 minutes on the recorded test machine (11 minutes on a slower one), after
 downloads. The script verifies the test inventory and treats a skipped
 case as a failure. The run uses no SDF delay annotation.
 [Frozen firmware and test scope](../reports/FROZEN_RTL_CHALLENGE.md)

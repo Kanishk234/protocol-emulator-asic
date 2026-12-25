@@ -2,7 +2,8 @@
 
 This report summarizes the v1.0 verification campaign, starting from
 the RTL freeze at `ac0f660e`. We checked firmware behavior at the chip
-pins and compared model and RTL across 100 million clock steps. Each
+pins and compared model and RTL while one small receive program ran for
+100 million clock steps. Each
 result below links to the source revision and scope it covers.
 [v1.0 qualification record](PHASE6_RELEASE_CANDIDATE.md) ·
 [Current hardware release evidence](../SUBMISSION.md#evidence-for-the-release)
@@ -19,7 +20,7 @@ reachability checks and fault controls where documented.
 | Layer | Accepted evidence |
 | --- | --- |
 | Static and simulation | Same-revision lint, unit, top-port and formal CI pass. Reviewed functional coverage includes 58 passing jobs and the exact I2C and SPI protocol fixtures. [Freeze receipt](phase4_freeze_official_ac0f660e.json) · [Coverage receipt](phase4_coverage_closure.json) |
-| Lockstep | Twenty distinct five-million-clock model/RTL shards completed with zero differences. [Lockstep receipt](phase4_lockstep_100m.json) |
+| Lockstep | One receive program with two instructions ran in twenty five-million-clock shards with random UART bytes and no difference. This covers the receive path, not the instruction set, and the RTL of December 4 (`3cf28714`), not v1.0. [Receipt](phase4_lockstep_100m.json) · [Random programs on v1.1.0](RANDOM_LOCKSTEP.md) |
 | Code coverage | 991 of 994 source lines exercised. The other three lines are explained. All 586 originally open directions in the whole-chip toggle ledger are accounted for. [Line coverage](phase4_line_coverage_3b581f28.json) · [Toggle ledger](phase4_combined_exact_toggle_receipt.json) |
 | Protocols | Routed simulation checks selected roles, rates and recovery cases. [Support matrix](../guides/protocols.md) · [Reviewed Phase 4 matrix](PHASE4_PROTOCOL_MATRIX_AUDIT.md) |
 | Formal | The declared pad reaction property has bounded and unbounded components. Native isolation depends on the matching input, output release, SRAM and timing premises. L5b results for I2C, UART and SPI retain their individual horizons and assumptions. [Reaction and isolation](phase4_reaction_isolation_acceptance.json) · [L5b](phase4_l5b_combined_ci_1412f52b.json) |
@@ -47,7 +48,8 @@ python tools/phase5_plot_impairments.py /tmp/tripwire-impairments.json docs/repo
 ```
 
 UART drift passed from −40,000 through +50,000 ppm among the sampled
-settings. Alternating UART edge jitter passed through 12 clocks and first
+settings. Positive means a longer bit, so the sender may be 5% too slow or
+4% too fast. Alternating UART edge jitter passed through 12 clocks and first
 failed at 14. The 5-clock idle glitch was the smallest nonzero pulse
 tested and failed the selected oracle. SPI passed all sampled points
 through 11 clocks of alternating half-period jitter. I2C passed all

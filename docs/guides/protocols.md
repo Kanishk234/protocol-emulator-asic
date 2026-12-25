@@ -11,13 +11,16 @@ result. [Firmware catalog](../../programs/README.md)
 | SPI | Controller and target transfers. The later firmware matrix adds controller modes 0–3 and 8- and 16-bit words. | [Firmware matrix](../reports/PHASE4_FIRMWARE_MATRIX.md), [SPI flash target](../reports/PHASE3_SPI_MEMORY.md) |
 | I²C | Controller transactions and target operation. SRAM-backed target cases cover read/write, repeated START and selected recovery scenarios. | [Memory target](../reports/PHASE3_I2C_MEMORY.md), [guarded target](../reports/PHASE3_I2C_GUARD.md), [program proofs](../reports/phase4_l5b_combined_ci_1412f52b.json) |
 
-The [v1.1.0 ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189)
-passed the three official top-port gate-level tests. The extended
-22-case and 28-case replays below ran on the earlier netlist identified
-by [GDS 47246278170](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/47246278170).
-Their receipts retain the tested revision, inputs and decoder checks.
-[Protocol replay receipt](../reports/phase3_main_protocol_replay_47269784566.json) ·
-[Showcase replay receipt](../reports/phase3_main_showcase_replay_47269784558.json)
+The [v1.1.0 ASIC run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934)
+passed the three official top-port gate-level tests. The 22 and 28 cases
+below passed on the same netlist, the submitted one, without delays. The
+receipts give its SHA-256, the inputs and the decoder checks.
+[Protocol replay receipt](../reports/phase3_host_out_protocol_replay_51461985884.json) ·
+[Showcase replay receipt](../reports/phase3_host_out_showcase_replay_51461990642.json)
+
+Low-speed USB, 10BASE-T frames, PDM and BiSS-C came later as firmware for the
+frozen chip. [USB and Ethernet demos](../reports/LINK_DEMOS.md) ·
+[PDM and BiSS-C](../reports/FROZEN_RTL_CHALLENGE.md)
 
 These are digital simulation results for named scenarios. See the
 [verification limits](verification.md#limits) for SDF, BITSYNC and hardware scope.

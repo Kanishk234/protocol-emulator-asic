@@ -45,9 +45,10 @@ write-up are developed on `main`.
 
 | What | What was verified |
 | --- | --- |
-| ASIC qualification | The design uses 8×4 tiles and a 50 MHz clock. GDS, precheck, gate-level tests, and viewer passed on the main-branch build with the same physical inputs as v1.1.0. The repository audit passed on the tag commit. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51475890189) · [Release-commit audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) |
-| Protocol verification | Top-port gate-level checks cover UART TX, SPI controller, and I²C controller. The protocol matrix gives roles, speeds, and scope for the broader tests. [Protocol matrix](guides/protocols.md) |
-| Earlier model and formal campaigns | The freeze campaign compared 100 million RTL and model clocks. Formal results cover specific scheduling, isolation, and protocol properties with stated premises and bounds. [Verification report](reports/VERIFICATION_REPORT.md) · [Limits](guides/verification.md#limits) |
+| ASIC qualification | The design uses 8×4 tiles and a 50 MHz clock. GDS, precheck, gate-level tests, and viewer passed on the v1.1.0 tag. The repository audit passed on it too. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) · [Release-commit audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) |
+| Protocol verification | The official gate-level checks cover UART TX, SPI controller, and I²C controller. 50 more protocol cases pass on the same netlist, without delays. The protocol matrix gives roles, speeds, and scope for the broader tests. [Protocol matrix](guides/protocols.md) |
+| Chip against model | 560 random programs agree on every clock, after we fixed the model and listed the chip's faults. In a second set with only bit-sync settings, 2 of 490 still differ. [Report](reports/RANDOM_LOCKSTEP.md) |
+| Formal | Scheduling, isolation, and protocol properties of parts of the design, with stated premises and bounds. [Verification report](reports/VERIFICATION_REPORT.md) · [Limits](guides/verification.md#limits) |
 | PYNQ-Z2 at 50 MHz | The board matched 146 recorded RTL cases over about 51 million clocks. Separate on-FPGA peers exercised UART, SPI, I²C, and concurrent UART with I²C. The board used internal wiring and FPGA memory. [Results, source provenance, and replay instructions](../fpga/pynq-z2/RESULTS.md) |
 
 The HOST_OUT poll bug illustrates how the checks work together. A host
@@ -80,7 +81,19 @@ or follow the [PYNQ-Z2 bring-up](../fpga/pynq-z2/README.md). For a new
 program, start with the [architecture walkthrough](guides/architecture.md),
 [ISA](design/ISA.md), and [toolchain guide](guides/toolchain.md).
 
-We used AI coding assistants for implementation, tests, documentation,
-and verification tooling. The evidence links identify which tools
-actually ran and which source revisions they checked. External-device
-interoperability, silicon measurements, and full SDF replay remain open.
+## How we used AI
+
+We used Claude and Codex for Verilog, firmware, tests, proofs, tools and
+documentation. Team members decided on changes to the specification,
+hardware and layout settings. [Decision log](DECISIONS.md)
+
+Work on the model was not to read the Verilog, and the reverse. The same
+kind of assistant worked on both, so they can share a misreading of the
+specification. We therefore also check with sigrok, recordings of real
+devices and an I²C controller that we did not write. The last part of the
+[verification chapter](../writeup/5-verification.pdf) says what still got through.
+
+## Open
+
+External-device interoperability, silicon measurements, and full SDF
+replay remain open.

@@ -23,7 +23,8 @@
 module trw_chip #(
     // Experimental elaboration-only override, off in the delivered top.
     parameter integer RX_EXTRA_SLOT_UNIT = -1,
-    parameter integer RX_EVENT_FENCE_UNIT = -1
+    // On for U1: START and STOP drop an I2C answer that still waits to go out (D-215). I2C targets use U1.
+    parameter integer RX_EVENT_FENCE_UNIT = 1
 ) (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,

@@ -73,16 +73,16 @@ A simulator is a program too, and it can have mistakes of its own. So we use two
 \textbf{Part} & \textbf{Tests}\\ \midrule
 Pin units, basic and full & 196\\
 Whole chip & 55\\
-Lane, ALU and slot store & 15\\
-Host interface & 9\\
-Channels & 8\\
+Lane, ALU and slot store & 16\\
+Host interface & 10\\
+Channels & 9\\
 Pin ownership & 1\\
 Whole chip against an I$^2$C controller written by somebody else & 2\\ \midrule
-Total & 286\\ \bottomrule
+Total & 289\\ \bottomrule
 \end{tabular}
 \end{table}
 
-The log of a run shows 314. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
+The log of a run shows 317. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
 
 Later we added 13 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus.
 
@@ -173,7 +173,7 @@ A test tries some cases. In a \emph{formal proof}, a program called a solver loo
 \caption{What is proven for the parts, and under which conditions}\label{tab:formal}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
 \textbf{Rule} & \textbf{Conditions} & \textbf{Length}\\ \midrule
-A blocking channel never loses, repeats or changes a token & For one sender of the nine, the host input. The connections stay as they were set & any\\
+A blocking channel never loses, repeats or changes a token & For one sender of the nine, the host input. The others are tested, not proven. The connections stay as they were set & any\\
 A tap never holds up the sender & The same & any\\
 A receiver with no room keeps the old token and raises its flag & The basic receiver & any\\
 Two users never get the memory in the same clock & A normal reset & any\\
@@ -216,6 +216,8 @@ Total & 112 & 112\\ \bottomrule
 It was not 112 at the first try. One mistake slipped through because a test tried only a single wrong setting, so we made that test try them all. A few others needed a longer or more focused run than the first one gave them.
 
 We chose these 112 by hand, and only in three parts of the design. The host interface, the ALU, the memory and the slot store were not included. So the number says that the tests of these parts are good, not that any mistake anywhere would be caught.
+
+Later we went through the channels completely. There are 52 ways in which a receiver can hold up a sender. We removed each of them once, and the tests of the channels caught all 52. At first they had missed 6, so we added a test that tries every connection.
 
 \section{Gates and Timing}\label{sec:gates}
 
@@ -345,7 +347,7 @@ It did not always work. Here is what got through the first time.
 
 \begin{overview}
 \item The comparison over 100 million clocks looked like our strongest result. An AI review of our own documents, three weeks later, noticed that its program had only two instructions. The random programs of Section~\ref{sec:lock} came out of that review, and found faults in the chip in their first runs.
-\item We counted 314 tests for a long time. 28 of them did nothing.
+\item For a long time we counted 28 tests too many. They returned at once and tested nothing.
 \item One proof about the two lanes compared a lane with a copy of itself. It passed even with a broken ALU. Table~\ref{tab:formal} now names a better one.
 \end{overview}
 

@@ -1,0 +1,944 @@
+"""Protocols picked by public randomness (docs/reports/RANDOM_DRAW.md), on the released Verilog.
+
+The peers and decoders here are written from the protocol descriptions. Where sigrok has a decoder it must agree.
+Slow protocols are recorded as level changes, not as one sample per clock.
+"""
+
+import pathlib
+import re
+
+import cocotb
+from cocotb.triggers import ClockCycles, Timer, ValueChange
+from cocotb.utils import get_sim_time
+
+from chiplib import S, TAGS, load, sigrok, start
+
+DATA, EVENT, ERR = (TAGS[name] for name in ("DATA", "EVENT", "ERR"))
+SRAM = S.HOST_MAP["sram"][0]
+
+
+def now_us():
+    return get_sim_time("ns") / 1000
+
+
+class Edges:
+    """The changes of some output pins, as (time in us, levels)."""
+
+    def __init__(self, dut, mask):
+        self.dut, self.mask = dut, mask
+        self.log = [(now_us(), int(dut.uo_out.value) & mask)]
+        self.task = cocotb.start_soon(self._run())
+
+    async def _run(self):
+        while True:
+            await ValueChange(self.dut.uo_out)
+            level = int(self.dut.uo_out.value) & self.mask
+            if level != self.log[-1][1]:
+                self.log.append((now_us(), level))
+
+    def stop(self):
+        self.task.cancel()
+        self.end = now_us()
+        return self.log
+
+    def phases(self):
+        """(level, length in us) of every complete phase between two changes."""
+        return [(a[1], b[0] - a[0]) for a, b in zip(self.log, self.log[1:])]
+
+
+def save(name, log, end, signals, unit_ns=1000):
+    """A VCD of the changes. `signals` maps a name to its bit."""
+    path = pathlib.Path(f"draw_{name}.vcd")
+    ids = {s: chr(33 + i) for i, s in enumerate(signals)}
+    text = [f"$timescale {unit_ns} ns $end", "$scope module chip $end"]
+    text += [f"$var wire 1 {ids[s]} {s} $end" for s in signals] + ["$upscope $end", "$enddefinitions $end"]
+    for t, level in log + [(end, log[-1][1])]:
+        text.append(f"#{round((t - log[0][0]) * 1000 / unit_ns)}")
+        text += [f"{level >> bit & 1}{ids[s]}" for s, bit in signals.items()]
+    path.write_text("\n".join(text) + "\n")
+    return path
+
+
+def near(value, want, tolerance=0.01):
+    return abs(value - want) <= want * tolerance
+
+
+# ---------------------------------------------------------------- rc_encode: PT2262
+
+PT2262 = {(1, 3, 1, 3): "0", (3, 1, 3, 1): "1", (1, 3, 3, 1): "f"}
+
+
+@cocotb.test()
+async def pt2262_sends_four_code_words(dut):
+    short = 350
+    p = await start(dut)
+    await load(p, "pt2262_tx")
+    edges = Edges(dut, 1)
+    code = "0f10ff1100f1"
+    digits = {"0": 0b00, "1": 0b11, "f": 0b01}
+    for half in (code[:6], code[6:]):
+        await p.push(sum(digits[c] << (10 - 2 * i) for i, c in enumerate(half)))
+    await Timer(4 * 128 * short + 2000, unit="us")
+    log = edges.stop()
+    phases = edges.phases()[1:]                       # from the first rising edge
+    words = [phases[i:i + 50] for i in range(0, len(phases), 50)]
+    assert [len(w) for w in words] == [50, 50, 50, 49], "12 digits and the sync bit, four times"
+    for word in words:
+        units = [round(length / short) for _, length in word]
+        assert all(near(length, unit * short) for (_, length), unit in zip(word, units))
+        assert "".join(PT2262[tuple(units[i:i + 4])] for i in range(0, 48, 4)) == code
+        assert units[48:] in ([1, 31], [1])
+    decoded = sigrok(save("pt2262", log, edges.end, {"DATA": 0}), "rc_encode:data=DATA", "rc_encode=bits")
+    if decoded is not None:
+        found = [line.split(": ")[1] for line in decoded.splitlines()]
+        assert found[:13] == list(code) + ["Sync"], found
+
+
+# ---------------------------------------------------------------- dsi: lighting
+
+@cocotb.test()
+@cocotb.parametrize(idle=[1, 0])
+async def dsi_sets_lamp_levels(dut, idle):
+    half = 1e6 / 1200
+    p = await start(dut)
+    await load(p, "dsi_tx", IDLE=idle)
+    edges = Edges(dut, 1)
+    await Timer(10, unit="ms")                                     # sigrok wants an idle line first
+    levels = [0x00, 0xFF, 0xA5] if idle else [0x4C]
+    for level in levels:
+        await p.push(level)
+    await Timer(int(len(levels) * 26 * half + 1000), unit="us")
+    log = edges.stop()
+
+    def line(t):
+        return [level for at, level in log if at <= t][-1]
+
+    # The first visible edge is the middle of a start bit
+    t, got = log[1][0], []
+    while t is not None:
+        frame = [(line(t + (2 * i - 0.5) * half), line(t + (2 * i + 0.5) * half)) for i in range(9)]
+        assert all(a != b for a, b in frame), "every bit has a change in its middle"
+        bits = [int(b == idle) for _, b in frame]
+        assert bits[0] == 0, "the start bit is coded like a 0"
+        got.append(sum(b << (7 - i) for i, b in enumerate(bits[1:])))
+        assert all(line(t + (17.5 + i) * half) == idle for i in range(8)), "four stop bits"
+        t = next((at for at, _ in log if at > t + 24 * half), None)
+    assert got == levels
+    path = save(f"dsi{idle}", log, edges.end, {"DSI": 0}, unit_ns=10000)
+    polarity = "active-low" if idle else "active-high"
+    decoded = sigrok(path, f"dsi:dsi=DSI:polarity={polarity}", "dsi=raw")
+    if decoded is not None:
+        assert [int(h, 16) for h in re.findall(r"Data: ([0-9A-F]{2})", decoded)] == levels, decoded
+
+
+# ---------------------------------------------------------------- t55xx: RFID tag writer
+
+class T5577:
+    """The write decoder of the tag, from the Microchip data sheet (DS70005357B, 4.12): it counts field clocks."""
+
+    def __init__(self, rising):
+        self.memory, self.writes = {}, []
+        bits, last, begin = None, None, None
+        for t in rising:
+            if last is None or t - last > 1.5 * 8:                    # a gap (or the field came on)
+                gap = None if last is None else (t - last) / 8
+                clocks = None if last is None else round((last - begin) / 8) + 1
+                if gap is None:
+                    pass
+                elif bits is None:
+                    assert clocks * 8 >= 3000, "the tag is not ready before 3 ms"
+                    assert 8 <= gap <= 50, f"start gap {gap}"
+                    bits = []
+                else:
+                    assert 8 <= gap <= 20, f"write gap {gap}"
+                    assert abs(clocks - 24) <= 1 or abs(clocks - 56) <= 1, clocks
+                    bits.append(int(clocks > 40))
+                begin = t
+            last = t
+            if bits and t - begin > 64 * 8:                           # the downlink mode ends
+                self.command(bits)
+                bits = None
+        self.powered_for = last - begin
+
+    def command(self, bits):
+        assert len(bits) == 38 and bits[:2] == [1, 0], bits
+        value = int("".join(map(str, bits)), 2)
+        self.memory[value & 7] = value >> 3 & 0xFFFFFFFF
+        self.writes.append((value & 7, value >> 3 & 0xFFFFFFFF, value >> 35 & 1))
+
+
+@cocotb.test()
+async def t5577_writes_two_blocks(dut):
+    p = await start(dut)
+    await load(p, "t5577_write")
+    edges = Edges(dut, 1)
+    await p.push(0x8000, EVENT)
+    await Timer(3200, unit="us")
+    blocks = [(0, 0x00148040, 0), (5, 0xFF8C6501, 1)]
+    for address, value, lock in blocks:
+        for word in (lock << 3 | address, value >> 16, value & 0xFFFF):
+            await p.push(word)
+        await Timer(33000, unit="us")
+    await p.push(0, EVENT)                                         # field off
+    await Timer(100, unit="us")
+    log = edges.stop()
+    rising = [t for t, level in log[1:] if level]
+    assert all(near(b - a, 8, 0.001) for a, b in zip(rising, rising[1:]) if b - a < 12), "125 kHz"
+    tag = T5577(rising)
+    assert tag.writes == blocks
+    assert tag.powered_for > 5600, "the field stays on while the tag programs"
+
+    options = "t55xx:data=COIL:start_gap=8:w_gap=8:em4100_decode=off"
+    decoded = sigrok(save("t5577", log, edges.end, {"COIL": 0}), options, "t55xx=fields")
+    if decoded is not None:
+        assert re.findall(r"Lock: (\d)", decoded) == ["0", "1"], decoded
+        assert [int(h, 16) for h in re.findall(r"Data: ([0-9A-F]+)", decoded)] == [b[1] for b in blocks]
+        assert re.findall(r"Addr: (\d)", decoded) == ["0", "5"]
+
+
+# ---------------------------------------------------------------- wiegand
+
+def wiegand_bits(facility, card):
+    data = [facility >> i & 1 for i in range(7, -1, -1)] + [card >> i & 1 for i in range(15, -1, -1)]
+    return [sum(data[:12]) % 2] + data + [1 - sum(data[12:]) % 2]
+
+
+@cocotb.test()
+async def wiegand_reader_sends_cards(dut):
+    p = await start(dut, ui=3)
+    await load(p, "wiegand")
+    edges = Edges(dut, 3)
+    cards = [(0x5A, 0x1234), (0xFF, 0x8001)]
+    for facility, card in cards:
+        await p.push(facility)
+        await p.push(card)
+        await Timer(75000, unit="us")
+    log = edges.stop()
+    pulses = [(a[0], a[1], b[0] - a[0]) for a, b in zip(log[1:], log[2:]) if a[1] != 3]
+    assert all(level in (1, 2) for _, level, _ in pulses), "never both lines low"
+    assert all(near(length, 50) for *_, length in pulses)
+    bits = [int(level == 1) for _, level, _ in pulses]            # D1 low is a 1
+    assert [bits[:26], bits[26:]] == [wiegand_bits(*c) for c in cards]
+    starts = [t for t, *_ in pulses]
+    gaps = [b - a for a, b in zip(starts, starts[1:])]
+    assert all(near(g, 2000) for i, g in enumerate(gaps) if i != 25) and gaps[25] > 20000
+    decoded = sigrok(save("wiegand", log, edges.end, {"D0": 0, "D1": 1}, 10000),
+                     "wiegand:d0=D0:d1=D1:bitwidth_ms=4", "wiegand=state")
+    if decoded is not None:
+        assert re.findall(r"26 bits ([01]{26})", decoded) == ["".join(map(str, wiegand_bits(*c))) for c in cards]
+
+
+@cocotb.test()
+async def wiegand_controller_checks_cards(dut):
+    p = await start(dut, ui=3)
+    await load(p, "wiegand")
+
+    async def swipe(bits, pulse=50, cell=1000):
+        for bit in bits:
+            p.set_ui(bit, 0)
+            await Timer(pulse, unit="us")
+            p.set_ui(bit, 1)
+            await Timer(cell - pulse, unit="us")
+
+    good, other = wiegand_bits(0xC3, 0xBEEF), wiegand_bits(0x01, 0x0002)
+    broken_low, broken_high = list(good), list(good)
+    broken_low[20] ^= 1
+    broken_high[3] ^= 1
+    await swipe(good, pulse=20, cell=250)
+    assert [await p.pop(), await p.pop()] == [(DATA, 0xC3), (DATA, 0xBEEF)]
+    for bad in (broken_low, broken_high):
+        await Timer(40, unit="ms")
+        await swipe(bad)
+        assert await p.pop() == (ERR, 1)
+    await Timer(40, unit="ms")
+    await swipe(good[:17])                                         # a frame cut short is forgotten
+    assert await p.pop() is None
+    await Timer(40, unit="ms")
+    await swipe(other, pulse=100)
+    assert [await p.pop(), await p.pop()] == [(DATA, 0x01), (DATA, 0x0002)]
+    assert await p.pop() is None
+
+
+# ---------------------------------------------------------------- dcf77
+
+def bcd(value):
+    return value // 10 << 4 | value % 10
+
+
+def dcf77_minute(minute, hour, day, weekday, month, year, summer):
+    """The 59 bits of a minute, as the PTB describes them. Bits 1-14 carry other data."""
+    def field(value, count):
+        return [value >> i & 1 for i in range(count)]
+    bits = [0] + field(0x1A5B, 14) + [0, 0, summer, 1 - summer, 0, 1]
+    bits += field(bcd(minute), 7)
+    bits += [sum(bits[21:28]) % 2]
+    bits += field(bcd(hour), 6)
+    bits += [sum(bits[29:35]) % 2]
+    bits += field(bcd(day), 6) + field(weekday, 3) + field(bcd(month), 5) + field(bcd(year), 8)
+    return bits + [sum(bits[36:58]) % 2]
+
+
+def dcf77_tokens(minute, hour, day, weekday, month, year, summer):
+    return [(DATA, summer << 15 | bcd(hour) << 8 | bcd(minute)), (DATA, bcd(month) << 8 | bcd(day)),
+            (DATA, weekday << 8 | bcd(year))]
+
+
+@cocotb.test()
+async def dcf77_reads_the_time(dut):
+    """1 ms of the signal takes 2 us here, so that a minute is 6 million clocks. RANDOM_DRAW.md has real time."""
+    scale = 2
+    p = await start(dut)
+    await load(p, "dcf77_rx", TICKS=4)
+    log = [(0.0, 0)]
+    clock = 0
+
+    async def send(bits):
+        nonlocal clock
+        for bit in bits:
+            high = 200 if bit else 100
+            for level, length in ((1, high), (0, 1000 - high)):
+                p.set_ui(0, level)
+                log.append((clock * 1000.0, level))
+                clock += length
+                await Timer(length * scale, unit="us")
+        clock += 1000                                              # second 59 has no pulse
+        await Timer(1000 * scale, unit="us")
+
+    times = [(59, 23, 31, 7, 12, 28, 0), (7, 14, 26, 5, 6, 26, 1)]
+    await send(dcf77_minute(*times[0])[37:])                       # switched on in the middle of a minute
+    assert await p.pop() == (ERR, 1)
+    for at in times:
+        await send(dcf77_minute(*at))
+        assert [await p.pop() for _ in range(3)] == dcf77_tokens(*at)
+        assert await p.pop() is None
+    wrong = dcf77_minute(*times[0])
+    wrong[33] ^= 1
+    await send(wrong)
+    assert await p.pop() == (ERR, 3)
+
+    decoded = sigrok(save("dcf77", log, clock * 1000.0, {"DATA": 0}, 1000000), "dcf77:data=DATA", "dcf77=fields")
+    if decoded is not None:
+        def read(name):
+            return [int(v) for v in re.findall(rf"{name}: (\d+)", decoded)][:2]
+        minutes, hours, days, weekdays, months, years, _ = zip(*times)
+        assert read("Minutes") == list(minutes) and read("Hours") == list(hours), decoded
+        assert read("Day") == list(days) and read("Day of week") == list(weekdays)
+        assert read("Month") == list(months) and read("Year") == list(years)
+
+
+# ---------------------------------------------------------------- parallel, four lines
+
+@cocotb.test()
+@cocotb.parametrize(half=[40, 50])
+async def parallel_bus_of_four_lines(dut, half):
+    """12.5 and 10 MHz. The bus does not run in step with the chip's clock."""
+    p = await start(dut)
+    await load(p, "parallel4_rx")
+    count = 768
+    items = [(i * 7 + (i >> 4) * 5 + 3) & 15 for i in range(count)]
+    log = [(0.0, 0)]
+    await Timer(7, unit="ns")
+    base = get_sim_time("ns")
+    for item in items:
+        p.ui = p.ui & ~0x8F | item
+        dut.ui_drv.value = p.ui
+        log.append(((get_sim_time("ns") - base) / 1000 + 1, item))
+        await Timer(half, unit="ns")
+        p.ui |= 0x80
+        dut.ui_drv.value = p.ui
+        log.append(((get_sim_time("ns") - base) / 1000 + 1, item | 0x80))
+        await Timer(half, unit="ns")
+    await ClockCycles(dut.clk, 400)
+    assert await p.pop() == (EVENT, count)
+    assert not any(await p.read(0x0010, 4)), "no unit lost a word"
+    low, high = [], []
+    for part in range(0, 96, 16):
+        low += await p.read(SRAM + 320 + part, 16)
+        high += await p.read(SRAM + 416 + part, 16)
+    got = []
+    for g in range(count // 16):
+        lines = [low[2 * g], low[2 * g + 1], high[2 * g], high[2 * g + 1]]
+        got += [sum((word >> (15 - i) & 1) << n for n, word in enumerate(lines)) for i in range(16)]
+    assert got == items
+    path = save(f"parallel{half}", log, log[-1][0] + 1, {"D0": 0, "D1": 1, "D2": 2, "D3": 3, "CLK": 7}, 10)
+    decoded = sigrok(path, "parallel:clk=CLK:d0=D0:d1=D1:d2=D2:d3=D3", "parallel=items")
+    if decoded is not None:
+        assert [int(line.split(": ")[1], 16) for line in decoded.splitlines()] == items[:-1]
+
+
+# ================================================================ second draw
+
+async def host_in_step(p, count):
+    return [await p.pop() for _ in range(count)]
+
+
+async def uart_send(p, pin, frames, bit_ns):
+    """Frames are lists of line levels, one per bit. The bit time is not in step with the chip's clock."""
+    for frame in frames:
+        for level in frame:
+            p.set_ui(pin, level)
+            await Timer(round(bit_ns, 1), unit="ns", round_mode="round")
+
+
+# ---------------------------------------------------------------- sbus
+
+def sbus_frame(channels, flags, header=0x0F, footer=0x00):
+    value = sum(c << (11 * i) for i, c in enumerate(channels))
+    return bytes([header]) + value.to_bytes(22, "little") + bytes([flags, footer])
+
+
+def sbus_line(byte):
+    bits = [byte >> i & 1 for i in range(8)]
+    normal = [0] + bits + [sum(bits) % 2, 1, 1]                    # 8E2
+    return [1 - b for b in normal]                                 # inverted on the wire
+
+
+@cocotb.test()
+@cocotb.parametrize(error=[-0.015, 0.0, 0.015])
+async def sbus_reads_sixteen_channels(dut, error):
+    p = await start(dut)
+    await load(p, "sbus_rx")
+    bit = 10000 * (1 + error)
+    await Timer(3, unit="ms")
+
+    async def send(data, spoil=None):
+        lines = [sbus_line(b) for b in data]
+        if spoil:
+            lines[spoil[0]][spoil[1]] ^= 1
+        await uart_send(p, 0, lines, bit)
+        await Timer(4, unit="ms")
+
+    frames = [([(i * 337 + 172) % 2048 for i in range(16)], 0x00), ([2047, 0] * 8, 0x0F),
+              ([1 << (i % 11) for i in range(16)], 0x08)]
+    await send(sbus_frame(*frames[0])[9:])                         # switched on inside a frame
+    assert await p.pop() is None
+    for channels, flags in frames:
+        # the frame ends while the host reads it
+        await send(sbus_frame(channels, flags))
+        assert await host_in_step(p, 17) == [(DATA, c) for c in channels] + [(EVENT, flags)]
+    good = sbus_frame(*frames[0])
+    await send(good, spoil=(7, 4))                                 # parity
+    await send(good, spoil=(7, 10))                                # stop bit
+    await send(b"\x0E" + good[1:])
+    await send(good[:-1] + b"\x01")
+    await send(good[:20])
+    assert await p.pop() is None
+    await send(sbus_frame(*frames[2]))
+    assert (await host_in_step(p, 17))[-1] == (EVENT, 0x08)
+
+
+# ---------------------------------------------------------------- one bidirectional wire on uio0
+
+class Bus:
+    """uio0 with a pull-up. The peer drives with `drive(level or None)`. Every change of the wire is logged."""
+
+    def __init__(self, dut):
+        self.dut, self.peer, self.log, self.fights = dut, None, [], []
+        self.update()
+        cocotb.start_soon(self._watch(dut.uio_out))
+        cocotb.start_soon(self._watch(dut.uio_oe))
+
+    async def _watch(self, signal):
+        while True:
+            await ValueChange(signal)
+            self.update()
+
+    def chip(self):
+        return int(self.dut.uio_out.value) & 1 if int(self.dut.uio_oe.value) & 1 else None
+
+    def drive(self, level):
+        self.peer = level
+        self.update()
+
+    def update(self):
+        chip = self.chip()
+        if chip is not None and self.peer is not None:
+            self.fights.append((get_sim_time("ns"), chip, self.peer))
+        drivers = [v for v in (chip, self.peer) if v is not None]
+        level = min(drivers) if drivers else 1
+        if not self.log or self.log[-1][1] != level:
+            self.log.append((get_sim_time("ns"), level))
+            self.dut.uio_in.value = level
+        self.level = level
+
+
+# ---------------------------------------------------------------- dynamixel_2
+
+def crc16_dynamixel(data):
+    crc = 0
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = (crc << 1 ^ 0x8005 if crc & 0x8000 else crc << 1) & 0xFFFF
+    return crc
+
+
+class Servo:
+    """The servo side of Protocol 2.0 at 1 Mbaud, from the e-Manual: ping and its status packet."""
+
+    def __init__(self, bus, ident, model, firmware, delay_us=20, spoil=None, bit=1000):
+        self.bus, self.ident, self.reply, self.spoil = bus, ident, (model, firmware), spoil
+        self.delay, self.bit, self.seen, self.released = delay_us, bit, [], []
+        cocotb.start_soon(self._run())
+
+    async def byte(self):
+        while self.bus.level or self.bus.chip() is None:
+            await ValueChange(self.bus.dut.uio_in)
+        await Timer(self.bit * 3 // 2, unit="ns")
+        value = 0
+        for i in range(8):
+            value |= self.bus.level << i
+            await Timer(self.bit, unit="ns")
+        assert self.bus.level and self.bus.chip() == 1, "stop bit is driven"
+        return value
+
+    async def _run(self):
+        while True:
+            packet = bytes([await self.byte() for _ in range(10)])
+            self.seen.append(packet)
+            assert packet[:4] == b"\xff\xff\xfd\x00" and packet[5:8] == b"\x03\x00\x01", packet.hex()
+            assert packet[8] | packet[9] << 8 == crc16_dynamixel(packet[:8])
+            await Timer(self.bit, unit="ns")
+            self.released.append(self.bus.chip() is None)
+            if packet[4] != self.ident:
+                continue
+            await Timer(self.delay, unit="us")
+            model, firmware = self.reply
+            body = b"\xff\xff\xfd\x00" + bytes([self.ident, 7, 0, 0x55, 0, model & 255, model >> 8, firmware])
+            answer = bytearray(body + crc16_dynamixel(body).to_bytes(2, "little"))
+            if self.spoil is not None:
+                answer[self.spoil] ^= 0x10
+            for b in answer:
+                for level in [0] + [b >> i & 1 for i in range(8)] + [1]:
+                    self.bus.drive(level)
+                    await Timer(self.bit, unit="ns")
+            self.bus.drive(None)
+
+
+@cocotb.test()
+async def dynamixel_pings_a_servo(dut):
+    assert crc16_dynamixel(bytes.fromhex("fffffd00010300 01".replace(" ", ""))) == 0x4E19, "e-Manual example"
+    p = await start(dut, uio=1)
+    bus = Bus(dut)
+    await load(p, "dynamixel2_ping")
+    servo = Servo(bus, 1, 0x0406, 0x26)
+    for bit, delay in ((1000, 20), (1010, 500), (990, 5)):
+        servo.bit, servo.delay = 1000, delay
+        await p.push(1)
+        await Timer(110, unit="us")
+        servo.bit = bit
+        await Timer(170 + delay, unit="us")
+        servo.bit = 1000
+        assert await host_in_step(p, 4) == [(DATA, 1), (DATA, 0), (DATA, 0x0406), (DATA, 0x26)]
+    for place in (2, 5, 9, 12):
+        servo.spoil, servo.delay = place, 20
+        await p.push(1)
+        await Timer(600, unit="us")
+        assert await p.pop() == (ERR, 1), place
+        assert await p.pop() is None
+        await Timer(300, unit="us")
+    servo.spoil = None
+    await p.push(7)
+    await Timer(5, unit="ms")
+    assert await p.pop() == (ERR, 2)
+    await p.push(1)
+    await Timer(400, unit="us")
+    assert await host_in_step(p, 4) == [(DATA, 1), (DATA, 0), (DATA, 0x0406), (DATA, 0x26)]
+    assert all(servo.released) and len(servo.released) == 9 and not bus.fights
+
+
+# ---------------------------------------------------------------- i3c_sdr
+
+class I3CTarget:
+    """Follows SCL and SDA by their edges only. Acknowledges 0x7E and its own address, checks the parity bit."""
+
+    def __init__(self, dut, bus, address):
+        self.dut, self.bus, self.address = dut, bus, address
+        self.events, self.high, self.low = [], [], []
+        self.last = get_sim_time("ns")
+        cocotb.start_soon(self._scl())
+        cocotb.start_soon(self._sda())
+        self.bits, self.mode, self.driving = [], None, False
+        self.setup = []
+
+    async def _sda(self):
+        while True:
+            await ValueChange(self.dut.uio_in)
+            self.changed = get_sim_time("ns")
+            if int(self.dut.uo_out.value) & 1 and self.changed > self.last:
+                if self.bus.level == 0:
+                    self.events.append("S")
+                    self.bits, self.mode = [], "address"
+                else:
+                    self.events.append("P")
+                    self.mode = None
+
+    async def _scl(self):
+        level = int(self.dut.uo_out.value) & 1
+        while True:
+            await ValueChange(self.dut.uo_out)
+            now = int(self.dut.uo_out.value) & 1
+            if now == level:
+                continue
+            level, t = now, get_sim_time("ns")
+            (self.low if level else self.high).append(t - self.last)
+            self.last = t
+            if level:
+                self.rise()
+            else:
+                await Timer(12, unit="ns")                         # tSCO of a target
+                self.fall()
+
+    def rise(self):
+        if self.mode is None:
+            return
+        self.setup.append(get_sim_time("ns") - self.bus.log[-1][0])
+        self.bits.append(self.bus.level)
+        if len(self.bits) == 9:
+            value = int("".join(map(str, self.bits[:8])), 2)
+            if self.mode == "address":
+                self.events.append(("A", value >> 1, value & 1, "ACK" if self.bits[8] == 0 else "NACK"))
+                self.mode = "data" if value >> 1 == self.address else "address"
+            else:
+                self.events.append(("D", value, sum(self.bits) % 2 == 1))
+            self.bits = []
+
+    def fall(self):
+        if self.driving:
+            self.bus.drive(None)
+            self.driving = False
+        if self.mode == "address" and len(self.bits) == 8:
+            value = int("".join(map(str, self.bits[:7])), 2)
+            if value in (0x7E, self.address):
+                self.bus.drive(0)
+                self.driving = True
+
+
+@cocotb.test()
+async def i3c_writes_at_12_5_mhz(dut):
+    p = await start(dut, uio=1)
+    bus = Bus(dut)
+    await load(p, "i3c_controller")
+    CTRL = TAGS["CTRL"]
+    await Timer(5, unit="us")
+    target = I3CTarget(dut, bus, 0x2A)
+    data = [0x00, 0xFF, 0x01, 0x5A, 0x80]
+    for _ in range(2):
+        await p.push(0, EVENT)
+        await p.push(0x2A, CTRL)
+        for b in data:
+            await p.push(b)
+        await p.push(0x8000, EVENT)
+    want = ["S", ("A", 0x7E, 0, "ACK"), "S", ("A", 0x2A, 0, "ACK")] + [("D", b, True) for b in data] + ["P"]
+    await Timer(5, unit="us")
+    assert target.events == want * 2, target.events
+    assert await host_in_step(p, 4) == [(DATA, 0)] * 4
+    target.events.clear()
+    await p.push(0, EVENT)
+    await p.push(0x11, CTRL)                                       # nobody has this address
+    await p.push(0x8000, EVENT)
+    await Timer(5, unit="us")
+    assert target.events == ["S", ("A", 0x7E, 0, "ACK"), "S", ("A", 0x11, 0, "NACK"), "P"], target.events
+    assert await host_in_step(p, 2) == [(DATA, 0), (DATA, 1)]
+    dut._log.info(f"SCL high {min(target.high)}..{max(target.high)} ns, shortest low {min(target.low)} ns, "
+                  f"shortest setup {min(target.setup)} ns, fights {bus.fights[:4]}")
+    assert min(target.high) >= 24 and min(target.low) >= 24, "tDIG_H and tDIG_L"
+    assert min(target.high) == min(target.low) == 40, "12.5 MHz"
+    assert min(target.setup) >= 3 and not [f for f in bus.fights if f[1] != f[2]]
+
+
+# ---------------------------------------------------------------- swo
+
+def itm(port, value, size):
+    return bytes([port << 3 | {1: 1, 2: 2, 4: 3}[size]]) + value.to_bytes(size, "little")
+
+
+def swo_line(data):
+    """Half bits of one burst (ARM DDI 0314H, table 11-11): 1 is high-low, 0 is low-high, up to 8 bytes."""
+    bits = [1] + [b >> i & 1 for b in data for i in range(8)]
+    return [half for bit in bits for half in (bit, 1 - bit)] + [0, 0]
+
+
+@cocotb.test()
+@cocotb.parametrize(error=[-0.01, 0.0, 0.01])
+async def swo_decodes_itm_packets(dut, error):
+    p = await start(dut)
+    await load(p, "swo_rx")
+    half = 500 * (1 + error)
+    await Timer(20, unit="us")
+    dwt = bytes([0x47]) + (0x080012F4).to_bytes(4, "little")       # hardware source: PC sample, id 8
+    stream = [
+        (bytes(5) + b"\x80", []),                                 # synchronisation
+        (itm(0, 0x41, 1), [(EVENT, 0x01), (DATA, 0x41)]),
+        (itm(3, 0xBEEF, 2), [(EVENT, 0x1A), (DATA, 0xBEEF)]),
+        (itm(31, 0x12345678, 4), [(EVENT, 0xFB), (DATA, 0x5678), (DATA, 0x1234)]),
+        (b"\xC0\x85\x03", []),                                   # local time stamp with two bytes
+        (b"\x20", []),                                            # short time stamp
+        (dwt, [(EVENT, 0x47), (DATA, 0x12F4), (DATA, 0x0800)]),
+        (b"\x70", [(ERR, 0x70)]),                                 # overflow
+        (itm(1, 0, 4), [(EVENT, 0x0B), (DATA, 0), (DATA, 0)]),
+        (itm(2, 0xFF, 1), [(EVENT, 0x11), (DATA, 0xFF)]),
+    ]
+    data, want = b"".join(s for s, _ in stream), [t for _, ts in stream for t in ts]
+    got = []
+
+    async def host():
+        while True:
+            token = await p.pop()
+            if token:
+                got.append(token)
+
+    reader = cocotb.start_soon(host())
+    for size in (8, 3, 1):                                         # bytes per burst
+        got.clear()
+        for i in range(0, len(data), size):
+            await uart_send(p, 0, [swo_line(data[i:i + size])], half)
+            await Timer(6 if size == 8 else 3, unit="us")
+        await Timer(60, unit="us")
+        assert got == want, (size, got)
+    reader.cancel()
+
+
+# ---------------------------------------------------------------- espi
+
+def crc8(data):
+    crc = 0
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc << 1 ^ 7 if crc & 0x80 else crc << 1) & 0xFF
+    return crc
+
+
+class ESPITarget:
+    """Samples on the rising clock and drives after the falling clock, `delay` ns later (single I/O)."""
+
+    def __init__(self, dut, p, delay):
+        self.p, self.delay, self.registers = p, delay, {0x0008: 0x03070001, 0x0004: 0x01, 0x0010: 0xA55A1331}
+        self.waits, self.spoil, self.refuse, self.frames, self.periods = 0, False, None, [], []
+        self.dut = dut
+        cocotb.start_soon(self._run())
+
+    async def _run(self):
+        old = int(self.dut.uo_out.value)
+        rx, tx, falls, rises = [], [], 0, []
+        cs_time = 0
+        while True:
+            await ValueChange(self.dut.uo_out)
+            new = int(self.dut.uo_out.value)
+            t = get_sim_time("ns")
+            if old & ~new & 4:
+                rx, tx, falls, rises, cs_time = [], [], 0, [], t
+            if new & ~old & 4:
+                self.frames.append((bytes(int("".join(map(str, rx[i:i + 8])), 2) for i in range(0, 32, 8)),
+                                    len(rises), rises, t, cs_time))
+                cocotb.start_soon(self._out(1))
+            if not new & 4:
+                if new & ~old & 1:
+                    rises.append(t)
+                    if len(rx) < 32:
+                        rx.append(new >> 1 & 1)
+                if old & ~new & 1:
+                    falls += 1
+                    if falls == 32:
+                        tx = self.answer(bytes(int("".join(map(str, rx[i:i + 8])), 2) for i in range(0, 32, 8)))
+                    if falls >= 34:                                # after two clocks of turn-around
+                        cocotb.start_soon(self._out(tx.pop(0) if tx else 1))
+            old = new
+
+    async def _out(self, level):
+        await Timer(self.delay, unit="ns")
+        self.p.ui = self.p.ui & ~1 | level
+        self.dut.ui_drv.value = self.p.ui
+
+    def answer(self, command):
+        address = command[1] << 8 | command[2]
+        if command[0] != 0x21 or crc8(command[:3]) != command[3] or address not in self.registers:
+            return []                                              # no response
+        if self.refuse:
+            body = bytes([self.refuse, 0x0F, 0x03])
+        else:
+            body = b"\x08" + self.registers[address].to_bytes(4, "little") + b"\x0F\x03"
+        out = b"\x0F" * self.waits + body + bytes([crc8(body) ^ (4 if self.spoil else 0)])
+        return [b >> i & 1 for b in out for i in range(7, -1, -1)]
+
+
+@cocotb.test()
+@cocotb.parametrize(delay=[1, 8, 15])
+async def espi_reads_configuration(dut, delay):
+    p = await start(dut, ui=1)
+    await load(p, "espi_get_config")
+    target = ESPITarget(dut, p, delay)
+    await Timer(3, unit="us")
+
+    async def ask(address, count):
+        await p.push(address)
+        await Timer(40, unit="us")
+        got = await host_in_step(p, count)
+        assert await p.pop() is None
+        return got
+
+    for waits in (0, 1, 2, 5, 16):
+        target.waits = waits
+        for address, value in target.registers.items():
+            assert await ask(address, 3) == [(DATA, value & 0xFFFF), (DATA, value >> 16), (DATA, 0x030F)], waits
+            command, clocks, rises, end, begin = target.frames[-1]
+            assert command[:3] == bytes([0x21, address >> 8, address & 255])
+            assert clocks == 98 + 8 * waits
+            steps = [b - a for a, b in zip(rises, rises[1:])]
+            assert set(steps) <= {40, 60} and near((rises[-1] - rises[0]) / len(steps), 50, 0.02), "20 MHz"
+            assert rises[0] - begin >= 25 and end - rises[-1] >= 25
+    target.waits, target.spoil = 0, True
+    assert await ask(0x0008, 1) == [(ERR, 0x200)]
+    target.spoil, target.refuse = False, 0x02
+    assert await ask(0x0008, 1) == [(ERR, 0x02)]
+    target.refuse = None
+    assert await ask(0x0F00, 1) == [(ERR, 0x100)]                  # nobody answers
+    assert await ask(0x0010, 3) == [(DATA, 0x1331), (DATA, 0xA55A), (DATA, 0x030F)]
+
+
+# ---------------------------------------------------------------- cjtag
+
+class CJTAGTarget:
+    """A TAP.7 adapter with OScan1 in front of a JTAG TAP with an IDCODE (IEEE 1149.7 as publicly described)."""
+
+    NEXT = {"reset": ("idle", "reset"), "idle": ("idle", "sdr"), "sdr": ("cdr", "sir"), "cdr": ("shdr", "e1dr"),
+            "shdr": ("shdr", "e1dr"), "e1dr": ("pdr", "udr"), "pdr": ("pdr", "e2dr"), "e2dr": ("shdr", "udr"),
+            "udr": ("idle", "sdr"), "sir": ("sir", "reset")}
+
+    def __init__(self, dut, bus, idcode):
+        self.dut, self.bus, self.idcode = dut, bus, idcode
+        self.online, self.state, self.toggles, self.log = "offline", "shdr", 0, []
+        self.bits, self.phase, self.dr, self.tms = [], 0, 0, 0
+        cocotb.start_soon(self._tckc())
+        cocotb.start_soon(self._tmsc())
+
+    async def _tmsc(self):
+        while True:
+            await ValueChange(self.dut.uio_in)
+            if int(self.dut.uo_out.value) & 1 and self.bus.peer is None:
+                self.toggles += 1
+
+    async def _tckc(self):
+        level = int(self.dut.uo_out.value) & 1
+        while True:
+            await ValueChange(self.dut.uo_out)
+            now = int(self.dut.uo_out.value) & 1
+            if now == level:
+                continue
+            level = now
+            self.rise() if level else self.fall()
+
+    def rise(self):
+        self.toggles = 0
+        self.sample = self.bus.level
+
+    def fall(self):
+        if self.toggles >= 4:
+            self.log.append(self.toggles)
+            self.online = "offline" if self.toggles >= 8 or self.toggles < 6 else "activate"
+            self.bits, self.phase = [], 0
+            return
+        if self.online == "activate":
+            self.bits.append(self.sample)
+            if len(self.bits) == 12:
+                value = sum(b << i for i, b in enumerate(self.bits))
+                self.log.append(value)
+                self.online = "oscan1" if value & 0xFF == 0x8C else "offline"
+        elif self.online == "oscan1":
+            if self.phase == 0:
+                self.tdi = 1 - self.sample
+            elif self.phase == 1:
+                self.tms = self.sample
+                self.bus.drive(self.dr & 1 if self.state == "shdr" else 1)
+            else:
+                self.bus.drive(None)
+                if self.state == "shdr":
+                    self.dr = self.dr >> 1 | self.tdi << 31
+                elif self.state == "cdr":
+                    self.dr = self.idcode
+                self.state = self.NEXT[self.state][self.tms]
+            self.phase = (self.phase + 1) % 3
+
+
+@cocotb.test()
+@cocotb.parametrize(check=[0, 4])
+async def cjtag_reads_the_idcode(dut, check):
+    p = await start(dut, uio=1)
+    bus = Bus(dut)
+    await load(p, "cjtag_idcode", CHECK=check)
+    target = CJTAGTarget(dut, bus, 0x4BA00477)
+    for idcode in (0x4BA00477, 0x20000913, 0x8000_0001):
+        target.idcode, target.log = idcode, []
+        await p.push(0, EVENT)
+        await Timer(300, unit="us")
+        assert target.log == [10, 6, check << 8 | 0x8C], target.log
+        assert await host_in_step(p, 2) == [(DATA, idcode & 0xFFFF), (DATA, idcode >> 16)]
+        assert await p.pop() is None
+        assert target.state == "idle" and target.dr == 0xFFFFFFFF
+    assert not bus.fights, bus.fights[:4]
+
+
+# ---------------------------------------------------------------- profibus_dp
+
+def profibus_line(byte):
+    bits = [byte >> i & 1 for i in range(8)]
+    return [0] + bits + [sum(bits) % 2, 1]
+
+
+def sd1(destination, source, function):
+    return bytes([0x10, destination, source, function, (destination + source + function) & 0xFF, 0x16])
+
+
+@cocotb.test()
+@cocotb.parametrize(error=[-0.003, 0.0, 0.003])
+async def profibus_answers_the_master(dut, error):
+    p = await start(dut, ui=1)
+    await load(p, "profibus_status")
+    bit = 2000 / 3
+    edges = Edges(dut, 3)
+    await Timer(50, unit="us")
+
+    async def ask(telegram, spoil=None):
+        lines = [profibus_line(b) for b in telegram]
+        if spoil:
+            lines[spoil[0]][spoil[1]] ^= 1
+        await uart_send(p, 0, lines, bit * (1 + error))
+        begin = now_us()
+        mark = len(edges.log)
+        await Timer(110, unit="us")
+        return begin, edges.log[mark:]
+
+    def read(log):
+        """The answer: bytes, the time of the first start bit, and the driver enable times."""
+        def line(t):
+            return [level for at, level in log if at <= t][-1]
+        first = next(t for t, level in log if level == 2)
+        on = next(t for t, level in log if level & 2)
+        off = log[-1][0]
+        out = []
+        for i in range(6):
+            levels = [line(first + (11 * i + j + 0.5) * bit / 1000) for j in range(11)]
+            assert all(level & 2 for level in levels), "the driver is on"
+            bits = [level & 1 for level in levels]
+            byte = sum(b << k for k, b in enumerate(bits[1:9]))
+            assert bits == profibus_line(byte)
+            out.append(byte)
+        return bytes(out), first, on, off
+
+    for master in (2, 1, 126):
+        begin, log = await ask(sd1(5, master, 0x49))
+        answer, first, on, off = read(log)
+        assert answer == sd1(master, 5, 0x00)
+        assert 11 <= (first - begin) * 1000 / bit <= 60, "station delay"
+        assert first - on > 0.5 * bit / 1000 and log[-1][1] == 1
+        assert 0 <= off - (first + 66 * bit / 1000) < 11 * bit / 1000
+        assert await p.pop() == (DATA, master)
+    good = sd1(5, 2, 0x49)
+    for bad, spoil in ((sd1(6, 2, 0x49), None), (good[:4] + b"\x51\x16", None), (good, (2, 3)), (good, (3, 10)),
+                       (good[:5] + b"\x17", None), (b"\x68" + good[1:], None), (sd1(5, 2, 0x4D), None)):
+        _, log = await ask(bad, spoil)
+        assert not log, "no answer"
+        assert await p.pop() is None
+    _, log = await ask(good)
+    assert read(log)[0] == sd1(2, 5, 0)

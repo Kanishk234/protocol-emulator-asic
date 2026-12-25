@@ -57,6 +57,8 @@ workload's queue/entry invariants or characterize pads.
 | `usb_ls_uart.trw` | The same, with a UART echo in the other lane | 6 + 1 (2 lanes) | 2 | Both at once, 460,800 baud, on model, RTL and routed netlist |
 | `eth10_rx.trw` | 10BASE-T frame receive (**demo, not Ethernet support**) | 5 | 1 | Simulated frames with random phase and jitter, on model, RTL and routed netlist |
 | `eth10_tx.trw` | 10BASE-T frame send at a 40 MHz chip clock (**demo**) | 1 | 1 | Independent Manchester decoder and CRC-32, on model, RTL and routed netlist |
+| `eth10_tx_crc.trw` | 10BASE-T send with the padding and CRC-32 made on the chip, 40 MHz clock (**demo**) | 10 | 3 | The same decoder and `zlib`. 0 to 342 bytes on the model, 14 to 342 on the RTL, 14 and 61 on the routed netlist |
+| `eth10_rx_crc.trw` | 10BASE-T receive with the decoding and CRC-32 check on the chip (**demo, not Ethernet support**) | 12 | 6 | Random, damaged, short and long frames with jitter on model and RTL, the same without the long ones on the routed netlist |
 
 **Build and run:**
 - `cd tools && python -m tripc ../programs/uart.trw -p BAUD=1000000` prints the report (slot/SRAM usage, routine bounds, pre-emption).
@@ -86,8 +88,8 @@ Public randomness picked these protocols, and the released chip stayed as it was
 | [Wiegand](wiegand.trw) | 26-bit card reader and controller, with both parity bits. |
 | [DCF77 clock](dcf77_rx.trw) | Decodes the German radio time signal and checks its parity bits. |
 | [Parallel capture](parallel4_rx.trw) | Four data lines with a clock, 12.5 MHz. |
-| [I3C controller](i3c_controller.trw) | Broadcast command and private writes, push-pull at 12.5 MHz. |
-| [eSPI controller](espi_get_config.trw) | GET_CONFIGURATION at 20 MHz with both CRCs and wait states. |
+| [I3C controller](i3c_controller.trw) | Broadcast command and private writes, push-pull at 12.5 MHz, on a bus without I²C devices. |
+| [eSPI controller](espi_get_config.trw) | GET_CONFIGURATION at 20 MHz with both CRCs and wait states. The chip runs at 40 MHz. |
 | [SWO trace receiver](swo_rx.trw) | Manchester format at 1 Mbit/s, with ITM packet decoding. |
 | [cJTAG probe](cjtag_idcode.trw) | Switches a target to OScan1 and reads its IDCODE over two wires. |
 | [DYNAMIXEL 2.0 ping](dynamixel2_ping.trw) | Finds a servo on one half-duplex wire at 1 Mbaud, with CRC-16. |

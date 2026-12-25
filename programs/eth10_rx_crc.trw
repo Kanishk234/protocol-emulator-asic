@@ -1,0 +1,216 @@
+# 10BASE-T frame receiver DEMO that decodes the frame and checks its CRC itself (not Ethernet support: no PHY,
+# squelch, link test, address filter or MAC). Clock 50 MHz, data on ui0.
+# HOST_OUT, good frame: EVENT = number of bytes, then the bytes as DATA, from the destination address on, without
+# the CRC. ERR 1 = damaged, shorter than 64 bytes with the CRC, or longer than MAX. The host gets none of its bytes.
+# U0 recovers the half bits and packs 16 into a word. A frame is stored first and then worked through, so a frame
+# that comes meanwhile is lost. The start of the preamble may be missing if the first rising edge is inside a 1.
+program eth10_rx_crc
+const FRAME = 215
+const MAX = 512 - FRAME - 8             # bytes with the CRC. A whole preamble takes 8 words
+const QUIET = 0x10000 - 40              # counts up to zero, two clocks each: longer than a word on the line
+const IN = 0                            # address of the next word to decode
+const END = 1
+const OUT = 2                           # where the next byte goes
+const SHIFT = 3                         # 0 = no start delimiter yet, else where its last bit was, plus 1
+const PREV = 4
+const LO = 5                            # CRC
+const HI = 6
+const GOOD = 7                          # OUT when the CRC last came out right
+
+pin U0: pin_a=ui0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=2.5 sampleofs=0.4 sjw=1 resync=both idle=0 idle_bits=12 order=lsb rx_nbits=16
+connect L0.I0 <- U0.rx accept=DATA
+connect HOST_OUT <- L0.O0
+
+table CRC_LO:
+    0x0000, 0x1064, 0x20c8, 0x30ac, 0x4190, 0x51f4, 0x6158, 0x713c
+    0x8320, 0x9344, 0xa3e8, 0xb38c, 0xc2b0, 0xd2d4, 0xe278, 0xf21c
+table CRC_HI:
+    0x0000, 0x1db7, 0x3b6e, 0x26d9, 0x76dc, 0x6b6b, 0x4db2, 0x5005
+    0xedb8, 0xf00f, 0xd6d6, 0xcb61, 0x9b64, 0x86d3, 0xa00a, 0xbdbd
+table VARS:
+    FRAME, 0, FRAME, 0, 0, 0xFFFF, 0xFFFF, 0
+
+# While listening: r1 = word, r2 = where it goes, r3 = timer. f0: the line has been quiet.
+# f1: words may be stored. It is 0 until the line has been quiet once, and when the buffer is full. f2: busy.
+lane L0:
+    K0 = 0x5555
+    K1 = 0x3333
+    K2 = 0x0F0F
+    K3 = QUIET
+    r0 = 511
+    r2 = FRAME
+    r3 = QUIET
+    states LISTEN KEEP TIMER ROOM CHECK REPORT SEND DONE
+    slot: when LISTEN, rb == 0, f1 == 1, I0 is DATA do MOV r1 <- I0, deq then KEEP
+    slot: when LISTEN, rb == 0, f1 == 0, I0 is DATA do MOVB r3 <- I0, K3, deq -> f0
+    slot: when KEEP do CALL keep then TIMER
+    slot: when TIMER do MOVB r3 <- zero, K3 -> f0 then ROOM
+    slot: when ROOM do LTU none <- r2, r0 -> f1 then LISTEN
+    slot: when LISTEN, f0 == 1 do CALL quiet
+    slot: when LISTEN, rb == 0, f0 == 0 do ADD r3 <- r3, 1 -> f0
+    slot: when CHECK do CALL byte
+    slot: when REPORT do CALL report
+    slot: when SEND do CALL hand
+    slot: when DONE do CALL reset
+    slot: when f2 == 1, I0 is DATA do MOV none <- I0, deq
+
+routine keep:
+    st r1, r2, 0
+    add r2, r2, 1
+    ret
+
+routine quiet:
+    ldi r1, FRAME
+    xor r1, r1, r2
+    br empty if rz
+    ldi r3, VARS
+    st r2, r3, END
+    setf 2
+    setst CHECK
+    ret
+  empty:
+    setf 1
+    getk r3, K3
+    clrf 0
+    ret
+
+routine byte:
+    ldi r3, VARS
+    ld r1, r3, IN
+    ld r0, r1, 0
+    add r1, r1, 1
+    st r1, r3, IN
+    ld r2, r3, END
+    xor r1, r1, r2
+    br more if nrz
+    setst REPORT                        # this is the last word
+  more:                                 # the second half of a bit is its value: keep every other half bit
+    getk r1, K0
+    and r0, r0, r1
+    shr r1, r0, 1
+    or r0, r0, r1
+    getk r1, K1
+    and r0, r0, r1
+    shr r1, r0, 2
+    or r0, r0, r1
+    getk r1, K2
+    and r0, r0, r1
+    shr r1, r0, 4
+    or r0, r0, r1
+    ldi r1, 0xff
+    and r0, r0, r1
+    ld r1, r3, PREV
+    st r0, r3, PREV
+    ld r2, r3, SHIFT
+    add r2, r2, 0
+    br search if rz
+    shor r1, r0, 0x18                   # r1 | r0 << 8
+    shr r0, r1, r2
+    ldi r1, 0xff
+    and r0, r0, r1
+    ld r2, r3, OUT
+    st r0, r2, 0
+    add r2, r2, 1
+    st r2, r3, OUT
+    ld r2, r3, LO
+    xor r0, r0, r2
+    ld r1, r3, HI
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C                   # r0 | r1 << 12
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    ldi r2, VARS
+    st r0, r2, LO
+    st r1, r2, HI
+    load16 r3, 0x20E3                   # what the CRC leaves when the last four bytes were right
+    xor r3, r3, r0
+    br next if nrz
+    load16 r3, 0xDEBB
+    xor r3, r3, r1
+    br next if nrz
+    ld r0, r2, OUT
+    ldi r1, FRAME + 64
+    ltu r1, r0, r1
+    br next if rz                       # too short to be a frame
+    st r0, r2, GOOD
+  next:
+    ret
+  search:                               # in the preamble bits 1, 3, 5 and 7 are 0. The delimiter ends with 11
+    shr r0, r0, 1
+    ldi r1, 0x55
+    and r0, r0, r1
+    br preamble if rz
+    ldi r2, 2
+    and r1, r0, 0x01
+    br found if nrz
+    ldi r2, 4
+    and r1, r0, 0x04
+    br found if nrz
+    ldi r2, 6
+    and r1, r0, 0x10
+    br found if nrz
+    ldi r2, 8
+  found:
+    st r2, r3, SHIFT
+  preamble:
+    ret
+
+routine report:
+    ldi r3, VARS
+    ld r2, r3, GOOD
+    ld r1, r3, OUT
+    sub r1, r1, r2
+    shr r1, r1, 1                       # the pulse at the end can look like one more byte, not like two
+    br bad if nrz
+    sub r2, r2, 4
+    ldi r1, FRAME
+    sub r0, r2, r1
+    out O0, r0, EVENT
+    setst SEND
+    ret
+  bad:
+    ldi r0, 1
+    out O0, r0, ERR
+    setst DONE
+    ret
+
+routine hand:                           # r1 = address, r2 = end
+    ld r0, r1, 0
+    out O0, r0, DATA
+    add r1, r1, 1
+    xor r0, r1, r2
+    br more if nrz
+    setst DONE
+  more:
+    ret
+
+routine reset:
+    ldi r3, VARS
+    ldi r2, FRAME
+    st r2, r3, IN
+    st r2, r3, OUT
+    ldi r0, 0
+    st r0, r3, SHIFT
+    st r0, r3, GOOD
+    sub r0, r0, 1
+    st r0, r3, LO
+    st r0, r3, HI
+    ldi r0, 511
+    getk r3, K3
+    clrf 0
+    clrf 1
+    clrf 2
+    setst LISTEN
+    ret

@@ -8,10 +8,15 @@ import zlib
 PREAMBLE = bytes([0x55] * 7 + [0xD5])
 
 
+def pad(body):
+    """Fill a short body with zeros up to the smallest size, 60 bytes before the FCS."""
+    return bytes(body).ljust(60, b"\0")
+
+
 def frame(body):
-    """Preamble, SFD, the 60-byte body and its FCS."""
-    if len(body) != 60:
-        raise ValueError("the demo sends minimum-size frames: 60 bytes before the FCS")
+    """Preamble, SFD, the body and its FCS."""
+    if len(body) < 60:
+        raise ValueError("a frame has at least 60 bytes before the FCS")
     return PREAMBLE + bytes(body) + zlib.crc32(body).to_bytes(4, "little")
 
 
@@ -49,6 +54,6 @@ def body(data_bits):
     return None
 
 
-def fcs_ok(received):
-    """True when the last 4 bytes of a 64-byte frame are its FCS."""
-    return len(received) >= 64 and zlib.crc32(received[:60]) == int.from_bytes(received[60:64], "little")
+def fcs_ok(received, size=60):
+    """True when the 4 bytes after a body of `size` bytes are its FCS."""
+    return len(received) >= size + 4 and zlib.crc32(received[:size]) == int.from_bytes(received[size:size + 4], "little")

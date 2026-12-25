@@ -1,0 +1,144 @@
+# 10BASE-T frame sender DEMO that makes the CRC itself (not Ethernet support: no PHY, link pulses, collision
+# detection or MAC). Run the chip at 40 MHz: a half bit is then exactly 2 clocks. Line on uo0, complement on uo1.
+# HOST_IN: the frame as DATA, one byte each (0 to 255), from the destination address on. Any EVENT sends it.
+# The chip fills short frames with zeros up to 60 bytes and adds the CRC-32, preamble and start delimiter.
+# HOST_OUT: DATA = bytes sent, with the CRC. ERR 1 = more than MAX bytes with the CRC, and nothing was sent.
+# Each byte is coded and added to the CRC as it arrives. One SRAM word holds its 16 half bits, first one in bit 0.
+program eth10_tx_crc
+const FRAME = 165                       # the buffer, up to the end of the memory
+const MAX = 511 - FRAME
+const PREAMBLE = 0x6666                 # 0x55 as half bits
+const DELIMITER = 0xA666                # 0xD5
+const NEXT = 0                          # address of the next free word
+const LAST = 1                          # address of the last byte to wait for
+
+pin U0: pin_a=uo0 pin_n=uo1 txmode=shift nbits=16 period=2 idle=0 order=lsb
+own uo0 U0
+own uo1 U0
+connect L0.I0 <- HOST_IN accept=DATA|EVENT
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L0.O1
+
+table HALVES:                           # four data bits as eight half bits: 0 is high, low. 1 is low, high
+    0x55, 0x56, 0x59, 0x5A, 0x65, 0x66, 0x69, 0x6A
+    0x95, 0x96, 0x99, 0x9A, 0xA5, 0xA6, 0xA9, 0xAA
+table CRC_LO:
+    0x0000, 0x1064, 0x20c8, 0x30ac, 0x4190, 0x51f4, 0x6158, 0x713c
+    0x8320, 0x9344, 0xa3e8, 0xb38c, 0xc2b0, 0xd2d4, 0xe278, 0xf21c
+table CRC_HI:
+    0x0000, 0x1db7, 0x3b6e, 0x26d9, 0x76dc, 0x6b6b, 0x4db2, 0x5005
+    0xedb8, 0xf00f, 0xd6d6, 0xcb61, 0x9b64, 0x86d3, 0xa00a, 0xbdbd
+table VARS:
+    FRAME, FRAME + 59
+
+# r1:r0 = CRC so far, r2 = byte. f1: the byte for LAST is stored. f2: the frame is too long
+lane L0:
+    K0 = 0xFFFF
+    r0 = 0xFFFF
+    r1 = 0xFFFF
+    states READY BYTE SHORT ZERO TAIL CRC
+    slot: when READY, rb == 0, I0 is DATA do MOV r2 <- I0, deq then BYTE
+    slot: when BYTE do CALL keep then READY
+    slot: when READY, rb == 0, I0 is EVENT do MOV none <- I0, deq then SHORT
+    slot: when SHORT, rb == 0, f1 == 0 do MOVB r2 <- zero, 0 then ZERO
+    slot: when ZERO do CALL keep then SHORT
+    slot: when SHORT, rb == 0, f1 == 1 do CALL close then TAIL
+    slot: when TAIL, rb == 0, f2 == 1 do CALL send then READY
+    slot: when TAIL, rb == 0, f1 == 0 do AND r2 <- r0, 0xFF then CRC
+    slot: when CRC do CALL keep then TAIL
+    slot: when TAIL, rb == 0, f1 == 1 do CALL send then READY
+
+routine keep:
+    xor r0, r0, r2
+    and r3, r2, 15
+    ld r3, r3, HALVES
+    shr r2, r2, 4
+    ld r2, r2, HALVES
+    shor r3, r2, 0x38                   # r3 | r2 << 8
+    ldi r2, VARS
+    ld r2, r2, NEXT
+    st r3, r2, 0
+    add r2, r2, 1
+    shr r3, r2, 9
+    br fits if rz
+    ldi r2, FRAME
+    setf 2
+  fits:
+    ldi r3, VARS
+    st r2, r3, NEXT
+    ld r3, r3, LAST
+    ltu r3, r3, r2
+    cpyf 1
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C                   # r0 | r1 << 12
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    ret
+
+# The CRC goes out inverted, low byte first. `keep` adds each of its bytes to the CRC too. That makes the low
+# byte zero, so all that is left is a shift by 8 bits, and the next byte is in place.
+routine close:
+    getk r2, K0
+    xor r0, r0, r2
+    xor r1, r1, r2
+    ldi r3, VARS
+    ld r2, r3, NEXT
+    add r2, r2, 3
+    st r2, r3, LAST
+    clrf 1
+    ret
+
+routine send:
+    tstf 2
+    br long if rz
+    ldi r3, VARS
+    ld r2, r3, NEXT
+    load16 r0, PREAMBLE
+    ldi r3, 7
+  preamble:
+    out O0, r0, DATA
+    djnz r3, preamble
+    load16 r0, DELIMITER
+    out O0, r0, DATA
+    ldi r1, FRAME
+    ldi r3, MAX
+  next:
+    ld r0, r1, 0
+    out O0, r0, DATA
+    add r1, r1, 1
+    xor r0, r1, r2
+    br end if rz
+    djnz r3, next
+  end:
+    ldi r0, 0x3F                        # the end: high for three bits, then idle
+    out O0, r0, DATA
+    ldi r0, FRAME
+    sub r0, r2, r0
+    out O1, r0, DATA
+    br again
+  long:
+    ldi r0, 1
+    out O1, r0, ERR
+  again:
+    ldi r3, VARS
+    ldi r0, FRAME
+    st r0, r3, NEXT
+    ldi r0, FRAME + 59
+    st r0, r3, LAST
+    clrf 1
+    clrf 2
+    getk r0, K0
+    getk r1, K0
+    ret

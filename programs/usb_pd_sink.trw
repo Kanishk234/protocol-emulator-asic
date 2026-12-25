@@ -1,0 +1,464 @@
+# USB Power Delivery sink: answers a source on the CC wire and negotiates a fixed supply.
+# CC = uio0 through a level shifter (0 to 1.1 V on the wire) with the 5.1 kohm resistor to ground.
+# HOST_IN: DATA voltage in 50 mV units, then DATA current in 10 mA units, before the source is attached.
+# HOST_OUT: DATA position of the chosen supply (sent in the request), EVENT type of each control message
+# (3 accept, 4 reject, 6 power ready), ERR 1 (the request got no GoodCRC in three tries), ERR 2 (hard reset).
+# If no supply matches, it asks for the first one, 5 V, and sets the capability mismatch bit.
+# The line code is biphase mark at 300 kbit/s: a change at each bit start, and one in the middle for a 1.
+# In half bits with NRZI a bit b is 0, !b. Bits go LSB first in 4b5b symbols, with a CRC-32.
+# Not included: VDMs, extended messages, role swaps, soft reset, sink capabilities, sending a hard reset.
+program usb_pd_sink
+const HALF = 50000000 / 600000
+const SYNC = 0x5000
+const PREAMBLE = 0x7022               # four bits, 0 1 0 1
+const SYNC1 = 0x902a
+const SYNC2 = 0x90a8
+const EOP = 0x9208
+const TAIL = 0x1002                     # the closing edge, one half bit without a change
+const LOW = 0xA110                      # low for two half bits, then release
+const SOP_BITS = 0x8E31                 # the last 16 bits of Sync-1 Sync-1 Sync-1 Sync-2
+const RESET_BITS = 0xC9CE               # RST-1 RST-1 RST-1 RST-2
+const SEARCH = 63                       # bit count while there is no packet
+const REPLY_TIME = 850                  # polls: 1 ms
+
+const LO = 0
+const HI = 1
+const K = 2                             # nibble number
+const END = 3                           # nibbles to send, with the CRC
+const LASTID = 4
+const MYID = 5
+const TRIES = 6
+const TIMER = 7
+const VOLTAGE = 8
+const CURRENT = 9
+const NIB = 10
+const REQ = 11                          # three words
+const TX = 14                           # up to five words
+const RX = 19                           # seventeen words
+const POS = 36
+
+pin U0: pin_a=uio0 pin_s=uio0 txmode=bitsync rxmode=bitsync period=HALF sampleofs=0.5 sjw=HALF/4 resync=both idle=0 idle_bits=6 order=lsb rx_nbits=1 tx_lentok=true nrzi=true oe_auto=true
+own uio0 U0
+connect L0.I0 <- U0.rx
+connect L1.I0 <- L0.O1
+connect L1.I1 <- HOST_IN
+connect U0.tx <- L1.O0
+connect HOST_OUT <- L1.O1
+
+table DECODE:                           # 0x10 end of packet, 0x20 not a data symbol
+    0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20
+    0x20, 0x01, 0x04, 0x05, 0x20, 0x10, 0x06, 0x07
+    0x20, 0x20, 0x08, 0x09, 0x02, 0x03, 0x0a, 0x0b
+    0x20, 0x20, 0x0c, 0x0d, 0x0e, 0x0f, 0x00, 0x20
+table ENCODE:                           # ten half bits
+    0x9002, 0x9228, 0x908a, 0x9088, 0x9222, 0x9220, 0x9202, 0x9200
+    0x90a2, 0x90a0, 0x9082, 0x9080, 0x9022, 0x9020, 0x900a, 0x9008
+table CRC_LO:
+    0x0000, 0x1064, 0x20c8, 0x30ac, 0x4190, 0x51f4, 0x6158, 0x713c
+    0x8320, 0x9344, 0xa3e8, 0xb38c, 0xc2b0, 0xd2d4, 0xe278, 0xf21c
+table CRC_HI:
+    0x0000, 0x1db7, 0x3b6e, 0x26d9, 0x76dc, 0x6b6b, 0x4db2, 0x5005
+    0xedb8, 0xf00f, 0xd6d6, 0xcb61, 0x9b64, 0x86d3, 0xa00a, 0xbdbd
+table VARS:
+    0, 0, 0, 0, 0xFF, 0, 0, 0, 100, 100, 0
+    0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+# Lane 0 turns half bits into symbols. A half bit without a change is always the second one of a 0,
+# which aligns it. L1 gets EVENT 0 = start of packet, EVENT 1 = hard reset, DATA = symbol
+lane L0:
+    r2 = 63
+    states FIRST TEST1 SECOND TEST2 BIT
+    slot: when I0 is EVENT do MOV none <- I0, deq            # the unit started a frame of its own
+    slot: when FIRST, rb == 0, I0 is DATA do AND none <- I0, 1, deq -> f0 then TEST1
+    slot: when TEST1, f0 == 1 do MOV none <- zero then SECOND
+    slot: when TEST1, f0 == 0 do MOVB r0 <- zero, 0 then BIT
+    slot: when SECOND, rb == 0, I0 is DATA do XOR r0 <- I0, 1, deq then BIT
+    slot: when BIT do CALL bit then FIRST
+    slot: when FIRST, rb == 0 do CALL idle
+    slot: when SECOND, rb == 0 do CALL idle
+
+routine bit:                            # r1 = last 16 bits, r2 = bits in this symbol
+    ldi r3, 0
+    shr r1, r1, 1
+    shl r0, r0, 15
+    or r1, r1, r0
+    xor r0, r2, SEARCH
+    br search if rz
+    add r2, r2, 1
+    xor r0, r2, 5
+    br symbol if rz
+    ret
+  symbol:
+    shr r0, r1, 11
+    ldi r2, 0
+    out O1, r0, DATA
+    ret
+  search:
+    load16 r0, SOP_BITS
+    xor r0, r0, r1
+    br start if rz
+    load16 r0, RESET_BITS
+    xor r0, r0, r1
+    br reset if rz
+    ret
+  start:
+    ldi r2, 0
+    out O1, r2, EVENT
+    ret
+  reset:
+    ldi r0, 1
+    out O1, r0, EVENT
+    ret
+
+routine idle:                           # silence for some bits: look for a new packet
+    add r3, r3, 1
+    ltu r0, r3, 40
+    br quiet if nrz
+    ret
+  quiet:
+    ldi r3, 40
+    ldi r2, SEARCH
+    setst FIRST
+    ret
+
+lane L1:
+    states LISTEN MARK SYMBOL SEND SENT ACT REQUEST VOLT
+    slot: when LISTEN, rb == 0, I0 is EVENT do MOV r0 <- I0, deq then MARK
+    slot: when MARK do CALL mark then LISTEN
+    slot: when LISTEN, rb == 0, I0 is DATA do MOV r0 <- I0, deq then SYMBOL
+    slot: when SYMBOL do CALL symbol then LISTEN
+    slot: when SEND, rb == 0 do CALL transmit then SENT
+    slot: when SENT, rb == 0, f1 == 1 do CALL act then LISTEN
+    slot: when SENT, rb == 0, f1 == 0 do MOV none <- zero then LISTEN
+    slot: when REQUEST, rb == 0 do CALL request then SEND
+    slot: when LISTEN, rb == 0, I1 is DATA do MOV r0 <- I1, deq then VOLT
+    slot: when VOLT do CALL volt then LISTEN
+    slot: when LISTEN, rb == 0 do CALL poll
+
+routine volt:
+    ldi r3, VARS
+    ld r1, r3, CURRENT
+    st r1, r3, VOLTAGE
+    st r0, r3, CURRENT
+    ret
+
+routine mark:
+    ldi r3, VARS
+    add r0, r0, 0
+    br hard_reset if nrz
+    st r0, r3, K
+    ldi r0, 0
+    sub r0, r0, 1
+    st r0, r3, LO
+    st r0, r3, HI
+    ret
+  hard_reset:
+    ldi r1, 0
+    st r1, r3, MYID
+    st r1, r3, TRIES
+    ldi r1, 0xff
+    st r1, r3, LASTID
+    st r1, r3, K
+    ldi r0, 2
+    out O1, r0, ERR
+    ret
+
+routine symbol:                         # r0 = five bits
+    ldi r3, VARS
+    ld r1, r0, DECODE
+    shr r2, r1, 4
+    br data if rz
+    xor r2, r1, 0x10
+    br end if rz
+  spoil:
+    ldi r1, 0xff
+    st r1, r3, K
+    ret
+  data:
+    ld r0, r3, K
+    ldi r2, 68
+    ltu r2, r0, r2
+    br spoil if nrz
+    st r1, r3, NIB
+    and r2, r0, 3                       # RX[k / 4] |= nibble << 4 (k % 4)
+    shl r2, r2, 2
+    shl r1, r1, r2
+    shr r2, r0, 2
+    add r2, r2, r3
+    add r0, r0, 1
+    st r0, r3, K
+    and r0, r0, 3
+    xor r0, r0, 1
+    br fresh if rz
+    ld r0, r2, RX
+    or r1, r1, r0
+  fresh:
+    st r1, r2, RX
+    ld r1, r3, NIB
+    ld r0, r3, LO
+    xor r1, r1, r0
+    and r1, r1, 15
+    shr r0, r0, 4
+    ld r2, r1, CRC_LO
+    xor r0, r0, r2
+    ld r2, r3, HI
+    shl r2, r2, 12
+    xor r0, r0, r2
+    st r0, r3, LO
+    ld r2, r3, HI
+    shr r2, r2, 4
+    ld r1, r1, CRC_HI
+    xor r2, r2, r1
+    st r2, r3, HI
+    ret
+  end:
+    ld r0, r3, LO
+    load16 r1, 0x20E3
+    xor r0, r0, r1
+    br spoil if nrz
+    ld r0, r3, HI
+    load16 r1, 0xDEBB
+    xor r0, r0, r1
+    br spoil if nrz
+    ld r0, r3, RX
+    load16 r1, 0xF01F
+    and r1, r0, r1
+    xor r1, r1, 1
+    br good_crc if rz
+    load16 r1, 0x0EC0                   # GoodCRC with the same message number and revision
+    and r1, r0, r1
+    or r1, r1, 1
+    st r1, r3, TX
+    ldi r1, 12
+    st r1, r3, END
+    setf 1
+    setst SEND
+    ret
+  good_crc:
+    ext r0, r0, 0x29
+    ld r1, r3, MYID
+    xor r1, r1, r0
+    br other if nrz
+    ld r1, r3, TRIES
+    add r1, r1, 0
+    br other if rz
+    ldi r1, 0
+    st r1, r3, TRIES
+    add r0, r0, 1
+    and r0, r0, 7
+    st r0, r3, MYID
+  other:
+    ret
+
+routine transmit:
+    ldi r3, 375                         # 60 us: the line must be quiet for 25, an answer may take 195
+  gap:
+    nop
+    djnz r3, gap
+    ldi r3, VARS
+    ldi r0, 0
+    st r0, r3, K
+    sub r0, r0, 1
+    st r0, r3, LO
+    st r0, r3, HI
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    load16 r0, PREAMBLE
+    ldi r2, 16
+  preamble:
+    out O0, r0, DATA
+    djnz r2, preamble
+    load16 r0, SYNC1
+    out O0, r0, DATA
+    out O0, r0, DATA
+    out O0, r0, DATA
+    load16 r0, SYNC2
+    out O0, r0, DATA
+  nibble:
+    ld r0, r3, K
+    shr r1, r0, 2
+    add r1, r1, r3
+    ld r1, r1, TX
+    and r2, r0, 3
+    shl r2, r2, 2
+    shr r1, r1, r2
+    and r1, r1, 15
+    ld r2, r1, ENCODE
+    out O0, r2, DATA
+    ld r0, r3, LO
+    xor r1, r1, r0
+    and r1, r1, 15
+    shr r0, r0, 4
+    ld r2, r1, CRC_LO
+    xor r0, r0, r2
+    ld r2, r3, HI
+    shl r2, r2, 12
+    xor r0, r0, r2
+    st r0, r3, LO
+    ld r2, r3, HI
+    shr r2, r2, 4
+    ld r1, r1, CRC_HI
+    xor r2, r2, r1
+    st r2, r3, HI
+    ld r1, r3, K
+    add r1, r1, 1
+    st r1, r3, K
+    ld r2, r3, END
+    sub r2, r2, r1
+    br done if rz
+    xor r2, r2, 8
+    br nibble if nrz
+    shr r1, r1, 2                       # the data is out: append the inverted CRC
+    add r1, r1, r3
+    ldi r2, 0
+    sub r2, r2, 1
+    xor r0, r0, r2
+    st r0, r1, TX
+    ld r0, r3, HI
+    xor r0, r0, r2
+    st r0, r1, TX + 1
+    br nibble
+  done:
+    load16 r0, EOP
+    out O0, r0, DATA
+    load16 r0, TAIL
+    out O0, r0, DATA
+    load16 r0, LOW
+    out O0, r0, CTRL
+    ret
+
+routine act:                            # a message has arrived and its GoodCRC is out
+    ldi r3, VARS
+    ld r0, r3, RX
+    ext r1, r0, 0x29
+    ld r2, r3, LASTID
+    st r1, r3, LASTID
+    xor r2, r2, r1
+    br done if rz                       # the same message again
+    shr r2, r0, 12
+    br control if rz
+    load16 r2, 0x801F
+    and r1, r0, r2
+    xor r1, r1, 1
+    br capabilities if rz
+  done:
+    ret
+  control:
+    and r1, r0, 0x1f
+    out O1, r1, EVENT
+    ret
+  capabilities:
+    ldi r1, 0
+    st r1, r3, POS
+    st r1, r3, NIB                      # supplies seen
+  supply:
+    ld r2, r3, NIB
+    shl r2, r2, 1
+    add r2, r2, r3
+    ld r1, r2, RX + 2
+    shr r0, r1, 14
+    br next if nrz                      # not a fixed supply
+    and r1, r1, 15
+    shl r1, r1, 6
+    ld r0, r2, RX + 1
+    shr r0, r0, 10
+    or r1, r1, r0
+    ld r0, r3, VOLTAGE
+    xor r1, r1, r0
+    br next if nrz
+    ld r1, r2, RX + 1
+    shl r1, r1, 6
+    shr r1, r1, 6
+    ld r0, r3, CURRENT
+    ltu r1, r1, r0
+    br next if rz
+    ld r1, r3, NIB
+    add r1, r1, 1
+    st r1, r3, POS
+  next:
+    ld r1, r3, NIB
+    add r1, r1, 1
+    st r1, r3, NIB
+    ld r0, r3, RX
+    shr r0, r0, 12
+    xor r0, r0, r1
+    br supply if nrz
+    ld r0, r3, CURRENT
+    ld r1, r3, POS
+    shl r1, r1, 12
+    br chosen if nrz
+    ld r1, r3, RX + 1
+    shl r1, r1, 6
+    shr r1, r1, 6
+    ltu r2, r1, r0
+    br enough if nrz
+    mov r0, r1, 0
+  enough:
+    load16 r1, 0x1400                   # position 1, capability mismatch
+  chosen:
+    shr r2, r0, 6
+    or r1, r1, r2
+    st r1, r3, REQ + 2
+    shl r2, r0, 10
+    or r2, r2, r0
+    st r2, r3, REQ + 1
+    shr r0, r1, 12
+    out O1, r0, DATA
+    ld r0, r3, RX
+    ldi r1, 0xc0
+    and r0, r0, r1
+    ld r1, r3, MYID
+    shl r1, r1, 9
+    or r0, r0, r1
+    load16 r1, 0x1002
+    or r0, r0, r1
+    st r0, r3, REQ
+    ldi r0, 3
+    st r0, r3, TRIES
+    setst REQUEST
+    ret
+
+routine request:
+    ldi r3, VARS
+    ld r0, r3, REQ
+    st r0, r3, TX
+    ld r0, r3, REQ + 1
+    st r0, r3, TX + 1
+    ld r0, r3, REQ + 2
+    st r0, r3, TX + 2
+    ldi r0, 20
+    st r0, r3, END
+    ldi r0, 0
+    st r0, r3, TIMER
+    clrf 1
+    ret
+
+routine poll:
+    ldi r3, VARS
+    ld r0, r3, TRIES
+    add r0, r0, 0
+    br waiting if nrz
+    ret
+  waiting:
+    ld r1, r3, TIMER
+    add r1, r1, 1
+    st r1, r3, TIMER
+    ldi r2, REPLY_TIME
+    xor r1, r1, r2
+    br late if rz
+    ret
+  late:
+    sub r0, r0, 1
+    st r0, r3, TRIES
+    br failed if rz
+    setst REQUEST
+    ret
+  failed:
+    ld r0, r3, MYID
+    add r0, r0, 1
+    and r0, r0, 7
+    st r0, r3, MYID
+    ldi r0, 1
+    out O1, r0, ERR
+    ret

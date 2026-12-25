@@ -280,7 +280,23 @@ It captures 64 bits for each request and then stops the clock. A real microphone
 
 BiSS-C is used by industrial position sensors. \repo{programs/biss_c_encoder_read.trw} reads one position in a fixed frame of 18 bits and checks its CRC in a routine. The details of both are in \repo{docs/reports/FROZEN_RTL_CHALLENGE.md}, and those of USB and Ethernet in \repo{docs/reports/LINK_DEMOS.md}.
 
-We picked these protocols ourselves, so this is our own test and not an independent one. The repository holds 110 programs altogether. \chap{5} says how far they were tested.
+We picked these protocols ourselves, so this is our own test and not an independent one.
+
+So we also let chance pick. Twice we published a list of protocols that we had no firmware for, 28 and then 22 names, together with rules for what counts. Only then a public random number was drawn, which nobody can know before, and it chose eight names from each list. The chip was already frozen.
+
+\begin{table}[H]\centering
+\caption{Sixteen protocols picked at random}\label{tab:draw}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}\toprule
+\textbf{Result} & \textbf{Protocols}\\ \midrule
+Pass, 12 & USB Power Delivery, T5577 tag writer, DSI lighting, Wiegand and PT2262 remote from the first list. I3C, eSPI, SWO trace, cJTAG, DYNAMIXEL~2.0, PROFIBUS~DP and SBUS from the second\\
+Partial, 2 & Parallel bus, with 4 data lines of 8. DCF77 clock, tested only with time running 500 times faster\\
+Does not fit, 2 & GPIB and the parallel camera bus\\ \bottomrule
+\end{tabular}
+\end{table}
+
+A pass means that one useful role works at a normal speed in simulation, not that the whole standard is covered. The two that do not fit and the parallel bus have the same problem: they need eight or more data lines at once, and the chip has four pin units with one data line each. We made the second list ourselves and wrote the test partners too, so it is the weaker of the two. \repo{docs/reports/RANDOM_DRAW.md} has the lists, the rules and every result.
+
+The repository holds 124 programs altogether. \chap{5} says how far they were tested.
 
 \section{Choosing the Sizes}
 
@@ -307,7 +323,7 @@ than one.
 
 \begin{overview}
 \item \textbf{More than four timed wires.}\quad There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
-\item \textbf{Very fast protocols.}\quad At 50 MHz, I3C at 12.5 MHz leaves 4 clocks per bit, less than one reaction. Full-speed USB leaves about 4 clocks per bit as well. CAN FD needs longer checksums than U0 can compute.
+\item \textbf{Very fast protocols.}\quad At 50 MHz, I3C at 12.5 MHz leaves 4 clocks per bit, less than one reaction. A controller that writes can plan its bits ahead, but a target could not answer in time. Full-speed USB leaves about 4 clocks per bit as well. CAN FD needs longer checksums than U0 can compute.
 \item \textbf{USB and Ethernet as products.}\quad The demos in Section~\ref{sec:pdm} are not complete devices, and we do not claim support for either.
 \item \textbf{Many protocols at once.}\quad Two is the limit, and a program such as CAN needs both lanes for itself.
 \item \textbf{Long recordings.}\quad There are 512 words of memory. The host can fetch about 89,000 tokens per second, so a UART that receives nonstop above about 890,000 bits per second needs a program that stores bytes first.

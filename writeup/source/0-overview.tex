@@ -63,7 +63,7 @@ I$^2$C & controller & 100 kHz, about 400 kHz and 1 MHz, also when the device hol
 \end{tabular}
 \end{table}
 
-CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 110 programs altogether, and some have run
+CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 124 programs altogether, and some have run
 only in the software model.
 
 \subsection*{Added after the hardware was frozen}
@@ -111,8 +111,8 @@ The layout has about 44,000 cells and one SRAM of 512 words. \chap{3} explains i
 \textbf{Question} & \textbf{Result}\\ \midrule
 Can it be made? & Yes. It passes the full Tiny Tapeout flow and precheck\\
 Does the finished layout work? & 50 protocol cases pass on the routed netlist, besides Tiny Tapeout's own gate tests. These simulations have no delays. The timing is checked by calculation\\
-Does the Verilog work? & 289 block and chip tests pass in each of two simulators, and 13 newer ones in one of them\\
-Does it match its model? & 560 random programs, 1.4 million clocks, no difference after we corrected the model and listed seven small faults of the chip. In a second set with only bit-sync settings, 2 of 490 programs still differ\\
+Does the Verilog work? & 289 block and chip tests pass in each of two simulators, and 41 newer ones in one of them\\
+Does it match its model? & 560 random programs, 1.4 million clocks, no difference after we corrected the model and listed eight small faults of the chip. A second set with only bit-sync settings, 490 programs, agrees too\\
 Would the tests notice a mistake? & We put in 112 mistakes by hand on version 1.0, in the lanes, channels and pin units. All were caught\\
 Does it work in real hardware? & Inside an FPGA, yes. 146 recordings match on every pin and every clock, and a one-hour stress test ran 24,326 rounds without a failure\\ \bottomrule
 \end{tabular}

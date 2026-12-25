@@ -84,7 +84,7 @@ Total & 289\\ \bottomrule
 
 The log of a run shows 317. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
 
-Later we added 13 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus.
+Later we added 13 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus. The randomly picked protocols of \chap{1} added 28 more, which run in Verilator.
 
 All these tests run on GitHub on every change, together with the tests of the compiler, the model and the programs.
 
@@ -327,7 +327,7 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \item How the finished chip behaves. It has not been made.
 \item Whether it works with real devices, with real cables and voltages.
 \item How the final gates behave in a simulation with their exact delays.
-\item Whether every program works in every case. The three main protocols were tested most. Many of the 110 programs have one or two tests, and a few have run only in the model.
+\item Whether every program works in every case. The three main protocols were tested most. Many of the 124 programs have one or two tests, and a few have run only in the model.
 \end{overview}
 
 \section{How We Used AI}\label{sec:ai}

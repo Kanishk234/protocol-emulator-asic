@@ -73,7 +73,7 @@ five pins. See Section~\ref{sec:host}.
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[y=1cm]
 \foreach \y/\h/\t in {0/1.0/{Entry table: where each\\routine starts (32 words)},-1.7/1.7/{Tables of constants\\(if the program has any)},-3.4/1.7/Routines,-5.1/1.7/{Free for data}}
-  \node[draw,thick,minimum width=5cm,minimum height=\h cm,anchor=north,align=center,font=\footnotesize,outer sep=0] at (0,{\y+\h}) {\t};
+  \node[draw,minimum width=5cm,minimum height=\h cm,anchor=north,align=center,font=\footnotesize,outer sep=0] at (0,{\y+\h}) {\t};
 \node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.85) {0x000};
 \node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.15) {0x01F};
 \node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-0.15) {0x020};

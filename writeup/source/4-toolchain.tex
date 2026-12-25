@@ -14,18 +14,18 @@ The first half teaches the TRIPWIRE assembly language from the beginning. The se
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[box] (src) at (0,0) {Program\\\scriptsize \code{uart.trw}};
-\node[box,fill=black!7] (tc) at (3.4,0) {Compiler\\\scriptsize \code{tripc}};
-\node[box] (img) at (6.8,0) {Image\\\scriptsize \code{uart.json}};
-\node[box,minimum width=2.9cm] (rep) at (3.4,-2.1) {Report\\\scriptsize for the programmer};
-\node[box,fill=black!7,minimum width=3.1cm] (sim) at (10.9,1.1) {Software model\\\scriptsize \code{tripsim}, browser IDE};
-\node[box,fill=black!7,minimum width=3.1cm] (host) at (10.9,-1.1) {Host library\\\scriptsize \code{tools/host}};
-\node[box,minimum width=3.1cm] (chip) at (10.9,-3.1) {Chip or FPGA};
+\node[box] (src) at (0,0) {\textbf{Program}\\\scriptsize \code{uart.trw}};
+\node[box,tool] (tc) at (3.4,0) {\textbf{Compiler}\\\scriptsize \code{tripc}};
+\node[box] (img) at (6.8,0) {\textbf{Image}\\\scriptsize \code{uart.json}};
+\node[box,minimum width=2.9cm] (rep) at (3.4,-2.1) {\textbf{Report}\\\scriptsize for the programmer};
+\node[box,tool,minimum width=3.1cm] (sim) at (10.9,1.1) {\textbf{Software model}\\\scriptsize \code{tripsim}, browser IDE};
+\node[box,tool,minimum width=3.1cm] (host) at (10.9,-1.1) {\textbf{Host library}\\\scriptsize \code{tools/host}};
+\node[box,minimum width=3.1cm] (chip) at (10.9,-3.1) {\textbf{Chip or FPGA}};
 \draw[w] (src) -- (tc); \draw[w] (tc) -- (img); \draw[w] (tc) -- (rep);
-\draw[thick] (img.east) -- (8.6,0); \draw[w] (8.6,0) |- (sim.west); \draw[w] (8.6,0) |- (host.west);
+\draw (img.east) -- (8.6,0); \dotat{8.6,0} \draw[w] (8.6,0) |- (sim.west); \draw[w] (8.6,0) |- (host.west);
 \draw[w] (host) -- node[t,right]{SPI} (chip);
 \end{tikzpicture}
-\caption{The path of a program. Shaded boxes are tools}\label{fig:flow}
+\caption{The path of a program. Boxes with a heavy border are tools}\label{fig:flow}
 \end{figure}
 
 \begin{table}[ht]\centering
@@ -54,8 +54,8 @@ or about 434 of the chip's clocks.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=0.95cm,y=0.8cm]
-\draw[very thick] (-1.2,1) -- (0,1) -- (0,0) \foreach \b [count=\i] in {1,0,1,0,1,0,1,0,1} { -- (\i,{1-\b}) -- (\i,\b) -- (\i+1,\b) -- (\i+1,\b)} -- (11.2,1);
-\foreach \x in {0,...,10} \draw[densely dotted,gray] (\x,-0.35) -- (\x,1.35);
+\draw[hv] (-1.2,1) -- (0,1) -- (0,0) \foreach \b [count=\i] in {1,0,1,0,1,0,1,0,1} { -- (\i,{1-\b}) -- (\i,\b) -- (\i+1,\b) -- (\i+1,\b)} -- (11.2,1);
+\foreach \x in {0,...,10} \draw[densely dotted] (\x,-0.35) -- (\x,1.35);
 \foreach \t [count=\i from 0] in {start,1,0,1,0,1,0,1,0,stop} \node[t] at (\i+0.5,-0.65) {\t};
 \node[t] at (-0.7,-0.65) {idle}; \node[t] at (10.7,-0.65) {idle};
 \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (1,1.6) -- node[t,above]{the byte 0x55, lowest bit first} (9,1.6);
@@ -390,12 +390,12 @@ The Verilog, the compiler, the model and the host library must all agree on wher
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[box,minimum width=3.4cm] (y) at (0,0) {One list\\\scriptsize \code{spec/tripwire.yaml}};
-\node[box,fill=black!7] (g) at (4.0,0) {Generator};
+\node[box,minimum width=3.4cm] (y) at (0,0) {\textbf{One list}\\\scriptsize \code{spec/tripwire.yaml}};
+\node[box,tool] (g) at (4.0,0) {\textbf{Generator}};
 \node[box,minimum width=5.2cm] (v) at (9.2,1.5) {Constants for the Verilog};
 \node[box,minimum width=5.2cm] (p) at (9.2,0) {Tables for compiler, model\\and host library};
 \node[box,minimum width=5.2cm] (d) at (9.2,-1.5) {Tables in the documents,\\including \chap{2}};
-\draw[w] (y) -- (g); \draw[thick] (g.east) -- (5.9,0); \draw[w] (5.9,0) -- (p); \draw[w] (5.9,0) |- (v.west); \draw[w] (5.9,0) |- (d.west);
+\draw[w] (y) -- (g); \draw (g.east) -- (5.9,0); \dotat{5.9,0} \draw[w] (5.9,0) -- (p); \draw[w] (5.9,0) |- (v.west); \draw[w] (5.9,0) |- (d.west);
 \end{tikzpicture}
 \caption{Every bit position is written down once}\label{fig:gen}
 \end{figure}

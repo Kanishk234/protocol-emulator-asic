@@ -104,7 +104,7 @@ A \emph{reflex} is a rule: when this is true, do that one thing. A lane holds 12
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 % left: polling loop
-\node[t] at (0,3.6) {\normalsize An ordinary processor};
+\node[font=\small,text depth=0.5ex] at (0,3.6) {\textbf{An ordinary processor}};
 \foreach \y/\n in {2.6/A,1.3/B,0/C} {
   \node[blk,minimum width=2.5cm] (q\n) at (-0.6,\y) {Has \n\ happened?};
   \node[blk,minimum width=1.3cm] (d\n) at (2.3,\y) {do \n};
@@ -113,16 +113,17 @@ A \emph{reflex} is a rule: when this is true, do that one thing. A lane holds 12
 \draw[w] (qC.south) -- ++(0,-0.45) -| (-2.45,2.6) -- (qA.west);
 \node[t] at (0,-1.35) {asks one question at a time};
 % right: reflexes
-\node[t] at (7.6,3.6) {\normalsize A TRIPWIRE lane};
-\foreach \y/\n in {2.6/A,1.3/B,0/C} \node[blk,minimum width=2.1cm] (r\n) at (5.6,\y) {when \n, do \n};
-\node[blk,fill=black!7,minimum width=1.5cm,minimum height=3.3cm] (pick) at (8.3,1.3) {choose\\one that\\is ready};
-\foreach \n in {A,B,C} \draw[w] (r\n.east) -- (r\n.east -| pick.west);
-\node[blk,minimum width=1.2cm] (do) at (10.4,1.3) {do it};
-\draw[w] (pick) -- (do);
+\node[font=\small,text depth=0.5ex] at (7.6,3.6) {\textbf{A TRIPWIRE lane}};
+\foreach \y/\n in {2.6/A,0/C} \node[blk,minimum width=2.1cm] (r\n) at (5.6,\y) {when \n, do \n};
+\node[blk,fill=black,text=white,minimum width=2.1cm] (rB) at (5.6,1.3) {when B, do B};
+\node[blk,minimum width=1.5cm,minimum height=3.3cm] (pick) at (8.3,1.3) {choose\\one that\\is ready};
+\foreach \n in {A,B,C} \draw[c] (r\n.east) -- (r\n.east -| pick.west);
+\node[blk,minimum width=1.2cm] (do) at (10.4,1.3) {do B};
+\draw[c] (pick) -- (do);
 \node[t] at (7.6,-1.35) {every rule watches, on every clock};
 \draw[densely dotted] (3.75,-1.5) -- (3.75,3.8);
 \end{tikzpicture}
-\caption{Asking in turn, and watching all at once}\label{fig:loop}
+\caption{Asking in turn, and watching all at once. The black rule is the one that is chosen}\label{fig:loop}
 \end{figure}
 
 Each of the 12 rules has its own small circuit that checks its condition on every clock. Nothing is fetched from memory and nobody has to ask. If several rules are ready, the one written first wins.
@@ -153,16 +154,17 @@ Channels work like a subscription. The sender does not choose who receives. Each
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[box,minimum width=2.1cm] (u1) at (0.6,0) {U1\\\scriptsize receives bits};
-\node[box,minimum width=2.1cm] (l0) at (3.5,0) {Lane L0\\\scriptsize checks frames};
-\node[box,minimum width=2.1cm] (h) at (7.6,1.1) {Host\\\scriptsize keeps a record};
-\node[box,minimum width=2.1cm] (l1) at (7.6,-1.1) {Lane L1\\\scriptsize picks good bytes};
-\node[box,minimum width=2.1cm] (u0) at (10.7,-1.1) {U0\\\scriptsize sends bits};
+\node[box,minimum width=2.1cm] (u1) at (0.6,0) {\textbf{U1}\\\scriptsize receives bits};
+\node[box,minimum width=2.1cm] (l0) at (3.5,0) {\textbf{Lane L0}\\\scriptsize checks frames};
+\node[box,minimum width=2.1cm] (h) at (7.6,1.1) {\textbf{Host}\\\scriptsize keeps a record};
+\node[box,minimum width=2.1cm] (l1) at (7.6,-1.1) {\textbf{Lane L1}\\\scriptsize picks good bytes};
+\node[box,minimum width=2.1cm] (u0) at (10.7,-1.1) {\textbf{U0}\\\scriptsize sends bits};
 \draw[w] (-1.1,0) -- (u1); \draw[w] (u1) -- (l0);
-\draw[thick] (l0.east) -- (5.5,0); \fill (5.5,0) circle (1.6pt);
-\draw[w] (5.5,0) |- (h.west); \draw[w] (5.5,0) |- (l1.west);
+\draw[hv] (l0.east) -- (5.5,0); \dotat{5.5,0}
+\draw[hw] (5.5,0) |- (h.west); \draw[hw] (5.5,0) |- (l1.west);
 \draw[w] (l1) -- (u0); \draw[w] (u0.east) -- ++(0.6,0);
 \node[t] at (5.2,-1.7) {one token,\\two receivers};
+\node[t,anchor=south] at (-0.85,0.05) {pin}; \node[t,anchor=south] at (12.05,-1.05) {pin};
 \end{tikzpicture}
 \caption{One sender, two receivers (\repo{programs/uart_bridge_capture.trw})}\label{fig:cast}
 \end{figure}
@@ -212,20 +214,22 @@ Since there are two lanes, two protocols can run at the same time. Figure~\ref{f
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
+\draw[line width=1pt] (2.1,-2.95) rectangle (9.5,3.3);
+\node[font=\footnotesize,anchor=north west] at (2.15,3.27) {\texttt{\textbf{TRIPWIRE}}};
+\draw[densely dotted] (2.1,0) -- (9.5,0);
 \foreach \y/\l/\s/\a/\an/\b/\bn/\d in {1.6/L0/{11 reflexes, 2 routines}/U0/data wire/U1/clock wire/{I$^2$C\\device},-1.6/L1/{3 reflexes}/U3/receives/U2/sends/{UART\\partner}} {
-  \node[box,minimum width=3.0cm,minimum height=1.9cm] (l) at (4.0,\y) {Lane \l\\\scriptsize \s};
-  \node[blk,minimum width=2.2cm] (a) at (8.0,\y+0.55) {\a\ \scriptsize \an};
-  \node[blk,minimum width=2.2cm] (b) at (8.0,\y-0.55) {\b\ \scriptsize \bn};
+  \node[box,line width=1.3pt,minimum width=3.0cm,minimum height=1.9cm] (l) at (4.0,\y) {\textbf{Lane \l}\\\scriptsize \s};
+  \node[blk,minimum width=2.2cm] (a) at (8.0,\y+0.55) {\textbf{\a}\ \scriptsize \an};
+  \node[blk,minimum width=2.2cm] (b) at (8.0,\y-0.55) {\textbf{\b}\ \scriptsize \bn};
   \node[dev,minimum width=1.7cm,minimum height=1.9cm] (d) at (11.6,\y) {\d};
   \ifdim\y pt>0pt
-    \draw[bi] (l.east |- a) -- (a); \draw[w] (l.east |- b) -- (b); \draw[bi] (a) -- (a -| d.west); \draw[bi] (b) -- (b -| d.west);
-    \node[box,minimum width=1.7cm] (h) at (0,\y) {Host}; \draw[bi] (h) -- (l);
+    \draw[bi] (l.east |- a) -- (a); \draw[w] (l.east |- b) -- (b); \draw[hbi] (a) -- (a -| d.west); \draw[hbi] (b) -- (b -| d.west);
+    \node[dev,minimum width=1.7cm,minimum height=11mm] (h) at (0,\y) {Host}; \draw[hbi] (h) -- (l);
   \else
-    \draw[w] (a) -- (l.east |- a); \draw[w] (l.east |- b) -- (b); \draw[w] (a -| d.west) -- (a); \draw[w] (b) -- (b -| d.west);
-  \fi}
-\draw[densely dotted,thick] (2.1,-2.95) rectangle (9.5,3.3);
-\node[t,anchor=north west] at (2.15,3.27) {TRIPWIRE};
-\draw[densely dotted] (2.1,0) -- (9.5,0);
+    \draw[w] (a) -- (l.east |- a); \draw[w] (l.east |- b) -- (b); \draw[hw] (a -| d.west) -- (a); \draw[hw] (b) -- (b -| d.west);
+  \fi
+  \foreach \n in {a,b} \filldraw[fill=white,line width=0.7pt] ($(\n -| 9.5,0)+(-0.09,-0.09)$) rectangle +(0.18,0.18);}
+\filldraw[fill=white,line width=0.7pt] (2.01,1.51) rectangle +(0.18,0.18);
 \end{tikzpicture}
 \caption{UART and I$^2$C at the same time. The two halves share only the clock and the host interface}\label{fig:two}
 \end{figure}

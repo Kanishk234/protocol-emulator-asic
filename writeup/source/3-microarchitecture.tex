@@ -30,29 +30,51 @@ program counter & A register that holds the address of the next instruction\\ \b
 Figure~\ref{fig:top} shows the major blocks. Everything runs from one clock, at 50 MHz.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[blk,minimum width=11cm] (fab) at (0,0) {Channel fabric: 9 producers, 9 consumers};
-\foreach \i in {0,...,3} {
-  \node[blk,minimum width=1.9cm,minimum height=11mm] (u\i) at ({-4.4+2.1*\i},2.1) {U\i\\\scriptsize\ifnum\i=0 full\else basic\fi};
-  \draw[w] ($(u\i.south)+(-0.4,0)$) -- node[t,left]{rx} ($(u\i.south |- fab.north)+(-0.4,0)$);
-  \draw[w] ($(u\i.south |- fab.north)+(0.4,0)$) -- node[t,right]{tx} ($(u\i.south)+(0.4,0)$);
-  \draw[w] ($(u\i.north)+(-0.4,0.7)$) -- ($(u\i.north)+(-0.4,0)$);
-  \draw[w] ($(u\i.north)+(0.4,0)$) -- ($(u\i.north)+(0.4,0.7)$);}
-\node[blk,minimum width=8.4cm] at (-1.25,3.72) {Synchronizers (in), pad owners (out)};
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (-1.25,4.08) -- node[t,right]{19 protocol pads} (-1.25,4.8);
-\node[blk,minimum width=2.2cm,minimum height=11mm] (host) at (4.4,2.1) {Host\\\scriptsize SPI, registers};
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (host.north) -- node[t,right]{5 host\\pads} (4.4,4.8);
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (host.south) -- (host.south |- fab.north);
-\foreach \i/\x in {0/-3.6,1/0} {
-  \node[blk,minimum width=2.9cm,minimum height=11mm] (l\i) at (\x,-2.1) {Lane L\i\\\scriptsize 12 slots, ALU, 4 registers};
-  \draw[w] ($(l\i.north |- fab.south)+(-0.5,0)$) -- node[t,left]{I0, I1} ($(l\i.north)+(-0.5,0)$);
-  \draw[w] ($(l\i.north)+(0.5,0)$) -- node[t,right]{O0, O1} ($(l\i.north |- fab.south)+(0.5,0)$);}
-\node[sreg,minimum width=2.9cm,minimum height=11mm] (mem) at (4,-4) {SRAM\\\scriptsize 512 words of 16 bits};
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (l0.south) |- (mem.175);
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (l1.south) |- (mem.165);
-\draw[w,{Latex[length=2mm]}-{Latex[length=2mm]}] (host.east) -- ++(0.55,0) |- (mem.east);
+\begin{tikzpicture}[x=0.01583cm,y=-0.01583cm]
+% The same drawing as docs/img/blocks.svg. The coordinates are its pixels.
+\draw[line width=1pt] (14,126) rectangle (886,708);
+\foreach \a/\b/\n in {40/580/19 protocol pins,676/866/5 host pins} {
+  \draw (\a,36) -- (\a,28) -- (\b,28) -- (\b,36); \node[font=\footnotesize] at ({(\a+\b)/2},14) {\textbf{\n}};}
+\foreach \x/\n/\k/\m/\y/\st in {110/5/5 inputs/{ui0-ui3, ui7}/158/hw,300/6/6 outputs/{uo0-uo2, uo4, uo5, uo7}/158/ho,490/8/8 two-way/uio0-uio7/158/hbi,
+  628/2/{clock, reset}/{clk, rst\_n}/150/hw,733/3/3 inputs/{CS\_n, SCK, MOSI}/208/hw,832/2/2 outputs/{MISO, IRQ}/208/ho} {
+  \node[t] at (\x,49) {\textbf{\k}}; \node[font=\fontsize{5.3}{6}\selectfont\ttfamily] at (\x,68) {\m};
+  \draw[\st] (\x,80) -- (\x,\y);
+  \foreach \i in {1,...,\n} \filldraw[fill=white,line width=0.7pt] ({\x+15*(\i-(\n+1)/2)-5.5},120.5) rectangle +(11,11);}
+\draw (40,158) rectangle (580,182); \node[s] at (310,170) {Synchronizers and pad owners: any unit can use any protocol pin};
+\foreach \i in {0,...,3} { \begin{scope}[xshift={\i*140*0.01583cm}]
+  \draw (40,208) rectangle (160,270); \node[t] at (100,226) {\textbf{U\i}};
+  \node[s] at (75,256) {rx}; \node[s] at (125,256) {tx};
+  \draw[w] (75,182) -- (75,208); \draw[w] (125,208) -- (125,182);
+  \draw[w] (75,270) -- (75,322); \bits{75,296}{18} \draw[w] (125,322) -- (125,270); \bits{125,296}{18}
+\end{scope}}
+\draw (690,208) rectangle (850,270); \node[t] at (770,228) {\textbf{Host}}; \node[s] at (770,248) {SPI, registers};
+\draw[w] (735,270) -- (735,322); \bits{735,296}{18} \draw[w] (805,322) -- (805,270); \bits{805,296}{18}
+\draw[bus] (30,327) -- (862,327); \node[t] at (634,307) {\textbf{Channels}};
+\foreach \l/\on in {0/3,1/7} { \begin{scope}[xshift={\l*430*0.01583cm}]
+  \draw[hv] (40,390) rectangle (430,590); \node[font=\footnotesize] at (235,408) {\textbf{Lane L\l}};
+  \draw[hv] (100,332) -- (100,430); \bits{100,372}{18} \node[s,anchor=west] at (108,349) {\texttt{I0, I1}};
+  \draw[hv] (52,430) -- (393,430); \dotat{100,430}
+  \foreach \i in {0,...,11} {
+    \draw[w,-{Latex[length=1.5mm]}] ({74+29*\i},430) -- ({74+29*\i},448);
+    \ifnum\i=\on \fill ({61.5+29*\i},448) rectangle +(25,26); \node[s,text=white] at ({74+29*\i},461) {\i};
+    \else \draw ({61.5+29*\i},448) rectangle +(25,26); \node[s] at ({74+29*\i},461) {\i}; \fi
+    \draw[-{Latex[length=1.5mm,open]}] ({74+29*\i},474) -- ({74+29*\i},490);}
+  \draw (61,490) rectangle (406,512); \node[s] at (233,501) {ready logic, priority select};
+  \draw[w] (52,430) -- (52,547) -- (70,547);
+  \draw (70,534) rectangle (138,560); \node[s] at (104,547) {\texttt{a\_lat}}; \draw[w] (138,547) -- (177,547);
+  \draw (164,526) -- (218,526) -- (230,542) -- (242,526) -- (296,526) -- (270,566) -- (190,566) -- cycle; \node[s] at (230,555) {\textbf{ALU}};
+  \draw[c] (230,512) -- (230,542);
+  \draw (316,534) rectangle (384,560); \node[s] at (350,547) {\texttt{r0-r3}}; \draw[w] (316,547) -- (283,547);
+  \draw[hw] (230,566) -- (230,578) -- (418,578) -- (418,332); \dotat{350,578} \draw[w] (350,578) -- (350,560);
+  \node[s,anchor=east] at (411,349) {\texttt{O0, O1}}; \draw (413,379) -- (423,365); \node[s,anchor=east] at (411,372) {18};
+\end{scope}}
+\draw (300,634) rectangle (600,680); \node[t] at (450,649) {\textbf{SRAM}}; \node[s] at (450,667) {512 words of 16 bits};
+\draw[bi] (235,590) -- (235,657) -- (300,657); \bits{235,618}{16}
+\draw[bi] (665,590) -- (665,657) -- (600,657); \bits{665,618}{16}
+\draw[bi] (850,239) -- (874,239) -- (874,694) -- (450,694) -- (450,680); \draw (755,701) -- (765,687); \node[s] at (760,679) {16};
+\node[font=\scriptsize\ttfamily,anchor=west] at (22,693) {\textbf{tt\_um\_tripwire}};
 \end{tikzpicture}
-\caption{TRIPWIRE, major components. The receiving half of a pin unit is called rx, the sending half tx}\label{fig:top}
+\caption{TRIPWIRE, major components, slightly simplified. Filled arrowheads are data and hollow ones control. A slash gives the number of bits. In each lane the black slot is the one chosen. The receiving half of a pin unit is called rx, the sending half tx}\label{fig:top}
 \end{figure}
 
 \begin{overview}
@@ -147,56 +169,60 @@ yes & none urgent & the routine instruction (\code{rt\_take})\\ \bottomrule
 
 \section{The Data Path}\label{sec:dp}
 
-Figure~\ref{fig:dp} shows the data path of a lane. Shaded boxes hold values from one clock to the next. Solid arrows are data and dashed
-arrows are control.
+Figure~\ref{fig:dp} shows the data path of a lane. A small triangle marks a box that holds its value from one clock to the next. Filled
+arrowheads are data and hollow ones control. The heavy line is the way of a token through the lane. Slot 0 is black because it is the one chosen in the example below.
 
 \begin{figure}[p]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 % ---- EVAL
-\node[blk,minimum width=2.9cm] (inp) at (-4.9,9.7) {Inputs I0, I1\\\scriptsize (from the fabric)};
-\node[sreg,minimum width=3.1cm] (slots) at (-1.2,9.7) {Slot store\\\scriptsize 12 $\times$ 53 bits};
-\node[sreg,minimum width=2.4cm] (flags) at (2.1,9.7) {STATE, flags,\\\code{pend}};
-\node[sreg,minimum width=1.7cm] (rir) at (5.0,9.7) {RIR};
-\node[blk,minimum width=8.4cm] (ready) at (0.2,8.0) {12 copies of the ready logic, then the choice of one};
-\draw[c] (slots) -- (slots |- ready.north);
-\draw[c] (flags) -- (flags |- ready.north);
-\draw[c] (rir.250) |- node[t,pos=0.2,left]{\code{rt\_ok}} (ready.east);
-\draw[c] (inp.300) |- node[t,pos=0.2,right]{token, tag} (ready.west);
-\node[t] (tm) at (-6.7,7.4) {time};
-\node[mux] (am) at (-4.9,6.6) {A latch mux};
-\draw[w] (inp.230) -- (am.north -| inp.230);
-\draw[w] (tm) |- (am.west);
-\draw[w] (rir.290) -- ++(0,-2.2) -| ($(am.north)+(0.6,0)$);
+\node[blk,minimum width=3cm,minimum height=10mm] (inp) at (1.7,0) {\textbf{Inputs I0, I1}\\\scriptsize from the channels};
+\node[reg,minimum width=2.9cm,minimum height=10mm] (slots) at (5.4,0) {\textbf{Slot store}\\\scriptsize 12 $\times$ 53 bits};
+\node[reg,minimum width=2.7cm,minimum height=10mm] (flags) at (8.9,0) {\textbf{State}\\\scriptsize STATE, flags, \code{pend}};
+\node[reg,minimum width=2.4cm,minimum height=10mm] (rir) at (12.3,0) {\textbf{RIR}\\\scriptsize routine word};
+\draw (3.7,-1.2) rectangle (10.7,-2.6);
+\node[t] at (7.2,-1.43) {ready logic, one copy for each slot};
+\foreach \i in {0,...,11} {
+  \ifnum\i=0 \fill ({3.95+0.55*\i},-2.05) rectangle +(0.45,0.4); \node[s,text=white] at ({4.175+0.55*\i},-1.85) {\i};
+  \else \draw ({3.95+0.55*\i},-2.05) rectangle +(0.45,0.4); \node[s] at ({4.175+0.55*\i},-1.85) {\i}; \fi}
+\node[t] at (7.2,-2.33) {priority select};
+\draw[c] (slots.south) -- (5.4,-1.2); \draw[c] (flags.south) -- (8.9,-1.2);
+\draw[c] (2.7,-0.5) -- (2.7,-1.9) -- node[t,above]{token} (3.7,-1.9);
+\draw[c] (11.7,-0.5) -- (11.7,-1.9) -- node[t,above]{\code{rt\_ok}} (10.7,-1.9);
+\node[mux] (am) at (1.7,-3.9) {A latch mux};
+\draw[hw] (1.7,-0.5) -- (am.north); \bits{1.7,-2.5}{16}
+\node[t] (tm) at (0.35,-3.1) {time}; \draw[w] (tm.east) -- (1.05,-3.1) -- (1.05,0 |- am.north);
+\draw[w] (12.9,-0.5) -- (12.9,-3.1) -- (2.35,-3.1) -- (2.35,0 |- am.north); \bits{12.9,-1.5}{16}
 % ---- pipeline registers
-\draw[densely dotted,thick] (-7,5.75) -- (6.6,5.75);
-\node[t,anchor=south east] at (6.6,5.8) {EVAL};\node[t,anchor=north east] at (6.6,4.55) {EXEC};
-\node[sreg,minimum width=2.9cm] (al) at (-4.9,5.2) {\code{a\_lat}, \code{a\_tag}};
-\node[sreg,minimum width=4.6cm] (ex) at (0.6,5.2) {\code{ex\_op ex\_dst ex\_asrc ex\_bsel ex\_imm} ...};
-\draw[w] (am) -- (al);
-\draw[c] ($(ready.south)+(0.4,0)$) -- node[t,right,pos=0.52]{the chosen slot's action} (ex);
+\draw[densely dotted] (0,-4.65) -- (13.8,-4.65);
+\node[t,anchor=south east] at (13.8,-4.62) {\textbf{EVAL}}; \node[t,anchor=north east] at (13.8,-4.68) {\textbf{EXEC}};
+\node[reg,minimum width=2.8cm] (al) at (1.7,-5.3) {\code{a\_lat}, \code{a\_tag}};
+\node[reg,minimum width=6.6cm] (ex) at (7.2,-5.3) {\scriptsize\code{ex\_op ex\_dst ex\_asrc ex\_bsel ex\_imm} ...};
+\draw[hw] (am.south) -- (al.north);
+\draw[c] (7.2,-2.6) -- node[t,right,pos=0.6]{the chosen slot's action} (ex.north);
 % ---- EXEC
-\node[sreg,minimum width=2.6cm,minimum height=11mm] (rf) at (-1.4,3.5) {Registers\\r0--r3};
-\node[sreg,minimum width=1.6cm,minimum height=11mm] (k) at (2.4,3.5) {K0--K3};
-\node[mux] (amux) at (-3.3,1.7) {ASRC mux};
-\node[mux] (bmux) at (1.2,1.7) {BSEL mux};
-\draw[w] (al.south) -- ++(0,-2.35) -| ($(amux.north)+(-0.35,0)$);
-\node[t] at (-3.3,2.72) {0}; \draw[w] (-3.3,2.6) -- (amux.north);
-\draw[w] ($(rf.south)+(-0.8,0)$) -- ++(0,-0.45) -| ($(amux.north)+(0.35,0)$);
-\draw[w] ($(rf.south)+(0.6,0)$) -- ++(0,-0.45) -| ($(bmux.north)+(-0.35,0)$);
-\draw[w] (k.south) -- ++(0,-0.45) -| ($(bmux.north)+(0.05,0)$);
-\draw[w] (4.2,4.87) -- (4.2,2.72) -| ($(bmux.north)+(0.42,0)$);
-\draw[thick] (ex.east) -| (4.2,4.87); \node[t,anchor=west] at (4.25,3.5) {IMM};
-\node[blk,trapezium,trapezium angle=70,shape border rotate=180,minimum width=4.4cm,minimum height=10mm] (alu) at (-1.05,0.1) {ALU: 16 operations};
-\draw[w] (amux.south) |- ++(0.3,-0.35) -| ($(alu.north)+(-1.1,0)$);
-\draw[w] (bmux.south) |- ++(-0.3,-0.35) -| ($(alu.north)+(1.1,0)$);
-\draw[c] (3.7,4.87) |- node[t,pos=0.8,above]{OP, F} (alu.east);
-\draw[thick] ($(alu.south)+(-0.5,0)$) -- node[t,left]{d (16 bits)} (-1.55,-1.2);
-\draw[w] (-1.55,-1.2) -| (-6.6,3.5) -- (rf.west);
-\node[sreg,minimum width=2.8cm] (oo) at (-1.55,-2.4) {O0, O1\\\scriptsize token and tag};
-\draw[w] (-1.55,-1.2) -- (oo); \fill (-1.55,-1.2) circle (1.5pt);
-\node[sreg,minimum width=2.4cm] (ff) at (2.2,-2.4) {f0--f2, or RZ};
-\draw[w] ($(alu.south)+(0.7,0)$) -- ++(0,-0.6) -| node[t,pos=0.25,above]{R (1 bit)} (ff);
-\draw[w] (oo.south) -- node[t,right]{to the fabric} ++(0,-0.75);
+\node[reg,minimum width=2.4cm,minimum height=11mm] (rf) at (4.9,-7.0) {\textbf{Registers}\\\scriptsize r0--r3};
+\node[reg,minimum width=1.8cm,minimum height=11mm] (k) at (7.6,-7.0) {\textbf{Constants}\\\scriptsize K0--K3};
+\node[mux] (amux) at (3.3,-8.8) {ASRC mux};
+\node[mux] (bmux) at (7.6,-8.8) {BSEL mux};
+\draw[hw] (al.south) -- (1.7,-8.1) -- (2.65,-8.1) -- (2.65,0 |- amux.north); \bits{1.7,-6.3}{16}
+\node[s] (z) at (3.3,-7.95) {0}; \draw[w] (z) -- (amux.north);
+\draw[w] (4.4,-7.55) -- (4.4,-8.1) -- (3.95,-8.1) -- (3.95,0 |- amux.north);
+\draw[w] (5.6,-7.55) -- (5.6,-8.1) -- (6.95,-8.1) -- (6.95,0 |- bmux.north);
+\draw[w] (k.south) -- (bmux.north);
+\draw[w] (9.4,-5.65) -- (9.4,-8.1) -- (8.25,-8.1) -- (8.25,0 |- bmux.north); \bits{9.4,-6.6}{8} \node[s,anchor=east] at (9.3,-6.1) {IMM};
+\draw[c] (1.2,-8.8) node[t,left]{ASRC} -- (amux.west); \draw[c] (9.7,-8.8) node[t,right]{BSEL} -- (bmux.east);
+\draw (3.25,-10.1) -- (5.1,-10.1) -- (5.45,-10.4) -- (5.8,-10.1) -- (7.65,-10.1) -- (6.75,-11.2) -- (4.15,-11.2) -- cycle;
+\node[font=\footnotesize] at (5.45,-10.68) {\textbf{ALU}}; \node[s] at (5.45,-11.0) {16 operations};
+\draw[hw] (amux.south) -- (3.3,-9.55) -- (4.2,-9.55) -- (4.2,-10.1); \node[s,anchor=west] at (4.3,-9.75) {A};
+\draw[w] (bmux.south) -- (7.6,-9.55) -- (6.7,-9.55) -- (6.7,-10.1); \node[s,anchor=east] at (6.6,-9.75) {B};
+\draw[c] (ex.east) -- (11.3,-5.3) -- (11.3,-10.65) -- node[t,above]{OP, F} (7.2,-10.65);
+\draw[hw] (4.85,-11.2) -- (4.85,-12.9); \bits{4.85,-11.55}{16} \node[s,anchor=east] at (4.75,-11.55) {d};
+\dotat{4.85,-12.0}
+\draw[w] (4.85,-12.0) -- (0.1,-12.0) -- (0.1,-7.0) -- (rf.west);
+\node[reg,minimum width=2.8cm,minimum height=10mm] (oo) at (4.85,-13.4) {\textbf{Outputs O0, O1}\\\scriptsize token and tag};
+\node[reg,minimum width=2.4cm,minimum height=10mm] (ff) at (8.6,-13.4) {\textbf{Flags}\\\scriptsize f0--f2, or RZ};
+\draw[w] (6.1,-11.2) -- (6.1,-12.0) -- (8.6,-12.0) -- (ff.north); \node[s,anchor=west] at (6.2,-11.55) {R}; \bits{7.4,-12.0}{} \node[s] at (7.4,-11.75) {1};
+\draw[hw] (oo.south) -- (4.85,-14.5) node[t,right]{to the channels};
 \end{tikzpicture}
 \caption{The data path of a lane. \code{a\_lat} holds the input token, the time, or a routine word. The path for memory addresses is in
 Figure~\ref{fig:rc}.}\label{fig:dp}
@@ -271,15 +297,15 @@ a pending access.
 
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[st] (idle) at (0,0) {Idle\\RB = 0};
+\node[st] (idle) at (0,0) {\textbf{Idle}\\RB = 0};
 \node[st] (ent) at (0,-2.1) {Wait for my turn\\\code{acc\_v} = 1};
 \node[st] (rpc) at (0,-4.0) {RPC $\leftarrow$ MEM[routine]};
 \node[st] (fet) at (0,-5.9) {Wait for my turn\\to fetch};
 \node[st] (wait) at (0,-7.8) {Wait to be chosen\\word in RIR};
-\node[st] (exe) at (0,-9.8) {EXEC};
+\node[st] (exe) at (0,-9.8) {\textbf{EXEC}};
 \node[st] (acc) at (5.0,-9.8) {Wait for my turn\\\code{acc\_v} = 1};
 \node[st] (ld) at (5.0,-7.8) {Wait to be chosen\\loaded word in RIR};
-\node[st] (wb) at (5.0,-5.9) {EXEC\\rd $\leftarrow$ loaded word};
+\node[st] (wb) at (5.0,-5.9) {\textbf{EXEC}\\rd $\leftarrow$ loaded word};
 \draw[w] (idle) -- node[t,right]{a slot does CALL: RB $\leftarrow$ 1} (ent);
 \draw[w] (ent) -- node[t,right]{turn: read the entry table} (rpc);
 \draw[w] (rpc) -- (fet);
@@ -376,23 +402,23 @@ CAN, HDLC and USB have no clock wire. The receiver must find the bits by itself,
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \node[t] (rp) at (-0.2,0) {pad};
-\node[blk,minimum width=2.0cm,minimum height=11mm] (clk) at (1.9,0) {Bit clock\\\scriptsize edges correct it};
-\node[blk,minimum width=1.8cm,minimum height=11mm] (nd) at (4.55,0) {Line code\\\scriptsize undo NRZI};
-\node[blk,minimum width=1.8cm,minimum height=11mm] (ds) at (7.0,0) {Unstuff\\\scriptsize drop bits};
-\node[blk,minimum width=1.5cm,minimum height=11mm] (sr) at (9.3,0) {Word\\\scriptsize up to 16 bits};
+\node[box,minimum width=2.0cm] (clk) at (1.9,0) {\textbf{Bit clock}\\\scriptsize edges correct it};
+\node[box,minimum width=1.8cm] (nd) at (4.55,0) {\textbf{Line code}\\\scriptsize undo NRZI};
+\node[box,minimum width=1.8cm] (ds) at (7.0,0) {\textbf{Unstuff}\\\scriptsize drop bits};
+\node[box,minimum width=1.5cm] (sr) at (9.3,0) {\textbf{Word}\\\scriptsize up to 16 bits};
 \node[t] (rt) at (11.5,0) {token};
-\node[sreg,minimum width=1.8cm] (rc) at (7.0,-1.65) {CRC in};
-\node[sreg,minimum width=2.0cm] (end) at (1.9,-1.65) {End of frame\\\scriptsize idle, flag or SE0};
+\node[blk,minimum width=1.8cm] (rc) at (7.0,-1.65) {\textbf{CRC in}};
+\node[blk,minimum width=2.0cm] (end) at (1.9,-1.65) {\textbf{End of frame}\\\scriptsize idle, flag or SE0};
 \node[t] (ev) at (11.5,-1.65) {events:\\end, good or bad};
-\draw[w] (rp) -- (clk); \draw[w] (clk) -- (nd); \draw[w] (nd) -- (ds); \draw[w] (ds) -- (sr); \draw[w] (sr) -- (rt);
+\draw[hw] (rp) -- (clk); \draw[hw] (clk) -- (nd); \draw[hw] (nd) -- (ds); \draw[hw] (ds) -- (sr); \draw[hw] (sr) -- (rt);
 \draw[w] (ds) -- (rc); \draw[w] (rc) -- (ev); \draw[w] (clk) -- (end); \draw[w] (end) -- (rc);
 \node[t] (tp) at (-0.2,-3.4) {pad};
-\node[blk,minimum width=2.0cm,minimum height=11mm] (oe) at (1.9,-3.4) {Drive\\\scriptsize compare with pad};
-\node[blk,minimum width=1.8cm,minimum height=11mm] (ne) at (4.55,-3.4) {Line code\\\scriptsize NRZI};
-\node[blk,minimum width=1.8cm,minimum height=11mm] (st) at (7.0,-3.4) {Stuff\\\scriptsize insert bits};
-\node[blk,minimum width=1.5cm,minimum height=11mm] (ts) at (9.3,-3.4) {Data,\\then CRC};
+\node[box,minimum width=2.0cm] (oe) at (1.9,-3.4) {\textbf{Drive}\\\scriptsize compare with pad};
+\node[box,minimum width=1.8cm] (ne) at (4.55,-3.4) {\textbf{Line code}\\\scriptsize NRZI};
+\node[box,minimum width=1.8cm] (st) at (7.0,-3.4) {\textbf{Stuff}\\\scriptsize insert bits};
+\node[box,minimum width=1.5cm] (ts) at (9.3,-3.4) {\textbf{Data},\\then \textbf{CRC}};
 \node[t] (tt) at (11.5,-3.4) {token};
-\draw[w] (tt) -- (ts); \draw[w] (ts) -- (st); \draw[w] (st) -- (ne); \draw[w] (ne) -- (oe); \draw[w] (oe) -- (tp);
+\draw[hw] (tt) -- (ts); \draw[hw] (ts) -- (st); \draw[hw] (st) -- (ne); \draw[hw] (ne) -- (oe); \draw[hw] (oe) -- (tp);
 \end{tikzpicture}
 \caption{The bit-sync engine of U0. Receiving is at the top and sending at the bottom. Both follow the same bit clock}\label{fig:bitsync}
 \end{figure}

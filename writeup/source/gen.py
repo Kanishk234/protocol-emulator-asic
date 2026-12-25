@@ -46,18 +46,18 @@ def box(fields, hi=15, lo=0, unit=0.62, label=None, numbers=True):
     assert covered == list(range(lo, hi + 1)), (label, covered)
     s = [r"\begin{tikzpicture}[x=%.2fcm,y=0.62cm,baseline=0.15cm]" % unit]
     if label:
-        s.append(rf"\node[anchor=east,font=\sffamily\small] at (-0.25,0.5) {{{label}}};")
+        s.append(rf"\node[anchor=east,font=\small] at (-0.25,0.5) {{{label}}};")
         s.append(r"\path (%.1f,0) -- (%d.5,0);" % (-1.4 if unit > 0.7 else -4.2, hi - lo + 1))   # same size for every row, so the rows line up
     for m, l, t in fields:
         x0, x1 = hi - m, hi - l + 1
         s.append(rf"\draw ({x0},0) rectangle ({x1},1);")
         for x in range(x0 + 1, x1):
             s.append(rf"\draw ({x},0) -- ({x},0.13) ({x},1) -- ({x},0.87);")
-        s.append(rf"\node[font=\sffamily\footnotesize] at ({(x0 + x1) / 2},0.5) {{{t}}};")
+        s.append(rf"\node[font=\footnotesize] at ({(x0 + x1) / 2},0.5) {{{t}}};")
         if numbers:
-            s.append(rf"\node[font=\sffamily\tiny,anchor=south] at ({x0 + 0.5},1) {{{m}}};")
+            s.append(rf"\node[font=\tiny,anchor=south] at ({x0 + 0.5},1) {{{m}}};")
             if m != l:
-                s.append(rf"\node[font=\sffamily\tiny,anchor=south] at ({x1 - 0.5},1) {{{l}}};")
+                s.append(rf"\node[font=\tiny,anchor=south] at ({x1 - 0.5},1) {{{l}}};")
     s.append(r"\end{tikzpicture}")
     return "\n".join(s)
 
@@ -699,19 +699,19 @@ def programs():
     f, u = S.SLOT_FIELDS, 0.24
     s = [r"\begin{tikzpicture}[x=%.3fcm,y=0.36cm]" % u]
     for name, (lsb, width) in f.items():
-        s.append(rf"\node[rotate=60,anchor=west,font=\sffamily\tiny] at ({lsb + width / 2},0.15) {{{name}}};")
-        s.append(rf"\draw[thick] ({lsb},0) -- ({lsb},-12);")
-    s.append(r"\draw[thick] (0,0) rectangle (53,-12);")
+        s.append(rf"\node[rotate=60,anchor=west,font=\tiny] at ({lsb + width / 2},0.15) {{{name}}};")
+        s.append(rf"\draw ({lsb},0) -- ({lsb},-12);")
+    s.append(r"\draw[hv] (0,0) rectangle (53,-12);")
     for r, w in enumerate(slots):
-        s.append(rf"\draw[gray] (0,{-r - 1}) -- (53,{-r - 1});")
-        s.append(rf"\node[anchor=east,font=\sffamily\tiny] at (-0.3,{-r - 0.5}) {{slot {r}}};")
+        s.append(rf"\draw[line width=0.2pt] (0,{-r - 1}) -- (53,{-r - 1});")
+        s.append(rf"\node[anchor=east,font=\tiny] at (-0.3,{-r - 0.5}) {{slot {r}}};")
         if w or r < 4:
             for name, (lsb, width) in f.items():
                 bits = f"{w >> lsb & (1 << width) - 1:0{width}b}"
                 for j, c in enumerate(bits):
-                    s.append(rf"\node[font=\sffamily\tiny,inner sep=0] at ({lsb + j + 0.5},{-r - 0.5}) {{{c}}};")
+                    s.append(rf"\node[font=\tiny,inner sep=0] at ({lsb + j + 0.5},{-r - 0.5}) {{{c}}};")
         else:
-            s.append(rf"\node[font=\sffamily\tiny,inner sep=0] at (0.5,{-r - 0.5}) {{0}};")
+            s.append(rf"\node[font=\tiny,inner sep=0] at (0.5,{-r - 0.5}) {{0}};")
     s.append(r"\end{tikzpicture}")
     write("slotstore.tex", "\n".join(s))
 
@@ -775,7 +775,6 @@ def together(end=260.0, width=12.2):
     assert got == [0xA0, 0x00, 0xFF, 0xA0, 0x05, 0xA1, 0x25, 0x4A, 0x6F], [hex(b) for b in got]
     k, s = width / end, [r"\begin{tikzpicture}[x=1cm,y=1cm]"]
     rows = {"uart_rx": (0, "UART in"), "uart_tx": (-1.35, "UART out"), "scl": (-2.9, "I$^2$C clock"), "sda": (-3.75, "I$^2$C data")}
-    s.append(r"\fill[black!5] (0,-4.75) rectangle (%.2f,-2.2); \fill[black!5] (0,-1.55) rectangle (%.2f,0.95);" % (width, width))
     for n, (y, text) in rows.items():
         s.append(rf"\node[t,anchor=east] at (-0.15,{y + 0.25}) {{{text}}};")
         pts, v0 = [(0.0, level(n, 0.03))], level(n, 0.03)

@@ -32,14 +32,14 @@ Everything starts from a written specification that describes, clock by clock, w
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[blk,minimum width=4.2cm] (spec) at (3.9,4.4) {Written specification};
-\node[blk,minimum width=2.9cm,minimum height=11mm] (mod) at (0,2.2) {Software model\\\scriptsize Python};
-\node[blk,minimum width=2.9cm,minimum height=11mm] (rtl) at (7.8,2.2) {The chip's design\\\scriptsize Verilog};
-\node[sreg,minimum width=2.9cm,minimum height=11mm] (gl) at (5.9,-0.2) {Gates and layout\\\scriptsize the chip to be made};
-\node[sreg,minimum width=2.9cm,minimum height=11mm] (fpga) at (9.7,-0.2) {FPGA board\\\scriptsize real hardware};
+\node[blk,minimum width=4.2cm] (spec) at (3.9,4.4) {\textbf{Written specification}};
+\node[blk,minimum width=2.9cm,minimum height=11mm] (mod) at (0,2.2) {\textbf{Software model}\\\scriptsize Python};
+\node[blk,minimum width=2.9cm,minimum height=11mm] (rtl) at (7.8,2.2) {\textbf{The chip's design}\\\scriptsize Verilog};
+\node[blk,minimum width=2.9cm,minimum height=11mm] (gl) at (5.9,-0.2) {\textbf{Gates and layout}\\\scriptsize the chip to be made};
+\node[blk,minimum width=2.9cm,minimum height=11mm] (fpga) at (9.7,-0.2) {\textbf{FPGA board}\\\scriptsize real hardware};
 \draw[w] (spec) -| (mod); \draw[w] (spec) -| (rtl);
-\draw[c,{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (mod) -- node[t,above]{compared on every clock} (rtl);
-\draw[thick] (rtl.south) -- (7.8,1.05); \draw[w] (7.8,1.05) -| (gl.north); \draw[w] (7.8,1.05) -| (fpga.north);
+\draw[bi,densely dashed] (mod) -- node[t,above]{compared on every clock} (rtl);
+\draw (rtl.south) -- (7.8,1.05); \dotat{7.8,1.05} \draw[w] (7.8,1.05) -| (gl.north); \draw[w] (7.8,1.05) -| (fpga.north);
 \end{tikzpicture}
 \caption{What is made from what. Solid arrows mean ``is made from''}\label{fig:big}
 \end{figure}
@@ -129,11 +129,11 @@ Does our I$^2$C really follow the rules of I$^2$C? We should not be the only one
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
-\node[box,minimum width=2.8cm] (chip) at (0,0) {TRIPWIRE\\\scriptsize with a program loaded};
-\node[box,minimum width=2.8cm] (dev) at (6.4,0) {Test device\\\scriptsize the other end of the bus};
-\node[box,minimum width=2.8cm] (dec) at (3.2,-2.2) {Decoder\\\scriptsize reads the wires};
-\draw[bi] (chip) -- node[t,above]{wires} (dev);
-\draw[w] (3.2,0) -- (dec); \fill (3.2,0) circle (1.6pt);
+\node[box,minimum width=2.8cm] (chip) at (0,0) {\textbf{TRIPWIRE}\\\scriptsize with a program loaded};
+\node[box,minimum width=2.8cm] (dev) at (6.4,0) {\textbf{Test device}\\\scriptsize the other end of the bus};
+\node[box,minimum width=2.8cm] (dec) at (3.2,-2.2) {\textbf{Decoder}\\\scriptsize reads the wires};
+\draw[hbi] (chip) -- node[t,above]{wires} (dev);
+\draw[w] (3.2,0) -- (dec); \dotat{3.2,0}
 \node[blk,minimum width=3.0cm] (ok) at (9.4,-2.2) {Same bytes, legal timing?};
 \draw[w] (dec) -- (ok); \draw[w] (dev.south) |- ++(0,-0.6) -| (ok.north);
 \end{tikzpicture}
@@ -274,11 +274,11 @@ The last one is worth telling. The host asks the chip, ``Is there a byte for me?
 \begin{figure}[ht]\centering
 \begin{tikzpicture}[x=1cm,y=1cm]
 \draw[w] (0,0) -- (12.4,0) node[t,below left]{time};
-\foreach \x in {2.6,6.2,9.8} \draw[thick] (\x,-0.12) -- (\x,0.12);
+\foreach \x in {2.6,6.2,9.8} \draw (\x,-0.12) -- (\x,0.12);
 \node[blk,text width=2.9cm,minimum height=15mm] (a) at (2.6,1.35) {The chip prepares its answer: ``no byte''};
-\node[blk,fill=black!7,text width=2.9cm,minimum height=15mm] (b) at (6.2,1.35) {A byte arrives};
+\node[blk,line width=1.3pt,text width=2.9cm,minimum height=15mm] (b) at (6.2,1.35) {A byte arrives};
 \node[blk,text width=2.9cm,minimum height=15mm] (c) at (9.8,1.35) {The chip looks again, sees a byte, and removes it};
-\foreach \n in {a,b,c} \draw[c] (\n.south) -- (\n.south |- 0,0.16);
+\foreach \n in {a,b,c} \draw[w] (\n.south) -- (\n.south |- 0,0.16);
 \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (2.6,-0.45) -- node[t,below]{one clock apart} (9.8,-0.45);
 \end{tikzpicture}
 \caption{How a byte could vanish. The host was told ``no byte,'' and the byte was thrown away}\label{fig:poll}

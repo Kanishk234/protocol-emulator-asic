@@ -213,3 +213,102 @@ jobs:
             test_internal/chip/draw_*.vcd
             test_internal/chip/all_three_*.vcd
             test_internal/chip/edid_*.vcd
+
+  # Issue #12 finite operating-envelope witnesses, separate from stock suites.
+  # No production change; independent configs prevent stale elaboration reuse.
+  protocol-envelope-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-dev.txt
+      - name: Frozen model roster
+        run: |
+          set -eo pipefail
+          mkdir -p build/protocol-envelope
+          git rev-parse HEAD > build/protocol-envelope/sha.txt
+          python --version > build/protocol-envelope/versions.txt
+          python -m pytest -q -s tools/kernels/tests/test_envelope_{uart,spi,i2c,mixed}.py --junitxml=build/protocol-envelope/results.xml 2>&1 | tee build/protocol-envelope/run.log
+          python scripts/ci/protocol_envelope_receipts.py collect --config model --simulator tripsim --log build/protocol-envelope/run.log --xml build/protocol-envelope/results.xml --output build/protocol-envelope/receipt.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: envelope-model
+          path: build/protocol-envelope/
+
+  protocol-envelope-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        sim: [icarus, verilator]
+        config: [default, p6, split]
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+      COCOTB_RANDOM_SEED: '4194304'
+      IVERILOG_DUMPER: none
+      SIM: ${{ matrix.sim }}
+      ENVELOPE_CONFIG: ${{ matrix.config }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        if: matrix.sim == 'verilator'
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install pinned OSS CAD Suite
+        if: matrix.sim == 'verilator' && steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install Icarus
+        if: matrix.sim == 'icarus'
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: pip install -r requirements-dev.txt
+      - name: Frozen native roster
+        run: |
+          set -eo pipefail
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/protocol-envelope
+          git rev-parse HEAD > build/protocol-envelope/sha.txt
+          { python --version; cocotb-config --version; if [ "$SIM" = icarus ]; then iverilog -V; else verilator --version; fi; } > build/protocol-envelope/versions.txt 2>&1
+          read -r extra fence modules < <(python -c 'import json,os; c=json.load(open("test_internal/chip/protocol_envelope_matrix_v1.json"))["native"]["configs"][os.environ["ENVELOPE_CONFIG"]]; print(c["extra"],c["fence"],c["modules"])')
+          make -C test_internal/chip SIM="$SIM" SIM_BUILD="sim_build/envelope_${SIM}_${ENVELOPE_CONFIG}" RX_EXTRA_SLOT_UNIT="$extra" RX_EVENT_FENCE_UNIT="$fence" COCOTB_TEST_MODULES="$modules" COCOTB_RESULTS_FILE=results_envelope.xml 2>&1 | tee build/protocol-envelope/run.log
+          cp test_internal/chip/results_envelope.xml build/protocol-envelope/results.xml
+          python scripts/ci/protocol_envelope_receipts.py collect --config "$ENVELOPE_CONFIG" --simulator "$SIM" --log build/protocol-envelope/run.log --xml build/protocol-envelope/results.xml --output build/protocol-envelope/receipt.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: envelope-${{ matrix.sim }}-${{ matrix.config }}
+          path: |
+            build/protocol-envelope/
+            test_internal/chip/results_envelope.xml
+
+  protocol-envelope-differential:
+    runs-on: ubuntu-24.04
+    needs: [protocol-envelope-model, protocol-envelope-native]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: envelope-*
+          path: build/envelope-receipts
+      - run: python scripts/ci/protocol_envelope_receipts.py compare --directory build/envelope-receipts --output build/comparison.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: envelope-comparison
+          path: build/comparison.json

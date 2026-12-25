@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "issue": 12,
+  "base_commit": "c2a8d87c264cfcd5403d1f36ac784d6d35efb132",
+  "base_tree": "81cbd21167310863841a1b15fbd2eddbef13a2f7",
+  "core_hz": 50000000,
+  "seed": 4194304,
+  "native": {
+    "simulators": [
+      "icarus",
+      "verilator"
+    ],
+    "configs": {
+      "default": {
+        "extra": -1,
+        "fence": -1,
+        "modules": "test_envelope_uart,test_envelope_spi,test_envelope_i2c,test_envelope_mixed,test_p6_event_fence,test_rx_extra_slot",
+        "xml_tests": 38
+      },
+      "p6": {
+        "extra": -1,
+        "fence": 0,
+        "modules": "test_envelope_i2c,test_p6_event_fence",
+        "xml_tests": 2
+      },
+      "split": {
+        "extra": 1,
+        "fence": 0,
+        "modules": "test_envelope_mixed,test_p6_event_fence,test_rx_extra_slot",
+        "xml_tests": 6
+      }
+    }
+  },
+  "model": {
+    "xml_tests": 92,
+    "uart_spi_cadences": [
+      1,
+      2
+    ],
+    "i2c_mixed_cadence": 1,
+    "raw_cases": 77
+  },
+  "uart": {
+    "rows": [
+      {
+        "cpb": 47,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb47-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 47,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb47-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 48,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb48-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 48,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb48-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 49,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb49-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 49,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb49-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 50,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb50-offset0-bad0",
+        "normative": true
+      },
+      {
+        "cpb": 50,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb50-offset3-bad0",
+        "normative": true
+      },
+      {
+        "cpb": 51,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb51-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 51,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb51-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 52,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb52-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 52,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb52-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 53,
+        "phase": 0,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb53-offset0-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 53,
+        "phase": 3,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb53-offset3-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 45,
+        "phase": 1,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb45-offset1-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 55,
+        "phase": 1,
+        "bad_stop": false,
+        "case_id": "uart-rx-cpb55-offset1-bad0",
+        "normative": false
+      },
+      {
+        "cpb": 50,
+        "phase": 0,
+        "bad_stop": true,
+        "case_id": "uart-rx-cpb50-offset0-bad1",
+        "normative": true
+      },
+      {
+        "cpb": 50,
+        "phase": 3,
+        "bad_stop": true,
+        "case_id": "uart-rx-cpb50-offset3-bad1",
+        "normative": true
+      }
+    ],
+    "payload": [
+      85,
+      150,
+      0,
+      255
+    ],
+    "recovery": [
+      105,
+      166
+    ],
+    "drain_clocks": 600,
+    "post_drain_clocks": 100
+  },
+  "spi": {
+    "rows": [
+      {
+        "name": "lead2_rise",
+        "edge": "rise",
+        "lead": 2,
+        "low": 25,
+        "high": 25,
+        "intent": "NEGATIVE",
+        "abort_bits": 0
+      },
+      {
+        "name": "lead3_rise",
+        "edge": "rise",
+        "lead": 3,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 0
+      },
+      {
+        "name": "lead4_rise",
+        "edge": "rise",
+        "lead": 4,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 0
+      },
+      {
+        "name": "lead4_fall",
+        "edge": "fall",
+        "lead": 4,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 0
+      },
+      {
+        "name": "rise_low2_high6",
+        "edge": "rise",
+        "lead": 4,
+        "low": 2,
+        "high": 6,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "rise_low6_high2",
+        "edge": "rise",
+        "lead": 4,
+        "low": 6,
+        "high": 2,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "rise_low3_high3",
+        "edge": "rise",
+        "lead": 4,
+        "low": 3,
+        "high": 3,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "fall_low2_high6",
+        "edge": "fall",
+        "lead": 4,
+        "low": 2,
+        "high": 6,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "fall_low6_high2",
+        "edge": "fall",
+        "lead": 4,
+        "low": 6,
+        "high": 2,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "fall_low4_high4",
+        "edge": "fall",
+        "lead": 4,
+        "low": 4,
+        "high": 4,
+        "intent": "EXPLORE",
+        "abort_bits": 0
+      },
+      {
+        "name": "abort1",
+        "edge": "rise",
+        "lead": 4,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 1
+      },
+      {
+        "name": "abort4",
+        "edge": "rise",
+        "lead": 4,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 4
+      },
+      {
+        "name": "abort7",
+        "edge": "rise",
+        "lead": 4,
+        "low": 25,
+        "high": 25,
+        "intent": "STRICT",
+        "abort_bits": 7
+      }
+    ],
+    "cs_hold": 1024,
+    "cs_gap": 1024
+  },
+  "i2c": {
+    "default": [
+      {
+        "name": "legacy_partial_anchor",
+        "program": "i2c_target_eeprom",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "address",
+        "bits": 6,
+        "restart": false,
+        "idle": null,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "legacy_late_stop_control",
+        "program": "i2c_target_eeprom",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "known-legacy-loss"
+      },
+      {
+        "name": "guard_late_stop_anchor",
+        "program": "i2c_target_eeprom_guard",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "guard_late_write_anchor",
+        "program": "i2c_target_eeprom_guard",
+        "period": 50,
+        "high": 25,
+        "phase": 3,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "legacy_adjacent_low",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 13,
+        "phase": 1,
+        "kind": "address",
+        "bits": 6,
+        "restart": false,
+        "idle": null,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "legacy_adjacent_high",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 26,
+        "phase": 2,
+        "kind": "write",
+        "bits": 6,
+        "restart": false,
+        "idle": null,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "guard_adjacent_low",
+        "program": "i2c_target_eeprom_guard",
+        "period": 51,
+        "high": 13,
+        "phase": 1,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "guard_adjacent_high",
+        "program": "i2c_target_eeprom_guard",
+        "period": 51,
+        "high": 26,
+        "phase": 2,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "guard_adjacent_restart",
+        "program": "i2c_target_eeprom_guard",
+        "period": 52,
+        "high": 14,
+        "phase": 3,
+        "kind": "write",
+        "bits": 7,
+        "restart": true,
+        "idle": 0,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "guard_adjacent_restart_high",
+        "program": "i2c_target_eeprom_guard",
+        "period": 52,
+        "high": 27,
+        "phase": 0,
+        "kind": "address",
+        "bits": 7,
+        "restart": true,
+        "idle": 0,
+        "expectation": "exploratory"
+      }
+    ],
+    "p6": [
+      {
+        "name": "p6_late_stop_anchor",
+        "program": "i2c_target_eeprom",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "p6_late_write_anchor",
+        "program": "i2c_target_eeprom",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "p6_adjacent_low",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 13,
+        "phase": 1,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "p6_adjacent_high",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 26,
+        "phase": 2,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
+      }
+    ]
+  },
+  "mixed": {
+    "rows": [
+      {
+        "case_id": "fmplus-offset0",
+        "period": 50,
+        "high": 13,
+        "offset": 0
+      },
+      {
+        "case_id": "fmplus-offset1",
+        "period": 50,
+        "high": 13,
+        "offset": 1
+      },
+      {
+        "case_id": "fmplus-offset17",
+        "period": 50,
+        "high": 13,
+        "offset": 17
+      },
+      {
+        "case_id": "fast-offset17",
+        "period": 125,
+        "high": 60,
+        "offset": 17
+      }
+    ],
+    "uart_payload": [
+      83,
+      172,
+      0,
+      255
+    ],
+    "model_drain_clocks": 224,
+    "model_overload_drain_after": 5400,
+    "native_service": "stock physical HOST_OUT SPI polls",
+    "model_overload_case": "fmplus-offset0-overload"
+  }
+}

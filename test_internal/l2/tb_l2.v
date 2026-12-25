@@ -26,6 +26,7 @@ module tb_l2 (
     output wire dbg_host_wr,
     output wire [15:0] dbg_host_wa,
     output wire [15:0] dbg_host_wd,
+    output wire dbg_hout_take,
     output wire dbg_u0_level,
     output wire [15:0] dbg_u0_cursor_q,
     output wire [7:0] dbg_u0_cursor_r,
@@ -54,6 +55,7 @@ module tb_l2 (
     assign dbg_host_wr    = dut.u_chip.u_host.wr;
     assign dbg_host_wa    = dut.u_chip.u_host.wa;
     assign dbg_host_wd    = dut.u_chip.u_host.wd;
+    assign dbg_hout_take  = dut.u_chip.u_host.hout_take;
     assign dbg_u0_level   = dut.u_chip.g_unit[0].u_unit.u_tx.lvl;
     assign dbg_u0_cursor_q = dut.u_chip.g_unit[0].u_unit.u_tx.eq;
     assign dbg_u0_cursor_r = dut.u_chip.g_unit[0].u_unit.u_tx.er;

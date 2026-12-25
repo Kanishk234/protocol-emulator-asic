@@ -809,7 +809,7 @@ not expanded CAN or a whole functional/matrix gate claim.
 
 | Claim | Evidence | Limits |
 | --- | --- | --- |
-| Random programs agree between RTL and model, 560 of 560, and 488 of 490 with bit-sync settings | [Report](reports/RANDOM_LOCKSTEP.md), BUGS #157–#173 | Known chip faults are told to the model. Two differences are open. RTL simulation, not a proof |
+| Random programs agree between RTL and model, 560 of 560, and 490 of 490 with bit-sync settings | [Report](reports/RANDOM_LOCKSTEP.md), BUGS #157–#173 | Known chip faults are told to the model. RTL simulation, not a proof |
 | Low-speed USB control transfers and 10BASE-T frames as firmware demos | [Report](reports/LINK_DEMOS.md) | Not USB or Ethernet support. Simulated peers, no delays |
 | 50 protocol cases pass on the submitted netlist | [22 cases](reports/phase3_host_out_protocol_replay_51461985884.json), [28 cases](reports/phase3_host_out_showcase_replay_51461990642.json) | Functional cells, no delays |
 | Area by block | [Script](../writeup/source/layout.py) on the official DEF | Gates are assigned by their neighbors, so the shares are estimates |

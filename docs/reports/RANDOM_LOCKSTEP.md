@@ -15,7 +15,7 @@ output registers, every channel, the unit flags and the pads.
 | Pin settings | Programs | Agree | Clocks compared | Slots fired |
 |---|---|---|---|---|
 | All programs, seeds 6001-6014 | 560 | 560 | 1,400,031 | 1,761,632 |
-| CAN, HDLC, USB and Ethernet only, seeds 8001 and 9001-9013 | 490 | 488 | 1,152,370 | 1,371,388 |
+| CAN, HDLC, USB and Ethernet only, seeds 8001 and 9001-9013 | 490 | 490 | 1,156,486 | 1,383,652 |
 
 Three small model fixes came after the first row. We ran seeds 6001-6008 again with them, and all 320
 programs agreed.
@@ -24,10 +24,11 @@ programs agreed.
 
 The first runs did not agree. We traced each difference to a cause:
 
-- Seven were in the chip: BUGS #159 and #161 to #165, and #172. #165 is the one to know about: an SPI
+- Eight were in the chip: BUGS #159, #161 to #165, #172 and #173. #165 is the one to know about: an SPI
   target can start a reply one bit late.
 - The model had about a dozen small faults, in BUGS #168 to #170. All are fixed.
-- Two programs still differ, with HDLC settings. They are open as BUGS #173.
+- Two programs with HDLC settings differed longest. The cause is BUGS #173: the chip acts on a `JAM` command
+  that the specification tells it to ignore. No shipped program sends it.
 
 ## Limits
 

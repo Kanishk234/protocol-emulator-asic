@@ -2381,7 +2381,7 @@ functional qualification. Keep banked-C as the existing green reference.
 
 ## D-214 (2026-12-24): model and texts follow the frozen v1.1.0 chip
 - **Context:** the pre-submission review compared random programs on the RTL and the model (`docs/reports/RANDOM_LOCKSTEP.md`). They differed where the specification was silent, and in some places the chip had a fault. The hardware is frozen (D-184/D-185).
-- **Decision:** no RTL change. Where the specification was silent, the model now does what the chip does. Real chip faults stay, are listed in BUGS #157–#165, #167 and #172, and are told to the model only inside the random test. `ARCHITECTURE.md` now says that LATE is set by timed commands, not by late DATA.
+- **Decision:** no RTL change. Where the specification was silent, the model now does what the chip does. Real chip faults stay, are listed in BUGS #157–#165, #167, #172 and #173, and are told to the model only inside the random test. `ARCHITECTURE.md` now says that LATE is set by timed commands, not by late DATA.
 - **Also:** `rst_n` must be pulsed before every load after the first, and `Host.load()` refuses otherwise (BUGS #157).
 - **Cost:** the model is less independent of the RTL in these corners.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a hardening takes about 5 hours, may fail, and none of the faults stops a tested protocol.

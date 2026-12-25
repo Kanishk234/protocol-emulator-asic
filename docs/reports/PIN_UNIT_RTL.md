@@ -283,7 +283,7 @@ Pin suites **59/59** on both builds, under Icarus and Verilator; chip tests 10/1
 **B3 readings (D-055):**
 - **P-G36** a response `JAM` taken while a frame of ours is in progress is dropped (judged when taken).
 - **P-G37** ERR `0x2nnn` (abort): nnn = the abort's line bit in the frame, as `0x1nnn` (P-G27).
-- **P-G38** `JAM` [0] without [4]: the bit is ignored and the JAM is a response.
+- **P-G38** `JAM` [0] without [4]: the bit is ignored and the JAM is a response. This departs from P28 and D-063 (BUGS #173); the RTL is frozen.
 - **P-G39** readback applies to the bits from the TX queue (data, CRC, stuff, SE0, J), not to JAM bits.
 - **P-G40** a stuff error stops our TX only in a frame of ours (it still fires an armed JAM in any frame).
 - **P-G41** status EVENTs wait in a one-entry register behind frame tokens; a second one while it is full is lost with OVERRUN.

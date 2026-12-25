@@ -1261,7 +1261,7 @@ has a workaround.
 | 166 | U0 bit sync | After a run of equal bits at the very end, one stuff bit is sent even if nothing follows. D-061 says that the line is released | The stuff decision does not look at the queue (`src/trw_pin_bs.v:320`) | Review, on the pin unit | Shipped CAN, HDLC and USB programs always send a CRC, a flag or an end of packet with its own rule |
 | 167 | Channel fabric | A HOST_OUT port set as a tap can show an old tag with new data | A tap does not hold its sender, and the host reads tag and data in separate clocks | Review | Connect HOST_OUT as a blocking subscriber. All shipped programs do |
 | 172 | Pin receiver | Two `SAMPLE` commands due in the same clock add one bit, and OVERRUN is not set. P38 allows one bit per clock and asks for OVERRUN | Both use the same one-bit request | Random programs, 1 of 670 | Leave at least one clock between two samples. All shipped programs do |
-| 173 | U0 bit sync, DELIM = flag (open) | With random commands, the chip sometimes drives a bit one bit time earlier than the model | Not traced. Either side can be wrong | Random programs, 2 of 490 (seeds 9008033 and 9009013) | The command mix is random, and no shipped program sends it |
+| 173 | `trw_pin_bs.v`, U0 `JAM` | A `JAM` with bit [0] set and bit [4] clear drives the line. P28 and D-063 say that the chip must ignore it | The decoder ignores only the bit, not the command. The RTL notes (P-G38) had the same wrong reading, and no RTL test sent the command | Random programs, seeds 9008033 and 9009013, HDLC settings | Open in the chip: the RTL is frozen. **Do not send `JAM` with [0] and without [4].** No shipped program does. The random test tells the model about it |
 
 ### Bugs in the model, tools and documents
 

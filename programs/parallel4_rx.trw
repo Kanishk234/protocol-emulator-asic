@@ -1,0 +1,55 @@
+# Parallel bus receiver, four data lines and a clock. D0-D3 = ui0-ui3, CLK = ui7, sampled as CLK rises.
+# Stores 768 items without a pause, then reports HOST_OUT EVENT 768. Each group of 16 items is four SRAM
+# words: D0 and D1 from address BUF01, D2 and D3 from BUF23. The first item is in bit 15.
+# A bus with eight lines does not fit: the chip has four pin units, and each samples one line.
+program parallel4_rx
+const GROUPS = 48
+
+pin U0: pin_a=ui0 pin_b=ui7 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U1: pin_a=ui1 pin_b=ui7 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U2: pin_a=ui2 pin_b=ui7 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+pin U3: pin_a=ui3 pin_b=ui7 rxmode=linked_rx rx_edge=rise rx_nbits=16 order=msb
+connect L0.I0 <- U0.rx
+connect L0.I1 <- U1.rx
+connect L1.I0 <- U2.rx
+connect L1.I1 <- U3.rx
+connect HOST_OUT <- L1.O0
+
+const BUF01 = 320
+const BUF23 = 416
+
+lane L0:
+    r2 = BUF01
+    r3 = GROUPS
+    states EVEN ODD KEEP FULL
+    slot: when EVEN, rb == 0, I0 is DATA do MOV r0 <- I0, deq then ODD
+    slot: when ODD, I1 is DATA do MOV r1 <- I1, deq then KEEP
+    slot: when KEEP do CALL keep01 then EVEN
+
+lane L1:
+    r2 = BUF23
+    r3 = GROUPS
+    states EVEN ODD KEEP FULL
+    slot: when EVEN, rb == 0, I0 is DATA do MOV r0 <- I0, deq then ODD
+    slot: when ODD, I1 is DATA do MOV r1 <- I1, deq then KEEP
+    slot: when KEEP do CALL keep23 then EVEN
+
+routine keep01:
+    st r0, r2, 0
+    st r1, r2, 1
+    add r2, r2, 2
+    djnz r3, more
+    setst FULL
+  more:
+    ret
+
+routine keep23:
+    st r0, r2, 0
+    st r1, r2, 1
+    add r2, r2, 2
+    djnz r3, more
+    setst FULL
+    load16 r0, GROUPS * 16
+    out O0, r0, EVENT
+  more:
+    ret

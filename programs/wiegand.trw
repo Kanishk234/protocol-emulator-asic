@@ -1,0 +1,158 @@
+# Wiegand 26-bit, both ends at once. Lane 0 is a card reader, lane 1 a door controller.
+#   Reader:     D0 = uo0, D1 = uo1. Send HOST_IN DATA facility (0..255), then DATA card number.
+#   Controller: D0 = ui0, D1 = ui1. HOST_OUT gives DATA facility, DATA card, or ERR 1 for bad parity.
+# A frame is even parity over the first 12 bits, 8 + 16 bits MSB first, odd parity over the last 12.
+program wiegand
+param PULSE_US = 50
+param CELL_US = 2000
+const LOW = 0x1000
+const HIGH = 0x1800 | PULSE_US
+const REST = 0x4000 | (CELL_US - PULSE_US)
+const CELL = 0x4000 | CELL_US
+const SYNC = 0x5000
+const LAST = 0                          # time of the last bit, in units of 256 clocks
+const COUNT = 1
+const FIRST13 = 2
+const QUIET = 23                        # 30 ms without a bit starts a new frame
+
+pin U0: pin_a=uo0 txmode=level presc=50 idle=1
+pin U1: pin_a=uo1 txmode=level presc=50 idle=1
+pin U2: pin_a=ui0 presc=256 idle=1 ev_edge=fall
+pin U3: pin_a=ui1 presc=256 idle=1 ev_edge=fall
+own uo0 U0
+own uo1 U1
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+connect U1.tx <- L0.O1
+connect L1.I0 <- U2.rx
+connect L1.I1 <- U3.rx
+connect HOST_OUT <- L1.O0
+
+table VARS:
+    0, 0, 0
+
+lane L0:
+    states FACILITY CARD SEND
+    slot: when FACILITY, rb == 0, I0 is DATA do MOV r0 <- I0, deq then CARD
+    slot: when CARD, I0 is DATA do MOV r1 <- I0, deq then SEND
+    slot: when SEND do CALL send then FACILITY
+
+lane L1:
+    K0 = 0x8000
+    states BIT KEEP
+    slot: when BIT, rb == 0, I0 is EVENT do MOV r2 <- I0, deq then KEEP
+    slot: when BIT, rb == 0, I1 is EVENT do OR r2 <- I1, K0, deq then KEEP
+    slot: when KEEP do CALL receive then BIT
+
+routine send:
+    shl r0, r0, 4                       # r0 = parity, facility, card 15:12
+    shr r2, r1, 12
+    or r0, r0, r2
+    load16 r3, 0x1000
+    par r2, r0, 0
+    br odd if rz
+    ldi r3, 0
+  odd:
+    or r0, r0, r3
+    shl r0, r0, 3                       # first bit at bit 15
+    shl r1, r1, 4                       # r1 = card 11:0, parity
+    par r2, r1, 0
+    ldi r3, 0
+    br even if rz
+    ldi r3, 8
+  even:
+    or r1, r1, r3
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    out O1, r2, CTRL
+    load16 r2, 0x4064                   # 100 us, so that both units stay ahead of time
+    out O0, r2, CTRL
+    out O1, r2, CTRL
+    ldi r3, 26
+  bit:
+    shr r2, r0, 15
+    br one if nrz
+    load16 r2, LOW
+    out O0, r2, CTRL
+    load16 r2, HIGH
+    out O0, r2, CTRL
+    load16 r2, REST
+    out O0, r2, CTRL
+    load16 r2, CELL
+    out O1, r2, CTRL
+    br next
+  one:
+    load16 r2, LOW
+    out O1, r2, CTRL
+    load16 r2, HIGH
+    out O1, r2, CTRL
+    load16 r2, REST
+    out O1, r2, CTRL
+    load16 r2, CELL
+    out O0, r2, CTRL
+  next:
+    shl r0, r0, 1
+    xor r2, r3, 14                      # after 13 bits go on with the second half
+    br same if nrz
+    mov r0, r1, 0
+  same:
+    djnz r3, bit
+    ldi r3, 10                          # 20 ms of silence before the next frame
+    load16 r2, CELL
+  quiet:
+    out O0, r2, CTRL
+    out O1, r2, CTRL
+    djnz r3, quiet
+    ret
+
+routine receive:                        # r2 = bit << 15 | time, r0 = the bits so far
+    load16 r3, VARS
+    ld r1, r3, LAST
+    st r2, r3, LAST
+    sub r1, r2, r1
+    shl r1, r1, 1
+    shr r1, r1, 9
+    ltu r1, r1, QUIET
+    ld r1, r3, COUNT
+    br same_frame if rz
+    ldi r1, 0
+    ldi r0, 0
+  same_frame:
+    shl r0, r0, 1
+    shr r2, r2, 15
+    or r0, r0, r2
+    add r1, r1, 1
+    st r1, r3, COUNT
+    xor r2, r1, 13
+    br half if rz
+    xor r2, r1, 26
+    br full if rz
+    ret
+  half:
+    st r0, r3, FIRST13
+    ldi r0, 0
+    ret
+  full:
+    ldi r1, 0
+    st r1, r3, COUNT
+    ld r1, r3, FIRST13
+    par r2, r0, 0
+    br low_good if rz
+  bad:
+    ldi r2, 1
+    out O0, r2, ERR
+    ldi r0, 0
+    ret
+  low_good:
+    par r2, r1, 0
+    br bad if rz
+    shl r2, r1, 12
+    shr r0, r0, 1
+    or r2, r2, r0
+    shr r1, r1, 4
+    ldi r3, 0xFF
+    and r1, r1, r3
+    out O0, r1, DATA
+    out O0, r2, DATA
+    ldi r0, 0
+    ret

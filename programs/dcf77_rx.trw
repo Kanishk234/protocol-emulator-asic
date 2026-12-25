@@ -1,0 +1,151 @@
+# DCF77 radio clock receiver. ui0 is the output of a receiver module, high while the carrier is reduced.
+# The pin unit samples the line every 10 ms. A pulse of 100 ms is a 0 and one of 200 ms is a 1.
+# Second 59 has no pulse. After it HOST_OUT gives the time that starts with the next pulse, in BCD:
+#   DATA summer time << 15 | hour << 8 | minute,  DATA month << 8 | day,  DATA weekday << 8 | year
+# or ERR 1 (not 59 bits), ERR 2 (a fixed bit is wrong) or ERR 3 (parity).
+program dcf77_rx
+param TICKS = 2000                      # sample time in units of 5 us
+const SAMPLE = 0x8000 | TICKS
+const MARK = 150                        # samples without a pulse
+const N = 4                             # after four words with the bits, first bit in bit 0
+
+pin U0: pin_a=ui0 presc=250 idle=0 rx_nbits=1
+connect L0.I0 <- U0.rx
+connect U0.tx <- L0.O0
+connect L1.I0 <- L0.O1
+connect HOST_OUT <- L1.O0
+
+table BITS:
+    0, 0, 0, 0, 0
+
+lane L0:
+    K0 = SAMPLE
+    states START WAIT COUNT
+    slot: when START do MOVB O0 <- zero, K0, tag CTRL then WAIT
+    slot: when WAIT, I0 is DATA do MOVB O0 <- I0, K0, tag CTRL then COUNT
+    slot: when COUNT, I0 is DATA, head0 == 1 do CALL high <- I0, deq then WAIT
+    slot: when COUNT, I0 is DATA, head0 == 0 do CALL low <- I0, deq then WAIT
+
+# Holds the results until the host reads them, so that the samples go on. The host has a minute.
+lane L1:
+    states ONE TWO THREE OUT1 OUT2 OUT3
+    slot: when ONE, I0 is ERR do MOV O0 <- I0, deq, keep
+    slot: when ONE, I0 is DATA do MOV r0 <- I0, deq then TWO
+    slot: when TWO, I0 is DATA do MOV r1 <- I0, deq then THREE
+    slot: when THREE, I0 is DATA do MOV r2 <- I0, deq then OUT1
+    slot: when OUT1 do MOV O0 <- r0 then OUT2
+    slot: when OUT2 do MOV O0 <- r1 then OUT3
+    slot: when OUT3 do MOV O0 <- r2 then ONE
+
+routine high:                           # r0 = samples of this pulse, r1 = samples since the last one
+    add r0, r0, 1
+    ldi r1, 0
+    ret
+
+routine low:
+    add r0, r0, 0
+    br pulse if nrz
+    add r1, r1, 1
+    load16 r2, MARK
+    xor r2, r1, r2
+    br minute if rz
+    ret
+  pulse:
+    ltu r2, r0, 4                       # shorter than 40 ms: a disturbance
+    br clear if rz
+    load16 r3, BITS
+    ld r2, r3, N
+    ltu r1, r2, 59
+    br store if rz
+    ldi r2, 60                          # too many
+    st r2, r3, N
+    br clear
+  store:
+    add r1, r2, 1
+    st r1, r3, N
+    shr r2, r2, 4
+    add r3, r3, r2
+    ld r2, r3, 0
+    shr r2, r2, 1
+    ltu r1, r0, 16
+    br zero if rz
+    load16 r1, 0x8000
+    or r2, r2, r1
+  zero:
+    st r2, r3, 0
+  clear:
+    ldi r0, 0
+    ldi r1, 1
+    ret
+  minute:                               # bits 0-15, 16-31, 32-47 and 48-58 (at bit 5)
+    load16 r3, BITS
+    ld r2, r3, N
+    ldi r1, 0
+    st r1, r3, N
+    xor r2, r2, 59
+    ldi r2, 1
+    br bad if nrz
+    ld r0, r3, 0
+    and r0, r0, 1
+    ldi r2, 2
+    br bad if nrz
+    ld r0, r3, 1
+    and r1, r0, 16                      # bit 20 is always 1
+    br bad if rz
+    ldi r2, 3
+    ldi r1, 0x75
+    ext r1, r0, r1                      # minute and its parity, 21-28
+    par r1, r1, 0
+    br bad if rz
+    shr r0, r0, 13                      # hour and its parity, 29-35
+    ld r1, r3, 2
+    shl r1, r1, 12
+    xor r0, r0, r1
+    par r0, r0, 0
+    br bad if rz
+    ld r0, r3, 2                        # date and its parity, 36-58
+    shr r0, r0, 4
+    ld r1, r3, 3
+    shr r1, r1, 5
+    xor r0, r0, r1
+    par r0, r0, 0
+    br bad if rz
+    ld r0, r3, 1
+    ldi r1, 0x65
+    ext r1, r0, r1                      # minute
+    shr r2, r0, 13
+    shl r2, r2, 8
+    or r1, r1, r2                       # hour, low three bits
+    shr r0, r0, 1
+    shl r0, r0, 15
+    or r1, r1, r0                       # bit 17: summer time
+    ld r0, r3, 2
+    and r2, r0, 7
+    shl r2, r2, 11
+    or r1, r1, r2
+    out O1, r1, DATA
+    ldi r1, 0x54
+    ext r1, r0, r1                      # day
+    shr r2, r0, 13
+    shl r2, r2, 8
+    or r1, r1, r2
+    ld r2, r3, 3
+    ext r2, r2, 0x15
+    shl r2, r2, 11
+    or r1, r1, r2                       # month
+    out O1, r1, DATA
+    ldi r1, 0x2A
+    ext r1, r0, r1                      # weekday
+    shl r1, r1, 8
+    ld r0, r3, 3
+    ldi r2, 0x77
+    ext r2, r0, r2                      # year
+    or r1, r1, r2
+    out O1, r1, DATA
+    br done
+  bad:
+    out O1, r2, ERR
+  done:
+    ldi r0, 0
+    ldi r1, MARK + 1
+    ret

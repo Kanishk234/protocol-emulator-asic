@@ -1,0 +1,20 @@
+# DSI (Digital Serial Interface) lighting controller: sets the level of a dimmable ballast.
+# uo0 drives the bus interface. Send one HOST_IN DATA word 0..255 per level; 0 is off.
+# A frame is a start bit, eight Manchester bits MSB first at 600 bit/s, and four stop bits. A 1 ends at the
+# idle level. The start bit is coded like a 0. IDLE sets the idle level, because interfaces may invert.
+program dsi_tx
+param HALF_US = 833
+param IDLE = 1
+const STOP2 = 0x4000 | (4 * HALF_US)    # two stop bits
+
+pin U0: pin_a=uo0 txmode=pulse presc=50 idle=IDLE nbits=9 order=msb sym0_first=IDLE sym0_t1=HALF_US sym0_t2=HALF_US sym1_first=1-IDLE sym1_t1=HALF_US sym1_t2=HALF_US
+own uo0 U0
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0
+
+lane L0:
+    K0 = STOP2
+    states LEVEL STOP_A STOP_B
+    slot: when LEVEL, I0 is DATA do MOV O0 <- I0, deq then STOP_A
+    slot: when STOP_A do MOVB O0 <- zero, K0, tag CTRL then STOP_B
+    slot: when STOP_B do MOVB O0 <- zero, K0, tag CTRL then LEVEL

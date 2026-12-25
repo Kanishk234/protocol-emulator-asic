@@ -1237,3 +1237,37 @@ Running IDE tests with pytest's configured import path still left the
 worker without `tripide` on its Python search path. The launcher now
 passes the checkout's tools directory explicitly. The existing worker
 regression passes under plain `python -m pytest`.
+
+## Pre-submission review of v1.1.0 (December 24)
+
+We reviewed the released chip once more and compared it with the model on random programs
+(`test_internal/l2/test_random_programs.py`). The hardware is frozen, so the chip bugs below stay in
+v1.1.0. None of them changes what a shipped UART, SPI controller or I2C program does on the wire. Each one
+has a workaround.
+
+### Bugs in the released chip
+
+| # | Block | What happens | Cause | Found by | Workaround and check |
+|---|---|---|---|---|---|
+| 157 | Lanes, host loading | A program loaded over one that has run can fail. A routine that was stopped halfway still owns the lane or the SRAM, and a halted store loop can overwrite the new program | Clearing RUN stops the lanes but does not reset their routine state | Review, then `test_internal/chip/test_program_switch.py` | Pulse `rst_n` before every load after the first. `Host.load()` now refuses a chip that has run. The switch test shows the failure without the reset and the pass with it |
+| 158 | U0 bit sync, HDLC | A frame of exactly 2,048 bits (or a multiple) gets no end marker, and the next frame's bytes follow on. Frames of 2,032 and 2,064 bits are fine | The committed-bit count is 11 bits and wraps to 0, which means "no frame" to the end-of-frame logic (`src/trw_pin_bs.v:204`, `:271`) | Review, on the pin unit | Do not send HDLC frames of a multiple of 256 bytes, FCS included |
+| 159 | U0 pulse output | With PRESC = 1, the second level of the last bit of each word is one clock too long. P17 says that it is exact | The next word is taken one clock late (`src/trw_pin_tx.v:214`) | Review and, separately, the random programs | 20 ns, far inside the WS2812 and DShot limits. Set the times one clock shorter if every bit is a word |
+| 160 | Pin receiver | `SETN rx` during a SHIFT_RX word does not go back to "wait for IDLE", as P37 asks. One wrong word can come first | The restart clears the bits but not the state (`src/trw_pin_rx.v:201`) | Review, on the pin unit | Send `SETN rx` while the line is idle. No shipped program does otherwise |
+| 161 | U0 bit sync | The bit number in ERR `0x1nnn` (stuff error) and `0x2nnn` (abort) counts from 0 on the chip and from 1 in the model. P23 says only "line bit" | The spec does not say where the count starts | Random programs | Treat the number as a hint. No shipped program uses it |
+| 162 | U0 bit sync, DELIM = flag | After an idle line, the chip collects words from the first edge. The model waits for an opening flag | P27 does not cover noise before the first flag | Random programs | Noise on an idle line can give one short frame with a bad FCS. The CRC check rejects it |
+| 163 | U0 bit sync | The edge that starts a frame does not clear "this bit was already resynchronised". The first bit of that frame then skips its resync, if the bit before it had one | The frame start sets the bit clock but leaves the flag (`src/trw_pin_bs.v:453`) | Random programs | One resync is skipped in a bit that was just aligned. No effect on the CAN, USB and HDLC tests |
+| 164 | U0 bit sync | A received word or verdict is lost (with OVERRUN) if the previous one is still there. The model let it wait for one word time. P26 says "one status/output token may wait" | The chip has a waiting place for status events only | Random programs | Read words as they come, as for every other receiver (section 4.5) |
+| 165 | Linked shift (SPI target) | A reply word that is taken in the one clock where chip select ends, while the last bit of the word before it is still ending, is kept but not put on the pin. The next reply then starts one bit late | A take has priority over the abort, and the preload is dropped (`src/trw_pin_tx.v:391`, `:431`) | Random programs, 6 of 168 on the two SPI target programs with fast random chip selects | Load the first byte of the next reply after the "chip select ended" event. The shipped SPI target programs do not guard this one clock |
+| 166 | U0 bit sync | After a run of equal bits at the very end, one stuff bit is sent even if nothing follows. D-061 says that the line is released | The stuff decision does not look at the queue (`src/trw_pin_bs.v:320`) | Review, on the pin unit | Shipped CAN, HDLC and USB programs always send a CRC, a flag or an end of packet with its own rule |
+| 167 | Channel fabric | A HOST_OUT port set as a tap can show an old tag with new data | A tap does not hold its sender, and the host reads tag and data in separate clocks | Review | Connect HOST_OUT as a blocking subscriber. All shipped programs do |
+| 172 | Pin receiver | Two `SAMPLE` commands due in the same clock add one bit, and OVERRUN is not set. P38 allows one bit per clock and asks for OVERRUN | Both use the same one-bit request | Random programs, 1 of 670 | Leave at least one clock between two samples. All shipped programs do |
+| 173 | U0 bit sync, DELIM = flag (open) | With random commands, the chip sometimes drives a bit one bit time earlier than the model | Not traced. Either side can be wrong | Random programs, 2 of 490 (seeds 9008033 and 9009013) | The command mix is random, and no shipped program sends it |
+
+### Bugs in the model, tools and documents
+
+| # | Where | Bug | Fix |
+|---|---|---|---|
+| 168 | `tripsim/bitsync.py` | A bit boundary or sample point between two clocks acted one clock late. The queue took a new word while a CRC or an end of packet was still waiting (P25). The bus counted as idle while we were still driving it. The next word was taken in the clock of the last bit, and the chip takes it one clock later. A JAM could start in the middle of a bit, at another node's frame start (P28). After a SYNC, queued bits could go out inside another node's frame (P21). The line-bit count did not restart at a flag (P27). The "refused" event came one clock late (P26) | Fixed. The CAN, USB, HDLC and Ethernet program tests still pass |
+| 169 | `tripsim/lane.py` | The routine counter had 10 bits. The chip has 9, for 512 words | Fixed: the width comes from the spec file |
+| 170 | `tripsim/pinunit.py` | Six small differences from the chip. (1) A chip select that ended in the clock after a preload left the preloaded bit on the pin (P15). (2) Pads with OE_AUTO started as driven (P29). (3) An open-drain pin ignored the OE command (P31). (4) A CLK burst did not begin with IDLE if a LEVEL had left the pin active (P11). (5) A word taken from idle in the clock of a TX_EDGE used that edge. The chip uses the next one. (6) After a deselect, the next word was taken one clock early | Fixed, all six found by the random programs. For 5 and 6 the spec is silent, and the model now follows the chip |
+| 171 | Setup | The RTL compiles with Icarus 12 and Verilator 5.049, but not with Icarus 13 or Verilator 5.055, which reject a name used before its declaration | The RTL is frozen. `docs/DEVELOPMENT.md` now names the versions |

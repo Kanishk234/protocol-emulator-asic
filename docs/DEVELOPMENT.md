@@ -1,8 +1,15 @@
 # Development guide
 
 Run the commands from the repository root. Our local development setup uses
-Ubuntu under WSL and Python 3.11 or later. The checks below run on your computer
-without a board.
+Ubuntu 24.04 under WSL. The checks below run on your computer without a board.
+
+Use these versions. Others may not work:
+
+| Tool | Version | Why |
+|---|---|---|
+| Python | 3.11 or 3.12 | cocotb 2.0.1 and gdstk 0.9.60 do not build on 3.14. On 3.13, numpy is built from source |
+| Icarus Verilog | 12 (the one in Ubuntu 24.04) | Versions 13 and 14 reject a name that is used before its declaration, and the frozen RTL has some. Gate-level simulation is the exception: it uses Tiny Tapeout's build of 13 |
+| Verilator | 5.049 (OSS CAD Suite 2026-06-29) | 5.036 is the oldest that cocotb 2 accepts. 5.055 rejects the RTL for the same reason as Icarus 13 |
 
 ## Environment
 
@@ -10,7 +17,7 @@ On Ubuntu WSL, install the system tools using an account with sudo access.
 
 ```sh
 sudo apt update
-sudo apt install git make python3 python3-venv iverilog sigrok-cli
+sudo apt install git make g++ python3 python3-venv iverilog sigrok-cli
 ```
 
 For the full checks, install Verilator and Yosys. The
@@ -30,6 +37,7 @@ export PATH="$PATH:$HOME/oss-cad-suite/bin"
 The last command assumes the OSS CAD Suite is installed at that location.
 Appending it preserves the system Icarus used by the RTL CI job. Check your
 environment with `iverilog -V`, `verilator --version` and `yosys -V`.
+If `python3` is a newer version, run `PYTHON=python3.12 scripts/setup_venv.sh`.
 Always activate the project venv before Python, pip, pytest or cocotb commands.
 
 ## Compile an example
@@ -77,6 +85,12 @@ end-to-end delivery.
 
 ## Choose the right check
 
+Some tests replay recordings from real devices. Fetch them once, before the first pytest run:
+
+```sh
+PYTHONPATH=tools python -m capture_replay --fetch
+```
+
 | Purpose | Command |
 |---|---|
 | Generated encodings are current | `python tools/gen/gen.py --check` |
@@ -84,14 +98,16 @@ end-to-end delivery.
 | One internal block, such as the host | `make -C test_internal/host` |
 | All ordinary internal RTL suites | `make -C test_internal` |
 | Official-style top-port RTL tests | `make -C test` |
-| One-million-clock RTL/model comparison | `make -C test_internal l2` |
+| One-million-clock RTL/model comparison, one small program | `make -C test_internal l2` |
+| RTL/model comparison on random programs | `make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs RANDOM_SEED=1 RANDOM_EPISODES=10` |
 | Local lint, synthesis sanity and complete simulation checks | `scripts/check_all.sh` |
 | Qualified inputs, links, source lists and official workflow checks | `python scripts/ci/repo_audit.py` |
 
 For a firmware change, start with a focused simulation of the protocol.
 For an RTL change, run the affected internal tests and the top-port suite.
 The internal Makefile uses Icarus by default. Set `SIM=verilator` to use
-Verilator 5.036 or later.
+Verilator. Set `IVERILOG_DUMPER=none` if you do not need the waveforms: the
+chip-level tests write up to 12 GB.
 
 On a fresh checkout, `scripts/check_all.sh` downloads PDK library data
 and checksum-pinned protocol captures. One independent run took about

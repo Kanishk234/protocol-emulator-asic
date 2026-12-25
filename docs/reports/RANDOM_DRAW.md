@@ -102,4 +102,5 @@ Nothing is redrawn, and every result is listed here.
 
 ## Results
 
-Not drawn yet.
+Round 6758042 gave `243dd2463f3e9f1a66209fd58cfbb2dabe93d19d7aef83a21010bc3a5fe286ea`. Drawn, in order:
+camera_dvp, sbus, dynamixel_2, i3c_sdr, swo, espi, cjtag, profibus_dp. Work has started.

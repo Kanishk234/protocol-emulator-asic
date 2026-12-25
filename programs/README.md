@@ -52,6 +52,7 @@ workload's queue/entry invariants or characterize pads.
 | `smbus.trw` | SMBus controller with PEC computed and checked on chip | 12 | 4 | Reference SMBus device with PEC |
 | `lin.trw` | LIN 2.x commander with bus monitor: publish/subscribe, both checksums, slot pacing | 4 + 5 (2 lanes) | 4 | Reference LIN responder and sigrok `lin` |
 | `i2s.trw` | I2S controller, 16-bit stereo out and in | 7 | — | Reference I2S receiver/ADC and sigrok `i2s` |
+| `i2s_play.trw` | I2S controller, 16-bit stereo out only | 7 | — | Model of the ADAU1761 audio chip |
 | `hdlc.trw` | HDLC/SDLC framing: flags, zero insertion, FCS-16, aborts | 6 | 2 | Reference ISO/IEC 13239 codec |
 | `usb_ls.trw` | USB low-speed control endpoint 0 (**demo, not USB support**) | 6 | 2 | Descriptors, SET_ADDRESS, SET_CONFIGURATION and bad CRCs with a simulated host, on model, RTL and routed netlist; [scope](../docs/reports/LINK_DEMOS.md) |
 | `usb_ls_uart.trw` | The same, with a UART echo in the other lane | 6 + 1 (2 lanes) | 2 | Both at once, 460,800 baud, on model, RTL and routed netlist |
@@ -216,6 +217,7 @@ host SPI loading.
 | [i2c_target_eeprom.trw](i2c_target_eeprom.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
 | [i2c_target_eeprom_guard.trw](i2c_target_eeprom_guard.trw) | L0: 12, L1: 11 | 304 | 51 clocks |
 | [i2s.trw](i2s.trw) | L0: 7 | — | — |
+| [i2s_play.trw](i2s_play.trw) | L0: 7 | — | — |
 | [i3c_controller.trw](i3c_controller.trw) | L0: 7, L1: 1 | 149 | — |
 | [ir_nec.trw](ir_nec.trw) | L0: 2, L1: 3 | 136 | 47 clocks |
 | [jtag.trw](jtag.trw) | L0: 8 | — | — |

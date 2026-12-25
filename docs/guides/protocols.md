@@ -20,7 +20,8 @@ receipts give its SHA-256, the inputs and the decoder checks.
 
 Low-speed USB, 10BASE-T frames, PDM and BiSS-C came later as firmware for the
 frozen chip. [USB and Ethernet demos](../reports/LINK_DEMOS.md) ·
-[PDM and BiSS-C](../reports/FROZEN_RTL_CHALLENGE.md)
+[PDM and BiSS-C](../reports/FROZEN_RTL_CHALLENGE.md) ·
+[16 protocols picked at random](../reports/RANDOM_DRAW.md)
 
 These are digital simulation results for named scenarios. See the
 [verification limits](verification.md#limits) for SDF, BITSYNC and hardware scope.

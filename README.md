@@ -19,6 +19,7 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Protocols** | UART, SPI and I²C from both ends, CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Added after the freeze** | Low-speed USB, a 10BASE-T frame demo, PDM bit capture and a BiSS-C read. Only firmware changed. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
+| **Picked by chance** | Public randomness chose 16 more protocols for the frozen chip: 12 work, 2 work in part, 2 need more wires than it has. [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone |
 | **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
 | **Not done** | No silicon yet. No real device on the other end yet. No gate-level simulation with full delays |

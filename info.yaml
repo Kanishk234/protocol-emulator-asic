@@ -16,6 +16,10 @@ project:
   - trw_chan_port.v
   - trw_chan_prod.v
   - trw_host.v
+  - trw_autonomous_session.sv
+  - autonomous_prefetch.sv
+  - lease_release_observer.sv
+  - leased_spi_query.sv
   - trw_spi.v
   - trw_lane.v
   - trw_alu.v

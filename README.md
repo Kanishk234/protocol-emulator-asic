@@ -7,7 +7,15 @@ Two lanes each hold 12 "when this, do that" rules and test all of them on every 
 handle bit timing. One message can reach several readers without an instruction. Slower work runs as
 routines from SRAM underneath, and the rules keep watching.
 
-![Pin units, channels, two lanes, SRAM and the host interface](writeup/architecture.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/blocks-dark.svg">
+  <img src="docs/img/blocks-light.svg" width="100%" alt="Block diagram. The chip has 19 protocol pins, which are 5 inputs, 6 outputs and 8 two-way pins, and 5 host pins, plus clock and reset. Four pin units and the host exchange 18-bit tokens with two identical lanes over shared channels. In each lane a token reaches all 12 slots at once, priority select chooses one, and it controls the ALU, whose result goes back to the channels. The lanes and the host share one 512 by 16 SRAM.">
+</picture>
+
+*The whole chip. Its pins are the small squares at the top, and heavy lines show the way in, through a lane and back out.
+A byte arrives as a token, and all 12 rules of a lane see it in the same clock. The chosen one controls the ALU, which makes the answer. Filled
+arrows carry data, hollow ones control, and a slash gives the number of bits. This is simplified. The
+[microarchitecture chapter](writeup/3-microarchitecture.pdf) has the full data path.*
 
 | | |
 | --- | --- |

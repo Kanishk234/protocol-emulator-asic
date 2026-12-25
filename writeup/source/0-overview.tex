@@ -1,15 +1,29 @@
 \documentclass[10pt,twoside]{book}
 \usepackage{manual}
+\usepackage{multicol}
+\newcommand{\word}[2]{\par\noindent\hangindent=1em\hangafter=1\textbf{#1}\enspace #2.}
+\newcommand{\wordhead}[1]{\par\medskip\noindent\textit{#1}\par\nopagebreak\smallskip}
 \hypersetup{pdftitle={TRIPWIRE, Chapter 0: Overview}}
 \begin{document}
 \setcounter{chapter}{-1}
 \renewcommand{\thefigure}{0.\arabic{figure}}\renewcommand{\thetable}{0.\arabic{table}}
 \chapter{Overview}
 
-TRIPWIRE is a chip that speaks many wire protocols, one program at a time or two at once. Its two processors have no program counter for urgent work. Each holds 12 rules of the form ``when this, do that'' and tests all 12 on every clock. Load
-new rules and the same hardware is a UART, an I$^2$C target, a CAN node or a low-speed USB device.
+TRIPWIRE is a chip that speaks many wire protocols, one program at a time or two at once. Its two small processors do not step through a list of instructions to find out what has happened. Each holds 12 rules of the form ``when this, do that'' and tests all 12 on every clock. Load
+a new program, and the same hardware is a UART, an I$^2$C target or a CAN node.
 
-It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. It fills 8$\times$4 Tiny Tapeout tiles in IHP's 130 nm CMOS5L process and runs at 50 MHz.
+It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. It is designed for a 50 MHz clock and laid out on 8$\times$4 Tiny Tapeout tiles in IHP's 130 nm CMOS5L process, 58\% filled.
+
+\section{One Rule}\label{sec:rule}
+
+The rules are \emph{triggered instructions}, an idea from research on large grids of processors (\chap{1} names the source). A rule does not wait for its turn in a program. When its condition is true, it is ready. On every clock a lane, which is one of the two processors, carries out one ready rule, usually the first in its list. Figure~\ref{fig:rule} follows the rule that sends the bytes of a UART.
+
+\begin{figure}[H]\centering
+\input{rule}
+\caption{One rule sends a UART byte. It is the first rule of \repo{programs/uart.trw}}\label{fig:rule}
+\end{figure}
+
+A rule does more than a line in the table of a state machine, which only says where to go next and which wires to set. In one step it can test what has arrived, calculate with it, and hand the result to a pin unit, the other lane and the host together. It can also change the lane's state, set a flag, or start a longer program in the memory.
 
 \section{How It Works}
 
@@ -19,22 +33,22 @@ It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sa
 \end{figure}
 
 \begin{overview}
-\item \textbf{Rules that all watch at once.}\quad We call the rules \emph{reflexes}. ``A byte arrived,'' ``the bus was released'' and ``the host wants to stop'' are waited for together. There is no polling loop, and a new condition does not slow down the others.
+\item \textbf{Rules that all watch at once.}\quad We call the rules \emph{reflexes}. A lane waits for ``a byte arrived,'' ``the bus was released'' and ``the host wants to stop'' at the same time. There is no polling loop, and a rule that is not ready costs the others no time.
 \item \textbf{Pin units keep the time.}\quad A lane says ``send these ten bits.'' A pin unit puts each bit on the wire at its proper clock, whatever the lane does meanwhile.
-\item \textbf{Slow work runs underneath.}\quad Checksums and tables are \emph{routines}, ordinary programs in the SRAM. The rules keep watching while a routine runs.
+\item \textbf{Slow work runs underneath.}\quad Tables, long sequences and unusual checksums are \emph{routines}, ordinary programs in the SRAM. The rules keep watching while a routine runs.
 \item \textbf{One message, many readers.}\quad When a byte arrives, the host and both lanes can all receive it. No instruction is spent on copying.
 \end{overview}
 
-The shortest path from one pin through a rule to another pin takes 7 clocks (140 ns). The number does not grow with the number of rules, and it is proven for a rule that is loaded alone (\chap{5}).
+The shortest path from one pin through a rule to another pin takes 7 clocks (140 ns). This is proven for a rule that is loaded alone (\chap{5}). In simulation of the Verilog, an \emph{urgent} rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes.
 
 \subsection*{What is hardware, and what is a program}
 
-There is no UART, SPI, I$^2$C, CAN or USB block. Pin units have general settings, and firmware combines them. The largest is a bit-sync engine in unit U0. It recovers a clock from the edges of the data and has programmable bit stuffing, line coding and CRC. With one set of values it handles CAN's
-bit layer. With others it is HDLC, low-speed USB, or a receiver for 10BASE-T, which we had not planned when we built it. Addresses, acknowledgements and everything else about a protocol are firmware.
+There is no UART, SPI, I$^2$C, CAN or USB block for the protocol pins. Only the host has a port of its own, a small SPI link. Pin units have general settings, and the program, or \emph{firmware}, combines them. One of them, U0, also has a bit-sync engine. It finds the bits in a signal without a clock wire, and has programmable bit stuffing, line coding and CRC. With one set of values it handles the bits of
+CAN. With others it does the same for HDLC and low-speed USB, or receives 10BASE-T, the 10 Mbit Ethernet that we had not planned when we built it. Addresses, acknowledgements and everything else about a protocol are firmware.
 
 \section{How It Differs From PIO and PRU}\label{sec:pio}
 
-On both, a program touches the bits, and it waits for one thing at a time. TRIPWIRE splits the work between pin units, rules and routines.
+The PIO of the RP2040 and TI's PRU are small processors for pins. On both, the program usually handles every bit itself, and it waits for one thing at a time. TRIPWIRE splits the work between pin units, rules and routines.
 
 \begin{table}[H]\centering
 \caption{TRIPWIRE next to two well-known programmable I/O engines}\label{tab:pio}
@@ -43,39 +57,55 @@ On both, a program touches the bits, and it waits for one thing at a time. TRIPW
 Waits for & one condition per state machine & one test after another in each core & 12 conditions per lane, on every clock\\
 Who handles the bits & the program, with shift registers & the program, or a plain shift mode & a pin unit. The program sees bytes and events\\
 One byte to several readers & copied by the CPU or DMA & copied through memory & one token, any number of readers\\
-Clock recovery, bit stuffing, CRC & program or CPU & program & settings of one engine in U0\\ \midrule
-Where it is better & faster pin reaction, 8 state machines, more pins, faster clock & full 32-bit cores at 200 MHz, much more memory & \\ \bottomrule
+Clock recovery, bit stuffing, CRC & program or CPU. The DMA can compute some CRCs & program & settings of one engine in U0\\ \midrule
+Size and speed & faster pin reaction, 8 state machines, more pins, faster clock & full 32-bit cores at 200 MHz, much more memory & 2 lanes, 19 protocol pins, 50 MHz, 512 words\\ \bottomrule
 \end{tabular}
 \end{table}
 
 \section{What It Can Speak}
 
 \begin{table}[H]\centering
-\caption{The three starting protocols, as tested in simulation of the chip's Verilog}\label{tab:three}
+\caption{UART, SPI and I$^2$C, tested in simulation of the chip's Verilog. The controller starts a transfer, and the target answers}\label{tab:three}
 \small\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{8.4cm}@{}}\toprule
 \textbf{Protocol} & \textbf{Role} & \textbf{Speeds and features}\\ \midrule
 UART & sending & 9600, 115,200 and 1,000,000 bits per second\\
  & receiving & 115,200 and 460,800, with damaged frames reported\\
 SPI & controller & 1, 5 and 8.3 MHz in mode 0. All four modes, with 8- and 16-bit words, at 1 and 2.5 MHz\\
- & target & mode 0 at about 400 kHz. The link to the host sets this limit\\
+ & target & mode 0 at about 400 kHz. The answers come from the host, and its link sets this limit\\
 I$^2$C & controller & 100 kHz, about 400 kHz and 1 MHz, also when the device holds up the clock\\
  & target & 400 kHz and 1 MHz\\ \bottomrule
 \end{tabular}
 \end{table}
 
-CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 124 programs altogether, and some have run
+CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 126 programs altogether, and some have run
 only in the software model.
 
-\subsection*{Added after the hardware was frozen}
+\subsection*{Picked by chance}
 
-These needed only a new program. All of them pass on the routed netlist of the submitted chip, with simulated devices at the other end.
+How does the chip do with protocols that we had never tried? We let chance pick them. Twice we published a list of protocols that we had no program for, 28 and then 22 names, with rules for what counts as a pass. Only then did a public random number, which nobody could know in advance, choose eight names from each list. The hardware, version 1.1, was already frozen: it could not change any more.
 
 \begin{table}[H]\centering
-\caption{Programs added to the frozen chip}\label{tab:after}
+\caption{Sixteen protocols picked at random}\label{tab:chance}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}\toprule
+\textbf{Result} & \textbf{Protocols}\\ \midrule
+Works, 12 & USB Power Delivery, I3C, eSPI, SWO trace, cJTAG, DYNAMIXEL~2.0, PROFIBUS~DP, SBUS, Wiegand, T5577 tag writer, DSI lighting, PT2262 remote\\
+Works in part, 2 & Parallel bus, with 4 data lines of 8. DCF77 clock, tested only with time running 500 times faster\\
+Does not fit, 2 & GPIB and the parallel camera bus. They need eight data lines at once, and the chip has four pin units\\ \bottomrule
+\end{tabular}
+\end{table}
+
+``Works'' means that one useful role runs at a normal speed in simulation of the Verilog, with a partner that we wrote. The eSPI program needs the chip at 40 MHz. \chap{1} says more, and \repo{docs/reports/RANDOM_DRAW.md} has the lists, the rules and every result.
+
+\subsection*{Picked by us}
+
+We also chose four ourselves. The programs for Ethernet, PDM and BiSS-C were written after the hardware was frozen. The one for USB is older, and only its version with a UART is new. All of them pass on the routed netlist of the submitted chip, with simulated devices at the other end.
+
+\begin{table}[H]\centering
+\caption{Four demos on the frozen chip}\label{tab:after}
 \small\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}@{}}\toprule
 \textbf{Demo} & \textbf{What it does, and what it does not}\\ \midrule
 Low-speed USB & Answers a host's control transfers: descriptors, address and configuration. It has no other endpoint, no STALL, and no handling of bus reset or suspend. It also runs while the other lane echoes a UART at 460,800 baud\\
-10 Mbit Ethernet & Sends one frame, with the chip at 40 MHz. Receives frames of up to about 400 bytes. It takes 5 ns of jitter on the Verilog (3 ns tried on the netlist), which is less than real receivers accept. The host decodes them and checks the CRC\\
+10 Mbit Ethernet & Sends frames of up to 342 bytes and works out their CRC, with the chip at 40 MHz. At 50 MHz it receives up to 285 bytes and checks the CRC. It takes 5 ns of jitter on the Verilog (3 ns tried on the netlist), which is less than real receivers accept. Longer frames do not fit in the SRAM\\
 PDM bit capture & Makes a clock and collects 64 bits for each request. A real microphone would need a clock that never stops\\
 BiSS-C & Reads one position in a fixed 18-bit frame and checks its CRC\\ \bottomrule
 \end{tabular}
@@ -85,7 +115,7 @@ These are demonstrations. We do not claim USB or Ethernet support.
 
 \section{Two Protocols at Once}
 
-The chip has two lanes, so it can run two programs side by side. Figure~\ref{fig:together} shows the pins during such a run. The UART receives capital letters and answers in small ones. At the same time the I$^2$C controller writes to a device and reads three bytes back.
+The chip has two lanes, so it can run two programs side by side if four pin units are enough for both. Figure~\ref{fig:together} shows the pins during such a run. The UART receives capital letters and answers in small ones. At the same time the I$^2$C controller writes to a device and reads three bytes back.
 
 \begin{figure}[ht]\centering
 \input{gen/together}
@@ -106,15 +136,15 @@ The layout has about 44,000 cells and one SRAM of 512 words. \chap{3} explains i
 \section{Results}
 
 \begin{table}[H]\centering
-\caption{Version 1.1 at a glance}\label{tab:results}
+\caption{The results at a glance, for version 1.1 if nothing else is said}\label{tab:results}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}\toprule
 \textbf{Question} & \textbf{Result}\\ \midrule
 Can it be made? & Yes. It passes the full Tiny Tapeout flow and precheck\\
-Does the finished layout work? & 50 protocol cases pass on the routed netlist, besides Tiny Tapeout's own gate tests. These simulations have no delays. The timing is checked by calculation\\
-Does the Verilog work? & 289 block and chip tests pass in each of two simulators, and 41 newer ones in one of them\\
-Does it match its model? & 560 random programs, 1.4 million clocks, no difference after we corrected the model and listed eight small faults of the chip. A second set with only bit-sync settings, 490 programs, agrees too\\
+Does the finished layout work? & 50 protocol cases pass on its netlist, besides Tiny Tapeout's own gate tests. These simulations have no delays. A separate tool calculates the timing, and 50 MHz is met for a slow, a normal and a fast chip\\
+Does the Verilog work? & 297 block and chip tests pass in each of two simulators, and 50 newer ones in one of them\\
+Does it match its model? & 560 random programs, 1.4 million clocks: no difference, after we corrected the model and told it about the known faults of the chip. So do 490 programs with the settings for CAN, HDLC, USB and Ethernet\\
 Would the tests notice a mistake? & We put in 112 mistakes by hand on version 1.0, in the lanes, channels and pin units. All were caught\\
-Does it work in real hardware? & Inside an FPGA, yes. 146 recordings match on every pin and every clock, and a one-hour stress test ran 24,326 rounds without a failure\\ \bottomrule
+Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 24,326 rounds of UART, SPI and I$^2$C went through without a failure\\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -127,14 +157,14 @@ Does it work in real hardware? & Inside an FPGA, yes. 146 recordings match on ev
 \item It has not been connected to real devices. On the FPGA, the devices at the other end were built inside the same FPGA.
 \item We did not finish a simulation of the gates with their exact delays.
 \item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
-\item The chip has known faults. An SPI target can start its answer one bit late in a rare case, and a new program should be loaded only after a reset. \repo{docs/BUGS.md} lists them all.
+\item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 13.
 \end{overview}
 
 \section{Try It}
 
 \begin{overview}
 \item \textbf{In a browser:}\quad open \weburl{https://tripwire-ide.netlify.app/?demo=together}, press Run and look at the pins.
-\item \textbf{On your own computer, with only Python:}\quad \code{PYTHONPATH=tools python3 -m tripide -{}-replay docs/reviewer-kit/uart-i2c.json}
+\item \textbf{On your own computer, with only Python 3.11 or newer:}\quad \code{PYTHONPATH=tools python3 -m tripide -{}-replay docs/reviewer-kit/uart-i2c.json}
 \item \textbf{The tests:}\quad the last section of \chap{5} lists the commands.
 \end{overview}
 
@@ -152,5 +182,44 @@ Does it work in real hardware? & Inside an FPGA, yes. 146 recordings match on ev
 \end{tabular}
 \end{table}
 
-With half an hour, read Chapters 1 and 5.
+If you have half an hour, read Chapters 1 and 5.
+
+\section{Words}\label{sec:words}
+
+The other chapters use these words without explaining them again.
+
+\begin{multicols}{2}\small\raggedright
+\wordhead{Parts of this chip}
+\word{token}{A message inside the chip: 16 bits, and a 2-bit tag that says what they are}
+\word{channel}{The path of a token from one sender to all who listen}
+\word{lane}{One of the two small processors}
+\word{rule, reflex, slot}{A ``when this, do that'' instruction. We call it a reflex. A slot is the place that holds one}
+\word{state, flag}{What a lane remembers for its rules: a number from 0 to 15, and three single bits}
+\word{routine}{An ordinary program in the memory (SRAM), started by a rule}
+\word{pin unit}{The part that sends and receives bits on the pins at exact times}
+\word{firmware}{The program that makes the chip speak a protocol: rules, routines and settings}
+\word{host}{The computer that loads the firmware and exchanges bytes with it}
+\wordhead{Protocols}
+\word{UART}{A link with one wire each way and no clock wire. Each byte goes between a start bit and a stop bit}
+\word{SPI}{A link with a clock wire, a data wire each way and a wire that selects the device}
+\word{I$^2$C}{A bus of one clock wire and one data wire for many devices. An acknowledge bit answers every byte}
+\word{controller, target}{The side that starts a transfer, and the side that answers}
+\word{frame}{The bits that belong together on the wire, from the first to the last}
+\word{baud}{Bits per second on a UART}
+\word{jitter}{Edges that come a little early or late}
+\word{CRC}{A checksum that shows whether data was damaged on the way}
+\word{bit stuffing}{Extra bits that the sender puts in so that the wire does not stay at one level for too long}
+\word{line code}{How bits become levels on the wire. NRZI and Manchester are two of them}
+\wordhead{Hardware}
+\word{Verilog, netlist}{Verilog is the language that the chip is written in. The netlist is the list of gates and wires that the tools make from it}
+\word{cell, tile}{A cell is one small finished circuit, such as a gate. A tile is the unit of area at Tiny Tapeout}
+\word{flip-flop, latch}{Two kinds of circuit that remember one bit. A latch is smaller}
+\word{multiplexer (mux)}{A switch: several numbers go in, and a control signal picks the one that comes out}
+\word{control signal}{A wire that tells a part what to do, rather than carrying a number to work on}
+\word{ALU}{Arithmetic and logic unit: the part that adds, shifts, compares and so on}
+\word{program counter}{A register that holds the address of the next instruction}
+\word{model}{A Python program that behaves like the chip, clock by clock}
+\word{FPGA}{A chip that can be wired up as another chip}
+\word{0x55}{A number in hexadecimal, 85 in decimal}
+\end{multicols}
 \end{document}

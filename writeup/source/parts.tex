@@ -14,7 +14,7 @@
 \draw[bus] (0.3,-2.8) -- (13.1,-2.8);
 \node[font=\footnotesize] at (10.25,-2.5) {\textbf{Channels}};
 \node[t] at (6.9,-3.1) {carry tokens};
-\foreach \i/\x/\s in {0/3.3/{12 reflexes: react\\\scriptsize routines: keep the books},1/10.5/{the same again}} {
+\foreach \i/\x/\s in {0/3.3/{12 reflexes: react\\\scriptsize routines: slower work},1/10.5/{the same again}} {
   \node[box,line width=1.3pt,minimum width=4.6cm,minimum height=13mm] (l\i) at (\x,-4.55) {\textbf{Lane L\i}\\\scriptsize \s};
   \draw[hbi] (\x,-2.88) -- (l\i.north);}
 \node[box,minimum width=4cm,minimum height=10mm] (mem) at (6.9,-6.7) {\textbf{SRAM}\\\scriptsize routines and data};

@@ -47,10 +47,7 @@ remember. Files in this language end in \code{.trw}.
 
 \subsection*{The job}
 
-A UART sends a byte over a single wire, one bit after another. Figure~\ref{fig:frame} shows the byte 0x55. When nothing is being sent, the wire is high. The
-sender first pulls it low for the length of one bit. This \emph{start bit} says: a byte is coming. Then come the eight bits of the byte, lowest first, and finally a high
-\emph{stop bit}. These ten bits together are called a \emph{frame}. There is no clock wire. Both sides simply agree on the length of a bit. At 115,200 bits per second it is 8.7 millionths of a second,
-or about 434 of the chip's clocks.
+Our example is a UART. Figure~\ref{fig:frame} shows the byte 0x55 on its wire: a low \emph{start bit}, the eight bits of the byte, lowest first, and a high \emph{stop bit}. These ten bits are called a \emph{frame}. Both sides have to agree on the length of a bit. At 115,200 bits per second it is about 434 of the chip's clocks.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=0.95cm,y=0.8cm]
@@ -129,7 +126,7 @@ matter. The lines that belong to a lane, a routine or a table come below its hea
 \code{program NAME} & The program's name.\\
 \code{param NAME = value} & A number that can be changed when the program is assembled, such as a baud rate.\\
 \code{const NAME = value} & A number computed from others.\\
-\code{pin U0: name=value ...} & The settings of a pin unit. The names are those in Table 2.11 of \chap{2}. Pads are written ui0, uo0, uio0.\\
+\code{pin U0: name=value ...} & The settings of a pin unit. The names are those in Table 2.5 of \chap{2}. Pads are written ui0, uo0, uio0.\\
 \code{own uo0 U0} & Pad uo0 is driven by unit U0.\\
 \code{connect C <- P} & Consumer C listens to producer P. Add \code{tap} if P must not wait for it. Add
 \code{accept=DATA|ERR} to receive only those tags.\\
@@ -158,7 +155,7 @@ A reflex is a sentence. It has the form
 put the answer in f0, \emph{then} go to state CHK.
 
 The parts \code{when} and \code{then} can be left out. Write \code{slot urgent:} for a reflex that must go ahead of a waiting
-routine instruction. The first slot in the lane is slot 0. Order matters, because the lowest-numbered ready slot runs.
+routine instruction. The first slot in the lane is slot 0. Order matters: if several slots are ready, the lowest-numbered one runs.
 
 Conditions are separated by commas, and all of them must be true.
 
@@ -365,7 +362,7 @@ host.push(0x55)                      # send a byte
 print(host.pop())                    # a received token, or None
 \end{Verbatim}
 
-To change to another program, pulse the chip's reset pin first and then load. \code{load} refuses to load a chip that has already run, because old state would stay in the pin units.
+To change to another program, pulse the chip's reset pin first and then load. \code{load} refuses to load a chip that has already run, because old state would stay in the lanes.
 
 For the PYNQ-Z2 board, which holds the whole design in an FPGA, everything is ready. A notebook loads one program after another and shows the pins, and changing from UART to I$^2$C takes about 90 milliseconds. \repo{fpga/pynq-z2/README.md} explains how to set it up.
 
@@ -375,7 +372,7 @@ This is how our own programs were made.
 
 \begin{enumerate}[itemsep=2pt]
 \item \textbf{Read the protocol's document} and sort the work. What must happen at an exact time? What is an answer to an event? What is just calculation?
-\item \textbf{Choose the pin settings.}\quad Which wires need a clock, which carry bits, which are only watched? Table 2.11 of \chap{2} lists the settings. Start from a similar program: \code{uart.trw} if there is no clock wire, \code{spi\_controller.trw} if there is one.
+\item \textbf{Choose the pin settings.}\quad Which wires need a clock, which carry bits, which are only watched? Table 2.5 of \chap{2} lists the settings. Start from a similar program: \code{uart.trw} if there is no clock wire, \code{spi\_controller.trw} if there is one.
 \item \textbf{Write the reflexes.}\quad Give each step of the conversation a state. For each state, write down what may happen and what to do about it.
 \item \textbf{Move long work into routines.}\quad Checksums are the usual case.
 \item \textbf{Write the device at the other end} in Python, from the protocol's document and not from your program. Otherwise both may contain the same mistake.

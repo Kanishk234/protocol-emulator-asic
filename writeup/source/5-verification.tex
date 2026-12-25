@@ -72,19 +72,19 @@ A simulator is a program too, and it can have mistakes of its own. So we use two
 \small\begin{tabular}{@{}lr@{}}\toprule
 \textbf{Part} & \textbf{Tests}\\ \midrule
 Pin units, basic and full & 196\\
-Whole chip & 55\\
+Whole chip & 63\\
 Lane, ALU and slot store & 16\\
 Host interface & 10\\
 Channels & 9\\
 Pin ownership & 1\\
 Whole chip against an I$^2$C controller written by somebody else & 2\\ \midrule
-Total & 289\\ \bottomrule
+Total & 297\\ \bottomrule
 \end{tabular}
 \end{table}
 
-The log of a run shows 317. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
+The log of a run shows 325. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
 
-Later we added 13 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus. The randomly picked protocols of \chap{1} added 28 more, which run in Verilator.
+Later we added 21 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus. The randomly picked protocols of \chap{1} added 29 more, which run in Verilator.
 
 All these tests run on GitHub on every change, together with the tests of the compiler, the model and the programs.
 
@@ -104,7 +104,7 @@ channels, and the pads.
 The first runs did not agree. We traced every difference to its cause.
 
 \begin{overview}
-\item Eight were faults of the chip. All are in special cases that our protocol programs do not reach, or that need a rare coincidence. The one to know about: an SPI target can send its answer one bit late if the answer arrives in the very clock in which the chip is deselected.
+\item Eight were faults of the chip. Most are in special cases that our protocol programs do not reach, or that need a rare coincidence. Section~\ref{sec:faults} lists them all.
 \item About a dozen were small faults of the model. We corrected them. Where the specification was silent, we made the model follow the chip.
 \end{overview}
 
@@ -141,7 +141,7 @@ Does our I$^2$C really follow the rules of I$^2$C? We should not be the only one
 \end{figure}
 
 \begin{overview}
-\item \textbf{Test devices} were written from the protocols' own documents, not from our programs. Many of them also check the timing.
+\item \textbf{Test devices} were written from the protocols' documents, not from our programs. For some of the randomly picked protocols, such as I3C, PROFIBUS and USB Power Delivery, we did not have the official documents and used public descriptions. Many of the devices also check the timing.
 \item \textbf{Decoders} come from sigrok, an open-source project for logic analyzers. People use them every day on real signals. Where sigrok has a decoder for the protocol, it has to read the same bytes.
 \item \textbf{Somebody else's hardware.}\quad An I$^2$C controller written by Alex Forencich talks to our I$^2$C memory program, and all bytes come back right at 385 kHz and 1 MHz.
 \item \textbf{Recordings of real devices.}\quad Three recordings from sigrok's public collection, made with real UART, I$^2$C and SPI parts, were played into the chip. It read them as sigrok does.
@@ -190,6 +190,8 @@ each byte before the next one is complete. The UART proof ends where the chip of
 
 A proof can fool you too. If the conditions are impossible, everything is ``true.'' So most proofs come with two controls: the solver must find an example in which something really happens, and it must catch a mistake that we put in on purpose. The proofs about memory turns, pin owners and open-drain pins have only the first, those about host writes and timed outputs only the second.
 
+The proof of the 7 clocks has its rule loaded alone. A test covers the busy lane: with all 12 rules in use, a routine running and the host sending bytes, an urgent rule at the top still took 7 clocks, 400 times out of 400. Each ready rule above it adds one clock.
+
 This is not a proof of the whole chip. It is a set of proofs of the parts where a rare mistake would be hardest to find by testing.
 
 \section{Testing the Tests}\label{sec:mut}
@@ -224,7 +226,7 @@ Later we went through the channels completely. There are 52 ways in which a rece
 The tools turn the Verilog into about 44,000 cells and more than two meters of wire. Is that still the same design?
 
 \begin{overview}
-\item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the programs added after the freeze. We compared the checksums of the files to be sure that it is the submitted one. These simulations have no delays.
+\item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the demos of \chap{1} and eight of its randomly picked protocols. We compared the checksums of the files to be sure that it is the submitted one. These simulations have no delays.
 \item \textbf{The timing is calculated.}\quad A tool adds up the delays along the paths of the finished layout, for a slow and hot chip, a normal one, and a fast and cold one. At 50 MHz it finds no violation in any of the three.
 \item \textbf{The layout is checked.}\quad It follows the factory's rules, and the wires match the circuit. Tiny Tapeout's precheck passes. \chap{3} names three checks whose settings differ from the default.
 \end{overview}
@@ -233,7 +235,7 @@ One check is missing. We wanted to simulate the final gates together with their 
 
 \section{On Real Hardware}\label{sec:fpga}
 
-An FPGA is a chip that can be wired up as another chip. We put the version 1.1 Verilog into one, on a PYNQ-Z2 board, at the full 50 MHz.
+We put the version 1.1 Verilog into an FPGA, on a PYNQ-Z2 board, at the full 50 MHz.
 
 \begin{table}[H]\centering
 \caption{Results on the FPGA}\label{tab:fpga}
@@ -253,7 +255,7 @@ The full list, with the exceptions, is in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \section{Mistakes We Found}
 
-Our bug list, \repo{docs/BUGS.md}, has 173 numbered entries. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
+Our bug list, \repo{docs/BUGS.md}, has 177 numbered entries. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
 
 \begin{table}[H]\centering
 \caption{Five mistakes, and what found them}\label{tab:bugs}
@@ -288,6 +290,27 @@ The chip looked at its output twice, one clock apart. Almost always nothing happ
 
 Once we knew where to look, we wrote a simulation that lets a byte arrive at each possible clock of such a request, 720 of them. The old design loses exactly one of the 720. The corrected design, which looks only once, loses none. We then repeated the sweep on the board with the same result, and the test
 now runs with all the others. This correction is the main reason that there is a version 1.1.
+
+\section{Known Faults of the Chip}\label{sec:faults}
+
+Table~\ref{tab:faults} lists all 13 faults that we know of in the submitted chip. Those that a normal program is most likely to meet come first.
+
+\begin{table}[H]\centering
+\caption{The known faults, with their numbers in \repo{docs/BUGS.md}}\label{tab:faults}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{0.8cm}@{}}\toprule
+\textbf{What goes wrong} & \textbf{When} & \textbf{Does a normal program meet it?} & \textbf{No.}\\ \midrule
+Old state of the lanes survives and can break the new program & A second program is loaded without a reset & Yes. Pulse \code{rst\_n} before every load. Our host library insists on it & 157\\ \addlinespace[2pt]
+One extra clock (20 ns) between two words of pulses & Pulse output with a time step of one clock & Yes, in the programs for WS2812 and SK6812 lamps. The limits of the lamps allow it & 159\\ \addlinespace[2pt]
+A received word is lost, and the overrun flag is set. The specification lets one word wait & Bit-sync mode (CAN, HDLC, USB), and the word before it is still unread & Only if the reader is too slow. In simulation the host link kept up with HDLC at 500 kbit/s, but not at 1 Mbit/s & 164\\ \addlinespace[2pt]
+An HDLC frame gets no end marker. It and the next arrive as one good frame & The frame has 256 bytes with its checksum, or a multiple of that & Only if such a frame arrives. Avoid these lengths & 158\\ \addlinespace[2pt]
+An SPI target starts its answer one bit late & The controller breaks off in the last bit of a byte, and the answer arrives in that very clock & No, if the controller finishes its bytes. To be safe, answer only after the end of the transfer is reported & 165\\ \addlinespace[2pt]
+Stray bits count as a short bad frame, or one timing correction is skipped. Error reports count bits from 0, not from 1 & Bit-sync mode, with noise just before a frame, or a damaged frame & Only on a noisy wire, and the checksum rejects the bad frame. No program of ours uses the bit number & 161, 162, 163\\ \addlinespace[2pt]
+A wrong, missing or extra bit & A new word length inside a word, two samples in one clock, stuffed bits with nothing after them, or a forbidden setting of \code{JAM} & No program of ours does this. The compiler does not warn about it & 160, 166, 172, 173\\ \addlinespace[2pt]
+The host reads the tag of one token with the data of another & The host's output is connected as a tap & No. All our programs use a blocking connection & 167\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The random programs of Section~\ref{sec:lock} found eight of them, and a review of the Verilog the other five. We left them in, because none of them stops a protocol that we tested, and a new layout takes hours and may fail.
 
 \section{How Much Trouble It Can Take}
 
@@ -327,7 +350,7 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \item How the finished chip behaves. It has not been made.
 \item Whether it works with real devices, with real cables and voltages.
 \item How the final gates behave in a simulation with their exact delays.
-\item Whether every program works in every case. The three main protocols were tested most. Many of the 124 programs have one or two tests, and a few have run only in the model.
+\item Whether every program works in every case. The three main protocols were tested most. Many of the 126 programs have one or two tests, and a few have run only in the model.
 \end{overview}
 
 \section{How We Used AI}\label{sec:ai}
@@ -347,6 +370,7 @@ It did not always work. Here is what got through the first time.
 \begin{overview}
 \item The comparison over 100 million clocks looked like our strongest result. An AI review of our own documents, three weeks later, noticed that its program had only two instructions. The random programs of Section~\ref{sec:lock} came out of that review, and found faults in the chip in their first runs.
 \item For a long time we counted 28 tests too many. They returned at once and tested nothing.
+\item Two tests of the randomly picked protocols agreed with our firmware instead of the standard. One accepted eSPI clock periods of 40 ns, where the standard asks for at least 50. The other expected an answer from an I3C device that had just been told to forget its address. A second AI review, which read the public documents again, found both. The eSPI program and the two tests are corrected.
 \item One proof about the two lanes compared a lane with a copy of itself. It passed even with a broken ALU. Table~\ref{tab:formal} now names a better one.
 \end{overview}
 

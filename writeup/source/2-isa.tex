@@ -1,6 +1,7 @@
 \documentclass[10pt,twoside]{book}
 \usepackage{manual}
 \hypersetup{pdftitle={TRIPWIRE, Chapter 2: The ISA}}
+\makeatletter\@beginparpenalty=10000 \makeatother % keep a list on the page of the line that introduces it
 \begin{document}
 \setcounter{chapter}{1}
 \chapter{The TRIPWIRE ISA}
@@ -8,12 +9,28 @@
 This chapter is the reference for programmers. An \emph{Instruction Set Architecture} (ISA) is the list of everything a program can see and do: its registers,
 its memory and its instructions. This one describes version~1.1 of the chip.
 
+It begins with an overview. Then come tokens, the messages that the parts of the chip send each other, and the pin units, which
+handle the pins. After a page of notation come the reflex slots and the instructions. The last two sections are for the host: its
+registers, and how it loads a program.
+
 You do not have to read it from front to back. If TRIPWIRE is new to you, read \chap{0} and then \chap{4}, which builds a
 program step by step. Come back when you want to look something up. Table~\ref{tab:jobs} finds an instruction by what it is for.
 
 \section{Overview}
 
 The ISA is defined as follows. The list begins with how a program runs, goes on to what it can store, and ends with how it reaches the outside.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[y=1cm]
+\foreach \y/\h/\t in {0/1.0/{Entry table: where each\\routine starts (32 words)},-1.3/1.3/{Tables of constants\\(if the program has any)},-2.6/1.3/Routines,-3.9/1.3/{Free for data}}
+  \node[draw,minimum width=5cm,minimum height=\h cm,anchor=north,align=center,font=\footnotesize,outer sep=0] at (0,{\y+\h}) {\t};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.85) {0x000};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.15) {0x01F};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-0.15) {0x020};
+\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-3.75) {0x1FF};
+\end{tikzpicture}
+\caption{Memory map of the SRAM. Only the entry table has a fixed size.}\label{fig:map}
+\end{figure}
 
 \begin{overview}
 \item \textbf{Lanes}\quad The chip has two processors, called lanes, numbered L0 and L1. They are identical and they run at the
@@ -38,7 +55,8 @@ the host share this one SRAM. See Figure~\ref{fig:map}.
 \item \textbf{Memory addressability}\quad Each location holds one word of 16 bits. There are no byte addresses, and so no question
 of alignment or byte order. An address that is too large wraps around: only its low 9 bits are used.
 
-\item \textbf{Bit numbering}\quad Bits are numbered from right to left, starting with bit 0.
+\item \textbf{Bit numbering}\quad Bits are numbered from right to left, starting with bit 0. A field of several
+bits is written like [15:12], which means bits 15 through 12.
 
 \item \textbf{General purpose registers}\quad Four 16-bit registers per lane, r0 through r3.
 
@@ -70,18 +88,105 @@ counter wraps around every 1.31 ms.
 five pins. See Section~\ref{sec:host}.
 \end{overview}
 
-\begin{figure}[ht]\centering
-\begin{tikzpicture}[y=1cm]
-\foreach \y/\h/\t in {0/1.0/{Entry table: where each\\routine starts (32 words)},-1.7/1.7/{Tables of constants\\(if the program has any)},-3.4/1.7/Routines,-5.1/1.7/{Free for data}}
-  \node[draw,minimum width=5cm,minimum height=\h cm,anchor=north,align=center,font=\footnotesize,outer sep=0] at (0,{\y+\h}) {\t};
-\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.85) {0x000};
-\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,0.15) {0x01F};
-\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-0.15) {0x020};
-\node[anchor=east,font=\footnotesize\ttfamily] at (-2.6,-4.95) {0x1FF};
-\end{tikzpicture}
-\caption{Memory map of the SRAM. Only the entry table has a fixed size.}\label{fig:map}
-\end{figure}
+\section{Tokens and Channels}\label{sec:tokens}
 
+A token is a number with a tag. The tag tells the receiver what to make of the number, so that a byte is never mistaken for a command.
+
+\begin{table}[H]\centering
+\caption{Token tags}\label{tab:tags}
+\begin{tabular}{@{}rll@{}}\toprule
+\textbf{Code} & \textbf{Tag} & \textbf{Used for}\\ \midrule
+0 & DATA & Bytes and words of the protocol\\
+1 & CTRL & Commands to a pin unit\\
+2 & EVENT & Something happened on a pin. Bit [15] is the new level of the pin\\
+3 & ERR & An error report\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Tokens travel over \emph{channels}. A channel works like a newspaper subscription: the sender does not choose who reads, the readers choose whom to listen to.
+A producer is anything that sends tokens: the receive half of a pin unit, a lane output, or the host. A consumer is
+anything that takes them: the transmit half of a pin unit, a lane input, or the host. There are nine of each. Before the program
+starts, every consumer is connected to at most one producer. Table~\ref{tab:sources} shows the choices.
+
+\begin{table}[H]\centering
+\caption{What each consumer can listen to. The number is the producer's code in the \code{ports} registers (Table~\ref{tab:hostmap})}\label{tab:sources}
+\small\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Consumer} & \textbf{Producers}\\ \midrule
+\rows{sources}\bottomrule
+\end{tabular}
+\end{table}
+
+Three rules describe a channel:
+\begin{overview}
+\item \textbf{One producer can feed several consumers.}\quad Each of them receives every token.
+\item \textbf{A consumer is either blocking or a tap.}\quad The producer keeps a token until every blocking consumer has taken it. It does
+not wait for a tap. A tap that is too slow loses the token, and the loss is counted.
+\item \textbf{A consumer can ignore tags.}\quad A token whose tag is not in the consumer's accept list is thrown away for that
+consumer.
+\end{overview}
+
+The pins do not wait. If a pin unit receives a new token while the last one is still held for a blocking consumer, the new token is
+lost and the unit's OVERRUN flag is set, so the host can find out.
+
+\section{Pin Units}\label{sec:pins}
+
+A pin unit has a transmit half and a receive half. Its settings, which the host writes before the program
+starts, say what it does and on which pads.
+
+All four units can hold a wire at a level, send and receive words bit by bit, make a clock, and report when a wire changes. That is enough for UART, SPI and
+I$^2$C. U0 can do three more things. It can send each bit as a pulse of a certain length, as some lamps and motor controllers want. It can make a carrier, the rapid
+flicker that infrared remotes use. And it can handle \emph{bit-synchronous} buses such as CAN, HDLC and USB, where the receiver has to follow
+the sender's timing and pick out extra bits and checksums.
+
+\subsection*{Commands}
+
+A DATA token sent to a pin unit is a word to send. A CTRL token is a command: bits [15:12] are the command's code and bits
+[11:0] its argument. Delays are counted in \emph{ticks}. One tick is a number of clocks chosen by the setting \code{presc}.
+
+A delay is measured from the unit's last action, not from the moment the command arrives. The unit remembers that time and calls it the \emph{cursor}. So if a program asks for
+a change every 100 ticks, the changes are exactly 100 ticks apart, even if the commands come at uneven times. If a command comes too
+late, it is carried out at once and the unit's LATE flag is set.
+
+\footnotesize
+\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Commands for every pin unit}\label{tab:pc}\\ \toprule
+\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
+\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pincommands}
+\end{longtable}
+\normalsize
+
+Table~\ref{tab:pcu0} lists three more commands. They work only on U0 and only on bit-synchronous buses (BITSYNC). They are for people who already know such a bus well, and
+everybody else can skip them. SE0 is the USB signal for the end of a packet, and stuffing is the insertion of extra bits.
+
+\footnotesize
+\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Commands for bit-synchronous buses, U0 only}\label{tab:pcu0}\\ \toprule
+\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
+\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pincommands_u0}
+\end{longtable}
+\normalsize
+
+\subsection*{Configuration}
+
+Table~\ref{tab:pincfg} lists the settings, grouped by what they are for. A simple protocol needs only a few of them. The UART in \chap{4} sets five for sending: \code{txmode}, \code{pin\_a}, \code{nbits},
+\code{period} and \code{idle}. The assembler fills in the rest.
+
+The middle column matters only to somebody who writes the settings without the assembler. It gives the word and the bits inside the unit's block, which starts at host address
+0x3000 + 32u for unit u. There, pads are numbered 0--7 for ui0--ui7, 8--15 for uo0--uo7 and 16--23 for uio0--uio7, and 31 means no pad.
+\code{period}, \code{sampleofs}, \code{carrier} and \code{sjw} have 8 bits after the binary point.
+
+\footnotesize
+\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{8.3cm}@{}}
+\caption{Pin unit settings}\label{tab:pincfg}\\ \toprule
+\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endfirsthead
+\toprule\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
+\rows{pinconfig}
+\end{longtable}
+\normalsize
+
+\clearpage
 \section{Notation}
 
 This section is for looking things up. Skip it on a first reading.
@@ -223,104 +328,6 @@ In the slot examples, only the action is given. The slot has no condition of its
 \input{gen/instructions}
 
 \clearpage
-\section{Tokens and Channels}\label{sec:tokens}
-
-A token is a number with a tag. The tag tells the receiver what to make of the number, so that a byte is never mistaken for a command.
-
-\begin{table}[H]\centering
-\caption{Token tags}\label{tab:tags}
-\begin{tabular}{@{}rll@{}}\toprule
-\textbf{Code} & \textbf{Tag} & \textbf{Used for}\\ \midrule
-0 & DATA & Bytes and words of the protocol\\
-1 & CTRL & Commands to a pin unit\\
-2 & EVENT & Something happened on a pin. Bit [15] is the new level of the pin\\
-3 & ERR & An error report\\ \bottomrule
-\end{tabular}
-\end{table}
-
-Tokens travel over \emph{channels}. A channel works like a newspaper subscription: the sender does not choose who reads, the readers choose whom to listen to.
-A producer is anything that sends tokens: the receive half of a pin unit, a lane output, or the host. A consumer is
-anything that takes them: the transmit half of a pin unit, a lane input, or the host. There are nine of each. Before the program
-starts, every consumer is connected to at most one producer. Table~\ref{tab:sources} shows the choices.
-
-\begin{table}[H]\centering
-\caption{What each consumer can listen to. The number is the code for \code{sel}}\label{tab:sources}
-\small\begin{tabular}{@{}ll@{}}\toprule
-\textbf{Consumer} & \textbf{Producers}\\ \midrule
-\rows{sources}\bottomrule
-\end{tabular}
-\end{table}
-
-Three rules describe a channel:
-\begin{overview}
-\item \textbf{One producer can feed several consumers.}\quad Each of them receives every token.
-\item \textbf{A consumer is either blocking or a tap.}\quad The producer keeps a token until every blocking consumer has taken it. It does
-not wait for a tap. A tap that is too slow loses the token, and the loss is counted.
-\item \textbf{A consumer can ignore tags.}\quad A token whose tag is not in the consumer's accept list is thrown away for that
-consumer.
-\end{overview}
-
-The pins do not wait. If a pin unit receives a new token while the last one is still held for a blocking consumer, the new token is
-lost and the unit's OVERRUN flag is set, so the host can find out.
-
-\section{Pin Units}\label{sec:pins}
-
-A pin unit has a transmit half and a receive half. Its settings, which the host writes before the program
-starts, say what it does and on which pads.
-
-All four units can hold a wire at a level, send and receive words bit by bit, make a clock, and report when a wire changes. That is enough for UART, SPI and
-I$^2$C. U0 can do three more things. It can send each bit as a pulse of a certain length, as some lamps and motor controllers want. It can make a carrier, the rapid
-flicker that infrared remotes use. And it can handle \emph{bit-synchronous} buses such as CAN, HDLC and USB, where the receiver has to follow
-the sender's timing and pick out extra bits and checksums.
-
-\subsection*{Commands}
-
-A DATA token sent to a pin unit is a word to send. A CTRL token is a command: bits [15:12] are the command's code and bits
-[11:0] its argument. Delays are counted in \emph{ticks}. One tick is a number of clocks chosen by the setting \code{presc}.
-
-A delay is measured from the unit's last action, not from the moment the command arrives. The unit remembers that time and calls it the \emph{cursor}. So if a program asks for
-a change every 100 ticks, the changes are exactly 100 ticks apart, even if the commands come at uneven times. If a command comes too
-late, it is carried out at once and the unit's LATE flag is set.
-
-\footnotesize
-\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
-\caption{Commands for every pin unit}\label{tab:pc}\\ \toprule
-\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
-\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
-\rows{pincommands}
-\end{longtable}
-\normalsize
-
-Table~\ref{tab:pcu0} lists three more commands. They work only on U0 and only on bit-synchronous buses (BITSYNC). They are for people who already know such a bus well, and
-everybody else can skip them. SE0 is the USB signal for the end of a packet, and stuffing is the insertion of extra bits.
-
-\footnotesize
-\begin{longtable}{@{}rl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}
-\caption{Commands for bit-synchronous buses, U0 only}\label{tab:pcu0}\\ \toprule
-\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endfirsthead
-\toprule\textbf{Code} & \textbf{Name} & \textbf{Argument} & \textbf{Effect}\\ \midrule\endhead \bottomrule\endfoot
-\rows{pincommands_u0}
-\end{longtable}
-\normalsize
-
-\subsection*{Configuration}
-
-Table~\ref{tab:pincfg} lists the settings, grouped by what they are for. A simple protocol needs only a few of them. The UART in \chap{4} sets five for sending: \code{txmode}, \code{pin\_a}, \code{nbits},
-\code{period} and \code{idle}. The assembler fills in the rest.
-
-The middle column matters only to somebody who writes the settings without the assembler. It gives the word and the bits inside the unit's block, which starts at host address
-0x3000 + 32u for unit u. There, pads are numbered 0--7 for ui0--ui7, 8--15 for uo0--uo7 and 16--23 for uio0--uio7, and 31 means no pad.
-\code{period}, \code{sampleofs}, \code{carrier} and \code{sjw} have 8 bits after the binary point.
-
-\footnotesize
-\begin{longtable}{@{}ll>{\raggedright\arraybackslash}p{8.3cm}@{}}
-\caption{Pin unit settings}\label{tab:pincfg}\\ \toprule
-\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endfirsthead
-\toprule\textbf{Name} & \textbf{Word[bits]} & \textbf{Meaning}\\ \midrule\endhead \bottomrule\endfoot
-\rows{pinconfig}
-\end{longtable}
-\normalsize
-
 \section{The Host Interface}\label{sec:host}
 
 The host is the computer that controls the chip. Our host software does everything in this section by itself, so most people will never need these details. They are here for anybody who
@@ -365,7 +372,7 @@ After reset both lanes are halted. The registers, STATE, the flags and RB are 0,
 pin unit settings and the SRAM are \emph{not} cleared, and their contents are unknown. The host therefore loads a program in this order:
 
 \begin{enumerate}[itemsep=1pt]
-\item If a program has run since the last reset, pulse \code{rst\_n} low. This is not optional. The pin units keep counters and half-sent words from the old program, and nothing else clears them.
+\item If a program has run since the last reset, pulse \code{rst\_n} low. This is not optional. The lanes keep state from the old program, for example a routine that was waiting, and nothing else clears it.
 \item Halt the lanes by writing 0 to \code{run}.
 \item Write the settings of all four pin units, including the unused ones.
 \item Write the owner of each output pad. Only its owner can drive a pad.

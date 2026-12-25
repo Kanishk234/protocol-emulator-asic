@@ -1,0 +1,32 @@
+% One rule at work: the sending rule of programs/uart.trw. Used by the overview.
+\begin{tikzpicture}[x=1cm,y=1cm]
+% the byte reaches all 12 rules at once
+\draw (0.02,0) rectangle (2.6,0.5); \draw (1.15,0) -- (1.15,0.5); \node[font=\scriptsize\ttfamily] at (0.58,0.25) {DATA}; \node[font=\scriptsize\ttfamily] at (1.88,0.25) {0x55};
+\node[t,anchor=west] at (2.75,0.25) {A byte from the host waits at input I0. All 12 rules of the lane see it in the same clock};
+\draw[hv] (0.52,0) -- (0.52,-0.3); \draw[hv] (0.5,-0.3) -- (13.3,-0.3); \dotat{0.52,-0.3}
+\foreach \i in {0,...,11} {\draw[w] ({0.52+1.16*\i},-0.3) -- ({0.52+1.16*\i},-0.7);
+  \ifnum\i=0 \fill (0.02,-1.2) rectangle +(1,0.5); \node[t,text=white] at (0.52,-0.95) {rule 0};
+  \else \draw ({0.02+1.16*\i},-1.2) rectangle +(1,0.5); \node[t] at ({0.52+1.16*\i},-0.95) {rule \i}; \fi}
+\draw[c] (0.52,-1.2) -- (0.52,-1.75); \node[t,anchor=west] at (0.65,-1.46) {chosen, because it is the first in the list that is ready};
+% the rule
+\draw[line width=1.3pt] (0.03,-2.5) rectangle (13.77,-1.75);
+\node[font=\small\ttfamily] at (6.9,-2.125) {when I0 is DATA do SHOR O0 <- I0, f=0x11, deq};
+\foreach \x/\n/\k in {2/Wait/{when I0 is DATA, deq},6.85/Calculate/{SHOR, f=0x11},11.75/Send/{O0 <-}} {
+  \node[font=\small] at (\x,-2.95) {\textbf{\n}}; \node[font=\scriptsize\ttfamily] at (\x,-3.35) {\k};}
+\draw[densely dotted] (4.15,-2.75) -- (4.15,-6.35); \draw[densely dotted] (9.55,-2.75) -- (9.55,-6.35);
+% wait
+\node[t,anchor=north] at (2,-3.75) {The rule does nothing until\\a byte is there. Then \texttt{deq}\\takes the byte off the input};
+\node[t,anchor=north] at (2,-5.45) {A rule can also test the\\lane's state, its flags and\\one bit of the message};
+% calculate: the byte becomes a frame
+\foreach \b [count=\i from 0] in {0,1,0,1,0,1,0,1} {\draw ({5.25+0.4*\i},-4.2) rectangle +(0.4,0.45); \node[font=\scriptsize\ttfamily] at ({5.45+0.4*\i},-3.975) {\b};}
+\draw[hw] (6.85,-4.2) -- (6.85,-4.7); \node[t,anchor=west] at (6.95,-4.43) {shift by 1, OR in r1};
+\foreach \b [count=\i from 0] in {1,0,1,0,1,0,1,0,1,0} {\draw ({4.85+0.4*\i},-5.15) rectangle +(0.4,0.45); \node[font=\scriptsize\ttfamily] at ({5.05+0.4*\i},-4.925) {\b};}
+\node[s,anchor=west] at (4.75,-5.3) {stop bit, from r1}; \node[s,anchor=east] at (8.95,-5.3) {start bit, shifted in};
+\node[font=\scriptsize\ttfamily,anchor=west] at (8.5,-3.975) {0x55}; \node[font=\scriptsize\ttfamily,anchor=south] at (10.02,-4.9) {0x2AA};
+\node[t,anchor=north] at (6.85,-5.45) {One of 16 operations:\\add, compare, shift,\\cut out bits, ...};
+% send: every listener gets it
+\draw[hv] (8.85,-4.925) -- (10.5,-4.925); \dotat{10.5,-4.925} \draw[hv] (10.5,-3.95) -- (10.5,-5.2);
+\foreach \y/\n/\st in {-3.95/Pin unit U0/blk,-4.575/Lane L1/dev,-5.2/Host/dev} {
+  \node[\st,minimum width=2.3cm,minimum height=5mm] (r) at (12.35,\y) {\n}; \draw[hw] (10.5,\y) -- (r.west);}
+\node[t,anchor=north] at (11.7,-5.45) {U0 puts the bits on the wire, lowest\\first, at its set speed. The dashed\\ones could listen at the same time};
+\end{tikzpicture}

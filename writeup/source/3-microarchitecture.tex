@@ -9,27 +9,13 @@
 each of them does on every clock. That inside structure is called the \emph{microarchitecture}. Another chip could run the same programs with quite different parts.
 
 If this is new to you, read \chap{0} and then Sections~\ref{sec:ov} and \ref{sec:trip} here. They give the whole picture. The later sections go into detail, and each can be read by itself. The names in
-\code{typewriter} letters are the names used in the chip's source code, which is written in Verilog and is in the \code{src} directory.
-
-
-\begin{table}[H]\centering
-\caption{Words for hardware}\label{tab:hw}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.2cm}@{}}\toprule
-\textbf{Word} & \textbf{Meaning}\\ \midrule
-flip-flop, latch & Two kinds of circuit that remember one bit. A latch is smaller\\
-multiplexer (mux) & A switch: several numbers go in, and a control signal picks the one that comes out\\
-ALU & Arithmetic and logic unit: the part that adds, shifts, compares and so on\\
-SRAM & The chip's memory\\
-control signal & A wire that tells a part what to do, rather than carrying a number to work on\\
-program counter & A register that holds the address of the next instruction\\ \bottomrule
-\end{tabular}
-\end{table}
+\code{typewriter} letters are the names used in the chip's source code, which is written in Verilog and is in the \code{src} directory. The last page of \chap{0} explains words such as latch and multiplexer.
 
 \section{Overview}\label{sec:ov}
 
 Figure~\ref{fig:top} shows the major blocks. Everything runs from one clock, at 50 MHz.
 
-\begin{figure}[H]\centering
+\begin{figure}[t]\centering
 \begin{tikzpicture}[x=0.01583cm,y=-0.01583cm]
 % The same drawing as docs/img/blocks.svg. The coordinates are its pixels.
 \draw[line width=1pt] (14,126) rectangle (886,708);
@@ -147,12 +133,12 @@ does for a UART is in these four rows of bits.
 not matter.}\label{fig:store}
 \end{figure}
 
-Take the second row, slot 1. Its V is 1, so it is in use. Its SE is 1 and its SV is 0000, so the state must be 0. Its OP is 1010, which is ten in binary, and operation 10 is CMPM. Section 2.4 of \chap{2} goes through
+Take the second row, slot 1. Its V is 1, so it is in use. Its SE is 1 and its SV is 0000, so the state must be 0. Its OP is 1010, which is ten in binary, and operation 10 is CMPM. Section 2.5 of \chap{2} goes through
 this same slot field by field.
 
 \subsection*{Choosing}
 
-Twelve copies of the same logic compute \code{ready[0]} through \code{ready[11]} from the conditions listed in Section 2.4 of \chap{2}. A slot that is ready and has U = 1 is
+Twelve copies of the same logic compute \code{ready[0]} through \code{ready[11]} from the conditions listed in Section 2.5 of \chap{2}. A slot that is ready and has U = 1 is
 also \code{urgent}. The waiting routine instruction, if there is one, gives a signal \code{rt\_ok}. An OUT whose output is not free does not raise
 \code{rt\_ok}, so it does not hold up the reflexes. Table~\ref{tab:choose} shows the choice. At most one of \code{fire} and \code{rt\_take} is 1.
 
@@ -427,14 +413,14 @@ The bit clock starts at the first edge after the bus was idle. At each later edg
 sampled is a setting as well.
 
 \begin{table}[H]\centering
-\caption{One engine, four sets of values. They are the settings of programs in the repository}\label{tab:bitsync}
+\caption{One engine, four sets of values. They are the settings of \code{can}, \code{hdlc}, \code{usb\_ls} and \code{eth10\_rx} in \repo{programs}}\label{tab:bitsync}
 \small\begin{tabular}{@{}lllll@{}}\toprule
 \textbf{Setting} & \textbf{CAN} & \textbf{HDLC} & \textbf{Low-speed USB} & \textbf{10BASE-T receive}\\ \midrule
 Bit, in clocks & 50 & 50 & 33.33 & 2.5 (half a bit)\\
 Largest correction & 6.25 & 12.5 & 8.33 & 1\\
 Stuffing after & 5 equal bits & 5 ones & 6 ones & none\\
-Line code & plain & plain & NRZI & left to the host\\
-CRC & 15 bits, 0x4599 & 16 bits, 0x1021 & 16 bits, 0x8005 & left to the host\\
+Line code & plain & plain & NRZI & left to firmware\\
+CRC & 15 bits, 0x4599 & 16 bits, 0x1021 & 16 bits, 0x8005 & left to firmware\\
 First bit & highest & lowest & lowest & lowest\\
 Frame ends with & 11 idle bits & a flag & both wires low & 4 idle bits\\ \bottomrule
 \end{tabular}
@@ -521,27 +507,34 @@ Two choices made it fit.
 \item \textbf{The memory in a corner.}\quad The SRAM is a finished block that wires cannot easily cross. In a corner it is least in the way.
 \end{overview}
 
-\subsection*{Why 58\% and not 75\%}
+\subsection*{Why 58\%}
 
-We tried to fill the area, and measured what broke.
+We first designed for 6$\times$4 tiles, three quarters of today's area. There we tried to fill the space, and measured what broke. Table~\ref{tab:trials} has the trials.
 
-\begin{table}[H]\centering
-\caption{Trials with more hardware. An overflow is a place where more wires want to pass than there is room for}\label{tab:trials}
-\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}r>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+\begin{table}[t]\centering
+\caption{Trials with the SRAM on 6$\times$4 tiles, and the submitted chip. An overflow is a place where more wires want to pass than there is room for}\label{tab:trials}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}\toprule
 \textbf{Design} & \textbf{Filled at placement} & \textbf{Result}\\ \midrule
-Three lanes & 59\% & 4883 overflows, 4651 of them on the layer Metal3, which was 93\% used\\
-Two lanes, larger pin units & 56\% & 5350 overflows, stopped at the six-hour limit\\
-Two lanes, four pin units & 48\% & No overflow\\ \bottomrule
+Three lanes, six basic pin units & 70\% & No room for the cells that the tools add for timing\\
+Three lanes, four basic pin units & 59\% & 4883 overflows, 4651 of them on the layer Metal3, which was 93\% used\\
+Two lanes, four basic pin units & 48\% & No overflow, and the tools could finish the wires\\
+Two lanes, U0 with all its abilities & 56\% & 5350 overflows. Stopped at the six-hour limit\\
+The same, with smaller logic & 55\% & 821 overflows, but the tools could finish the wires\\ \midrule
+The submitted chip, on 8$\times$4 tiles & 45\% & No overflow, and the timing is met\\ \bottomrule
 \end{tabular}
 \end{table}
 
-The channels connect everything with everything. So our limit was the wires that cross the middle of the chip, not the cells. The final version grew to 58\% through later corrections and the buffers that the tools add for timing, and still has no overflow. The runs are recorded in \repo{docs/DECISIONS.md}.
+The channels connect everything with everything, and Metal3 is the only layer whose wires run from side to side. So on 6$\times$4 tiles the wires across the middle were the limit, not the cells. And in the two trials whose wires could be finished, a slow chip still missed its timing.
+
+In November we moved to 8$\times$4 tiles, the largest size that the competition allows, and kept the two lanes and four pin units. That gave the wires room: the submitted layout uses 52\% of Metal3. It starts at 45\%, and the cells that the tools add for timing bring it to 58\%. We did not try a third lane there. We used the time to test the design that we had. So 58\% is where we stopped, not where the chip was full. \repo{docs/reports/AREA.md} lists the runs.
 
 \subsection*{Notes for those who read the reports}
 
 \begin{overview}
 \item \textbf{The setup slack is exactly 0.000 ns.}\quad This is not a near miss. The worst path ends in a latch, and a latch may borrow time from the next half of the clock. This one borrows 4.72 ns of the 9.68 ns allowed. There are no violations for a slow, a normal or a fast chip, and the tools give 51.5 MHz as the limit of the slow one.
+\item \textbf{A fifth of the cell area is there for timing.}\quad The tools added 12,137 buffers and delay cells, 21\% of the total in Table~\ref{tab:area}. More than half of that is 4749 delay cells, which slow down paths that are too short.
 \item \textbf{Three checks differ from the default.}\quad Magic's design rule check does not support the SRAM block and is off, KLayout's is on and must be clean. The comparison of the two programs' layouts (XOR) is off. For the power grid we use a copy of the SRAM's outline in which four blocked areas are split, with the pins unchanged.
+\item \textbf{The power script has no \code{ExtendPowerStripes} step.}\quad The competition's FAQ asks for it, because the tools cut the power stripes around a memory. Our script, from the Loom entry (\chap{1}), runs the stripes over the SRAM's power pins instead, and stops the build if one misses. LVS matches, and all power shapes are connected.
 \end{overview}
 
 \chap{5} says more about the checks.

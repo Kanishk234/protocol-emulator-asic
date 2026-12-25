@@ -1,15 +1,15 @@
 # TRIPWIRE write-up
 
-Start with the [overview](0-overview.pdf). It takes about ten minutes and assumes no knowledge of the chip.
+Start with the [overview](0-overview.pdf). It takes about ten minutes.
 
 | Document | What it covers |
 | --- | --- |
-| [0. Overview](0-overview.pdf) | The idea, the results, the limits, and words to know |
+| [0. Overview](0-overview.pdf) | The idea, how it differs from PIO and PRU, the results and the limits |
 | [1. Architecture](1-architecture.pdf) | How the chip is organized, and why |
 | [2. ISA](2-isa.pdf) | Every instruction, pin setting and register, for looking things up |
-| [3. Microarchitecture](3-microarchitecture.pdf) | What the circuits do on each clock, and the finished layout |
+| [3. Microarchitecture](3-microarchitecture.pdf) | What the circuits do on each clock, the layout and the area |
 | [4. Toolchain](4-toolchain.pdf) | How to write a program and run it |
-| [5. Verification](5-verification.pdf) | How we know that it works, and what we do not know |
+| [5. Verification](5-verification.pdf) | How we know that it works, what we do not know, and how we used AI |
 
 With half an hour, read 1 and 5. To learn to program the chip, read 4.
 

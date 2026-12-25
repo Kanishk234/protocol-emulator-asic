@@ -74,7 +74,7 @@ to the lines.
 \caption{A UART in the TRIPWIRE assembly language (\code{programs/uart.trw})}\label{fig:uart}
 \end{figure}
 
-Do not worry if it looks like a lot. Table~\ref{tab:lines} says what each line does.
+Table~\ref{tab:lines} says what each line does.
 
 \begin{longtable}{@{}r>{\raggedright\arraybackslash}p{11.6cm}@{}}
 \caption{The UART program, line by line}\label{tab:lines}\\ \toprule
@@ -355,10 +355,12 @@ from host import Host
 
 host = Host(xfer)
 print(host.ident())                  # the version and the chip's ID
-host.load(json.load(open("uart.json")))
+host.load(json.load(open("uart.json")))   # once after each reset
 host.push(0x55)                      # send a byte
 print(host.pop())                    # a received token, or None
 \end{Verbatim}
+
+To change to another program, pulse the chip's reset pin first and then load. \code{load} refuses to load a chip that has already run, because old state would stay in the pin units.
 
 For the PYNQ-Z2 board, which holds the whole design in an FPGA, everything is ready. A notebook loads one program after another and shows the pins, and changing from UART to I$^2$C takes about 90 milliseconds. \repo{fpga/pynq-z2/README.md} explains how to set it up.
 
@@ -393,5 +395,5 @@ The Verilog, the compiler, the model and the host library must all agree on wher
 \caption{Every bit position is written down once}\label{fig:gen}
 \end{figure}
 
-On every change, an automatic check makes sure that the generated files are up to date.
+On every change, an automatic check makes sure that the files for the Verilog and the tools are up to date. The tables in these documents are made by \code{writeup/source/gen.py}, which is run by hand.
 \end{document}

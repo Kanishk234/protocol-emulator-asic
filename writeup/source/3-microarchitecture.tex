@@ -356,7 +356,7 @@ Y takes it & 1 & 1 & 1 & yes\\ \bottomrule
 \end{table}
 
 Each consumer keeps its own bit, so sending one token to several places costs no instructions. All of these bits are registers. The producer sees that
-a token was taken one clock later, and a lane can use the same output at most once every 3 clocks. That is far faster than any protocol
+a token was taken one clock later, and a lane can use the same output at most once every 3 clocks, or every 2 if only taps are listening. That is far faster than any protocol
 the chip runs.
 
 \section{The Pin Units}\label{sec:pu}
@@ -368,6 +368,53 @@ the binary point. A bit period of 434.03 clocks is therefore not rounded to 434:
 The \textbf{receive half} waits for an edge, samples the pad, collects the bits into a word and loads its producer register. It also makes the events.
 
 Two pin units never drive the same pad. Each output pad has a small register that names its owner, and only the owner is connected to it.
+
+\subsection*{The bit-sync engine}
+
+CAN, HDLC and USB have no clock wire. The receiver must find the bits by itself, and some of the bits on the wire are not data. In unit U0 the engine of Figure~\ref{fig:bitsync} does this work. It is about 7\% of the cell area of the chip.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[t] (rp) at (-0.2,0) {pad};
+\node[blk,minimum width=2.0cm,minimum height=11mm] (clk) at (1.9,0) {Bit clock\\\scriptsize edges correct it};
+\node[blk,minimum width=1.8cm,minimum height=11mm] (nd) at (4.55,0) {Line code\\\scriptsize undo NRZI};
+\node[blk,minimum width=1.8cm,minimum height=11mm] (ds) at (7.0,0) {Unstuff\\\scriptsize drop bits};
+\node[blk,minimum width=1.5cm,minimum height=11mm] (sr) at (9.3,0) {Word\\\scriptsize up to 16 bits};
+\node[t] (rt) at (11.5,0) {token};
+\node[sreg,minimum width=1.8cm] (rc) at (7.0,-1.65) {CRC in};
+\node[sreg,minimum width=2.0cm] (end) at (1.9,-1.65) {End of frame\\\scriptsize idle, flag or SE0};
+\node[t] (ev) at (11.5,-1.65) {events:\\end, good or bad};
+\draw[w] (rp) -- (clk); \draw[w] (clk) -- (nd); \draw[w] (nd) -- (ds); \draw[w] (ds) -- (sr); \draw[w] (sr) -- (rt);
+\draw[w] (ds) -- (rc); \draw[w] (rc) -- (ev); \draw[w] (clk) -- (end); \draw[w] (end) -- (rc);
+\node[t] (tp) at (-0.2,-3.4) {pad};
+\node[blk,minimum width=2.0cm,minimum height=11mm] (oe) at (1.9,-3.4) {Drive\\\scriptsize compare with pad};
+\node[blk,minimum width=1.8cm,minimum height=11mm] (ne) at (4.55,-3.4) {Line code\\\scriptsize NRZI};
+\node[blk,minimum width=1.8cm,minimum height=11mm] (st) at (7.0,-3.4) {Stuff\\\scriptsize insert bits};
+\node[blk,minimum width=1.5cm,minimum height=11mm] (ts) at (9.3,-3.4) {Data,\\then CRC};
+\node[t] (tt) at (11.5,-3.4) {token};
+\draw[w] (tt) -- (ts); \draw[w] (ts) -- (st); \draw[w] (st) -- (ne); \draw[w] (ne) -- (oe); \draw[w] (oe) -- (tp);
+\end{tikzpicture}
+\caption{The bit-sync engine of U0. Receiving is at the top and sending at the bottom. Both follow the same bit clock}\label{fig:bitsync}
+\end{figure}
+
+The bit clock starts at the first edge after the bus was idle. At each later edge, the engine compares the time with the time it expected, and moves the clock by the difference, but by no more than a chosen step. Between edges it counts with the same fractions as the rest of the unit. The point at which a bit is
+sampled is a setting as well.
+
+\begin{table}[H]\centering
+\caption{One engine, four sets of values. They are the settings of programs in the repository}\label{tab:bitsync}
+\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Setting} & \textbf{CAN} & \textbf{HDLC} & \textbf{Low-speed USB} & \textbf{10BASE-T receive}\\ \midrule
+Bit, in clocks & 50 & 50 & 33.33 & 2.5 (half a bit)\\
+Largest correction & 6.25 & 12.5 & 8.33 & 1\\
+Stuffing after & 5 equal bits & 5 ones & 6 ones & none\\
+Line code & plain & plain & NRZI & left to the host\\
+CRC & 15 bits, 0x4599 & 16 bits, 0x1021 & 16 bits, 0x8005 & left to the host\\
+First bit & highest & lowest & lowest & lowest\\
+Frame ends with & 11 idle bits & a flag & both wires low & 4 idle bits\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The engine knows no addresses, no packet types and no acknowledgements. When CAN needs its ACK bit, for example, the lane sends a command that drives the wire for one bit time. The commands are in \chap{2}.
 
 \subsection*{From one pin to another}
 
@@ -404,11 +451,8 @@ STATE, flags, RPC, RIR and channels can be read at any time.
 The Verilog describes what the circuits do. Tiny Tapeout's tools then turn it into a drawing of transistors and wires that a factory can make. Figure~\ref{fig:layout} shows the result.
 
 \begin{figure}[ht]\centering
-\begin{tikzpicture}
-\node[inner sep=0] (i) {\includegraphics[width=12.6cm]{layout.png}};
-\node[fill=white,draw,font=\sffamily\scriptsize,inner sep=2.5pt] at ($(i.south west)+(0.95,0.95)$) {SRAM};
-\end{tikzpicture}
-\caption{The layout of version 1.1, about 1.7 mm wide and 0.7 mm high. The colors are kinds of cells. The plain areas are free}\label{fig:layout}
+\includegraphics[width=\textwidth]{layout.png}
+\caption{The layout of version 1.1, about 1.7 mm wide and 0.7 mm high. Each cell has the color of its block. White is free. Small patches of a block's color elsewhere are its buffers and pad logic}\label{fig:layout}
 \end{figure}
 
 \begin{table}[H]\centering
@@ -425,15 +469,56 @@ Violations of timing and layout rules & 0\\ \bottomrule
 \end{tabular}
 \end{table}
 
-Three choices made it fit.
+\begin{table}[H]\centering
+\caption{Where the area goes. Cells of the final layout, buffers and clock tree included, sorted by the block they serve}\label{tab:area}
+\small\begin{tabular}{@{}lrr@{}}\toprule
+\textbf{Block} & \textbf{Area ($\mu$m$^2$)} & \textbf{Share}\\ \midrule
+Two lanes & 224,000 & 32\%\\
+\quad of this, the stores of the 24 rules & 111,000 & 16\%\\
+Pin units U1, U2 and U3 & 172,000 & 25\%\\
+Pin unit U0 & 148,000 & 21\%\\
+\quad of this, the bit-sync engine & 46,000 & 7\%\\
+Channels & 63,000 & 9\%\\
+SRAM & 47,000 & 7\%\\
+Clock tree, reset and pin routing & 22,000 & 3\%\\
+Host interface & 21,000 & 3\%\\ \midrule
+Total & 697,000 & 100\%\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Registers carry the name of their block in the netlist. Gates do not, so \repo{writeup/source/layout.py} gives each gate to the block of its neighbors. The numbers are therefore estimates. They show that the pin units together are larger than the lanes: keeping exact time on four wires costs more than checking 24 rules on every clock.
+
+Two choices made it fit.
 
 \begin{overview}
 \item \textbf{Latches for the slots and pin settings.}\quad These thousands of bits are written once and then only read, so the smaller latch is enough.
 \item \textbf{The memory in a corner.}\quad The SRAM is a finished block that wires cannot easily cross. In a corner it is least in the way.
-\item \textbf{Room to breathe.}\quad The limit was not the cells but the wires between them. In an early trial with more pin units, the wires did not fit. The free area in the figure is there on purpose.
 \end{overview}
 
-Timing was checked for a slow, a normal and a fast chip. \chap{5} says more about these checks.
+\subsection*{Why 58\% and not 75\%}
+
+We tried to fill the area, and measured what broke.
+
+\begin{table}[H]\centering
+\caption{Trials with more hardware. An overflow is a place where more wires want to pass than there is room for}\label{tab:trials}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}r>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+\textbf{Design} & \textbf{Filled at placement} & \textbf{Result}\\ \midrule
+Three lanes & 59\% & 4883 overflows, 4651 of them on the layer Metal3, which was 93\% used\\
+Two lanes, larger pin units & 56\% & 5350 overflows, stopped at the six-hour limit\\
+Two lanes, four pin units & 48\% & No overflow\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The channels connect everything with everything. So our limit was the wires that cross the middle of the chip, not the cells. The final version grew to 58\% through later corrections and the buffers that the tools add for timing, and still has no overflow. The runs are recorded in \repo{docs/DECISIONS.md}.
+
+\subsection*{Notes for those who read the reports}
+
+\begin{overview}
+\item \textbf{The setup slack is exactly 0.000 ns.}\quad This is not a near miss. The worst path ends in a latch, and a latch may borrow time from the next half of the clock. This one borrows 4.72 ns of the 9.68 ns allowed. There are no violations for a slow, a normal or a fast chip, and the tools give 51.5 MHz as the limit of the slow one.
+\item \textbf{Three checks differ from the default.}\quad Magic's design rule check does not support the SRAM block and is off, KLayout's is on and must be clean. The comparison of the two programs' layouts (XOR) is off. For the power grid we use a copy of the SRAM's outline in which four blocked areas are split, with the pins unchanged.
+\end{overview}
+
+\chap{5} says more about the checks.
 
 \section{How We Know}
 

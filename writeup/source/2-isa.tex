@@ -11,10 +11,6 @@ its memory and its instructions. This one describes version~1.1 of the chip.
 You do not have to read it from front to back. If TRIPWIRE is new to you, read \chap{0} and then \chap{4}, which builds a
 program step by step. Come back when you want to look something up. Table~\ref{tab:jobs} finds an instruction by what it is for.
 
-\section{Words to Know}\label{sec:start}
-
-\input{words}
-
 \section{Overview}
 
 The ISA is defined as follows. The list begins with how a program runs, goes on to what it can store, and ends with how it reaches the outside.
@@ -331,7 +327,7 @@ The host is the computer that controls the chip. Our host software does everythi
 wants to write their own.
 
 The host talks to the chip through SPI, mode 0: one wire selects the chip, one is a clock, and one carries data in each direction. Its clock may be at most one eighth of the chip's clock, which is 6.25 MHz at
-50 MHz.
+50 MHz. For reading we recommend 5 MHz or less, because the answer also needs time on the board's wires. Chip select must stay low for the whole transfer. If it goes high even briefly, the transfer ends.
 
 \begin{table}[H]\centering
 \caption{The pads}\label{tab:pads}
@@ -369,6 +365,7 @@ After reset both lanes are halted. The registers, STATE, the flags and RB are 0,
 pin unit settings and the SRAM are \emph{not} cleared, and their contents are unknown. The host therefore loads a program in this order:
 
 \begin{enumerate}[itemsep=1pt]
+\item If a program has run since the last reset, pulse \code{rst\_n} low. This is not optional. The pin units keep counters and half-sent words from the old program, and nothing else clears them.
 \item Halt the lanes by writing 0 to \code{run}.
 \item Write the settings of all four pin units, including the unused ones.
 \item Write the owner of each output pad. Only its owner can drive a pad.

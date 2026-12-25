@@ -16,7 +16,7 @@
 \midrule\multicolumn{3}{@{}l}{\textit{Timing and word length}} \\*
 \code{period} & 4[15:0], 5[7:0] & Length of one bit, in clocks \\
 \code{presc} & 5[15:8] & Length of one tick, in clocks, 1 to 256. Stored minus 1 \\
-\code{sampleofs} & 6[15:0], 7[7:0] & How long after the start of a bit to read it, in clocks \\
+\code{sampleofs} & 6[15:0], 7[7:0] & Where in a bit to read it. In assembly this is a fraction of a bit, such as 0.5. The register holds clocks \\
 \code{nbits} & 7[11:8] & How many bits to send per word, 1 to 16. Stored minus 1 \\
 \code{rx\_nbits} & 8[4:0] & How many bits to receive per word, 1 to 16. 0 means the same as nbits \\
 \code{rx\_nbits2} & 8[9:5] & If not 0, received words alternate between rx\_nbits and this length. I$^2$C uses 8 and 1 \\
@@ -31,7 +31,7 @@
 \midrule\multicolumn{3}{@{}l}{\textit{Events}} \\*
 \code{ev\_pin} & 3[5] & Which pin to watch for events. 0 = a, 1 = c \\
 \code{ev\_edge} & 3[7:6] & Which change makes an EVENT token. 0 = none, 1 = rise, 2 = fall, 3 = both \\
-\code{ev\_qual} & 3[9:8] & Report the event only while pin B has this level. 0 = none, 2 = low, 3 = high \\
+\code{ev\_qual} & 3[9:8] & Report the event only while pin B has this level, 0 or 1. none: always. 0 = none, 2 = low, 3 = high \\
 \code{ev\_reset} & 3[10] & An event also starts a new word in the receiver \\
 \midrule\multicolumn{3}{@{}l}{\textit{Pulses and carrier (U0 only)}} \\*
 \code{sym0\_first} & 9[12] & A 0 bit: level of its first part \\
@@ -49,7 +49,7 @@
 \code{resync} & 16[13] & Which edges are used to follow the sender's timing: only those that start a driven (dominant) level, or both. 0 = dom, 1 = both \\
 \code{delim} & 16[15:14] & How the end of a frame is marked. 0 = none, 1 = flag, 2 = se0 \\
 \code{stuff\_n} & 17[3:0] & Add an extra opposite bit after this many equal bits. 0 means never \\
-\code{stuff\_lvl} & 17[5:4] & Do that only for runs of this level. 0 = none, 2 = low, 3 = high \\
+\code{stuff\_lvl} & 17[5:4] & Do that only for runs of this level, 0 or 1. none: for both. 0 = none, 2 = low, 3 = high \\
 \code{crc\_width} & 17[10:6] & Length of the checksum (CRC) in bits, 1 to 16. 0 means none \\
 \code{crc\_skip} & 17[15:11] & How many bits of a received frame come before the part the checksum covers \\
 \code{crc\_poly} & 18[15:0] & The checksum's polynomial \\

@@ -283,11 +283,11 @@ SETTING = {'txmode': 'What the sending half does: hold a level, shift bits, make
  'pin_n': 'A pad that carries the opposite of pin A',
  'ev_pin': 'Which pin to watch for events',
  'ev_edge': 'Which change makes an EVENT token',
- 'ev_qual': 'Report the event only while pin B has this level',
+ 'ev_qual': 'Report the event only while pin B has this level, 0 or 1. none: always',
  'ev_reset': 'An event also starts a new word in the receiver',
  'period': 'Length of one bit, in clocks',
  'presc': 'Length of one tick, in clocks, 1 to 256',
- 'sampleofs': 'How long after the start of a bit to read it, in clocks',
+ 'sampleofs': 'Where in a bit to read it. In assembly this is a fraction of a bit, such as 0.5. The register holds clocks',
  'nbits': 'How many bits to send per word, 1 to 16',
  'rx_nbits': 'How many bits to receive per word, 1 to 16. 0 means the same as nbits',
  'rx_nbits2': 'If not 0, received words alternate between rx_nbits and this length. I2C uses 8 and 1',
@@ -306,7 +306,7 @@ SETTING = {'txmode': 'What the sending half does: hold a level, shift bits, make
            'or both',
  'delim': 'How the end of a frame is marked',
  'stuff_n': 'Add an extra opposite bit after this many equal bits. 0 means never',
- 'stuff_lvl': 'Do that only for runs of this level',
+ 'stuff_lvl': 'Do that only for runs of this level, 0 or 1. none: for both',
  'crc_width': 'Length of the checksum (CRC) in bits, 1 to 16. 0 means none',
  'crc_skip': 'How many bits of a received frame come before the part the checksum covers',
  'crc_poly': "The checksum's polynomial",
@@ -358,8 +358,8 @@ HOST_TEXT = {'run': 'Which lanes are running, one bit per lane. Write to start a
  'id': 'Identifies the chip. Always 0x7157',
  'slots': 'The reflex slots and constants. In the address, [9:8] is the lane, [7:4] the slot (12 for the '
           'constants) and [1:0] the word',
- 'ports': 'The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept',
- 'dropped': 'How many tokens each tap has lost. Write to clear',
+ 'ports': 'The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept. In order: L0.I0, L0.I1, L1.I0, L1.I1, U0.tx to U3.tx, HOST_OUT',
+ 'dropped': 'How many tokens each tap has lost, in the same order. Write to clear',
  'pin_cfg': 'The settings of the pin units. Unit u starts at + 32u',
  'owners': 'Which unit drives each output pad, uo0 first. 7 means none',
  'lanes': 'What is inside each lane. Lane k starts at + 32k. The first five words, r0--r3 and STATE, can be '
@@ -458,6 +458,13 @@ OPS = {
 }
 
 
+def op_line(o):
+    """One line of an operation. Braces are concatenation, so they must survive LaTeX."""
+    if "\\" not in o:
+        o = o.replace("{", r"\{").replace("}", r"\}")
+    return re.sub("^ +", r"\\hspace*{1.5em}", o)
+
+
 def op_page(name):
     title, slot, rt, operation, desc, notes, sx, rx = OPS[name]
     c = S.OPS[name]
@@ -468,7 +475,7 @@ def op_page(name):
          rf"Reflex: & {code(slot)} \\", rf"Routine: & {code(rt)} \\", r"\end{formats}", r"\ihead{Encodings}",
          r"\encname{Action part of a reflex slot, bits [40:20]}", box(slotbits, 40, 20, 0.56),
          r"\vspace{2mm}", r"\encname{Routine words}", box(alu_fields(name, 0)), "", r"\vspace{1mm}\noindent", box(alu_fields(name, 1))]
-    s += [r"\ihead{Operation}", r"\begin{operation}", *(re.sub("^ +", r"\\hspace*{1.5em}", o) for o in operation), r"\end{operation}", r"\ihead{Description}", desc]
+    s += [r"\ihead{Operation}", r"\begin{operation}", *map(op_line, operation), r"\end{operation}", r"\ihead{Description}", desc]
     if notes:
         s += [r"\ihead{Note}", notes]
     s += [r"\ihead{Examples}", examples([slot_example(t, **kw) for t, kw in sx] + [rt_example(t, r) for t, r in rx])]
@@ -561,7 +568,7 @@ def ctrl_page(name, title, formats, fields, operation, desc, notes, ex):
         s += [box([(15, 15, "1"), (14, 12, "001"), (11, 10, "rd"), (9, 6, "0000"), (5, 0, "imm6")])]
     else:
         s += [box(fields)]
-    s += [r"\ihead{Operation}", r"\begin{operation}", *(re.sub("^ +", r"\\hspace*{1.5em}", o) for o in operation), r"\end{operation}", r"\ihead{Description}", desc]
+    s += [r"\ihead{Operation}", r"\begin{operation}", *map(op_line, operation), r"\end{operation}", r"\ihead{Description}", desc]
     if notes:
         s += [r"\ihead{Notes}", notes]
     if name == "CALL":

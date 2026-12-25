@@ -1,0 +1,17 @@
+% The parts of the chip. Used by the overview and the architecture chapter.
+\begin{tikzpicture}[x=0.9cm,y=1cm]
+\node[blk,minimum width=2.2cm,minimum height=4.6cm] (pu) at (0,0) {Pin units\\[1mm]\scriptsize U0 to U3\\[2mm]\scriptsize keep time};
+\node[blk,fill=black!7,minimum width=1.9cm,minimum height=4.6cm] (fab) at (3.6,0) {Channels\\[2mm]\scriptsize carry\\\scriptsize tokens};
+\node[blk,minimum width=3cm,minimum height=1.9cm] (l0) at (7.6,1.35) {Lane L0\\[1mm]\scriptsize 12 reflexes: react\\\scriptsize routines: keep the books};
+\node[blk,minimum width=3cm,minimum height=1.9cm] (l1) at (7.6,-1.35) {Lane L1\\[1mm]\scriptsize the same again};
+\node[blk,minimum width=1.7cm,minimum height=4.6cm] (mem) at (11.1,0) {SRAM\\[2mm]\scriptsize routines\\\scriptsize and data};
+\node[blk,minimum width=3.2cm,minimum height=10mm] (host) at (3.6,-3.9) {Host interface};
+\foreach \y in {1.5,0.5,-0.5,-1.5} \draw[bi] (-2.4,\y) -- (pu.west |- 0,\y);
+\node[t] at (-1.75,2.0) {wires};
+\draw[bi] (pu) -- (fab);
+\draw[bi] (l0.west -| fab.east) -- (l0.west); \draw[bi] (l1.west -| fab.east) -- (l1.west);
+\draw[bi] (l0.east) -- (l0.east -| mem.west); \draw[bi] (l1.east) -- (l1.east -| mem.west);
+\draw[bi] (host.north) -- (fab.south);
+\draw[bi] (host.east) -| (mem.south);
+\draw[bi] (-2.4,-3.9) -- node[t,above]{to a computer} (host.west);
+\end{tikzpicture}

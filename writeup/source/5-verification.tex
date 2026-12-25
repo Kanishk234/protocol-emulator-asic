@@ -21,7 +21,7 @@ The simplest way to test a chip is to write a test, run it, and see it pass. Tha
 Everything in this chapter is there to rule out the second and third cases. Three habits run through it.
 
 \begin{overview}
-\item \textbf{Ask somebody independent.}\quad Compare the chip with things that were written separately, and where possible by other people.
+\item \textbf{Ask somebody else.}\quad Compare the chip with things that were written separately, and where possible by other people.
 \item \textbf{Test the tests.}\quad Break the chip on purpose and see whether anybody notices.
 \item \textbf{Say what a result covers.}\quad A test covers the cases it runs. A proof covers the conditions it assumes.
 \end{overview}
@@ -71,26 +71,57 @@ A simulator is a program too, and it can have mistakes of its own. So we use two
 \caption{Tests of the version 1.1 Verilog. All of them pass in both simulators}\label{tab:rtl}
 \small\begin{tabular}{@{}lr@{}}\toprule
 \textbf{Part} & \textbf{Tests}\\ \midrule
-Pin units, basic and full & 224\\
+Pin units, basic and full & 196\\
 Whole chip & 55\\
 Lane, ALU and slot store & 15\\
 Host interface & 9\\
 Channels & 8\\
 Pin ownership & 1\\
 Whole chip against an I$^2$C controller written by somebody else & 2\\ \midrule
-Total & 314\\ \bottomrule
+Total & 286\\ \bottomrule
 \end{tabular}
 \end{table}
 
-These tests run by themselves on GitHub on every change, together with the tests of the compiler, the model and the programs.
+The log of a run shows 314. The other 28 are for abilities of the full pin unit. In the smaller units they return at once, so we do not count them.
+
+Later we added 13 tests of the whole chip, for low-speed USB, 10 Mbit Ethernet and changing programs. They run in Icarus.
+
+All these tests run on GitHub on every change, together with the tests of the compiler, the model and the programs.
 
 \section{Model Against Verilog}\label{sec:lock}
 
-The model does exactly what the specification says on every clock, but it is written in a different language and in a different way from the Verilog. If one of them misreads the specification, the two will usually disagree.
+The model does what the specification says on every clock, but it is written in a different language and in a different way from the Verilog. If one of them misreads the specification, the two will usually disagree. So we run both with the same input, and after each clock a program compares them.
 
-So we run both side by side with the same input. After each clock a program compares them, and it stops at the first difference. On the frozen version 1.0 design we ran 20 such races with different random input, each 5 million clocks long. In 100 million clocks there was no difference.
+\subsection*{A long run of a small program}
 
-The rule was that whoever worked on the model did not look at the Verilog, and the other way round. What this method cannot find is a mistake in the specification itself, because both would copy it. That is a job for the next section.
+Before the freeze we ran one small receiving program with random UART bytes for 100 million clocks, with no difference. This sounds like more than it is. The program used two instructions and one pin unit. It checks the receiving path, not the instruction set.
+
+\subsection*{Random programs}
+
+So we wrote a second comparison for version 1.1. Each run has random rules in both lanes, random routines and memory, random connections of all nine channels, the pin settings of one of our programs, and random traffic on the pads and from the host. After every clock we compare the registers, flags and outputs of both lanes, all
+channels, and the pads.
+
+The first runs did not agree. We traced every difference to its cause.
+
+\begin{overview}
+\item Seven were faults of the chip. All are in special cases that our protocol programs do not reach, or that need a rare coincidence. The one to know about: an SPI target can send its answer one bit late if the answer arrives in the very clock in which the chip is deselected.
+\item About a dozen were small faults of the model. We corrected them. Where the specification was silent, we made the model follow the chip.
+\end{overview}
+
+The hardware was frozen, so the chip's faults stay. The test tells the model about them, so that they cannot hide new ones.
+
+\begin{table}[H]\centering
+\caption{Random programs, chip against model, after these corrections}\label{tab:random}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}rrr@{}}\toprule
+\textbf{Pin settings} & \textbf{Programs} & \textbf{Agree} & \textbf{Clocks}\\ \midrule
+From all programs & 560 & 560 & 1,400,031\\
+Only CAN, HDLC, USB and Ethernet & 490 & 488 & 1,152,370\\ \bottomrule
+\end{tabular}
+\end{table}
+
+Two programs with HDLC settings still differ, and we have not found out why. A few programs, 3 and 41, were ended early because they reached a case that the test cannot follow. \repo{docs/reports/RANDOM_LOCKSTEP.md} has the details.
+
+What this method cannot find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
 
 \section{Outside Judges}\label{sec:judges}
 
@@ -136,28 +167,28 @@ Run at half the speed & The programmed times on the wire double\\ \bottomrule
 
 \section{Proofs}\label{sec:formal}
 
-A test tries some cases. A \emph{formal proof} covers all of them. A program called a solver looks for any input, over any length of time, that would break a rule. If it finds one, it shows it. If it can show that there is none, the rule is proven.
+A test tries some cases. In a \emph{formal proof}, a program called a solver looks for any input that would break a rule. Some of our proofs cover any length of time. Others are \emph{bounded}: they cover every input, but only for a number of clocks after reset. Table~\ref{tab:formal} says which is which.
 
 \begin{table}[H]\centering
-\caption{What is proven, and under which conditions}\label{tab:formal}
-\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}\toprule
-\textbf{Rule} & \textbf{Conditions}\\ \midrule
-A blocking channel never loses, repeats or changes a token & The connections stay as they were set\\
-A tap never holds up the sender & The same\\
-A receiver with no room keeps the old token and raises its flag & The basic receiver\\
-Two users never get the memory in the same clock & None beyond a normal reset\\
-A pin has one owner, and an open-drain pin is never driven high & The same\\
-A timed output happens at its exact clock, or is reported as late & The settings stay the same. The bit-synchronous mode of U0 is not covered\\
-A changed input changes the output within 7 clocks & The rule is the most urgent one ready, and the output is idle and free\\
-One lane does not disturb the other & They get the same answers from memory and channels\\
-The host cannot change a running program & From the point where a complete write has arrived\\ \bottomrule
+\caption{What is proven for the parts, and under which conditions}\label{tab:formal}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
+\textbf{Rule} & \textbf{Conditions} & \textbf{Length}\\ \midrule
+A blocking channel never loses, repeats or changes a token & For one sender of the nine, the host input. The connections stay as they were set & any\\
+A tap never holds up the sender & The same & any\\
+A receiver with no room keeps the old token and raises its flag & The basic receiver & any\\
+Two users never get the memory in the same clock & A normal reset & any\\
+A pin has one owner, and an open-drain pin is never driven high & A normal reset & any\\
+A timed output happens at its exact clock, or is reported as late & Timed commands. The settings stay the same. Not the bit-sync mode of U0 & any, with parts bounded at 28 and 29 clocks\\
+A changed input changes the output within 7 clocks & That rule is loaded alone: 11 slots are empty, the other lane is off, and the output is free & any\\
+A lane's channels are not affected by the other lane & The two are not connected and do not wait for the same blocking sender & any\\
+The host cannot change a running program & From the point where a complete write has arrived & any\\ \bottomrule
 \end{tabular}
 \end{table}
 
 We also proved properties of whole programs, with the compiled program loaded: the UART receiver does not lose a byte at 115,200 bits per second, the SPI target has each bit ready when it is sampled, and the I$^2$C memory answers in time. Each of these comes with conditions about the other side, for example that the host fetches
-each byte before the next one is complete. The reports in \repo{docs/reports} list them all.
+each byte before the next one is complete. The UART proof ends where the chip offers the byte to the host, and does not include the SPI link. The I$^2$C proof is bounded, for three fixed clock speeds. The reports in \repo{docs/reports} list all conditions.
 
-A proof can fool you too. If the conditions are impossible, everything is ``true.'' So each proof comes with two controls. The solver must find an example in which something really happens, and it must catch a mistake that we put in on purpose.
+A proof can fool you too. If the conditions are impossible, everything is ``true.'' So most proofs come with two controls: the solver must find an example in which something really happens, and it must catch a mistake that we put in on purpose. The proofs about memory turns, pin owners and open-drain pins have only the first, those about host writes and timed outputs only the second.
 
 This is not a proof of the whole chip. It is a set of proofs of the parts where a rare mistake would be hardest to find by testing.
 
@@ -165,7 +196,7 @@ This is not a proof of the whole chip. It is a set of proofs of the parts where 
 
 \subsection*{Is every line used?}
 
-First we asked which parts of the design the tests ever touch. Of 994 lines of Verilog that can run, 991 did. We looked at the other three one by one and explained why they do not.
+First we asked which parts of the design the tests ever touch. On version 1.0, of 994 lines of Verilog that can run, 991 did. We looked at the other three one by one and explained why they do not.
 
 \subsection*{Would anybody notice?}
 
@@ -184,14 +215,16 @@ Total & 112 & 112\\ \bottomrule
 
 It was not 112 at the first try. One mistake slipped through because a test tried only a single wrong setting, so we made that test try them all. A few others needed a longer or more focused run than the first one gave them.
 
+We chose these 112 by hand, and only in three parts of the design. The host interface, the ALU, the memory and the slot store were not included. So the number says that the tests of these parts are good, not that any mistake anywhere would be caught.
+
 \section{Gates and Timing}\label{sec:gates}
 
 The tools turn the Verilog into about 44,000 cells and more than two meters of wire. Is that still the same design?
 
 \begin{overview}
-\item \textbf{The gates are tested.}\quad The UART, SPI and I$^2$C tests run again on the final list of gates, through the pins, in Tiny Tapeout's own flow. The two programs added after the freeze pass on it as well. On an earlier version we ran 50 cases on the gates.
+\item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the programs added after the freeze. We compared the checksums of the files to be sure that it is the submitted one. These simulations have no delays.
 \item \textbf{The timing is calculated.}\quad A tool adds up the delays along the paths of the finished layout, for a slow and hot chip, a normal one, and a fast and cold one. At 50 MHz it finds no violation in any of the three.
-\item \textbf{The layout is checked.}\quad It follows the factory's rules, and the wires match the circuit. Tiny Tapeout's precheck passes.
+\item \textbf{The layout is checked.}\quad It follows the factory's rules, and the wires match the circuit. Tiny Tapeout's precheck passes. \chap{3} names three checks whose settings differ from the default.
 \end{overview}
 
 One check is missing. We wanted to simulate the final gates together with their calculated delays. Neither of the two simulators we tried could read the whole file of delays, mainly because of the way it describes the memory. So that has not been done.
@@ -218,7 +251,7 @@ The full list, with the exceptions, is in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \section{Mistakes We Found}
 
-Our bug list, \repo{docs/BUGS.md}, has 156 numbered entries and more notes after them. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
+Our bug list, \repo{docs/BUGS.md}, has 173 numbered entries. It includes mistakes in the tests and tools, not only in the chip. Here are five that show why one kind of check is not enough.
 
 \begin{table}[H]\centering
 \caption{Five mistakes, and what found them}\label{tab:bugs}
@@ -262,7 +295,7 @@ Real signals are never perfect. In the model we made them worse step by step unt
 \caption{Limits found in the software model at 50 MHz, one kind of trouble at a time}\label{tab:tol}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}\toprule
 \textbf{Trouble} & \textbf{Still works}\\ \midrule
-UART receiving, the sender's clock is wrong & from 4\% too slow to 5\% too fast\\
+UART receiving, the sender's clock is wrong & from 5\% too slow to 4\% too fast\\
 UART receiving, edges early and late by turns & up to 12 clocks (240 ns)\\
 SPI target, clock edges early and late by turns & up to 11 clocks, the most we tried\\
 I$^2$C target, wires that rise slowly & up to 50 clocks (1 $\mu$s), the most we tried\\ \bottomrule
@@ -279,9 +312,9 @@ A result belongs to the version that it was measured on. Between version 1.0 and
 \caption{Results by version}\label{tab:which}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{9.4cm}@{}}\toprule
 \textbf{Version} & \textbf{Results}\\ \midrule
-1.1, the submitted chip & Block and chip tests in two simulators, the proofs, the Tiny Tapeout flow with its gate tests, the FPGA results, the two programs added later\\
-1.0 design & 100 million clocks against the model, line coverage, 112 mistakes put in\\
-Earlier layouts & 50 cases on the gates\\
+1.1, the submitted chip & Block and chip tests in two simulators, random programs against the model, the proofs, the Tiny Tapeout flow, all tests on the netlist, the FPGA results, the programs added later\\
+1.0 design & Line coverage, 112 mistakes put in\\
+Earlier design, December 4 & 100 million clocks of one small program against the model\\
 Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \end{tabular}
 \end{table}
@@ -292,7 +325,28 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \item How the finished chip behaves. It has not been made.
 \item Whether it works with real devices, with real cables and voltages.
 \item How the final gates behave in a simulation with their exact delays.
-\item Whether every program works in every case. The three main protocols were tested most. Many of the 107 programs have one or two tests, and a few have run only in the model.
+\item Why two random programs with HDLC settings differ from the model.
+\item Whether every program works in every case. The three main protocols were tested most. Many of the 110 programs have one or two tests, and a few have run only in the model.
+\end{overview}
+
+\section{How We Used AI}\label{sec:ai}
+
+We used AI coding assistants, Claude and Codex, through the whole project: for Verilog, firmware, tests, proofs, the tools and these documents. Team members decided on the changes to the specification, the hardware and the layout settings. \repo{docs/DECISIONS.md} records them.
+
+An assistant makes mistakes that look right. The habits of this chapter are our answer to that.
+
+\begin{overview}
+\item \textbf{Separate work on the model and the Verilog.}\quad The rule was that work on one does not read the other, and both start from the written specification. This is weaker than two teams would be. The same kind of assistant worked on both sides and can misread a sentence in the same way twice.
+\item \textbf{Judges from outside.}\quad That is why we also compare with sigrok's decoders, recordings of real devices, and an I$^2$C controller that we did not write.
+\item \textbf{Tests that must fail.}\quad An assistant is quick to write a test that passes. So we also plant mistakes and check that a test catches them.
+\end{overview}
+
+It did not always work. Here is what got through the first time.
+
+\begin{overview}
+\item The comparison over 100 million clocks looked like our strongest result. An AI review of our own documents, three weeks later, noticed that its program had only two instructions. The random programs of Section~\ref{sec:lock} came out of that review, and found faults in the chip in their first runs.
+\item We counted 314 tests for a long time. 28 of them did nothing.
+\item One proof about the two lanes compared a lane with a copy of itself. It passed even with a broken ALU. Table~\ref{tab:formal} now names a better one.
 \end{overview}
 
 \section{The Tools}
@@ -317,13 +371,16 @@ Vivado & building for the FPGA\\ \bottomrule
 
 \begin{Verbatim}[fontsize=\small]
 make -C test                                   # UART, SPI, I2C
+PYTHONPATH=tools python -m capture_replay --fetch   # recordings for the next line
 python -m pytest -q -n auto -m 'not slow'      # model and programs
 make -C test_internal                          # all parts
-make -C test_internal l2                       # model against Verilog
+make -C test_internal l2                       # model against Verilog, short run
+make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
+  RANDOM_SEED=6001 RANDOM_EPISODES=40          # random programs
 python scripts/formal_pin_reaction.py          # the 7-clock proof
 \end{Verbatim}
 
 \noindent \code{scripts/check\_all.sh} runs the full set of simulations. It took about an hour on our machine.
 
-The \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/docs/reviewer-kit/README.md}{reviewer kit} shows how to run the two later programs on the gates of the submitted chip.
+The \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/docs/reviewer-kit/README.md}{reviewer kit} shows how to run the PDM and BiSS-C programs on the gates of the submitted chip.
 \end{document}

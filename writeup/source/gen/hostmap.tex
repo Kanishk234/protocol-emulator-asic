@@ -8,8 +8,8 @@
 0x00FE & \code{version} & R & Version of the instruction set \\
 0x00FF & \code{id} & R & Identifies the chip. Always 0x7157 \\
 0x1000--0x13FF & \code{slots} & W & The reflex slots and constants. In the address, [9:8] is the lane, [7:4] the slot (12 for the constants) and [1:0] the word \\
-0x2000--0x2008 & \code{ports} & RW & The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept \\
-0x2040--0x2048 & \code{dropped} & R, W & How many tokens each tap has lost. Write to clear \\
+0x2000--0x2008 & \code{ports} & RW & The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept. In order: L0.I0, L0.I1, L1.I0, L1.I1, U0.tx to U3.tx, HOST\_OUT \\
+0x2040--0x2048 & \code{dropped} & R, W & How many tokens each tap has lost, in the same order. Write to clear \\
 0x3000--0x307F & \code{pin\_cfg} & W & The settings of the pin units. Unit u starts at + 32u \\
 0x30C0--0x30CF & \code{owners} & RW & Which unit drives each output pad, uo0 first. 7 means none \\
 0x5000--0x503F & \code{lanes} & R, partly W & What is inside each lane. Lane k starts at + 32k. The first five words, r0--r3 and STATE, can be written while it is stopped \\

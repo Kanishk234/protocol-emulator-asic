@@ -6,7 +6,10 @@
 \chapter{Architecture}
 
 This chapter explains how TRIPWIRE is organized and, above all, why. It starts from the problem, shows the parts of the chip and how they work together, and then
-puts the design to the test: three common protocols, two protocols at the same time, and one that nobody had planned for.
+puts the design to the test: three common protocols, two protocols at the same time, and some that were added after the hardware was frozen.
+
+Rules that fire when their conditions are met, instead of a program counter, are not our invention. They are known as \emph{triggered instructions} and were proposed for large grids of processors (Parashar and others, ISCA 2013). What we added is the combination, for this purpose: triggered rules for reacting, ordinary
+routines underneath them for everything else, pin units with general settings instead of protocol blocks, and channels that bring one message to several readers without an instruction.
 
 It stays on the level of ideas. The exact instructions are in \chap{2}, and the circuits are in \chap{3}.
 \newhere
@@ -46,27 +49,12 @@ Bookkeeping & routines & ordinary step-by-step programs in memory\\ \bottomrule
 Figure~\ref{fig:parts} shows how the parts are connected.
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[x=0.9cm,y=1cm]
-\node[blk,minimum width=2.2cm,minimum height=4.6cm] (pu) at (0,0) {Pin units\\[1mm]\scriptsize U0 to U3\\[2mm]\scriptsize keep time};
-\node[blk,fill=black!7,minimum width=1.9cm,minimum height=4.6cm] (fab) at (3.6,0) {Channels\\[2mm]\scriptsize carry\\\scriptsize tokens};
-\node[blk,minimum width=3cm,minimum height=1.9cm] (l0) at (7.6,1.35) {Lane L0\\[1mm]\scriptsize 12 reflexes: react\\\scriptsize routines: keep the books};
-\node[blk,minimum width=3cm,minimum height=1.9cm] (l1) at (7.6,-1.35) {Lane L1\\[1mm]\scriptsize the same again};
-\node[blk,minimum width=1.7cm,minimum height=4.6cm] (mem) at (11.1,0) {SRAM\\[2mm]\scriptsize routines\\\scriptsize and data};
-\node[blk,minimum width=3.2cm,minimum height=10mm] (host) at (3.6,-3.9) {Host interface};
-\foreach \y in {1.5,0.5,-0.5,-1.5} \draw[bi] (-2.4,\y) -- (pu.west |- 0,\y);
-\node[t] at (-1.75,2.0) {wires};
-\draw[bi] (pu) -- (fab);
-\draw[bi] (l0.west -| fab.east) -- (l0.west); \draw[bi] (l1.west -| fab.east) -- (l1.west);
-\draw[bi] (l0.east) -- (l0.east -| mem.west); \draw[bi] (l1.east) -- (l1.east -| mem.west);
-\draw[bi] (host.north) -- (fab.south);
-\draw[bi] (host.east) -| (mem.south);
-\draw[bi] (-2.4,-3.9) -- node[t,above]{to a computer} (host.west);
-\end{tikzpicture}
+\input{parts}
 \caption{The parts of TRIPWIRE. Everything that passes through the channels is a token}\label{fig:parts}
 \end{figure}
 
 \begin{overview}
-\item \textbf{Four pin units} sit next to the wires. They know about bits and timing, and nothing about protocols.
+\item \textbf{Four pin units} sit next to the wires. They know about bits and timing. Their settings are general, though some of them, such as the end-of-packet signal of USB, exist for one family of protocols.
 \item \textbf{Two lanes} are small processors. They know about the protocol, and never touch a wire.
 \item \textbf{Channels} carry messages, called \emph{tokens}, between all the parts.
 \item \textbf{One memory} of 512 words holds the routines and their data.
@@ -76,7 +64,7 @@ Figure~\ref{fig:parts} shows how the parts are connected.
 The most important line in the picture is the one between pin units and lanes. A pin unit says ``a byte has arrived'' or ``this wire just fell.'' A lane says ``send these ten bits.'' Neither has to do the other's work. So a lane can be busy for
 a while without making a wire late, and a pin unit never needs to understand what it is sending.
 
-There is no UART block, SPI block or I$^2$C block anywhere on the chip. All three are programs.
+There is no UART, SPI, I$^2$C, CAN or USB block on the chip. They are all programs.
 
 \section{Pin Units: Keeping Time}
 
@@ -85,8 +73,8 @@ A pin unit is set up by the host before the program starts, and then takes order
 \subsection*{No drift}
 
 When does the next bit begin? The unit does not measure from the moment the order arrives, because orders can come a little early or late. It measures from its own last action. The bit time can also have a
-fraction: 434.03 clocks, not 434. Each edge falls on a whole clock, but the fraction is carried along, so over a long message the edges stay where they should be. If an order comes
-too late to be on time, the unit says so by setting a flag. It does not hide it.
+fraction: 434.03 clocks, not 434. Each edge falls on a whole clock, but the fraction is carried along, so over a long message the edges stay where they should be. If a timed
+command comes too late, the unit sets a flag. Data that comes too late simply goes out late, without a flag.
 
 \subsection*{Building blocks, not protocols}
 
@@ -105,7 +93,7 @@ Drive a wire only low, or let go of it & I$^2$C, 1-Wire, PS/2\\ \midrule
 \multicolumn{2}{@{}l}{\textit{Only in U0, which is larger than the others}}\\
 Send each bit as a short or long pulse & WS2812 lamps, DShot motor controllers, 1-Wire\\
 Make a carrier & infrared remotes\\
-Follow the sender's timing, handle stuffed bits and checksums & CAN, HDLC\\ \bottomrule
+Follow the sender's timing, handle stuffed bits, line codes and checksums & CAN, HDLC, low-speed USB, 10BASE-T receiving\\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -146,7 +134,7 @@ Section 3.9 of \chap{3} shows all seven.
 \item \textbf{Natural.}\quad ``When a byte arrives and we are waiting for an address, compare it'' is how a protocol's own documents are written.
 \end{overview}
 
-The 7 clocks hold when nothing else is competing: the rule is the most urgent one ready, and the output is free. It is a property of the hardware path, not a promise about every program.
+The 7 clocks hold when nothing else is competing: the rule is the most urgent one ready, and the output is free. The proof has the rule loaded alone, with the other 11 slots empty. It is a property of the hardware path, not a promise about every program.
 
 \section{Routines: Keeping the Books}
 
@@ -245,28 +233,50 @@ Since there are two lanes, two protocols can run at the same time. Figure~\ref{f
 Neither program knows about the other. The I$^2$C half is the same file that runs by itself. \chap{0} shows the four wires during such a run, and you can
 \href{https://tripwire-ide.netlify.app/?demo=together}{try it in a browser}: slow down the I$^2$C clock, and the UART carries on as before.
 
-\section{A Protocol Nobody Planned For}\label{sec:pdm}
+\section{Protocols Added to the Frozen Chip}\label{sec:pdm}
 
-The real test of a programmable chip is a protocol that did not shape its design. After the hardware of version 1.1 was frozen, we picked two that had been on our wish list and had no program yet: a digital microphone (PDM) and an industrial position
-sensor (BiSS-C).
+The real test of a programmable chip is a protocol that comes after the hardware is finished. We wrote four more kinds of program for the frozen version 1.1. No hardware was changed, and all of them pass on the routed netlist, with simulated devices at the other end.
 
-Figure~\ref{fig:pdm} is the whole program for the microphone. The microphone has a clock input and a data output. Each clock pulse gives one bit of sound.
+\subsection*{Low-speed USB}
+
+USB asks for everything at once. The receiver must recover the clock from the data, undo a line code called NRZI, remove stuffed bits, check two kinds of CRC, and answer within 7.5 bit times. At 1.5 Mbit/s that is 250 clocks.
+
+The program \repo{programs/usb_ls.trw} uses one lane, 6 of its 12 rules and one pin unit. U0 does the clock, NRZI, the stuffing and CRC-16. A routine checks CRC-5 and prepares the answer. The slowest answer we measured starts after 6.4 bit times. A simulated host reads the descriptors, gives the device an address and
+selects its configuration, in the order a PC does. The device ignores packets with a bad CRC.
+
+It leaves the other lane and three pin units free. In \repo{programs/usb_ls_uart.trw}, lane L1 echoes a UART at 460,800 baud while the host talks to the USB half.
+
+We had USB in mind when we chose the settings of U0, so this shows range, not surprise. The device has only its control endpoint, and does not handle STALL, bus reset or suspend. No real computer has talked to it.
+
+\subsection*{10 Mbit Ethernet}
+
+This one we had not planned. We had even written that it was out of reach, because its signal can change every 2.5 clocks. But the period of a pin unit may have a fraction, and the bit-sync engine corrects itself at every edge. So U0 can follow the signal at 20 million half-bits per second, and pack 16 of them into a
+token. The receiver, \repo{programs/eth10_rx.trw}, has 5 rules and a routine of 3 instructions.
+
+It is a demonstration, not a network interface. A frame may have about 400 bytes, because it is stored in the SRAM. The host turns half-bits into bytes and checks the CRC. On the Verilog, frames arrive correctly with up to 5 ns of jitter on each edge and fail at 8 ns, while the data sheet of a real receiver, the CS8900A,
+allows 13.5 ns. The sender, \repo{programs/eth10_tx.trw}, wants the chip to run at 40 MHz, so that a half-bit is exactly 2 clocks.
+
+\subsection*{PDM and BiSS-C}
+
+The smallest example fits on half a page. PDM is the output of digital microphones: each pulse of a clock gives one bit of sound.
+Figure~\ref{fig:pdm} is the whole program.
 
 \begin{figure}[ht]
 \input{gen/pdm.lst}
-\caption{The microphone program (\repo{programs/pdm_mic_capture.trw})}\label{fig:pdm}
+\caption{The PDM program (\repo{programs/pdm_mic_capture.trw})}\label{fig:pdm}
 \end{figure}
 
 \begin{overview}
 \item \textbf{Pin units, lines 8 and 9.}\quad U0 makes a clock. U1 samples the data on each rising edge of that clock and collects 16 bits at a time. Both abilities were already there for SPI.
 \item \textbf{Reflexes, lines 19 to 24.}\quad When the host asks, the first rule orders 64 clock pulses. The next four put the words that come back into the four registers. The last starts the routine.
-\item \textbf{Routine, lines 26 to 31.}\quad It hands the four words to the host. The microphone is finished by then, so the host can take its time.
+\item \textbf{Routine, lines 26 to 31.}\quad It hands the four words to the host. The capture is finished by then, so the host can take its time.
 \end{overview}
 
-The position sensor needs a little more: its answer carries a checksum, which a routine computes. Both programs were tested on the frozen Verilog and on the final list of gates of the submitted chip, with simulated devices at the other end. No hardware was changed.
-The details are in \repo{docs/reports/FROZEN_RTL_CHALLENGE.md}.
+It captures 64 bits for each request and then stops the clock. A real microphone needs some milliseconds of clock before its data is good, and a stream that never stops, so this is a test of the pins and not yet a microphone interface.
 
-This was our own test, not an independent one: we picked the two protocols ourselves. The repository holds 107 programs altogether, all written for this one chip. \chap{5} says how far they were tested.
+BiSS-C is used by industrial position sensors. \repo{programs/biss_c_encoder_read.trw} reads one position in a fixed frame of 18 bits and checks its CRC in a routine. The details of both are in \repo{docs/reports/FROZEN_RTL_CHALLENGE.md}, and those of USB and Ethernet in \repo{docs/reports/LINK_DEMOS.md}.
+
+We picked these protocols ourselves, so this is our own test and not an independent one. The repository holds 110 programs altogether. \chap{5} says how far they were tested.
 
 \section{Choosing the Sizes}
 
@@ -292,18 +302,17 @@ than one.
 \section{What It Cannot Do}
 
 \begin{overview}
-\item \textbf{Very fast protocols.}\quad 10 Mbit Ethernet would need a change on the wire every 2.5 clocks. That is out of reach at 50 MHz.
-\item \textbf{USB.}\quad A study program answers a simulated low-speed host in our software model. We have not tested it on the Verilog, and we do not claim USB support.
+\item \textbf{More than four timed wires.}\quad There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
+\item \textbf{Very fast protocols.}\quad At 50 MHz, I3C at 12.5 MHz leaves 4 clocks per bit, less than one reaction. Full-speed USB leaves about 4 clocks per bit as well. CAN FD needs longer checksums than U0 can compute.
+\item \textbf{USB and Ethernet as products.}\quad The demos in Section~\ref{sec:pdm} are not complete devices, and we do not claim support for either.
 \item \textbf{Many protocols at once.}\quad Two is the limit, and a program such as CAN needs both lanes for itself.
-\item \textbf{Long recordings.}\quad There are 512 words of memory. The host can fetch about 89,000 tokens per second, so a UART that receives nonstop above about 460,000 bits per second needs a program that stores bytes first.
+\item \textbf{Long recordings.}\quad There are 512 words of memory. The host can fetch about 89,000 tokens per second, so a UART that receives nonstop above about 890,000 bits per second needs a program that stores bytes first.
 \item \textbf{Electrical work.}\quad The pins are digital. A real CAN bus needs a transceiver chip, and I$^2$C needs its usual pull-up resistors.
 \item \textbf{Remembering.}\quad The program is lost when the power goes off, and the host has to load it again.
 \end{overview}
 
 \section{Where the Ideas Come From}
 
-Rules that fire when their conditions are met, instead of a program counter, are known as \emph{triggered instructions}. They were proposed for large grids of processors by Parashar and others (ISCA, 2013). Timers next to the pins exist in other chips too, such as the XMOS processors and
-the FlexPRET research processor.
-
-What we added is the combination, for this purpose: triggered rules for reacting, ordinary routines beside them for everything else, pin units with general abilities instead of protocol blocks, and channels that let one message reach several places at no cost.
+Triggered instructions come from A.~Parashar and others, ``Triggered Instructions: A Control Paradigm for Spatially-Programmed Architectures'' (ISCA 2013). Timed pins exist in other chips: XMOS processors have ports with timers, and the FlexPRET research processor has instructions that wait for an exact time. Programmable I/O engines such as
+the RP2040's PIO and TI's PRU are compared with TRIPWIRE in \chap{0}.
 \end{document}

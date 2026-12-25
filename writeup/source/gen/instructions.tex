@@ -1076,7 +1076,7 @@ Routine: & \texttt{ldih rd, imm6} \\
 \end{tikzpicture}
 \ihead{Operation}
 \begin{operation}
-rd = {imm6, rd[9:0]};
+rd = \{imm6, rd[9:0]\};
 \end{operation}
 \ihead{Description}
 The top six bits of \code{rd} are replaced. The low ten bits, usually set by the LDI before it, are kept.
@@ -1870,7 +1870,7 @@ Routine: & \texttt{out Ox, ra, TAG} \\
 \ihead{Operation}
 \begin{operation}
 wait until Ox is free;
-Ox = {tag, ra};
+Ox = \{tag, ra\};
 \end{operation}
 \ihead{Description}
 The contents of a register are sent as a token on output O0 or O1. If TAG is left out, it is DATA.

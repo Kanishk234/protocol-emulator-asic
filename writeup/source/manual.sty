@@ -4,7 +4,10 @@
 \usepackage{microtype,booktabs,longtable,array,enumitem,fancyhdr,fancyvrb,caption,float}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
-\usepackage[hidelinks]{hyperref}
+\usepackage{upquote}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\newcommand{\weburl}[1]{\href{#1}{\nolinkurl{#1}}}
 \makeatletter\newcommand{\rows}[1]{\@@input gen/#1.tex }\makeatother % table rows, usable before \bottomrule
 \newcommand{\code}[1]{\texttt{#1}}
 % links between the documents, and to files in the repository
@@ -12,8 +15,7 @@
 \newcommand{\chap}[1]{\href{\chapfile{#1}}{Chapter~#1}}
 \newcommand{\repo}[1]{\href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/#1}{\nolinkurl{#1}}}
 \urlstyle{tt}
-\newcommand{\newhere}{\par\medskip\noindent{\itshape New to the chip? \chap{0} explains the idea in a few pages, and ends with a list of the words used in all of these
-documents.\par}}
+\newcommand{\newhere}{\par\medskip\noindent{\itshape New to the chip? Start with \chap{0}.\par}}
 \captionsetup{font=small,skip=6pt}
 \setlength{\headheight}{14pt}
 \setlength{\LTcapwidth}{\textwidth}
@@ -30,7 +32,11 @@ documents.\par}}
 \newlist{overview}{itemize}{1}
 \setlist[overview]{label=\textbullet,leftmargin=1.6em,itemsep=4pt}
 % ---- instruction pages
-\newcommand{\instr}[2]{\clearpage\phantomsection\label{ins:#1}%
+\makeatletter % start a new page unless this much room is left
+\newcommand{\needroom}[1]{\par\penalty-100\begingroup\dimen@#1\relax\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii \ifdim\dimen@ii>\z@ \vfil\fi\break\fi\endgroup}
+\makeatother
+\newcommand{\instr}[2]{\needroom{.36\textheight}\vspace{9mm}\phantomsection\label{ins:#1}%
   \noindent{\LARGE\bfseries #1}\hfill{\large\bfseries #2}\par\vspace{1mm}}
 \newcommand{\inshort}[1]{\par\vspace{1mm}\noindent{\itshape #1}\par}
 \newcommand{\ihead}[1]{\par\vspace{4.5mm}\noindent{\bfseries #1}\par\nopagebreak\vspace{2mm}\noindent\ignorespaces}

@@ -88,8 +88,8 @@ How does the chip do with protocols that we had never tried? We let chance pick 
 \caption{Sixteen protocols picked at random}\label{tab:chance}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}\toprule
 \textbf{Result} & \textbf{Protocols}\\ \midrule
-Works, 12 & USB Power Delivery, I3C, eSPI, SWO trace, cJTAG, DYNAMIXEL~2.0, PROFIBUS~DP, SBUS, Wiegand, T5577 tag writer, DSI lighting, PT2262 remote\\
-Works in part, 2 & Parallel bus, with 4 data lines of 8. DCF77 clock, tested only with time running 500 times faster\\
+Works, 13 & USB Power Delivery, I3C, eSPI, SWO trace, cJTAG, DYNAMIXEL~2.0, PROFIBUS~DP, SBUS, Wiegand, T5577 tag writer, DSI lighting, PT2262 remote, DCF77 clock\\
+Works in part, 1 & Parallel bus, with 4 data lines of 8\\
 Does not fit, 2 & GPIB and the parallel camera bus. They need eight data lines at once, and the chip has four pin units\\ \bottomrule
 \end{tabular}
 \end{table}

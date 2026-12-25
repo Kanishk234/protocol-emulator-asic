@@ -10,4 +10,4 @@ Record the browser at 1920×1080 with large text. Say only what the screen shows
 | 0:50 | Set the I²C period to 250, press Run | "I slow I²C down. UART does not notice." |
 | 1:05 | `programs/usb_ls.trw`, the six slots | "This is a low-speed USB device in six rules. The host is simulated." |
 | 1:25 | `docs/reports/RANDOM_DRAW.md`, results | "We let public randomness choose the next protocols. Here is what worked and what did not." |
-| 1:45 | "Not done" row of the README | "There is no silicon yet, and no real device has been connected. Everything else is in the repository." |
+| 1:45 | "Not done" row of the README | "There is no silicon yet. On an FPGA, the design has talked to one real chip, an audio chip. Everything else is in the repository." |

@@ -45,15 +45,16 @@ Results are in [RESULTS.md](RESULTS.md).
 - [x] Task 7: [recordings and guide](recordings/README.md) for the real chip
 - [x] Task 9: UART and I²C at once, one recording and 10 of 10 live rounds
 - [x] Task 8: results page
+- [x] Task 10: the board's audio chip over I²C, a device that we did not write. Passed on 2026-12-25
 
-### When the board is back, about January 11
+### The new adapter, from December 25
 
-The chip RTL is the same. The adapter around it is new, so it needs a new bitstream.
+The chip RTL is the same. The adapter around it is new, so it needed a new bitstream.
 
-- [ ] Task 10: 10 rounds of self-checks and partners on the new bitstream. This includes UART, SPI and
-  I²C at the same time
-- [ ] Task 11: a PC finds a monitor called TRIPWIRE on the HDMI input
-- [ ] Task 12: a PC finds a USB keyboard and gets typed text
+- [x] Task 11: 12 of 12 rounds of self-checks and partners on the new bitstream. This includes UART, SPI and
+  I²C at the same time. Passed on 2026-12-25
+- [ ] Task 12: a PC finds a monitor called TRIPWIRE on the HDMI input
+- [ ] Task 13: a PC finds a USB keyboard and gets typed text
 
 If the chip RTL changes again, repeat only task 3: a new bitstream, new
 recordings, the 720-byte bug test, 10 rounds of self-checks and partners,

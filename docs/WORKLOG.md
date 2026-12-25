@@ -3239,3 +3239,22 @@ No RTL, layout or official workflow changes.
   case pass again. The board test passes in simulation with register models of the AMD blocks, not yet on the board.
 
 Next: rebuild the bitstream, run the partners on the board, then try both plugs on a real PC when the board is at hand, about January 11.
+
+## 2026-12-25: a real device, the audio chip on the PYNQ-Z2
+
+No RTL, layout or official workflow changes.
+
+- **It works.** The shipped `i2c_controller` set up the board's ADAU1761 audio chip and read it back at 100 and 385 kHz.
+  88,000 random bytes came back right, and only the right address answered. `fpga/pynq-z2/RESULTS.md` has the limits.
+- **The first run failed.** The test was wrong about the audio chip in two ways: its lock bit freezes when the PLL is off,
+  and it mixes the last volume it read into its clock registers while the core clock is off. Linux's own driver sees the
+  same. We corrected the test and the model of the audio chip, and the model now behaves like the real one.
+- **Control tests.** Without its clock the audio chip shows no new lock. The simulation must catch five planted faults.
+
+- **One bitstream.** It has the audio chip, the HDMI and USB plugs and the three-protocol test. The audio chip is selected
+  by partner 0 with the "inside" bit, because the plugs use 6 and 7.
+- **Three at once on the board.** 141 of 141 runs passed, after two fixes in our test setup: the host link is faster
+  (BUGS #178), and the test now sets I2C to 100 kHz. An earlier test had left it at 400 kHz, which our host cannot follow.
+- **Sound.** `i2s` can play through the audio chip. The samples leave in time, but nobody has listened yet.
+
+Next: listen with headphones, then try both plugs on a real PC.

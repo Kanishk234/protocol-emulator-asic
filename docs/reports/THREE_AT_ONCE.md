@@ -26,8 +26,20 @@ workflow, where sigrok also decodes the SPI and I²C pins.
 ## On the FPGA
 
 `partners.three_at_once` runs the same program on the PYNQ-Z2 against the AMD UART, SPI and I²C blocks in the FPGA. They
-use a clock of their own. The test checks every byte, and it fails if the three never overlapped. So far it has passed only
-in simulation, with register models in place of the AMD blocks. The board run is planned for January.
+use a clock of their own. The test checks every byte, and it fails if the three never overlapped.
+
+On December 25, 2026 it passed on the board, 141 times out of 141. In each of the 2,256 rounds, UART, SPI and I²C were
+active at the same time, and every byte was right in both directions.
+
+It did not work at first:
+
+- Python started the three one after the other, so they did not overlap. Now it prepares the SPI bytes first.
+- Then about 1 round in 70 lost an SPI byte. Our FPGA host read the chip with SCK at clk/10, which was too slow when
+  bytes from all three arrived together. The chip reported the loss in its flags. At clk/8, the chip's limit, it is gone.
+
+So a host must keep up. If it leaves a byte waiting for about 40 µs here, the next one can be lost. Our FPGA host cannot
+keep up with I²C at 400 kHz: then only 17 of 79 runs passed. The board result above is for I²C at 100 kHz, UART at 115,200
+baud and SPI at 186 kHz.
 
 ## Limits
 
@@ -36,7 +48,7 @@ in simulation, with register models in place of the AMD blocks. The board run is
   bytes faster, and SPI replies came late.
 - An I²C read returns the last value that the host set, like a simple sensor.
 - The chip is the target for SPI and I²C, not the controller.
-- We did not look for the highest speeds, and there was no real device.
+- We did not look for the highest speeds. The devices were blocks in the same FPGA, not separate chips.
 
 ## Run it
 

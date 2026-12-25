@@ -39,12 +39,12 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Protocols** | UART, SPI and I²C from both ends. CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more, most of them in one direction or with a few frames. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
 | **Picked by chance** | After the hardware was frozen we published lists of protocols that we had no program for, and public randomness chose 16. In simulation 12 work, 2 work in part, and 2 do not fit because they need eight data lines at once. [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
-| **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation. [What was tested](docs/reports/THREE_AT_ONCE.md) |
+| **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone. In simulation an urgent rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes |
 | **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
 | **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
-| **Not done** | No silicon yet. No real device on the other end yet. No gate-level simulation with full delays |
+| **Not done** | No silicon yet. Only one real device so far, [an audio chip on the FPGA board](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip). No gate-level simulation with full delays |
 
 [Write-up](writeup/README.md) ·
 [How it differs from PIO and PRU](writeup/0-overview.pdf) ·

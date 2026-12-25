@@ -91,6 +91,28 @@ have no header.
 `tripwire_demo.ipynb` switches protocols live, runs UART and I²C at the same
 time, plots the signals and plays every recording.
 
+## A real device: the board's audio chip
+
+The board has an ADAU1761 audio chip whose I²C wires reach the FPGA. `tripwire_audio.ipynb` lets TRIPWIRE set it up
+and read it back with the shipped `i2c_controller` program. It needs no wires.
+
+| Signal | FPGA | Direction |
+| --- | --- | --- |
+| SDA, from `uio0` | T9 | Both ways. The FPGA only pulls it low |
+| SCL, from `uio1` | U9 | Both ways. The FPGA only pulls it low |
+| Clock for the audio chip, 12.5 MHz | U5 | Out |
+| Address pins, both high, which gives address `0x3B` | M17, M18 | Out |
+| I²S bit clock, data and left/right clock, from `uo0`, `uo1` and `uo2` | R18, G18, T17 | Out, only while sound plays |
+| I²S data from the audio chip, to `ui0` | F17 | In |
+
+The pins are those of the [PYNQ base design](https://github.com/Xilinx/PYNQ/blob/v2.7.0/boards/Pynq-Z2/base/vivado/constraints/base.xdc).
+The audio chip could drive the two I²S clocks itself. So the FPGA leaves them alone until the audio chip has confirmed
+over I²C that it only listens. The first test switches no audio output on. With a logic analyzer, the I²C wires can be seen on
+Pmod A, pins 9 and 10.
+
+The last part of the notebook plays sound with the shipped `i2s` program. It needs wired headphones in the HP+MIC jack.
+So far we have only checked that the samples leave in time. Nobody has listened yet.
+
 ## Partners through real pins
 
 Power the board off and wire one partner at a time. Both ends are on

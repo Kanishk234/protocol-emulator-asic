@@ -1,7 +1,8 @@
 # FPGA results
 
 The v1.1 TRIPWIRE RTL, main at `cfcc3a00`, running on a PYNQ-Z2 at 50 MHz on
-2026-12-23. All tests ran inside the FPGA, with no wires and no outside devices.
+2026-12-23. All tests in the first table ran inside the FPGA, with no wires and no outside devices. On 2026-12-25 it
+also [talked to a real chip](#a-real-device-the-audio-chip).
 
 The bitstream was built before this work was committed: the test hardware now in
 `57b5bede` (only a comment has changed since) and the v1.1 `src/trw_host.v` fix. Every file in its `src/` and `programs/` is identical
@@ -27,6 +28,42 @@ Timing is met with 1.585 ns setup and 0.042 ns hold slack.
 Changing between UART and I²C takes about 90 ms, including the firmware load,
 without reprogramming the FPGA. Speed limits are in [TEST_PLAN.md](TEST_PLAN.md).
 
+## A real device: the audio chip
+
+On 2026-12-25 TRIPWIRE set up the board's ADAU1761 audio chip over I²C and read it back. It ran the shipped
+`i2c_controller` program, and nothing in `src/` or `programs/` was changed for it. The expected start values come from
+the Linux driver.
+
+| Test | Result |
+| --- | --- |
+| All 112 usual I²C addresses | Only `0x3b` answers, as it should |
+| Four registers with known start values | Correct at 100 and 385 kHz |
+| Random bytes written to volume registers and read back | 4,000 at 100 kHz and 84,000 at 385 kHz, 0 wrong |
+| The audio chip's clock circuit (PLL) | Goes from unlocked to locked within 3.1 ms |
+| Control: its input clock stopped | No new lock. It locks again when the clock returns |
+
+**The first run failed.** Our test expected the lock bit to clear when the PLL is switched off. The real chip freezes
+that bit instead. It also mixes the last volume byte it read into its clock registers while its core clock is off.
+Linux's own I²C driver, on the same board, read the same in both cases. So we corrected the test and our model of the
+audio chip. The design and the firmware stayed as they were.
+
+The bitstream was built from `28da6caa` plus the audio wiring, which was not committed yet. SHA-256:
+`02301d2d7f2f3a0d1077ebe4a1bf1f54f65333aa896920c8b39e047e6dcb9dfc`. Timing is met with 1.003 ns setup and 0.022 ns
+hold slack.
+
+This is one device on short board wires at 3.3 V. The FPGA drove the pins, not our chip, and no sound was played. We
+have not measured the wires with a scope or a logic analyzer.
+
+## Three protocols at once
+
+On 2026-12-25 `uart_spi_i2c` ran a UART, an SPI target and an I²C target at the same time, against three separate partners
+inside the FPGA. 141 of 141 runs passed. In all 2,256 rounds the three were active together, and every byte was right
+in both directions. I²C ran at 100 kHz. [What went wrong first, and the limit at 400 kHz](../../docs/reports/THREE_AT_ONCE.md#on-the-fpga).
+
+This used a later build, with the HDMI and USB plugs, the audio chip and a faster host link. The audio test passed on it
+again. SHA-256: `35ffee4edb601483e6d61755a4663938a6b911f66a3a8ceee12bb8bce79099c5`. Timing is met with 1.481 ns setup and
+0.012 ns hold slack. The plugs were not tested with a computer.
+
 ## What a recording is
 
 A chip-level simulation test that passed, saved as every input and output pin on
@@ -36,7 +73,7 @@ simulated test itself was right, and it is not a test with a real device.
 
 ## Limits
 
-- No real devices or real pins were tested.
+- One real device was tested, the audio chip on the same board. No cables or outside boards were.
 - The FPGA uses block RAM and flip-flops in place of some chip memory. It says
   nothing about the chip's power, analog behavior, maximum clock or manufacturing.
 - UART with a separate partner was tested only at 115200 baud.
@@ -51,7 +88,7 @@ python scripts/package_pynq_z2.py build/pynq-z2-vivado-XXXX --replays build/repl
 ```
 
 Set `HOST_POLL_FIXED=1` when recording RTL with the fix. Unzip `tripwire_pynq.zip`
-on the board and run `tripwire_bringup.ipynb` and `tripwire_demo.ipynb`. For the
+on the board and run `tripwire_bringup.ipynb`, `tripwire_demo.ipynb` and `tripwire_audio.ipynb`. For the
 stress test, run `python3 tools/host/stress.py HOURS` in the `tripwire` folder.
 
 ## Programs covered

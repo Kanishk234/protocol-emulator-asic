@@ -5,11 +5,13 @@ import json
 import pathlib
 import sys
 
-from .compiler import TrwError, compile_file
+from .admission import analyze_admission, format_admission_report
+from .compiler import TrwError, compile_file, required_delivery_ports
 from .expr import evaluate
 from .response import analyze_queries, response_report
 from .linked_budget import compose_linked_response, linked_budget_report
 from .periodic_channel import analyze_compiled_channel, analyze_compiled_pipeline
+from .throughput_graph import analyze_throughput
 
 
 def main():
@@ -24,11 +26,16 @@ def main():
     schedule_group = ap.add_mutually_exclusive_group()
     schedule_group.add_argument('--channel-schedule', help='JSON arrival and service schedule for one producer')
     schedule_group.add_argument('--pipeline-schedule', help='JSON arrival and service schedule for a forwarding lane chain')
+    ap.add_argument('--admission-schedule', help='JSON tripwire.admission.v1 workload schedule for one producer')
+    ap.add_argument('--admission-results', help='write tripwire.admission.v1 JSON results')
+    ap.add_argument('--throughput-graph', action='store_true', help='append TEG/HSDF asymptotic throughput ceiling report')
     args = ap.parse_args()
     if args.response_results and not args.response_queries:
         ap.error('--response-results requires --response-queries')
     if args.linked_budget and not args.response_queries:
         ap.error('--linked-budget requires --response-queries')
+    if args.admission_results and not args.admission_schedule:
+        ap.error('--admission-results requires --admission-schedule')
     params = {}
     for p in args.param:
         name, _, expr = p.partition("=")
@@ -40,6 +47,8 @@ def main():
         return 1
     results = None
     channel = None
+    admission = None
+    throughput = None
     if args.channel_schedule or args.pipeline_schedule:
         try:
             schedule = json.loads(pathlib.Path(args.channel_schedule or args.pipeline_schedule).read_text())
@@ -72,6 +81,25 @@ def main():
             report += '\n' + linked_budget_report(results)
         if args.response_results:
             pathlib.Path(args.response_results).write_text(json.dumps(results, indent=2) + '\n')
+    if args.admission_schedule:
+        try:
+            adm_schedule = json.loads(pathlib.Path(args.admission_schedule).read_text())
+            req_ports = required_delivery_ports(pathlib.Path(args.program).read_text(), params, file=args.program)
+            admission = analyze_admission(image, adm_schedule, required_ports=req_ports)
+        except (OSError, ValueError, TrwError) as e:
+            print(f'tripc: admission schedule: {e}', file=sys.stderr)
+            return 2
+        report += '\n' + format_admission_report(admission)
+        if args.admission_results:
+            pathlib.Path(args.admission_results).write_text(json.dumps(admission, indent=2) + '\n')
+    if args.throughput_graph:
+        throughput = analyze_throughput(image)
+        report += (
+            '\n## Asymptotic throughput graph (TEG/HSDF)\n\n'
+            'Conditional asymptotic ceiling for blocking unconditional forwarding lanes only; '
+            'NOT a phase-aligned zero-loss proof.\n\n'
+            f'```json\n{json.dumps(throughput, indent=2)}\n```\n'
+        )
     if args.output:
         with open(args.output, "w") as f:
             json.dump(image, f, indent=1)
@@ -81,6 +109,10 @@ def main():
     else:
         print(report)
     if channel and channel['status'] != 'no_overrun':
+        return 2
+    if admission and admission['classification'] != 'conditional_pass':
+        return 2
+    if throughput and throughput['status'] == 'deadlock':
         return 2
     return 2 if results and any(r['status'] != 'bounded' or
                               r.get('linked_budget', {}).get('status', 'conditional_pass') != 'conditional_pass'

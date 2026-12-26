@@ -551,3 +551,9 @@ def compile_text(text, params=None, file=None):
 def compile_file(path, params=None):
     path = pathlib.Path(path)
     return compile_text(path.read_text(), params, file=str(path))
+
+
+def required_delivery_ports(text, params=None, file=None):
+    compiler = Compiler(text, params, file)
+    compiler.parse()
+    return frozenset(compiler.required_ports)

@@ -118,13 +118,29 @@ You need a PYNQ-Z2 board and wired headphones.
 
 \begin{enumerate}[itemsep=1pt]
 \item Set the board up as its \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md}{guide} describes, and open \code{tripwire\_audio.ipynb}.
-\item Plug the headphones into the \textbf{HP+MIC} jack. Hold them near your ear at first. Do not put them on yet.
+\item Plug the headphones into the \textbf{HP+MIC} jack (Figure~\ref{fig:board}). Hold them near your ear at first. Do not put them on yet.
 \item Run the cells. The last one plays any WAV file that you upload.
 \end{enumerate}
 
 \begin{figure}[H]\centering
-\missing{4.2cm}{Photo: the board with the headphones plugged in.\\Mark the FPGA, the audio chip and the HP+MIC jack.}
-\caption{The board}\label{fig:board}
+\begin{tikzpicture}[tag/.style={fill=white,draw,font=\scriptsize,inner sep=2pt},
+    line/.style={white,line width=1.6pt,postaction={draw,black,line width=0.6pt}}]
+\node[inner sep=0pt,anchor=south west] (a) at (0,0) {\includegraphics[width=6.5cm]{audio-setup.jpg}};
+\begin{scope}[x={(a.south east)},y={(a.north west)}]
+\draw[line] (0.2,0.78) -- (0.42,0.78); \node[tag] at (0.15,0.78) {Laptop};
+\draw[line] (0.86,0.5) -- (0.74,0.5); \node[tag] at (0.88,0.5) {Board};
+\draw[line] (0.74,0.2) -- (0.52,0.2); \node[tag] at (0.8,0.2) {Headphones};
+\end{scope}
+\begin{scope}[shift={(6.85,0.35)}]
+\node[inner sep=0pt,anchor=south west] (b) at (0,0) {\includegraphics[width=6.95cm]{audio-board.jpg}};
+\end{scope}
+\begin{scope}[shift={(b.south west)},x={($(b.south east)-(b.south west)$)},y={($(b.north west)-(b.south west)$)}]
+\draw[line] (0.33,0.955) -- (0.165,0.86); \node[tag,anchor=west] at (0.33,0.955) {HP+MIC jack};
+\draw[line] (0.28,0.715) -- (0.195,0.705); \node[tag,anchor=west] at (0.28,0.715) {Audio chip};
+\draw[line] (0.56,0.39) -- (0.44,0.5); \node[tag,anchor=west] at (0.56,0.39) {FPGA with TRIPWIRE};
+\end{scope}
+\end{tikzpicture}
+\caption[The setup]{The setup. The gray cable is the network, and the white one is USB. On the right, the board up close. The FPGA and the processor are one chip, under the black heat sink}\label{fig:board}
 \end{figure}
 
 \noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Neil_Armstrong_small_step.wav}{Armstrong} (NASA) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.

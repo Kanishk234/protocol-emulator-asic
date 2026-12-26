@@ -245,7 +245,8 @@ async def test_uart_rolling_capture_8mbaud(dut):
             bits.append((b >> i) & 1)
         bits.append(1)
 
-    rx_samples = []
+    # Include the 20-clock leading idle-high line so sigrok sees byte 0's falling start edge!
+    rx_samples = [1] * 20
     t0 = 0
     for idx, bit in enumerate(bits):
         target = int(round((idx + 1) * bclk))

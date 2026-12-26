@@ -261,7 +261,8 @@ def settled(chip, *_, **__):
 LATE_PULSES = 'BUGS #159: one clock more between two words of pulses'
 EXPECTED = {'test_sk6812_rgbw_buffers_both_words_and_resets': LATE_PULSES,
             'test_pulse_width_symbols_exact_and_back_to_back': LATE_PULSES,
-            'test_p32_a_very_old_cursor_moves_up_to_a_whole_tick': 'BUGS #189: the chip keeps the clocks inside the tick'}
+            'test_p32_a_very_old_cursor_moves_up_to_a_whole_tick': 'BUGS #189: the chip keeps the clocks inside the tick',
+            'test_p34_a_gap_between_two_clk_tokens_counts': 'BUGS #190: the chip joins the two clock bursts'}
 MODEL_ONLY = {'test_p44_same_edge_order_in_linked_mode': 'sets the inside of the model by hand'}
 
 

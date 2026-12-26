@@ -822,6 +822,31 @@ def test_p32_a_very_old_cursor_moves_up_to_a_whole_tick():
     assert chip.cycle - 1 - taken == 2 * (9 * 4095 - 32767)  # the pad shows an edge in the clock after it
 
 
+def test_p34_a_gap_between_two_clk_tokens_counts():
+    """BUGS #190. Over a tap, the GAP is taken one clock before the end of the first burst and the second CLK one clock later."""
+    chip = Chip(lanes=1)
+    chip.pin_config(0, pin_a=PAD_UO + 0, txmode="clkgen", period=3, idle=0)
+    chip.own(PAD_UO + 0, 0)
+    chip.connect("U0.tx", "L0.O0", "tap")
+    u = chip.pins[0]
+    lane = chip.lanes[0]
+    lane.k[0], lane.k[1] = 0x3001, 0x4000 | 60               # CLK 1, GAP 60
+    for i, k in enumerate(("K0", "K1", "K0")):
+        lane.load_slot(i, reflex(op="MOVB", dst="O0", b=k, ot="CTRL", state=i, ns=i + 1, urgent=True))
+    chip.run([0])
+    taken, high = [], []
+    for _ in range(90):
+        before = u.stats["tx_tokens"]
+        chip.step()
+        if u.stats["tx_tokens"] != before:
+            taken.append(chip.cycle - 1)
+        if chip.outputs()[0] & 1:
+            high.append(chip.cycle - 1)
+    assert taken[2] == taken[1] + 1                          # two tokens in two clocks
+    first, second = high[0], next(c for c in high if c > high[0] + 2)
+    assert second - first in (62, 63, 64)                    # 60 clocks of GAP and one period of 3
+
+
 def test_p33_clkgen_odd_period_does_not_drift():
     chip, u = _unit(pin_a=PAD_UO + 0, txmode="clkgen", period=10 + 255 / 256, idle=0)
     chip.host_push(0x3000 | 255, tag=1)                      # CLK 255

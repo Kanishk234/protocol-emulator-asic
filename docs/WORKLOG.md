@@ -3287,3 +3287,13 @@ No RTL, layout or official workflow changes.
 - **Any WAV file.** The audio notebook now plays one that you upload. Full volume must be asked for.
 
 Next: film the board for chapter 6 of the write-up, then try the HDMI and USB plugs on a real PC.
+
+## 2026-12-25: three protocols at once, the speed limit
+
+No RTL, layout or official workflow changes on `main`.
+
+- **Limit measured.** With non-stop traffic, UART loses most of its bytes when SPI runs at 781 kHz. At 556 kHz nothing is lost.
+  Draft PR #22 raised the question. `docs/reports/THREE_AT_ONCE.md` has the numbers.
+- **Chip faults.** All 13 are fixed on the branch `v1.2-candidate` (draft PR #23). It is not the submission.
+
+Next: read the chip build of `v1.2-candidate`, and film the board for chapter 6 of the write-up.

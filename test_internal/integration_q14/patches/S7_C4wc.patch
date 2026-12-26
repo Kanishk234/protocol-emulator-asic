@@ -1,0 +1,198 @@
+--- a/src/trw_chip.v
++++ b/src/trw_chip.v
+@@ -56,7 +56,27 @@
+         if (!rst_n) tnow <= 16'd0;
+         else        tnow <= tnow + 16'd1;
+     end
+-    wire [1:0] slot = tnow[1:0];
++    reg  [1:0] h_cool;
++    reg        rr_last;
++    wire       host_slot = (h_cool == 2'd0);
++    wire       h_grant   = h_en;
++    wire [NL-1:0] l_req;
++    wire [1:0] slot = h_grant ? 2'd2
++                    : (l_req[0] && l_req[1]) ? (rr_last ? 2'd0 : 2'd1)
++                    : l_req[0] ? 2'd0
++                    : l_req[1] ? 2'd1
++                    : 2'd2;
++    always @(posedge clk) begin
++        if (!rst_n) begin
++            h_cool  <= 2'd0;
++            rr_last <= 1'b1;
++        end else begin
++            if (h_grant)             h_cool <= 2'd3;
++            else if (h_cool != 2'd0) h_cool <= h_cool - 2'd1;
++            if (!h_grant && (l_req[0] || l_req[1]))
++                rr_last <= slot[0];
++        end
++    end
+ 
+     // ---------------------------------------------------------------- fabric
+     wire [NP-1:0]    p_valid, p_seq, p_load, all_taken;
+@@ -102,7 +122,7 @@
+         .own_we (own_we), .own_waddr (own_waddr), .own_raddr (own_raddr), .own_q (own_q),
+         .hin_load_req (hin_req), .hin_tok (hin_tok), .hin_free (hin_free),
+         .hout_avail (avail[C_H]), .hout_head (head[18*C_H +: 18]), .hout_take (take[C_H]),
+-        .host_slot (slot == 2'd3), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
++        .host_slot (host_slot), .mem_en (h_en), .mem_we (h_we), .mem_addr (h_addr), .mem_wdata (h_wd),
+         .mem_rdata (s_rdata)
+     );
+ 
+@@ -141,7 +161,7 @@
+                 .in_avail (avail[2*k +: 2]), .in_head (head[36*k +: 36]), .in_take (take[2*k +: 2]),
+                 .out_all_taken (all_taken[P_L+2*k +: 2]), .out_valid (ov), .out_seq (os), .out_tok (ot),
+                 .out_load (p_load[P_L+2*k +: 2]),
+-                .my_slot (slot == k), .mem_rdata (s_rdata), .mem_en (l_en[k]), .mem_we (l_we[k]),
++                .my_slot (!h_grant && (slot == k)), .mem_rdata (s_rdata), .mem_req (l_req[k]), .mem_en (l_en[k]), .mem_we (l_we[k]),
+                 .mem_addr (l_addr[9*k +: 9]), .mem_wdata (l_wd[16*k +: 16]),
+                 .host_we (lane_hwe[k]), .host_sel (lane_hsel), .host_wdata (hwd),
+                 .dbg_regs (regs), .dbg_state (state), .dbg_flags (flags), .dbg_pend (pend), .dbg_rpc (rpc),
+@@ -162,8 +182,9 @@
+     integer j;
+     always @* begin
+         s_en = h_en;  s_we = h_we;  s_addr = h_addr;  s_wd = h_wd;          // slot 3 (the host)
+-        for (j = 0; j < NL; j = j + 1)
+-            if ({30'd0, slot} == j) begin
++        if (!h_grant)
++            for (j = 0; j < NL; j = j + 1)
++                if ({30'd0, slot} == j) begin
+                 s_en = l_en[j];  s_we = l_we[j];  s_addr = l_addr[9*j +: 9];  s_wd = l_wd[16*j +: 16];
+             end
+     end
+--- a/src/trw_lane.v
++++ b/src/trw_lane.v
+@@ -44,6 +44,7 @@
+     // SRAM rotation slot
+     input  wire                         my_slot,
+     input  wire [15:0]                  mem_rdata,
++    output wire                         mem_req,
+     output wire                         mem_en,
+     output wire                         mem_we,
+     output wire [AW-1:0]                mem_addr,
+@@ -84,6 +85,9 @@
+     reg [15:0]   acc_wd;
+     reg [1:0]    ld_rd;     // LD destination, from the LD step to its result step
+     reg [1:0]    ret;       // what mem_rdata holds this clock: 0 nothing, 1 fetch, 2 entry, 3 LD data
++    reg [1:0]    nu_rr;       // Issue #11: 3-class non-urgent RR (0=I0, 1=I1, 2=OTHER)
++    reg [1:0]    u_streak;    // Issue #11: consecutive urgent grant counter (0..3)
++    reg          yield_to_nu; // Issue #11: alternates rt vs nu on u_yield cycles
+ 
+     // EXEC stage, loaded at EVAL
+     reg        ex_slot, ex_rt, ex_ld;
+@@ -109,7 +113,7 @@
+     assign ofree[0] = !resv[0] && (!out_valid[0] || out_all_taken[0]);
+     assign ofree[1] = !resv[1] && (!out_valid[1] || out_all_taken[1]);
+ 
+-    wire [11:0] ready, urgent;
++    wire [11:0] ready, urgent, cls_i0, cls_i1, cls_ot;
+     genvar i;
+     generate
+         for (i = 0; i < 12; i = i + 1) begin : g_cond
+@@ -149,6 +153,9 @@
+ 
+             assign ready[i]  = eval_en && explicit_ok && in_ok && out_ok && call_ok;
+             assign urgent[i] = s[`TRW_SLOT_U_LSB];
++            assign cls_i0[i] = (asrc == `TRW_ASRC_I0);
++            assign cls_i1[i] = (asrc == `TRW_ASRC_I1);
++            assign cls_ot[i] = !a_in;
+         end
+     endgenerate
+ 
+@@ -167,12 +174,47 @@
+ 
+     // Select the ready and urgent priority masks before late routine eligibility.
+     // Share the wide slot-data reduction; only its one-hot mask is selected late.
++    // Compute urgent and 3-class non-urgent winners IN PARALLEL before late rt_ok.
+     wire [11:0] urgent_ready = ready & urgent;
+-    wire [11:0] first_ready = ready & (~ready + 12'd1);
++    wire [11:0] nu_ready     = ready & ~urgent;
++    wire [11:0] r_i0         = nu_ready & cls_i0;
++    wire [11:0] r_i1         = nu_ready & cls_i1;
++    wire [11:0] r_ot         = nu_ready & cls_ot;
+     wire [11:0] first_urgent = urgent_ready & (~urgent_ready + 12'd1);
+-    wire [11:0] onehot = rt_ok ? first_urgent : first_ready;
+-    wire fire = rt_ok ? (|urgent_ready) : (|ready);
+-    wire rt_take = rt_ok && !fire;
++    wire [11:0] first_i0     = r_i0 & (~r_i0 + 12'd1);
++    wire [11:0] first_i1     = r_i1 & (~r_i1 + 12'd1);
++    wire [11:0] first_ot     = r_ot & (~r_ot + 12'd1);
++    wire [2:0]  cls_av       = {|r_ot, |r_i1, |r_i0};
++    wire        u_any        = |urgent_ready;
++    wire        nu_any       = |cls_av;
++    reg  [1:0]  nu_sel_cls;
++    reg  [11:0] nu_onehot;
++    always @* begin
++        case (nu_rr)
++            2'd1: begin
++                if      (cls_av[1]) begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++                else if (cls_av[2]) begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++                else                begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++            end
++            2'd2: begin
++                if      (cls_av[2]) begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++                else if (cls_av[0]) begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++                else                begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++            end
++            default: begin
++                if      (cls_av[0]) begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++                else if (cls_av[1]) begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++                else                begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++            end
++        endcase
++    end
++    wire        u_yield  = (u_streak == 2'd3) && (rt_ok || nu_any);
++    wire        force_nu = u_yield && nu_any && (!rt_ok || yield_to_nu);
++    wire        u_win    = u_any && !u_yield;
++    wire        nu_win   = nu_any && (force_nu || (!rt_ok && !u_any));
++    wire        fire     = u_win || nu_win;
++    wire [11:0] onehot   = u_win ? first_urgent : nu_onehot;
++    wire        rt_take  = rt_ok && !fire;
+ 
+     reg [SB-1:0] ss;
+     integer j;
+@@ -337,7 +379,13 @@
+     // A step "waits to execute" while it is in EXEC; a fetch then could read a stale RPC (R2).
+     wire   mem_go = my_slot && eval_en;
+     wire   do_acc = mem_go && acc_v;                                   // R3: data access first
+-    wire   do_fet = mem_go && !acc_v && rb && !st_v && !ex_rt;         // R2
++    wire rt_fet_ok = !ex_rt || ex_ld || (!rt_ctl)
++                   || (rt_sub == `TRW_RT_SUB_LDI)
++                   || (rt_sub == `TRW_RT_SUB_LDIH)
++                   || (rt_sub == `TRW_RT_SUB_OUT)
++                   || ((rt_sub == `TRW_RT_SUB_SYS) && (rt_fn != `TRW_SYS_RET));
++    wire   do_fet = mem_go && !acc_v && rb && !st_v && (ret != 2'd2) && rt_fet_ok; // R2
++    assign mem_req = eval_en && (acc_v || (rb && !st_v && (ret != 2'd2) && rt_fet_ok));
+     assign mem_en    = do_acc || do_fet;
+     assign mem_we    = do_acc && (acc_kind == 2'd2);
+     assign mem_addr  = do_acc ? acc_addr : rpc;
+@@ -362,7 +410,10 @@
+             acc_addr  <= {AW{1'b0}};
+             acc_wd    <= 16'd0;
+             ld_rd     <= 2'd0;
+-            ret       <= 2'd0;
++            ret         <= 2'd0;
++            nu_rr       <= 2'd0;
++            u_streak    <= 2'd0;
++            yield_to_nu <= 1'b0;
+             ex_slot   <= 1'b0;
+             ex_rt     <= 1'b0;
+             ex_ld     <= 1'b0;
+@@ -443,6 +494,18 @@
+                 endcase
+             end
+ 
++            // ---- Issue #11 commit-only scheduling state updates
++            if (nu_win)
++                nu_rr <= (nu_sel_cls == 2'd2) ? 2'd0 : (nu_sel_cls + 2'd1);
++            if (eval_en) begin
++                if (u_win)
++                    u_streak <= (u_streak == 2'd3) ? 2'd3 : (u_streak + 2'd1);
++                else
++                    u_streak <= 2'd0;
++                if (u_yield && rt_ok && nu_any)
++                    yield_to_nu <= ~yield_to_nu;
++            end
++
+             // ---- EVAL static updates (L4, L6)
+             ex_slot <= fire;
+             ex_rt   <= rt_take;

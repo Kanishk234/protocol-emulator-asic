@@ -65,10 +65,14 @@ timeout is recorded separately. The campaign detected 15/15 lane faults, 10/10 c
 fabric faults, and 87/87 pin faults. A directed selector test and
 focused pin reruns resolve the initial survivors. [Mutation report](PHASE5_MUTATION.md)
 
-The full typical-corner timing replay remains unverified. Icarus
+Update, December 26: six short programs now run on the released gates with
+their real delays. [Report](GATE_DELAYS.md). The text below is the state of
+Phase 5.
+
+The full typical-corner timing replay remained unverified. Icarus
 applied all 95,055 interconnect paths and then stopped at a vector
 SRAM timing arc. CVC read the entire official file and reported
-unmatched SRAM output paths and timing checks. Phase 5 accepts the
+unmatched SRAM output paths and timing checks. Phase 5 accepted the
 documented absence of a qualifying run. Official functional
 gate-level tests and static timing signoff passed.
 [Replay audit and disposition](PHASE5_SDF_REPLAY.md)

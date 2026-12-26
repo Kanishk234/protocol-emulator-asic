@@ -79,6 +79,8 @@ def host_traffic(rng):
         return frame_read(HM["lanes"] + rng.randrange(40), 2)[0]
     if kind < 0.95:
         return frame_write(HM["unit_flags"] + rng.randrange(4), [rng.randrange(4)])
+    if kind < 0.96:                                     # clear a lane, which only a halted one obeys
+        return frame_write(HM["lanes"] + S.HOST_LANE_STRIDE * rng.randrange(2) + S.HOST_LANE_WORDS.index("flags"), [0])
     return frame_write(HM["run"], [rng.choice((0, 1, 2, 3, 3, 3))])
 
 
@@ -113,29 +115,8 @@ def watch_for_the_end(chip):
 
     - BITSYNC data sent on an idle bus without a SYNC first: ARCHITECTURE.md does not define its timing.
       Every program in programs/ sends the SYNC.
-    - A linked shift takes a word in the clock pin C is deselected, with the last word still ending (BUGS #165).
-    - SETN rx in the middle of a SHIFT_RX word (BUGS #160).
-    - Two SAMPLE commands due in the same clock (BUGS #172).
     - SE0 with readback on: P26 does not say if SE0 counts as a bit that we drive. No program does this.
     """
-    for unit in chip.pins:
-        act = unit.compute_tx
-
-        def compute_with_due(now, b=None, a=None, unit=unit, act=act):
-            due = [kind for edge, kind, _ in unit.actions if edge <= now]
-            if due.count("sample") > 1 or "rxlen" in due and unit.cfg.rxmode == "shift_rx" and unit._rx == "shift":
-                raise EndEpisode
-            act(now, b, a)
-        unit.compute_tx = compute_with_due
-        if unit._linked():
-            compute = unit.compute_tx
-
-            def compute_tx(now, b=None, a=None, unit=unit, compute=compute):
-                ending, taken = unit._deselect and unit.linked_end, unit.stats["tx_tokens"]
-                compute(now, b, a)
-                if ending and unit.stats["tx_tokens"] > taken:
-                    raise EndEpisode
-            unit.compute_tx = compute_tx
     engine = chip.pins[0].bs
     if engine is not None:
         drive, start = engine._drive, engine._start_frame
@@ -152,59 +133,6 @@ def watch_for_the_end(chip):
                 raise EndEpisode
             start(now_q8)
         engine._drive, engine._start_frame = checked_drive, checked_start
-
-
-def apply_known_differences(chip):
-    """Make the model of U0 behave like the released chip where docs/BUGS.md says that they differ, so that a
-    known difference does not hide a new one. The model itself stays as the specification describes it."""
-    unit = chip.pins[0]
-    if unit.cfg.txmode == "pulse" and unit.cfg.presc == 1:
-        ready = unit._tx_ready
-
-        def one_clock_late(now):                  # BUGS #159
-            ending = any(kind == "send" and edge == now + 1 for edge, kind, _ in unit.actions)
-            second_level_now = any(kind == "sbit" and edge == now for edge, kind, _ in unit.actions)
-            return ready(now) and (second_level_now or not ending)
-        unit._tx_ready = one_clock_late
-    engine = unit.bs
-    if engine is not None:
-        emit = engine._emit
-
-        def frame_token(tag, data):
-            if tag == S.TAGS["EVENT"] and data >> 15:
-                return emit(tag, data)            # a status token may wait for the producer, as in the model
-            if tag == S.TAGS["ERR"] and data >> 12:
-                data -= 1                         # BUGS #161: nnn in ERR 0x1nnn and 0x2nnn counts from 0
-            if unit.rx_prod.free() and unit.rx_prod._load is None:
-                engine.out.appendleft((tag, data))
-            else:
-                unit.flags["OVERRUN"] = 1         # BUGS #164: a word or verdict never waits
-        engine._emit = frame_token
-        step = engine.step
-
-        def keep_resync_flag(now, level, b=None):  # BUGS #163: a hard sync leaves "resynced" as it was
-            waiting, flag = not engine.in_frame, engine.resynced
-            hard_sync = engine.prev is not None and level != engine.prev and level != engine.rec
-            step(now, level, b)
-            if waiting and engine.in_frame and hard_sync:
-                engine.resynced = flag
-        engine.step = keep_resync_flag
-        accept = engine.accept
-
-        def jam_with_bit_0(now, port, cmds):      # BUGS #173: JAM [0] without [4] is not ignored
-            head = port.head() if port is not None and port.avail() else (None, 0)
-            jam = head[0] == S.TAGS["CTRL"] and head[1] >> 12 == cmds["JAM"] and head[1] & 0x17 == 1
-            accept(now, port, cmds)
-            if jam and not engine.tx_off and not (engine.own and engine.in_frame):
-                engine.jam = [head[1] >> 5 & 1, (head[1] >> 8 & 15) + 1, (head[1] >> 6 & 3) + 1, False]
-        engine.accept = jam_with_bit_0
-    if engine is not None and unit.cfg.delim == "flag":
-        start = engine._start_frame
-
-        def no_opening_flag(now_q8):              # BUGS #162
-            start(now_q8)
-            engine.hunting = False
-        engine._start_frame = no_opening_flag
 
 
 def protocol_view(state):
@@ -311,7 +239,6 @@ async def run_episode(dut, cmap, ep, sram, first):
             chip.host_write(*write)
             if not live:
                 align_start(dut, chip)
-                apply_known_differences(chip)
                 watch_for_the_end(chip)
                 live = True
         if not live:

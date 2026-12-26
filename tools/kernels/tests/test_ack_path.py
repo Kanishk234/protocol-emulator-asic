@@ -19,13 +19,14 @@ def contracts(program, fire_period=1):
     responses = {name: analyze_response(image, query, fire_period=fire_period)
                  for name, query in queries.items()}
     budget = json.loads((PROGRAMS / 'analysis/i2c_memory_linked_budget.json').read_text())
+    budget['unit'] = 'U0' if program.endswith('guard') else 'U1'                    # the unit on SDA
     for r in responses.values():
         r['linked_budget'] = compose_linked_response(image, r, budget)
     return image, responses
 
 
 def model_snapshot(chip, controller, scl, outputs, enables):
-    lane, unit = chip.lanes[0], chip.pins[0]
+    lane, unit = chip.lanes[0], next(u for u in chip.pins if u.cfg.pin_a == 16)      # the one on SDA
     inp, out = lane.inp[0], lane.out[0]
     tag, data = inp.head() if inp.avail() else (0, 0)
     c = unit.cfg

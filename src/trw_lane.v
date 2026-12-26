@@ -16,7 +16,9 @@
 //     Fetches and data accesses happen only while `run` (or in a STEP clock).
 //   - Outputs: `out_load` is the producer load at this edge (for tap drop counting, F4). `in_take` is
 //     combinational from EVAL.
-//   - Host (E2): r0-r3 and STATE are written only while halted (`host_we` is ignored while running).
+//   - Host (E2): r0-r3 and STATE are written only while halted (`host_we` is ignored while running). Word 5
+//     (`flags`) clears the lane to its reset state (H2a). The output registers stay, so that no subscriber's
+//     sequence bit is left behind (F1).
 `default_nettype none
 `include "trw_defs.vh"
 `include "trw_assert.vh"
@@ -48,7 +50,7 @@ module trw_lane #(
     output wire                         mem_we,
     output wire [AW-1:0]                mem_addr,
     output wire [15:0]                  mem_wdata,
-    // host (E2): sel 0-3 = r0-r3, 4 = STATE
+    // host (E2): sel 0-3 = r0-r3, 4 = STATE, 5 = clear the lane (H2a)
     input  wire                         host_we,
     input  wire [2:0]                   host_sel,
     input  wire [15:0]                  host_wdata,
@@ -344,8 +346,9 @@ module trw_lane #(
     assign mem_wdata = acc_wd;
 
     // ---------------------------------------------------------------- registers
+    wire clear = host_we && !run && (host_sel == 3'd5);
     always @(posedge clk) begin
-        if (!rst_n) begin
+        if (!rst_n || clear) begin
             regs      <= 64'd0;
             state     <= 4'd0;
             f         <= 3'd0;
@@ -378,9 +381,6 @@ module trw_lane #(
             a_lat     <= 16'd0;
             a_tag     <= 2'd0;
             t_lat     <= 16'd0;
-            out_valid <= 2'd0;
-            out_seq   <= 2'd0;
-            out_tok   <= 36'd0;
         end else begin
             // ---- SRAM returns (R1): fetch -> RIR (unless taken now), entry -> RPC, LD data -> RIR
             ret <= !mem_en ? 2'd0 : do_fet ? 2'd1 : (acc_kind == 2'd0) ? 2'd2
@@ -402,12 +402,8 @@ module trw_lane #(
             // ---- EXEC writes (L5); EVAL's static updates below win where both apply
             if (w_en)
                 regs[16*w_idx +: 16] <= w_dat;
-            if (ex_d_out) begin
-                out_valid[ex_dst[0]]         <= 1'b1;
-                out_seq[ex_dst[0]]           <= ~out_seq[ex_dst[0]];
-                out_tok[18*ex_dst[0] +: 18]  <= {ex_out_tag, alu_d};
-                resv[ex_dst[0]]              <= 1'b0;
-            end
+            if (ex_d_out)
+                resv[ex_dst[0]] <= 1'b0;
             if (ex_fw) begin
                 f[ex_df]    <= alu_r;
                 pend[ex_df] <= 1'b0;
@@ -425,12 +421,8 @@ module trw_lane #(
                 acc_wd   <= rd_a;
                 ld_rd    <= rt_crd;
             end
-            if (rt_out) begin
-                out_valid[rt_port]        <= 1'b1;
-                out_seq[rt_port]          <= ~out_seq[rt_port];
-                out_tok[18*rt_port +: 18] <= {rt_otag, rd_b};
-                resv[rt_port]             <= 1'b0;
-            end
+            if (rt_out)
+                resv[rt_port] <= 1'b0;
             if (rt_sys) begin
                 case (rt_fn)                                        // L12: kinds 9-15 are NOPs
                     `TRW_SYS_RET:   rb    <= 1'b0;
@@ -484,6 +476,26 @@ module trw_lane #(
                     state <= host_wdata[3:0];
                 else
                     regs[16*host_sel[1:0] +: 16] <= host_wdata;
+            end
+        end
+    end
+
+    // The output producers (F3, F4)
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            out_valid <= 2'd0;
+            out_seq   <= 2'd0;
+            out_tok   <= 36'd0;
+        end else begin
+            if (ex_d_out) begin
+                out_valid[ex_dst[0]]        <= 1'b1;
+                out_seq[ex_dst[0]]          <= ~out_seq[ex_dst[0]];
+                out_tok[18*ex_dst[0] +: 18] <= {ex_out_tag, alu_d};
+            end
+            if (rt_out) begin
+                out_valid[rt_port]        <= 1'b1;
+                out_seq[rt_port]          <= ~out_seq[rt_port];
+                out_tok[18*rt_port +: 18] <= {rt_otag, rd_b};
             end
         end
     end

@@ -30,8 +30,8 @@
 //     enters the CRC (after CRC_SKIP) and the word. A frame token (DATA word, verdict EVENT/ERR, stuff error,
 //     abort) is loaded at edge n if the producer is free, else it is dropped and `ovr_set` rises (§4.5).
 //   - Status EVENTs (our frame started 0x9001, readback 0x8000/0xA000/0xB000, refused 0xC001) wait in a
-//     one-entry register while the producer is busy or a frame token takes the clock; a second one while it
-//     is full is dropped with `ovr_set`.
+//     one-entry register, as does a frame token, while the producer is busy (P26). What waits is loaded first;
+//     what finds the register full is dropped with `ovr_set`.
 //   - A token taken in clock n (tx_take) acts at edge n. A TX token is taken only with no bits, SE0 or J
 //     queued, so a `LINE` acts when taken: every data bit before it is already sent (and in the TX CRC); a
 //     stuff bit due after them is already decided (`ts_p`) and goes out first. The readback mode is latched
@@ -188,9 +188,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        jm_on   = k_jam && !arg[1] && arg[2];
     wire        jm_ctl  = !arg[1] && !arg[2];
     wire        jm_dis  = k_jam && jm_ctl && arg[4] && arg[0];
-    wire        jm_arm  = k_jam && jm_ctl && arg[4] && !arg[0];
+    wire        jm_arm  = k_jam && jm_ctl && arg[4] && !arg[0];                   // [0] without [4]: ignored
     // P28: a response in a frame this unit transmits is dropped (P-G36: judged when taken); nothing in listen-only
-    wire        jm_rsp  = k_jam && jm_ctl && !arg[4] && !own && !txoff;
+    wire        jm_rsp  = k_jam && jm_ctl && !arg[4] && !arg[0] && !own && !txoff;
 
     // ------------------------------------------------------------------ RX frame: stuffing, CRC, words
     reg  [15:0] w;             // the word so far (right-aligned as it will be emitted)
@@ -262,6 +262,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire [4:0]  wn1      = wn + 5'd1;
     wire [15:0] w1       = order ? {w[14:0], cbit} : (w | ({15'd0, cbit} << wn));
     wire [10:0] dcnt1    = dcnt + 11'd1;
+    wire [10:0] lcnt1    = lcnt + 11'd1;                    // line bits with this one: nnn in ERR 0x1nnn, 0x2nnn
     wire        at_n     = cm && fr_v && (dcnt1 == fr_n);      // this bit is FRAME's n-th
     // the comparisons use registered state; the bit and c_in only select (timing, as the bit clock)
     wire        crc_ok   = c_in ? (cbit ? (cr1 == cres) : (cr0 == cres)) : (crc == cres);
@@ -317,7 +318,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        nl       = nrzi ? (nd ? cur : !cur) : nd;
     // P21: another node's frame starts while ours waits for idle and our first bit is dominant: join it
     wire        jn_ungated       = active && f_start_ungated && sync_p && q_any && !ts_p && (nl != idle) && !j_bit;
-    wire        go       = bnd && !j_bit && (ts_p || (q_any && (!sync_p || bus_idle)));
+    // P25: a due stuff bit goes out only if a data bit, a CRC bit or SE0 follows it; else the line is released
+    wire        ts_go    = ts_p && (q_any || (sq != 5'd0));
+    wire        go       = bnd && !j_bit && (ts_p ? ts_go : (q_any && (!sync_p || bus_idle)));
     wire        deq      = go || jn_ungated;                            // a bit of ours starts on this edge
     wire        se_go    = bnd && !j_bit && !ts_p && !q_any && (sq != 5'd0);
     wire        jj_go    = bnd && !j_bit && !ts_p && !q_any && (sq == 5'd0) && jq;
@@ -396,31 +399,36 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        fr_want = live && rep_ok && ((fbit && frame_ready) || (se0_s && words_on));
     wire [1:0]  fr_tag   = (err_tok || ab_tok) ? `TRW_TAG_ERR : v_tok ? (crc_ok ? `TRW_TAG_EVENT : `TRW_TAG_ERR) :
                            `TRW_TAG_DATA;
-    wire [15:0] fr_data  = err_tok ? {4'h1, 1'b0, lcnt} : ab_tok ? {4'h2, 1'b0, lcnt} :
+    wire [15:0] fr_data  = err_tok ? {4'h1, 1'b0, lcnt1} : ab_tok ? {4'h2, 1'b0, lcnt1} :
                            v_tok ? (crc_ok ? {1'b0, own, 2'b00, vw} : {4'h0, vw}) : w1;
     wire        sync_ev  = (o_start && sync_p) || jn_ungated;           // EVENT 0x9001: our SYNC frame started
     wire        ref_ev   = k_sync && txoff;                     // EVENT 0xC001: refused (listen-only)
     wire        st_new   = live && (rb_ev || sync_ev || ref_ev);
     wire [15:0] st_nd    = rb_ev ? {1'b1, a_in, tmode != 2'd1, tmode == 2'd3, lcnt, 1'b0} :
                            sync_ev ? 16'h9001 : 16'hc001;
-    reg         st_v;
+    reg         st_v;          // one token waits for the producer (P26): a word, a verdict or a status
+    reg  [1:0]  st_t;
     reg  [15:0] st_d;
-    wire        ld_fr    = fr_want && rx_free;
-    wire        ld_sth   = !fr_want && st_v && rx_free;
-    wire        ld_stn   = !fr_want && !st_v && st_new && rx_free;
-    wire        st_keep  = st_v && !ld_sth;
-    // Existing status entry plus this clock's output are the only two slots.
+    // The waiting token goes first, then this clock's frame token, then its status. If only one token can stay, it
+    // is a status, even if a word waited before it: a lost word is flagged, but nothing else tells of a lost
+    // arbitration or a missing ACK.
     // Count independent status intents before the priority encoder merges them.
     wire        st_second = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
     wire        st_third  = rb_ev && sync_ev && ref_ev;
     wire [15:0] st_second_data = (rb_ev && sync_ev) ? 16'h9001 : 16'hc001;
-    wire        st_hold  = st_new && (!ld_stn || st_second);
-    wire [15:0] st_wait_data = ld_stn ? st_second_data : st_nd;
-    wire        st_overflow = st_new && (st_keep || (st_second && !ld_stn) || st_third);
-    assign rx_load = ld_fr || ld_sth || ld_stn;
-    assign rx_tag  = fr_want ? fr_tag : `TRW_TAG_EVENT;
-    assign rx_data = fr_want ? fr_data : st_v ? st_d : st_nd;
-    assign ovr_set = (fr_want && !rx_free) || st_overflow;
+    wire        n_one    = fr_want || st_new;                   // this clock's tokens: at least one, two, three
+    wire        n_two    = fr_want ? st_new : st_second;
+    wire        n_three  = fr_want ? st_second : st_third;
+    wire        ld_new   = rx_free && !st_v;                    // the first of them goes straight to the producer
+    wire        st_open  = !st_v || rx_free;                    // the waiting place is empty after this edge's load
+    wire        st_word  = (st_t != `TRW_TAG_EVENT) || !st_d[15];   // what waits is a word or verdict, no status
+    wire        st_hold  = st_open ? (ld_new ? n_two : n_one) : (st_new && st_word);
+    wire        wt_fr    = fr_want && !st_new;                  // it is the frame token that waits
+    wire [15:0] st_wait_data = wt_fr ? fr_data : (ld_new && !fr_want) ? st_second_data : st_nd;
+    assign rx_load = rx_free && (st_v || n_one);
+    assign rx_tag  = st_v ? st_t : fr_want ? fr_tag : `TRW_TAG_EVENT;
+    assign rx_data = st_v ? st_d : fr_want ? fr_data : st_nd;
+    assign ovr_set = !st_open ? n_one : ld_new ? n_three : n_two;
 
     // FRAME without [11] is LATE with no frame in progress, word framing stopped, or the count at/after n
     wire f_now   = tx_take && c_frame && !arg[11];
@@ -429,7 +437,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
 `ifdef TRW_ASSERT_ON
     wire st_clash = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
     wire q_clash  = (k_data || k_crc) && q_dbit;
-    `TRW_ASSERT(!(st_new && st_clash) || ld_stn || ovr_set, "BITSYNC: status collision neither queued nor reported")
+    `TRW_ASSERT(!(st_new && st_clash) || ld_new || ovr_set, "BITSYNC: status collision neither queued nor reported")
     `TRW_ASSERT(!q_clash, "BITSYNC: a load of the TX queue while a queued bit leaves it")
 `endif
 
@@ -443,13 +451,13 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             q <= 16'd0;  q_hi <= 1'b0;  qn <= 5'd0;  q_crc <= 1'b0;  sync_p <= 1'b0;  wt_p <= 1'b0;  ts_on <= 1'b0;
             ts_p <= 1'b0;  trl <= 1'b0;  trc <= 4'd0;  tcrc <= 16'd0;  drv <= 1'b0;  tlv <= 1'b0;
             rbm <= 2'd0;  rbm_s <= 2'd0;  tmode <= 2'd0;  jbit <= 1'b0;  se0_r <= 1'b0;  sq <= 5'd0;  jq <= 1'b0;
-            dsc <= 1'b0;  txoff <= 1'b0;  own <= 1'b0;  st_v <= 1'b0;  st_d <= 16'd0;
+            dsc <= 1'b0;  txoff <= 1'b0;  own <= 1'b0;  st_v <= 1'b0;  st_t <= 2'd0;  st_d <= 16'd0;
             jp <= 1'b0;  jc <= 3'd0;  jb <= 4'd0;  jl <= 1'b0;  jdv <= 1'b0;
             av <= 1'b0;  an <= 4'd0;  al <= 1'b0;  af <= 1'b0;
         end else begin
             tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;
             smp_done <= bnd ? 1'b0 : (done_ungated || smp);
-            if (bnd)
+            if (bnd || hsync_ungated)                          // P22: once per bit; a hard sync starts a new bit
                 rs_done <= 1'b0;
             else if (rs_do_ungated)
                 rs_done <= 1'b1;
@@ -479,6 +487,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 jq  <= 1'b0;
             end else if (bnd) begin                            // nothing to send: release the line
                 drv <= 1'b0;  tlv <= idle;  se0_r <= 1'b0;  jbit <= 1'b0;
+                if (ts_p) begin                                // P25: nothing follows, so no stuff bit; the run is over
+                    ts_p <= 1'b0;  trc <= 4'd0;
+                end
             end
 
             // ---------------------------------------------------------- JAM (P28)
@@ -524,6 +535,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             end
             if (k_sync && !txoff) begin                        // SYNC also ends a readback abort (P26)
                 sync_p <= 1'b1;
+                ts_p   <= 1'b0;                                // a stuff bit due after the last frame has no follower
                 tcrc   <= crc_init & cmask;
                 dsc    <= 1'b0;
             end
@@ -572,11 +584,12 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 end
             end
 
-            // ---------------------------------------------------------- status EVENT register
-            if (st_hold && !st_keep) begin
+            // ---------------------------------------------------------- the waiting token
+            if (st_hold) begin
                 st_v <= 1'b1;
+                st_t <= wt_fr ? fr_tag : `TRW_TAG_EVENT;
                 st_d <= st_wait_data;
-            end else if (ld_sth) begin
+            end else if (rx_free) begin
                 st_v <= 1'b0;
             end
 
@@ -586,9 +599,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 in_frame <= 1'b1;
                 w <= 16'd0;  wn <= 5'd0;
                 rl <= !idle;  rc <= 4'd0;                      // the first bit starts the run
-                stuff_on <= 1'b1;  words_on <= 1'b1;  post <= 1'b0;
+                stuff_on <= 1'b1;  words_on <= !dlf;  post <= 1'b0;   // P27: the first flag opens the words
                 lcnt <= 11'd0;  dcnt <= 11'd0;  crc <= crc_init & cmask;
-                fr_v <= fnx_v;  fr_n <= fnx_n;  fnx_v <= 1'b0;
+                fr_v <= fnx_v && !dlf;  fr_n <= fnx_n;  fnx_v <= fnx_v && dlf;
                 hbn <= 5'd0;  f6 <= 1'b0;
                 if (!new_run)
                     own <= 1'b0;                               // another node's frame
@@ -604,7 +617,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 stuff_on <= 1'b0;  words_on <= 1'b0;  post <= 1'b0;  fr_v <= 1'b0;
                 own <= 1'b0;
             end else if (fbit) begin
-                lcnt <= lcnt + 11'd1;
+                lcnt <= lcnt1;
                 f6   <= six_s;
                 if (stuff_on || post) begin
                     rl <= bit_in;
@@ -628,7 +641,8 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                     if (dlf && !hb_full)
                         hbn <= hbn + 5'd1;
                     if (cm) begin
-                        dcnt <= dcnt1;
+                        if (dcnt != 11'h7ff)                   // stays at its maximum: 0 means an empty frame
+                            dcnt <= dcnt1;
                         if (c_in)
                             crc <= crc1;
                         if (at_n) begin                        // P24: verdict; stuffing stops (one more may be due)

@@ -2386,3 +2386,36 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Cost:** the model is less independent of the RTL in these corners.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a new hardening takes hours, may fail, and none of the faults stops a tested protocol.
 - **Status:** proposed by the review and carried out at the team's request to apply its fixes. Team to confirm.
+
+## D-215 (2026-12-25): experiment, START and STOP drop a waiting I2C answer on U1
+- **Context:** a controller that stops, or starts again, before the last bit of a byte leaves the target's ACK waiting in the
+  pin unit. It then goes out in the next address, and the target misses that message (BUGS, "late-byte STOP").
+- **Change, on the branch `i2c-hw-fix` only:** `RX_EVENT_FENCE_UNIT` is 1 instead of -1. The logic was already in
+  `trw_pin_unit.v` and off. The four simple I2C target programs move to U1.
+- **Why not U0:** the fence also acts on our own START. On U0 the tests of `i2c_controller` and `smbus` do not finish.
+  Controllers stay on U0, and so does the full unit's bit sync.
+- **Cost:** a little logic in U1. An I2C target now has to use U1, and an I2C controller must not. The model does not have
+  the fence.
+- **Alternatives:** a configuration bit for each unit would remove that rule, but it changes the encoding. The guarded
+  program needs no chip change, but a second pin unit.
+- **Status:** experiment. v1.1.0 stays the submission. The repository audit is expected to fail on this branch, because the
+  chip source is no longer the qualified one.
+
+## D-216 (2026-12-25): v1.2 candidate, all 13 known chip faults fixed
+- **Context:** BUGS #157 to #167, #172 and #173. D-214 left them in v1.1.0, because its hardware is frozen. The team asked for
+  the fixes on the branch `v1.2-candidate`, on top of D-215.
+- **Pin units (#158 to #166, #172, #173):** the chip now does what P9, P15, P17, P22, P25 to P28, P37 and P38 say.
+- **Clearing a lane (#157, H2a):** a write to a lane's `flags` word clears a halted lane, and RUN [15] = 1 makes the pin units
+  inactive. Both addresses ignored such writes before. `Host.load()` uses them, and still refuses a v1.1.0 chip that has run.
+- **HOST_OUT (#167, F8):** always blocking. Holding the token in 16 more flip-flops would have kept the tap. No program uses it.
+- **Where the text was open:** ERR bit numbers count from 1, as D-055 has it (#161). If only one token can wait, a
+  status takes the place of a word (#164). Both are now in `ARCHITECTURE.md`.
+- **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`, `test_program_switch.py`). The
+  random programs agree with the model without a list of known differences. The proofs of the lane's scheduler and its
+  host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
+  takes the place of two proofs about the old status queue.
+- **Cost:** 0.17 % more cell area than v1.1.0 after Yosys, D-215 included (351,386 against 350,801 um2), and 4 flip-flops.
+  Not yet known: timing and routing, which need a full hardening.
+- **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
+- **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
+  expected to fail on this branch.

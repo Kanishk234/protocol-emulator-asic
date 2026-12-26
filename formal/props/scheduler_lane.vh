@@ -18,10 +18,13 @@
             assert(onehot == expected_pick);
             assert(fire == (|expected_pick));
             assert(rt_take == (rt_ok && !(|expected_pick)));
-            assert(ex_slot == ($past(rst_n) && $past(fire)));
-            assert(ex_rt == ($past(rst_n) && $past(rt_take)));
+            // the host's clear (H2a) works like a reset
+            assert(ex_slot == ($past(rst_n && !clear) && $past(fire)));
+            assert(ex_rt == ($past(rst_n && !clear) && $past(rt_take)));
+            if ($past(rst_n && clear))
+                assert({rb, f, resv, state, regs, rz, rir_v, acc_v, ret} == 0);
             assert(pend == (ex_fw ? (3'b001 << ex_df) : 3'b000));
-            if ($past(rst_n) && $past(ex_fw))
+            if ($past(rst_n && !clear) && $past(ex_fw))
                 assert(f[$past(ex_df)] == $past(alu_r));
             cover(ex_fw && fire && s_fw && ex_df == s_df);
 

@@ -235,7 +235,7 @@ The critical path is the same at both widths: burst timer → cursor → `eq`.
 **B2b cost:** the engine is **25.1K µm²** (+9.0K), the full unit's logic **62.3K**. The variable-width CRC (mask and top-bit select) and the 11-bit line/destuffed counters are most of it; a narrower CRC path (widths the programs use: 5, 15, 16) is a lever if needed.
 
 **B2b readings (D-053):**
-- **P-G27** ERR `0x1nnn` (stuff error): nnn = the index of the offending line bit in the frame (line bits, stuff bits included, from the first bit = 0).
+- **P-G27** ERR `0x1nnn` (stuff error): nnn = the number of the offending line bit in the frame (stuff bits included, from 1; D-216).
 - **P-G30** at FRAME's bit n the verdict token carries the current word, whether bit n completed it or not; no separate DATA word is emitted for that word.
 - The verdict EVENT is `word[11:0]` with data[15:12] = 0 until B3 adds data[14] (our own frame).
 
@@ -283,10 +283,10 @@ Pin suites **59/59** on both builds, under Icarus and Verilator; chip tests 10/1
 **B3 readings (D-055):**
 - **P-G36** a response `JAM` taken while a frame of ours is in progress is dropped (judged when taken).
 - **P-G37** ERR `0x2nnn` (abort): nnn = the abort's line bit in the frame, as `0x1nnn` (P-G27).
-- **P-G38** `JAM` [0] without [4]: the bit is ignored and the JAM is a response. This departs from P28 and D-063 (BUGS #173); the RTL is frozen.
+- **P-G38** `JAM` [0] without [4] is ignored (P28, D-063; fixed by D-216).
 - **P-G39** readback applies to the bits from the TX queue (data, CRC, stuff, SE0, J), not to JAM bits.
 - **P-G40** a stuff error stops our TX only in a frame of ours (it still fires an armed JAM in any frame).
-- **P-G41** status EVENTs wait in a one-entry register behind frame tokens; a second one while it is full is lost with OVERRUN.
+- **P-G41** one token of any kind waits for the producer (P26, D-216); what finds the place taken is lost with OVERRUN.
 - **P-G42** each bit carries the readback mode it was queued under (a stuff bit that of the bit before it); mode 2 reports every bit it covers.
 - **P-G43** a response counts its d + 1 non-stuff sample points from the clock after it is taken and starts at the first bit start in a later clock than the last of them; an armed JAM starts at the first bit start in a later clock than the error's sample, and firing disarms it (the CAN program re-arms).
 - **P-G44** with DELIM = flag, FRAME n and CRC_SKIP count committed bits, a flag gives a verdict and an abort an ERR only if bits were committed, and the (STUFF_N + 1)th one is neither data nor an error.
@@ -297,7 +297,7 @@ Pin suites **59/59** on both builds, under Icarus and Verilator; chip tests 10/1
 **B2c readings (D-054):**
 - **P-G31** `WAIT` [1] releases at the first sample point in a clock after the one it is taken in, and the next token may be taken in that sample point's clock (as P35).
 - **P-G32** our frame opens at the bit boundary where we drive a SYNC frame's first bit, or a dominant bit at bus idle. Our bit timing is kept, and the echo of that bit is no frame start. EVENT `0x9001` is loaded at that edge (at a join: in the frame-start clock). Bits without a SYNC do not wait for idle.
-- **P-G33** a stuff bit due after the last queued bit goes out at the next bit start even when nothing more is queued.
+- **P-G33** a stuff bit due after the last queued bit is dropped if nothing follows it (D-061; fixed by D-216).
 - **P-G34** the TX run restarts at our frame start: the first bit is a run of 1.
 - **P-G35** "a bit we drive" (P20 idle, P22 own edges) means a bit from our queue or a stuff bit; a released line is not driven.
 

@@ -23,7 +23,8 @@
 module trw_chip #(
     // Experimental elaboration-only override, off in the delivered top.
     parameter integer RX_EXTRA_SLOT_UNIT = -1,
-    parameter integer RX_EVENT_FENCE_UNIT = -1
+    // On for U1: START and STOP drop an I2C answer that still waits to go out (D-215). I2C targets use U1.
+    parameter integer RX_EVENT_FENCE_UNIT = 1
 ) (
     input  wire [7:0] ui_in,
     output wire [7:0] uo_out,
@@ -67,11 +68,12 @@ module trw_chip #(
     wire [10*NC-1:0] port_state;
     wire [8*NC-1:0]  dropped;
     wire [15:0]      hwd;                           // host write data
+    // F8: HOST_OUT is always blocking. The host reads a token's tag and data in two steps, so the token must stay.
     trw_fabric u_fab (
         .clk (clk), .rst_n (rst_n),
         .p_valid (p_valid), .p_seq (p_seq), .p_load (p_load), .p_tok (p_tok), .all_taken (all_taken),
         .take (take), .avail (avail), .head (head),
-        .cfg_we (port_we), .cfg_en (hwd[0]), .cfg_tap (hwd[1]), .cfg_sel (hwd[5:2]), .cfg_accept (hwd[9:6]),
+        .cfg_we (port_we), .cfg_en (hwd[0]), .cfg_tap (hwd[1] && !port_we[C_H]), .cfg_sel (hwd[5:2]), .cfg_accept (hwd[9:6]),
         .clr_dropped (clr_dropped), .port_state (port_state), .dropped (dropped)
     );
 

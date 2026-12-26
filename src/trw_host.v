@@ -111,7 +111,7 @@ module trw_host #(
     wire w_dr   = wr && (o_dr < NC);
     wire w_pc   = wr && !(|run) && (o_pc < `TRW_HA_PIN_CFG_N) && (o_pc[7:5] < NU);
     wire w_ow   = wr && (o_ow < `TRW_HA_OWNERS_N);
-    wire w_ln   = wr && (o_ln < NL * `TRW_HA_LANE_STRIDE) && (o_ln[4:0] <= `TRW_HL_STATE);
+    wire w_ln   = wr && (o_ln < NL * `TRW_HA_LANE_STRIDE) && (o_ln[4:0] <= `TRW_HL_FLAGS);     // FLAGS: clear (H2a)
     wire w_hi   = wr && (o_hi < `TRW_HA_HOST_IN_N);
     wire w_sr   = wr && !(|run) && (o_sr < `TRW_HA_SRAM_N);
 
@@ -167,7 +167,7 @@ module trw_host #(
             step <= w_step ? (wd[NL-1:0] & ~run) : {NL{1'b0}};
             if (w_run) begin
                 run  <= wd[NL-1:0];
-                live <= live || (wd[NL-1:0] != {NL{1'b0}});
+                live <= (live && !wd[`TRW_HA_RUN_LIVE_BIT]) || (wd[NL-1:0] != {NL{1'b0}});   // H1a, H2a
             end
             if (w_step && ((wd[NL-1:0] & ~run) != {NL{1'b0}}))
                 live <= 1'b1;                           // D-041 B: the first RUN or STEP (BUGS #49)

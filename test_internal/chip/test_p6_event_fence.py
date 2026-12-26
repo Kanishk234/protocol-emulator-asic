@@ -30,7 +30,7 @@ async def paired_late_stop(dut):
         assert ctrl.done()
         assert ('recovery', 'STOP') in ctrl.edges and ('verify', 'START') in ctrl.edges
         reads = [x[1] for x in ctrl.log if x[0] == 'R']
-        legacy = (name == 'i2c_target_eeprom' and int(os.environ.get('RX_EVENT_FENCE_UNIT', '-1')) != 0)
+        legacy = (name == 'i2c_target_eeprom' and int(os.environ.get('RX_EVENT_FENCE_UNIT', '1')) != 1)
         if legacy:
             assert reads == []
             assert ctrl.ack_records[-1]['byte'] == 0xA0

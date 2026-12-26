@@ -3,7 +3,7 @@
 `default_nettype none
 `timescale 1ns / 1ps
 
-module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1, RX_EVENT_FENCE_UNIT = -1) (
+module tb_chip #(parameter integer RX_EXTRA_SLOT_UNIT = -1, RX_EVENT_FENCE_UNIT = 1) (
     input  wire       clk,
     input  wire       rst_n,
     input  wire       ena,

@@ -7,11 +7,11 @@ const LEN8 = 0x7000                     # TX length-in-token: 8 bits
 
 # one pin unit: LINKED_RX on SCL rise (8 + 1 bit framing, our own echoes dropped),
 # START/STOP events on SDA while SCL is high, TX shifts on SCL fall, open drain
-pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
-own uio0 U0
-connect L0.I0 <- U0.rx
+pin U1: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+own uio0 U1
+connect L0.I0 <- U1.rx
 connect L0.I1 <- HOST_IN
-connect U0.tx <- L0.O0
+connect U1.tx <- L0.O0
 connect HOST_OUT <- L0.O1
 
 lane L0:

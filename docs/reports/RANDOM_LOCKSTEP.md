@@ -1,5 +1,10 @@
 # Random programs: chip against model
 
+**On the branch `v1.2-candidate`** the chip faults below are fixed, and the test no longer tells the model about them.
+160 of 160 programs agreed: 40 from seed 6001, 12 each from 6004 to 6008, and 12 each from 8001, 9001, 9008, 9010 and 9013 with
+CAN, HDLC, USB and Ethernet settings. A wrong first fix of #164 passed this test, because the model had the same mistake; the
+CAN test of the whole chip caught it. The rest of this page is about v1.1.0.
+
 On December 24 we compared the v1.1.0 RTL with the model on random programs, after every clock.
 The RTL was not changed. The test is `test_internal/l2/test_random_programs.py`.
 

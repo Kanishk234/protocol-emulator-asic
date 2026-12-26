@@ -1269,6 +1269,8 @@ has a workaround.
 
 ### Bugs in the released chip
 
+All 13 are fixed on the branch `v1.2-candidate` (D-216), which is not the submission. The workarounds are for v1.1.0.
+
 | # | Block | What happens | Cause | Found by | Workaround and check |
 |---|---|---|---|---|---|
 | 157 | Lanes, host loading | A program loaded over one that has run can fail. A routine that was stopped halfway still owns the lane or the SRAM, and a halted store loop can overwrite the new program | Clearing RUN stops the lanes but does not reset their routine state | Review, then `test_internal/chip/test_program_switch.py` | Pulse `rst_n` before every load after the first. `Host.load()` now refuses a chip that has run. The switch test shows the failure without the reset and the pass with it |

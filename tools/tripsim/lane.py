@@ -67,6 +67,14 @@ class Lane:
         self._halted("STATE")
         self.state = value & 15
 
+    def clear(self):
+        """Host write of the flags word (§14 H2a): back to the reset state. O0 and O1 keep their token."""
+        self._halted("the lane's state")
+        self.regs, self.state, self.rz, self.rb, self.rpc = [0] * 4, 0, 0, 0, 0
+        self.flags, self.pend, self.reserved = [0] * 3, [0] * 3, [0] * 2
+        self.exec_latch = self.rir = self.mem_req = None
+        self.rstep_inflight = False
+
     def write_k(self, i, value):
         """Host write of K0-K3 (slot index 12, words 0-3; §14 H1)."""
         self._halted("constants")

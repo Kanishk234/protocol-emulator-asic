@@ -9,7 +9,7 @@ module pin_rx_overrun(input wire clk);
     (* anyseq *) reg [7:0] presc;
     (* anyseq *) reg [3:0] nbits;
     (* anyseq *) reg [4:0] rx_nbits, rx_nbits2, rxset_n;
-    (* anyseq *) reg a_in, a_prev, b_in, b_prev, c_in, c_prev, sel, echo, rxset, smp;
+    (* anyseq *) reg a_in, a_prev, b_in, b_prev, c_in, c_prev, sel, echo, rxset, smp, smp_two;
     reg past_valid = 0;
     always @(posedge clk) begin
         past_valid <= 1;
@@ -36,7 +36,7 @@ module pin_rx_overrun(input wire clk);
             .b_prev(b_prev),
 `endif
             .c_in(c_in), .c_prev(c_prev), .sel(sel), .echo(echo),
-            .rxset(rxset), .rxset_n(rxset_n), .smp(smp),
+            .rxset(rxset), .rxset_n(rxset_n), .smp(smp), .smp_two(smp_two),
             .rx_free(g == 0 ? free : 1'b1), .rx_load(candidate[g]),
             .rx_tag(tag[2*g +:2]), .rx_data(data[16*g +:16]), .ovr_set(overrun[g])
         );
@@ -67,6 +67,7 @@ module pin_rx_overrun(input wire clk);
             assert(!live || !event_now || candidate[1]);
             assert(!live || !event_now || tag[1:0] == `TRW_TAG_EVENT);
             assert(!candidate[1] || free || overrun[0]);
+            assert(!(live && sel && smp && smp_two) || overrun[1]);      // P38
             assert(overrun[0] == (overrun[1] || (candidate[1] && !free)));
             if (past_valid && $past(rst_n)) begin
                 if (!$past(free)) begin

@@ -21,7 +21,8 @@ links to exact inputs and receipts.
 
 ## Known faults of the chip
 
-These are all 13 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
+These are all 13 faults that we know of in the submitted v1.1.0 chip. This branch, `v1.2-candidate`, fixes them
+([D-216](../DECISIONS.md)), but it has no qualified layout. Those that a normal program is most likely to
 meet come first.
 
 | What goes wrong | When | Does a normal program meet it? | [BUGS.md](../BUGS.md#bugs-in-the-released-chip) |

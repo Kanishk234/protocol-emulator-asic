@@ -19,6 +19,11 @@ def main():
     block = blocks[0]
     rest = text[:block.start()] + text[block.end():]
     rest = re.sub(r'//[^\n]*', '', rest)
+    # The clear (H2a) is the one other use: only on a halted lane, and only for word 5.
+    clear = 'wire clear = host_we && !run && (host_sel == 3\'d5);'
+    if rest.count(clear) != 1:
+        raise ValueError('Unexpected guard on the clear of a lane')
+    rest = rest.replace(clear, '')
     if len(re.findall(r'\bhost_we\b', rest)) != 1:
         raise ValueError('Host write enable is used outside the reviewed slice')
     if not text[block.end():].lstrip().startswith('end\n    end'):

@@ -6,11 +6,11 @@ program i2c_target_eeprom
 param ADDR = 0x50
 const LEN8 = 0x7000
 
-pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
-own uio0 U0
-connect L0.I0 <- U0.rx
+pin U1: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+own uio0 U1
+connect L0.I0 <- U1.rx
 connect L0.I1 <- L1.O0
-connect U0.tx <- L0.O0
+connect U1.tx <- L0.O0
 connect L1.I1 <- L0.O1
 
 # A byte occupies one SRAM word; routines and the entry table remain outside this region.

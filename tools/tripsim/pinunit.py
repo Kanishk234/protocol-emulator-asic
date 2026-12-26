@@ -235,7 +235,8 @@ class PinUnit:
             return
         apply = self._tx_apply = []
         shifting = self._linked() and (self.linked_bits or any(kind == "sbit" for _, kind, _ in self.actions))
-        if self._deselect and (self.linked_bits or self.linked_end):
+        aborting = self._deselect and bool(self.linked_bits or self.linked_end)
+        if aborting:                              # a word that waits is taken one clock later
             # §14 P15: deselect aborts a linked shift in progress; pin A returns to IDLE
             self.linked_bits, self.linked_end = [], False
             self.actions = [x for x in self.actions if x[1] != "sbit"]     # a preload not yet on the pin
@@ -250,7 +251,7 @@ class PinUnit:
             tag, data = port.head()
             clk_more = (self.clk is not None and tag == isa.TAG_CTRL and data >> 12 == CMD_CLK
                         and self.clk["n"] + (data & 0xFF) <= 511)       # §14 P34: 9-bit count
-            if (self._tx_ready(now) and not shifting and self._cursor_fits(now, tag, data)) or clk_more:
+            if (self._tx_ready(now) and not shifting and not aborting and self._cursor_fits(now, tag, data)) or clk_more:
                 port.take()
                 self.stats["tx_tokens"] += 1
                 self._accept(now, tag, data)

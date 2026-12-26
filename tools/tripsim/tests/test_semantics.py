@@ -636,12 +636,32 @@ def test_p23_foreign_frame_stuff_error_preserves_queued_tx():
 
 def test_p26_status_event_wait_register_holds_one_pending_event():
     bs = bitsync_unit().pins[0].bs
+    bs.u.rx_prod.free = lambda: False                       # nobody reads
     bs._emit(S.TAGS["EVENT"], 0xA001)
-    bs._emit(S.TAGS["EVENT"], 0xA002)
-    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)]
-    bs._emit(S.TAGS["EVENT"], 0xA003)
+    bs._load_waiting()
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)] and not bs.u.flags["OVERRUN"]
+    bs._emit(S.TAGS["DATA"], 0x55)
+    bs._load_waiting()
     assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)]
     assert bs.u.flags["OVERRUN"]
+
+
+def test_p26_word_goes_before_a_status_event_of_the_same_clock():
+    bs = bitsync_unit().pins[0].bs
+    bs._emit(S.TAGS["EVENT"], 0xA001)
+    bs._emit(S.TAGS["DATA"], 0x55)
+    bs._load_waiting()
+    assert bs.u.rx_prod._load == (S.TAGS["DATA"], 0x55)
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)] and not bs.u.flags["OVERRUN"]
+
+
+def test_p26_a_status_takes_the_place_of_a_waiting_word():
+    bs = bitsync_unit().pins[0].bs
+    for tag, data in (("DATA", 0x55), ("DATA", 0x33), ("EVENT", 0xA068), ("EVENT", 0x9001)):
+        bs._emit(S.TAGS[tag], data)
+        bs._load_waiting()
+    assert bs.u.rx_prod._load == (S.TAGS["DATA"], 0x55)
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA068)] and bs.u.flags["OVERRUN"]
 
 
 def test_p26_each_tx_bit_carries_the_readback_mode_at_bit_start():

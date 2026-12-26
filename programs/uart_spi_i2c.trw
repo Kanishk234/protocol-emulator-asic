@@ -13,21 +13,21 @@ param ADDR = 0x50
 const PERIOD = 50000000 / BAUD
 const LEN8 = 0x7000                     # TX length-in-token: 8 bits
 
-pin U0: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+pin U1: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
 # One unit for both SPI directions: it drives MISO and senses MOSI through pin S.
-pin U1: pin_a=uio2 pin_s=ui3 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
+pin U0: pin_a=uio2 pin_s=ui3 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
 pin U2: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
 pin U3: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
-own uio0 U0
-own uio2 U1
+own uio0 U1
+own uio2 U0
 own uo0 U2
 
-connect L0.I0 <- U0.rx
+connect L0.I0 <- U1.rx
 connect L0.I1 <- HOST_IN accept=CTRL|EVENT
-connect U0.tx <- L0.O0
-connect U1.tx <- HOST_IN accept=DATA
+connect U1.tx <- L0.O0
+connect U0.tx <- HOST_IN accept=DATA
 connect U2.tx <- L0.O1
-connect L1.I0 <- U1.rx
+connect L1.I0 <- U0.rx
 connect L1.I1 <- U3.rx
 connect HOST_OUT <- L1.O1
 

@@ -200,7 +200,7 @@ jobs:
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_plugs.xml \
-            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor
+            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor,test_i2c_late_stop,test_p6_event_fence
 
       - name: Upload results
         if: always()

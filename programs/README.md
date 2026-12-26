@@ -95,6 +95,10 @@ Public randomness picked these protocols, and the released chip stayed as it was
 | [DYNAMIXEL 2.0 ping](dynamixel2_ping.trw) | Finds a servo on one half-duplex wire at 1 Mbaud, with CRC-16. |
 | [PROFIBUS DP station](profibus_status.trw) | Answers the master's status request at 1.5 Mbaud, with driver enable. |
 | [SBUS receiver](sbus_rx.trw) | Sixteen channels from inverted 100 kbaud 8E2. |
+| [EM4100 tag reader](em4100_reader.trw) | Reads 125 kHz tags and checks their parity bits. |
+| [SD card, own mode](sd_native_init.trw) | Commands and answers with CRC-7 at 400 kHz, enough to identify and select a card. |
+| [Smart card reader](iso7816_reader.trw) | ISO 7816 T=0, both codings, with the error signal in both directions. |
+| [RMII sender](rmii_tx.trw) | One 64-byte Ethernet frame at 100 Mbit/s, with its CRC-32. No receiver. (**demo**) |
 
 ## Additional firmware profiles
 
@@ -206,6 +210,7 @@ host SPI loading.
 | [dsi_tx.trw](dsi_tx.trw) | L0: 3 | — | — |
 | [dynamixel2_ping.trw](dynamixel2_ping.trw) | L0: 5 | 197 | — |
 | [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | — |
+| [em4100_reader.trw](em4100_reader.trw) | L0: 3 | 134 | — |
 | [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
 | [i2c_capture.trw](i2c_capture.trw) | L0: 1 | — | — |
@@ -218,6 +223,7 @@ host SPI loading.
 | [i2s.trw](i2s.trw) | L0: 7 | — | — |
 | [i3c_controller.trw](i3c_controller.trw) | L0: 7, L1: 1 | 149 | — |
 | [ir_nec.trw](ir_nec.trw) | L0: 2, L1: 3 | 136 | 47 clocks |
+| [iso7816_reader.trw](iso7816_reader.trw) | L0: 10, L1: 2 | 135 | — |
 | [jtag.trw](jtag.trw) | L0: 8 | — | — |
 | [lin.trw](lin.trw) | L0: 4, L1: 5 | 208 | — |
 | [onewire.trw](onewire.trw) | L0: 9 | 51 | — |
@@ -226,7 +232,9 @@ host SPI loading.
 | [profibus_status.trw](profibus_status.trw) | L0: 4 | 149 | 27 clocks |
 | [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
 | [pt2262_tx.trw](pt2262_tx.trw) | L0: 3 | 51 | — |
+| [rmii_tx.trw](rmii_tx.trw) | L0: 10, L1: 1 | 353 | — |
 | [sbus_rx.trw](sbus_rx.trw) | L0: 4 | 135 | 27 clocks |
+| [sd_native_init.trw](sd_native_init.trw) | L0: 5, L1: 12 | 202 | — |
 | [servo.trw](servo.trw) | L0: 2 | 55 | — |
 | [smbus.trw](smbus.trw) | L0: 12 | 119 | — |
 | [spi_capture.trw](spi_capture.trw) | L0: 3 | 99 | 23 clocks |

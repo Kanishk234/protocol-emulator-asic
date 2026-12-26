@@ -8,7 +8,7 @@ import pytest
 import tripc
 import tripwire_spec as S
 from host import HM, Host, RegisterModel, frame_read, frame_write, load_sequence, port_word, slot_words
-from host.host import LANES, PC_WORDS, UNITS, lane_addr
+from host.host import LANES, PC_WORDS, UNITS, clear_sequence, lane_addr
 
 PROGRAMS = sorted((pathlib.Path(__file__).resolve().parents[3] / "programs").glob("*.trw"))
 ACCESS = {"run", "step", "irq_en", "unit_flags", "slots", "ports", "dropped", "pin_cfg", "owners", "lanes",
@@ -126,7 +126,7 @@ def test_client_push_pop_and_load():
 
 
 def test_load_refuses_a_chip_that_has_run():
-    """BUGS #157: only a reset clears a halted routine, so a second load must not go ahead."""
+    """BUGS #157: v1.1.0 stays live after a clear. Only a reset helps there, so the load must not go ahead."""
     writes = []
 
     def xfer(frame):
@@ -139,7 +139,22 @@ def test_load_refuses_a_chip_that_has_run():
     image, _ = tripc.compile_file(PROGRAMS[0])
     with pytest.raises(RuntimeError, match="rst_n"):
         Host(xfer).load(image)
-    assert not writes
+    assert writes == [frame_write(address, words) for address, words in clear_sequence()]
+
+
+def test_load_clears_a_chip_that_has_run():
+    image, _ = tripc.compile_file(PROGRAMS[0])
+    writes, live = [], [True]
+
+    def xfer(frame):
+        if frame[0] & 0x80:
+            writes.append(frame)
+            live[0] &= frame[1:3] != HM["run"].to_bytes(2, "big") or not frame[3] >> 7
+            return bytes(len(frame))
+        return bytes([0, 0, 0, 0, live[0] << 7, 0])
+
+    Host(xfer).load(image)
+    assert writes == [frame_write(address, words) for address, words in clear_sequence() + load_sequence(image)]
 
 
 def test_pop_reads_status_and_token_in_one_frame():

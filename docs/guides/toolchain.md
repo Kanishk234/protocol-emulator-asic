@@ -23,6 +23,11 @@ The image contains hardware configuration and program data. The report
 lists usage and bounds for the selected parameters. Check its premises
 before applying a reported bound to a live protocol.
 
+Two optional reports go further. One checks whether data can arrive faster
+than the chip takes it, for a schedule that you give. The other gives the
+highest rate that a simple forwarding lane can reach. See
+[admission and throughput checks](admission.md).
+
 ## Simulator
 
 `tripsim.Chip` is the clock-stepped reference model. Use

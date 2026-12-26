@@ -1,7 +1,7 @@
 # Issue #12: sampled protocol operating-envelope witnesses (v1)
 
-**Status:** verification-only draft; native dual-simulator qualification is required
-before calling any new point supported. This is not an electrical, FPGA, gate-level,
+**Status:** all planned runs passed on Linux, in both RTL simulators ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51873764029)).
+The results are below. They hold for the points that were tested, and are no general limits. This is not an electrical, FPGA, gate-level,
 CDC, STA, or sustained throughput characterization. No production RTL, firmware,
 ISA, host transport, or defaults are changed.
 
@@ -29,6 +29,19 @@ ISA, host transport, or defaults are changed.
   Exact ordered outcome comparisons normalize only SPI event timestamp origins.
   Model/native semantic differences are explicitly recorded for reviewer
   resolution; native/native semantic disagreement fails the comparison.
+
+## Linux results
+From the `unit` workflow on `main` ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51873764029)):
+
+| Run | Tests | Result rows |
+| --- | --- | --- |
+| Software model | 92 of 92 passed | 77 |
+| RTL, default settings, Icarus and Verilator | 38 of 38 passed in each | 45 each |
+| RTL, `p6` settings, Icarus and Verilator | 2 of 2 passed in each | 4 each |
+| RTL, `split` settings, Icarus and Verilator | 6 of 6 passed in each | 4 each |
+
+The two simulators agreed on all 53 rows, and the model did not differ from them. A passed test can also be one that
+expects a failure, such as a UART sender that is too fast. The v1.1.0 chip has the default settings.
 
 ## Local model evidence (same reconstructed main tree)
 
@@ -69,7 +82,7 @@ differences. Native mixed admission-to-delivery 307--666 clocks (6.14--13.32 us)
 under stock HOST_OUT SPI polling; max poll transaction 529 clocks. The modeled
 direct FIFO service was 22--207 clocks. These are sampled discrete bounds
 for the finite fixture, not host throughput or hardware guarantees.
-Hosted standard Linux and both opt-in native elaborations remain required.
+The Linux results above came later.
 ## Environment and qualification gates
 
 The earlier Windows full Python baseline was 1,489 pass / 22 fail: five missing

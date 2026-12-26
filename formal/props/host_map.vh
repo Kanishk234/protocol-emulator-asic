@@ -68,6 +68,7 @@
         if (|pcfg_we) assert(pcfg_waddr == wa[4:0]);
         assert(own_we == (wr && wa >= 16'h30c0 && wa <= 16'h30cf));
         if (own_we) assert(own_waddr == wa[3:0]);
+        if (ra >= 16'h30c0 && ra <= 16'h30cf) assert(own_raddr == ra[3:0]);
         assert(hin_load_req == (wr && wa >= 16'h6000 && wa <= 16'h6003));
         if (hin_load_req) assert(hin_tok == {wa[1:0], wd});
         assert(wdata == wd);

@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """The host link: SPI bits become the right words, and every address does what the specification's table says.
 
-Two unbounded proofs (induction from a reset, all inputs free in every clock):
+Three unbounded proofs (induction from a reset, all inputs free in every clock):
+- own clock: trw_sync with a host whose clock is not ours. Each line changes at any moment and is seen up to one clock late,
+  whatever the other lines do. With SCK <= clk/8 the chip sees each bit once, in order. MISO has changed before SCK can rise again.
 - spi: trw_spi against a second description with one bit counter. For any command, address, length and any moment in
   which CS_n goes high: the same write words, read requests, MISO bits and end-of-word pulses.
 - map: trw_host for each of the 65,536 addresses and any state of the chip: a read shows what the table in
   ARCHITECTURE.md section 9 names, a write reaches that one block and no other, and RUN, STEP, LIVE, IRQ follow. Memory
   words wait for the turn of the host, and a read of HOST_OUT takes a token exactly once.
-Then planted mistakes, which the solver must find starting from a reset. Not covered: the synchronisers in front
-(formal_proof_conditions.py).
+Then planted mistakes, which the solver must find starting from a reset, and for the own clock what happens if a line
+changes closer to SCK than allowed, or if MISO had to be ready one clock earlier.
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import shutil
 import subprocess
+import sys
 import time
 
 from formal_channels import ROOT, sha
@@ -36,6 +40,18 @@ JOBS = {
     'map: HOST_OUT takes a token that came too late': (HOST, 'host_map.vh', ('(ra == `TRW_HA_HOST_OUT) && hout_avail_q', '(ra == `TRW_HA_HOST_OUT) && hout_avail')),
     'map: IRQ ignores its enable': (HOST, 'host_map.vh', ('|(irq_st & irq_en)', '|(irq_st)')),
 }
+CLOCK = ROOT/'src/trw_sync.v'
+Q = 'q  <= s1;'
+OWN_CLOCK = {                                               # name -> (parameters of host_own_clock.sv, planted mistake)
+    'own clock': ('HALF 4', None),
+    'own clock: SCK at clk/2': ('HALF 1', None),
+    'own clock: MOSI changes together with the rise of SCK': ('BEFORE 0', None),
+    'own clock: MOSI changes one clock after the rise of SCK': ('AFTER 1', None),
+    'own clock: MISO needed one clock earlier': ('MISO_IN 3', None),
+    'own clock: MOSI not synchronized': ('HALF 4', (Q, 'q  <= {s1[2:1], d[0]};')),
+    'own clock: SCK takes one clock less than MOSI': ('HALF 4', (Q, 'q  <= {s1[2], d[1], s1[0]};')),
+    'own clock: SCK takes two clocks more than MOSI': ('HALF 4', (Q, 'q  <= {s1[2], late[1], s1[0]}; late <= {late[0], s1[1]};')),
+}
 # In the map proof a host word may arrive in any clock, so the search does not have to clock it in.
 ANY_WORD = '''module trw_spi(input clk, rst_n, csn, sck, mosi, output miso, output wr, output [15:0] wr_addr, wr_data,
     output rd_req, output [15:0] rd_addr, input [15:0] rd_data, output rd_ack, rd_done);
@@ -45,6 +61,34 @@ ANY_WORD = '''module trw_spi(input clk, rst_n, csn, sck, mosi, output miso, outp
     assign rd_ack = load || rd_done;                        // at the end of a word, the next one is loaded
 endmodule
 '''
+
+
+def own_clock(name):
+    parameter, mistake = OWN_CLOCK[name]
+    folder = ROOT/'build/formal_host_link'/name.replace(': ', '-').replace(' ', '_').replace('/', '_')
+    folder.mkdir(parents=True)
+    text = CLOCK.read_text()
+    if mistake:
+        assert text.count(mistake[0]) == 1
+        text = text.replace(*mistake).replace('reg [W-1:0] s1;', 'reg [W-1:0] s1; reg [1:0] late;')
+    (folder/'trw_sync.v').write_text(text)
+    shutil.copy(ROOT/'formal/props/host_own_clock.sv', folder)
+    proof = name == 'own clock'
+    (folder/'check.sby').write_text(f"""[options]
+mode {'prove' if proof else 'bmc'}
+depth {14 if proof else 40}
+[engines]
+smtbmc bitwuzla
+[script]
+read_verilog -formal -sv trw_sync.v host_own_clock.sv
+chparam -set {parameter} host_own_clock
+prep -top host_own_clock -flatten
+opt -fast
+[files]
+trw_sync.v
+host_own_clock.sv
+""")
+    return ask(name, folder, not proof)
 
 
 def one(name):
@@ -76,6 +120,10 @@ opt -fast
 {'setundef -anyseq' if mistake else ''}
 [files]
 """ + '\n'.join(p.name for p in sorted(folder.iterdir()) if p.suffix != '.sby') + '\n')
+    return ask(name, folder, mistake)
+
+
+def ask(name, folder, mistake):
     begin = time.monotonic()
     subprocess.run(['sby', '-f', '-d', 'run', 'check.sby'], cwd=folder, capture_output=True, timeout=600)
     status = (folder/'run/status').read_text().split()[0]
@@ -88,11 +136,14 @@ opt -fast
 def main():
     out = ROOT/'build/formal_host_link'
     shutil.rmtree(out, ignore_errors=True)
-    with ThreadPoolExecutor(4) as pool:
-        results = dict(zip(JOBS, pool.map(one, JOBS)))
-    files = SPI, HOST, ROOT/'formal/props/host_spi_reference.vh', ROOT/'formal/props/host_map.vh'
+    names = [n for n in [*OWN_CLOCK, *JOBS] if not sys.argv[1:] or n in sys.argv[1:]]
+    with ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool:
+        results = dict(zip(names, pool.map(lambda n: own_clock(n) if n in OWN_CLOCK else one(n), names)))
+    files = SPI, HOST, CLOCK, *(ROOT/'formal/props'/f for f in ('host_spi_reference.vh', 'host_map.vh', 'host_own_clock.sv'))
     (out/'result.json').write_text(json.dumps(dict(results=results, sha256={p.name: sha(p) for p in files}), indent=2) + '\n')
-    print(f'Host link: 2 proofs, {len(JOBS) - 2} of {len(JOBS) - 2} planted mistakes found')
+    if not sys.argv[1:]:
+        planted = len(names) - 3
+        print(f'Host link: 3 proofs, {planted} of {planted} planted mistakes found')
 
 
 if __name__ == '__main__':

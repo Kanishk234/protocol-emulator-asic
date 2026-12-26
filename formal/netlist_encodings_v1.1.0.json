@@ -1,0 +1,86 @@
+{
+ "about": "State machines of v1.1.0 that synthesis made one-hot. Entry i is the old value for which bit i is 1. Copied from the synthesis log of the released build. Only a hint: a wrong entry makes scripts/formal_netlist_equivalence.py fail.",
+ "state_machines": {
+  "u_chip.g_lane[0].u_lane.acc_kind": [
+   "00",
+   "10",
+   "01"
+  ],
+  "u_chip.g_lane[0].u_lane.ret": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_lane[1].u_lane.acc_kind": [
+   "00",
+   "10",
+   "01"
+  ],
+  "u_chip.g_lane[1].u_lane.ret": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_unit[0].u_unit.u_rx.sst": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_unit[0].u_unit.u_tx.pend_k": [
+   "000",
+   "100",
+   "010",
+   "001",
+   "011"
+  ],
+  "u_chip.g_unit[1].u_unit.u_rx.sst": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_unit[1].u_unit.u_tx.pend_k": [
+   "000",
+   "100",
+   "010",
+   "001",
+   "011"
+  ],
+  "u_chip.g_unit[2].u_unit.u_rx.sst": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_unit[2].u_unit.u_tx.pend_k": [
+   "000",
+   "100",
+   "010",
+   "001",
+   "011"
+  ],
+  "u_chip.g_unit[3].u_unit.u_rx.sst": [
+   "00",
+   "10",
+   "01",
+   "11"
+  ],
+  "u_chip.g_unit[3].u_unit.u_tx.pend_k": [
+   "000",
+   "100",
+   "010",
+   "001",
+   "011"
+  ],
+  "u_chip.u_host.u_spi.ph": [
+   "000",
+   "100",
+   "010",
+   "001",
+   "011"
+  ]
+ }
+}

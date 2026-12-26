@@ -59,7 +59,7 @@ MISTAKES = {
     'bit order': (R, 'if (order)\n', 'if (!order)\n'),
     'second length forgotten': (R, '(two && fph_b) ? n2 : n1', 'n1'),
     'length 0': (R, "{1'b0, nbits} + 5'd1 :", "{1'b0, nbits} :"),
-    'length above 16': (R, "(rx_nbits > 5'd16) ? 5'd16 : rx_nbits", 'rx_nbits'),
+    'length above 16': (R, "(rx_nbits > 5'd16) ? 5'd16 : rx_nbits", "(rx_nbits > 5'd16) ? 5'd2 : rx_nbits"),
     'own bits not marked': (R, 'wire taint = ftaint_b || echo;', 'wire taint = echo;'),
     'own words not dropped': (R, '(!taint || rx_echo)', "1'b1"),
     'SETN keeps the partial word': (R, 'wire rst_fr = !sel || rxset;', 'wire rst_fr = !sel;'),

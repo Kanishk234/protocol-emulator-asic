@@ -86,6 +86,7 @@ answered over the cable's I²C wires (DDC). Nothing on the board receives a pict
 | First, the board's own I²C controller reads all 128 bytes, inside the FPGA | 20 of 20 right, and no answer to any other address from 0x08 to 0x77 |
 | Laptop A, name `TRIPWIRE` | Windows listed the monitor by name and used it at 1280 × 720, 60 Hz. The 128 bytes in its registry were all right |
 | Laptop A again, name `HELLO JUDGES` | Windows listed the new name. The 128 bytes were all right |
+| Laptop A on 2026-12-26, both names, for the [video](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) | Windows listed both. Before each, the board's own controller read the bytes right 20 of 20 times |
 | Laptop B, same cable and port | Windows noticed a screen ("wired display") but got no name |
 
 With laptop B, clock ticks arrived on SCL each time the board announced a screen, but SDA almost never went low. TRIPWIRE saw
@@ -100,7 +101,7 @@ in both directions. I²C ran at 100 kHz. [What went wrong first, and the limit a
 
 This used a later build, with the HDMI and USB plugs, the audio chip and a faster host link. The audio test passed on it
 again. SHA-256: `35ffee4edb601483e6d61755a4663938a6b911f66a3a8ceee12bb8bce79099c5`. Timing is met with 1.481 ns setup and
-0.012 ns hold slack. The plugs were not tested with a computer.
+0.012 ns hold slack. The USB plug has not been tested with a computer.
 
 ## What a recording is
 

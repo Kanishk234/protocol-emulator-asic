@@ -3333,3 +3333,12 @@ No RTL, layout or official workflow changes.
 - **Chapter 6** has a section about it, with marked spaces for the video and two photos.
 
 Next: film the HDMI demo and fill those spaces, then try the USB keyboard.
+
+## 2026-12-26: the HDMI video
+
+No RTL, layout or official workflow changes.
+
+- **Filmed.** The same laptop listed TRIPWIRE and then HELLO JUDGES again. Chapter 6 has the video and two screenshots, and no
+  empty spaces are left.
+
+Next: HDMI-CEC, so that TRIPWIRE can control a TV.

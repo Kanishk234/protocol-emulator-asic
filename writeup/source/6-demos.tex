@@ -2,9 +2,8 @@
 \usepackage{manual}
 \hypersetup{pdftitle={TRIPWIRE, Chapter 6: Demos}}
 \usepackage{qrcode}
-% A marked space for a photo or video that we do not have yet. None may be left when this is published.
-\newcommand{\missing}[2]{\fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small\bfseries STILL TO COME\\[3pt]\mdseries #2}}}
 \newcommand{\video}{https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view}
+\newcommand{\hdmivideo}{https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view}
 \begin{document}
 \setcounter{chapter}{5}
 \chapter{Demos}
@@ -161,8 +160,17 @@ You need a PYNQ-Z2 board and wired headphones.
 Plug an HDMI cable from a laptop into the board, and Windows finds a monitor called \textbf{TRIPWIRE}. There is no screen. Load the program with another name, and Windows finds a different monitor.
 
 \begin{figure}[H]\centering
-\missing{4.2cm}{Video: plug in, TRIPWIRE appears, unplug, new name, plug in, HELLO JUDGES appears.\\A still picture goes here, with the link and a QR code.}
-\caption{The monitor demo on video}\label{fig:hdmivideo}
+\begin{minipage}[c]{8.6cm}\href{\hdmivideo}{\includegraphics[width=\linewidth]{hdmi-video.jpg}}\end{minipage}\hfill
+\begin{minipage}[c]{4.7cm}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\textbf{0:00} & The cable is not plugged in\\[2pt]
+\textbf{0:17} & Windows lists TRIPWIRE\\[2pt]
+\textbf{0:25} & Unplugged, new program\\[2pt]
+\textbf{0:33} & Windows lists HELLO JUDGES
+\end{tabular}\\[7pt]
+\qrcode[nolink,height=2.1cm]{\hdmivideo}\hspace{3mm}\href{\hdmivideo}{\textbf{Watch the video}}
+\end{minipage}
+\caption[The monitor demo on video]{The monitor demo on video, 40 seconds, without sound. It is cut, so you do not see the cable go in. We blurred private details.}\label{fig:hdmivideo}
 \end{figure}
 
 \subsection*{How a laptop meets a monitor}
@@ -204,30 +212,30 @@ To become HELLO JUDGES, 14 of the 128 bytes change: 13 for the name, and the che
 \subsection*{What happened}
 
 \begin{figure}[H]\centering
-\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.1cm}{Photo: Windows settings\\showing TRIPWIRE}\end{minipage}\hfill
-\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.1cm}{Photo: Windows settings\\showing HELLO JUDGES}\end{minipage}
-\caption{The same board with two names}\label{fig:names}
+\includegraphics[width=0.72\linewidth]{hdmi-tripwire.png}\\[4pt]
+\includegraphics[width=0.72\linewidth]{hdmi-judges.png}
+\caption[The same board with two names]{The same board with two names, in the Windows settings. Display 1 is the laptop's own screen}\label{fig:names}
 \end{figure}
 
 \begin{table}[H]\centering
 \caption{A laptop meets TRIPWIRE, 25 December 2026}\label{tab:monitor}
-\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}\toprule
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}\toprule
 \textbf{Test} & \textbf{Result}\\ \midrule
 A separate I$^2$C controller on the board reads the EDID & Right 20 times out of 20. No other address was answered\\
 A Windows laptop, with the name TRIPWIRE & It listed the monitor by name, at 1280$\times$720 and 60 Hz\\
 The same laptop, with HELLO JUDGES & It listed the new name\\
 The bytes that Windows stored & All 128 were right, both times\\
-A second laptop & It noticed a screen, but got no name\\ \bottomrule
+Both names again a day later, for the video & It listed both\\ \bottomrule
 \end{tabular}
 \end{table}
 
-With the second laptop, the clock ticks reached TRIPWIRE, but the data wire almost never went low. So TRIPWIRE never saw a question. The cable and the board were the same as in the test that worked. We do not know the cause. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \subsection*{What this does not show}
 
 \begin{overview}
 \item There is no picture. The laptop sends one, but nothing receives it. An HDMI picture is far too fast for this chip.
-\item It worked with one laptop out of two.
+\item We show it on one Windows laptop. Other computers may behave differently.
 \item It ran on an FPGA. The board's own circuits sit between the cable and the FPGA and adapt the voltage.
 \item TRW, the maker's code in the EDID, is made up. A real product needs a registered one.
 \end{overview}

@@ -42,7 +42,7 @@ def edit(path, old, new):
 
 def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), depth=24, jobs=4):
     """proofs: name -> parameters for chparam. known: name -> define that removes the exception.
-    mistakes: name -> (file, old text, new text). ports: edits that bring the state of a block inside `top` out."""
+    mistakes: name -> (file, old text, new text), or with a define that limits the search to a few settings. ports: edits that bring the state of a block inside `top` out."""
     out = ROOT/'build'/script
     shutil.rmtree(out, ignore_errors=True)
     reference = ROOT/'formal/props'/reference
@@ -52,12 +52,13 @@ def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), 
 
     def one(name):
         folder, proof = out/re.sub(r'\W+', '_', name), name in proofs
+        define = known.get(name) or (mistakes.get(name, ()) + (None,) * 4)[3]
         folder.mkdir(parents=True)
         for file in files:
             shutil.copy(ROOT/'src'/file, folder)
         if name in mistakes:
             file, *change = mistakes[name]
-            edit(folder/file, *change)
+            edit(folder/file, *change[:2])
         for file, *change in ports:
             edit(folder/file, *change)
         text = reference.read_text()
@@ -68,7 +69,7 @@ def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), 
         settings = PROOF if proof else dict(options=SEARCH.format(depth=depth), engine='abc bmc3',
                                             lower='techmap\nopt -fast\nsetundef -anyseq')
         (folder/'proof.sby').write_text(SBY.format(
-            **settings, top=top, parameters=proofs.get(name, basic), define=f'-D{known[name]}' if name in known else '',
+            **settings, top=top, parameters=proofs.get(name, basic), define=f'-D{define}' if define else '',
             files='\n'.join(files), verilog=' '.join(f for f in files if f.endswith('.v'))))
         begin = time.monotonic()
         subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=folder, capture_output=True, timeout=1800)

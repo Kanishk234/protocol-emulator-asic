@@ -76,6 +76,22 @@ sound cut out in the headphones, although every sample was sent in time. We do n
 
 This was one listener. We did not measure the sound. It used the build described in the next section.
 
+## A laptop finds a monitor
+
+On 2026-12-25 a Windows laptop was connected to the board's HDMI input with a cable. `edid_monitor` ran on TRIPWIRE and
+answered over the cable's I²C wires (DDC). Nothing on the board receives a picture.
+
+| Test | Result |
+| --- | --- |
+| First, the board's own I²C controller reads all 128 bytes, inside the FPGA | 20 of 20 right, and no answer to any other address from 0x08 to 0x77 |
+| Laptop A, name `TRIPWIRE` | Windows listed the monitor by name and used it at 1280 × 720, 60 Hz. The 128 bytes in its registry were all right |
+| Laptop A again, name `HELLO JUDGES` | Windows listed the new name. The 128 bytes were all right |
+| Laptop B, same cable and port | Windows noticed a screen ("wired display") but got no name |
+
+With laptop B, clock ticks arrived on SCL each time the board announced a screen, but SDA almost never went low. TRIPWIRE saw
+no START, so it had nothing to answer. We do not know why. One theory is the laptop's own port. We have not tried a third
+computer.
+
 ## Three protocols at once
 
 On 2026-12-25 `uart_spi_i2c` ran a UART, an SPI target and an I²C target at the same time, against three separate partners
@@ -95,7 +111,7 @@ simulated test itself was right, and it is not a test with a real device.
 
 ## Limits
 
-- One real device was tested, the audio chip on the same board. No cables or outside boards were.
+- Two real devices were tested: the audio chip on the same board, and a laptop on an HDMI cable. No boards were wired to the pins.
 - The FPGA uses block RAM and flip-flops in place of some chip memory. It says
   nothing about the chip's power, analog behavior, maximum clock or manufacturing.
 - UART with a separate partner was tested only at 115200 baud.

@@ -130,9 +130,10 @@ The FPGA's own pull-ups are weak. Use 2.2 to 4.7 kΩ resistors for I²C.
 
 ## Plugs on the board
 
-These need a build from December 25, 2026 or later. Simulated only so far. No real PC has been connected.
+These need a build from December 25, 2026 or later. The monitor has [worked with a real laptop](RESULTS.md#a-laptop-finds-a-monitor).
+The keyboard is simulated only so far.
 
-**A PC sees a monitor.** An HDMI cable from the PC to the HDMI **input**. Only the wires that identify a monitor are
+**A PC sees a monitor.** An HDMI cable from the PC to the HDMI **input**, never to the output, which supplies power. Only the wires that identify a monitor are
 connected, so there is no picture.
 
 ```python

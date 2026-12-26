@@ -3323,3 +3323,13 @@ No RTL, layout or official workflow changes.
   do not know why. `programs/i2s_play.trw` is removed, and the player uses the shipped `i2s` again. BUGS #179.
 
 Next: try the HDMI and USB plugs on a real PC.
+
+## 2026-12-25: a laptop finds a monitor called TRIPWIRE
+
+No RTL, layout or official workflow changes.
+
+- **HDMI works on one laptop.** Windows listed the monitor as TRIPWIRE, and as HELLO JUDGES after a program change. A second
+  laptop noticed a screen but got no name. `fpga/pynq-z2/RESULTS.md` has the details.
+- **Chapter 6** has a section about it, with marked spaces for the video and two photos.
+
+Next: film the HDMI demo and fill those spaces, then try the USB keyboard.

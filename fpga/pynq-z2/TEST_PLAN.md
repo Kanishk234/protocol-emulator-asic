@@ -53,7 +53,8 @@ The chip RTL is the same. The adapter around it is new, so it needed a new bitst
 
 - [x] Task 11: 12 of 12 rounds of self-checks and partners on the new bitstream. This includes UART, SPI and
   I²C at the same time. Passed on 2026-12-25
-- [ ] Task 12: a PC finds a monitor called TRIPWIRE on the HDMI input
+- [x] Task 12: a PC finds a monitor called TRIPWIRE on the HDMI input. One laptop did on 2026-12-25, and a second one
+  got no name ([results](RESULTS.md#a-laptop-finds-a-monitor))
 - [ ] Task 13: a PC finds a USB keyboard and gets typed text
 
 If the chip RTL changes again, repeat only task 3: a new bitstream, new

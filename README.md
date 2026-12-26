@@ -44,7 +44,7 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone. In simulation an urgent rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes |
 | **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
 | **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
-| **Not done** | No silicon yet. Only one real device so far, [an audio chip on the FPGA board](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip). No gate-level simulation with full delays |
+| **Not done** | No silicon yet. Only two real devices so far, both with the FPGA: [an audio chip](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip) and [a laptop](fpga/pynq-z2/RESULTS.md#a-laptop-finds-a-monitor). No gate-level simulation with full delays |
 
 [Write-up](writeup/README.md) ·
 [How it differs from PIO and PRU](writeup/0-overview.pdf) ·

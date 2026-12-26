@@ -2400,3 +2400,22 @@ functional qualification. Keep banked-C as the existing green reference.
   program needs no chip change, but a second pin unit.
 - **Status:** experiment. v1.1.0 stays the submission. The repository audit is expected to fail on this branch, because the
   chip source is no longer the qualified one.
+
+## D-216 (2026-12-25): v1.2 candidate, all 13 known chip faults fixed
+- **Context:** BUGS #157 to #167, #172 and #173. D-214 left them in v1.1.0, because its hardware is frozen. The team asked for
+  the fixes on the branch `v1.2-candidate`, on top of D-215.
+- **Pin units (#158 to #166, #172, #173):** the chip now does what P9, P15, P17, P22, P25 to P28, P37 and P38 say.
+- **Clearing a lane (#157, H2a):** a write to a lane's `flags` word clears a halted lane, and RUN [15] = 1 makes the pin units
+  inactive. Both addresses ignored such writes before. `Host.load()` uses them, and still refuses a v1.1.0 chip that has run.
+- **HOST_OUT (#167, F8):** always blocking. Holding the token in 16 more flip-flops would have kept the tap. No program uses it.
+- **Where the text was open:** ERR bit numbers count from 1, as D-055 has it (#161). If only one token can wait, a
+  status takes the place of a word (#164). Both are now in `ARCHITECTURE.md`.
+- **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`, `test_program_switch.py`). The
+  random programs agree with the model without a list of known differences. The proofs of the lane's scheduler and its
+  host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
+  takes the place of two proofs about the old status queue.
+- **Cost:** 0.17 % more cell area than v1.1.0 after Yosys, D-215 included (351,386 against 350,801 um2), and 4 flip-flops.
+  Not yet known: timing and routing, which need a full hardening.
+- **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
+- **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
+  expected to fail on this branch.

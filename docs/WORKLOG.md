@@ -3287,3 +3287,10 @@ No RTL, layout or official workflow changes.
 - **Any WAV file.** The audio notebook now plays one that you upload. Full volume must be asked for.
 
 Next: film the board for chapter 6 of the write-up, then try the HDMI and USB plugs on a real PC.
+
+## 2026-12-25: v1.2 candidate (branch `v1.2-candidate`, RTL changes)
+
+- **All 13 known chip faults are fixed** (D-216), on top of the I2C change of D-215. Each has a test that fails on v1.1.0.
+- **Not the submission.** v1.1.0 stays. No box is ticked by this work.
+
+Next: read the hardening result of this branch, for timing and routing.

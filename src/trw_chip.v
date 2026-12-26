@@ -68,11 +68,12 @@ module trw_chip #(
     wire [10*NC-1:0] port_state;
     wire [8*NC-1:0]  dropped;
     wire [15:0]      hwd;                           // host write data
+    // F8: HOST_OUT is always blocking. The host reads a token's tag and data in two steps, so the token must stay.
     trw_fabric u_fab (
         .clk (clk), .rst_n (rst_n),
         .p_valid (p_valid), .p_seq (p_seq), .p_load (p_load), .p_tok (p_tok), .all_taken (all_taken),
         .take (take), .avail (avail), .head (head),
-        .cfg_we (port_we), .cfg_en (hwd[0]), .cfg_tap (hwd[1]), .cfg_sel (hwd[5:2]), .cfg_accept (hwd[9:6]),
+        .cfg_we (port_we), .cfg_en (hwd[0]), .cfg_tap (hwd[1] && !port_we[C_H]), .cfg_sel (hwd[5:2]), .cfg_accept (hwd[9:6]),
         .clr_dropped (clr_dropped), .port_state (port_state), .dropped (dropped)
     );
 

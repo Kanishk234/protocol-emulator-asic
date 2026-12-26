@@ -155,6 +155,7 @@ You need a PYNQ-Z2 board and wired headphones.
 
 \noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg}{Kennedy's speech} (John F.~Kennedy Presidential Library) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
+\clearpage
 \section{TRIPWIRE Pretends to Be a Monitor}\label{sec:monitor}
 
 Plug an HDMI cable from a laptop into the board, and Windows finds a monitor called \textbf{TRIPWIRE}. There is no screen. Load the program with another name, and Windows finds a different monitor.
@@ -203,8 +204,8 @@ To become HELLO JUDGES, 14 of the 128 bytes change: 13 for the name, and the che
 \subsection*{What happened}
 
 \begin{figure}[H]\centering
-\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.9cm}{Photo: Windows settings\\showing TRIPWIRE}\end{minipage}\hfill
-\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.9cm}{Photo: Windows settings\\showing HELLO JUDGES}\end{minipage}
+\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.1cm}{Photo: Windows settings\\showing TRIPWIRE}\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.1cm}{Photo: Windows settings\\showing HELLO JUDGES}\end{minipage}
 \caption{The same board with two names}\label{fig:names}
 \end{figure}
 
@@ -220,7 +221,7 @@ A second laptop & It noticed a screen, but got no name\\ \bottomrule
 \end{tabular}
 \end{table}
 
-With the second laptop, the clock ticks reached TRIPWIRE, but the data wire almost never went low. So TRIPWIRE never saw a question. The cable and the board were the same as in the test that worked. We do not know the cause.
+With the second laptop, the clock ticks reached TRIPWIRE, but the data wire almost never went low. So TRIPWIRE never saw a question. The cable and the board were the same as in the test that worked. We do not know the cause. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \subsection*{What this does not show}
 
@@ -231,7 +232,6 @@ With the second laptop, the clock ticks reached TRIPWIRE, but the data wire almo
 \item TRW, the maker's code in the EDID, is made up. A real product needs a registered one.
 \end{overview}
 
-\needroom{5cm}
 \subsection*{Try it}
 
 You need a PYNQ-Z2 board, an HDMI cable and a computer.
@@ -241,7 +241,5 @@ You need a PYNQ-Z2 board, an HDMI cable and a computer.
 \item Plug the cable into the port marked \textbf{HDMI IN}, and then into the computer. Never use HDMI OUT. It supplies power, and so does the computer.
 \item In Windows, open Settings, System, Display, Advanced display. TRIPWIRE is in the list at the top.
 \end{enumerate}
-
-\noindent All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \end{document}

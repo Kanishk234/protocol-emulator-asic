@@ -1,0 +1,127 @@
+# Checks of whole parts of the chip (docs/reports/VERIFICATION_CLOSEOUT.md): proofs without a time limit, the netlist of
+# the v1.1.0 release against this Verilog, and the program tests of the model with the Verilog behind them.
+name: whole-parts
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'spec/**'
+      - 'formal/props/**'
+      - 'programs/**'
+      - 'tools/tripsim/**'
+      - 'tools/tripc/**'
+      - 'tools/kernels/**'
+      - 'test_internal/l2/**'
+      - 'test_internal/gl_replay/**'
+      - 'test_internal/programs_on_rtl/**'
+      - 'scripts/formal_*.py'
+      - 'scripts/gl_replay.sh'
+      - 'scripts/netlist_functions.py'
+      - 'scripts/programs_on_rtl.sh'
+      - '.github/workflows/whole-parts.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group: whole-parts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proofs-and-netlist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
+      - name: Every instruction, every channel sender, the host link, the 7 clocks in a busy lane, and their controls
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python scripts/formal_lane_reference.py
+          python scripts/formal_channel_all.py
+          python scripts/formal_host_link.py
+          python scripts/formal_pin_reaction_busy.py
+          python scripts/formal_controls.py
+      - name: The netlist of the v1.1.0 release is this Verilog
+        env:
+          CELLS: https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/release && cd build/release
+          curl -sfL --retry 5 -o release.zip https://github.com/Kanishk234/protocol-emulator-asic/releases/download/v1.1.0/tripwire-v1.1.0-tt_submission.zip
+          curl -sfL --retry 5 -o cells.lib "$CELLS/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+          unzip -qjo release.zip '*tt_um_tripwire.v'
+          echo '00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd  tt_um_tripwire.v' | sha256sum -c
+          cd ../.. && python scripts/formal_netlist_equivalence.py build/release/tt_um_tripwire.v build/release/cells.lib
+      - name: The 146 recordings on the gates of the release
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          scripts/gl_replay.sh build/release/tt_um_tripwire.v build/release/cells.lib
+      - name: Upload proof logs and counterexamples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-whole-parts
+          path: |
+            build/formal_*/*.json
+            build/formal_*/*.log
+            build/gl_replay/result.txt
+
+  programs-on-verilog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv and sigrok
+        run: |
+          sudo apt-get update && sudo apt-get install -y sigrok-cli
+          scripts/setup_venv.sh
+      - name: The program tests, model and Verilog together
+        run: |
+          source .venv/bin/activate
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          PYTHONPATH=tools python -m capture_replay --fetch
+          scripts/programs_on_rtl.sh
+      - name: Upload the counts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: programs-on-verilog
+          path: build/programs_on_rtl/result.json

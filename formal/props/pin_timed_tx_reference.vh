@@ -3,9 +3,8 @@
 // scripts/formal_pin_timed_tx_reference.py puts it into trw_pin_tx.v and proves that pin A, the output enable, the mark for our
 // own bits, the commands for the receiver, LATE and every take are the same in every clock.
 //
-// Conditions: the settings change only with a restart. PERIOD is at least one clock, and two for clock bursts. CTRL tokens
-// never come in two clocks in a row: only a lane or the host can send them, and a lane has its turn every fourth clock. The
-// linked mode has its own proof.
+// Conditions: the settings change only with a restart. PERIOD is at least one clock, and two for clock bursts. Tokens can come
+// in every clock. The linked mode has its own proof.
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);
@@ -26,7 +25,6 @@
         assume (carrier_active == (carrier >= 24'd512));    // P30
         if (z_on) assume (idle == z_idle_next);
         if (z_on && !z_new && !restart) assume (z_settings == z_before);
-        if (z_took) assume (!(tx_avail && tx_tag == `TRW_TAG_CTRL));
     end
 
     // The cursor (P4, P32) lies z_ago ticks and z_sub clocks before this clock, plus z_frac/256 of a clock. A tick is
@@ -103,6 +101,12 @@
     wire        z_t_word = z_data && (z_shift || z_pulse);
     wire [11:0] z_delay  = z_ctrl && (z_op == 1 || z_op == 2) ? tx_data[10:0] : z_t_gap || z_t_smp ? tx_data[11:0] : 12'd0;
     wire        z_more   = z_t_clk && z_run;                // it makes the running burst longer
+`ifndef STRICT_P34
+    // BUGS #190: another token was taken one clock ago, one clock before the end of a burst, and now a CLK comes. That is two
+    // tokens in two clocks, which only a `tap` connection can bring (formal_proof_conditions.py). The chip then continues the
+    // burst (P34) and skips what the token between them asked for.
+    always @* assume (!(z_took && z_known && z_more && live && tx_avail));
+`endif
     wire        z_starts = z_t_word || (z_t_clk && !z_run);
     wire        z_timed  = z_t_level || z_t_oe || z_t_rxn || z_t_smp || z_starts;
     wire signed [17:0] z_when = z_c - $signed({6'd0, z_delay});

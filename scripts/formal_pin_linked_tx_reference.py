@@ -4,7 +4,7 @@
 formal/props/pin_linked_tx_reference.vh, a second sender written from the document, runs next to the real one inside
 trw_pin_unit, for the basic and for the full unit. The settings of this mode, pads and tokens are free in every clock.
 The proof is an induction from any state in which the two agree, so it holds for any length of time after a reset.
-Conditions: the settings change only with a restart, and the carrier is off.
+The one condition is that the settings change only with a restart.
 
 The chip differs from the document in one known case, BUGS #165. The same comparison without this exception must fail.
 Then one mistake at a time is planted in the real sender, and the solver must find each one starting from a reset.
@@ -42,15 +42,17 @@ MISTAKES = {
 PORTS = [
     ('trw_pin_tx.v', '    output wire        late_set\n);', """    output wire        late_set,
 output wire r_lvl_now, output wire r_lvl, output wire r_oe_now, output wire r_oe_v, output wire r_busy,
-output wire [29:0] r_shift, output wire [4:0] r_rem, output wire [2:0] r_other
+output wire [29:0] r_shift, output wire [4:0] r_rem, output wire [1:0] r_other,
+output wire [25:0] r_carrier
 );
 assign {r_lvl_now, r_lvl, r_oe_now, r_oe_v} = {due_lvl_v, due_lvl, due_oe_v, due_oe};
 assign r_busy = pend_v || w_v;
 assign r_shift = {3'd0, lk_ret, lk_pre, ntx_v, ntx, bi, sreg};
 assign r_rem = rem;
-assign r_other = {p_act, pend_v && pend_k == K_START, cph};"""),
+assign r_other = {p_act, pend_v && pend_k == K_START};
+assign r_carrier = {cph, ct};"""),
     ('trw_pin_unit.v', '.late_set (late_t)\n', '.late_set (late_t), .r_lvl_now(r_lvl_now), .r_lvl(r_lvl), '
-     '.r_oe_now(r_oe_now), .r_oe_v(r_oe_v), .r_busy(r_busy), .r_shift(r_shift), .r_rem(r_rem), .r_other(r_other)\n'),
+     '.r_oe_now(r_oe_now), .r_oe_v(r_oe_v), .r_busy(r_busy), .r_shift(r_shift), .r_rem(r_rem), .r_other(r_other), .r_carrier(r_carrier)\n'),
 ]
 UNIT = '-set FULL {} -set USE_MERGED_LEVEL 1 -set USE_LEVEL_CACHE 1 -set USE_SAMPLE_DELTA 1 -set USE_BITSYNC_ACTIVE 1'
 

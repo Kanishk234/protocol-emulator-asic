@@ -5,12 +5,11 @@ formal/props/pin_timed_tx_reference.vh, a second sender written from the documen
 and for the full unit. It covers levels, output enable, GAP, SYNC and WAIT, timed shifts (UART), clock bursts with and without
 STRETCH (SPI and I2C controllers), pulses, the carrier, the timed commands for the receiver, and LATE. Settings, pins and
 tokens are free in every clock. The proof is an induction from any state in which the two agree, so it holds for any length
-of time after a reset. Conditions: the settings change only with a restart, PERIOD is at least one clock (two for clock
-bursts), and CTRL tokens never come in two clocks in a row. Only a lane or the host can send them, and a lane has its turn
-every fourth clock. The linked mode has its own proof (formal_pin_linked_tx_reference.py).
+of time after a reset. Conditions: the settings change only with a restart, and PERIOD is at least one clock (two for clock
+bursts). Tokens may come in every clock. The linked mode has its own proof (formal_pin_linked_tx_reference.py).
 
-The chip differs from the document in two known cases, BUGS #159 and #189. The same comparison without the exception for #159
-must fail. The other one takes 32 768 clocks, too long for this search, so a test shows it
+The chip differs from the document in three known cases, BUGS #159, #189 and #190. The same comparison without the exception
+for #159 or #190 must fail. #189 takes 32 768 clocks, too long for this search, so a test shows it
 (test_p32_a_very_old_cursor_moves_up_to_a_whole_tick with scripts/programs_on_rtl.sh). Then the solver must find each planted
 mistake, starting from a reset.
 """
@@ -66,5 +65,5 @@ FULL_ONLY = {
 if __name__ == '__main__':
     unit = '-set FULL {} -set USE_LEVEL_CACHE 1'
     run('The timed sender (with the exception for BUGS #189)', 'formal_pin_timed_tx_reference', 'pin_timed_tx_reference.vh', [T, 'trw_defs.vh'], 'trw_pin_tx',
-        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={'BUGS #159': 'STRICT_P17'},
+        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={'BUGS #159': 'STRICT_P17', 'BUGS #190': 'STRICT_P34'},
         mistakes={**MISTAKES, **FULL_ONLY}, depth=24, jobs=8)

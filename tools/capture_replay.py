@@ -10,6 +10,7 @@ import io
 import json
 from pathlib import Path
 import re
+import time
 import urllib.request
 import zipfile
 
@@ -25,13 +26,25 @@ def digest(data):return hashlib.sha256(data).hexdigest()
 def manifest():return json.loads(MANIFEST.read_text())
 
 
+def download(url,waits=(2,5,15,30)):
+    """Read one file. A busy server (5xx, 429) or a lost connection is tried again; any other error is final."""
+    for wait in (*waits,None):
+        try:
+            with urllib.request.urlopen(url,timeout=30) as response:return response.read(4_000_001)
+        except OSError as error:                                # URLError, HTTPError, timeouts
+            code=getattr(error,'code',None)
+            if wait is None or (code is not None and code<500 and code!=429):raise
+            print(f'{error}: trying again in {wait} s',flush=True)
+            time.sleep(wait)
+
+
 def fetch():
     m=manifest()
     for path,info in m['files'].items():
         target=CACHE/path
         if target.exists() and digest(target.read_bytes())==info['sha256']:continue
         url=f'https://raw.githubusercontent.com/sigrokproject/sigrok-dumps/{m["revision"]}/{path}'
-        with urllib.request.urlopen(url,timeout=30) as response:data=response.read(4_000_001)
+        data=download(url)
         if len(data)>4_000_000 or digest(data)!=info['sha256']:
             raise ValueError('Capture/source hash mismatch: '+path)
         target.parent.mkdir(parents=True,exist_ok=True)

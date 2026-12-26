@@ -322,8 +322,13 @@ async def test_f10b_triple_flood(dut):
     if VARIANT in ("S0", "S2", "S3"):
         assert r["rt_grants"] == 0 and g2 == 0 and g3 == 0, r
     elif VARIANT == "S4":
+        # Note: at t=4 (before CALL's first SRAM ENTRY returns rt_ok), u_yield fires once
+        # with rt_ok==0 so I0 gets at most 1 startup grant; for all remaining 295 clocks
+        # while rt_ok==1, rt beats nu on every yield -> I0 and I1 stay completely starved!
         assert r["rt_grants"] > 20 and r["rt_max_wait"] <= 4, r
-        assert g2 == 0 and g3 == 0, f"S4 must exhibit documented F10b non-urgent hole: {r}"
+        assert g2 <= 1 and g3 == 0 and r["slot_max_wait"]["2"] >= 290 and r["slot_max_wait"]["3"] >= 290, (
+            f"S4 must exhibit documented F10b non-urgent hole: {r}"
+        )
     else:  # S7_toggle*
         assert r["rt_grants"] > 10 and r["rt_max_wait"] <= 7, r
         assert g2 > 0 and g3 > 0, f"{VARIANT} starved I0/I1 under triple flood: {r}"

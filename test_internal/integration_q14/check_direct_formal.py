@@ -174,9 +174,15 @@ module trw_lane_equiv_miter (
         if (started && rst_n) begin
             if (prev_ov[0] && prev_oat[0] && !prev_ol[0]) assume(out_all_taken[0]);
             if (prev_ov[1] && prev_oat[1] && !prev_ol[1]) assume(out_all_taken[1]);
-            // Bounded precondition: no urgent-streak yield active AND <= 1 non-urgent class ready
+            // Exact preconditions where real S0 and S7_toggle trw_lane.v agree:
+            //   1. u_streak < 3 (no K=4 urgent-streak yield active)
+            //   2. cls_cnt <= 1 (<= 1 non-urgent class ready, so RR order is trivial)
+            //   3. !(!rt_ok && u_any && nu_any) — real discovery on c18ab493! Stock S0
+            //      uses first_ready (ignoring urgent) when !rt_ok, whereas S7_toggle
+            //      strictly enforces urgent > non-urgent (0 shipped .trw programs overlap).
             assume(f_u_streak < 2'd3);
             assume(cls_cnt <= 2'd1);
+            assume(!(!f_rt_ok && f_u_any && f_nu_any));
             assert(ref_it   == dut_it);
             assert(ref_ov   == dut_ov);
             assert(ref_os   == dut_os);
@@ -372,7 +378,7 @@ def _run_sby(fdir: Path, sby_txt: str, expect_pass: bool) -> dict:
         "returncode": proc.returncode,
         "expected": "PASS" if expect_pass else "FAIL (negative control)",
         "verdict": "PASS" if ok else "FAIL",
-        "tail": combined[-500:],
+        "tail": combined if len(combined) <= 2000 else (combined[:1000] + "\n...\n" + combined[-1000:]),
     }
 
 

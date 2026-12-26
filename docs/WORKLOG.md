@@ -3297,3 +3297,19 @@ No RTL, layout or official workflow changes on `main`.
 - **Chip faults.** All 13 are fixed on the branch `v1.2-candidate` (draft PR #23). It is not the submission.
 
 Next: read the chip build of `v1.2-candidate`, and film the board for chapter 6 of the write-up.
+
+## 2026-12-25: PRs 19, 20 and 21 merged
+
+No RTL, layout or program changes. All programs compile to the same output as before.
+
+- **#19:** optional compiler reports about data rates (`docs/guides/admission.md`). It solves issue #9, which is closed.
+- **#20:** timing tests at and beyond the edge for UART, SPI target and I²C target. Issue #12 stays open.
+- **#21:** SRAM measurements, and trial arbiters that are not in the chip. Issue #10 stays open.
+- **CI:** all checks passed on the merge ([`unit` run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51873764029)).
+- **Download retry (BUGS #180):** five CI jobs failed because GitHub's file server was busy. The capture download now
+  tries again.
+- **`v1.2-candidate`:** its chip build failed. It misses setup by 1.06 ns in the slow corner, on 53 paths, most of them from
+  U0's settings. The I²C-only branch and the branch with #17 both passed their chip builds. v1.1.0 is not affected and stays
+  the submission.
+
+Next: the HDMI and USB keyboard demos on the board. The timing of `v1.2-candidate` can wait until after January 18.

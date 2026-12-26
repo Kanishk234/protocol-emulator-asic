@@ -1,0 +1,15 @@
+`verilator_config
+// The registers that chip.cpp sets directly, and those that chip_bit_clock reads.
+public_flat_rw -module "trw_chip" -var "tnow"
+public_flat_rw -module "trw_sync" -var "s1"
+public_flat_rw -module "trw_sync" -var "q"
+public_flat_rw -module "trw_host" -var "out_pend"
+public_flat_rw -module "trw_spi" -var "wr"
+public_flat_rw -module "trw_spi" -var "wr_addr"
+public_flat_rw -module "trw_spi" -var "wr_data"
+public_flat_rw -module "trw_spi" -var "rd_done"
+public_flat_rd -module "trw_pin_bs" -var "tb"
+public_flat_rd -module "trw_pin_bs" -var "smp_done"
+public_flat_rd -module "trw_pin_bs" -var "rs_done"
+public_flat_rd -module "trw_pin_bs" -var "icnt"
+public_flat_rd -module "trw_pin_bs" -var "bus_idle"

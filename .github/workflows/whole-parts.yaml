@@ -63,6 +63,7 @@ jobs:
           python scripts/formal_controls.py
           python scripts/formal_pin_rx_reference.py
           python scripts/formal_pin_linked_tx_reference.py
+          python scripts/formal_pin_timed_tx_reference.py
           python scripts/formal_bitsync_rx_reference.py
           python scripts/formal_bitsync_tx_reference.py
           python scripts/formal_bitsync_clock_reference.py

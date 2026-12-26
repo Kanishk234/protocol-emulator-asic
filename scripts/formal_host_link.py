@@ -24,6 +24,7 @@ JOBS = {
     'spi: read and write swapped': (SPI, 'host_spi_reference.vh', ('is_wr <= nxt[7]', 'is_wr <= !nxt[7]')),
     'spi: MISO one bit late': (SPI, 'host_spi_reference.vh', ('miso <= sout[15];', 'miso <= sout[14];')),
     'spi: CS_n does not end a transfer': (SPI, 'host_spi_reference.vh', ('ph   <= P_CMD;\n                cnt  <= 4\'d0;', 'cnt  <= 4\'d0;')),
+    'spi: the address does not stay after a write': (SPI, 'host_spi_reference.vh', ('ph   <= P_CMD;\n                cnt  <= 4\'d0;', 'ph   <= P_CMD;  wr_addr <= 16\'d0;\n                cnt  <= 4\'d0;')),
     'map: PEND and flags swapped': (HOST, 'host_map.vh', ('{9\'d0, ld[74:72], ld[71:68]}', '{9\'d0, ld[70:68], ld[74:71]}')),
     'map: LATE clears OVERRUN': (HOST, 'host_map.vh', ('(o_uf[2:0] == g) && wd[0]', '(o_uf[2:0] == g) && wd[1]')),
     'map: one owner address too many': (HOST, 'host_map.vh', ('(o_ow < `TRW_HA_OWNERS_N)', '(o_ow <= `TRW_HA_OWNERS_N)')),

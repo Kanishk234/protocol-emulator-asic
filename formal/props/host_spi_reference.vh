@@ -37,7 +37,7 @@
         end
         if (z_up && z_bits == 23 && !z_write) z_next <= z_new;
         if (z_ack) z_next <= z_next + 1;
-        if (!rst_n) begin z_write <= 0; z_next <= 0; z_in <= 0; end
+        if (!rst_n) begin z_write <= 0; z_next <= 0; z_in <= 0; z_wr_addr <= 0; z_wr_data <= 0; end
     end
 
     reg z_started = 0;
@@ -45,7 +45,8 @@
     always @* if (!z_started) assume(!rst_n);
     always @* if (z_started) begin
         assert(wr == z_wr && rd_req == z_req && rd_ack == z_ack && rd_done == z_done);
-        if (wr) assert(wr_addr == z_wr_addr && wr_data == z_wr_data);
+        assert(wr_addr == z_wr_addr && wr_data == z_wr_data);       // they stay until the next write, the settings need it
+        if (z_wr) assert(z_bits == 24 || csn_q);                    // so two writes never come in two clocks in a row
         if (rd_req) assert(rd_addr == z_next);
         assert(miso == z_miso && sck_q == z_sck);
         // how the two count the same bits

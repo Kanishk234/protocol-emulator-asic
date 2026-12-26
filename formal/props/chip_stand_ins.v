@@ -46,8 +46,10 @@ module trw_lane #(parameter AW = 9) (
     input wire my_slot, input wire [15:0] mem_rdata, output wire mem_en, mem_we, output wire [AW-1:0] mem_addr,
     output wire [15:0] mem_wdata, input wire host_we, input wire [2:0] host_sel, input wire [15:0] host_wdata,
     output wire [63:0] dbg_regs, output wire [3:0] dbg_state, dbg_flags, output wire [2:0] dbg_pend,
-    output wire [AW-1:0] dbg_rpc, output wire dbg_rir_valid, output wire [15:0] dbg_rir, output wire dbg_rz
+    output wire [AW-1:0] dbg_rpc, output wire dbg_rir_valid, output wire [15:0] dbg_rir, output wire dbg_rz,
+    output wire [37:0] z_told                               // the tokens at the inputs
 );
+    assign z_told = {in_avail, in_head};
     (* anyseq *) reg [66:0] z_any;
     reg [66:0] z_q;
     always @(posedge clk) z_q <= z_any;
@@ -70,8 +72,10 @@ module trw_pin_unit #(parameter FULL = 0, USE_LEVEL_CACHE = 0, USE_MERGED_LEVEL 
     input wire carrier_active, bitsync_active, bitsync_next, input wire [23:0] pads,
     input wire tx_avail, input wire [1:0] tx_tag, input wire [15:0] tx_data, output wire tx_take,
     input wire rx_free, output wire rx_load, output wire [1:0] rx_tag, output wire [15:0] rx_data,
-    output wire a_out, a_oe, n_out, n_oe, late, overrun, input wire clr_late, clr_overrun
+    output wire a_out, a_oe, n_out, n_oe, late, overrun, input wire clr_late, clr_overrun,
+    output wire [42:0] z_told                               // the pads and the token at the input
 );
+    assign z_told = {pads, tx_avail, tx_tag, tx_data};
     (* anyseq *) reg [25:0] z_any;
     reg [25:0] z_q;
     always @(posedge clk) z_q <= z_any;

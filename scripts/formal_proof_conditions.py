@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """The proofs of the lanes and pin units take some things for granted about the rest of the chip. This proves those things.
 
-formal/props/proof_conditions.vh is put into a copy of trw_chip.v, with the real settings store, slot store, host decoder and
-channels and a clock with two halves, because the stores are latches. formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes,
+formal/props/proof_conditions.vh is put into a copy of trw_chip.v, with the real settings store, slot store, host decoder,
+channels and pad owners, and a clock with two halves, because the stores are latches. formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes,
 the SRAM and the pin units. They do anything that they could do, in any order, for any length of time. Proven:
   - what the host wrote last into any word of the settings or slots is what the unit or lane sees one clock later, bit by bit,
   - settings change only in a clock with a restart of the unit, or during a reset,
   - values worked out in advance (carrier on, bit-sync mode on, SAMPLEOFS - PERIOD, IDLE of the next clock) are right,
   - over a normal connection, a unit never gets tokens in two clocks in a row,
+  - a unit or lane gets the last token of the sender that its connection names (table in section 4.6),
+  - the units see input pads two clocks later and output pads at once, and each output pad shows its owner's pin and nothing else,
   - every lane sees the same clock counter, and its own turn at the SRAM.
 And for a pin unit alone: a write to its settings clears everything that a reset clears (every register gets the same new value,
 from any state). So a proof that begins with a reset also holds after the settings were changed.
@@ -27,8 +29,12 @@ from reference_proof import edit
 FILES = ['trw_chip.v', 'trw_host.v', 'trw_sync.v', 'trw_fabric.v', 'trw_chan_port.v', 'trw_chan_prod.v', 'trw_slots.v', 'trw_pin_cfg.v',
          'trw_pins.v', 'trw_defs.vh', 'trw_assert.vh']
 PROPS = ['proof_conditions.vh', 'chip_stand_ins.v']
-PLACES = [('trw_chip.v', '    localparam NL  = `TRW_LANES;'), ('trw_chip.v', '            assign pin_a[5*u +: 5] = cfg['),
+PLACES = [('trw_chip.v', '    localparam NL  = `TRW_LANES;'), ('trw_chip.v', "    wire _unused = &{1'b0, ena,"),
+          ('trw_chip.v', '            assign pin_a[5*u +: 5] = cfg['),
           ('trw_chip.v', '            assign p_valid[P_L+2*k +: 2]       = ov;'), ('trw_chan_port.v', '    wire present  = en && s_valid')]
+TOLD = [('            wire        restart, rx_load, rx_free;', '            wire [42:0] z_told;\n'), ('                .late (late[u]),', '.z_told(z_told),'),
+        ('            wire [1:0]  ov, os;', '            wire [37:0] z_told;\n'), ('                .dbg_regs (regs),', '.z_told(z_told),'),
+        ('        .pad_out (pad_out), .pad_oe (pad_oe)\n', '.z_told(z_owners),')]
 SBY = """[options]
 mode {mode}
 depth {depth}
@@ -67,6 +73,13 @@ MISTAKES = {
     'slots: latches always open': (S, 'assign gclk = clk & en_l;', 'assign gclk = clk;'),
     'slots: data one clock late': (S, 'wdata_q <= wdata;', 'if (!we) wdata_q <= wdata;'),
     'channel: a taken token stays': (P, 'else if (took || filtered || drop)', 'else if (filtered || drop)'),
+    'inputs one clock too new': ('trw_sync.v', 'q  <= s1;', 'q  <= d;'),
+    'ui and uio pads swapped': (C, '{uio_s, uo_out, ui_s};', '{ui_s, uo_out, uio_s};'),
+    'MISO and IRQ swapped': (C, 'irq, pad_out[5:4], miso,', 'miso, pad_out[5:4], irq,'),
+    'uio enables taken from the uo pads': (C, 'assign uio_oe  = pad_oe[15:8];', 'assign uio_oe  = pad_oe[7:0];'),
+    'pad owners look at pin B instead of N': (C, 'cfg[`TRW_PC_PIN_N_MSB:`TRW_PC_PIN_N_LSB];', 'cfg[`TRW_PC_PIN_B_MSB:`TRW_PC_PIN_B_LSB];'),
+    'O0 and O1 of a lane swapped': (C, '+: 36]   = ot;', '+: 36]   = {ot[17:0], ot[35:18]};'),
+    'unit 0 owns every pad after a reset': ('trw_pins.v', "own <= {16{3'd7}};", "own <= {16{3'd0}};"),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
 }
 UNIT = ['trw_pin_unit.v', 'trw_pin_tx.v', 'trw_pin_rx.v', 'trw_pin_io.v', 'trw_pin_bs.v', 'trw_defs.vh', 'trw_assert.vh']
@@ -131,18 +144,29 @@ def restart(name):
     return dict(status='FAIL' if different else 'PASS', seconds=seconds, right=right, registers=registers, different=different[:20])
 
 
-def one(name):
-    out = ROOT/'build/formal_proof_conditions'/re.sub(r'\W+', '_', name)
-    out.mkdir(parents=True)
+def build(out, mistake=None, flat=False):
+    """The sources with the properties inside. flat: on as many lines as before, so that a fault can be looked up by its line."""
     for file in FILES:
         shutil.copy(ROOT/'src'/file, out)
     shutil.copy(ROOT/'formal/props'/PROPS[1], out)
-    proof = name not in MISTAKES
-    if not proof:
-        edit(out/MISTAKES[name][0], *MISTAKES[name][1:])
+    if mistake:
+        edit(out/mistake[0], *mistake[1:])
+
+    def line(text):
+        return ' '.join(re.sub(r' *//.*', '', text).split('\n')) if flat else text
     pieces = re.split(r'\n *// ---- for .* ----\n', (ROOT/'formal/props'/PROPS[0]).read_text())[1:]
     for (file, place), piece in zip(PLACES, pieces, strict=True):
-        edit(out/file, place, piece + place)
+        edit(out/file, place, line(piece) + place)
+    edit(out/'trw_pins.v', '    output reg  [15:0]   pad_oe\n);', '    output reg  [15:0]   pad_oe, output wire [47:0] z_told\n); assign z_told = own;')
+    for place, extra in TOLD:                               # what the stand-ins of the units and lanes see
+        edit(out/C, place, line(extra) + place)
+
+
+def one(name):
+    out = ROOT/'build/formal_proof_conditions'/re.sub(r'\W+', '_', name)
+    out.mkdir(parents=True)
+    proof = name not in MISTAKES
+    build(out, MISTAKES.get(name))
     (out/'proof.sby').write_text(SBY.format(mode='prove' if proof else 'bmc', depth=6 if proof else 16, files='\n'.join(FILES),
                                             verilog=' '.join(f for f in FILES if f.endswith('.v'))))
     begin = time.monotonic()

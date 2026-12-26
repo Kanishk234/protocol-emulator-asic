@@ -1,14 +1,15 @@
-"""pytest plugin: every program test of the model also runs on the Verilog.
+"""pytest plugin: every program test and rule test of the model also runs on the Verilog.
 
     scripts/programs_on_rtl.sh
 
 The tests in tools/kernels/tests load a program into the model, play the other side of the wire, and check the result.
+Those in tools/tripsim/tests check single rules of ARCHITECTURE.md and ISA.md.
 With this plugin each model has the Verilog chip behind it. The chip gets the same program through its host registers,
 and then the same pin levels and host words in every clock. It has to show the same pads after every clock, and the same
 lane registers, channels and flags after every sixteenth. So a test that passes has passed on the Verilog too.
 
-The SPI link is left out (any_host.v). A model with another size than the chip, or a host access that the chip cannot
-do in one clock, is not compared. The report at the end says how many. Known differences are in docs/BUGS.md.
+The SPI link is left out (any_host.v). A model with another size than the chip, or a test that does something the chip
+cannot do, is not compared. The report at the end says how many. Known differences are in docs/BUGS.md.
 """
 from collections import Counter
 import ctypes
@@ -53,7 +54,7 @@ class Rtl:
     def __init__(self, model):
         self.model, self.chip = model, ctypes.c_void_p(LIB.chip_new())
         self.last = None                                        # inputs of the clock that the chip still has to do
-        self.words = []
+        self.words, self.settled = [], None
         self.start()
 
     def __del__(self):
@@ -126,6 +127,9 @@ class Rtl:
                 raise Unsupported('two host words in one clock')
             self.clock(ui, uio, words[0] if words else None, take)
             self.words = []
+            if self.settled:
+                LIB.chip_inputs(self.chip, *self.settled)
+                self.settled = None
             self.compare()
         m = self.model
         inlet, outlet = m.fabric.producers['HOST_IN'], m.fabric.ports['HOST_OUT']
@@ -204,8 +208,11 @@ def step(chip):
             give_up(chip, 'another size than the chip')
         elif any(lane.fire_period != 1 for lane in chip.lanes):
             give_up(chip, 'slower lanes, a model experiment')
-        elif any(lane.stepping for lane in chip.lanes):
-            give_up(chip, 'starts with STEP')
+        elif any(lane.stepping for lane in chip.lanes) or (chip.live and not any(lane.running for lane in chip.lanes)):
+            give_up(chip, 'starts with STEP, or stopped before the first clock')
+        elif any(port.src is not None and port.src.name not in S.LEGAL_SOURCES[port.name]
+                 for port in chip.fabric.ports.values()):
+            give_up(chip, 'a connection that the chip does not have')
         else:
             chip.rtl = Rtl(chip)
             name = getattr(chip, 'program', None)
@@ -247,17 +254,23 @@ def port_word(chip, port, *_, **__):
 
 def settled(chip, *_, **__):
     (ui, uio), (ui_before, uio_before) = chip._sync
-    LIB.chip_inputs(chip.rtl.chip, uio << 8 | ui, uio_before << 8 | ui_before)
+    chip.rtl.settled = uio << 8 | ui, uio_before << 8 | ui_before
     return []
 
 
-EXPECTED = {'test_sk6812_rgbw_buffers_both_words_and_resets': 'BUGS #159: one clock more between two words of pulses'}
+LATE_PULSES = 'BUGS #159: one clock more between two words of pulses'
+EXPECTED = {'test_sk6812_rgbw_buffers_both_words_and_resets': LATE_PULSES,
+            'test_pulse_width_symbols_exact_and_back_to_back': LATE_PULSES,
+            'test_p32_a_very_old_cursor_moves_up_to_a_whole_tick': 'BUGS #189: the chip keeps the clocks inside the tick'}
+MODEL_ONLY = {'test_p44_same_edge_order_in_linked_mode': 'sets the inside of the model by hand'}
 
 
 def pytest_collection_modifyitems(items):
     for item in items:
         if item.originalname in EXPECTED:
             item.add_marker(pytest.mark.xfail(reason=EXPECTED[item.originalname], strict=True))
+        if item.originalname in MODEL_ONLY:
+            item.add_marker(pytest.mark.skip(reason=MODEL_ONLY[item.originalname]))
 
 
 def pytest_configure(config):

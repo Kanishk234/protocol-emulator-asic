@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Run the program tests of the model with the Verilog chip behind the model, compared after every clock.
+# Run the program tests and the rule tests of the model with the Verilog chip behind the model, compared after every clock.
 #
-#   scripts/programs_on_rtl.sh [pytest arguments]      default: all tests in tools/kernels/tests but the slow ones
+#   scripts/programs_on_rtl.sh [pytest arguments]      default: tools/kernels/tests without the slow ones, and tools/tripsim/tests
 #
 # See test_internal/programs_on_rtl/rtl_behind_model.py. Needs Verilator and the project venv.
 set -euo pipefail
@@ -25,7 +25,7 @@ g++ -O2 -fPIC -shared -std=c++17 -I"$out/obj" -I"$root/include" -I"$root/include
 
 export RTL_LIBRARY="$out/librtl.so" RTL_REPORT="$out/report" PYTHONPATH="$here:tools:test_internal/l2"
 if [ $# -eq 0 ]; then
-  set -- -m 'not slow' -n auto tools/kernels/tests
+  set -- -m 'not slow' -n auto tools/kernels/tests tools/tripsim/tests
 fi
 status=0
 python -m pytest -q -p rtl_behind_model "$@" || status=$?

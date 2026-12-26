@@ -46,7 +46,7 @@ A spec change is proposed here first and implemented only after the team agrees.
 
 ## D-007 (2026-09-23): ISA revision in `docs/design/ISA.md`
 - **Decision (draft, to be confirmed by the model, D-008):**
-  1. **One operation table for reflexes and routines.** Routines keep only sequencing, memory, output and flag instructions of their own. Drops the separate LC-3-style routine op set; resolves Q5.
+  1. **One operation table for reflexes and routines.** Routines keep only sequencing, memory, output and flag instructions of their own. Drops the separate routine op set; resolves Q5.
   2. **Implicit readiness checks.** Reading an input head implies "available", writing an output implies "free", and CALL implies "RB = 0" (as in Triggered Instructions). Removes the `IN`/`OUT` condition fields and the read-without-check bug class.
   3. **Every op produces a flag result** (zero, or the compare/parity/less-than result), written when `DFE` is set. `CMPEQ` and `TSTZ` become `XOR`/`AND` with a zero result; the freed codes go to `LTU` and a reserved OP 15.
   4. **Per-lane constants K0–K3** (host-written while halted, usable as B and as CMPM operands).

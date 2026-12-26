@@ -33,7 +33,7 @@ TRIPWIRE splits that work across three places, so the opcodes themselves can sta
 
 So a lane never sees individual bits: it reacts to *bytes and events* delivered by pin units. That is why its ALU ops look like a normal CPU's, while its *control* (the conditions) and its *I/O* (tokens to pin units) are where it differs. An opcode list alone makes TRIPWIRE look more conventional than it is.
 
-The earlier draft did have a real problem here. The routine tier had its **own** LC-3-style ISA, with a different and smaller op set. That gave two decoders and two semantics to verify, and routines could not compare data at all (Q5). This draft fixes it with **one operation table for both tiers** (§3).
+The earlier draft did have a real problem here. The routine tier had its **own** ISA, with a different and smaller op set. That gave two decoders and two semantics to verify, and routines could not compare data at all (Q5). This draft fixes it with **one operation table for both tiers** (§3).
 
 ---
 

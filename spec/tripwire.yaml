@@ -242,7 +242,7 @@ host_map:
   irq_bits: {units: 0, host_out: 8, host_in: 9, dropped: 10}
   run_live_bit: 15
   entries:
-    - {name: run,         addr: 0x0000,             access: RW,       desc: "[2:0] RUN per lane (1 = run); reads [15] = pin units live (D-041 B)"}
+    - {name: run,         addr: 0x0000,             access: RW,       desc: "[2:0] RUN per lane (1 = run); reads [15] = pin units live (D-041 B); writing [15] = 1 with [2:0] = 0 makes them inactive (§14 H2a)"}
     - {name: step,        addr: 0x0001,             access: W,        desc: "[2:0] lanes to step once; ignored for a running lane (§14 H2)"}
     - {name: time,        addr: 0x0002,             access: R,        desc: "the 16-bit global time"}
     - {name: irq_en,      addr: 0x0003,             access: RW,       desc: "IRQ enable, bit layout of irq_status"}
@@ -251,11 +251,11 @@ host_map:
     - {name: version,     addr: 0x00FE,             access: R,        desc: "spec version: [15:8] major, [7:0] minor"}
     - {name: id,          addr: 0x00FF,             access: R,        desc: "chip ID (host_map.id)"}
     - {name: slots,       addr: 0x1000, count: 1024, access: W,       desc: "reflex slots and K: lane [9:8], slot [7:4] (12 = K), word [1:0]; [3:2] = 0. Written while the lane is halted"}
-    - {name: ports,       addr: 0x2000, count: 9,  access: RW,       desc: "fabric port c: [0] en, [1] tap, [5:2] sel, [9:6] accept (D-044)"}
+    - {name: ports,       addr: 0x2000, count: 9,  access: RW,       desc: "fabric port c: [0] en, [1] tap (HOST_OUT: always 0), [5:2] sel, [9:6] accept (D-044)"}
     - {name: dropped,     addr: 0x2040, count: 9,  access: "R, W clears", desc: "DROPPED of port c, [7:0] (D-044)"}
     - {name: pin_cfg,     addr: 0x3000, count: 128, access: W,        desc: "pin-unit blocks, unit u at + 32u (§7.2)"}
     - {name: owners,      addr: 0x30C0, count: 16,  access: RW,       desc: "owner of pad 8 + i: [2:0] unit, 7 = none (§7.1)"}
-    - {name: lanes,       addr: 0x5000, count: 64,  access: "R; W 0-4 while halted", desc: "lane k at + 32k, words in lane_words order (see below)"}
+    - {name: lanes,       addr: 0x5000, count: 64,  access: "R; W 0-5 while halted", desc: "lane k at + 32k, words in lane_words order (see below). Writing flags clears the lane (§14 H2a)"}
     - {name: host_in,     addr: 0x6000, count: 4,   access: W,        desc: "HOST_IN push, tag = addr[1:0]; refused while HOST_IN is not free"}
     - {name: host_status, addr: 0x6004,             access: R,        desc: "[15] HOST_OUT has a token, [14] HOST_IN free, [1:0] HOST_OUT tag"}
     - {name: host_out,    addr: 0x6005,             access: R,        desc: "HOST_OUT data; the read takes the token"}

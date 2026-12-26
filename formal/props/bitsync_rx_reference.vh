@@ -5,7 +5,9 @@
 //
 // Taken from the real engine: the clock of each sample point, whether our own sender drives a bit or starts a frame, and
 // whether the frame is ours. Conditions: the settings change only with a restart, a sample point lies at least one clock
-// after the start of its bit, and a frame has fewer than 2,048 line bits (BUGS #158).
+// after the start of its bit, and a frame has fewer than 2,048 line bits (BUGS #158). Written as the chip does it: line bits
+// count from 0 (BUGS #161), words are made from the first edge after an idle line (#162), and a word that finds the
+// producer full is lost (#164).
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);

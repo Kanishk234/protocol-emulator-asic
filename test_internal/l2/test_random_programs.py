@@ -7,7 +7,7 @@ pin units, random pad levels and random host traffic.
     make -C test_internal/l2 COCOTB_TEST_MODULES=test_random_programs RANDOM_SEED=1 RANDOM_EPISODES=20
 
 Compared: every lane register, flag, state, routine and output register, every producer and consumer, unit
-flags and the pads. Not compared: the words the host reads back.
+flags and the pads, with the host's MISO and IRQ (host_link.py works out what they must be).
 """
 
 import os
@@ -20,6 +20,7 @@ from test_l2 import CSN, MISO, MOSI, RTL_DIR, SCK, _bits
 from adapter import CandidateMap, model_snapshot, rtl_snapshot
 import tripwire_spec as S
 from host import HM, frame_read, frame_write, slot_words
+from host_link import HostLink
 from random_image import Episode, pin_setups, random_token
 from tripsim import Chip
 from tripsim.lockstep import first_difference
@@ -27,6 +28,7 @@ from tripsim.lockstep import first_difference
 SEED = int(os.environ.get("RANDOM_SEED", "1"))
 EPISODES = int(os.environ.get("RANDOM_EPISODES", "4"))
 CLOCKS = int(os.environ.get("RANDOM_CLOCKS", "2500"))
+TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py)
 PINS = os.environ.get("RANDOM_PINS", "").split()       # use only the pin settings of these programs
 HOST_UI = 1 << CSN | 1 << SCK | 1 << MOSI
 IRQ = 6
@@ -73,10 +75,14 @@ def host_traffic(rng):
     if kind < 0.5:
         tag, data = random_token(rng)
         return frame_write(HM["host_in"] + tag, [data])
-    if kind < 0.85:
+    if kind < 0.7:
         return frame_read(HM["host_status"], 2)[0]
+    if kind < 0.87:                                         # any word of any block, or a few in a row
+        name = rng.choice(list(S.HOST_MAP))
+        base, words = S.HOST_MAP[name]
+        return frame_read(base + rng.randrange(words + 2) & 0xFFFF, rng.choice((1, 1, 2, 4)))[0]
     if kind < 0.9:
-        return frame_read(HM["lanes"] + rng.randrange(40), 2)[0]
+        return frame_write(HM["irq_en"], [rng.randrange(1 << 11) & rng.randrange(1 << 11)])
     if kind < 0.95:
         return frame_write(HM["unit_flags"] + rng.randrange(4), [rng.randrange(4)])
     return frame_write(HM["run"], [rng.choice((0, 1, 2, 3, 3, 3))])
@@ -102,6 +108,26 @@ def align_start(dut, chip):
         engine.t = (chip.cycle << 8) + rtl.tb.value.to_unsigned() - engine.P
         engine.sampled, engine.resynced = bool(_bits(rtl.smp_done)), bool(_bits(rtl.rs_done))
         engine.idle_cnt, engine.bus_idle = _bits(rtl.icnt), bool(_bits(rtl.bus_idle))
+
+
+class Trace:
+    """One 6-byte record per clock: flags, ui_in, uio_in, uo_out, driven uio_out, uio_oe. Flags: [0] rst_n, [1] the model
+    agreed with these outputs, [2] MISO means something."""
+
+    def __init__(self, dut, path):
+        self.dut, self.file, self.flags = dut, open(path, "wb") if path else None, 0
+        if path:
+            cocotb.start_soon(self.record())
+
+    async def record(self):
+        dut, get = self.dut, lambda pins: int(pins.value) if pins.value.is_resolvable else 0
+        while True:
+            await FallingEdge(dut.clk)
+            await ReadOnly()
+            oe = get(dut.uio_oe)
+            self.file.write(bytes((get(dut.rst_n) | self.flags, get(dut.ui_in), get(dut.uio_in), get(dut.uo_out),
+                                   get(dut.uio_out) & oe, oe)))
+            self.flags = 0
 
 
 class EndEpisode(Exception):
@@ -208,7 +234,7 @@ def apply_known_differences(chip):
 
 
 def protocol_view(state):
-    """The snapshot without uo3 (MISO) and uo6 (IRQ), which the model does not drive, and without two
+    """The snapshot without uo3 (MISO) and uo6 (IRQ), which HostLink checks, and without two
     values that mean nothing: an empty RIR (rir_status[15] = 0) and the level of a uio pad that is not driven."""
     uo, uio, oe = state["pads"]
     lanes = []
@@ -249,7 +275,7 @@ class SramReads:
         return {**state, "lanes": tuple(lanes)}
 
 
-async def run_episode(dut, cmap, ep, sram, first):
+async def run_episode(dut, cmap, ep, sram, first, trace):
     ui, uio = 1 << CSN | ep.rng.randrange(256) & ~HOST_UI, ep.rng.randrange(256)
     dut.ui_in.value, dut.uio_in.value, dut.rst_n.value = ui, uio, 0
     await ClockCycles(dut.clk, 10, rising=False)
@@ -276,7 +302,7 @@ async def run_episode(dut, cmap, ep, sram, first):
         queue += [level for level in waveform(frame_write(address, [word])) for _ in range(HALF)]
     boot = len(queue)
     pads = [("ui", b) for b in (0, 1, 2, 3, 7)] + [("uio", b) for b in range(8)]
-    reads, live, compared = SramReads(), False, 0
+    reads, live, compared, link, view = SramReads(), False, 0, HostLink(), model_snapshot(chip)
     for clock in range(boot + CLOCKS):
         if not queue and ep.rng.random() < 0.02:
             queue = [level for level in waveform(host_traffic(ep.rng)) for _ in range(HALF)]
@@ -291,8 +317,9 @@ async def run_episode(dut, cmap, ep, sram, first):
         dut.ui_in.value, dut.uio_in.value = ui, uio
         chip.ui_in, chip.uio_in = ui, uio
         await ReadOnly()
-        write = (_bits(dut.dbg_host_wa), _bits(dut.dbg_host_wd)) if _bits(dut.dbg_host_wr) else None
-        if _bits(dut.dbg_hout_take):
+        write, take = link.write, link.take
+        link.clock((ui >> CSN & 1, ui >> SCK & 1, ui >> MOSI & 1), chip, view)
+        if take:
             chip.fabric.ports["HOST_OUT"].take()
         if write and write[0] != HM["run"]:
             chip.host_write(*write)
@@ -317,15 +344,21 @@ async def run_episode(dut, cmap, ep, sram, first):
         if not live:
             await FallingEdge(dut.clk)
             continue
-        expected = protocol_view(reads.view(chip, model_snapshot(chip)))
+        view = reads.view(chip, model_snapshot(chip))
+        expected = protocol_view(view)
         observed = protocol_view(rtl_snapshot(dut, cmap))
         if expected != observed:
             difference = first_difference(expected, observed)
             raise AssertionError(f"seed {ep.seed}, pins of {ep.pins}, clock {clock}: "
                                  f"(field, model, RTL) = {difference}")
+        uo, (miso, known) = _bits(dut.uo_out), link.miso
+        if known and uo >> MISO & 1 != miso or uo >> IRQ & 1 != link.irq:
+            raise AssertionError(f"seed {ep.seed}, clock {clock}: MISO, IRQ are {uo >> MISO & 1}, {uo >> IRQ & 1}, "
+                                 f"must be {miso if known else '-'}, {link.irq}; the host reads up to {link.address:#06x}")
+        trace.flags = 2 | known << 2
         await FallingEdge(dut.clk)
     stats = [lane.stats for lane in chip.lanes]
-    return {"clocks compared": compared, "ended early": int(compared < CLOCKS),
+    return {"clocks compared": compared, "words read by the host": link.reads, "ended early": int(compared < CLOCKS),
             "slots fired": sum(sum(s["fired"]) for s in stats),
             "routine steps": sum(s["routine_steps"] for s in stats),
             "pin tokens in": sum(u.stats["tx_tokens"] for u in chip.pins),
@@ -337,11 +370,12 @@ async def random_programs(dut):
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     cmap, setups, sram, total, bad = CandidateMap(RTL_DIR), pin_setups(), [0] * 512, {}, []
     setups = {name: setups[name] for name in PINS or setups}
+    trace = Trace(dut, TRACE)
     await FallingEdge(dut.clk)
     for n in range(EPISODES):
         ep = Episode(SEED * 1000 + n, setups)
         try:
-            stats = await run_episode(dut, cmap, ep, sram, first=n == 0 or bool(bad))
+            stats = await run_episode(dut, cmap, ep, sram, n == 0 or bool(bad), trace)
         except AssertionError as error:
             dut._log.error("%s", error)
             bad.append(ep.seed)
@@ -349,6 +383,8 @@ async def random_programs(dut):
             continue
         for key, value in stats.items():
             total[key] = total.get(key, 0) + value
+    if trace.file:
+        trace.file.flush()
     dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - len(bad), EPISODES,
                   ", ".join(f"{v} {k}" for k, v in total.items()))
     assert not bad, f"different seeds: {bad}"

@@ -3,7 +3,7 @@
   "route_extraction_run": 47246278170,
   "full_protocol_run": 47269784566,
   "physical_inputs": {
-    "info.yaml": "e205d5e16f7e2c4ec48804f4aa589539f0996c7f3c1e9364e3d50f7f051bda7a",
+    "info.yaml": "4ea32b470adddfc433249cc9af8a12b5b15dc6d41d5b8bc964a477e41097020b",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/PROVENANCE.json": "2a43ff26b1c3f764d6e9148fad632351dfec2957828fd01eec8463b0dfb3f19c",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist.cdl": "030a8907bb0ad7896a4a80a2c21e46d7088f9d7dc3e1de18269d316759afc30d",
@@ -15,20 +15,24 @@
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib": "44c6ff102ab0a3fc8766b92cbb40a9723bac5aa084a00a111a5a70a772d30a1e",
     "macro/RM_IHPSG13_1P_512x16_c2_bm_bist/RM_IHPSG13_1P_core_behavioral_bm_bist.v": "d0a6258f8e9c93d1d5b1f78c0a1d66f30d28b1ad8037e5e07f53d1a4e3670b12",
     "src/RM_IHPSG13_1P_512x16_c2_bm_bist.v": "4a03d7cd63892f1986493339803d6f323b497ae332b2207c2cfd48e3053eb602",
+    "src/autonomous_prefetch.sv": "3c1d23aa91efc33a26f716934e37e2b223fbe0183e766117d36913edfbefb010",
     "src/config.json": "1d808523f69f56ee223c3d4c37755b56b4768abf64b1b23f07efc86ed0b3acd1",
+    "src/lease_release_observer.sv": "7b936356e1d29b1a928c0a5e262107829bd7a39c941b3c815a689c215d737c9e",
+    "src/leased_spi_query.sv": "da8ee8ea41dfabbead7dd321e5380f1ad0d32954e2942cef2a5ff8e823d0651a",
     "src/pdn_cfg.tcl": "0614d6d24202f2e8106d39f08b975443797d36effb5060d03b5736e538d484db",
     "src/sram_pdn.lef": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d",
     "src/trw_alu.v": "b80e1e36b21217b624277579dacbec34c74ea264671ed8ee751242309027219f",
     "src/trw_assert.vh": "e4acc452499db6ba401d09493578568540906139c91bbdf91b865cc0223c76b9",
+    "src/trw_autonomous_session.sv": "0dd04719994b9b52e3d6419a5a63416fd75e5f552dcc81e0008bffd6c3798b19",
     "src/trw_chan_port.v": "5adc1986d81d2ba17f535b85de6faa4661d00002141a6143d22227246ff373c2",
     "src/trw_chan_prod.v": "4886ea099ad0868a12220d0ef339937b1d16442163f28adb5a51dd516cf59460",
-    "src/trw_chip.v": "414cac315616c595a4be38bb394db29b114bfaa1c15e49bb2dc8afd360be04f4",
+    "src/trw_chip.v": "65a61c58c03abf87dd23209f37f5e4e920fe4a56792fc3db8046c9a0b41e8a3e",
     "src/trw_defs.vh": "8291ac85fed90fbfa9d314436ae5c60e6944347e4115b3668431ed3044c60848",
     "src/trw_fabric.v": "f6f5af0e6c9b561bd68fabea949410b15b2b5a1b647d2d291909ef67632aed7f",
-    "src/trw_host.v": "0de35fe088805afdd0d69705301bdb474c77fdcc646651c8a4955274c0c567d8",
+    "src/trw_host.v": "e7e992b817493a547af4d5d58fa1d602960488fed8ecb594ce6c60fbf978b533",
     "src/trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
     "src/trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878",
-    "src/trw_pin_cfg.v": "f2b032ce1d4a925960be36f70328dce424a8fb5565ff2954e90a470c34522507",
+    "src/trw_pin_cfg.v": "0a1c00d81bf95f1d3c499cddbbd3a9a4b49b046f9de412f5ada0997e07a7daa8",
     "src/trw_pin_io.v": "6308935c39fb66a276541b8c57030651ee4c4c0991a5da0b14f615b7144e90a7",
     "src/trw_pin_rx.v": "b4a4184cb9427dc9b92843769b2410e8ca4e97b7f53bd12cc0a0b2599193f65a",
     "src/trw_pin_tx.v": "13caf99bd7941a56e78639ea1083acf2071a09abbc52ebc53410c772b16f3a76",
@@ -38,7 +42,7 @@
     "src/trw_spi.v": "ef2203d7c298301d7dd8879f8536df6f55a8cb103f4de080a7fd90e45af646ec",
     "src/trw_sram.v": "176405635df07e175a800c13ea29ddf065ca078c1da733d1f681adc833ab53ac",
     "src/trw_sync.v": "815ed75caac39b4b9ce951cdf95f95d2a6631e7070b2bd3659fe21fc5a895bb7",
-    "src/tt_um_tripwire.v": "f92ba2a7fef45ebb3fb26c01fcb1c3598bb66ef9938c1641b5414ab0bc9c0de9"
+    "src/tt_um_tripwire.v": "0df26dc13b0c9dbea8740660c5c916e94bf907dc0a57dfcca4c3f1156a2d79e9"
   },
   "python_tables_sha256": "c4639854483651afcd78f49f1cfa4a31166483ac4e8a0bb9a332f1556b9a0669",
   "lanes": 2,
@@ -70,28 +74,28 @@
       "sha256": "0095c96a61577d15f8ad3cdde3389978c3f3f45f40e194435b9659e69bcdee7d"
     }
   },
-  "source_revision": "900aa40a4713ff56fa6e3bf7907ffa818d706b71",
-  "qualification_source_official_run": 51429060071,
-  "showcase_replay_run": 51461990642,
+  "source_revision": "1c877faf2cb799cf5f8663eac9db6965fc5b133f",
+  "qualification_source_official_run": 51743611997,
+  "showcase_replay_run": 51761832152,
   "historical_manifest_sha256": "7502cac12705b17e3be170a7f788fb7efd3cfafa607c597be9b41dd3f2c40765",
-  "qualification_note": "HOST_OUT fix PR #15 inputs are bound to official GDS 51429060071, read-only extracted timing 51461981663, protocol replay 51461985884, and showcase replay 51461990642.",
+  "qualification_note": "Experimental opt-in compact UART host endpoint, including host bench compatibility and OD timing flop repairs, bound to official GDS 51743611997, read-only extracted timing 51761732248, protocol replay 51761784360, and showcase replay 51761832152. Functional netlist simulation without SDF; no FPGA, electrical qualification, or production signoff claimed. Slow functional setup reserve +0.029035 ns at unchanged 20 ns.",
   "evidence": {
     "official": {
-      "path": "docs/reports/phase3_host_out_official_green_51429060071.json",
-      "sha256": "aacb63c2577059bcd81c0009fd659128b2e503289bb377f9b46bacae0ad584df"
+      "path": "docs/reports/phase3_aditya_latency_official_green_51743611997.json",
+      "sha256": "730d91b07b4b346284a19b9e154f77d78ae8ce72c850402786c9efafde22ff3e"
     },
     "timing": {
-      "path": "docs/reports/phase4_host_out_functional_timing_51461981663.json",
-      "sha256": "79a265ae1cff55ffbc698700d62d76fabfdb2f2322ab022c8778b5cb66deca11"
+      "path": "docs/reports/phase4_aditya_latency_functional_timing_51761732248.json",
+      "sha256": "af445f625419c6000e0d6b01ee39029747d48e5652aeee41f86afc851bc5e2b1"
     },
     "protocols": {
-      "path": "docs/reports/phase3_host_out_protocol_replay_51461985884.json",
-      "sha256": "571edbdaa67a7b0b681a8affd847af4e061a4820f7077779367f802245c86a4d"
+      "path": "docs/reports/phase3_aditya_latency_protocol_replay_51761784360.json",
+      "sha256": "f889abb1d0b45132ab122d029ca8d8e5aa0709c6bbbd117c77721f4c85853be0"
     },
     "showcases": {
-      "path": "docs/reports/phase3_host_out_showcase_replay_51461990642.json",
-      "sha256": "09121c0cc427aa55897adbd5d9ae246008138cce11a4d70aa654e20845a92ff7"
+      "path": "docs/reports/phase3_aditya_latency_showcase_replay_51761832152.json",
+      "sha256": "f76d5de61213e075ac35135c42774508609c645643fecf8d82ac516685953930"
     }
   },
-  "full_protocol_replay_run": 51461985884
+  "full_protocol_replay_run": 51761784360
 }

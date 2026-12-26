@@ -97,9 +97,9 @@ def restart_unit(unit, now):
 
 
 def align_start(dut, chip):
-    """Two start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
-    level of pin C seen before RUN, and the phase of the free-running bit clock of BITSYNC (it means nothing
-    before the first edge on the bus)."""
+    """Three start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
+    level of pin C seen before RUN, the phase of the free-running bit clock of BITSYNC (it means nothing
+    before the first edge on the bus), and its TX CRC register before the first SYNC or LINE [6]."""
     for unit in chip.pins:
         selected = chip.synced(unit.cfg.pin_c)
         unit._sel = unit._sel_next = selected is None or selected == unit.cfg.c_active
@@ -109,6 +109,7 @@ def align_start(dut, chip):
         engine.t = (chip.cycle << 8) + rtl.tb.value.to_unsigned() - engine.P
         engine.sampled, engine.resynced = bool(_bits(rtl.smp_done)), bool(_bits(rtl.rs_done))
         engine.idle_cnt, engine.bus_idle = _bits(rtl.icnt), bool(_bits(rtl.bus_idle))
+        engine.tcrc = _bits(rtl.tcrc)
 
 
 class Trace:

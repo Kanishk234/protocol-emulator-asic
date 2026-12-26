@@ -1,0 +1,167 @@
+# Smart card reader, ISO 7816-3 with T=0. CLK = uo0 at 3.57 MHz, RST = uo1, I/O = uio0 with a pull-up.
+# uo2 only belongs to the program: it stops the receiver while we pull I/O low ourselves.
+# HOST_IN EVENT 0: reset the card. Its answer comes as DATA bytes. HOST_IN DATA: send this byte.
+# HOST_OUT after each sent byte: EVENT 0, or ERR 1 if the card refused it four times.
+# Bytes with a wrong parity are refused with the error signal, and the card sends them again.
+# The first byte of the answer (TS) sets the coding: 0x3B direct, 0x3F inverse. Both are handled here.
+# Power, and waiting for a card that says nothing, are left to the host.
+program iso7816_reader
+param ETU = 372 * 14                    # clocks per bit. The card counts 372 periods of CLK
+const TICK = 32
+const SYNC = 0x5000
+const LOW = 0x1000
+const HIGH = 0x1800
+const PAUSE = HIGH | ETU * 7 // TICK    # to 16 bit times after the last byte of the card
+const LISTEN_TIME = HIGH | ETU * 11 // TICK    # 21 bit times after the start: an error signal was seen by then
+const TO_ERROR = LOW | ETU // TICK      # from the middle of the parity bit to 10.5 bit times
+const ERROR = HIGH | ETU * 3 // (2 * TICK)
+const RESET_CARD = 0x8000
+
+pin U0: pin_a=uo0 txmode=level idle=0 carrier=14
+pin U1: pin_a=uio0 od=true txmode=shift rxmode=shift_rx nbits=10 order=lsb period=ETU presc=TICK idle=1 rx_echo=false pin_c=uo2 c_active=1
+pin U2: pin_a=uo2 txmode=level idle=1
+pin U3: pin_a=uo1 txmode=level idle=0 presc=16
+own uo0 U0
+own uio0 U1
+own uo2 U2
+own uo1 U3
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- U1.rx
+connect U1.tx <- L0.O0 accept=CTRL|DATA
+connect L1.I1 <- L0.O0 accept=EVENT
+connect HOST_OUT <- L0.O1
+connect U0.tx <- L1.O0 accept=EVENT
+connect U2.tx <- L1.O0 accept=DATA
+connect U3.tx <- L1.O0 accept=CTRL
+
+# f1: the coding is known. f2: it is inverse. r1 = byte to send, r3 = tries
+lane L0:
+    K0 = RESET_CARD
+    K1 = 1
+    states LISTEN GOT PREPARE SEND CHECK AGAIN
+    slot: when LISTEN, rb == 0, I1 is DATA do MOV r0 <- I1, deq then GOT
+    slot: when GOT do CALL receive then LISTEN
+    slot: when LISTEN, rb == 0, I0 is EVENT do CALL activate <- I0, deq
+    slot: when LISTEN, rb == 0, I0 is DATA do MOV r1 <- I0, deq then PREPARE
+    slot: when PREPARE do CALL encode then SEND
+    slot: when SEND, f0 == 0 do CALL transmit then CHECK
+    slot: when SEND, f0 == 1 do MOVB O1 <- zero, K1, tag ERR then LISTEN
+    slot: when CHECK, rb == 0, I1 is DATA do MOV none <- I1, deq then AGAIN
+    slot: when AGAIN do SUB r3 <- r3, 1 -> f0 then SEND
+    slot: when CHECK, rb == 0 do MOV O1 <- zero, tag EVENT then LISTEN
+
+lane L1:
+    slot: when I1 is EVENT, head15 == 0 do MOV O0 <- I1, tag DATA, deq
+    slot: when rb == 0, I1 is EVENT, head15 == 1 do CALL reset <- I1, deq
+
+routine activate:
+    clrf 1
+    load16 r0, RESET_CARD
+    out O0, r0, EVENT
+    ret
+
+routine reset:
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    load16 r0, LOW
+    out O0, r0, CTRL
+    ldi r0, 1
+    out O0, r0, EVENT                   # CLK runs
+    load16 r0, HIGH | 400               # RST rises after 457 periods of CLK. The card needs 400
+    out O0, r0, CTRL
+    ret
+
+routine receive:                        # r0 = parity, 8 bits, start bit
+    shr r0, r0, 1
+    tstf 1
+    br known if rz
+    setf 1
+    clrf 2
+    ldi r2, 0x103                       # 0x3F in inverse coding
+    xor r2, r2, r0
+    br known if nrz
+    setf 2
+  known:
+    par r2, r0, 0
+    br odd if rz
+    tstf 2
+    br bad if rz
+    br good
+  odd:
+    tstf 2
+    br bad if nrz
+  good:
+    shl r0, r0, 8
+    shr r0, r0, 8
+    tstf 2
+    br emit if nrz
+    ldi r2, 0
+    ldi r3, 8
+  turn:
+    shl r2, r2, 1
+    and r1, r0, 1
+    or r2, r2, r1
+    shr r0, r0, 1
+    djnz r3, turn
+    ldi r0, 0xFF
+    xor r0, r0, r2
+  emit:
+    out O1, r0, DATA
+    ret
+  bad:
+    ldi r0, 0
+    out O0, r0, EVENT                   # the receiver stops
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    load16 r0, TO_ERROR
+    out O0, r0, CTRL
+    load16 r0, ERROR
+    out O0, r0, CTRL
+    out O0, r1, CTRL
+    ldi r0, 1
+    out O0, r0, EVENT                   # when the error signal is over
+    ret
+
+routine encode:                         # r1 = byte: parity on top, start bit below. r3 = tries
+    shl r1, r1, 8
+    shr r1, r1, 8
+    ldi r2, 0x100
+    tstf 2
+    br inverse if rz
+    par r0, r1, 0
+    br framed if nrz
+    or r1, r1, r2
+    br framed
+  inverse:
+    ldi r0, 0xFF
+    xor r1, r1, r0
+    ldi r0, 0
+    ldi r3, 8
+  turn:
+    shl r0, r0, 1
+    and r2, r1, 1
+    or r0, r0, r2
+    shr r1, r1, 1
+    djnz r3, turn
+    or r1, r0, 0
+    ldi r2, 0x100
+    par r0, r1, 0
+    br framed if rz
+    or r1, r1, r2
+  framed:
+    shl r1, r1, 1
+    ldi r3, 4
+    clrf 0
+    ret
+
+routine transmit:                       # ends when an error signal would have been received
+    load16 r2, SYNC
+    out O0, r2, CTRL
+    load16 r0, PAUSE
+    out O0, r0, CTRL
+    out O0, r1, DATA
+    load16 r0, LISTEN_TIME
+    out O0, r0, CTRL
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    ret

@@ -261,7 +261,7 @@ def test_loud_sound_needs_permission(tmp_path, monkeypatch):
 
 def test_late_or_lost_samples_are_noticed():
     words = [0] * round(2 * audio_sound.RATE)
-    replies = [0] * (len(words) // 2)
+    replies = list(words)
     assert "in time" in audio_sound.in_time(words, (replies, 1.0, 500))
     for result in ((replies[1:], 1.0, 500), (replies, 1.1, 500), (replies, 1.0, 3)):
         with pytest.raises(AssertionError):

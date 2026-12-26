@@ -1,8 +1,8 @@
-"""Sound through the board's audio chip: the shipped i2c_controller sets it up, then i2s_play sends the samples.
+"""Sound through the board's audio chip: the shipped i2c_controller sets it up, then the shipped i2s sends the samples.
 
 The register settings are those of PYNQ's own driver (audio_adau1761.cpp), with the sample rate as the Linux driver sets
 it. Both clocks come from the same 50 MHz: the audio chip's PLL makes 12.5 MHz * 4 = 50 MHz, and one stereo sample
-takes 2 * 1024 of those clocks, so the two can never drift apart.
+takes 3 * 1024 of those clocks, so the two can never drift apart.
 """
 
 import math
@@ -14,14 +14,14 @@ from .audio_codec import CLOCK_CONTROL, AudioCodec
 from .selftest import build
 
 PLL = [0, 0, 0, 0, 4 << 3]                  # times 4, no fraction
-RATE = 50e6 / (2 * 1024)                    # 24414 samples per second, for each ear
+RATE = 50e6 / (3 * 1024)                    # 16276 samples per second, for each ear
 SERIAL_PORT = 0x4015
 # In this order. Each one starts at 0, except 0x40EB.
 SETTINGS = [
     (SERIAL_PORT, 0x00),                    # the audio chip listens to our clocks and never drives them
     (0x40F9, 0x7F), (0x40FA, 0x03),         # clocks for its inner parts
     (0x4016, 0x20),                         # 32 bit clocks per sample
-    (0x4017, 0x04), (0x40F8, 0x04), (0x40EB, 0x03),     # half of the full sample rate
+    (0x4017, 0x03), (0x40F8, 0x03), (0x40EB, 0x04),     # a third of the full sample rate
     (0x40F2, 0x01),                         # sound from the I2S wires goes to the DACs
     (0x402A, 0x03), (0x4029, 0x03),         # DACs and output stage on
     (0x401C, 0x21), (0x401E, 0x41),         # left DAC to the left output, right to the right
@@ -32,7 +32,7 @@ EAR_LOUD, FULL_LOUD = 0.25, 0.9             # the highest peak in a sound, where
 
 
 def play(board, words, level=-30, reads=40, limit=MAX_LEVEL):
-    """Play 16-bit samples, left and right in turn. Returns the replies, seconds, and fewest words waiting."""
+    """Play 16-bit samples, left and right in turn. Returns the received words, seconds, and fewest words waiting."""
     if not -57 <= level <= limit:
         raise ValueError(f"the level must be from -57 to {limit} dB")
     codec = AudioCodec(board, 130, PLL)
@@ -47,9 +47,8 @@ def play(board, words, level=-30, reads=40, limit=MAX_LEVEL):
         codec.expect("serial port", codec.read(SERIAL_PORT), [0])   # else two outputs would drive the same wire
         sleep(0.001)                                                # the last STOP must leave the wires first
         board.connect_sound()
-        board.load(build("i2s_play", FS=round(RATE)))
-        result = board.exchange(words, per_reply=2)                 # one reply for each left and right pair
-        sleep(0.001)                                                # the last pair is still on the wires
+        board.load(build("i2s", FS=round(RATE)))
+        result = board.exchange(words)
         flags = board.unit_flags()
         if any(flags):
             raise AssertionError(f"I2S: pin unit flags {flags}")
@@ -94,10 +93,10 @@ def listen(board, level=-30, beeps=None):
 
 def in_time(words, result):
     """Check what play() returned: no sample was lost, and none was late."""
-    replies, seconds, lowest = result
+    received, seconds, lowest = result
     expected = len(words) / (2 * RATE)
-    if 2 * len(replies) != len(words) or abs(seconds - expected) > 0.02 or lowest < 16:
-        raise AssertionError(f"I2S: {2 * len(replies)} of {len(words)} words in {seconds:.3f} s instead of "
+    if len(received) != len(words) or abs(seconds - expected) > 0.02 or lowest < 16:
+        raise AssertionError(f"I2S: {len(received)} of {len(words)} words in {seconds:.3f} s instead of "
                              f"{expected:.3f} s, at least {lowest} waiting")
     return f"I2S to the audio chip at {RATE:.0f} samples per second: all {len(words)} samples were sent in time."
 

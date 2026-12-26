@@ -247,24 +247,23 @@ class Board(Host):
             raise TimeoutError(f"the chip stopped taking HOST_IN words; read {tokens[:8]}")
         return tokens
 
-    def exchange(self, words, room=1000, idle=0.05, per_reply=1):
-        """For firmware that returns one word for every `per_reply` words it gets: keep it fed without a gap.
+    def exchange(self, words, room=1000, idle=0.05):
+        """For firmware that returns one word for each word it gets, such as i2s: keep it fed without a gap.
 
-        i2s returns every word, i2s_play one for two. Returns the received words, the seconds it took, and the fewest
-        words that were waiting to be sent.
+        Returns the received words, the seconds it took, and the fewest words that were waiting to be sent.
         """
         fifo, received, sent, lowest = self.fifo, [], 0, room
         start = last = monotonic()
-        while len(received) * per_reply < len(words):
+        while len(received) < len(words):
             count = fifo.waiting()
             if count:
                 received += fifo.pop_many(count)
                 last = monotonic()
                 if sent < len(words):
-                    lowest = min(lowest, sent - len(received) * per_reply)
+                    lowest = min(lowest, sent - len(received))
             elif monotonic() - last > idle:
                 break
-            block = words[sent:sent + room - (sent - len(received) * per_reply)]
+            block = words[sent:sent + room - (sent - len(received))]
             fifo.push_many(block, TAGS["DATA"])
             sent += len(block)
             sleep(0.002)

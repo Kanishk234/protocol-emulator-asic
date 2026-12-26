@@ -28,9 +28,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  proofs-and-netlist:
+  proofs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # every instruction, the wiring of the chip, all channel senders, the host link, the 7 clocks in a busy lane
+          - part: lanes-and-wiring
+            scripts: lane_reference proof_conditions pin_unit_reference channel_all host_link pin_reaction_busy controls
+          # the engines of the pin units
+          - part: pin-units
+            scripts: pin_rx_reference pin_linked_tx_reference pin_timed_tx_reference
+          - part: bit-sync
+            scripts: bitsync_rx_reference bitsync_tx_reference bitsync_clock_reference
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:
@@ -52,23 +64,44 @@ jobs:
           tar -xzf /tmp/ocs.tgz -C ~
       - name: Prepare project venv
         run: scripts/setup_venv.sh
-      - name: Every instruction, every channel sender, the host link, the 7 clocks in a busy lane, the pin units
+      - name: The proofs, each with its planted mistakes
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_lane_reference.py
-          python scripts/formal_proof_conditions.py
-          python scripts/formal_pin_unit_reference.py
-          python scripts/formal_channel_all.py
-          python scripts/formal_host_link.py
-          python scripts/formal_pin_reaction_busy.py
-          python scripts/formal_controls.py
-          python scripts/formal_pin_rx_reference.py
-          python scripts/formal_pin_linked_tx_reference.py
-          python scripts/formal_pin_timed_tx_reference.py
-          python scripts/formal_bitsync_rx_reference.py
-          python scripts/formal_bitsync_tx_reference.py
-          python scripts/formal_bitsync_clock_reference.py
+          for name in ${{ matrix.scripts }}; do python scripts/formal_$name.py; done
+      - name: Upload proof logs and counterexamples
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: formal-${{ matrix.part }}
+          path: |
+            build/formal_*/*.json
+            build/formal_*/*.log
+
+  netlist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Prepare project venv
+        run: scripts/setup_venv.sh
       - name: The netlist of the v1.1.0 release is this Verilog
         env:
           CELLS: https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib
@@ -86,11 +119,11 @@ jobs:
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           scripts/gl_replay.sh build/release/tt_um_tripwire.v build/release/cells.lib
-      - name: Upload proof logs and counterexamples
+      - name: Upload the results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: formal-whole-parts
+          name: netlist
           path: |
             build/formal_*/*.json
             build/formal_*/*.log

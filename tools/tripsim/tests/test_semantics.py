@@ -480,6 +480,23 @@ def test_bitsync_setn_rx_out_of_range_means_16():
     assert chip.pins[0].bs.rx_len == 16
 
 
+def test_p21_frame_starts_at_the_first_boundary_when_the_bus_is_idle():
+    """BUGS #183: a SYNC and data that came within one bit started the frame one bit late."""
+    chip = bitsync_unit()
+    chip.settle_inputs(ui=1)
+    chip.run_for(20 * 12)
+    engine = chip.pins[0].bs
+    while (engine.t >> 8) + 5 != chip.cycle:                # a few clocks into a bit
+        chip.step()
+    boundary = (engine.t + engine.P) >> 8
+    assert engine.bus_idle and not engine.in_frame
+    chip.host_push(0x5000, tag=1)                           # SYNC
+    chip.host_push(0x0055)
+    while not engine.in_frame and chip.cycle < boundary + 100:
+        chip.step()
+    assert chip.cycle == boundary + 1
+
+
 def test_p20_idle_making_sample_closes_frame_before_word_framing():
     chip = bitsync_unit(idle_bits=2, rx_nbits=8)
     bs = chip.pins[0].bs
@@ -784,6 +801,24 @@ def test_p33_clkgen_odd_period_does_not_drift():
     while u.clk is not None:
         chip.step()
     assert 2 * u.cursor_q8 - start9 == 255 * 2 * u.cfg.period_q8     # exactly 255 periods
+
+
+@pytest.mark.parametrize("period", [2, 3.5, 20])
+def test_p3_token_after_a_clk_burst_is_taken_one_clock_before_the_last_release(period):
+    """BUGS #181: the model waited until the burst was over."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UO, txmode="clkgen", period=period, idle=0)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.host_push(0x3003, tag=1)                         # CLK 3
+    chip.host_push(0x5000, tag=1)                         # SYNC
+    chip.run([0])
+    level, taken = [], []
+    for _ in range(120):
+        chip.step()
+        level.append(chip.pins[0].level)
+        taken.append(chip.pins[0].stats["tx_tokens"])
+    release = max(t for t in range(1, 120) if level[t - 1] and not level[t])     # the pad changes at the end of a clock
+    assert taken.index(2) == release - 1
 
 
 def test_p34_data_at_clkgen_is_ignored_and_short_periods_rejected():

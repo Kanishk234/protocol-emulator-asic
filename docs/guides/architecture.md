@@ -106,8 +106,9 @@ identifies which scenarios were exercised on the release and in earlier
 extended replays.
 
 Version 1.1 also [runs on a PYNQ-Z2 FPGA board](../../fpga/pynq-z2/RESULTS.md)
-with test devices inside the same FPGA. We have no measured TRIPWIRE silicon
-and no tests with external devices. Internal 20 ns clocks are not a claim about
+with test devices inside the same FPGA. Two real devices worked with it: an audio
+chip on the same board and, for one laptop out of two, the identity of a monitor.
+We have no measured TRIPWIRE silicon. Internal 20 ns clocks are not a claim about
 external pad delays or universal protocol compatibility.
 
 ## Read next

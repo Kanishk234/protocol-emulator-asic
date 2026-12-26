@@ -96,5 +96,5 @@ devices and an I²C controller that we did not write. The last part of the
 
 ## Open
 
-External-device interoperability, silicon measurements, and full SDF
-replay remain open.
+There is no silicon to measure yet. Two real devices were tried, both on the FPGA. The gates ran with
+their real delays for [six short programs](reports/GATE_DELAYS.md) only.

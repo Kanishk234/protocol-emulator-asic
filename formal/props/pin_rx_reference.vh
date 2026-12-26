@@ -126,11 +126,11 @@
         assert (rx_load == z_load && overrun == z_overrun);
         if (z_load) assert (rx_tag == z_tag && rx_data == z_data);
     end
-    // How the two keep the same things. This connects their states for the induction.
     wire [22:0] r_time; wire [28:0] r_frame; wire [23:0] r_rt; wire [1:0] r_sst;        // from u_rx, in the test copy
     wire [14:0] r_tick = r_time[14:0];  wire [7:0] r_pr = r_time[22:15];
     wire [15:0] r_fw = r_frame[15:0];   wire [4:0] r_fc = r_frame[20:16], r_fo_n = r_frame[25:21];
     wire        r_fph = r_frame[26], r_ftaint = r_frame[27], r_fo_v = r_frame[28];
+    // How the two keep the same things. This connects their states for the induction.
     integer z_k;
     always @* if (z_started && rst_n) begin
         assert (a_prev == z_a_before && b_prev == z_b_before && c_prev == z_c_before);

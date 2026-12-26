@@ -93,3 +93,43 @@
         if (z_wr && z_wa >= 16'h8000 && z_wa <= 16'h81ff && z_run == 0)
             assert(hp_v && hp_we && hp_addr == z_wa[8:0] && hp_wd == z_wd);
     end
+
+    // The memory, 0x8000-0x81ff (R1, D-193). One access waits for the turn of the host. A write needs all lanes halted, both when
+    // it comes and at its turn, or it is dropped. The word that was read is there one clock after the turn.
+    reg         z_wait, z_store, z_reading;
+    reg  [8:0]  z_at;
+    reg  [15:0] z_value, z_got;
+    wire        z_mem_wr = wr && wa >= 16'h8000 && wa <= 16'h81ff && run == 0;
+    wire        z_mem_rd = rd_req && ra >= 16'h8000 && ra <= 16'h81ff;
+    always @* assume (!(wr && rd_req));                     // a transfer writes or reads, see host_spi_reference.vh
+    wire        z_turn = host_slot && z_wait && (!z_store || run == 0);
+    always @(posedge clk)
+        if (!rst_n) begin z_wait <= 0; z_reading <= 0; z_got <= 0; end
+        else begin
+            z_reading <= z_turn && !z_store;
+            if (z_reading) z_got <= mem_rdata;
+            if (z_mem_wr || z_mem_rd) begin z_wait <= 1; z_store <= z_mem_wr; z_at <= z_mem_wr ? wa[8:0] : ra[8:0]; z_value <= wd; end
+            else if (z_turn || (z_store && run != 0)) z_wait <= 0;
+        end
+    // HOST_OUT, 0x6005. The read takes the token when its last bit is out, if there was a token when the word was loaded. If the
+    // word before it in the same transfer was HOST_STATUS, that one must have shown a token too (BUGS #48).
+    reg         z_there, z_takes, z_after, z_showed;
+    always @(posedge clk) begin
+        z_there <= rst_n && hout_avail;                     // the word was loaded one clock before rd_ack
+        if (!rst_n || csn) begin z_takes <= 0; z_after <= 0; z_showed <= 0; end
+        else if (rd_ack) begin
+            z_takes <= ra == 16'h6005 && z_there && (z_showed || !z_after);
+            z_after <= ra == 16'h6004; z_showed <= z_there;
+        end
+    end
+    always @* if (z_was && rst_n) begin
+        assert (mem_en == z_turn);
+        if (mem_en) assert (mem_we == z_store && mem_addr == z_at);
+        if (mem_en && mem_we) assert (mem_wdata == z_value);
+        assert (h_rq == z_got);
+        assert (hout_take == (rd_done && z_takes));
+        // to connect the two for the induction
+        assert (hp_v == z_wait && h_await == z_reading && out_pend == z_takes && st_seen == z_after && hout_avail_q == z_there);
+        if (z_wait) assert (hp_we == z_store && hp_addr == z_at && hp_wd == z_value);
+        if (z_after) assert (st_av == z_showed);
+    end

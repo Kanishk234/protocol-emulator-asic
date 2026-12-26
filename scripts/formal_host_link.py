@@ -5,9 +5,10 @@ Two unbounded proofs (induction from a reset, all inputs free in every clock):
 - spi: trw_spi against a second description with one bit counter. For any command, address, length and any moment in
   which CS_n goes high: the same write words, read requests, MISO bits and end-of-word pulses.
 - map: trw_host for each of the 65,536 addresses and any state of the chip: a read shows what the table in
-  ARCHITECTURE.md section 9 names, a write reaches that one block and no other, and RUN, STEP, LIVE, IRQ follow.
-Then planted mistakes, which the solver must find starting from a reset. Not covered: the synchronisers in front, and
-the clocks that a read of the SRAM needs (tested in test_internal/host and test_internal/l2).
+  ARCHITECTURE.md section 9 names, a write reaches that one block and no other, and RUN, STEP, LIVE, IRQ follow. Memory
+  words wait for the turn of the host, and a read of HOST_OUT takes a token exactly once.
+Then planted mistakes, which the solver must find starting from a reset. Not covered: the synchronisers in front
+(formal_proof_conditions.py).
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -29,14 +30,19 @@ JOBS = {
     'map: LATE clears OVERRUN': (HOST, 'host_map.vh', ('(o_uf[2:0] == g) && wd[0]', '(o_uf[2:0] == g) && wd[1]')),
     'map: one owner address too many': (HOST, 'host_map.vh', ('(o_ow < `TRW_HA_OWNERS_N)', '(o_ow <= `TRW_HA_OWNERS_N)')),
     'map: STEP of a running lane': (HOST, 'host_map.vh', ('step <= w_step ? (wd[NL-1:0] & ~run)', 'step <= w_step ? (wd[NL-1:0])')),
+    'map: a memory write is not dropped when a lane starts': (HOST, 'host_map.vh', ('hp_v && (!hp_we || !(|run))', 'hp_v')),
+    'map: the word from the memory is taken too early': (HOST, 'host_map.vh', ('h_await <= mem_en && !hp_we;', 'h_await <= hp_v && !hp_we;')),
+    'map: HOST_OUT takes a token that the status did not show': (HOST, 'host_map.vh', ('hout_avail_q && (!st_seen || st_av)', 'hout_avail_q')),
+    'map: HOST_OUT takes a token that came too late': (HOST, 'host_map.vh', ('(ra == `TRW_HA_HOST_OUT) && hout_avail_q', '(ra == `TRW_HA_HOST_OUT) && hout_avail')),
     'map: IRQ ignores its enable': (HOST, 'host_map.vh', ('|(irq_st & irq_en)', '|(irq_st)')),
 }
 # In the map proof a host word may arrive in any clock, so the search does not have to clock it in.
 ANY_WORD = '''module trw_spi(input clk, rst_n, csn, sck, mosi, output miso, output wr, output [15:0] wr_addr, wr_data,
     output rd_req, output [15:0] rd_addr, input [15:0] rd_data, output rd_ack, rd_done);
-    (* anyseq *) reg [51:0] any;
-    assign {miso, wr, wr_addr, wr_data, rd_req, rd_addr, rd_done} = any;
-    assign rd_ack = rd_done;
+    (* anyseq *) reg [52:0] any;
+    wire load;
+    assign {load, miso, wr, wr_addr, wr_data, rd_req, rd_addr, rd_done} = any;
+    assign rd_ack = load || rd_done;                        // at the end of a word, the next one is loaded
 endmodule
 '''
 

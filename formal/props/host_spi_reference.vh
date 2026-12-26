@@ -48,6 +48,7 @@
         assert(wr_addr == z_wr_addr && wr_data == z_wr_data);       // they stay until the next write, the settings need it
         if (z_wr) assert(z_bits == 24 || csn_q);                    // so two writes never come in two clocks in a row
         if (rd_req) assert(rd_addr == z_next);
+        assert(!(wr && rd_req));
         assert(miso == z_miso && sck_q == z_sck);
         // how the two count the same bits
         assert(z_bits < 48 && sout == z_out && sin[14:0] == z_in[14:0]);

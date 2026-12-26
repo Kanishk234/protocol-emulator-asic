@@ -2,7 +2,7 @@
 """Prove the channel rules for all nine senders to all nine receivers (formal/props/channel_all.sv). No time limit.
 
 For each sender one proof, one reachability run and one planted fault: the fabric forgets one of its receivers.
-Four more planted faults change the shared receiver port and the sender itself.
+Six more planted faults change the shared receiver port and the sender itself.
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -78,6 +78,8 @@ def main():
         'a token is used up without a take': swap('trw_chan_port.v', 'wire took     = avail && take;', 'wire took     = avail;'),
         'a full sender is overwritten': swap('trw_chan_prod.v', 'assign load = load_req && free;', 'assign load = load_req;'),
         'new settings show the old token': swap('trw_chan_port.v', 'last_seq <= w_seq;', 'last_seq <= !w_seq;'),
+        'a tap does not count what it missed': swap('trw_chan_port.v', 'wire drop_inc = drop && !cfg_we;', "wire drop_inc = 1'b0;"),
+        'clearing beats a new miss': swap('trw_chan_port.v', 'pending_drop ? count_incremented\n                   : pending_clear ? 8\'d0 : count_base;', 'pending_clear ? 8\'d0\n                   : pending_drop ? count_incremented : count_base;'),
         'the tag filter is off': swap('trw_chan_port.v', 'assign avail    = present && accepted;', 'assign avail    = present;'),
     }.items():
         jobs[f'fault: {label}'] = 8, 'proof', fault, 'FAIL'

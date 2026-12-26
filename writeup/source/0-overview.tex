@@ -154,7 +154,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
-\item It has talked to only one real device, over I$^2$C and I$^2$S: the audio chip on our FPGA board. All other devices were built inside the same FPGA.
+\item It has talked to only two real devices: the audio chip on our FPGA board, over I$^2$C and I$^2$S, and a laptop, over I$^2$C. All other devices were built inside the same FPGA.
 \item We did not finish a simulation of the gates with their exact delays.
 \item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
 \item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 13.
@@ -179,7 +179,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 \href{3-microarchitecture.pdf}{3. Microarchitecture} & what the circuits do on each clock, the layout and the area\\
 \href{4-toolchain.pdf}{4. Toolchain} & how to write a program, and the tools that turn it into a running chip\\
 \href{5-verification.pdf}{5. Verification} & how we know that it works, what we do not know, and how we used AI\\
-\href{6-demos.pdf}{6. Demos} & how the chip plays music on real hardware, with a video\\ \bottomrule
+\href{6-demos.pdf}{6. Demos} & how the chip plays music and pretends to be a monitor, on real hardware\\ \bottomrule
 \end{tabular}
 \end{table}
 

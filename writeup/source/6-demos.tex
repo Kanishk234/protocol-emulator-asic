@@ -2,6 +2,8 @@
 \usepackage{manual}
 \hypersetup{pdftitle={TRIPWIRE, Chapter 6: Demos}}
 \usepackage{qrcode}
+% A marked space for a photo or video that we do not have yet. None may be left when this is published.
+\newcommand{\missing}[2]{\fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small\bfseries STILL TO COME\\[3pt]\mdseries #2}}}
 \newcommand{\video}{https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view}
 \begin{document}
 \setcounter{chapter}{5}
@@ -152,5 +154,94 @@ You need a PYNQ-Z2 board and wired headphones.
 \end{figure}
 
 \noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg}{Kennedy's speech} (John F.~Kennedy Presidential Library) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\section{TRIPWIRE Pretends to Be a Monitor}\label{sec:monitor}
+
+Plug an HDMI cable from a laptop into the board, and Windows finds a monitor called \textbf{TRIPWIRE}. There is no screen. Load the program with another name, and Windows finds a different monitor.
+
+\begin{figure}[H]\centering
+\missing{4.2cm}{Video: plug in, TRIPWIRE appears, unplug, new name, plug in, HELLO JUDGES appears.\\A still picture goes here, with the link and a QR code.}
+\caption{The monitor demo on video}\label{fig:hdmivideo}
+\end{figure}
+
+\subsection*{How a laptop meets a monitor}
+
+An HDMI cable carries more than a picture. It also has two wires for I$^2$C. When you plug a monitor in, the laptop uses them to ask who is there. The monitor answers with 128 bytes, called its \emph{EDID}. They hold its name, its maker and the pictures it can show.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[dev,minimum width=2.8cm,minimum height=30mm] (pc) at (1.4,0) {\textbf{Laptop}\\\scriptsize asks who is there};
+\node[blk,line width=1.3pt,minimum width=3.0cm,minimum height=13mm] (tw) at (9.0,0.85) {\textbf{TRIPWIRE}\\\scriptsize holds the 128 bytes};
+\node[blk,minimum width=3.0cm,minimum height=8mm] (cpu) at (9.0,-0.6) {\textbf{Processor}};
+\draw[bi] ([yshift=8.5mm]pc.east) -- node[s,above=0.3mm] {I$^2$C: 2 wires, ``who are you?''} (tw.west);
+\draw[c] (cpu.west) -- node[s,above=0.3mm] {``a screen is here''} ([yshift=-6mm]pc.east);
+\draw[hw] ([yshift=-12.5mm]pc.east) -- node[s,above=0.6mm] {picture} (6.3,-1.25);
+\node[s,anchor=west] at (6.45,-1.25) {not connected};
+\draw[w] (cpu.north) -- node[s,right=0.6mm] {loads the program} (tw.south);
+\end{tikzpicture}
+\caption[What is on the HDMI cable]{What is on the HDMI cable. The board's processor loads the program and then says that a screen is here. TRIPWIRE answers the questions}\label{fig:hdmi}
+\end{figure}
+
+In the music demo TRIPWIRE asked the questions. Here it is the one that answers, which is harder. The laptop sets the pace, and each answer must be on the wire before the next clock tick. So one lane follows the wires, and the other fetches the next byte from memory before the laptop asks for it. The program is \repo{programs/edid_monitor.trw}. It has 22 rules.
+
+\needroom{3.6cm}
+The name is plain text in a table:
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.92cm,y=1cm]
+\foreach \h/\l [count=\i from 0] in {54/T,52/R,49/I,50/P,57/W,49/I,52/R,45/E,0A/end} {
+  \draw (\i,0) rectangle +(1,0.55); \node[font=\ttfamily\footnotesize] at (\i+0.5,0.275) {\h};
+  \node[font=\scriptsize] at (\i+0.5,-0.22) {\l}; }
+\foreach \i in {0,...,8} \node[s] at (\i+0.5,0.72) {\the\numexpr77+\i\relax};
+\node[s,anchor=east] at (-0.15,0.72) {byte}; \node[s,anchor=east] at (-0.15,0.275) {value};
+\end{tikzpicture}
+\caption[The name in the EDID]{The name in the EDID, from byte 77 on. The values are in hexadecimal}\label{fig:edid}
+\end{figure}
+
+To become HELLO JUDGES, 14 of the 128 bytes change: 13 for the name, and the checksum at the end. The rules stay the same.
+
+\subsection*{What happened}
+
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.9cm}{Photo: Windows settings\\showing TRIPWIRE}\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering\missing{3.9cm}{Photo: Windows settings\\showing HELLO JUDGES}\end{minipage}
+\caption{The same board with two names}\label{fig:names}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption{A laptop meets TRIPWIRE, 25 December 2026}\label{tab:monitor}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+A separate I$^2$C controller on the board reads the EDID & Right 20 times out of 20. No other address was answered\\
+A Windows laptop, with the name TRIPWIRE & It listed the monitor by name, at 1280$\times$720 and 60 Hz\\
+The same laptop, with HELLO JUDGES & It listed the new name\\
+The bytes that Windows stored & All 128 were right, both times\\
+A second laptop & It noticed a screen, but got no name\\ \bottomrule
+\end{tabular}
+\end{table}
+
+With the second laptop, the clock ticks reached TRIPWIRE, but the data wire almost never went low. So TRIPWIRE never saw a question. The cable and the board were the same as in the test that worked. We do not know the cause.
+
+\subsection*{What this does not show}
+
+\begin{overview}
+\item There is no picture. The laptop sends one, but nothing receives it. An HDMI picture is far too fast for this chip.
+\item It worked with one laptop out of two.
+\item It ran on an FPGA. The board's own circuits sit between the cable and the FPGA and adapt the voltage.
+\item TRW, the maker's code in the EDID, is made up. A real product needs a registered one.
+\end{overview}
+
+\needroom{5cm}
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board, an HDMI cable and a computer.
+
+\begin{enumerate}[itemsep=1pt]
+\item Load the program as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#plugs-on-the-board}{guide} describes.
+\item Plug the cable into the port marked \textbf{HDMI IN}, and then into the computer. Never use HDMI OUT. It supplies power, and so does the computer.
+\item In Windows, open Settings, System, Display, Advanced display. TRIPWIRE is in the list at the top.
+\end{enumerate}
+
+\noindent All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \end{document}

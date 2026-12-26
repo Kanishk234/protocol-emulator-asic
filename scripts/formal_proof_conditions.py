@@ -4,19 +4,24 @@
 formal/props/proof_conditions.vh is put into a copy of trw_chip.v, with the real settings store, slot store, host decoder,
 channels and pad owners, and a clock with two halves, because the stores are latches. formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes,
 the SRAM and the pin units. They do anything that they could do, in any order, for any length of time. Proven:
-  - what the host wrote last into any word of the settings or slots is what the unit or lane sees one clock later, bit by bit,
-  - settings change only in a clock with a restart of the unit, or during a reset,
+  - each write of the host reaches the part of the chip that the table in section 9 names, and nothing else: settings, slots,
+    lane registers, connections, pad owners, HOST_IN, RUN, STEP and the flags. What was written last is what the unit or lane
+    sees one clock later, bit by bit,
+  - what the host reads comes from the right part,
+  - settings change only in a clock with a restart of the unit, or during a reset, and only a settings write restarts it,
   - values worked out in advance (carrier on, bit-sync mode on, SAMPLEOFS - PERIOD, IDLE of the next clock) are right,
   - over a normal connection, a unit never gets tokens in two clocks in a row,
   - a unit or lane gets the last token of the sender that its connection names (table in section 4.6),
   - the units see input pads two clocks later and output pads at once, and each output pad shows its owner's pin and nothing else,
-  - every lane sees the same clock counter, and its own turn at the SRAM.
+  - every lane sees the same clock counter, lanes and host have their turns at the SRAM, and every other wire of trw_chip.v
+    between the parts goes where it should.
 And for a pin unit alone: a write to its settings clears everything that a reset clears (every register gets the same new value,
 from any state). So a proof that begins with a reset also holds after the settings were changed.
 Then one mistake at a time is planted in the real sources, and the solver must find each one.
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -32,9 +37,11 @@ PROPS = ['proof_conditions.vh', 'chip_stand_ins.v']
 PLACES = [('trw_chip.v', '    localparam NL  = `TRW_LANES;'), ('trw_chip.v', "    wire _unused = &{1'b0, ena,"),
           ('trw_chip.v', '            assign pin_a[5*u +: 5] = cfg['),
           ('trw_chip.v', '            assign p_valid[P_L+2*k +: 2]       = ov;'), ('trw_chan_port.v', '    wire present  = en && s_valid')]
-TOLD = [('            wire        restart, rx_load, rx_free;', '            wire [42:0] z_told;\n'), ('                .late (late[u]),', '.z_told(z_told),'),
-        ('            wire [1:0]  ov, os;', '            wire [37:0] z_told;\n'), ('                .dbg_regs (regs),', '.z_told(z_told),'),
-        ('        .pad_out (pad_out), .pad_oe (pad_oe)\n', '.z_told(z_owners),')]
+TOLD = [('            wire        restart, rx_load, rx_free;', '            wire [428:0] z_told;\n'), ('                .late (late[u]),', '.z_told(z_told),'),
+        ('            wire [1:0]  ov, os;', '            wire [794:0] z_told;\n'), ('                .dbg_regs (regs),', '.z_told(z_told), .z_shows(z_shows[102*k +: 102]),'),
+        ('        .pad_out (pad_out), .pad_oe (pad_oe)\n', '.z_told(z_owners),'),
+        ('        .run (run), .step (step), .live (live), .time_now (tnow),', '.z_bus(z_bus), .z_reads(z_reads),'),
+        ('        .take (take), .avail (avail), .head (head),', '.z_told(z_fab),'), ('        .clk (clk), .rst_n (rst_n), .en (s_en)', '.z_told(z_mem),')]
 SBY = """[options]
 mode {mode}
 depth {depth}
@@ -80,6 +87,17 @@ MISTAKES = {
     'pad owners look at pin B instead of N': (C, 'cfg[`TRW_PC_PIN_N_MSB:`TRW_PC_PIN_N_LSB];', 'cfg[`TRW_PC_PIN_B_MSB:`TRW_PC_PIN_B_LSB];'),
     'O0 and O1 of a lane swapped': (C, '+: 36]   = ot;', '+: 36]   = {ot[17:0], ot[35:18]};'),
     'unit 0 owns every pad after a reset': ('trw_pins.v', "own <= {16{3'd7}};", "own <= {16{3'd0}};"),
+    'STEP reaches the other lane': (C, '.step (step[k])', '.step (step[1-k])'),
+    'clearing LATE and OVERRUN swapped': (C, '.clr_late (clr_late[u]), .clr_overrun (clr_overrun[u])', '.clr_late (clr_overrun[u]), .clr_overrun (clr_late[u])'),
+    'memory: the address always comes from lane 0': (C, 's_addr = l_addr[9*j +: 9];', 's_addr = l_addr[8:0];'),
+    'memory: the host has the free turn too': (C, "s_en = h_en;", "s_en = h_en || slot == 2'd2;"),
+    'channels are told a load too often': (C, '.p_load (p_load)', '.p_load (p_valid)'),
+    'host: registers of the other lane are written': (C, '.lane_hwe (lane_hwe),', '.lane_hwe ({lane_hwe[0], lane_hwe[1]}),'),
+    'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
+    'host reads the flags of the wrong lane': (C, 'rpc, pend, flags, state, regs};', 'rpc, pend, state, flags, regs};'),
+    'host reads LATE and OVERRUN swapped': (C, '.overrun (overrun), .late (late),', '.overrun (late), .late (overrun),'),
+    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1])', '.cfg_en (hwd[1]), .cfg_tap (hwd[0])'),
+    'host: pin settings can change while a lane runs': (HOST, 'wire w_pc   = wr && !(|run) &&', 'wire w_pc   = wr && !(&run) &&'),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
 }
 UNIT = ['trw_pin_unit.v', 'trw_pin_tx.v', 'trw_pin_rx.v', 'trw_pin_io.v', 'trw_pin_bs.v', 'trw_defs.vh', 'trw_assert.vh']
@@ -158,6 +176,12 @@ def build(out, mistake=None, flat=False):
     for (file, place), piece in zip(PLACES, pieces, strict=True):
         edit(out/file, place, line(piece) + place)
     edit(out/'trw_pins.v', '    output reg  [15:0]   pad_oe\n);', '    output reg  [15:0]   pad_oe, output wire [47:0] z_told\n); assign z_told = own;')
+    edit(out/'trw_fabric.v', '    output wire [71:0] dropped\n);', '    output wire [71:0] dropped, output wire [225:0] z_told\n); assign z_told = {p_valid, p_seq, '
+         'p_load, p_tok, take, cfg_we, cfg_accept, cfg_sel, cfg_tap, cfg_en, clr_dropped};')
+    edit(out/HOST, '    input  wire [15:0]       mem_rdata\n);', '    input  wire [15:0]       mem_rdata, output wire [32:0] z_bus, output wire [589:0] z_reads\n); '
+         'assign z_reads = {time_now, host_slot, mosi, sck, csn, late, overrun, own_q, hin_free, hout_avail, hout_head, mem_rdata, port_state, '
+         'dropped, rst_n, lane_dbg};')
+    edit(out/HOST, '        .rd_ack (rd_ack), .rd_done (rd_done)', '.z_bus(z_bus),        .rd_ack (rd_ack), .rd_done (rd_done)')
     for place, extra in TOLD:                               # what the stand-ins of the units and lanes see
         edit(out/C, place, line(extra) + place)
 
@@ -184,7 +208,7 @@ def main():
     names = [n for n in ['conditions', *RESTARTS, *MISTAKES] if not sys.argv[1:] or n in sys.argv[1:]]
     inputs = [*(ROOT/'src'/f for f in dict.fromkeys(FILES + UNIT)), *(ROOT/'formal/props'/f for f in PROPS)]
     before = {p.name: sha(p) for p in inputs}
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool:
         results = dict(zip(names, pool.map(lambda n: restart(n) if n in RESTARTS else one(n), names)))
     if before != {p.name: sha(p) for p in inputs}:
         raise RuntimeError('inputs changed during the run')

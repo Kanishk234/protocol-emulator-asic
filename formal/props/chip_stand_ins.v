@@ -18,8 +18,10 @@ endmodule
 // stay until the next write. formal_host_link.py proves both for the real one.
 module trw_spi(
     input wire clk, rst_n, csn, sck, mosi, output wire miso, output reg wr, output reg [15:0] wr_addr, wr_data,
-    output wire rd_req, output wire [15:0] rd_addr, input wire [15:0] rd_data, output wire rd_ack, rd_done
+    output wire rd_req, output wire [15:0] rd_addr, input wire [15:0] rd_data, output wire rd_ack, rd_done,
+    output wire [32:0] z_bus                                // what the host writes
 );
+    assign z_bus = {wr, wr_addr, wr_data};
     (* anyseq *) reg [52:0] z_any;
     reg [19:0] z_q;
     always @(posedge clk) begin
@@ -33,7 +35,9 @@ module trw_spi(
     assign {miso, rd_req, rd_addr, rd_ack, rd_done} = z_q;
 endmodule
 
-module trw_sram(input wire clk, rst_n, en, we, input wire [8:0] addr, input wire [15:0] wdata, output reg [15:0] rdata);
+module trw_sram(input wire clk, rst_n, en, we, input wire [8:0] addr, input wire [15:0] wdata, output reg [15:0] rdata,
+                output wire [27:0] z_told);
+    assign z_told = {rst_n, en, we, addr, wdata};
     (* anyseq *) reg [15:0] z_any;
     always @(posedge clk) rdata <= z_any;
 endmodule
@@ -47,9 +51,10 @@ module trw_lane #(parameter AW = 9) (
     output wire [15:0] mem_wdata, input wire host_we, input wire [2:0] host_sel, input wire [15:0] host_wdata,
     output wire [63:0] dbg_regs, output wire [3:0] dbg_state, dbg_flags, output wire [2:0] dbg_pend,
     output wire [AW-1:0] dbg_rpc, output wire dbg_rir_valid, output wire [15:0] dbg_rir, output wire dbg_rz,
-    output wire [37:0] z_told                               // the tokens at the inputs
+    output wire [101:0] z_shows,                            // for the host to read
+    output wire [794:0] z_told                              // everything that this lane is told
 );
-    assign z_told = {in_avail, in_head};
+    assign z_told = {run, step, out_all_taken, mem_rdata, host_we, host_sel, host_wdata, time_now, my_slot, slots, k, in_avail, in_head};
     (* anyseq *) reg [66:0] z_any;
     reg [66:0] z_q;
     always @(posedge clk) z_q <= z_any;
@@ -62,8 +67,11 @@ module trw_lane #(parameter AW = 9) (
         else for (i = 0; i < 2; i = i + 1) if (out_load[i]) begin
             out_valid[i] <= 1; out_seq[i] <= !out_seq[i]; out_tok[18*i +: 18] <= z_q[31+18*i +: 18];
         end
-    assign dbg_regs = {47'd0, my_slot, time_now};           // what this lane is told, for proof_conditions.vh
-    assign {dbg_state, dbg_flags, dbg_pend, dbg_rpc, dbg_rir_valid, dbg_rir, dbg_rz} = 0;
+    (* anyseq *) reg [101:0] z_debug;
+    reg [101:0] z_dbg;
+    always @(posedge clk) z_dbg <= z_debug;
+    assign {dbg_rz, dbg_rir, dbg_rir_valid, dbg_rpc, dbg_pend, dbg_flags, dbg_state, dbg_regs} = z_dbg;
+    assign z_shows = z_dbg;
 endmodule
 
 module trw_pin_unit #(parameter FULL = 0, USE_LEVEL_CACHE = 0, USE_MERGED_LEVEL = 0, USE_SAMPLE_DELTA = 0, USE_BITSYNC_ACTIVE = 0,
@@ -73,9 +81,10 @@ module trw_pin_unit #(parameter FULL = 0, USE_LEVEL_CACHE = 0, USE_MERGED_LEVEL 
     input wire tx_avail, input wire [1:0] tx_tag, input wire [15:0] tx_data, output wire tx_take,
     input wire rx_free, output wire rx_load, output wire [1:0] rx_tag, output wire [15:0] rx_data,
     output wire a_out, a_oe, n_out, n_oe, late, overrun, input wire clr_late, clr_overrun,
-    output wire [42:0] z_told                               // the pads and the token at the input
+    output wire [428:0] z_told                              // everything that this unit is told
 );
-    assign z_told = {pads, tx_avail, tx_tag, tx_data};
+    assign z_told = {restart, live, idle_next, sample_delta, carrier_active, bitsync_active, bitsync_next, rx_free, clr_late, clr_overrun,
+                     cfg, pads, tx_avail, tx_tag, tx_data};
     (* anyseq *) reg [25:0] z_any;
     reg [25:0] z_q;
     always @(posedge clk) z_q <= z_any;

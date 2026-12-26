@@ -48,7 +48,12 @@ baud and SPI at 186 kHz.
   bytes faster, and SPI replies came late.
 - An I²C read returns the last value that the host set, like a simple sensor.
 - The chip is the target for SPI and I²C, not the controller.
-- We did not look for the highest speeds. The devices were blocks in the same FPGA, not separate chips.
+- **SPI speed.** All three share one output to the host, and the simulated host takes about 550 clocks for each item. With
+  SPI and UART sending without a pause, and I²C at 100 kHz, nothing was lost up to 556 kHz SPI. At 625 kHz, 6 of 162 SPI
+  bytes were lost. At 781 kHz, 22 of 24 UART bytes and 19 of 203 SPI bytes were, because lane 1 serves SPI first. The chip
+  raised its overrun flags each time. With UART first, no UART byte was lost, but SPI already lost some at 556 kHz, so the
+  order stays. This was one simulation run of the v1.1.0 RTL for each speed, with a test that is not in the repository.
+- The devices on the board were blocks in the same FPGA, not separate chips.
 
 ## Run it
 

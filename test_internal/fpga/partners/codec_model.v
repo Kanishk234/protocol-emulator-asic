@@ -56,7 +56,7 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
 
     // The sound port: I2S with 16-bit samples. It only hears something with the settings that sound needs.
     wire master = r[8'h15][0] || fault_master;
-    wire set_up = core && r[8'h15] == 0 && r[8'h16] == 8'h20 && r[8'h17][2:0] == 4 && r[8'hF8][2:0] == 4
+    wire set_up = core && r[8'h15] == 0 && r[8'h16] == 8'h20 && r[8'h17][2:0] == 3 && r[8'hF8][2:0] == 3
                   && r[8'hF2][3:0] == 1 && r[8'h2A][1:0] == 3 && r[8'h29][1:0] == 3 && r[8'h1C] == 8'h21
                   && r[8'h1E] == 8'h41 && r[8'h23][1:0] == 3 && r[8'h24][1:0] == 3 && r[8'hF9] == 8'h7F
                   && r[8'hFA] == 3;
@@ -75,8 +75,8 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
         end
         if (dac[2] !== last_side) begin
             channel = dac[2]; sound_bits = 0;
-            if (!dac[2]) begin                                  // 1024 * 2 core clocks are 512 of the 12.5 MHz clock
-                if (samples > 0 && (ticks < 511 || ticks > 513)) rate_errors = rate_errors + 1;
+            if (!dac[2]) begin                                  // 1024 * 3 core clocks are 768 of the 12.5 MHz clock
+                if (samples > 0 && (ticks < 767 || ticks > 769)) rate_errors = rate_errors + 1;
                 samples = samples + 1; ticks = 0;
             end
         end

@@ -279,7 +279,7 @@ async def driver_audio_finds(dut, index):
 
 @cocotb.test()
 async def driver_audio_sound(dut):
-    """Samples reach the audio chip's DACs, in the right ear and at a steady rate, and each pair is counted."""
+    """Samples reach the audio chip's DACs, in the right ear and at a steady rate, and its ADC samples come back."""
     words = [random.Random(2).randrange(1 << 16) for _ in range(48)]
     results = []
     await drive(dut, lambda board: results.append(audio_sound.play(board, words, reads=8)), pause=0.05)
@@ -290,7 +290,7 @@ async def driver_audio_sound(dut):
     assert len(heard) >= len(words) - 2 and heard == pairs[len(pairs) - len(heard):], (heard, pairs)
     assert codec.rate_errors.value == 0 and codec.conflicts.value == 0 and codec.timing_errors.value == 0
     received, _, _ = results[0]
-    assert len(received) == len(words) // 2, received
+    assert received == [0xC000 + i for i in range(len(words))], received
     changed = {i: int(codec.r[i].value) for i in range(8, 256) if codec.r[i].value != 0}
     assert changed == {0x2D: 0xAA, 0x2F: 0xAA, 0x36: 3, 0xEB: 1}, changed
 

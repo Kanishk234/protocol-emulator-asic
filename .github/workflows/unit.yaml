@@ -81,6 +81,12 @@ jobs:
       - name: Independent I2C controller RTL peer
         run: make -C test_internal/i2c_peer
 
+      - name: "Lane fairness variant suite (Icarus, Issue #11)"
+        run: |
+          for v in S0 S2 S3 S4 S7_toggle S7_toggle_C2 S7_toggle_C4wc; do
+            make -C test_internal/lane_fairness VARIANT=$v SIM=icarus COCOTB_RESULTS_FILE=results_lf_$v.xml
+          done
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -88,6 +94,7 @@ jobs:
           name: rtl-results
           path: |
             test_internal/**/results*.xml
+            test_internal/lane_fairness/results/*.json
             test_internal/chip/*.vcd
             test_internal/i2c_peer/*.vcd
 
@@ -147,6 +154,18 @@ jobs:
           make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
             RANDOM_SEED=6001 RANDOM_EPISODES=40 COCOTB_RESULTS_FILE=results_random.xml
 
+      - name: "Lane fairness variant suite (Verilator, Issue #11)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          for v in S0 S2 S3 S4 S7_toggle S7_toggle_C2 S7_toggle_C4wc; do
+            make -C test_internal/lane_fairness VARIANT=$v SIM=verilator SIM_BUILD=sim_build/vl_$v COCOTB_RESULTS_FILE=results_vl_lf_$v.xml
+          done
+
+      - name: "Lane fairness Yosys generic stats and SBY formal (Issue #11)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python3 test_internal/lane_fairness/check_synth_formal.py
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -154,6 +173,7 @@ jobs:
           name: rtl-verilator-results
           path: |
             test_internal/**/results_vl*.xml
+            test_internal/lane_fairness/results/*.json
             test_internal/i2c_peer/*.vcd
 
   # The protocols picked by public randomness (docs/reports/RANDOM_DRAW.md) on the chip's Verilog. Some are slow on

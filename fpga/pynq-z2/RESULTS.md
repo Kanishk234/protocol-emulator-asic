@@ -56,25 +56,23 @@ have not measured the wires with a scope or a logic analyzer.
 
 ## Sound in headphones
 
-On 2026-12-25 TRIPWIRE also played sound. The shipped `i2c_controller` sets the audio chip up, and then `i2s_play` sends
-it 24,414 samples per second for each ear. Every sample left in time:
+On 2026-12-25 TRIPWIRE also played sound. The shipped `i2c_controller` sets the audio chip up, and then the shipped `i2s`
+sends it 16,276 samples per second for each ear. Every sample left in time, in every run:
 
 | Sound | Length | 16-bit words sent |
 | --- | --- | --- |
-| Test tune | 12.3 s | 600,584 of 600,584 |
-| US Marine Band march | 24.0 s | 1,171,874 of 1,171,874, twice |
-| A US Air Force band | 60.0 s | 2,929,686 of 2,929,686 |
+| Armstrong on the Moon, then a US Marine Band march | 49.9 s | 1,624,756 of 1,624,756 |
+| Kennedy's speech of 1962, then the march (the video) | 46.0 s | 1,497,392 of 1,497,392 |
+| A US Air Force band | 60.0 s | 1,953,124 of 1,953,124 |
 
-A team member listened with wired headphones. They heard the first tone only on the left and the second only on the
-right, recognized the *Ode to Joy* and the march, and heard no crackling or gaps. The tune ends with a random number of
-beeps, from 3 to 9, which nobody knew before. They counted 3, and 3 was right.
+A team member listened with wired headphones. In a test tune they heard the first tone only on the left and the second
+only on the right, recognized the *Ode to Joy*, and heard no crackling or gaps. The tune ends with a random number of
+beeps, from 3 to 9, which nobody knew before. They counted 4, and 4 was right. The recordings played at full volume, with
+the headphones on a table, and the march sounded clean.
 
-**The first version was slower.** It used the shipped `i2s`, which also receives, at 16,276 samples per second. It played
-without a gap for up to 60 s, and the same listener counted 4 beeps of 4. At 24,414 it stalled. The audio chip sends a
-sample back for each one it gets. Our link from the FPGA to the processor could not carry both directions, so about a
-quarter of the returning samples were lost, and the player counted those to know when to send more. Every sample that it
-did play was right, in a simulation of the same traffic. `i2s_play` returns one word for each left and right pair instead.
-At 48,828 the link is still too slow, in simulation.
+**A faster version did not work out.** At 24,414 samples per second `i2s` stalled, because our link from the FPGA to the
+processor could not carry the samples that the audio chip sends back. A program that only plays kept up. At full volume its
+sound cut out in the headphones, although every sample was sent in time. We do not know why, so we went back to `i2s`.
 
 This was one listener. We did not measure the sound. It used the build described in the next section.
 

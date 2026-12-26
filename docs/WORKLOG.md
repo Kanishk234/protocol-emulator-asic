@@ -3313,3 +3313,13 @@ No RTL, layout or program changes. All programs compile to the same output as be
   the submission.
 
 Next: the HDMI and USB keyboard demos on the board. The timing of `v1.2-candidate` can wait until after January 18.
+
+## 2026-12-25: the video, and back to the shipped I2S
+
+No RTL, layout or official workflow changes.
+
+- **Filmed.** The board plays a speech and a march at full volume, 46 s without a gap. Chapter 6 links to the video.
+- **Back to 16,276 samples per second.** The faster player from earlier today cut out at full volume in the headphones, and we
+  do not know why. `programs/i2s_play.trw` is removed, and the player uses the shipped `i2s` again. BUGS #179.
+
+Next: try the HDMI and USB plugs on a real PC.

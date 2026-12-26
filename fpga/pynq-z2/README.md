@@ -110,7 +110,7 @@ The audio chip could drive the two I²S clocks itself. So the FPGA leaves them a
 over I²C that it only listens. The first test switches no audio output on. With a logic analyzer, the I²C wires can be seen on
 Pmod A, pins 9 and 10.
 
-The last part of the notebook plays sound with the `i2s_play` program, first a test tune and then any WAV file. It needs wired
+The last part of the notebook plays sound with the shipped `i2s` program, first a test tune and then any WAV file. It needs wired
 headphones in the HP+MIC jack.
 One person has listened to it so far. [What they heard](RESULTS.md#sound-in-headphones).
 

@@ -5,6 +5,8 @@
 #
 # NETLIST  tt_submission/tt_um_tripwire.v      LIBERTY  a corner of the standard cells (only the functions are used)
 # PATTERN  recordings to play, for instance 'chip.*'. Needs Yosys and Verilator. JOBS: how many at once.
+# STARTS   what flip-flops, latches and memory hold at power-up: 0 all zeros, 1 all ones, 2, 3, ... random. Default: 2. With
+#          STARTS='0 1 2 3', every recording is played four times.
 #
 # The recordings are chip simulations of the Verilog, with the program loaded through the host pins. As a control, one
 # recording with a changed output bit must be refused. Results: build/gl_replay/result.txt.
@@ -31,16 +33,17 @@ data[words[len(words) // 2] + 2] ^= 1
 Path('../control').write_bytes(data)
 EOF
 if "$out/obj/replay" "$out/control" >"$out/control.txt"; then echo "the control was not refused"; exit 1; fi
-ls -S | xargs -P "$jobs" -n 1 "$out/obj/replay" >"$out/result.txt" || true
+for start in ${STARTS:-2}; do ls -S | sed "s/$/ $start/"; done |
+  xargs -P "$jobs" -L 1 sh -c 'START=$2 "$0" "$1"' "$out/obj/replay" >"$out/result.txt" || true
 sort -o "$out/result.txt" "$out/result.txt"
-python - "$out/result.txt" "$(ls | wc -l)" <<'EOF'
+python - "$out/result.txt" "$(($(ls | wc -l) * $(wc -w <<<"${STARTS:-2}")))" <<'EOF'
 import sys
 rows = [line.split() for line in open(sys.argv[1])]
 same = [r for r in rows if r[3:] == ['same']]
 for r in rows:
     if r not in same:
         print(*r)
-print(f'{len(same)} of {sys.argv[2]} recordings: the gates do the same as the Verilog. '
+print(f'{len(same)} of {sys.argv[2]} runs of recordings: the gates do the same as the Verilog. '
       f'{sum(int(r[1]) for r in rows):,} clocks, {sum(int(r[2]) for r in rows):,} compared. The control was refused.')
 sys.exit(len(same) != int(sys.argv[2]))
 EOF

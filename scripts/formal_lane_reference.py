@@ -144,9 +144,9 @@ def main():
         subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=folder, capture_output=True, timeout=900)
         status = (folder/'run/status').read_text().split()[0]
         seconds = round(time.monotonic() - begin, 1)
-        print(f'{name}: {status}, {seconds} s', flush=True)
         if status != ('FAIL' if change else 'PASS'):
             raise RuntimeError(f'{name}: {status}')
+        print(f'{name}: {"mistake found" if change else "proven"}, {seconds} s', flush=True)
         return dict(status=status, seconds=seconds)
 
     names = [*NAMES, *MISTAKES]

@@ -14,6 +14,13 @@ def apply_known_differences(chip):
             second_level_now = any(kind == "sbit" and edge == now for edge, kind, _ in unit.actions)
             return ready(now) and (second_level_now or not ending)
         unit._tx_ready = one_clock_late
+    for each in chip.pins:
+        def keep_clocks(now, unit=each):          # BUGS #189: a very old cursor keeps its clocks inside the tick
+            presc = unit.cfg.presc << 8
+            floor = (now << 8) - 32767 * presc
+            if unit.cursor_q8 < floor:
+                unit.cursor_q8 = floor - ((floor >> 8) - (unit.cursor_q8 >> 8) << 8) % presc + (unit.cursor_q8 & 255)
+        each._cursor_floor = keep_clocks
     engine = unit.bs
     if engine is not None:
         emit = engine._emit

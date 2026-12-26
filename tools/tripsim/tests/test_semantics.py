@@ -803,6 +803,25 @@ def test_p32_a_cursor_far_in_the_past_moves_up():
     assert chip.outputs()[0] & 1 == 1 and u.flags["LATE"] == 0
 
 
+def test_p32_a_very_old_cursor_moves_up_to_a_whole_tick():
+    """BUGS #189. The cursor is 35 000 ticks and one clock old. It moves up to 32 767 ticks ago, without that one clock."""
+    chip, u = _unit(pin_a=PAD_UO + 0, txmode="level", idle=0, presc=2)
+    chip.host_push(0x5000, tag=1)                            # SYNC
+    chip.host_push(0x4000, tag=1)                            # GAP 0
+    chip.run_for(70002)
+    old = u.cursor_q8 >> 8
+    for _ in range(9):
+        chip.host_push(0x4000 | 4095, tag=1)                 # nine GAPs of 4095: 36 855 ticks
+    chip.host_push(0x1800, tag=1)                            # LEVEL 1 at the cursor, 4 088 ticks after the first GAP
+    while u.stats["tx_tokens"] == 2:
+        taken = chip.cycle                                   # the clock in which the first of them is taken
+        chip.step()
+    while chip.outputs()[0] & 1 == 0:
+        chip.step()
+    assert taken - old == 70001
+    assert chip.cycle - 1 - taken == 2 * (9 * 4095 - 32767)  # the pad shows an edge in the clock after it
+
+
 def test_p33_clkgen_odd_period_does_not_drift():
     chip, u = _unit(pin_a=PAD_UO + 0, txmode="clkgen", period=10 + 255 / 256, idle=0)
     chip.host_push(0x3000 | 255, tag=1)                      # CLK 255

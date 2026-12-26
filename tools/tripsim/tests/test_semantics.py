@@ -384,6 +384,17 @@ def test_p15_shift_rx_rearms_after_a_mid_word_deselect():
     assert [d for _, d in chip.host_out] == [(0xA5 << 1) | 0x200, (0x3C << 1) | 0x200]
 
 
+def test_p15_a_stopped_shift_rx_rearms_when_deselected():
+    """BUGS #184: without AUTOREARM, the model stayed stopped after a deselect. The chip starts again."""
+    chip = rx_unit(rxmode="shift_rx", nbits=10, period=8, idle=1, autorearm=False, pin_c=PAD_UI + 2, c_active=0)
+    chip.settle_inputs(ui=1)
+    one = lambda byte: [(b, 0) for b in uart_wave(bytes([byte]), 8)]
+    for a, c in one(0x41) + one(0x42) + [(1, 1)] * 20 + one(0x43):
+        chip.ui_in = a | (c << 2)
+        chip.step()
+    assert [d >> 1 & 0xFF for _, d in chip.host_out] == [0x41, 0x43]
+
+
 def test_p15_c_oe_gates_the_carrier():
     """BUGS #37: with CARRIER, a deselected unit still drove pin A."""
     chip = Chip(lanes=1)

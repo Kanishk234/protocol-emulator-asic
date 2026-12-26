@@ -458,8 +458,7 @@ class PinUnit:
         self._sel_next = sel
         if not sel:                                  # §14 P15: framing held in reset
             self._rx_bits, self._rx_phase, self._rx_taint = [], 0, False
-            if self._rx != "off":
-                self._rx = "wait_idle"                # and SHIFT_RX re-arms (BUGS #36)
+            self._rx = "wait_idle"                    # and SHIFT_RX re-arms, also when it had stopped (BUGS #36, #184)
         self._event(now, a, b, sel_pin)
         if a is not None and sel:
             if c.rxmode == "shift_rx":

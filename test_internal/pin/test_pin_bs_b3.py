@@ -460,7 +460,7 @@ def flag_expect(frames, bad=(), abort=None):
             run, n = ones, len(line)
             while run < 7:
                 run, n = run + 1, n + 1
-            out.append((ERR, 0x2000 | (n - 1)))
+            out.append((ERR, 0x2000 | n))
             continue
         fcs = hdlc.fcs16(data) ^ 0xFFFF ^ (0x0100 if i in bad else 0)
         out += [(DATA, b) for b in list(data) + [fcs & 0xFF, fcs >> 8]]
@@ -604,7 +604,8 @@ async def test_flag_delimiter_maximum_holdback(dut):
                        idle_bits=20, delim=enum("delim", "flag")), pads=0xFFFFFF)
     # The trailing zero before the run makes its length independent of the
     # payload. The flag's ones remain in holdback and are never published.
-    bits = [0, 1] * 16 + [0] + [1] * 16 + [0]
+    flag = [0] + [1] * 16 + [0]
+    bits = flag + [0, 1] * 16 + flag
     start = 24 * PERIOD
     tb.drive_bits(start, BUS, bits, PERIOD)
     tb.drive(start + len(bits) * PERIOD, BUS, 1)

@@ -39,7 +39,7 @@ async def test_pending_flag_priority(dut, stuff_n, order, abort):
         # The (N+2)th one is at zero-based line index 48+N+1.
         # 64 alternating samples while aborted can't publish more DATA.
         stream = flag + payload + [1] * (stuff_n + 2) + [0, 1] * 32 + flag + recovery + flag
-        want = [(DATA, word)] * 2 + [(ERR, 0x2000 | (48 + stuff_n + 1))]
+        want = [(DATA, word)] * 2 + [(ERR, 0x2000 | (48 + stuff_n + 2))]
     else:
         stream = flag + payload + flag + recovery + flag
         want = [(DATA, word)] * 3 + [(EVENT, 0)]

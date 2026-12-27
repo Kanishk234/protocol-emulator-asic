@@ -60,7 +60,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 
 | Claim | How we know | What it does not cover | Check it |
 | --- | --- | --- | --- |
-| Yes: a changed wire anywhere in our Verilog gets noticed, if the change can do anything | **Tested** with 2,000 faults that a computer drew from 388,421 possible ones. The random programs caught 1,290, the chip tests 53 more and the proofs the other 480. 177 have no effect. [Report](PLANTED_FAULTS.md) | More than one wire at a time, and mistakes in the specification. The proofs were improved with some of these faults | `scripts/planted_faults.py`, then `scripts/faults_against_proofs.py` |
+| Yes: a changed wire anywhere in our Verilog gets noticed, if the change can do anything | **Tested** with 2,000 faults that a computer drew from 388,421 possible ones. The random programs caught 1,290, the chip tests 53 more and the proofs the other 480. 177 have no effect. A second draw of 500, with nothing changed, gave 450 of 450. [Report](PLANTED_FAULTS.md) | More than one wire at a time, and mistakes in the specification. The proofs were improved with some of the first 2,000 | `scripts/planted_faults.py`, then `scripts/faults_against_proofs.py` |
 
 ## Does it speak the protocols?
 

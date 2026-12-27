@@ -53,10 +53,25 @@ No fault of the chip. But some faults slipped through at first, and showed where
 
 The real chip passed all new checks.
 
+## A second draw
+
+The proofs got better because of some of these 2,000 faults, so that sample cannot grade them fairly. We drew 500 new ones with
+another seed (2027) and changed no test and no proof.
+
+| | Faults |
+|---|---|
+| Noticed by random programs | 321 |
+| Noticed by chip tests | 17 |
+| Noticed by proofs | 112 |
+| No effect | 50 |
+
+Again nothing that can have an effect was missed: 450 of 450. If more than 0.7% of such faults went unnoticed, a clean sample of
+this size would have a chance of less than 5%. For 101 of the 112 the solver found inputs that show the mistake. For 11 the proof
+does not go through any more. ABC showed that 43 faults have no effect. The other 7 we checked in the Verilog by hand: each
+changes a value that is written again before anything reads it, or a condition for a state that does not exist.
+
 ## Limits
 
-- The proofs got better because of some of these faults. So nothing is left in this sample, but it does not say how a new sample
-  would do.
 - One change to one wire is not every possible mistake. A misunderstanding in the specification is not one of them.
 - The bought memory macro was not changed.
 - A fault counts as caught when anything differs from the good chip, even if a user would never see it.
@@ -64,7 +79,7 @@ The real chip passed all new checks.
 ## Run it
 
 ```sh
-python scripts/planted_faults.py --faults 2000 --seed 2026 TRACE...           # some hours
+python scripts/planted_faults.py --faults 2000 --seed 2026 TRACE...           # some hours, --faults 500 --seed 2027 for the second draw
 python scripts/faults_against_proofs.py build/planted_faults/result.json build/planted_faults/chip.il
 ```
 

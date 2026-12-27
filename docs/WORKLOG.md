@@ -3367,6 +3367,6 @@ On the branch `verification-closeout`. No RTL, layout, encoding or official work
 - **Four more drawn protocols:** EM4100, SD card, ISO 7816 and RMII.
 - **2,000 faults planted at random:** all 1,823 that can have an effect are noticed, 1,343 by tests and 480 by proofs. At first
   a few slipped through where two proofs did not meet, and the proofs now cover those places. The chip was right in all of them.
-  [Report](reports/PLANTED_FAULTS.md)
+  A second draw of 500, with no test or proof changed, gave 450 of 450. [Report](reports/PLANTED_FAULTS.md)
 
 Next: look at CI on the branch, then merge it. After that the demos with real devices.

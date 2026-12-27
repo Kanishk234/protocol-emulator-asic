@@ -95,7 +95,7 @@ or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 | Protocols on the gates | 22 + 28 protocol cases passed on that same netlist, without delays. [First receipt](docs/reports/phase3_host_out_protocol_replay_51461985884.json) · [Second receipt](docs/reports/phase3_host_out_showcase_replay_51461990642.json) |
 | Chip against model | 1,930 random programs agree on every clock, after we fixed the model and told it about the chip's known faults. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
 | Chip against its specification | Proven for the lanes, the channels, the host link, the pin units, the wiring between them and the 7-clock reaction. The released gates are proven to be the same design as the Verilog. [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md) |
-| Would we notice a mistake? | A computer planted 2,000 random faults in the Verilog. Tests and proofs noticed all 1,823 that can have an effect. [Report](docs/reports/PLANTED_FAULTS.md) |
+| Would we notice a mistake? | A computer planted 2,000 random faults in the Verilog. Tests and proofs noticed all 1,823 that can have an effect, and all 450 in a second draw of 500. [Report](docs/reports/PLANTED_FAULTS.md) |
 | FPGA board | A PYNQ-Z2 at 50 MHz matched 146 recorded RTL cases and ran UART and I²C at once, with test partners inside the FPGA. [Results and limits](fpga/pynq-z2/RESULTS.md) |
 
 [Verification limits](docs/guides/verification.md#limits) · [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) · [Full bug log](docs/BUGS.md)

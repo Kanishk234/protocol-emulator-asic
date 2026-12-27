@@ -21,6 +21,7 @@ import sys
 import time
 
 from formal_channels import ROOT, sha
+from reference_proof import SOLVER
 
 SPI, HOST = ROOT/'src/trw_spi.v', ROOT/'src/trw_host.v'
 JOBS = {
@@ -78,7 +79,7 @@ def own_clock(name):
 mode {'prove' if proof else 'bmc'}
 depth {14 if proof else 40}
 [engines]
-smtbmc bitwuzla
+smtbmc {SOLVER}
 [script]
 read_verilog -formal -sv trw_sync.v host_own_clock.sv
 chparam -set {parameter} host_own_clock
@@ -110,7 +111,7 @@ mode {'bmc' if mistake else 'prove'}
 depth {12 if path == HOST else 90 if mistake else 2}
 {'aigsmt none' if mistake else ''}
 [engines]
-{'abc bmc3' if mistake else 'smtbmc bitwuzla'}
+{'abc bmc3' if mistake else f'smtbmc {SOLVER}'}
 [script]
 read_verilog -formal -sv {'trw_spi.v' if path == HOST else ''} {path.name}
 {'chparam -set NL 2 -set NU 4 -set NC 9 trw_host' if path == HOST else ''}
@@ -136,7 +137,7 @@ def ask(name, folder, mistake):
 def main():
     out = ROOT/'build/formal_host_link'
     shutil.rmtree(out, ignore_errors=True)
-    names = [n for n in [*OWN_CLOCK, *JOBS] if not sys.argv[1:] or n in sys.argv[1:]]
+    names = [n for n in [*OWN_CLOCK, *JOBS] if not sys.argv[1:] or n in sys.argv[1:] or (sys.argv[1:] == ['proofs'] and ':' not in n)]
     with ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool:
         results = dict(zip(names, pool.map(lambda n: own_clock(n) if n in OWN_CLOCK else one(n), names)))
     files = SPI, HOST, CLOCK, *(ROOT/'formal/props'/f for f in ('host_spi_reference.vh', 'host_map.vh', 'host_own_clock.sv'))

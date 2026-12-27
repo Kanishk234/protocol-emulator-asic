@@ -14,9 +14,11 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 from formal_channels import ROOT, sha
+from reference_proof import SOLVER
 
 LANE, ALU, REFERENCE = ROOT/'src/trw_lane.v', ROOT/'src/trw_alu.v', ROOT/'formal/props/lane_reference.vh'
 # This rule needs the promise of the channels that a taken token stays taken. scripts/formal_scheduler.py proves it.
@@ -35,7 +37,7 @@ trw_alu.v
 trw_defs.vh
 trw_assert.vh
 """
-PROOF = dict(options='mode prove\ndepth 2', engine='smtbmc bitwuzla', lower='opt -fast', define='')
+PROOF = dict(options='mode prove\ndepth 2', engine=f'smtbmc {SOLVER}', lower='opt -fast', define='')
 SEARCH = dict(options='mode bmc\ndepth 13\naigsmt none', engine='abc bmc3', lower='techmap\nopt -fast\nsetundef -anyseq',
               define='-DLANE_SEARCH={clock}')
 NO_MISTAKE = dict(PROOF, define='-DLANE_SEARCH=12')     # the form used for the search must accept the real lane
@@ -149,13 +151,14 @@ def main():
         print(f'{name}: {"mistake found" if change else "proven"}, {seconds} s', flush=True)
         return dict(status=status, seconds=seconds)
 
-    names = [*NAMES, *MISTAKES]
+    names = NAMES if sys.argv[1:] == ['proofs'] else [*NAMES, *MISTAKES]
     with ThreadPoolExecutor(4) as pool:
         results = dict(zip(names, pool.map(one, names)))
     if before != {p.name: sha(p) for p in (LANE, ALU, REFERENCE)}:
         raise RuntimeError('inputs changed during the run')
     (out/'result.json').write_text(json.dumps(dict(sha256=before, results=results), indent=2) + '\n')
-    print(f'Lane = ISA.md: proven; {len(MISTAKES)} of {len(MISTAKES)} planted mistakes found')
+    if not sys.argv[1:]:
+        print(f'Lane = ISA.md: proven; {len(MISTAKES)} of {len(MISTAKES)} planted mistakes found')
 
 
 if __name__ == '__main__':

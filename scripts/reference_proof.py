@@ -5,9 +5,11 @@ The reference, a file in formal/props/, goes into a copy of the real module, bef
   - known differences: the comparison without the exception for a known fault of the chip must fail,
   - planted mistakes: one line of the real source is changed. From a reset, the solver must find a difference in what other
     blocks and the host can see.
+Arguments: the names of the runs, or `proofs` for the first kind only.
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -29,7 +31,8 @@ prep -top {top} -flatten
 [files]
 {files}
 """
-PROOF = dict(options='mode prove\ndepth 2', engine='smtbmc bitwuzla', lower='opt -fast')
+SOLVER = os.environ.get('SOLVER', 'bitwuzla')                 # SOLVER=yices repeats the proofs with another one
+PROOF = dict(options='mode prove\ndepth 2', engine=f'smtbmc {SOLVER}', lower='opt -fast')
 SEARCH = 'mode bmc\ndepth {depth}\naigsmt none'
 
 
@@ -80,7 +83,7 @@ def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), 
               f'{"" if right else "  NOT EXPECTED"}', flush=True)
         return dict(status=status, seconds=seconds, right=right)
 
-    names = [n for n in [*proofs, *known, *mistakes] if not sys.argv[1:] or n in sys.argv[1:]]
+    names = [n for n in [*proofs, *known, *mistakes] if not sys.argv[1:] or n in sys.argv[1:] or ('proofs' in sys.argv[1:] and n in proofs)]
     with ThreadPoolExecutor(jobs) as pool:
         results = dict(zip(names, pool.map(one, names)))
     if before != {p.name: sha(p) for p in inputs}:

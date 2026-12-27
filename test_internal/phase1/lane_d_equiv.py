@@ -77,6 +77,7 @@ endmodule
 read_verilog -sv "{bb}"
 read_verilog -I"{src_dir}" {rtl_reads}
 prep -top tt_um_tripwire -flatten
+async2sync
 design -stash gold
 
 read_liberty -ignore_miss_func -ignore_miss_dir -nooverwrite "{stdcell_lib}"
@@ -88,6 +89,7 @@ flatten
 setattr -mod -set blackbox 1 RM_IHPSG13_1P_512x16_c2_bm_bist sg13cmos5l_lgcp_1
 opt_clean -purge
 prep -top tt_um_tripwire
+async2sync
 design -stash gate
 
 design -copy-from gold -as gold tt_um_tripwire
@@ -96,6 +98,7 @@ read_verilog -sv "{bb}"
 setattr -mod -set blackbox 1 RM_IHPSG13_1P_512x16_c2_bm_bist sg13cmos5l_lgcp_1
 equiv_make gold gate equiv
 prep -top equiv
+async2sync
 equiv_simple -undef
 equiv_induct -undef -seq 1
 equiv_status -assert

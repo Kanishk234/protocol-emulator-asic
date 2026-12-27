@@ -91,7 +91,7 @@ endmodule
             encoding="utf-8",
         )
         out = t / "probe.vvp"
-        flags = ["-DGL_TEST", "-DSIM", "-g2012", "-gspecify", "-ginterconnect"]
+        flags = ["-DGL_TEST", "-DSIM", "-g2012", "-gspecify"]
         if with_functional:
             flags.insert(1, "-DFUNCTIONAL")
         c = subprocess.run(
@@ -164,10 +164,11 @@ def _compile_and_run_cocotb(
     else:
         cargs += ["-DGL_TEST", "-DSIM"]
         if sdf is not None:
-            # Drop -DFUNCTIONAL so specify blocks stay active; enable real SDF timing annotation!
+            # Drop -DFUNCTIONAL so specify blocks stay active; use -gspecify (IOPATH delays).
+            # Note: -ginterconnect triggers Icarus 13.0 vpi_iter.cc:71 NULL vpi_scan crash on tt_um_tripwire.v.
             cargs = [c for c in cargs if c != "-DFUNCTIONAL"]
             mtm_flag = {"MINIMUM": "-Tmin", "TYPICAL": "-Ttyp", "MAXIMUM": "-Tmax"}.get(sdf_mtm, "-Ttyp")
-            cargs += ["-gspecify", "-ginterconnect", mtm_flag]
+            cargs += ["-gspecify", mtm_flag]
         ref = pdk_root / "ihp-sg13cmos5l" / "libs.ref"
         sources += [
             ref / "sg13cmos5l_io" / "verilog" / "sg13cmos5l_io.v",
@@ -424,6 +425,7 @@ def main() -> int:
         "all_discovered_sdf_count": len(sdfs),
         "rtl_iverilog_bin": rtl_iv_bin,
         "gl_iverilog_bin": iv_bin,
+        "sdf_flag_mode": "-gspecify -T{min,typ,max} (IOPATH cell delays; -ginterconnect omitted due to Icarus 13.0 vpi_iter.cc:71 NULL vpi_scan crash on tt_um_tripwire.v)",
         "iverilog_setup_hold_probes": {"with_functional": probe_func, "without_functional": probe_nofunc},
         "runs": {},
         "power": {},

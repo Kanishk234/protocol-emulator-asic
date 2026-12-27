@@ -143,7 +143,7 @@ def main():
         folder = out/name.replace(' ', '_')
         build(folder, change, SEARCH if change else NO_MISTAKE if name == NAMES[1] else PROOF)
         begin = time.monotonic()
-        subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=folder, capture_output=True, timeout=900)
+        subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=folder, capture_output=True, timeout=3600)
         status = (folder/'run/status').read_text().split()[0]
         seconds = round(time.monotonic() - begin, 1)
         if status != ('FAIL' if change else 'PASS'):

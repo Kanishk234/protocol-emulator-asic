@@ -1,6 +1,6 @@
 # PYNQ-Z2 package pins from the TUL PYNQ-Z2 Reference Manual v1.1, tables 9, 11, 13, 14, 16 and 17.
 # The PS supplies the 50 MHz clock, so there is no board clock pin here.
-set_property IOSTANDARD LVCMOS33 [get_ports {btn0 pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd usb[*]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {btn0 pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd cec usb[*]}]
 set_property PACKAGE_PIN D19 [get_ports btn0]
 
 # Pmod B, the protocol header. Comments give the connector pin and the TRIPWIRE signal.
@@ -47,6 +47,15 @@ set_property PACKAGE_PIN U15 [get_ports {ddc[0]}] ;# SDA  uio0
 set_property PACKAGE_PIN U14 [get_ports {ddc[1]}] ;# SCL  uio1
 set_property PACKAGE_PIN T19 [get_ports hdmi_hpd]
 
+# HDMI output: CEC, the wire that controls a TV, which the board pulls up with 27 kohm (TUL schematic R12, sheets 6 and 11),
+# and the picture of text_screen.v.
+set_property PACKAGE_PIN G15 [get_ports cec] ;# uio0
+set_property IOSTANDARD TMDS_33 [get_ports {tmds_clk_p tmds_clk_n tmds_p[*] tmds_n[*]}]
+set_property PACKAGE_PIN L16 [get_ports tmds_clk_p]
+set_property PACKAGE_PIN K17 [get_ports {tmds_p[0]}] ;# blue
+set_property PACKAGE_PIN K19 [get_ports {tmds_p[1]}] ;# green
+set_property PACKAGE_PIN J18 [get_ports {tmds_p[2]}] ;# red
+
 # USB low speed on AR12 and AR13. No internal pull-ups: D+ must stay low, and D- needs 1.5 kohm to 3.3 V outside.
 set_property PACKAGE_PIN P18 [get_ports {usb[0]}] ;# AR12  D-  uio0
 set_property PACKAGE_PIN N17 [get_ports {usb[1]}] ;# AR13  D+  uio1
@@ -73,8 +82,8 @@ set_property PULLDOWN TRUE [get_ports {codec_dac[*] codec_adc}]
 
 # Header signals are asynchronous to both clocks: inputs enter through 2-FF synchronizers,
 # and outputs have no board-level clock relationship.
-set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] usb[*] codec_sda codec_scl codec_adc}]
-set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd usb[*]}]
+set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] cec usb[*] codec_sda codec_scl codec_adc}]
+set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd cec usb[*]}]
 set_false_path -to [get_ports {codec_sda codec_scl codec_mclk codec_addr[*] codec_dac[*]}]
 
 # The core and the partners use unrelated clocks. Every crossing ends at the first flop of a synchronizer,
@@ -83,3 +92,6 @@ set sync_flops [get_cells -hierarchical -filter {NAME =~ *u_chip/u_sync/s1_reg* 
 set_max_delay -datapath_only 10.0 -to $sync_flops -from [get_clocks {clk_fpga_0 clk_fpga_1}]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ u_system/*control/*gpio_Data_Out_reg*}] -to [get_clocks clk_fpga_1]
 set_property ASYNC_REG TRUE [get_cells -hierarchical -filter {NAME =~ *u_chip/u_sync/*_reg*}]
+
+# The picture has clocks of its own. Between them and the core there is only a block RAM with two clocks and a reset.
+set_clock_groups -asynchronous -group [get_clocks -of_objects [get_pins {u_screen/u_mmcm/CLKOUT0 u_screen/u_mmcm/CLKOUT1}]]

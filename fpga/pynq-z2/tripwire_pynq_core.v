@@ -3,12 +3,15 @@
 //
 // control: [0] core reset_n, [1] connect the partner inside the FPGA, [4:2] partner (0 none, 1 UART,
 //          2 SPI controller, 3 SPI device, 4 I2C, 5 UART, I2C and SPI controller, 6 HDMI input as a monitor,
-//          7 USB plug), or the board's audio chip if [1] is set and the partner is 0,
+//          or with [6] set the control wire of the HDMI output, for a TV, 7 USB plug), or the board's audio chip
+//          if [1] is set and the partner is 0,
 //          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, or with the audio chip: stop its
 //          clock, [6] I2C clock stretching, or with the audio chip: drive its sound wires,
-//          [7] I2C memory on the bus
+//          [7] I2C memory on the bus, or with a TV: a text screen on the HDMI output, which gets its text from uo0
 `default_nettype none
-module tripwire_pynq_core (
+module tripwire_pynq_core #(
+    parameter CEC_FILTER = 500           // clocks for which the TV's wire must hold a new level: 10 us
+) (
     input  wire        clk50,
     input  wire        clk_peer,
     input  wire [7:0]  control,
@@ -42,6 +45,9 @@ module tripwire_pynq_core (
     inout  wire [11:0] ar,
     inout  wire [1:0]  ddc,              // HDMI input: {SCL, SDA}, open drain
     output wire        hdmi_hpd,
+    inout  wire        cec,              // HDMI output: the CEC wire to a TV, open drain
+    output wire        screen_on,        // text_screen.v listens on uo0 and answers on ui0
+    input  wire        screen_tx,
     inout  wire [1:0]  usb,              // {D+, D-}
     output wire [7:0]  pmoda,
     output wire [3:0]  led,
@@ -53,9 +59,10 @@ module tripwire_pynq_core (
     input  wire        codec_adc
 );
     // 6 and 7 use board pins of their own, so Pmod B stays quiet as with a partner inside. So does the audio chip.
-    wire use_ddc = control[4:2] == 3'd6, use_usb = control[4:2] == 3'd7;
+    wire use_hdmi = control[4:2] == 3'd6, use_ddc = use_hdmi && !control[6], use_cec = use_hdmi && control[6];
+    wire use_usb = control[4:2] == 3'd7;
     wire use_codec = control[1] && control[4:2] == 3'd0;
-    wire internal = use_ddc || use_usb || control[1];
+    wire internal = use_hdmi || use_usb || control[1];
     // 5 connects the UART and the I2C bus together, and the SPI controller on ui1-ui3 and uio2. They share no pin.
     // The SPI part works only inside the FPGA.
     wire use_both = control[4:2] == 3'd5;
@@ -108,13 +115,29 @@ module tripwire_pynq_core (
     endgenerate
     assign hdmi_hpd = use_ddc && control[5] && !release_pads;
 
+    assign screen_on = use_cec && control[7];
+    wire uio0_level = !uio_oe[0] || uio_out[0];
+    // CEC is uio0. The wire rises slowly (up to 250 us), so noise could look like extra edges: they are filtered out.
+    wire cec_pin;
+    IOBUF u_cec (.I(1'b0), .T(!(use_cec && !uio0_level) || release_pads), .O(cec_pin), .IO(cec));
+    (* ASYNC_REG = "TRUE" *) reg [1:0] cec_sync = 2'b11;
+    reg [8:0] cec_count = 9'd0;
+    reg cec_in = 1'b1;
+    always @(posedge clk50) begin
+        cec_sync <= {cec_sync[0], cec_pin};
+        cec_count <= cec_sync[1] == cec_in ? 9'd0 : cec_count + 9'd1;
+        if (cec_sync[1] != cec_in && cec_count == CEC_FILTER - 1) begin
+            cec_in <= cec_sync[1];
+            cec_count <= 9'd0;
+        end
+    end
+
     // ---------------------------------------------------------------- test partners
     wire device_miso, memory_scl_low, memory_sda_low;
     wire uart_line = uart_txd && !control[5];
     // The I2C bus is open drain. Inside the FPGA it is the AND of everyone who may pull it low.
     wire peer_sda_low = use_i2c && (iic_sda_low || memory_sda_low);
     wire peer_scl_low = use_i2c && (iic_scl_low || memory_scl_low);
-    wire uio0_level = !uio_oe[0] || uio_out[0];
     wire uio1_level = !uio_oe[1] || uio_out[1];
     wire uio2_level = !uio_oe[2] || uio_out[2];
     wire sda_bus = uio0_level && !peer_sda_low;
@@ -189,6 +212,7 @@ module tripwire_pynq_core (
             if (use_device) ui0 = device_miso;
             if (use_i2c) {uio1, uio0} = {scl_bus, sda_bus};
             if (use_ddc) {uio1, uio0} = ddc_in;
+            if (use_cec) {uio0, ui0} = {cec_in, !control[7] || screen_tx};
             if (use_usb) {uio1, uio0} = usb_in;
             if (use_codec) {uio1, uio0, ui0} = {codec_scl_in, codec_sda_in, codec_adc};
         end

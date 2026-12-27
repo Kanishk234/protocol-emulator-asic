@@ -30,7 +30,7 @@ module tb_pynq_core;
         .replay_active(1'b0), .replay_rst_n(1'b0), .replay_ui(8'h10), .replay_uio(8'hFF), .chip_pins(),
         .stream_active(1'b0), .stream_cs_n(1'b1), .stream_sck(1'b0), .stream_mosi(1'b0),
         .uart_txd(1'b1), .peer_sck(1'b0), .peer_mosi(1'b0), .peer_cs_n(1'b1), .iic_sda_low(1'b0), .iic_scl_low(1'b0),
-        .spi_cs_n(cs_n), .spi_sck(sck),
+        .screen_tx(1'b1), .spi_cs_n(cs_n), .spi_sck(sck),
         .spi_mosi(mosi), .spi_miso(miso), .irq(irq), .core_running(running),
         .pmodb(pmodb), .pmoda(pmoda), .led(led),
         .codec_sda(codec_sda), .codec_scl(codec_scl), .codec_mclk(codec_mclk), .codec_addr(codec_addr),

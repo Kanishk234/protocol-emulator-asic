@@ -3356,5 +3356,6 @@ No RTL, layout or official workflow changes.
 - **Remote control.** `tools/host/tv_remote.py` serves a web page with buttons and a chat between TRIPWIRE and the TV.
 - **Text on the TV.** TRIPWIRE sends letters with `uart.trw`, and the new `text_screen.v` in the FPGA draws them. HELLO JUDGES
   showed on the TV. Vivado 2024.1 crashed until the font got a module of its own.
+- **Write-up.** The demo was filmed in one take and is in chapter 6, with a blurred copy of the video and the photo.
 
-Next: film the TV demo and add it to chapter 6.
+Next: DOOM, with TRIPWIRE as its sound card.

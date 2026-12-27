@@ -1,0 +1,131 @@
+{
+  "schema": "tripwire.phase1.top_wiring.v1",
+  "scope": "logical connectivity & contract audit (not physical routing/STA/LVS)",
+  "total_checks": 24,
+  "passed": 24,
+  "failed_count": 0,
+  "all_ok": true,
+  "failed": [],
+  "checks": [
+    {
+      "id": "tt_port_ui_in",
+      "ok": true,
+      "detail": "tt_um_tripwire.ui_in -> u_chip.ui_in"
+    },
+    {
+      "id": "tt_port_uo_out",
+      "ok": true,
+      "detail": "tt_um_tripwire.uo_out -> u_chip.uo_out"
+    },
+    {
+      "id": "tt_port_uio_in",
+      "ok": true,
+      "detail": "tt_um_tripwire.uio_in -> u_chip.uio_in"
+    },
+    {
+      "id": "tt_port_uio_out",
+      "ok": true,
+      "detail": "tt_um_tripwire.uio_out -> u_chip.uio_out"
+    },
+    {
+      "id": "tt_port_uio_oe",
+      "ok": true,
+      "detail": "tt_um_tripwire.uio_oe -> u_chip.uio_oe"
+    },
+    {
+      "id": "tt_port_ena",
+      "ok": true,
+      "detail": "tt_um_tripwire.ena -> u_chip.ena"
+    },
+    {
+      "id": "tt_port_clk",
+      "ok": true,
+      "detail": "tt_um_tripwire.clk -> u_chip.clk"
+    },
+    {
+      "id": "tt_port_rst_n",
+      "ok": true,
+      "detail": "tt_um_tripwire.rst_n -> u_chip.rst_n"
+    },
+    {
+      "id": "spec_host_pins_present",
+      "ok": true,
+      "detail": "spec/tripwire.yaml pads.host = ['ui4', 'ui5', 'ui6', 'uo3', 'uo6'] (expected [ui4, ui5, ui6, uo3, uo6])"
+    },
+    {
+      "id": "chip_host_inputs",
+      "ok": true,
+      "detail": "ui_s[4]=CS_n, ui_s[5]=SCK, ui_s[6]=MOSI wired to u_host"
+    },
+    {
+      "id": "chip_uo_out_map",
+      "ok": true,
+      "detail": "uo_out = {pad_out[7], irq, pad_out[5:4], miso, pad_out[2:0]} (uo3=MISO, uo6=IRQ)"
+    },
+    {
+      "id": "chip_uio_owner_map",
+      "ok": true,
+      "detail": "uio_out/uio_oe driven from pad_out/pad_oe[15:8]"
+    },
+    {
+      "id": "chip_input_sync_16b",
+      "ok": true,
+      "detail": "16-bit trw_sync synchronizes {uio_in, ui_in} before internal use"
+    },
+    {
+      "id": "chip_pad_bus_24b",
+      "ok": true,
+      "detail": "pads[23:0] = {uio_s, uo_out, ui_s} (units see synchronized inputs + uo_out loopback)"
+    },
+    {
+      "id": "chip_sram_host_slot3",
+      "ok": true,
+      "detail": "u_host.host_slot bound strictly to slot == 2'd3"
+    },
+    {
+      "id": "chip_sram_lane_slot_k",
+      "ok": true,
+      "detail": "u_lane.my_slot bound strictly to slot == k"
+    },
+    {
+      "id": "chip_sram_rst_clk",
+      "ok": true,
+      "detail": "u_sram receives chip clk and rst_n"
+    },
+    {
+      "id": "chip_tnow_sync_reset",
+      "ok": true,
+      "detail": "tnow resets synchronously to 0 on !rst_n"
+    },
+    {
+      "id": "sram_men_rst_gated",
+      "ok": true,
+      "detail": "A_MEN gated by en && rst_n"
+    },
+    {
+      "id": "sram_wen_ren_complementary",
+      "ok": true,
+      "detail": "A_WEN=we, A_REN=!we (never simultaneously high)"
+    },
+    {
+      "id": "sram_dly_bm_fixed",
+      "ok": true,
+      "detail": "A_DLY=1'b1 and A_BM=16'hFFFF"
+    },
+    {
+      "id": "sram_bist_tied_off",
+      "ok": true,
+      "detail": "all 8 A_BIST_* pins tied off"
+    },
+    {
+      "id": "sram_instance_name_sram",
+      "ok": true,
+      "detail": "macro instance named `sram` (matches config.json u_sram.sram)"
+    },
+    {
+      "id": "chip_optins_default_off",
+      "ok": true,
+      "detail": "RX_EXTRA_SLOT_UNIT=-1 and RX_EVENT_FENCE_UNIT=-1 in delivered trw_chip.v"
+    }
+  ]
+}

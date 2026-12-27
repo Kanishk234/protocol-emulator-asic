@@ -1,0 +1,196 @@
+{
+  "schema": "tripwire.phase1.formal_audit.v1",
+  "total_formal_scripts_in_repo": 100,
+  "audited_key_scripts": 11,
+  "key_scripts_present": 11,
+  "key_scripts_with_cover": 5,
+  "key_scripts_with_negctrl": 6,
+  "entries": [
+    {
+      "script": "scripts/formal_channels.py",
+      "desc": "Channel fabric ownership, backpressure & tap/blocking semantics",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/channel.sby",
+        "formal/props/channel_composition.sv"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 6,
+      "assert_count": 19,
+      "cover_count": 4,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_lane_isolation.py",
+      "desc": "Lane isolation & state separation",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/props/lane_isolation_boundary.sv"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "bounded_bmc",
+        "cover_reachability"
+      ],
+      "assume_count": 7,
+      "assert_count": 6,
+      "cover_count": 1,
+      "has_negative_control_markers": false
+    },
+    {
+      "script": "scripts/formal_lane_host_guard.py",
+      "desc": "Lane host-write guard",
+      "present": true,
+      "referenced_formal_files": [],
+      "modes_detected": [],
+      "assume_count": 0,
+      "assert_count": 7,
+      "cover_count": 0,
+      "has_negative_control_markers": false
+    },
+    {
+      "script": "scripts/formal_sram_rotation.py",
+      "desc": "Fixed mod-4 SRAM rotation (slot 0=L0, 1=L1, 2=idle, 3=host)",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/props/sram_rotation.v"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 0,
+      "assert_count": 0,
+      "cover_count": 0,
+      "has_negative_control_markers": false
+    },
+    {
+      "script": "scripts/formal_scheduler.py",
+      "desc": "Scheduler invariants",
+      "present": true,
+      "referenced_formal_files": [],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 0,
+      "assert_count": 0,
+      "cover_count": 0,
+      "has_negative_control_markers": false
+    },
+    {
+      "script": "scripts/formal_lean_disabled_state.py",
+      "desc": "Lean-unit disabled-state safety & reachability",
+      "present": true,
+      "referenced_formal_files": [],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "bounded_bmc",
+        "cover_reachability"
+      ],
+      "assume_count": 0,
+      "assert_count": 1,
+      "cover_count": 2,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_pin_rx.py",
+      "desc": "Pin RX framing & sample-point checks",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/pin_rx.sby",
+        "formal/props/pin_rx_overrun.sv"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 2,
+      "assert_count": 13,
+      "cover_count": 3,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_pin_unit.py",
+      "desc": "Pin unit arbitration & flags",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/pin_unit.sby",
+        "formal/props/pin_bs_overrun.v",
+        "formal/props/pin_unit_flags.v"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 0,
+      "assert_count": 0,
+      "cover_count": 0,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_tx_arithmetic.py",
+      "desc": "TX arithmetic proof",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/props/tx_cursor_arithmetic.v"
+      ],
+      "modes_detected": [],
+      "assume_count": 0,
+      "assert_count": 0,
+      "cover_count": 0,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_status_queue.py",
+      "desc": "Status queue bounds",
+      "present": true,
+      "referenced_formal_files": [
+        "formal/fixtures/status_queue_baseline.v",
+        "formal/props/status_queue_harness.sv",
+        "formal/props/status_queue_reference.v",
+        "formal/status_queue.sby"
+      ],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "cover_reachability"
+      ],
+      "assume_count": 2,
+      "assert_count": 0,
+      "cover_count": 0,
+      "has_negative_control_markers": true
+    },
+    {
+      "script": "scripts/formal_i2c_prefix_composition.py",
+      "desc": "Cold I2C prefix guard-safety composition",
+      "present": true,
+      "referenced_formal_files": [],
+      "modes_detected": [
+        "unbounded_prove_or_k_ind",
+        "bounded_bmc",
+        "cover_reachability"
+      ],
+      "assume_count": 3,
+      "assert_count": 3,
+      "cover_count": 2,
+      "has_negative_control_markers": false
+    }
+  ],
+  "external_conditional_restrictions": [
+    {
+      "source": "draft PR #25 (f38c23c6, unmerged \u2014 NOT part of v1.1.0)",
+      "check": "direct_lane_equiv_S0_vs_S7",
+      "mode": "bounded_bmc (depth 6) + cover",
+      "assumptions": [
+        "!(!f_rt_ok && f_u_any && f_nu_any)  // S0 ignores urgent when !rt_ok; S7 prioritizes urgent",
+        "f_u_streak < 2'd3                   // no active yield-to-non-urgent",
+        "cls_cnt <= 2'd1                     // <= 1 non-urgent ready class",
+        "sticky-high out_all_taken contract  // matches trw_fabric.v"
+      ],
+      "note": "Do NOT represent as unrestricted equivalence."
+    }
+  ]
+}

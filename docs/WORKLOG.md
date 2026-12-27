@@ -3342,3 +3342,66 @@ No RTL, layout or official workflow changes.
   empty spaces are left.
 
 Next: HDMI-CEC, so that TRIPWIRE can control a TV.
+
+## 2026-12-26: TRIPWIRE controls a TV
+
+No RTL, layout or official workflow changes.
+
+- **It works on one LG TV.** Off, on, "who made you?" and "are you on?" all work. The TV confirms the volume keys and ignores
+  them. [Results](../fpga/pynq-z2/RESULTS.md#a-tv-obeys).
+- **Program.** `hdmi_cec.trw` sends and receives on the CEC wire, confirms messages and gives way to another sender. It passes
+  8 model tests, 2 chip tests that sigrok's CEC decoder agrees with, and one test through the FPGA adapter. These run 50 times
+  faster than real time.
+- **PYNQ-Z2.** The adapter reaches the CEC wire of the HDMI output, in a new build.
+- **Remote control.** `tools/host/tv_remote.py` serves a web page with buttons and a chat between TRIPWIRE and the TV.
+- **Text on the TV.** TRIPWIRE sends letters with `uart.trw`, and the new `text_screen.v` in the FPGA draws them. HELLO JUDGES
+  showed on the TV. Vivado 2024.1 crashed until the font got a module of its own.
+- **Write-up.** The demo was filmed in one take and is in chapter 6, with a blurred copy of the video and the photo.
+
+Next: DOOM, with TRIPWIRE as its sound card.
+
+## 2026-12-26: verification of the submitted chip
+
+On the branch `verification-closeout`. No RTL, layout, encoding or official workflow changes. v1.1.0 stays the submission.
+[One page lists every claim](reports/VERIFICATION_CLOSEOUT.md) with its proof or test, its limits and the command to repeat it.
+
+- **The released gates are the same design as the Verilog.** Proven at 9,453 points, and 13 of 13 changed netlists refused.
+- **Every lane instruction, the host link, all channel senders and the pin units are proven** against `ISA.md` and
+  `ARCHITECTURE.md`, for any length of time after a reset, but for the known faults. For the pin units we wrote a second
+  receiver, two senders and a bit-sync mode from the document. The solver found 194 of 194 planted mistakes in them.
+- **The wiring between the parts is proven too,** on the whole chip, and with it what the other proofs take for granted
+  (46 of 46 planted mistakes). The host link also works with a host that has its own clock.
+- **Power-up:** the 146 recordings give the same outputs on the gates whether all storage starts at 0, at 1 or at random (584
+  more runs, 203 million clocks).
+- **Uncertain inputs:** with every input change up to a clock late at random, 233 of 256 chip test cases pass as they are, 17
+  count one clock more or less, and 6 show a limit. New limits: SWD needs 7 clocks per bit, an SPI target 80 ns of chip select
+  before the first edge, and an I²C device has to change SDA after SCL falls. [Report](reports/INPUT_UNCERTAINTY.md)
+- **The 7 clocks hold in a busy lane too,** whatever the other rules, routines, second lane and host do.
+- **Real delays:** six short programs run on the routed gates with the delays from the layout.
+- **Model and Verilog together:** the tests of 110 programs, the rule tests of the model, and 880 more random programs.
+- **Seven new small faults of the chip,** BUGS #182 and #185 to #190. No protocol that we tested meets them in a harmful way,
+  and the chip stays as it is. Three mistakes of the model are fixed, #181, #183 and #184.
+- **Four more drawn protocols:** EM4100, SD card, ISO 7816 and RMII.
+- **2,000 faults planted at random:** all 1,823 that can have an effect are noticed, 1,343 by tests and 480 by proofs. At first
+  a few slipped through where two proofs did not meet, and the proofs now cover those places. The chip was right in all of them.
+  A second draw of 500, with no test or proof changed, gave 450 of 450. [Report](reports/PLANTED_FAULTS.md)
+
+- **CI:** all nine workflows pass on `1f44493f`, among them `unit` (52034768886), `formal` (52034768870) and the new `whole-parts`
+  (52034768988). The hardening did not run, because no chip file changed.
+
+Next: merge the branch. After that the demos with real devices.
+
+## 2026-12-27: verification merged
+
+No RTL, layout, encoding or official workflow changes.
+
+- **Merged.** `verification-closeout` is on `main` as `939d5e7f`, together with the TV demo. All its workflows had passed on
+  `61761aad`, among them `unit` (52060199289).
+- **README.** A table at the top says what works and how to check it. The TV is now listed as a real device everywhere.
+- **Two checks failed after the merge**, and neither found a fault of the chip or of a program. One proof in `repo-audit`
+  (52070634943) sometimes took more than ten minutes (BUGS #192). One TV test in `nightly` (52122935479) did not make the two
+  devices collide when the lanes run at half speed (BUGS #193). Both are fixed. The first try at
+  the proof failed in CI (52152067429), because the checker of the results knew only the old solver setting. It now expects the
+  new one for this proof and nothing else.
+
+Next: the demos with real devices.

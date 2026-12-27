@@ -384,6 +384,17 @@ def test_p15_shift_rx_rearms_after_a_mid_word_deselect():
     assert [d for _, d in chip.host_out] == [(0xA5 << 1) | 0x200, (0x3C << 1) | 0x200]
 
 
+def test_p15_a_stopped_shift_rx_rearms_when_deselected():
+    """BUGS #184: without AUTOREARM, the model stayed stopped after a deselect. The chip starts again."""
+    chip = rx_unit(rxmode="shift_rx", nbits=10, period=8, idle=1, autorearm=False, pin_c=PAD_UI + 2, c_active=0)
+    chip.settle_inputs(ui=1)
+    one = lambda byte: [(b, 0) for b in uart_wave(bytes([byte]), 8)]
+    for a, c in one(0x41) + one(0x42) + [(1, 1)] * 20 + one(0x43):
+        chip.ui_in = a | (c << 2)
+        chip.step()
+    assert [d >> 1 & 0xFF for _, d in chip.host_out] == [0x41, 0x43]
+
+
 def test_p15_c_oe_gates_the_carrier():
     """BUGS #37: with CARRIER, a deselected unit still drove pin A."""
     chip = Chip(lanes=1)
@@ -478,6 +489,23 @@ def test_bitsync_setn_rx_out_of_range_means_16():
     chip.host_push(0x6020 | 20, tag=1)
     chip.run_for(5)
     assert chip.pins[0].bs.rx_len == 16
+
+
+def test_p21_frame_starts_at_the_first_boundary_when_the_bus_is_idle():
+    """BUGS #183: a SYNC and data that came within one bit started the frame one bit late."""
+    chip = bitsync_unit()
+    chip.settle_inputs(ui=1)
+    chip.run_for(20 * 12)
+    engine = chip.pins[0].bs
+    while (engine.t >> 8) + 5 != chip.cycle:                # a few clocks into a bit
+        chip.step()
+    boundary = (engine.t + engine.P) >> 8
+    assert engine.bus_idle and not engine.in_frame
+    chip.host_push(0x5000, tag=1)                           # SYNC
+    chip.host_push(0x0055)
+    while not engine.in_frame and chip.cycle < boundary + 100:
+        chip.step()
+    assert chip.cycle == boundary + 1
 
 
 def test_p20_idle_making_sample_closes_frame_before_word_framing():
@@ -775,6 +803,50 @@ def test_p32_a_cursor_far_in_the_past_moves_up():
     assert chip.outputs()[0] & 1 == 1 and u.flags["LATE"] == 0
 
 
+def test_p32_a_very_old_cursor_moves_up_to_a_whole_tick():
+    """BUGS #189. The cursor is 35 000 ticks and one clock old. It moves up to 32 767 ticks ago, without that one clock."""
+    chip, u = _unit(pin_a=PAD_UO + 0, txmode="level", idle=0, presc=2)
+    chip.host_push(0x5000, tag=1)                            # SYNC
+    chip.host_push(0x4000, tag=1)                            # GAP 0
+    chip.run_for(70002)
+    old = u.cursor_q8 >> 8
+    for _ in range(9):
+        chip.host_push(0x4000 | 4095, tag=1)                 # nine GAPs of 4095: 36 855 ticks
+    chip.host_push(0x1800, tag=1)                            # LEVEL 1 at the cursor, 4 088 ticks after the first GAP
+    while u.stats["tx_tokens"] == 2:
+        taken = chip.cycle                                   # the clock in which the first of them is taken
+        chip.step()
+    while chip.outputs()[0] & 1 == 0:
+        chip.step()
+    assert taken - old == 70001
+    assert chip.cycle - 1 - taken == 2 * (9 * 4095 - 32767)  # the pad shows an edge in the clock after it
+
+
+def test_p34_a_gap_between_two_clk_tokens_counts():
+    """BUGS #190. Over a tap, the GAP is taken one clock before the end of the first burst and the second CLK one clock later."""
+    chip = Chip(lanes=1)
+    chip.pin_config(0, pin_a=PAD_UO + 0, txmode="clkgen", period=3, idle=0)
+    chip.own(PAD_UO + 0, 0)
+    chip.connect("U0.tx", "L0.O0", "tap")
+    u = chip.pins[0]
+    lane = chip.lanes[0]
+    lane.k[0], lane.k[1] = 0x3001, 0x4000 | 60               # CLK 1, GAP 60
+    for i, k in enumerate(("K0", "K1", "K0")):
+        lane.load_slot(i, reflex(op="MOVB", dst="O0", b=k, ot="CTRL", state=i, ns=i + 1, urgent=True))
+    chip.run([0])
+    taken, high = [], []
+    for _ in range(90):
+        before = u.stats["tx_tokens"]
+        chip.step()
+        if u.stats["tx_tokens"] != before:
+            taken.append(chip.cycle - 1)
+        if chip.outputs()[0] & 1:
+            high.append(chip.cycle - 1)
+    assert taken[2] == taken[1] + 1                          # two tokens in two clocks
+    first, second = high[0], next(c for c in high if c > high[0] + 2)
+    assert second - first in (62, 63, 64)                    # 60 clocks of GAP and one period of 3
+
+
 def test_p33_clkgen_odd_period_does_not_drift():
     chip, u = _unit(pin_a=PAD_UO + 0, txmode="clkgen", period=10 + 255 / 256, idle=0)
     chip.host_push(0x3000 | 255, tag=1)                      # CLK 255
@@ -784,6 +856,24 @@ def test_p33_clkgen_odd_period_does_not_drift():
     while u.clk is not None:
         chip.step()
     assert 2 * u.cursor_q8 - start9 == 255 * 2 * u.cfg.period_q8     # exactly 255 periods
+
+
+@pytest.mark.parametrize("period", [2, 3.5, 20])
+def test_p3_token_after_a_clk_burst_is_taken_one_clock_before_the_last_release(period):
+    """BUGS #181: the model waited until the burst was over."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UO, txmode="clkgen", period=period, idle=0)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.host_push(0x3003, tag=1)                         # CLK 3
+    chip.host_push(0x5000, tag=1)                         # SYNC
+    chip.run([0])
+    level, taken = [], []
+    for _ in range(120):
+        chip.step()
+        level.append(chip.pins[0].level)
+        taken.append(chip.pins[0].stats["tx_tokens"])
+    release = max(t for t in range(1, 120) if level[t - 1] and not level[t])     # the pad changes at the end of a clock
+    assert taken.index(2) == release - 1
 
 
 def test_p34_data_at_clkgen_is_ignored_and_short_periods_rejected():

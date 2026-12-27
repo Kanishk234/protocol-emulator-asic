@@ -1,0 +1,250 @@
+# 100 Mbit/s Ethernet frame sender for the RMII pins of a PHY (not Ethernet support: no receiver, no MDIO, no MAC).
+# The clock of the chip must be the 50 MHz REF_CLK of the PHY. TXD0 = uo0, TXD1 = uo1, TX_EN = uo2.
+# HOST_IN: the frame as DATA, one byte each (0 to 255), from the destination address on. Any EVENT sends it.
+# The chip fills it with zeros up to 60 bytes and adds the CRC-32, preamble and start delimiter. 60 bytes is also the most.
+# HOST_OUT: DATA 64 = bytes sent, with the CRC. ERR 1 = the frame was too long, and nothing was sent.
+# Each lane feeds one data line: 16 bits every 16 clocks, and it needs 12 clocks for them.
+program rmii_tx
+const NEXT = 0                          # address of the next free word
+const LAST = 1                          # address of the last byte to wait for
+const SYNC = 0x5000
+const LOW = 0x1000
+const HIGH = 0x1800
+const START = 60                        # clocks from SYNC to the first bit
+const SECOND = 51                       # the same for lane 1, which starts later
+
+pin U0: pin_a=uo0 txmode=shift nbits=16 period=1 idle=0 order=lsb
+pin U1: pin_a=uo1 txmode=shift nbits=16 period=1 idle=0 order=lsb
+pin U2: pin_a=uo2 txmode=level idle=0
+own uo0 U0
+own uo1 U1
+own uo2 U2
+connect L0.I0 <- HOST_IN accept=DATA|EVENT
+connect U0.tx <- L0.O0 accept=DATA|CTRL
+connect U2.tx <- L0.O0 accept=CTRL
+connect L1.I1 <- L0.O0 accept=EVENT
+connect U1.tx <- L1.O0
+connect HOST_OUT <- L0.O1
+
+table SPREAD:                           # four data bits: the even ones in bits 0 and 1, the odd ones in bits 8 and 9
+    0x000, 0x001, 0x100, 0x101, 0x002, 0x003, 0x102, 0x103
+    0x200, 0x201, 0x300, 0x301, 0x202, 0x203, 0x302, 0x303
+table CRC_LO:
+    0x0000, 0x1064, 0x20c8, 0x30ac, 0x4190, 0x51f4, 0x6158, 0x713c
+    0x8320, 0x9344, 0xa3e8, 0xb38c, 0xc2b0, 0xd2d4, 0xe278, 0xf21c
+table CRC_HI:
+    0x0000, 0x1db7, 0x3b6e, 0x26d9, 0x76dc, 0x6b6b, 0x4db2, 0x5005
+    0xedb8, 0xf00f, 0xd6d6, 0xcb61, 0x9b64, 0x86d3, 0xa00a, 0xbdbd
+table EVEN:                             # the bits of TXD0: preamble, start delimiter, frame
+    0xFFFF, 0xFFFF
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+table ODD:                              # and of TXD1
+    0x0000, 0x8000
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+table FRAME:                            # one byte per word, spread. The last one is only for frames that are too long
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0
+table VARS:
+    FRAME, FRAME + 59
+
+# r1:r0 = CRC so far, r2 = byte. f1: the byte for LAST is stored. f2: the frame is too long
+lane L0:
+    K0 = 0xFFFF
+    r0 = 0xFFFF
+    r1 = 0xFFFF
+    states READY BYTE SHORT ZERO TAIL CRC
+    slot: when READY, rb == 0, I0 is DATA do MOV r2 <- I0, deq then BYTE
+    slot: when BYTE do CALL keep then READY
+    slot: when READY, rb == 0, I0 is EVENT do MOV none <- I0, deq then SHORT
+    slot: when SHORT, rb == 0, f1 == 0 do MOVB r2 <- zero, 0 then ZERO
+    slot: when ZERO do CALL keep then SHORT
+    slot: when SHORT, rb == 0, f1 == 1 do CALL close then TAIL
+    slot: when TAIL, rb == 0, f2 == 1 do CALL send then READY
+    slot: when TAIL, rb == 0, f1 == 0 do AND r2 <- r0, 0xFF then CRC
+    slot: when CRC do CALL keep then TAIL
+    slot: when TAIL, rb == 0, f1 == 1 do CALL send then READY
+
+lane L1:
+    slot: when rb == 0, I1 is EVENT do CALL second <- I1, deq
+
+routine keep:
+    xor r0, r0, r2
+    and r3, r2, 15
+    ld r3, r3, SPREAD
+    shr r2, r2, 4
+    ld r2, r2, SPREAD
+    shl r2, r2, 2
+    or r3, r3, r2
+    ldi r2, VARS
+    ld r2, r2, NEXT
+    st r3, r2, 0
+    add r2, r2, 1
+    ldi r3, FRAME + 65
+    xor r3, r3, r2
+    br fits if nrz
+    sub r2, r2, 1
+    setf 2
+  fits:
+    ldi r3, VARS
+    st r2, r3, NEXT
+    ld r3, r3, LAST
+    ltu r3, r3, r2
+    cpyf 1
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C                   # r0 | r1 << 12
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    and r2, r0, 15
+    shr r0, r0, 4
+    shor r0, r1, 0x0C
+    shr r1, r1, 4
+    ld r3, r2, CRC_LO
+    xor r0, r0, r3
+    ld r3, r2, CRC_HI
+    xor r1, r1, r3
+    ret
+
+# The CRC goes out inverted, low byte first. `keep` adds each of its bytes to the CRC too. That makes the low
+# byte zero, so all that is left is a shift by 8 bits, and the next byte is in place.
+routine close:
+    getk r2, K0
+    xor r0, r0, r2
+    xor r1, r1, r2
+    ldi r3, VARS
+    ld r2, r3, NEXT
+    add r2, r2, 3
+    st r2, r3, LAST
+    clrf 1
+    ret
+
+routine send:
+    tstf 2
+    br long if rz
+    ldi r3, 64
+  pack:                                 # from the last byte to the first. Four of them give 16 bits for each line
+    ld r2, r3, FRAME - 1
+    shr r2, r2, 8
+    shor r1, r1, 0x24                   # r1 << 4 | r2
+    ld r2, r3, FRAME - 1
+    and r2, r2, 15
+    shor r0, r0, 0x24                   # r0 << 4 | r2
+    sub r2, r3, 1
+    and r2, r2, 3
+    br more if nrz
+    shr r2, r3, 2
+    st r0, r2, EVEN + 2
+    st r1, r2, ODD + 2
+  more:
+    djnz r3, pack
+    ldi r3, EVEN
+    out O0, r3, EVENT                   # lane 1 starts
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    load16 r0, HIGH | START             # TX_EN rises with the first bit, which is a 1
+    out O0, r0, CTRL
+    ld r0, r3, 0
+    out O0, r0, DATA
+    ld r0, r3, 1
+    out O0, r0, DATA
+    ld r0, r3, 2
+    out O0, r0, DATA
+    ld r0, r3, 3
+    out O0, r0, DATA
+    ld r0, r3, 4
+    out O0, r0, DATA
+    ld r0, r3, 5
+    out O0, r0, DATA
+    ld r0, r3, 6
+    out O0, r0, DATA
+    ld r0, r3, 7
+    out O0, r0, DATA
+    ld r0, r3, 8
+    out O0, r0, DATA
+    ld r0, r3, 9
+    out O0, r0, DATA
+    ld r0, r3, 10
+    out O0, r0, DATA
+    ld r0, r3, 11
+    out O0, r0, DATA
+    ld r0, r3, 12
+    out O0, r0, DATA
+    ld r0, r3, 13
+    out O0, r0, DATA
+    ld r0, r3, 14
+    out O0, r0, DATA
+    ld r0, r3, 15
+    out O0, r0, DATA
+    ld r0, r3, 16
+    out O0, r0, DATA
+    ld r0, r3, 17
+    out O0, r0, DATA
+    load16 r0, LOW | 288                # TX_EN falls after 72 bytes
+    out O0, r0, CTRL
+    ldi r0, 64
+    out O1, r0, DATA
+    br again
+  long:
+    ldi r0, 1
+    out O1, r0, ERR
+  again:
+    ldi r3, VARS
+    ldi r0, FRAME
+    st r0, r3, NEXT
+    add r0, r0, 59
+    st r0, r3, LAST
+    clrf 1
+    clrf 2
+    getk r0, K0
+    getk r1, K0
+    ret
+
+routine second:
+    ldi r3, ODD
+    load16 r0, SYNC
+    out O0, r0, CTRL
+    load16 r0, LOW | SECOND
+    out O0, r0, CTRL
+    ld r0, r3, 0
+    out O0, r0, DATA
+    ld r0, r3, 1
+    out O0, r0, DATA
+    ld r0, r3, 2
+    out O0, r0, DATA
+    ld r0, r3, 3
+    out O0, r0, DATA
+    ld r0, r3, 4
+    out O0, r0, DATA
+    ld r0, r3, 5
+    out O0, r0, DATA
+    ld r0, r3, 6
+    out O0, r0, DATA
+    ld r0, r3, 7
+    out O0, r0, DATA
+    ld r0, r3, 8
+    out O0, r0, DATA
+    ld r0, r3, 9
+    out O0, r0, DATA
+    ld r0, r3, 10
+    out O0, r0, DATA
+    ld r0, r3, 11
+    out O0, r0, DATA
+    ld r0, r3, 12
+    out O0, r0, DATA
+    ld r0, r3, 13
+    out O0, r0, DATA
+    ld r0, r3, 14
+    out O0, r0, DATA
+    ld r0, r3, 15
+    out O0, r0, DATA
+    ld r0, r3, 16
+    out O0, r0, DATA
+    ld r0, r3, 17
+    out O0, r0, DATA
+    ret

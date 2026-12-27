@@ -372,7 +372,11 @@ def script(name):
     return "scripts/formal_" + (name if name in ("protocol_service", "lean_disabled_state") else "i2c_" + name) + ".py"
 
 
-def record(base, data, status, engine, *, witness=False, counts=None, checkpoint=False, mode=None):
+# The guard proof simplifies the circuit first and does not use slices of real time (BUGS #192). No other proof may.
+GUARD_SETTING = "abc dc2; scorr; dc2; pdr -l"
+
+
+def record(base, data, status, engine, *, witness=False, counts=None, checkpoint=False, mode=None, setting=None):
     if data["status"] != status or data["engine"] != engine:
         raise ValueError("Wrong proof result or engine: " + str(base))
     child(base.parent,base.name)
@@ -435,7 +439,7 @@ def record(base, data, status, engine, *, witness=False, counts=None, checkpoint
     options=cfg.split("[options]",1)[1].split("[engines]",1)[0]
     actual_mode=re.search(r"(?m)^mode (\w+)$",options)
     expected_mode=mode or ("cover" if witness else "bmc" if status=="FAIL" else "prove")
-    if engines!=engine or not actual_mode or actual_mode[1]!=expected_mode:
+    if engines!=(setting or engine) or not actual_mode or actual_mode[1]!=expected_mode:
         raise ValueError("Wrong solver engine/mode")
     fields={"generated_inputs_sha256","task_config_sha256","status_sha256"}
     if (checkpoint or fields.intersection(data)) and not fields.issubset(data):
@@ -478,7 +482,8 @@ def validate(root, name):
         if set(rows) != {"memory", "guard", "no_dequeue", "memory_emits", "missing_guard"}:
             raise ValueError("Incomplete prefix roster")
         for case in ("memory", "guard"):
-            record(out / (case + "-safety"), rows[case]["safety"], "PASS", "abc pdr")
+            record(out / (case + "-safety"), rows[case]["safety"], "PASS", "abc pdr",
+                   setting=GUARD_SETTING if case=="guard" else None)
             record(out / (case + "-reachable"), rows[case]["reachable"], "PASS", "smtbmc z3", witness=True,
                    counts=(2,2) if case=="memory" else (3,3))
         for case in ("no_dequeue", "memory_emits", "missing_guard"):

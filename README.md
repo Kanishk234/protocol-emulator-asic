@@ -7,6 +7,23 @@ Two lanes each hold 12 "when this, do that" rules. A lane tests all 12 on every 
 ready. Four pin units handle bit timing. Slower work runs as ordinary programs from the SRAM, and the rules keep
 watching meanwhile.
 
+## Does it work?
+
+| Question | Answer | Check it |
+| --- | --- | --- |
+| Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests at 50 MHz | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
+| Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,453 compared points | `scripts/formal_netlist_equivalence.py` |
+| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [20 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
+| Does it match its model? | 1,930 random programs, 4.7 million clocks, no difference, after we fixed the model and told it about the known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
+| Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect. Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
+| Does it work with real devices? | On an FPGA at 50 MHz it played music through an audio chip, one laptop out of two found our "monitor", and it switched a TV off and on | [Results and limits](fpga/pynq-z2/RESULTS.md), [videos](writeup/6-demos.pdf) |
+| UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA | [Report](docs/reports/THREE_AT_ONCE.md) |
+
+There is no silicon yet. [What else we do not know](docs/guides/verification.md#limits) ·
+[Every bug we found](docs/BUGS.md)
+
+## How it works
+
 Each rule is a *triggered instruction*: a condition and an action, not a step in a list. This one sends the bytes
 of a UART:
 
@@ -41,10 +58,9 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
-| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone. In simulation an urgent rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes |
-| **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
+| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output |
 | **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
-| **Not done** | No silicon yet. Only two real devices so far, both with the FPGA: [an audio chip](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip) and [a laptop](fpga/pynq-z2/RESULTS.md#a-laptop-finds-a-monitor). No gate-level simulation with full delays |
+| **Not done** | No silicon yet. Three kinds of real device so far, all with the FPGA: [an audio chip](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip), [laptops](fpga/pynq-z2/RESULTS.md#a-laptop-finds-a-monitor) and [a TV](fpga/pynq-z2/RESULTS.md#a-tv-obeys). With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
 
 [Write-up](writeup/README.md) ·
 [How it differs from PIO and PRU](writeup/0-overview.pdf) ·
@@ -86,17 +102,6 @@ make -C test COCOTB_TEST_FILTER='test_uart$'
 Eight model tests and one RTL test should pass. The RTL test loads the firmware over host SPI and
 checks the UART output at three baud rates. Next, try the [SPI and I²C recipes](programs/RECIPES.md)
 or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
-
-## What passed
-
-| Evidence | Result |
-| --- | --- |
-| Submitted layout | Hardening at 50 MHz, precheck, gate-level tests and viewer all passed on the v1.1.0 tag itself. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
-| Protocols on the gates | 22 + 28 protocol cases passed on that same netlist, without delays. [First receipt](docs/reports/phase3_host_out_protocol_replay_51461985884.json) · [Second receipt](docs/reports/phase3_host_out_showcase_replay_51461990642.json) |
-| Chip against model | 560 random programs agree on every clock, after we fixed the model and told it about the chip's known faults. So do 490 more with the pin settings of our CAN, HDLC, USB and Ethernet programs. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
-| FPGA board | A PYNQ-Z2 at 50 MHz matched 146 recorded RTL cases and ran UART and I²C at once, with test partners inside the FPGA. [Results and limits](fpga/pynq-z2/RESULTS.md) |
-
-[Verification limits](docs/guides/verification.md#limits) · [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) · [Full bug log](docs/BUGS.md)
 
 ## Where things live
 

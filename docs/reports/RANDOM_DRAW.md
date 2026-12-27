@@ -1,7 +1,7 @@
 # Random draws: protocols we did not pick
 
 Two draws, each with its own pool and results: [first](#first-draw-sigroks-decoders),
-[second](#second-draw-modern-widely-used-protocols).
+[second](#second-draw-modern-widely-used-protocols). Later we [went on](#going-on-in-the-same-order) down both lists.
 
 # First draw: sigrok's decoders
 
@@ -161,6 +161,7 @@ A review found two mistakes in what we had first reported here.
 One limit of the eSPI program would show only on a real board. With 2 chip clocks per bit, an answer whose edges fall
 right on a chip clock edge can be read wrongly. In simulation the program reads answers that come 0 to 22 ns after the
 clock falls, with 3 ns of jitter. The specification allows up to 20 ns, but the delays of pads and wires come on top.
+With answers at any moment it fails at 20 MHz and passes at 10 MHz. [Report](INPUT_UNCERTAINTY.md)
 
 # How to run them
 
@@ -169,13 +170,32 @@ make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_random_draw
 ```
 
 The tests load the programs through the host pins of the released Verilog. CI runs them in the `random-draw` job of the
-`unit` workflow. All 29 cases pass under Verilator.
+`unit` workflow. All 29 cases of these 16 protocols pass under Verilator, and so do the 9 of the ones below.
 
 Eight programs also pass on the submitted netlist, without delays, each with one setting of its test or more: parallel,
 usb_power_delivery, dynamixel_2, i3c_sdr, swo, espi, cjtag and profibus_dp. The others are too slow on the wire for a
 gate-level simulation, and we did not run them there.
 
 All of this is simulation with digital levels. No real device was connected.
+
+# Going on in the same order
+
+The draw puts the whole pool in an order, and the first 8 were the ones we promised. On 2026-12-26 we took the next ones:
+three from the first pool and two from the second, without skipping any. We had not said before how many we would do, so
+these do not change the counts above. We stopped there. The next would have been sda2506 and rffe.
+
+**Four pass, one does not fit.**
+
+| Pool, place | Protocol | Result | What it does, and what is missing |
+| --- | --- | --- | --- |
+| 1, 9 | em4100 | **Pass** | [Reader](../../programs/em4100_reader.trw) for 125 kHz tags: finds the start of a frame, checks all 14 parity bits, gives the 40 data bits. Sigrok reads the same three tags. The test runs the field 10 times faster. One tag also at real speed |
+| 1, 10 | lpc | **Does not fit** | LCLK, LFRAME# and four LAD lines work together at 33 MHz. That is six lines for four pin units. We wrote no firmware |
+| 1, 11 | sdcard_sd | **Pass** | [Host](../../programs/sd_native_init.trw) for the command line in the card's own mode, 400 kHz: resets a card, reads its CID and CSD, gives it an address, selects it. Makes and checks the CRC-7, reports a missing or damaged answer. Sigrok reads the same commands and CRCs. Data transfer is not included |
+| 2, 9 | iso7816 | **Pass** | [Reader](../../programs/iso7816_reader.trw), T=0 at 3.57 MHz, 9,600 bit/s: resets the card, reads its answer in direct or inverse coding, sends a command header and data. Uses the error signal in both directions and gives up after four refusals. Power and time limits are left to the host |
+| 2, 10 | rmii | **Pass** | [Sender](../../programs/rmii_tx.trw): one 64-byte frame at 100 Mbit/s, two bits on every clock of 50 MHz, with the CRC-32 made on the chip. Each lane feeds one data line. The chip has to run on the PHY's clock. The delay from that clock to the pads was not measured |
+
+These tests run like the others, on the unchanged Verilog through the host pins, in the same CI job. We did not run them on
+the netlist.
 
 # Sources for the peers
 
@@ -189,5 +209,7 @@ All of this is simulation with digital levels. No real device was connected.
   [Linux](https://github.com/torvalds/linux/blob/v6.12/include/linux/i3c/master.h)
 - SWO and ITM: ARM DDI 0314H, CoreSight Components, tables 11-11 and following
 - USB Power Delivery: times from the electrical tables of the TI TUSB422 data sheet, and sigrok's decoder
+- SD card, smart card, RMII and EM4100: the commonly published frame formats and times, and sigrok's decoders for the SD
+  card and EM4100. We did not have the SD, ISO or RMII documents at hand
 - The others follow the commonly published frame formats. We did not have the official I3C, PROFIBUS or USB Power
   Delivery documents.

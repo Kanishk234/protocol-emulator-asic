@@ -9,6 +9,7 @@ and native service assumptions to their source revisions.
 | --- | --- |
 | [SymbiYosys jobs](channel.sby) | Solver setup and tasks for component and integration properties. |
 | [props/](props) | Property modules and helper monitors bound to the RTL. |
+| `scripts/formal_*.py` | Proofs of whole parts of the chip and of the released netlist. [What each one says](../docs/reports/VERIFICATION_CLOSEOUT.md), and the [workflow](../.github/workflows/whole-parts.yaml) that runs them. |
 | [fixtures/](fixtures) | Retained inputs and counterexamples for specific checks. |
 | [Formal workflow](../.github/workflows/formal.yaml) | The maintained CI entry points and solver commands. |
 

@@ -18,7 +18,10 @@ binds the published artifacts to the exact source and official GDS run.
 | Released program bounds and premises | [Combined proof receipt](phase4_l5b_combined_ci_1412f52b.json) |
 | Fault detection and model tolerance | [Mutation campaign](PHASE5_MUTATION.md), [measured tolerance points](phase5_impairments.json) |
 | Basys 3 build and route | [Release FPGA evidence](PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
-| Timing replay limits | [SDF investigation and disposition](PHASE5_SDF_REPLAY.md) |
+| Every claim with its proof or test, limits and command | [Verification of v1.1.0](VERIFICATION_CLOSEOUT.md) |
+| Gates with real delays | [Results and limits](GATE_DELAYS.md), [earlier attempt](PHASE5_SDF_REPLAY.md) |
+| Faults planted at random | [2,000 faults and who noticed them](PLANTED_FAULTS.md) |
+| Inputs that do not keep to the chip's clock | [Results and limits](INPUT_UNCERTAINTY.md) |
 | Firmware and waveforms | [Demo index](demo/README.md) |
 
 ## Firmware and verification reports

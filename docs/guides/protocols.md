@@ -57,6 +57,10 @@ For executable model examples, use the [firmware recipes](../../programs/RECIPES
 | CAN | Node | Standard data frame, ACK and CRC at 125 kbit/s | [`can_standard_frame_and_ack`](../../test_internal/chip/test_l3.py#L965) |
 | NEC infrared | RX | Recognizes the repeat pulse sequence | [`ir_nec_repeat_rx`](../../test_internal/chip/test_l3.py#L1015) |
 
+In these tests the other device changes its lines in step with the chip's clock. A real one does not. We ran the same tests with
+uncertain inputs too: SWD then works up to 7.1 MHz and eSPI up to 10 MHz, an SPI controller has to pull chip select low 80 ns before its first clock
+edge, and SDA has to change after SCL falls. [Report](../reports/INPUT_UNCERTAINTY.md)
+
 ## The 28 additional cases
 
 | Group | Cases | Scope |

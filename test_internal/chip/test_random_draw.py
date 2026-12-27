@@ -11,7 +11,7 @@ import zlib
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, Timer, ValueChange
+from cocotb.triggers import ClockCycles, First, RisingEdge, Timer, ValueChange
 from cocotb.utils import get_sim_time
 
 from chiplib import S, TAGS, load, sigrok, start
@@ -1214,3 +1214,439 @@ async def usb_pd_sink_negotiates(dut, rate):
         assert requests[0].startswith("PDO #3: Fixed 15V) 2.5A (operating) / 2.5A (max)"), decoded
         assert len(requests) == 5 and all("PDO #1: Fixed 5V) 3A" in r and "cap_mismatch" in r for r in requests[1:])
         assert decoded.count("Bad CRC") == 1, "only the packet that the source damaged"
+
+
+# ---------------------------------------------------------------- em4100: the first draw goes on
+
+def em4100_frame(version, ident):
+    """64 bits: nine 1s, ten rows of 4 bits and even parity, column parity, 0."""
+    rows = [[(version << 32 | ident) >> 36 - 4 * r >> i & 1 for i in (3, 2, 1, 0)] for r in range(10)]
+    columns = [sum(row[i] for row in rows) % 2 for i in range(4)]
+    return [1] * 9 + sum((row + [sum(row) % 2] for row in rows), []) + columns + [0]
+
+
+@cocotb.test()
+@cocotb.parametrize(faster=[10, 1])
+async def em4100_reader_reads_cards(dut, faster):
+    """The card has no clock of its own: it counts the periods of the reader's field, 64 for each bit.
+    One card at the real speed takes 2 million clocks. All other cases run ten times faster."""
+    p = await start(dut)
+    await load(p, "em4100_reader", FIELD=400 // faster)
+    field = Edges(dut, 1)
+    log = [(now_us(), 0)]
+
+    async def card(bits):
+        for bit in bits:
+            for level in (1 - bit, bit):
+                p.set_ui(0, level)
+                log.append((now_us(), level))
+                periods = 0
+                while periods < 32:
+                    before = int(dut.uo_out.value) & 1
+                    await ValueChange(dut.uo_out)
+                    periods += int(dut.uo_out.value) & 1 > before
+
+    async def away(ms):
+        p.set_ui(0, 0)
+        log.append((now_us(), 0))
+        await Timer(1000 * ms // faster, unit="us")
+
+    async def answers():
+        out = []
+        while (token := await p.pop()) is not None:
+            out.append(token)
+        return out
+
+    async def read(bits):
+        """The chip's queue holds one word, so the host has to read while the card is still there."""
+        got, task = [], cocotb.start_soon(card(bits))
+        while not task.done():
+            got += await answers()
+            await Timer(200 // faster, unit="us")
+        return got + await answers()
+
+    cards = [(0x06, 0x001259E3), (0xFF, 0xFFFFFFFF), (0x00, 0x80000001)]
+    want = lambda v, i: [(DATA, v), (DATA, i >> 16), (DATA, i & 0xFFFF)]
+    first = em4100_frame(*cards[0])
+    if faster == 1:
+        assert await read(first) == want(*cards[0])
+        assert all(near(b[0] - a[0], 8) for a, b in zip(field.log[1:], field.log[3:]))
+        return
+    assert await read(first[30:] + first + first) == want(*cards[0]) * 2     # it starts in the middle of a frame
+    for one in cards:
+        begin, log[:] = now_us(), [(now_us(), 0)]
+        await away(3)
+        assert await read(em4100_frame(*one) + [1, 1]) == want(*one)      # sigrok waits for the start of the next one
+        shown = [((t - begin) * faster, level) for t, level in log]
+        decoded = sigrok(save("em4100", shown, (now_us() - begin) * faster, {"DATA": 0}), "em4100:data=DATA:polarity=active-low", "em4100=tag")
+        if decoded is not None:
+            assert re.findall(r"Tag: (\w+)", decoded) == [f"{one[0]:02X}{one[1]:08X}"], decoded
+    for wrong in (9 + 3, 9 + 4, 9 + 47, 9 + 52, 63):               # data, row parity, last row, column parity, stop bit
+        bits = em4100_frame(*cards[0])
+        bits[wrong] ^= 1
+        await away(3)
+        assert await read(bits) == [(ERR, 1)], wrong
+    await away(3)
+    assert await read(first[:40]) == []                                      # taken away too early
+    await away(3)
+    assert await read(first) == want(*cards[0])
+
+
+# ---------------------------------------------------------------- sdcard_sd
+
+def crc7(bits):
+    crc = 0
+    for bit in bits:
+        crc = crc << 1 & 0x7F ^ (0x09 if crc >> 6 ^ bit else 0)
+    return [crc >> i & 1 for i in range(6, -1, -1)]
+
+
+def msb_first(value, count):
+    return [value >> i & 1 for i in range(count - 1, -1, -1)]
+
+
+class SDCard:
+    """The command line of an SD card, from public descriptions: it samples when CLK rises and
+    changes when CLK falls. `wait` is the time to an answer in clocks (N_CR, 2 to 64)."""
+    CID, CSD, RCA = 0x03534453433136478012345678014C, 0x400E00325B590000EDC87F800A4040, 0xAAAA
+
+    def __init__(self, dut, bus):
+        self.dut, self.bus, self.log = dut, bus, []
+        self.commands, self.rises, self.setup = [], [], []
+        self.wait, self.spoil, self.busy, self.present = 2, None, 2, True
+        self.app = False
+        cocotb.start_soon(self._record())
+        cocotb.start_soon(self._run())
+
+    async def _record(self):
+        while True:
+            level = int(self.dut.uo_out.value) & 1 | self.bus.level << 1
+            if not self.log or level != self.log[-1][1]:
+                self.log.append((now_us(), level))
+            await First(ValueChange(self.dut.uo_out), ValueChange(self.dut.uio_in))
+
+    async def edge(self, level):
+        while True:
+            before = int(self.dut.uo_out.value) & 1
+            await ValueChange(self.dut.uo_out)
+            if (int(self.dut.uo_out.value) & 1, before) == (level, 1 - level):
+                break
+        if level:
+            self.rises.append(now_us())
+            self.setup.append(now_us() - self.bus.log[-1][0] / 1000)
+        return self.bus.level
+
+    def answer(self, index, arg):
+        """(bits, True if it has a CRC of its own) or None"""
+        app, self.app = self.app, False
+        short = lambda number, value: [0, 0] + msb_first(number, 6) + msb_first(value, 32)
+        if index == 0 or (index == 8 and arg >> 8 != 1):
+            return None
+        if index == 8:
+            return short(8, arg & 0xFFF)
+        if index == 55:
+            self.app = True
+            return short(55, 0x120)
+        if index == 41 and app:
+            self.busy -= 1
+            return short(0x3F, 0x40FF8000 | (self.busy < 0) << 31) + [1] * 7
+        if index in (2, 9):
+            data = msb_first(self.CID if index == 2 else self.CSD, 120)
+            return [0, 0] + [1] * 6 + data + crc7(data)
+        return short(index, self.RCA << 16 | 0x0500 if index == 3 else 0x0900)
+
+    async def _run(self):
+        while True:
+            while await self.edge(1):
+                pass
+            bits = [0] + [await self.edge(1) for _ in range(47)]
+            assert bits[1] == bits[47] == 1 and crc7(bits[:40]) == bits[40:47], bits
+            index, arg = (int("".join(map(str, part)), 2) for part in (bits[2:8], bits[8:40]))
+            self.commands.append((index, arg, len(self.rises)))
+            reply = self.answer(index, arg)
+            if reply is None or not self.present:
+                continue
+            if len(reply) == 40:
+                reply += crc7(reply)
+            reply.append(1)
+            if self.spoil is not None:
+                reply[self.spoil] ^= 1
+            for _ in range(self.wait):
+                await self.edge(0)
+            assert self.bus.chip() is None, "the controller has let go of the line"
+            for bit in reply:
+                self.bus.drive(bit)
+                await self.edge(0)
+            self.bus.drive(None)
+
+
+@cocotb.test()
+async def sd_card_in_its_own_mode(dut):
+    p = await start(dut, uio=1)
+    bus = Bus(dut)
+    card = SDCard(dut, bus)
+    await load(p, "sd_native_init")
+
+    async def command(index, arg=0, kind=1):
+        for word in (kind << 8 | index, arg >> 16, arg & 0xFFFF):
+            await p.push(word)
+        out = []
+        while kind and (not out or out[-1][0] == DATA):
+            token = await p.pop()
+            out += [token] if token else []
+            await Timer(1, unit="us")
+        words = [word for tag, word in out if tag == DATA]
+        if kind == 2 and words:
+            return out[-1], sum(word << 16 * (8 - i) for i, word in enumerate(words))
+        return out[-1:], sum(word << 32 - 16 * i for i, word in enumerate(words))
+
+    good, field = [(EVENT, 0)], lambda value: value >> 8 & 0xFFFFFFFF
+    await command(0, kind=0)
+    status, value = await command(8, 0x1AA)
+    assert status == good and field(value) == 0x1AA and value >> 40 == 8
+    for turn in range(3):
+        card.wait = (2, 33, 64)[turn]
+        status, value = await command(55)
+        assert status == good and field(value) == 0x120
+        status, value = await command(41, 0x40FF8000, kind=5)
+        assert status == good and field(value) == 0x40FF8000 | (turn == 2) << 31
+    card.wait = 5
+    status, value = await command(2, kind=2)
+    assert status == (EVENT, 0) and value >> 8 & (1 << 120) - 1 == card.CID
+    status, value = await command(3)
+    assert status == good and field(value) >> 16 == card.RCA
+    status, value = await command(9, card.RCA << 16, kind=2)
+    assert status == (EVENT, 0) and value >> 8 & (1 << 120) - 1 == card.CSD
+    status, value = await command(7, card.RCA << 16)
+    assert status == good and field(value) == 0x900
+    seen = [c[:2] for c in card.commands]
+    ready = [(55, 0), (41, 0x40FF8000)] * 3
+    assert seen == [(0, 0), (8, 0x1AA), *ready, (2, 0), (3, 0), (9, card.RCA << 16), (7, card.RCA << 16)]
+    assert card.commands[0][2] >= 74 + 48, "clocks before the first command"
+    last = now_us()
+    for place in (3, 30, 44, 47):                                          # number, argument, CRC, end bit
+        card.spoil = place
+        assert (await command(13, card.RCA << 16))[0] == [(ERR, 2)], place
+    card.spoil = 100
+    assert (await command(2, kind=2))[0] == (ERR, 2)
+    card.spoil, card.present = None, False
+    assert (await command(13, card.RCA << 16))[0] == [(ERR, 1)]
+    card.present = True
+    assert (await command(13, card.RCA << 16))[0] == good
+    periods = [b - a for a, b in zip(card.rises, card.rises[1:])]
+    assert min(periods) > 2.499 and min(card.setup) > 1, "at most 400 kHz, and CMD is steady around the rising edge"
+    assert not bus.fights
+    shown = [x for x in card.log if x[0] <= last]
+    decoded = sigrok(save("sdcard", shown, last, {"CLK": 0, "CMD": 1}, 100), "sdcard_sd:cmd=CMD:clk=CLK")
+    if decoded is not None:
+        sent, latest = [], {}
+        for name, value in re.findall(r"-1: (Argument: 0x|CRC: 0x|A?CMD)(\w+)", decoded):
+            latest[name] = value
+            if name.endswith("CMD"):
+                sent.append((int(value), int(latest["Argument: 0x"], 16), int(latest["CRC: 0x"], 16)))
+        assert [command[:2] for command in sent] == seen
+        assert [crc for *_, crc in sent[:2]] == [0x4A, 0x43], "the CRCs of CMD0 and CMD8 that every host uses"
+        assert len(re.findall(r"Reply: R", decoded)) >= 8
+
+
+# ---------------------------------------------------------------- iso7816 (second pool)
+
+class SmartCard:
+    """The card side of ISO 7816-3 with T=0, from public descriptions. It measures time in periods of its CLK, 372 a bit,
+    and knows only what its three contacts show. `atr` is what the reader must get, in either coding."""
+    BIT = 372
+
+    def __init__(self, dut, bus, atr, inverse=False, spoil=(), refuse=()):
+        self.dut, self.bus, self.inverse, self.spoil, self.refuse = dut, bus, inverse, list(spoil), list(refuse)
+        self.atr, self.received, self.errors, self.sent_at, self.got_at = atr, [], [], [], []
+        self.period = None
+        cocotb.start_soon(self._run())
+
+    def pins(self):
+        return int(self.dut.uo_out.value)
+
+    async def clocks(self, count):
+        await Timer(round(count * self.period), unit="ns")
+
+    def bits(self, byte):
+        if self.inverse:
+            levels = [1 - (byte >> 7 - i & 1) for i in range(8)]
+            return levels + [(sum(levels) + 1) % 2]
+        levels = [byte >> i & 1 for i in range(8)]
+        return levels + [sum(levels) % 2]
+
+    async def send(self, byte):
+        """One character, again and again until the reader does not signal an error"""
+        while True:
+            bits = self.bits(byte)
+            if self.spoil and self.spoil[0] == len(self.sent_at):
+                self.spoil.pop(0)
+                bits[4] ^= 1
+            self.sent_at.append(now_us())
+            for bit in (0, *bits):
+                self.bus.drive(None if bit else 0)
+                await self.clocks(self.BIT)
+            self.bus.drive(None)
+            await self.clocks(self.BIT)                                     # 11 bit times after the start
+            if self.bus.level:
+                await self.clocks(self.BIT)
+                return
+            low = now_us()
+            while not self.bus.level:
+                await self.clocks(4)
+            start = self.sent_at[-1]
+            begin = next(t / 1000 for t, level in reversed(self.bus.log[:-1]) if level == 0)
+            self.errors.append(((begin - start) / self.bit_us, (self.bus.log[-1][0] / 1000 - begin) / self.bit_us))
+            assert low > begin
+            await self.clocks(2 * self.BIT)
+
+    async def receive(self):
+        while self.bus.level:
+            await self.clocks(4)
+        start = now_us()
+        levels = []
+        await self.clocks(self.BIT / 2)
+        for _ in range(10):
+            levels.append(self.bus.level)
+            await self.clocks(self.BIT)
+        assert levels[0] == 0 and self.bus.level == 1                       # now 10.5 bit times
+        data = levels[1:9]
+        byte = sum((1 - b) << 7 - i for i, b in enumerate(data)) if self.inverse else sum(b << i for i, b in enumerate(data))
+        assert levels[1:] == self.bits(byte), "parity"
+        self.got_at.append(start)
+        if self.refuse and self.refuse[0] == len(self.got_at) - 1:
+            self.refuse.pop(0)
+            self.bus.drive(0)
+            await self.clocks(1.5 * self.BIT)
+            self.bus.drive(None)
+            return await self.receive()
+        self.received.append(byte)
+        return byte
+
+    async def _run(self):
+        while not self.pins() & 1:
+            await ValueChange(self.dut.uo_out)
+        first = now_us()
+        edges = 1
+        while not self.pins() & 2:
+            before = self.pins() & 1
+            await ValueChange(self.dut.uo_out)
+            edges += self.pins() & 1 and not before
+        self.before_reset = edges
+        self.period = (now_us() - first) * 1000 / (edges - 0.5)
+        self.bit_us = self.BIT * self.period / 1000
+        await self.clocks(5000)                                              # 400 to 40,000 are allowed
+        for byte in self.atr:
+            await self.send(byte)
+        header = [await self.receive() for _ in range(5)]
+        await self.clocks(16 * self.BIT)
+        if header[1] == 0xA4:                                                # SELECT: ask for the two bytes, then 90 00
+            await self.send(0xA4)
+            self.name = [await self.receive(), await self.receive()]
+            await self.clocks(16 * self.BIT)
+            await self.send(0x90)
+            await self.send(0x00)
+
+
+DIRECT = [0x3B, 0x65, 0x00, 0x00, 0x9C, 0x02, 0x02, 0x01, 0x02]
+INVERSE = [0x3F, 0x65, 0x25, 0x08, 0x36, 0x04, 0x6C, 0x90, 0x00]
+
+
+@cocotb.test()
+@cocotb.parametrize(kind=["direct", "inverse", "errors", "inverse_errors", "refused"])
+async def smart_card(dut, kind):
+    p = await start(dut, uio=1)
+    bus = Bus(dut)
+    inverse = "inverse" in kind
+    atr = INVERSE if inverse else DIRECT
+    spoil, refuse = ((1, 4, 5), (0, 2, 3)) if "errors" in kind else ((), (1, 2, 3, 4) if kind == "refused" else ())
+    card = SmartCard(dut, bus, atr, inverse, spoil, refuse)
+    await load(p, "iso7816_reader")
+    await p.push(0, EVENT)
+
+    async def take(count):
+        out = []
+        while len(out) < count:
+            token = await p.pop()
+            out += [token] if token else []
+            await Timer(20, unit="us")
+        return out
+
+    assert await take(len(atr)) == [(DATA, byte) for byte in atr]
+    assert card.before_reset >= 400 and abs(1000 / card.period - 50 / 14) < 0.01
+    results = []
+    for byte in (0xA0, 0xA4, 0x00, 0x00, 0x02):
+        await p.push(byte)
+        results += await take(1)
+        if results[-1][0] == ERR:
+            break
+    if kind == "refused":
+        assert results == [(EVENT, 0), (ERR, 1)] and card.received == [0xA0] and len(card.got_at) == 5
+    else:
+        assert results == [(EVENT, 0)] * 5
+        assert await take(1) == [(DATA, 0xA4)]
+        for byte in (0x3F, 0x00):
+            await p.push(byte)
+            assert await take(1) == [(EVENT, 0)]
+        assert await take(2) == [(DATA, 0x90), (DATA, 0x00)]
+        assert card.received == [0xA0, 0xA4, 0x00, 0x00, 0x02, 0x3F, 0x00]
+        assert len(card.errors) == len(spoil) and len(card.got_at) == 7 + len(refuse)
+        assert len(card.sent_at) == len(atr) + 3 + len(spoil)
+    for begins, lasts in card.errors:
+        assert 10.3 <= begins <= 10.7 and 1 <= lasts <= 2, (begins, lasts)
+    gaps = [(b - a) / card.bit_us for a, b in zip(card.got_at, card.got_at[1:])]
+    assert min(gaps) >= 12 and (card.got_at[0] - card.sent_at[len(atr) + len(spoil) - 1 if kind != "refused" else -1]) / card.bit_us >= 16
+
+
+# ---------------------------------------------------------------- rmii (second pool)
+
+@cocotb.test()
+async def rmii_frames_at_100_mbit(dut):
+    """The PHY takes TXD0, TXD1 and TX_EN at every rising edge of the 50 MHz clock that the chip runs on."""
+    p = await start(dut)
+    await load(p, "rmii_tx")
+    frames, bits, gaps, idle = [], [], [], 0
+
+    async def phy():
+        nonlocal bits, idle
+        while True:
+            await RisingEdge(dut.clk)
+            pins = int(dut.uo_out.value)                                     # what was there before the edge
+            if pins & 4:
+                if not bits:
+                    gaps.append(idle)
+                bits += [pins & 1, pins >> 1 & 1]
+                idle = 0
+            else:
+                assert pins & 3 == 0, "data without TX_EN"
+                idle += 1
+                if bits:
+                    frames.append(bits)
+                    bits = []
+
+    cocotb.start_soon(phy())
+
+    async def send(body):
+        for byte in body:
+            await p.push(byte)
+        await p.push(0, EVENT)
+        while (token := await p.pop()) is None:
+            await Timer(5, unit="us")
+        await Timer(10, unit="us")
+        return token
+
+    rng = random.Random(100)
+    address = bytes.fromhex("ffffffffffff 020000000001 88b5")
+    bodies = [address + bytes(rng.randrange(256) for _ in range(46)), address + b"100 Mbit/s", bytes(60), b"\xff" * 60,
+              address + bytes(rng.randrange(256) for _ in range(45))]
+    for body in bodies:
+        assert await send(body) == (DATA, 64)
+    assert await send(address + bytes(47)) == (ERR, 1) and await send(address + bytes(300)) == (ERR, 1)
+    assert await send(bodies[0]) == (DATA, 64)
+    assert len(frames) == 6, "nothing goes out for a frame that is too long"
+    for got, body in zip(frames, [*bodies, bodies[0]]):
+        assert len(got) == 72 * 8, "one frame is 288 clocks"
+        data = bytes(sum(bit << i for i, bit in enumerate(got[at:at + 8])) for at in range(0, len(got), 8))
+        body = body.ljust(60, b"\0")
+        assert data == b"\x55" * 7 + b"\xd5" + body + zlib.crc32(body).to_bytes(4, "little")
+    assert min(gaps[1:]) >= 48, "96 bit times between frames"

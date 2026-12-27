@@ -1,0 +1,138 @@
+# EM4100 card reader, 125 kHz, Manchester at 64 field clocks per bit.
+# uo0 drives the 125 kHz coil driver. ui0 is the demodulated signal, high in the second half of a 1.
+# HOST_OUT gives for each good card DATA version (8 bits), DATA id 31:16, DATA id 15:0, again and again while
+# the card stays. ERR 1 means a frame with wrong parity.
+# A frame is nine 1s, ten rows of 4 bits with even parity, 4 bits of column parity and a 0.
+program em4100_reader
+param FIELD = 400                       # clocks for one period of the field: 125 kHz
+const BIT = 64 * FIELD // 256            # one bit in units of 256 clocks
+const SPLIT = BIT * 3 // 4               # longer: a whole bit between two edges
+const GAP = BIT * 5 // 4                 # longer: the signal was lost
+const LAST = 0                          # time of the last edge
+const ROW = 1                           # 0: waiting for the header. 1 to 11: this row
+const ONES = 2                          # 1s in a row
+const BITS = 3                          # the bits of this row, with a 1 in front
+const COLUMN = 4
+const WORD = 5
+const ID = 6
+
+pin U0: pin_a=uo0 txmode=level idle=0 carrier=FIELD
+pin U1: pin_a=ui0 presc=256 idle=0 ev_edge=both
+own uo0 U0
+connect U0.tx <- L0.O0
+connect L0.I0 <- U1.rx
+connect HOST_OUT <- L0.O1
+
+table VARS:
+    0, 0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    K0 = 0x1800                         # LEVEL 1: the field is on
+    states START EDGE KEEP
+    slot: when START do MOVB O0 <- zero, K0, tag CTRL then EDGE
+    slot: when EDGE, rb == 0, I0 is EVENT do MOV r2 <- I0, deq then KEEP
+    slot: when KEEP do CALL edge then EDGE
+
+routine edge:                           # r2 = new level << 15 | time. f1: the last edge was in the middle of a bit
+    load16 r3, VARS
+    ld r1, r3, LAST
+    st r2, r3, LAST
+    sub r1, r2, r1
+    shl r1, r1, 1
+    shr r1, r1, 1
+    load16 r0, GAP
+    ltu r0, r0, r1
+    br lost if rz
+    load16 r0, SPLIT
+    ltu r1, r1, r0
+    br middle if nrz
+    tstf 1
+    br middle if nrz
+    clrf 1                              # the edge between two equal bits
+    ret
+  lost:
+    ldi r0, 0
+    st r0, r3, ROW
+    st r0, r3, ONES
+    shr r0, r2, 15                      # a frame starts with a 1, so its first rise is in the middle of a bit
+    br middle if nrz
+    clrf 1
+    ret
+  middle:
+    setf 1
+    shr r2, r2, 15                      # the bit
+    ld r1, r3, ROW
+    add r1, r1, 0
+    br in_frame if nrz
+    ld r1, r3, ONES
+    add r1, r1, 1
+    add r2, r2, 0
+    br one if nrz
+    ldi r1, 0
+  one:
+    st r1, r3, ONES
+    xor r1, r1, 9
+    br done if nrz
+    st r1, r3, ONES                     # r1 = 0
+    st r1, r3, COLUMN
+    st r1, r3, WORD
+    ldi r1, 1
+    st r1, r3, BITS
+    st r1, r3, ROW
+  done:
+    ret
+  in_frame:                             # r1 = row
+    ld r0, r3, BITS
+    shl r0, r0, 1
+    or r0, r0, r2
+    st r0, r3, BITS
+    shr r2, r0, 5
+    br stored if rz
+    st r2, r3, BITS                     # r2 = 1
+    ldi r2, 31
+    and r0, r0, r2                      # r0 = the five bits
+    ld r2, r3, COLUMN
+    xor r2, r2, r0
+    st r2, r3, COLUMN
+    xor r1, r1, 11
+    br last_row if rz
+    par r0, r0, 0
+    br bad if rz
+    ld r2, r3, WORD
+    shl r2, r2, 4
+    shr r0, r0, 1
+    or r2, r2, r0
+    st r2, r3, WORD
+    ld r1, r3, ROW
+    and r0, r1, 3
+    xor r0, r0, 2
+    br next if nrz                      # after rows 2, 6 and 10 a word is complete
+    shr r0, r1, 2
+    add r0, r0, r3
+    st r2, r0, ID
+  next:
+    add r1, r1, 1
+    st r1, r3, ROW
+  stored:
+    ret
+  last_row:
+    st r1, r3, ROW                      # r1 = 0
+    and r0, r0, 1
+    br bad if nrz                       # the frame ends with a 0
+    and r2, r2, 30
+    br bad if nrz
+    ld r0, r3, ID
+    out O1, r0, DATA
+    add r3, r3, 1
+    ld r0, r3, ID
+    out O1, r0, DATA
+    add r3, r3, 1
+    ld r0, r3, ID
+    out O1, r0, DATA
+    ret
+  bad:
+    ldi r1, 0
+    st r1, r3, ROW
+    ldi r0, 1
+    out O1, r0, ERR
+    ret

@@ -250,6 +250,8 @@ class PinUnit:
             tag, data = port.head()
             clk_more = (self.clk is not None and tag == isa.TAG_CTRL and data >> 12 == CMD_CLK
                         and self.clk["n"] + (data & 0xFF) <= 511)       # §14 P34: 9-bit count
+            if self.clk is not None and not clk_more:
+                self._clk_last(now, a)
             if (self._tx_ready(now) and not shifting and self._cursor_fits(now, tag, data)) or clk_more:
                 port.take()
                 self.stats["tx_tokens"] += 1
@@ -305,6 +307,22 @@ class PinUnit:
                 self._clk_next(k["t9"])
         elif k["phase"] == "release" and a == c.idle:
             self._clk_next(now << 9)              # STRETCH: another device held the line
+
+    def _clk_last(self, now, a):
+        """§14 P3: another token is taken once the last release of the burst falls on an edge up to now + 1."""
+        k, p = self.clk, self.cfg.period_q8
+        if self.cfg.stretch:
+            if k["phase"] == "release" and k["n"] == 0 and a == self.cfg.idle:
+                self._clk_next(now << 9)
+            return
+        starts = k["phase"] == "idle" and (k["t9"] >> 9) <= now     # the last ACTIVE half starts in this clock
+        release = k["t9"] + p if starts else k["t9"]
+        if k["n"] == 1 and (starts or k["phase"] == "active") and (release >> 9) <= now + 1:
+            if starts:
+                self._schedule(now, "level", 1 - self.cfg.idle)
+            self._schedule(max(now, release >> 9), "level", self.cfg.idle)
+            k["n"] = 0
+            self._clk_next(release)
 
     def _clk_next(self, idle_from_q9):
         k = self.clk
@@ -440,8 +458,7 @@ class PinUnit:
         self._sel_next = sel
         if not sel:                                  # §14 P15: framing held in reset
             self._rx_bits, self._rx_phase, self._rx_taint = [], 0, False
-            if self._rx != "off":
-                self._rx = "wait_idle"                # and SHIFT_RX re-arms (BUGS #36)
+            self._rx = "wait_idle"                    # and SHIFT_RX re-arms, also when it had stopped (BUGS #36, #184)
         self._event(now, a, b, sel_pin)
         if a is not None and sel:
             if c.rxmode == "shift_rx":

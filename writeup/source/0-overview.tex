@@ -39,7 +39,7 @@ A rule does more than a line in the table of a state machine, which only says wh
 \item \textbf{One message, many readers.}\quad When a byte arrives, the host and both lanes can all receive it. No instruction is spent on copying.
 \end{overview}
 
-The shortest path from one pin through a rule to another pin takes 7 clocks (140 ns). This is proven for a rule that is loaded alone (\chap{5}). In simulation of the Verilog, an \emph{urgent} rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes.
+The shortest path from one pin through a rule to another pin takes 7 clocks (140 ns). This is proven for an \emph{urgent} rule at the top of its lane, whatever the other rules, the routines and the host do, as long as nothing else writes to its output (\chap{5}).
 
 \subsection*{What is hardware, and what is a program}
 
@@ -140,10 +140,11 @@ The layout has about 44,000 cells and one SRAM of 512 words. \chap{3} explains i
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}\toprule
 \textbf{Question} & \textbf{Result}\\ \midrule
 Can it be made? & Yes. It passes the full Tiny Tapeout flow and precheck\\
-Does the finished layout work? & 50 protocol cases pass on its netlist, besides Tiny Tapeout's own gate tests. These simulations have no delays. A separate tool calculates the timing, and 50 MHz is met for a slow, a normal and a fast chip\\
-Does the Verilog work? & 297 block and chip tests pass in each of two simulators, and 50 newer ones in one of them\\
-Does it match its model? & 560 random programs, 1.4 million clocks: no difference, after we corrected the model and told it about the known faults of the chip. So do 490 programs with the settings for CAN, HDLC, USB and Ethernet\\
-Would the tests notice a mistake? & We put in 112 mistakes by hand on version 1.0, in the lanes, channels and pin units. All were caught\\
+Does the finished layout work? & Its gates are proven to be the same design as the Verilog. All 146 recorded simulations pass on them without delays, and six short programs with the calculated delays. A separate tool calculates the timing, and 50 MHz is met for a slow, a normal and a fast chip\\
+Does the Verilog work? & 297 block and chip tests pass in each of two simulators, and 59 newer ones in one of them\\
+Does it match its model? & 1,930 random programs, 4.7 million clocks: no difference, after we corrected the model and told it about the known faults of the chip\\
+Does it follow its specification? & The lanes, the channels, the host link, the pin units and the wiring between them are proven to, for any input. The known faults are the exceptions\\
+Would the tests notice a mistake? & A computer planted 2,000 faults at random in the Verilog. Tests and proofs noticed all 1,823 that can have an effect\\
 Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 24,326 rounds of UART, SPI and I$^2$C went through without a failure\\ \bottomrule
 \end{tabular}
 \end{table}
@@ -154,10 +155,9 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
-\item It has talked to only two real devices: the audio chip on our FPGA board, over I$^2$C and I$^2$S, and a laptop, over I$^2$C. All other devices were built inside the same FPGA.
-\item We did not finish a simulation of the gates with their exact delays.
+\item It has worked with only three real devices: the audio chip on our FPGA board, over I$^2$C and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
 \item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
-\item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 13.
+\item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 20.
 \end{overview}
 
 \section{Try It}
@@ -179,7 +179,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 \href{3-microarchitecture.pdf}{3. Microarchitecture} & what the circuits do on each clock, the layout and the area\\
 \href{4-toolchain.pdf}{4. Toolchain} & how to write a program, and the tools that turn it into a running chip\\
 \href{5-verification.pdf}{5. Verification} & how we know that it works, what we do not know, and how we used AI\\
-\href{6-demos.pdf}{6. Demos} & how the chip plays music and pretends to be a monitor, on real hardware\\ \bottomrule
+\href{6-demos.pdf}{6. Demos} & how the chip plays music, controls a TV and pretends to be a monitor, on real hardware\\ \bottomrule
 \end{tabular}
 \end{table}
 

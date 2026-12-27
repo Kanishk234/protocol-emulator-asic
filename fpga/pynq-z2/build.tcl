@@ -3,6 +3,7 @@ set root [lindex $argv 0]
 cd [lindex $argv 1]
 create_project -force pynq project -part xc7z020clg400-1
 add_files -norecurse [lrange $argv 2 end]
+add_files -norecurse [file join $root fpga pynq-z2 text_font.mem]
 add_files -fileset constrs_1 -norecurse [file join $root fpga pynq-z2 tripwire_pynq_z2.xdc]
 set_property include_dirs [list [file join $root src]] [current_fileset]
 set_property verilog_define {TRW_SLOTS_FLOPS TRW_PIN_CFG_FLOPS} [current_fileset]

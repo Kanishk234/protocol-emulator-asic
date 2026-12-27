@@ -4,6 +4,7 @@
 \usepackage{qrcode}
 \newcommand{\video}{https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view}
 \newcommand{\hdmivideo}{https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view}
+\newcommand{\tvvideo}{https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view}
 \begin{document}
 \setcounter{chapter}{5}
 \chapter{Demos}
@@ -155,6 +156,115 @@ You need a PYNQ-Z2 board and wired headphones.
 \noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg}{Kennedy's speech} (John F.~Kennedy Presidential Library) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \clearpage
+\section{TRIPWIRE Controls a TV}\label{sec:tv}
+
+Click \textbf{Off} on a laptop, and the TV goes dark. Click \textbf{On}, and it wakes up. Type a message, and it fills the whole screen. The laptop is not connected to the TV. TRIPWIRE is, with a normal HDMI cable.
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{8.6cm}\href{\tvvideo}{\includegraphics[width=\linewidth]{tv-video.jpg}}\end{minipage}\hfill
+\begin{minipage}[c]{4.7cm}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\textbf{0:04} & The TV lists TRIPWIRE\\[2pt]
+\textbf{0:18} & No picture yet\\[2pt]
+\textbf{0:21} & ``Who made you?''\\[2pt]
+\textbf{0:26} & Off\\[2pt]
+\textbf{0:35} & On\\[2pt]
+\textbf{0:45} & TRIPWIRE on the screen\\[2pt]
+\textbf{0:55} & HELLO JUDGES\\[2pt]
+\textbf{0:59} & Off again
+\end{tabular}\\[7pt]
+\qrcode[nolink,height=2.1cm]{\tvvideo}\hspace{3mm}\href{\tvvideo}{\textbf{Watch the video}}
+\end{minipage}
+\caption[The TV demo on video]{The TV demo on video, 64 seconds in one take, without sound. We blurred the room and private details.}\label{fig:tvvideo}
+\end{figure}
+
+\subsection*{One wire for control}
+
+An HDMI cable has a wire that most people never hear about. It is called \emph{CEC}, and all the connected devices share it. Your TV remote can control a disc player because the TV passes the buttons on over this wire. Here TRIPWIRE uses it the other way around, to control the TV.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[dev,minimum width=2.1cm,minimum height=30mm] (pc) at (0.95,0) {\textbf{Laptop}\\\scriptsize shows a\\[-2pt]\scriptsize web page};
+\node[blk,minimum width=2.1cm,minimum height=30mm] (cpu) at (4.3,0) {\textbf{Processor}\\\scriptsize chooses the\\[-2pt]\scriptsize messages};
+\node[blk,line width=1.3pt,minimum width=2.7cm,minimum height=11mm] (tw) at (7.6,0.95) {\textbf{TRIPWIRE}};
+\node[blk,minimum width=2.7cm,minimum height=11mm] (scr) at (7.6,-0.95) {\textbf{Text circuit}\\\scriptsize draws the letters};
+\node[dev,minimum width=2.0cm,minimum height=30mm] (tv) at (12.6,0) {\textbf{TV}};
+\draw[bi] (pc) -- node[s,above=0.3mm,pos=0.41] {network\\cable} (cpu);
+\draw[bi] (cpu.east |- tw) -- (tw.west);
+\draw[bi] (tw.east) -- node[s,above=0.3mm,pos=0.54] {CEC: 1 wire\\on, off, questions} (tv.west |- tw);
+\draw[w] (tw) -- node[s,right=0.6mm] {UART: letters} (scr);
+\draw[hw] (scr.east) -- node[s,above=0.6mm] {picture} (tv.west |- scr);
+\draw[dashed] (3.0,-1.75) rectangle (9.2,1.75); \node[s,anchor=south west] at (3.0,1.78) {the board};
+\end{tikzpicture}
+\caption[Who does what in the TV demo]{Who does what. TRIPWIRE makes and checks every bit on the CEC wire, and it sends the letters. A separate circuit in the FPGA draws the picture, because an HDMI picture is far too fast for this chip}\label{fig:tvparts}
+\end{figure}
+
+CEC is slow and strict. A bit takes 2.4 ms, so ``off'' takes about 50 ms. Both sides can only pull the wire low, and the length of the pull says 0 or 1. After each byte the receiver confirms it with a pull of its own, in the middle of the sender's bit.
+
+\needroom{4.4cm}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.249cm,y=0.62cm]
+% start bit: low 3.7 ms of 4.5. A 0 is low for 1.5 ms of 2.4, a 1 for 0.6 ms
+\draw (-1.2,1) -- (0,1) -- (0,0) -- (3.7,0) -- (3.7,1) -- (4.5,1);
+\foreach \b [count=\i from 0] in {0,1,0,0,0,0,0,0,0,2,0,0,1,1,0,1,1,0,1,2} {
+  \pgfmathsetmacro\a{4.5+2.4*\i} \pgfmathsetmacro\l{\b==1 ? 0.6 : 1.5}
+  \draw (\a,1) -- (\a,0) -- ({\a+\l},0) -- ({\a+\l},1) -- ({\a+2.4},1);
+  \ifnum\b=2 \draw[line width=2pt] ({\a+0.3},0) -- ({\a+1.5},0); \node[s] at ({\a+1.0},-0.5) {ok};
+  \else \node[s] at ({\a+1.0},-0.5) {\b}; \fi }
+\draw (52.5,1) -- (53.7,1);
+\foreach \x in {4.5,14.1,23.7,28.5,47.7,52.5} \draw[dotted] (\x,-0.9) -- (\x,1.9);
+\node[s] at (2.2,1.55) {start}; \node[s] at (9.3,1.55) {from 4}; \node[s] at (18.9,1.55) {to 0};
+\node[s] at (38.1,1.55) {36 (hexadecimal): go to standby};
+\end{tikzpicture}
+\caption[The message that turns the TV off]{The message that turns the TV off, drawn from the timing in the standard. TRIPWIRE is number 4 and the TV is number 0. The bit before each ``ok'' says whether this was the last byte. The thick lines are the TV pulling the wire low}\label{fig:cec}
+\end{figure}
+
+One lane sends and the other listens, also to what TRIPWIRE sends itself. If another device starts at the same time, TRIPWIRE notices and lets it go first. The program is \repo{programs/hdmi_cec.trw}. It has 20 rules.
+
+\subsection*{Words on the screen}
+
+For the words, the processor loads another program into TRIPWIRE, the UART of \chap{0}. It sends the letters to the text circuit, and the circuit sends each one back, so we know that it arrived. Then the CEC program goes back in, and the words stay on the screen.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{tv-setup.jpg}
+\caption[The setup of the TV demo]{The setup. The black cable at the top of the board goes to the TV. The page shows what was said: we speak on the right, and the TV answers on the left}\label{fig:tvsetup}
+\end{figure}
+
+\subsection*{What happened}
+
+\begin{table}[H]\centering
+\caption{TRIPWIRE and an LG TV, 26 December 2026}\label{tab:tv}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.7cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+Nothing plugged in: 20 messages of 10 bytes & TRIPWIRE read all 20 back right\\
+``Who made you?'' and ``Are you on?'' & The TV answered ``LG'' and ``on''\\
+Off and On & The TV went to standby and woke up, and said so each time\\
+Two texts for the screen & Every letter came back right, and the TV showed both\\
+Volume and mute & The TV confirmed the messages, but nothing happened\\ \bottomrule
+\end{tabular}
+\end{table}
+
+All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\subsection*{What this does not show}
+
+\begin{overview}
+\item TRIPWIRE does not make the picture. It sends the words, and the text circuit in the FPGA draws them.
+\item We tried one TV. Others may behave differently, and we do not know why this one ignores the volume.
+\item It ran on an FPGA, not on a manufactured TRIPWIRE chip.
+\end{overview}
+
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board, an HDMI cable, a TV and a computer.
+
+\begin{enumerate}[itemsep=1pt]
+\item Turn on HDMI-CEC in the settings of the TV. LG calls it SIMPLINK, and other makers have their own names.
+\item Plug the cable into the port marked \textbf{HDMI OUT}, and then into the TV. Never connect this port to a computer.
+\item Start the page as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#plugs-on-the-board}{guide} describes, and open it on the computer.
+\end{enumerate}
+
+\newpage
 \section{TRIPWIRE Pretends to Be a Monitor}\label{sec:monitor}
 
 Plug an HDMI cable from a laptop into the board, and Windows finds a monitor called \textbf{TRIPWIRE}. There is no screen. Load the program with another name, and Windows finds a different monitor.

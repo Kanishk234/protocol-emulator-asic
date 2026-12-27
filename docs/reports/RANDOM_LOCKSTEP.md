@@ -1,6 +1,7 @@
 # Random programs: chip against model
 
-On December 24 we compared the v1.1.0 RTL with the model on random programs, after every clock.
+On December 24 we compared the v1.1.0 RTL with the model on random programs, after every clock. On December 26 we did
+it again with new seeds, and compared the words that the host reads as well.
 The RTL was not changed. The test is `test_internal/l2/test_random_programs.py`.
 
 ## What runs
@@ -16,9 +17,15 @@ output registers, every channel, the unit flags and the pads.
 |---|---|---|---|---|
 | All programs, seeds 6001-6014 | 560 | 560 | 1,400,031 | 1,761,632 |
 | CAN, HDLC, USB and Ethernet only, seeds 8001 and 9001-9013 | 490 | 490 | 1,156,486 | 1,383,652 |
+| December 26: all programs, seeds 7001-7014 | 560 | 560 | 1,399,340 | 1,677,914 |
+| December 26: CAN, HDLC, USB and Ethernet only, seeds 9101-9108 | 320 | 320 | 742,014 | 913,506 |
 
 Three small model fixes came after the first row. We ran seeds 6001-6008 again with them, and all 320
 programs agreed.
+
+In the last two rows the host read 4,782 words. Two programs, in seeds 9104 and 9108, first differed: they sent a CRC before
+any `SYNC` or `LINE` [6], and the specification does not say what the CRC register holds then. The test now takes this start
+value from the chip. We ran both seeds again in full.
 
 ## What it found
 
@@ -34,9 +41,9 @@ The first runs did not agree. We traced each difference to a cause:
 
 - The test tells the model about the known chip bugs (`apply_known_differences`), so that they do not hide
   new ones. It ends a program early in the cases that `watch_for_the_end` lists. That happened in 3 of the
-  560 programs and 41 of the 490.
+  560 programs and 41 of the 490, and in 4 of the 560 and 31 of the 320 of December 26.
 - Random programs rarely do useful protocol work. The protocol tests cover that.
-- The words that the host reads back are not compared.
+- In the first two rows, the words that the host reads back were not compared.
 - This is a simulation of the RTL, not of the netlist, and not a proof.
 
 ## Run it
@@ -50,4 +57,4 @@ Set `RANDOM_PINS="can can_passive_rx hdlc usb_ls eth10_rx"` for the second row. 
 on every push, with this fixed seed.
 
 The pin settings are drawn from all files in `programs/`. Each new program therefore changes what a seed gives. The
-runs in the table were made when there were 110, as in commit `78a3566e`.
+first two rows were made when there were 110, as in commit `78a3566e`, and the last two with 133.

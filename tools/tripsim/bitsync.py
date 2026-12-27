@@ -132,6 +132,9 @@ class BitSync:
         self.sense_b = b
         self.queued = self._sending()
         now_q8 = now << 8
+        if self.bus_idle and not self.in_frame and self.q and self.q[0][0] == "sync":
+            self.q.popleft()                    # at bus idle a SYNC does not wait for a boundary (§14 P21)
+            self.newframe, self.tcrc = True, c.crc_init
         if (self.newframe and not self.in_frame and self.bus_idle
                 and self.sampled and any(k[0] == "b" for k in self.q)):
             # our frame starts at the next bit boundary after bus idle (§14 P21)

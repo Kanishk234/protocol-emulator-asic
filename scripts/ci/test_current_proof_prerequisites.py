@@ -15,12 +15,12 @@ def write(path, data):
     return h.digest(path)
 
 
-def rec(base, status, engine, counts=None, mode=None):
+def rec(base, status, engine, counts=None, mode=None, setting=None):
     mode=mode or ("cover" if "reachable" in base.name or base.name in ("read","write","nack","read_cover_observed") else "bmc" if status=="FAIL" else "prove")
     rc=0 if status=="PASS" else 2
     log=(f"Property proved. successful proof by k-induction. failed assertion\nDONE ({status}, rc={rc})\n").encode()
     log_hash=write(base.with_suffix(".log"),log)
-    cfg=write(base/"config.sby",f"[options]\nmode {mode}\n[engines]\n{engine}\n[script]\n".encode())
+    cfg=write(base/"config.sby",f"[options]\nmode {mode}\n[engines]\n{setting or engine}\n[script]\n".encode())
     stat=write(base/"status",f"{status} {rc} 0".encode())
     snapshot=write(base/"src/fixture.v",b"synthetic rtl")
     trace_count=counts[1] if counts else 1 if status=="FAIL" or mode=="cover" else 0
@@ -62,7 +62,7 @@ def make(root, name):
         row["results"] = {}
         for case in ("memory", "guard"):
             row["results"][case] = {
-                "safety": rec(out / (case+"-safety"), "PASS", "abc pdr"),
+                "safety": rec(out / (case+"-safety"), "PASS", "abc pdr", setting=h.GUARD_SETTING if case=="guard" else None),
                 "reachable": rec(out / (case+"-reachable"), "PASS", "smtbmc z3",(2,2) if case=="memory" else (3,3))}
         for case in ("no_dequeue", "memory_emits", "missing_guard"):
             row["results"][case] = rec(out / case.replace("_","-"), "FAIL", "smtbmc z3")
@@ -160,6 +160,32 @@ def test_cold_stages_and_faults(tmp_path,name):
     write(h.folder(tmp_path,name)/"result.json",row)
     with pytest.raises(ValueError,match="Incomplete proof"):
         h.stage(tmp_path,name)
+
+
+@pytest.mark.parametrize("case,setting", [("guard", None), ("guard", "abc dc2; pdr"), ("guard", "abc bmc3"),
+                                          ("memory", h.GUARD_SETTING)])
+def test_only_the_guard_proof_has_its_own_setting(tmp_path, case, setting):
+    row = make(tmp_path, "prefix_composition")
+    h.validate(tmp_path, "prefix_composition")
+    out = h.folder(tmp_path, "prefix_composition")
+    row["results"][case]["safety"] = rec(out / (case + "-safety"), "PASS", "abc pdr", setting=setting)
+    write(out / "result.json", row)
+    with pytest.raises(ValueError, match="Wrong solver engine/mode"):
+        h.validate(tmp_path, "prefix_composition")
+
+
+def test_the_guard_proof_must_be_complete(tmp_path):
+    row = make(tmp_path, "prefix_composition")
+    out = h.folder(tmp_path, "prefix_composition")
+    log = out / "guard-safety.log"
+    row["results"]["guard"]["safety"]["log_sha256"] = write(log, log.read_bytes().replace(b"Property proved.", b""))
+    write(out / "result.json", row)
+    with pytest.raises(ValueError, match="Missing PDR proof completion"):
+        h.validate(tmp_path, "prefix_composition")
+
+
+def test_script_and_checker_agree_on_the_setting():
+    assert f"STEADY = 'proof: {h.GUARD_SETTING}\\n'" in (h.ROOT / "scripts/formal_i2c_prefix_composition.py").read_text()
 
 
 def test_workflow_loads_and_preserves_proofs():

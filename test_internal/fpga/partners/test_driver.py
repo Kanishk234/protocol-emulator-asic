@@ -14,7 +14,10 @@ from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
 from host import audio_codec, audio_sound, partners, pynq_z2, selftest
 from host.audio_codec import ADDRESS
-from test_partners import Bench
+from host.cec import quiet
+from test_partners import PROGRAMS, Bench
+from tripc import compile_file
+from tripwire_spec import TAGS
 
 
 class QuadSpiModel:
@@ -316,3 +319,22 @@ async def driver_selftest(dut):
         return [selftest.uart(board, b"\x00\x55\xaa\xff"), selftest.spi(board, b"\x01\x80\x3c"),
                 selftest.i2c(board, period=500)]
     await drive(dut, tests)
+
+
+@cocotb.test()
+async def driver_tv_screen(dut):
+    """TRIPWIRE writes on the TV screen with the UART firmware, then the CEC firmware keeps the text there."""
+    def body(board):
+        uart, cec = (compile_file(PROGRAMS / f"{name}.trw", {})[0] for name in ("uart", "hdmi_cec"))
+        board.connect("tv")
+        assert dut.screen_on.value == 0
+        assert board.write_screen("Hi you", uart)
+        board.load(cec)
+        board.push(quiet(1), TAGS["CTRL"])                  # and the chip still talks on the TV's wire
+        return "ok"
+
+    await drive(dut, body)
+    text = dut.screen.text
+    row = "".join(chr(32 + int(text[2 * 32 + column].value)) for column in range(20))
+    assert row == "       HI YOU       " and dut.screen_on.value == 1, row
+    assert not any(int(text[i].value) for i in range(256) if not 64 <= i < 84)

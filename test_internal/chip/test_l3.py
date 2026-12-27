@@ -805,8 +805,7 @@ async def test_l3_swd_dpidr_read_with_wait_retry(dut):
 
         async def bus_task():
             while True:
-                await RisingEdge(dut.clk)
-                await ReadOnly()
+                await FallingEdge(dut.clk)          # not at the rising edge: real gates need some ns to change the pads
                 swclk = int(dut.uo_out.value) & 1
                 uio_out, uio_oe = int(dut.uio_out.value), int(dut.uio_oe.value)
                 host_oe = uio_oe & 1
@@ -816,7 +815,6 @@ async def test_l3_swd_dpidr_read_with_wait_retry(dut):
                 rec["swclk"].append(swclk)
                 rec["swdio"].append(dio)
                 target.step(swclk, dio)
-                await FallingEdge(dut.clk)
                 dut.uio_in.value = 0xFE | dio
 
         task = cocotb.start_soon(bus_task())

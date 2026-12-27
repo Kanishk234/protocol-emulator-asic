@@ -1,0 +1,227 @@
+# SD card in its own mode (not SPI): the command line, at 400 kHz. CLK = uo0, CMD = uio0 with a pull-up.
+# HOST_IN takes a command as three DATA words: kind << 8 | command number, argument 31:16, argument 15:0.
+#   kind 0: no answer. 1: 48 bits. 2: 136 bits (R2). 5: 48 bits without a CRC (R3).
+# The chip adds the CRC-7. HOST_OUT gives the answer: DATA words, 3 of 16 bits, or for R2 one of 8 bits and 8 of 16,
+# then EVENT 0, or ERR 2 if its CRC or end bit is wrong. ERR 1: no answer within 64 clocks. Kind 0 gives nothing.
+program sd_native_init
+param PERIOD = 125
+const CLK = 0x3000
+const SYNC = 0x5000
+const DRIVE = 0x2800
+const RELEASE = 0x2000
+const OVER = 0x8000                     # to lane 1: the time for an answer is over
+const POLY = 0x1200                     # x^7 + x^3 + 1, left-aligned
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0
+pin U1: pin_a=uio0 pin_b=uo0 txmode=shift tx_edge=fall tx_preload=true nbits=16 order=msb idle=1
+pin U2: pin_a=uio0 pin_b=uo0 rxmode=linked_rx rx_edge=rise rx_nbits=1 order=msb
+own uo0 U0
+own uio0 U1
+connect L0.I0 <- HOST_IN
+connect U0.tx <- L0.O0 accept=CTRL
+connect L1.I1 <- L0.O0 accept=EVENT
+connect U1.tx <- L0.O1
+connect L1.I0 <- U2.rx
+connect HOST_OUT <- L1.O0
+
+const KIND = 3                          # offsets in VARS. 0 to 2: the command, last word first
+const HIGH_HALF = 4
+const LOW_HALF = 5
+const FIRST = 6                         # the answer, up to 9 words
+const LAST = 15                         # address of its last word
+const EXPECT = 16                       # its kind
+
+table VARS:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    K0 = 0x3000 | 80                    # a card needs 74 clocks before the first command
+    states START NUMBER HIGH LOW SEND
+    slot: when START do MOVB O0 <- zero, K0, tag CTRL then NUMBER
+    slot: when NUMBER, rb == 0, I0 is DATA do MOV r0 <- I0, deq then HIGH
+    slot: when HIGH, I0 is DATA do MOV r1 <- I0, deq then LOW
+    slot: when LOW, I0 is DATA do MOV r2 <- I0, deq then SEND
+    slot: when SEND do CALL command then NUMBER
+
+# f1: an answer is expected. r0 = the bits so far, r1 = bits to come in this word, r2 = where the word goes
+lane L1:
+    K0 = 1
+    states DROP PREPARE HUNT BIT SHIFT COUNT TEST
+    slot: when DROP, I0 is DATA do MOV none <- I0, deq
+    slot: when DROP, rb == 0, I1 is EVENT, head15 == 0 do MOV r3 <- I1, deq then PREPARE
+    slot: when f1 == 0, I1 is EVENT, head15 == 1 do MOV none <- I1, deq
+    slot: when f1 == 1, rb == 0, I1 is EVENT, head15 == 1 do MOVB O0 <- I1, K0, tag ERR, deq then DROP
+    slot: when PREPARE do CALL prepare then HUNT
+    slot: when HUNT, rb == 0, I0 is DATA, head0 == 0 do MOV none <- I0, deq then BIT
+    slot: when HUNT, rb == 0, I0 is DATA, head0 == 1 do MOV none <- I0, deq
+    slot: when BIT, rb == 0, I0 is DATA do MOV r3 <- I0, deq then SHIFT
+    slot: when SHIFT do SHOR r0 <- r0, f=0x31 then COUNT
+    slot: when COUNT do SUB r1 <- r1, 1 -> f0 then TEST
+    slot: when TEST, f0 == 0 do MOV none <- zero then BIT
+    slot: when TEST, f0 == 1 do CALL word then BIT
+
+routine command:
+    ldi r3, VARS
+    st r0, r3, KIND
+    st r1, r3, HIGH_HALF
+    st r2, r3, LOW_HALF
+    load16 r2, SYNC                     # the second one waits until the clocks of the last command are over
+    out O0, r2, CTRL
+    out O0, r2, CTRL
+    and r0, r0, 63
+    ldi r2, 64
+    or r0, r0, r2
+    shl r0, r0, 8
+    shr r2, r1, 8
+    or r0, r0, r2
+    st r0, r3, 2
+    shl r0, r1, 8
+    ld r1, r3, LOW_HALF
+    shr r2, r1, 8
+    or r0, r0, r2
+    st r0, r3, 1
+    shl r1, r1, 8
+    st r1, r3, 0
+    ldi r2, 0                           # CRC-7 in bits 15 to 9
+    ldi r3, 40
+  bit:
+    and r0, r3, 15
+    xor r0, r0, 8
+    br same if nrz
+    shr r0, r3, 4
+    ldi r1, VARS
+    add r0, r0, r1
+    ld r1, r0, 0
+    xor r2, r2, r1
+  same:
+    shr r1, r2, 15
+    br zero if rz
+    shl r2, r2, 1
+    load16 r1, POLY
+    xor r2, r2, r1
+    br next
+  zero:
+    shl r2, r2, 1
+  next:
+    djnz r3, bit
+    shr r2, r2, 8
+    or r2, r2, 1                        # the end bit
+    ldi r3, VARS
+    ld r0, r3, 0
+    or r0, r0, r2
+    load16 r1, DRIVE
+    out O1, r1, CTRL
+    ld r1, r3, 2
+    out O1, r1, DATA
+    load16 r1, CLK | 48
+    out O0, r1, CTRL
+    ld r1, r3, 1
+    out O1, r1, DATA
+    out O1, r0, DATA
+    load16 r1, SYNC
+    out O0, r1, CTRL
+    load16 r2, RELEASE
+    ld r0, r3, KIND
+    shr r0, r0, 8
+    br none if rz
+    out O0, r0, EVENT                   # goes out when the 48 clocks are over
+    out O1, r2, CTRL
+    load16 r2, CLK | 120                # 64 clocks to wait, 48 for the answer, 8 to end
+    and r0, r0, 2
+    br short if rz
+    load16 r2, CLK | 208
+  short:
+    out O0, r2, CTRL
+    out O0, r1, CTRL
+    load16 r1, OVER
+    out O0, r1, EVENT
+    ret
+  none:
+    load16 r1, CLK | 8
+    out O0, r1, CTRL
+    out O1, r2, CTRL
+    ret
+
+routine prepare:                        # r3 = kind. It has 60 clocks, until the first clock for the answer rises
+    setf 1
+    ldi r2, VARS
+    st r3, r2, EXPECT
+    and r3, r3, 2
+    ldi r1, 15                          # the start bit is not counted
+    ldi r3, VARS + FIRST + 2
+    br set if rz
+    ldi r1, 7
+    ldi r3, VARS + FIRST + 8
+  set:
+    st r3, r2, LAST
+    ldi r2, VARS + FIRST
+    ldi r0, 0
+    ret
+
+routine word:
+    st r0, r2, 0
+    ldi r3, VARS
+    ld r3, r3, LAST
+    xor r3, r3, r2
+    br check if rz
+    add r2, r2, 1
+    ldi r1, 16
+    ldi r0, 0
+    ret
+  check:
+    setst DROP
+    clrf 1
+    ldi r3, VARS
+    ld r0, r3, EXPECT
+    ldi r2, 0
+    and r1, r0, 4
+    br show if nrz
+    ldi r3, 40
+    and r0, r0, 2
+    br check_bit if rz
+    ldi r3, 120                         # the CRC of R2 leaves out its first byte
+  check_bit:
+    and r0, r3, 15
+    xor r0, r0, 8
+    br check_same if nrz
+    ldi r1, VARS
+    ld r1, r1, LAST
+    shr r0, r3, 4
+    sub r1, r1, r0
+    ld r1, r1, 0
+    xor r2, r2, r1
+  check_same:
+    shr r1, r2, 15
+    br check_zero if rz
+    shl r2, r2, 1
+    load16 r1, POLY
+    xor r2, r2, r1
+    br check_next
+  check_zero:
+    shl r2, r2, 1
+  check_next:
+    djnz r3, check_bit
+    shr r2, r2, 8                       # the last byte of the answer has cancelled the CRC, the end bit is left
+    xor r2, r2, 1
+  show:
+    ldi r3, VARS
+    ld r3, r3, EXPECT
+    and r3, r3, 2
+    ldi r3, 3                           # words of the answer
+    br send if rz
+    ldi r3, 9
+  send:
+    ldi r0, VARS + FIRST
+  each:
+    ld r1, r0, 0
+    out O0, r1, DATA
+    add r0, r0, 1
+    djnz r3, each
+    add r2, r2, 0
+    br bad if nrz
+    out O0, r2, EVENT
+    ret
+  bad:
+    ldi r2, 2
+    out O0, r2, ERR
+    ret

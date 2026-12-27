@@ -1,5 +1,7 @@
 # Typical-corner SDF replay
 
+**Closed on December 26:** [GATE_DELAYS.md](GATE_DELAYS.md) has the run with all delays. The text below is the history.
+
 Official GDS run [50911089914](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/50911089914)
 published the typical 1.20 V, 25 °C SDF in the `GDS_logs` artifact for
 `ac0f660e0fec4c66fe477c66ecccaf2ac06ab5ba`. The paired netlist matches

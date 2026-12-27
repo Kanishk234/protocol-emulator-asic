@@ -3405,3 +3405,20 @@ No RTL, layout, encoding or official workflow changes.
   new one for this proof and nothing else.
 
 Next: the demos with real devices.
+
+## 2026-12-27: three more demos, one of them on the board
+
+No RTL, layout, encoding or official workflow changes. The terminal ran on the board. The other two ran only in simulation.
+
+- **Audio chip over SPI while music plays.** `spi_i2s.trw` and `tools/host/audio_spi.py`. The audio chip makes the sound clocks, so
+  one pin unit is enough for the sound and three are left for SPI. Simulation found gaps in the music (BUGS #194): the program now
+  holds 32 samples in the SRAM.
+- **Linux terminal over UART.** `tools/host/console.py` connects a real login to the partner UART. Every letter crosses TRIPWIRE. A
+  button sends 10,000 random bytes each way. On the board: 7 runs with 0 errors, a login, commands, and a reset that the login
+  survived. Filmed, and added to the write-up as section 6.4.
+- **Volume control with UART, I2C and SPI at once.** `volume_control.trw` and `tools/host/volume.py`. TRIPWIRE takes the key, writes
+  the volume, reads it back and hands it to the volume bar, without the host. About 0.5 ms for a key in simulation.
+- **FPGA adapter.** Two new ways to connect the audio chip, and `host_stream` tells how many tokens wait. One build serves all three
+  demos: 1.52 ns of setup slack, 23.89% of the LUTs.
+
+Next: run the other two on the board, listen, and film them.

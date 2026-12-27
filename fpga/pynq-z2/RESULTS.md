@@ -119,6 +119,24 @@ whole demo was filmed in one take: the TV answered our questions, went off and o
 simulation, all 921,600 pixels of one frame were right. SHA-256:
 `14d774046606b6ba90efd56585b547ca62f1dea56181decbe79bc709381747f5`. Timing is met with 1.050 ns setup and 0.027 ns hold slack.
 
+## A Linux terminal over UART
+
+On 2026-12-27 `uart` carried a login to the board's own Linux at 115200 baud. A page on a laptop took the keys. Each one went through
+TRIPWIRE to a separate Xilinx UART in the FPGA, and a script passed it on to the login. What Linux printed took the same way back.
+
+| Test | Result |
+| --- | --- |
+| 10,000 random bytes each way at once, 7 times | 0 errors, 1.44 to 1.50 s each. The wire alone needs 0.87 s |
+| Log in, `uname -a`, `ls` | Worked. One answer, timed from the laptop, was back in 0.06 s |
+| TRIPWIRE held in reset | A typed line did not arrive, and nothing was printed |
+| Started again | The same login went on |
+
+One of the seven runs is in a video, filmed in one take together with the login and the reset. The UART wires stay inside the FPGA.
+TRIPWIRE runs at 50 MHz and the other UART at 47.6 MHz, from the same source.
+
+SHA-256: `4899cb89ab0f0e701b78ebb5f51a22c3f71218b3d4d7cbfaae7a16a0366e07ad`. Timing is met with 1.521 ns setup and 0.038 ns hold
+slack.
+
 ## Three protocols at once
 
 On 2026-12-25 `uart_spi_i2c` ran a UART, an SPI target and an I²C target at the same time, against three separate partners

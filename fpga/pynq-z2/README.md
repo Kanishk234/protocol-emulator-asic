@@ -114,6 +114,56 @@ The last part of the notebook plays sound with the shipped `i2s` program, first 
 headphones in the HP+MIC jack.
 One person has listened to it so far. [What they heard](RESULTS.md#sound-in-headphones).
 
+**The same chip over SPI.** The audio chip also has an SPI port. This needs a build from December 27, 2026 or later. The first
+command writes and reads settings and random bytes, without sound. The second serves a page at `http://BOARD:8000` that plays a
+WAV file. Its buttons move the music between the ears and change the volume while it plays, and every setting is read back:
+
+```bash
+sudo -E python3 -m host.audio_spi ../tripwire_pynq_z2.bit --test
+sudo -E python3 -m host.audio_spi ../tripwire_pynq_z2.bit song.wav
+```
+
+SPI and I²S together would need six pin units, and TRIPWIRE has four. So the audio chip makes the sound clocks here, and
+[spi_i2s.trw](../../programs/spi_i2s.trw) follows them. **To use I²C again, switch the board off and on.** The audio chip stays
+with SPI until it loses power.
+
+## A Linux terminal through TRIPWIRE
+
+```bash
+sudo -E python3 -m host.console ../tripwire_pynq_z2.bit
+```
+
+The page at `http://BOARD:8000` is a terminal. You log in to the board's own Linux and type commands. Every letter crosses
+TRIPWIRE's UART (`uart.trw`, 115200 baud) on its way there, and so does every letter that comes back. Hold TRIPWIRE in reset
+with the button and the terminal stops. Another button sends 10,000 random bytes each way and compares them.
+
+The other end of the UART is a Xilinx block in the same FPGA, so the wire never leaves the board. A small script connects that
+block to the Linux login. It has [worked on the board](RESULTS.md#a-linux-terminal-over-uart). The page sends your password without encryption: use it only on a direct cable to the board.
+
+## A volume control: UART, I²C and SPI at once
+
+This needs a build from December 27, 2026 or later. Connect a phone or laptop to the LINE IN jack with a 3.5 mm cable, and headphones
+to HP+MIC. Start with a low volume on the phone.
+
+```bash
+sudo -E python3 -m host.volume ../tripwire_pynq_z2.bit --test      # 20,000 random keys, no music needed
+sudo -E python3 -m host.volume ../tripwire_pynq_z2.bit
+```
+
+Press + or − on the page at `http://BOARD:8000`. TRIPWIRE runs [volume_control.trw](../../programs/volume_control.trw) and does the
+rest without help from the processor:
+
+1. The key arrives over UART.
+2. TRIPWIRE works out the new volume and writes it to the audio chip over I²C.
+3. It reads the volume back. Only if that is right does it go on.
+4. It hands the value to the volume bar over SPI.
+
+In simulation a key takes about 0.5 ms to reach the bar. Keys that arrive meanwhile are not lost, so in a burst all three protocols
+are on their wires at the same time. Any other letter goes the same way but leaves the volume as it is.
+
+The music goes straight through the audio chip, not through TRIPWIRE. The audio chip is a real device from another company. The
+other ends of UART and SPI are Xilinx blocks in the same FPGA, and UART is used in one direction only.
+
 ## Partners through real pins
 
 Power the board off and wire one partner at a time. Both ends are on

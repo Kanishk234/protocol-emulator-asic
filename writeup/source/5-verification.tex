@@ -252,7 +252,7 @@ Total & 2,000\\ \bottomrule
 \end{tabular}
 \end{table}
 
-So every fault that can do anything was noticed. That was not so at first. A few slipped through in places where two proofs did not quite meet. For example, one half of the bit-sync mode tells the other which bits are stuff bits. The proof of the second half took that for granted, and the proof of the first did not check it. We closed these gaps, and the chip turned out to be right in all of them.
+So every fault that can do anything was noticed. That was not so at first. A few slipped through in places where two proofs did not quite meet. For example, one half of the bit-sync mode tells the other which bits are stuff bits. The proof of the second half took that for granted, and the proof of the first did not check it. We closed these gaps, and the chip turned out to be right in all of them. Then we drew 500 new faults and changed nothing in the tests and proofs. Of these, 450 can have an effect, and all 450 were noticed.
 
 We also went through the channels completely. There are 52 ways in which a receiver can hold up a sender. We removed each of them once, and the tests of the channels caught all 52. At first they had missed 6, so we added a test that tries every connection.
 

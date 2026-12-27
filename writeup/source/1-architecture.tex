@@ -135,7 +135,7 @@ Section 3.9 of \chap{3} shows all seven.
 \item \textbf{Natural.}\quad ``When a byte arrives and we are waiting for an address, compare it'' is how a protocol's own documents are written.
 \end{overview}
 
-The 7 clocks are certain only if three things hold. The rule is marked \emph{urgent}, so that it also goes ahead of routines (next section). No rule above it is ready in the same clock. And its output is free. We know this in two ways. A \emph{proof} covers any length of time, but only for a rule that is loaded alone, with the other 11 slots empty. A \emph{test} on the Verilog covers a busy lane: all 12 rules in use, another one ready on every clock, a routine running and the host sending bytes. The input changed 400 times at random moments, and the output followed after 7 clocks each time.
+The 7 clocks are certain only if three things hold. The rule is marked \emph{urgent}, so that it also goes ahead of routines (next section). No rule above it is ready in the same clock. And its output is free. We know this in two ways. A \emph{proof} covers any length of time and any other rules, routines and host traffic, as long as nothing else writes to that output. A \emph{test} on the Verilog ran such a busy lane. The input changed 400 times at random moments, and the output followed after 7 clocks each time.
 
 If one of the three is missing, the rule waits. Each ready rule above it takes one clock. If the rule is not urgent, a routine step may go first, which costs the top rule at most one clock. A full output holds it until the token is taken. So the reaction time of a real program depends on the order of its rules. The compiler's report lists which rules can come before each urgent one.
 
@@ -299,7 +299,9 @@ Does not fit, 2 & GPIB and the parallel camera bus\\ \bottomrule
 
 A pass means that one useful role works at a normal speed in simulation, not that the whole standard is covered. The two that do not fit and the parallel bus have the same problem: they need eight data lines at once, and the chip has four pin units with one data line each. After the draw we corrected two mistakes: the clock of the eSPI program, which now needs the chip at 40 MHz, and our test of I3C. The report says how. We made the second list ourselves and wrote the test partners too, so it is the weaker of the two. \repo{docs/reports/RANDOM_DRAW.md} has the lists, the rules and every result.
 
-The repository holds 129 programs altogether. \chap{5} says how far they were tested.
+Later we went on down both lists, without skipping any. EM4100 tags, the commands of an SD card, smart cards, and an Ethernet frame at 100 Mbit/s on the RMII pins of a PHY work too. LPC does not fit, because it needs six lines at once.
+
+The repository holds 133 programs altogether. \chap{5} says how far they were tested.
 
 \section{Choosing the Sizes}
 

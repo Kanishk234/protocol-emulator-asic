@@ -3369,4 +3369,7 @@ On the branch `verification-closeout`. No RTL, layout, encoding or official work
   a few slipped through where two proofs did not meet, and the proofs now cover those places. The chip was right in all of them.
   A second draw of 500, with no test or proof changed, gave 450 of 450. [Report](reports/PLANTED_FAULTS.md)
 
-Next: look at CI on the branch, then merge it. After that the demos with real devices.
+- **CI:** all nine workflows pass on `1f44493f`, among them `unit` (52034768886), `formal` (52034768870) and the new `whole-parts`
+  (52034768988). The hardening did not run, because no chip file changed.
+
+Next: merge the branch. After that the demos with real devices.

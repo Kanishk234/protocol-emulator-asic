@@ -138,7 +138,7 @@ simulated test itself was right, and it is not a test with a real device.
 
 ## Limits
 
-- Two real devices were tested: the audio chip on the same board, and a laptop on an HDMI cable. No boards were wired to the pins.
+- Three kinds of real device were tested: the audio chip on the same board, and two laptops and a TV on an HDMI cable. One laptop got no name. No boards were wired to the pins.
 - The FPGA uses block RAM and flip-flops in place of some chip memory. It says
   nothing about the chip's power, analog behavior, maximum clock or manufacturing.
 - UART with a separate partner was tested only at 115200 baud.

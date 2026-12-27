@@ -98,5 +98,5 @@ devices and an I²C controller that we did not write. The last part of the
 
 ## Open
 
-There is no silicon to measure yet. Two real devices were tried, both on the FPGA. The gates ran with
+There is no silicon to measure yet. Three kinds of real device were tried, all on the FPGA: an audio chip, two laptops and a TV. The gates ran with
 their real delays for [six short programs](reports/GATE_DELAYS.md) only.

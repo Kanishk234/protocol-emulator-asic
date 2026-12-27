@@ -46,7 +46,7 @@ Writing the pin unit proofs showed six more faults (#185 to #190). Each needs tw
 or a setting or connection at the edge of what is allowed, and no program of ours meets them.
 
 The proofs of the pin units ask three things of a program: PERIOD is at least one clock, two for clock bursts, and a bit in
-bit-sync mode is sampled at least one clock after it starts. All 133 programs keep to that, and none sends commands to a pin
+bit-sync mode is sampled at least one clock after it starts. All 134 programs keep to that, and none sends commands to a pin
 unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 
 ## Do model and chip agree?

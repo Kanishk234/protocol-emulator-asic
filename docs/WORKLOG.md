@@ -3390,3 +3390,16 @@ On the branch `verification-closeout`. No RTL, layout, encoding or official work
   (52034768988). The hardening did not run, because no chip file changed.
 
 Next: merge the branch. After that the demos with real devices.
+
+## 2026-12-27: verification merged
+
+No RTL, layout, encoding or official workflow changes.
+
+- **Merged.** `verification-closeout` is on `main` as `939d5e7f`, together with the TV demo. All its workflows had passed on
+  `61761aad`, among them `unit` (52060199289).
+- **README.** A table at the top says what works and how to check it. The TV is now listed as a real device everywhere.
+- **Two checks failed after the merge**, and neither found a fault of the chip or of a program. One proof in `repo-audit`
+  (52070634943) sometimes took more than ten minutes (BUGS #192). One TV test in `nightly` (52122935479) did not make the two
+  devices collide when the lanes run at half speed (BUGS #193). Both are fixed.
+
+Next: the demos with real devices.

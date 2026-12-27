@@ -20,6 +20,11 @@ from tripc.response import compiled_image_hash
 import tripwire_spec as S
 
 
+# ABC gives each statement a slice of real time (-l, which SBY sets), so one input can take 30 s or more than 600 s
+# (BUGS #192). For the guard, simplify the circuit first and switch the slices off with a second -l. Same statements.
+STEADY = 'proof: abc dc2; scorr; dc2; pdr -l\n'
+
+
 def replace_once(text, old, new):
     if text.count(old) != 1:
         raise ValueError('Changed proof boundary: ' + old)
@@ -56,8 +61,7 @@ setundef -anyseq
 
 
 def positive(folder, output, label):
-    # Only the unbounded guard proof needs extra wall-clock budget.
-    # Its exact SBY configuration, assertions and engine are unchanged.
+    # Only the unbounded guard proof gets a longer limit. It takes about 20 s with STEADY.
     if label == 'guard':
         from formal_task_runtime import run_task
         safety = run_task('proof.sby', folder, 'safety', output / 'guard-safety',
@@ -79,7 +83,8 @@ def control(folder, output, label, changed_file, changed_text, depth):
     (target / changed_file).write_text(changed_text)
     config = (target / 'proof.sby').read_text()
     config = config.replace('proof: mode prove', f'proof: mode bmc\nproof: depth {depth}')
-    config = config.replace('proof: abc pdr', 'proof: smtbmc z3')
+    config = config.replace(STEADY, 'proof: abc pdr\n')
+    config = replace_once(config, 'proof: abc pdr', 'proof: smtbmc z3')
     (target / 'proof.sby').write_text(config)
     return run('proof.sby', target, 'safety', output / label, 'FAIL', 'smtbmc z3')
 
@@ -206,7 +211,8 @@ def main():
     for name, value in values.items():
         text = text.replace('@' + name + '@', value)
     (guard / 'service.sv').write_text(text)
-    (guard / 'proof.sby').write_text(configuration('i2c_guard_service', rtl, guard_hex, 96))
+    (guard / 'proof.sby').write_text(replace_once(
+        configuration('i2c_guard_service', rtl, guard_hex, 96), 'proof: abc pdr\n', STEADY))
     results['guard'] = positive(guard, out, 'guard')
     anchor = '    wire [3:0] cfg_accept=' + config_value('accept') + ';'
     index = next(i for i, row in enumerate(connections) if row[0] == 'U1.tx')

@@ -82,7 +82,7 @@ set_property PULLDOWN TRUE [get_ports {codec_dac[*] codec_adc}]
 
 # Header signals are asynchronous to both clocks: inputs enter through 2-FF synchronizers,
 # and outputs have no board-level clock relationship.
-set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] cec usb[*] codec_sda codec_scl codec_adc}]
+set_false_path -from [get_ports {btn0 pmodb[*] ar[*] ddc[*] cec usb[*] codec_sda codec_scl codec_adc codec_dac[*]}]
 set_false_path -to [get_ports {pmoda[*] pmodb[*] ar[*] led[*] ddc[*] hdmi_hpd cec usb[*]}]
 set_false_path -to [get_ports {codec_sda codec_scl codec_mclk codec_addr[*] codec_dac[*]}]
 

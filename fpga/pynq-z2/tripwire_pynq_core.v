@@ -7,7 +7,9 @@
 //          if [1] is set and the partner is 0,
 //          [5] hold the UART line low, or with 6: tell the PC that a monitor is there, or with the audio chip: stop its
 //          clock, [6] I2C clock stretching, or with the audio chip: drive its sound wires,
-//          [7] I2C memory on the bus, or with a TV: a text screen on the HDMI output, which gets its text from uo0
+//          [7] I2C memory on the bus, or with a TV: a text screen on the HDMI output, which gets its text from uo0,
+//          or with the audio chip: SPI instead of I2C, and the audio chip makes the sound clocks.
+//          [7] and [6] with the audio chip: I2C to the audio chip, and the UART and SPI controller partners as well
 `default_nettype none
 module tripwire_pynq_core #(
     parameter CEC_FILTER = 500           // clocks for which the TV's wire must hold a new level: 10 us
@@ -66,6 +68,7 @@ module tripwire_pynq_core #(
     // 5 connects the UART and the I2C bus together, and the SPI controller on ui1-ui3 and uio2. They share no pin.
     // The SPI part works only inside the FPGA.
     wire use_both = control[4:2] == 3'd5;
+    wire use_volume = use_codec && control[7:6] == 2'b11;   // UART in on ui0, SPI on ui1, ui2 and uio2, audio chip on uio0-1
     wire use_uart = control[4:2] == 3'd1 || use_both, use_controller = control[4:2] == 3'd2;
     wire use_device = control[4:2] == 3'd3, use_i2c = control[4:2] == 3'd4 || use_both;
 
@@ -160,11 +163,16 @@ module tripwire_pynq_core #(
     endgenerate
 
     // The audio chip. Its I2C wires have pull-ups, and the only level this design can drive on them is 0.
+    // With SPI its four control wires become clock (uo0), data in (uo1), select (uo2) and data out (ui0). The audio chip
+    // switches to SPI after three pulses on select, and only a power cycle brings I2C back. The sound data is uo5, and
+    // the audio chip drives the bit clock (ui1) and the left/right clock (ui2). This design then never drives those two.
     wire codec_sda_in, codec_scl_in;
     wire codec_on = use_codec && !release_pads;
-    IOBUF u_codec_sda (.I(1'b0), .T(!(codec_on && !uio0_level)), .O(codec_sda_in), .IO(codec_sda));
-    IOBUF u_codec_scl (.I(1'b0), .T(!(codec_on && !uio1_level)), .O(codec_scl_in), .IO(codec_scl));
-    assign codec_addr = 2'b11;                                          // I2C address 0x3B
+    wire codec_spi = use_codec && control[7:6] == 2'b10;
+    wire [2:0] codec_dac_in;
+    IOBUF u_codec_sda (.I(1'b0), .T(!(codec_on && !codec_spi && !uio0_level)), .O(codec_sda_in), .IO(codec_sda));
+    IOBUF u_codec_scl (.I(codec_spi && uo_out[0]), .T(!(codec_on && (codec_spi || !uio1_level))), .O(codec_scl_in), .IO(codec_scl));
+    assign codec_addr = codec_spi ? {uo_out[1], uo_out[2] || !core_rst_n} : 2'b11;       // 11: I2C address 0x3B
     reg [1:0] codec_divider = 2'd0;
     initial codec_mclk = 1'b0;
     always @(posedge clk50) begin                                       // 50 MHz / 4 = 12.5 MHz
@@ -172,16 +180,19 @@ module tripwire_pynq_core #(
         codec_mclk <= codec_divider[1];
     end
     // I2S: uo0 bit clock, uo1 data, uo2 left/right clock. The audio chip can drive two of these itself, so software
-    // must first read back that it does not. Only then does it set control[6].
+    // must first read back that it does not. Only then does it set control[6] without [7].
     generate
         for (bit_index = 0; bit_index < 3; bit_index = bit_index + 1) begin : g_dac
-            IOBUF u_dac (.I(uo_out[bit_index]), .T(!(codec_on && control[6])), .O(), .IO(codec_dac[bit_index]));
+            IOBUF u_dac (
+                .I(bit_index == 1 && codec_spi ? uo_out[5] : uo_out[bit_index]),
+                .T(!(codec_on && (codec_spi ? bit_index == 1 : control[7:6] == 2'b01))),
+                .O(codec_dac_in[bit_index]), .IO(codec_dac[bit_index]));
         end
     endgenerate
 
     peer_sync #(4) u_peer_in (
         .clk(clk_peer),
-        .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), use_both ? uio2_level : internal ? uio0_level : ar_in[5],
+        .d({!use_uart || (internal ? uo_out[0] : ar_in[0]), use_both || use_volume ? uio2_level : internal ? uio0_level : ar_in[5],
             !use_i2c || (internal ? sda_bus : ar_in[10]), !use_i2c || (internal ? scl_bus : ar_in[11])}),
         .q({uart_rxd, peer_miso, iic_sda, iic_scl})
     );
@@ -214,7 +225,9 @@ module tripwire_pynq_core #(
             if (use_ddc) {uio1, uio0} = ddc_in;
             if (use_cec) {uio0, ui0} = {cec_in, !control[7] || screen_tx};
             if (use_usb) {uio1, uio0} = usb_in;
-            if (use_codec) {uio1, uio0, ui0} = {codec_scl_in, codec_sda_in, codec_adc};
+            if (codec_spi) {ui2, ui1, ui0} = {codec_dac_in[2], codec_dac_in[0], codec_sda_in};
+            else if (use_codec) {uio1, uio0, ui0} = {codec_scl_in, codec_sda_in, codec_adc};
+            if (use_volume) {ui2, ui1, ui0} = {peer_cs_n, peer_sck, uart_line};
         end
     end
     // ui3 and ui7 have no header pin. ui7 reads 0, and so does ui3 unless the partner above drives it.

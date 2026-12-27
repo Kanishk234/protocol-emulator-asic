@@ -3,7 +3,7 @@
 // HOST_OUT interrupt on. It reads status + data only while IRQ is high (see docs/BUGS.md, HOST_OUT poll).
 //   0x0 CTRL    W [0] enable, [1] clear both FIFOs (only while idle)
 //   0x4 STATUS  R [0] active, [1] TX full, [2] TX empty and nothing in flight, [31:16] RX count
-//   0x8 TX      W {tag[17:16], data[15:0]}; ignored when full
+//   0x8 TX      W {tag[17:16], data[15:0]}; ignored when full. R how many words wait
 //   0xC RX      R {valid[31], tag[17:16], data[15:0]}; the read takes the entry
 // SCK is clk/8, the chip's limit. A receive takes about 10.8 us at 50 MHz, and a receive plus a push about 17.7 us.
 // With clk/10, three protocols at once could fill HOST_OUT, and the chip then lost an SPI byte.
@@ -99,6 +99,7 @@ module host_stream #(
                 case (read_addr)
                     2'd1: s_axi_rdata <= {{(15-RX_BITS){1'b0}}, rx_count, 13'd0,
                                           tx_empty && !(state != IDLE && kind == PUSH), tx_full, active};
+                    2'd2: s_axi_rdata <= {{(31-TX_BITS){1'b0}}, tx_count};
                     2'd3: s_axi_rdata <= {read_valid, 13'd0, read_valid ? rx_q : 18'd0};
                     default: s_axi_rdata <= 32'd0;
                 endcase

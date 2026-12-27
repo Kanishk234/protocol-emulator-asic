@@ -14,6 +14,10 @@ module tb_pynq_core;
     reg [2:0] partner = 0;
     reg clock_off = 0, in_fpga = 0, sound = 0;
     wire [2:0] codec_dac;
+    reg codec_spi = 0, uart_txd = 1, peer_sck = 0, peer_cs_n = 1;
+    wire peer_miso;
+    reg [2:0] from_codec = 3'bzzz;          // {left/right clock, bit clock, data out} of an audio chip on SPI
+    assign {codec_dac[2], codec_dac[0], codec_sda} = from_codec;
     reg codec_adc = 0;
     wire codec_sda, codec_scl, codec_mclk;
     wire [1:0] codec_addr;
@@ -25,11 +29,11 @@ module tb_pynq_core;
     assign pmodb[5] = 1'b1;
 
     tripwire_pynq_core dut (
-        .clk50(clk), .clk_peer(clk), .control({1'b0, sound, clock_off, partner, in_fpga, host_rst_n}),
+        .clk50(clk), .clk_peer(clk), .control({codec_spi, sound, clock_off, partner, in_fpga, host_rst_n}),
         .reset_button(button),
         .replay_active(1'b0), .replay_rst_n(1'b0), .replay_ui(8'h10), .replay_uio(8'hFF), .chip_pins(),
         .stream_active(1'b0), .stream_cs_n(1'b1), .stream_sck(1'b0), .stream_mosi(1'b0),
-        .uart_txd(1'b1), .peer_sck(1'b0), .peer_mosi(1'b0), .peer_cs_n(1'b1), .iic_sda_low(1'b0), .iic_scl_low(1'b0),
+        .peer_miso(peer_miso), .uart_txd(uart_txd), .peer_sck(peer_sck), .peer_mosi(1'b0), .peer_cs_n(peer_cs_n), .iic_sda_low(1'b0), .iic_scl_low(1'b0),
         .screen_tx(1'b1), .spi_cs_n(cs_n), .spi_sck(sck),
         .spi_mosi(mosi), .spi_miso(miso), .irq(irq), .core_running(running),
         .pmodb(pmodb), .pmoda(pmoda), .led(led),
@@ -100,6 +104,31 @@ module tb_pynq_core;
         check(codec_sda === 1'bz && codec_scl === 1'bz, "audio chip wires released in reset");
         host_rst_n = 1; clock_off = 1; #200; edges = 0; #10000;
         check(edges == 0 && codec_mclk === 1'b0, "audio chip clock stops");
+        // SPI: clock uo0, data uo1, select uo2, answer ui0. Sound data uo5. The audio chip drives both sound clocks.
+        clock_off = 0; host_rst_n = 0; codec_spi = 1; #200;
+        check(codec_scl === 1'bz && codec_addr[0] === 1'b1 && codec_dac === 3'bzzz, "SPI in reset: not selected, no sound wire driven");
+        host_rst_n = 1; #200;
+        for (i = 0; i < 32; i = i + 1) begin
+            force dut.uo_out = {2'b00, i[3], 2'b00, i[2:0]}; force dut.uio_out = 8'h00; force dut.uio_oe = {8{i[4]}}; #40;
+            check(codec_scl === i[0] && codec_addr === {i[1], i[2]}, "SPI clock, data and select");
+            check(codec_dac === {1'bz, i[3], 1'bz} && codec_sda === 1'bz, "only the sound data is driven");
+        end
+        for (i = 0; i < 8; i = i + 1) begin
+            from_codec = i[2:0]; #100;
+            check(dut.ui_in[2:0] === from_codec, "both sound clocks and the SPI answer arrive");
+        end
+        from_codec = 3'bzzz; release dut.uo_out; release dut.uio_out; release dut.uio_oe;
+        // Volume control: I2C to the audio chip as before, UART on ui0, SPI on ui1, ui2 and uio2.
+        sound = 1; #100;
+        for (i = 0; i < 64; i = i + 1) begin
+            force dut.uio_out = {5'b0, i[2:0]}; force dut.uio_oe = 8'h07; force dut.uo_out = {2'b11, i[2:0], i[2:0]};
+            {uart_txd, peer_sck, peer_cs_n} = i[5:3]; #1000;
+            check(codec_sda === (i[0] ? 1'bz : 1'b0) && codec_scl === (i[1] ? 1'bz : 1'b0), "volume: I2C only pulls low");
+            check(codec_addr === 2'b11 && codec_dac === 3'bzzz, "volume: address and sound wires left alone");
+            check(dut.ui_in[2:0] === {i[3], i[4], i[5]} && peer_miso === i[2], "volume: UART and SPI partners");
+        end
+        release dut.uo_out; release dut.uio_out; release dut.uio_oe; sound = 0;
+        in_fpga = 0; #100; check(codec_scl === 1'bz && codec_addr === 2'b11 && codec_dac === 3'bzzz, "SPI needs the audio chip selected");
         $display("PYNQ adapter: PASS"); $finish;
     end
 endmodule

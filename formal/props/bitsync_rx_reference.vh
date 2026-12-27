@@ -4,7 +4,8 @@
 // every clock.
 //
 // Taken from the real engine: the clock of each sample point, whether our own sender drives a bit or starts a frame, and
-// whether the frame is ours. Conditions: the settings change only with a restart, a sample point lies at least one clock
+// whether the frame is ours. The proofs of the bit clock and the sender show that these are right, and this one shows what they
+// take from the receiver. Conditions: the settings change only with a restart, a sample point lies at least one clock
 // after the start of its bit, and a frame has fewer than 2,048 line bits (BUGS #158). Written as the chip does it: line bits
 // count from 0 (BUGS #161), words are made from the first edge after an idle line (#162), and a word that finds the
 // producer full is lost (#164).
@@ -164,6 +165,9 @@
             assert (rx_load == rx_free && ovr_set >= !rx_free);
             if (rx_load) assert (rx_tag == z_tag && rx_data == z_token);
         end else if (rx_load) assert (rx_tag == `TRW_TAG_EVENT && rx_data[15]);             // the sender's reports (P26)
+        // The sender's proof takes these from the real receiver.
+        assert (goes_idle == z_sleep && se0_s == z_se0 && s_err == z_wrong && s_bit == z_stuff);
+        assert (fr_want == (z_say && live && !(oe_auto && own)));
     end
     // How the two keep the same things. This connects their states for the induction.
     integer z_k;

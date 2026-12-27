@@ -188,6 +188,7 @@
         assert (tx_drv == z_drives && tx_se0 == (z_drives && z_se0) && tx_lvl == z_now);
         assert (tx_lvl == z_lvl_next && tx_se0 == z_se0_next);
         assert (own == z_own);
+        assert (o_start == z_opens);                        // the proofs of the receiver and the bit clock take it from here
         if (!fr_want) begin
             assert (rx_load == z_out_v);
             if (rx_load) assert (rx_tag == `TRW_TAG_EVENT && rx_data == z_out);

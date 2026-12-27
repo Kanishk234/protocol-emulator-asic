@@ -53,6 +53,10 @@ MISTAKES = {
     'words go on after an abort': (B, "words_on <= 1'b0;  fr_v <= 1'b0;  hbn <= 5'd0;", "fr_v <= 1'b0;  hbn <= 5'd0;", 'ONLY_FLAGS'),
     'own mark': (B, "{1'b0, own, 2'b00, vw}", "{1'b0, 1'b0, 2'b00, vw}"),
     'own frames reported': (B, 'wire        rep_ok   = !(oe_auto && own);', "wire        rep_ok   = 1'b1;"),
+    # What the sender takes from the receiver. The first one was found by planting faults (scripts/planted_faults.py).
+    'stuff bits not told to the sender': (B, 'wire        s_bit    = fbit && s_due && !run_eq;', "wire        s_bit    = 1'b0 && s_due && !run_eq;"),
+    'stuff errors not told to the sender': (B, 'wire        s_err    = fbit && s_due && run_eq && !dlf;',
+                                            "wire        s_err    = fbit && s_due && run_eq && !dlf && words_on;"),
     'lost word not reported': (B, 'assign ovr_set = (fr_want && !rx_free) || st_overflow;', 'assign ovr_set = st_overflow;'),
 }
 

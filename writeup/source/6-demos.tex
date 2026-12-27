@@ -5,13 +5,14 @@
 \newcommand{\video}{https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view}
 \newcommand{\hdmivideo}{https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view}
 \newcommand{\tvvideo}{https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view}
+\newcommand{\uartvideo}{https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view}
 \begin{document}
 \setcounter{chapter}{5}
 \chapter{Demos}
 
 The other chapters explain the chip and how we tested it. This one shows it doing something you can see or hear.
 
-A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with a device that we did not design. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
+A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with something that we did not design. In the first three that is a separate device. In the last one it is a finished circuit inside the same FPGA. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
 \newhere
 
 \section{TRIPWIRE Plays Music}\label{sec:music}
@@ -358,6 +359,109 @@ You need a PYNQ-Z2 board, an HDMI cable and a computer.
 \item Load the program as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#plugs-on-the-board}{guide} describes.
 \item Plug the cable into the port marked \textbf{HDMI IN}, and then into the computer. Never use HDMI OUT. It supplies power, and so does the computer.
 \item In Windows, open Settings, System, Display, Advanced display. TRIPWIRE is in the list at the top.
+\end{enumerate}
+
+\newpage
+\section{TRIPWIRE Carries a Linux Terminal}\label{sec:terminal}
+
+Open a page on a laptop, log in to a Linux computer and type a command. The answer appears, as in any terminal. But every letter, in both directions, goes through TRIPWIRE. Stop the chip, and the terminal is dead.
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{5.6cm}\href{\uartvideo}{\includegraphics[width=\linewidth]{uart-video.jpg}}\end{minipage}\hspace{9mm}
+\begin{minipage}[c]{6.2cm}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5cm}@{}}
+\textbf{0:00} & TRIPWIRE is held in reset\\[2pt]
+\textbf{0:08} & It starts, and Linux asks who we are\\[2pt]
+\textbf{0:16} & Logging in\\[2pt]
+\textbf{0:31} & The first command and its answer\\[2pt]
+\textbf{0:33} & Reset: the terminal is dead\\[2pt]
+\textbf{0:39} & It starts again, still logged in\\[2pt]
+\textbf{0:43} & Another command\\[2pt]
+\textbf{0:46} & 10{,}000 random bytes each way
+\end{tabular}\\[9pt]
+\qrcode[nolink,height=2.1cm]{\uartvideo}\hspace{3mm}\href{\uartvideo}{\textbf{Watch the video}}
+\end{minipage}
+\caption[The terminal demo on video]{The terminal demo on video, 52 seconds in one take, without sound. We blurred the room and private details.}\label{fig:uartvideo}
+\end{figure}
+
+\subsection*{The way of a letter}
+
+The Linux computer is the processor on the board. It has a network cable to the laptop, and it could answer the page directly. We do not let it. The page can reach the login only through a \emph{UART}, one of the oldest ways to connect a terminal to a computer. It needs one wire for each direction.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[dev,minimum width=2.1cm,minimum height=32mm] (pc) at (0.95,0) {\textbf{Laptop}\\\scriptsize shows a\\[-2pt]\scriptsize web page};
+\node[blk,minimum width=2.6cm,minimum height=11mm] (web) at (5.0,1.05) {\textbf{Page}\\\scriptsize takes the letters};
+\node[blk,minimum width=2.6cm,minimum height=11mm] (lin) at (5.0,-1.05) {\textbf{Linux login}};
+\node[blk,line width=1.3pt,minimum width=2.9cm,minimum height=11mm] (tw) at (10.4,1.05) {\textbf{TRIPWIRE}};
+\node[dev,minimum width=2.9cm,minimum height=11mm] (u) at (10.4,-1.05) {\textbf{Another UART}\\\scriptsize made by AMD};
+\draw[bi] (pc.east |- web) -- node[s,above=0.3mm,pos=0.42] {network\\cable} (web.west);
+\draw[bi] (web) -- (tw);
+\draw[bi] (lin) -- (u);
+\draw[c] ([xshift=-4mm]tw.south) -- node[s,left=0.6mm] {typed} ([xshift=-4mm]u.north);
+\draw[c] ([xshift=4mm]u.north) -- node[s,right=0.6mm] {printed} ([xshift=4mm]tw.south);
+\draw[dashed] (3.4,-1.95) rectangle (6.6,1.95); \node[s,anchor=south west] at (3.4,1.98) {the board's processor};
+\draw[dashed] (8.6,-1.95) rectangle (12.2,1.95); \node[s,anchor=south west] at (8.6,1.98) {the FPGA};
+\end{tikzpicture}
+\caption[The way of a letter]{The way of a letter. The two wires in the FPGA are the UART. Nothing else connects the page to the login}\label{fig:uartparts}
+\end{figure}
+
+A UART has no clock wire. Both sides agree on a speed, here 115{,}200 bits per second, and the receiver starts to count when the wire goes low. So every letter begins with a 0, and a 1 ends it.
+
+\needroom{3.4cm}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.95cm,y=0.62cm]
+% 'l' is 0x6C: start 0, then 0 0 1 1 0 1 1 0 (lowest bit first), stop 1
+\draw (-1.2,1) -- (0,1) -- (0,0) -- (3,0) -- (3,1) -- (5,1) -- (5,0) -- (6,0) -- (6,1) -- (8,1) -- (8,0) -- (9,0) -- (9,1) -- (11.2,1);
+\foreach \i in {0,...,10} \draw[dotted] (\i,-0.9) -- (\i,1.35);
+\foreach \b [count=\i from 1] in {0,0,1,1,0,1,1,0} \node[s] at (\i+0.5,-0.5) {\b};
+\node[s] at (0.5,-0.5) {start}; \node[s] at (9.5,-0.5) {stop};
+\draw (1,1.55) -- (1,1.75) -- (9,1.75) -- (9,1.55); \node[s] at (5,2.15) {the letter l, lowest bit first};
+\end{tikzpicture}
+\caption[One letter on the wire]{The first letter of \code{ls} on the wire. It takes 87 millionths of a second}\label{fig:uartframe}
+\end{figure}
+
+The program is \repo{programs/uart.trw}. It has four rules, and one of them does all the sending. It adds the 0 and the 1 to a letter and hands the ten bits to a pin unit, which puts them on the wire. The other three receive. They check that the 0 and the 1 are where they should be, and pass the letter on. If not, the page stops with an error.
+
+\subsection*{What happened}
+
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.74\linewidth]{uart-terminal.jpg}}
+\caption[The terminal]{The terminal at 0:48 in the video. We straightened and sharpened this picture. The first login had timed out while we got ready to film}\label{fig:terminal}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption{A Linux terminal through TRIPWIRE, 27 December 2026}\label{tab:terminal}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.9cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+10{,}000 random bytes each way, 7 times & 0 errors. Each run took about 1.5 seconds\\
+Log in and run commands & Worked. One answer, timed from the laptop, took 0.06 s\\
+Hold TRIPWIRE in reset & What we typed did not arrive, and nothing came back\\
+Start it again & The same login went on\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The wire alone would need 0.87 seconds for 10{,}000 bytes. The rest is waiting for the script that feeds both ends. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\needroom{5cm}
+\subsection*{What this does not show}
+
+\begin{overview}
+\item The UART never leaves the FPGA, so there is no cable to see. The network cable in the picture only carries the page.
+\item The other UART is a finished design from AMD, but it is in the same FPGA. Its clock runs at another speed than TRIPWIRE's, but both come from the same source. A separate device would have a source of its own.
+\item A small script of ours connects that UART to the Linux login.
+\item We tried one speed, and it ran on an FPGA, not on a manufactured TRIPWIRE chip.
+\end{overview}
+
+\needroom{3cm}
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board and a computer.
+
+\begin{enumerate}[itemsep=1pt]
+\item Start the page as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#a-linux-terminal-through-tripwire}{guide} describes, and open it on the computer.
+\item Click the terminal and log in with the board's user name and password.
+\item Type a command. Then press \textbf{Hold in reset} and type again.
 \end{enumerate}
 
 \end{document}

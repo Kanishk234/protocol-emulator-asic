@@ -142,6 +142,22 @@ board.load(tripc.compile_file("programs/edid_monitor.trw")[0])
 board.plug_monitor()            # the PC now looks for a screen, and should find one called TRIPWIRE
 ```
 
+**TRIPWIRE controls a TV.** An HDMI cable from the HDMI **output** to a TV, never to a PC. TRIPWIRE
+talks on the CEC wire. Turn on HDMI-CEC in the settings of the TV (LG calls it SIMPLINK). This needs a build from December 26, 2026 or
+later. It has [worked with a real LG TV](RESULTS.md#a-tv-obeys). In the folder `tools` on the board, for HDMI input 1 of the TV:
+
+```bash
+sudo -E python3 -m host.tv_remote ../tripwire_pynq_z2.bit --input 1
+```
+
+Then open `http://BOARD:8000` on a computer. The page has buttons for on, off and "who are you?", and shows the conversation as
+a chat. TRIPWIRE makes and checks all the bits. The board's processor chooses the messages and serves the page.
+
+**Text on the whole screen.** The page also has a text box and a Show button, for up to 5 rows of 20 characters. Until the
+first text there is no picture, and the TV says that it has no signal. TRIPWIRE sends the letters with `uart.trw`. A separate
+circuit in the FPGA, [text_screen.v](text_screen.v), draws the picture (1280 × 720, 60 Hz) and returns every letter, so the
+page knows that they arrived. TRIPWIRE does not make the picture.
+
 **A PC sees a USB keyboard.** Load the firmware before you plug in.
 
 | USB wire | Goes to |

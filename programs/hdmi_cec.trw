@@ -1,0 +1,194 @@
+# HDMI-CEC: talk to a TV over the one control wire in an HDMI cable. Sends and receives, 2 lanes, 1 pin unit.
+#   CEC = uio0, open drain, with a pull-up (27 kohm). Timings from the HDMI 1.3a specification, supplement 1.
+# A frame is a start bit and up to 16 blocks. A block is a byte (highest bit first), EOM (1 = last block) and
+# ACK, which the receiver pulls low. The first byte is sender << 4 | receiver. 0 is the TV, 15 is everyone.
+#   HOST_IN, for each frame: CTRL with how long the wire must be quiet first, in steps of 120 clocks (2.4 us),
+#     then one DATA word per block: byte << 8 | EOM << 7 | 0x60. Push them together.
+#   HOST_OUT: everything on the wire, our own frames too: EVENT for a start bit, then a DATA word per block,
+#     byte << 2 | EOM << 1 | ACK. A receiver has confirmed the block if ACK is 0. To everyone, 0 means "refused".
+# L0 sends. It checks every bit on the wire, and stops if another device sends too or a block is not confirmed.
+# L1 receives. It confirms the blocks that are for ADDR, by handing the two commands for the ACK bit to L0.
+program hdmi_cec
+param ADDR = 4                          # our own address, 4 = first playback device. 16 = none, confirm nothing
+param TICK = 50                         # clocks per microsecond. Smaller only to shorten simulations
+const LEVEL0 = 0x1000
+const LEVEL1 = 0x1800
+const GAP = 0x4000
+
+# Data bits are PULSE symbols: a 0 is low for 1.5 ms, a 1 for 0.6 ms, of 2.4 ms.
+pin U0: pin_a=uio0 od=true idle=1 presc=TICK ev_edge=both txmode=pulse nbits=1 order=msb sym0_first=0 sym0_t1=1500 sym0_t2=900 sym1_first=0 sym1_t1=600 sym1_t2=1800
+own uio0 U0
+connect L0.I0 <- HOST_IN
+connect L0.I1 <- L1.O1
+connect L1.I0 <- U0.rx accept=EVENT
+connect U0.tx <- L0.O0
+connect HOST_OUT <- L1.O0
+
+# From L1: EVENT = the wire fell, DATA = the bit that was on it, CTRL = a command for the ACK bit.
+# r0 = the block, moving left, with a 1 behind it. r1 = quiet time, r3 = what is left of it. r2 = the bit on the wire. r3 = the block as seen.
+# f0 = the wire fell, f1 = we are sending, f2 = to everyone.
+lane L0:
+    states IDLE QUIET START LOAD BIT ECHO STEP BUSY
+    slot urgent: when I1 is EVENT               do MOVB none <- I1, 0, deq -> f0
+    slot urgent: when f1 == 0, I1 is CTRL       do MOV O0 <- I1, deq, keep
+    slot: when f1 == 1, I1 is CTRL              do MOV none <- I1, deq
+    slot: when f1 == 0, I1 is DATA              do MOV none <- I1, deq
+    slot: when IDLE, rb == 0, I0 is CTRL        do MOV r1 <- I0, deq                       then QUIET
+    slot: when IDLE, I0 is DATA                 do MOV none <- I0, deq                     # the rest of a stopped frame
+    slot: when QUIET                            do CALL start                              then START
+    slot: when START, f1 == 1, I1 is DATA       do MOV none <- I1, deq                     then LOAD
+    slot: when LOAD, I0 is DATA                 do MOV r0 <- I0, deq                       then BIT
+    slot: when BIT, rb == 0                     do SHR O0 <- r0, 15                        then ECHO
+    slot: when ECHO, I1 is DATA                 do MOV r2 <- I1, deq                       then STEP
+    slot: when STEP                             do CALL step                               then BUSY
+
+# r0 = when the wire rose, r1 = when it fell, r3 = the block so far behind a 1, or 0 outside a frame.
+# f0 = this frame is for us, f1 = this is its first block, f2 = the next bit is an ACK that we give.
+lane L1:
+    K0 = LEVEL0
+    K1 = LEVEL1 | 1500
+    states HIGH LOW HOLD STAMP DECODE
+    slot urgent: when HIGH, rb == 0, I0 is EVENT, head15 == 0, f2 == 1  do MOVB O1 <- I0, K0, tag CTRL    then HOLD
+    slot urgent: when HOLD                                  do OR O1 <- zero, K1, tag CTRL                then STAMP
+    slot urgent: when HIGH, rb == 0, I0 is EVENT, head15 == 0, f2 == 0  do MOV O1 <- I0, keep             then STAMP
+    slot urgent: when STAMP                                 do MOV r1 <- I0, deq                          then LOW
+    slot: when HIGH, I0 is EVENT, head15 == 1               do MOV none <- I0, deq
+    slot: when LOW, I0 is EVENT, head15 == 1                do MOV r0 <- I0, deq                          then DECODE
+    slot: when LOW, I0 is EVENT, head15 == 0                do MOV r1 <- I0, deq
+    slot: when DECODE                                       do CALL bit                                   then HIGH
+
+routine start:                          # count r3 down from r1, again from the top if the wire fell. Then the start bit
+    tstf 0
+    br again if rz
+    or r3, r3, 0
+    br count if nrz
+  again:
+    clrf 0
+    or r3, r1, 0
+  count:
+    ldi r2, 20
+  delay:
+    djnz r2, delay
+    sub r3, r3, 1
+    br quiet if rz
+    setst QUIET                         # once more
+    ret
+  quiet:
+    ldi r3, 0                           # the next block is the first one
+    st r3, r3, FIRST
+    clrf 2
+    setf 1
+    load16 r2, LEVEL0
+    out O0, r2, CTRL
+    load16 r2, GAP | 3700
+    out O0, r2, CTRL
+    load16 r2, LEVEL1
+    out O0, r2, CTRL
+    load16 r2, GAP | 800
+    out O0, r2, CTRL
+    ret
+
+routine step:                           # one bit was on the wire: compare it, then choose the next one
+    shl r3, r3, 1
+    or r3, r3, r2
+    shr r1, r0, 15                      # what we sent
+    shl r0, r0, 1
+    load16 r2, 0x8000
+    xor r2, r2, r0
+    br ack if rz
+    xor r1, r1, r3
+    and r1, r1, 1
+    br stop if nrz
+    setst BIT
+    ret
+  ack:                                  # r3 = byte, EOM, ACK
+    ldi r1, 0
+    ld r2, r1, FIRST
+    or r2, r2, 0
+    br known if nrz
+    ldi r2, 1
+    st r2, r1, FIRST
+    shr r2, r3, 2                       # the first block says who it is for
+    and r2, r2, 15
+    xor r2, r2, 15
+    cpyf 2
+  known:
+    and r2, r3, 1                       # 0 = confirmed
+    tstf 2
+    br one if nrz
+    xor r2, r2, 1
+  one:
+    or r2, r2, 0
+    br stop if nrz
+    and r2, r3, 2
+    br stop if nrz                      # that was the last block
+    ldi r3, 0
+    setst LOAD
+    ret
+  stop:                                 # the end, or another device is sending, or nobody confirmed: let go of the wire
+    ldi r3, 0
+    clrf 1
+    setst IDLE
+    ret
+
+routine bit:                            # the wire was low from r1 to r0
+    load16 r2, 0x7fff
+    sub r0, r0, r1
+    and r0, r0, r2
+    load16 r2, 200
+    ltu r2, r0, r2
+    br noise if rz
+    load16 r2, 3000
+    ltu r2, r2, r0
+    br begin if rz
+    load16 r2, 1050                     # the time at which a receiver looks at the wire
+    ltu r2, r0, r2
+    ldi r2, 1
+    br send if rz
+    ldi r2, 0
+  send:
+    out O1, r2, DATA
+    or r3, r3, 0
+    br noise if rz
+    shl r3, r3, 1
+    or r3, r3, r2
+    shr r2, r3, 10
+    br block if nrz
+    shr r2, r3, 9
+    br last if nrz
+    shr r2, r3, 8
+    br noise if rz
+    tstf 1
+    br noise if nrz
+    and r2, r3, 15                      # the first byte is complete: is it for us?
+    xor r2, r2, ADDR
+    cpyf 0
+    ret
+  last:                                 # EOM is in, ACK comes next
+    tstf 0
+    cpyf 2
+    ret
+  block:
+    load16 r2, 0x3ff
+    and r2, r3, r2
+    out O0, r2, DATA
+    clrf 1
+    clrf 2
+    and r2, r2, 2
+    ldi r3, 1
+    br noise if rz
+    ldi r3, 0                           # EOM: the frame is over
+    ret
+  begin:
+    ldi r3, 1
+    clrf 0
+    clrf 2
+    setf 1
+    ldi r2, 0
+    out O1, r2, DATA
+    out O0, r2, EVENT
+  noise:
+    ret
+
+table FIRST:                            # 0 until the first block of a frame that we send is over
+    0

@@ -24,7 +24,10 @@ module tb_partners (
     wire [11:0] ar;
     // The PC at the HDMI input (open drain, pull-ups) or at the USB plug (pull-up on D-, pull-downs in the PC).
     wire [1:0] ddc, usb;
-    wire hdmi_hpd;
+    wire hdmi_hpd, cec;                 // cec: the TV at the HDMI output
+    reg tv_cec_low = 0;
+    assign (weak1, weak0) cec = 1'b1;
+    assign cec = tv_cec_low ? 1'b0 : 1'bz;
     reg [1:0] pc_ddc_low = 0, pc_usb = 0;
     reg pc_usb_drive = 0;
     assign (weak1, weak0) ddc = 2'b11;
@@ -66,7 +69,11 @@ module tb_partners (
         .s_axi_rdata(rdata), .s_axi_rresp(), .s_axi_rvalid(rvalid), .s_axi_rready(1'b1),
         .active(active), .cs_n(cs_n), .sck(sck), .mosi(mosi), .miso(spi_miso), .irq(irq)
     );
-    tripwire_pynq_core core (
+    // The text screen without its picture.
+    wire screen_on, screen_tx;
+    text_picture screen (.clk50(clk50), .on(screen_on), .rx(core.uo_out[0]), .tx(screen_tx),
+                         .clk_pixel(1'b0), .reset(1'b1), .symbols());
+    tripwire_pynq_core #(.CEC_FILTER(10)) core (     // 10 us at the 1 clock per microsecond of the TV test
         .clk50(clk50), .clk_peer(clk_peer), .control(control), .reset_button(1'b0),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
         .replay_active(1'b0), .replay_rst_n(1'b0), .replay_ui(8'h10), .replay_uio(8'hFF), .chip_pins(),
@@ -74,7 +81,7 @@ module tb_partners (
         .irq(irq), .core_running(), .uart_txd(uart_txd), .uart_rxd(uart_rxd),
         .peer_sck(peer_sck), .peer_mosi(peer_mosi), .peer_cs_n(peer_cs_n), .peer_miso(peer_miso),
         .iic_sda_low(iic_sda_low), .iic_scl_low(iic_scl_low), .iic_sda(iic_sda), .iic_scl(iic_scl),
-        .pmodb(pmodb), .ar(ar), .pmoda(), .led(), .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb),
+        .pmodb(pmodb), .ar(ar), .pmoda(), .led(), .ddc(ddc), .hdmi_hpd(hdmi_hpd), .cec(cec), .screen_on(screen_on), .screen_tx(screen_tx), .usb(usb),
         .codec_sda(codec_sda), .codec_scl(codec_scl), .codec_mclk(codec_mclk), .codec_addr(codec_addr),
         .codec_dac(codec_dac), .codec_adc(codec_adc)
     );

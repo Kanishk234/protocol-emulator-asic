@@ -218,11 +218,11 @@ jobs:
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_vl.xml \
             COCOTB_TEST_MODULES=test_random_draw
 
-      - name: Three protocols at once, USB keyboard and monitor identity
+      - name: Three protocols at once, USB keyboard, monitor identity and TV control
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_plugs.xml \
-            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor
+            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor,test_cec
 
       - name: Upload results
         if: always()

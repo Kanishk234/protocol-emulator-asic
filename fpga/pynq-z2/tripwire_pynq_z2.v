@@ -6,6 +6,9 @@ module tripwire_pynq_z2 (
     inout  wire [11:0] ar,
     inout  wire [1:0]  ddc,
     output wire        hdmi_hpd,
+    inout  wire        cec,
+    output wire        tmds_clk_p, tmds_clk_n,
+    output wire [2:0]  tmds_p, tmds_n,
     inout  wire [1:0]  usb,
     output wire [7:0]  pmoda,
     output wire [3:0]  led,
@@ -33,6 +36,7 @@ module tripwire_pynq_z2 (
     wire uart_txd, uart_rxd, peer_sck, peer_mosi, peer_cs_n, peer_miso;
     wire iic_sda, iic_scl, iic_sda_o, iic_sda_t, iic_scl_o, iic_scl_t;
     wire [7:0] control;
+    wire screen_on, screen_tx;
 
     system u_system (
         .clk50(clk50), .clk_peer(clk_peer), .control_out(control), .irq(irq),
@@ -65,9 +69,14 @@ module tripwire_pynq_z2 (
         .iic_sda(iic_sda), .iic_scl(iic_scl), .ar(ar),
         .spi_cs_n(spi_cs_n), .spi_sck(spi_sck), .spi_mosi(spi_mosi), .spi_miso(spi_miso),
         .irq(irq), .core_running(core_running), .pmodb(pmodb), .pmoda(pmoda), .led(led),
-        .ddc(ddc), .hdmi_hpd(hdmi_hpd), .usb(usb),
+        .ddc(ddc), .hdmi_hpd(hdmi_hpd), .cec(cec), .screen_on(screen_on), .screen_tx(screen_tx), .usb(usb),
         .codec_sda(codec_sda), .codec_scl(codec_scl), .codec_mclk(codec_mclk), .codec_addr(codec_addr),
         .codec_dac(codec_dac), .codec_adc(codec_adc)
+    );
+
+    text_screen u_screen (
+        .clk50(clk50), .on(screen_on), .rx(chip_pins[0]), .tx(screen_tx),
+        .tmds_clk_p(tmds_clk_p), .tmds_clk_n(tmds_clk_n), .tmds_p(tmds_p), .tmds_n(tmds_n)
     );
 endmodule
 `default_nettype wire

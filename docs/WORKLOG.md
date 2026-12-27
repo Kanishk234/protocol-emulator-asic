@@ -3342,3 +3342,31 @@ No RTL, layout or official workflow changes.
   empty spaces are left.
 
 Next: HDMI-CEC, so that TRIPWIRE can control a TV.
+
+## 2026-12-26: verification of the submitted chip
+
+On the branch `verification-closeout`. No RTL, layout, encoding or official workflow changes. v1.1.0 stays the submission.
+[One page lists every claim](reports/VERIFICATION_CLOSEOUT.md) with its proof or test, its limits and the command to repeat it.
+
+- **The released gates are the same design as the Verilog.** Proven at 9,453 points, and 13 of 13 changed netlists refused.
+- **Every lane instruction, the host link, all channel senders and the pin units are proven** against `ISA.md` and
+  `ARCHITECTURE.md`, for any length of time after a reset, but for the known faults. For the pin units we wrote a second
+  receiver, two senders and a bit-sync mode from the document. The solver found 194 of 194 planted mistakes in them.
+- **The wiring between the parts is proven too,** on the whole chip, and with it what the other proofs take for granted
+  (46 of 46 planted mistakes). The host link also works with a host that has its own clock.
+- **Power-up:** the 146 recordings give the same outputs on the gates whether all storage starts at 0, at 1 or at random (584
+  more runs, 203 million clocks).
+- **Uncertain inputs:** with every input change up to a clock late at random, 233 of 256 chip test cases pass as they are, 17
+  count one clock more or less, and 6 show a limit. New limits: SWD needs 7 clocks per bit, an SPI target 80 ns of chip select
+  before the first edge, and an I²C device has to change SDA after SCL falls. [Report](reports/INPUT_UNCERTAINTY.md)
+- **The 7 clocks hold in a busy lane too,** whatever the other rules, routines, second lane and host do.
+- **Real delays:** six short programs run on the routed gates with the delays from the layout.
+- **Model and Verilog together:** the tests of 110 programs, the rule tests of the model, and 880 more random programs.
+- **Seven new small faults of the chip,** BUGS #182 and #185 to #190. No protocol that we tested meets them in a harmful way,
+  and the chip stays as it is. Three mistakes of the model are fixed, #181, #183 and #184.
+- **Four more drawn protocols:** EM4100, SD card, ISO 7816 and RMII.
+- **2,000 faults planted at random:** all 1,823 that can have an effect are noticed, 1,343 by tests and 480 by proofs. At first
+  a few slipped through where two proofs did not meet, and the proofs now cover those places. The chip was right in all of them.
+  [Report](reports/PLANTED_FAULTS.md)
+
+Next: look at CI on the branch, then merge it. After that the demos with real devices.

@@ -117,9 +117,12 @@ def test_message_to_everyone():
 
 def test_the_tv_wins_when_both_start():
     """The TV has the lower address. We must let go at the first different bit and leave its message whole."""
+    alone = Bench()                                         # when we start. It depends on how often a lane may act
+    alone.send([0x4F, NAME, 0x54])
+    alone.run(20, lambda: alone.falls)
     tv = CecDevice(0, US)
     b = Bench(tv)
-    tv._gap = 7
+    tv._gap = (alone.falls[0] - 10) / 2400                  # just before us, too late for us to see it
     tv._fall = 0
     b.send([0x4F, NAME, 0x54])
     tv.queue.append(bytes([0x04, PRESS, 0x01]))

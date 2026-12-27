@@ -1,0 +1,71 @@
+# 2,000 faults planted at random
+
+Would our tests and proofs notice a mistake in the chip? On December 26 we broke the Verilog of v1.1.0 in 2,000 places, one at a
+time, and looked. A computer chose the places. Yosys lists 388,421 ways to change one wire: invert it, hold it at 0 or 1, or
+mix it with another one. It drew 2,000 of them with a fixed seed.
+
+**Every fault that can change anything was noticed.** That is 1,823 of the 2,000. The other 177 have no effect.
+
+| Part | Faults | Random programs | Chip tests | Proofs | No effect |
+|---|---|---|---|---|---|
+| ALU | 49 | 48 | 0 | 0 | 1 |
+| Lanes | 259 | 214 | 0 | 17 | 28 |
+| Rule store | 60 | 56 | 1 | 1 | 2 |
+| Channels, receiving side | 109 | 97 | 1 | 7 | 4 |
+| Channels, sending side | 47 | 46 | 0 | 0 | 1 |
+| Channel wiring | 83 | 65 | 1 | 12 | 5 |
+| Pin units: timed and linked sender | 331 | 169 | 36 | 103 | 23 |
+| Pin units: receiver | 95 | 74 | 1 | 18 | 2 |
+| Pin unit U0: bit-sync mode | 287 | 111 | 0 | 145 | 31 |
+| Pin units: pads | 41 | 29 | 1 | 11 | 0 |
+| Pin units: the rest | 88 | 54 | 0 | 22 | 12 |
+| Pin unit settings | 111 | 57 | 4 | 37 | 13 |
+| Pad owners | 62 | 15 | 0 | 30 | 17 |
+| Input stage | 17 | 10 | 0 | 7 | 0 |
+| Host SPI | 70 | 53 | 1 | 14 | 2 |
+| Host address map | 156 | 94 | 6 | 33 | 23 |
+| Memory wrapper | 29 | 23 | 0 | 5 | 1 |
+| Chip wiring | 94 | 69 | 1 | 13 | 11 |
+| Top module | 12 | 6 | 0 | 5 | 1 |
+| **Total** | **2000** | **1290** | **53** | **480** | **177** |
+Each fault is counted in the first column that caught it, from left to right:
+
+1. **Random programs.** Nine recordings of the [random programs](RANDOM_LOCKSTEP.md) that chip and model agree on. A fault is
+   caught when a register, channel or pad differs.
+2. **Chip tests.** Forty recordings of the protocol tests. They show the pads only.
+3. **Proofs.** The [proofs against the specification](VERIFICATION_CLOSEOUT.md). For 448 faults the solver found inputs that show
+   the mistake. For the other 32 it found none in a minute, but the proof does not go through any more. Those that we looked at
+   need a very long pause or change something that is overwritten before it matters.
+4. **No effect.** For 154 faults the ABC tool showed that no register and no output can ever differ. For 23 all proofs still go
+   through. We looked at each of these: reset values of registers that are written before they are used, values that are held
+   but not read, and conditions that are never true.
+
+## What it found
+
+No fault of the chip. But some faults slipped through at first, and showed where the proofs did not meet:
+
+- An address bit between the SPI receiver and the address table, and a restart after a write to an unused word. The proof of the
+  whole chip now follows each write from the SPI receiver to its place.
+- The bit-sync receiver tells the sender which bits are stuff bits. The sender's proof took that for granted, and the receiver's
+  proof did not check it. Now each proof checks what the others take from it.
+- The wrapper of the memory and the top module were not in any proof. A memory that is always switched on would have repeated
+  the last write of the host. Both are now part of the proof of the whole chip.
+
+The real chip passed all new checks.
+
+## Limits
+
+- The proofs got better because of some of these faults. So nothing is left in this sample, but it does not say how a new sample
+  would do.
+- One change to one wire is not every possible mistake. A misunderstanding in the specification is not one of them.
+- The bought memory macro was not changed.
+- A fault counts as caught when anything differs from the good chip, even if a user would never see it.
+
+## Run it
+
+```sh
+python scripts/planted_faults.py --faults 2000 --seed 2026 TRACE...           # some hours
+python scripts/faults_against_proofs.py build/planted_faults/result.json build/planted_faults/chip.il
+```
+
+The first script says how to make the traces.

@@ -161,6 +161,7 @@ A review found two mistakes in what we had first reported here.
 One limit of the eSPI program would show only on a real board. With 2 chip clocks per bit, an answer whose edges fall
 right on a chip clock edge can be read wrongly. In simulation the program reads answers that come 0 to 22 ns after the
 clock falls, with 3 ns of jitter. The specification allows up to 20 ns, but the delays of pads and wires come on top.
+With answers at any moment it fails at 20 MHz and passes at 10 MHz. [Report](INPUT_UNCERTAINTY.md)
 
 # How to run them
 
@@ -169,7 +170,7 @@ make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_random_draw
 ```
 
 The tests load the programs through the host pins of the released Verilog. CI runs them in the `random-draw` job of the
-`unit` workflow. All 29 cases of these 16 protocols pass under Verilator.
+`unit` workflow. All 29 cases of these 16 protocols pass under Verilator, and so do the 9 of the ones below.
 
 Eight programs also pass on the submitted netlist, without delays, each with one setting of its test or more: parallel,
 usb_power_delivery, dynamixel_2, i3c_sdr, swo, espi, cjtag and profibus_dp. The others are too slow on the wire for a

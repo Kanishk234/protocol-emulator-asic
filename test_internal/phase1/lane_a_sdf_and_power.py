@@ -91,7 +91,7 @@ endmodule
             encoding="utf-8",
         )
         out = t / "probe.vvp"
-        flags = ["-DGL_TEST", "-DSIM", "-g2012"]
+        flags = ["-DGL_TEST", "-DSIM", "-g2012", "-gspecify", "-ginterconnect"]
         if with_functional:
             flags.insert(1, "-DFUNCTIONAL")
         c = subprocess.run(
@@ -163,6 +163,11 @@ def _compile_and_run_cocotb(
             sources.append(src_dir / f)
     else:
         cargs += ["-DGL_TEST", "-DSIM"]
+        if sdf is not None:
+            # Drop -DFUNCTIONAL so specify blocks stay active; enable real SDF timing annotation!
+            cargs = [c for c in cargs if c != "-DFUNCTIONAL"]
+            mtm_flag = {"MINIMUM": "-Tmin", "TYPICAL": "-Ttyp", "MAXIMUM": "-Tmax"}.get(sdf_mtm, "-Ttyp")
+            cargs += ["-gspecify", "-ginterconnect", mtm_flag]
         ref = pdk_root / "ihp-sg13cmos5l" / "libs.ref"
         sources += [
             ref / "sg13cmos5l_io" / "verilog" / "sg13cmos5l_io.v",
@@ -220,8 +225,10 @@ def _compile_and_run_cocotb(
             return {"label": label, "status": "timeout", "rc": -9, "passed": 0, "total": 0}
 
     log_txt = log.read_text(encoding="utf-8", errors="replace")
-    sdf_ann_errs = len(re.findall(r"SDF.*(?:error|cannot|failed|not found)", log_txt, re.I))
-    sdf_ann_warns = len(re.findall(r"SDF.*warning", log_txt, re.I))
+    sdf_omitted = bool(re.search(r"Omitting \$sdf_annotate", log_txt, re.I))
+    sdf_ann_errs = len(re.findall(r"(?:SDF.*(?:error|cannot|failed|not found)|Omitting \$sdf_annotate)", log_txt, re.I))
+    sdf_ann_warns = len(re.findall(r"(?:warning:.*sdf|SDF.*warning)", log_txt, re.I))
+    delay_samples_ps = [float(x) for x in re.findall(r"\[phase1_delay\].*clk_to_uo0_ps=([0-9.+-]+)", log_txt)]
     cases = []
     skipped = 0
     if xml.exists():
@@ -239,6 +246,9 @@ def _compile_and_run_cocotb(
         "label": label,
         "rc": rc,
         "sdf_mtm": sdf_mtm if sdf else None,
+        "sdf_omitted_by_simulator": sdf_omitted if sdf else False,
+        "uo0_clk_to_q_ps_samples": delay_samples_ps,
+        "uo0_clk_to_q_ps_max": max(delay_samples_ps) if delay_samples_ps else None,
         "passed": sum(1 for c in cases if c["passed"]),
         "total": len(cases),
         "skipped": skipped,
@@ -352,6 +362,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--source-sha", required=True)
     ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--mode", choices=("all", "fast", "typ", "slow", "controls"), default="all")
     args = ap.parse_args()
 
     args.netlist = args.netlist.resolve()
@@ -418,87 +429,91 @@ def main() -> int:
         "power": {},
     }
 
-    # 1. Matched RTL controls for all 4 representative cases (apt Icarus 12 matches test.yaml)
-    for tc, wname in (
-        ("test_idle_clocked", "idle"),
-        ("test_uart_1m_active", "uart_1m"),
-        ("test_spi", "spi"),
-        ("test_i2c", "i2c"),
-    ):
-        report["runs"][f"rtl_{wname}"] = _compile_and_run_cocotb(
-            f"rtl_{wname}", args.out / f"rtl_{wname}",
-            iverilog_bin=rtl_iv_bin, ivl_dir=rtl_ivl_dir, src_dir=ROOT / "src",
-            pdk_root=args.pdk_root, netlist=None, sdf=None,
-            vcd_out=None, ledger_out=None,
-            modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
-        )
+    # 1. Matched RTL controls (when mode is all or controls)
+    if args.mode in ("all", "controls"):
+        for tc, wname in (
+            ("test_idle_clocked", "idle"),
+            ("test_uart_1m_active", "uart_1m"),
+            ("test_spi", "spi"),
+            ("test_i2c", "i2c"),
+        ):
+            report["runs"][f"rtl_{wname}"] = _compile_and_run_cocotb(
+                f"rtl_{wname}", args.out / f"rtl_{wname}",
+                iverilog_bin=rtl_iv_bin, ivl_dir=rtl_ivl_dir, src_dir=ROOT / "src",
+                pdk_root=args.pdk_root, netlist=None, sdf=None,
+                vcd_out=None, ledger_out=None,
+                modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
+            )
 
-    # 2a. Zero-delay GL controls (no VCD) for spi/i2c so all 4 SDF cases have matched RTL & GL controls
-    for tc, wname in (("test_spi", "spi"), ("test_i2c", "i2c")):
-        report["runs"][f"gl_{wname}"] = _compile_and_run_cocotb(
-            f"gl_{wname}", args.out / f"gl_{wname}",
-            iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
-            pdk_root=args.pdk_root, netlist=args.netlist, sdf=None,
-            vcd_out=None, ledger_out=None,
-            modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
-        )
+        # 2a. Zero-delay GL controls (no VCD) for spi/i2c so all 4 SDF cases have matched RTL & GL controls
+        for tc, wname in (("test_spi", "spi"), ("test_i2c", "i2c")):
+            report["runs"][f"gl_{wname}"] = _compile_and_run_cocotb(
+                f"gl_{wname}", args.out / f"gl_{wname}",
+                iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
+                pdk_root=args.pdk_root, netlist=args.netlist, sdf=None,
+                vcd_out=None, ledger_out=None,
+                modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
+            )
 
-    # 2b. Zero-delay GL controls + bounded VCDs (unlinked right after OpenSTA!) + SRAM ledger
-    gl_power_cases = [
-        ("test_idle_clocked", "idle", "idle_clocked"),
-        ("test_uart_1m_active", "uart_1m", "uart_1m_active"),
-    ]
-    sta_bin = _find_opensta()
-    import sram_clk_arc_activity
+        # 2b. Zero-delay GL controls + bounded VCDs (unlinked right after OpenSTA!) + SRAM ledger
+        gl_power_cases = [
+            ("test_idle_clocked", "idle", "idle_clocked"),
+            ("test_uart_1m_active", "uart_1m", "uart_1m_active"),
+        ]
+        sta_bin = _find_opensta()
+        import sram_clk_arc_activity
 
-    for tc, wname, win_key in gl_power_cases:
-        vcd_p = args.out / f"gl_{wname}" / "dut.vcd"
-        led_p = args.out / f"gl_{wname}" / "sram_edges.csv"
-        run_res = _compile_and_run_cocotb(
-            f"gl_{wname}", args.out / f"gl_{wname}",
-            iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
-            pdk_root=args.pdk_root, netlist=args.netlist, sdf=None,
-            vcd_out=vcd_p, ledger_out=led_p,
-            modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
-        )
-        report["runs"][f"gl_{wname}"] = run_res
+        for tc, wname, win_key in gl_power_cases:
+            vcd_p = args.out / f"gl_{wname}" / "dut.vcd"
+            led_p = args.out / f"gl_{wname}" / "sram_edges.csv"
+            run_res = _compile_and_run_cocotb(
+                f"gl_{wname}", args.out / f"gl_{wname}",
+                iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
+                pdk_root=args.pdk_root, netlist=args.netlist, sdf=None,
+                vcd_out=vcd_p, ledger_out=led_p,
+                modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
+            )
+            report["runs"][f"gl_{wname}"] = run_res
 
-        # OpenSTA power (whole bounded run) — unlink VCD right after to prevent disk bloat!
-        if (sta_bin or args.docker_image) and vcd_p.exists() and macro_typ_lib.exists() and stdcell_typ_lib.exists():
-            try:
-                report["power"][f"opensta_typ_{wname}"] = _run_opensta_power(
-                    sta_bin or "sta", args.netlist, args.spef, args.sdc,
-                    stdcell_typ_lib, macro_typ_lib, vcd_p, "tb/u_dut", args.out / f"opensta_{wname}",
-                    docker_image=None if sta_bin else args.docker_image,
-                    pdk_root=args.pdk_root,
-                )
-            except Exception as exc:
-                report["power"][f"opensta_typ_{wname}"] = {"status": "ERROR", "reason": str(exc)}
-        else:
-            report["power"][f"opensta_typ_{wname}"] = {"status": "BLOCKED", "vcd_exists": vcd_p.exists()}
-        vcd_p.unlink(missing_ok=True)
-
-        # Slice SRAM CSV ledger strictly to exact half-open [start_ns, end_ns) from windows.json
-        win = run_res.get("windows", {}).get(win_key)
-        if win and led_p.exists() and macro_typ_lib.exists():
-            sliced = args.out / f"gl_{wname}" / "sram_edges_window.csv"
-            w_start = int(win["start_ns"])
-            w_end = int(win["end_ns"])
-            w_end = w_start + ((w_end - w_start) // 20) * 20
-            n_rows, first_edge = _slice_ledger_window(led_p, sliced, w_start, w_end)
-            if n_rows > 0 and first_edge is not None and w_end > w_start:
+            # OpenSTA power (whole bounded run) — unlink VCD right after to prevent disk bloat!
+            if (sta_bin or args.docker_image) and vcd_p.exists() and macro_typ_lib.exists() and stdcell_typ_lib.exists():
                 try:
-                    report["power"][f"sram_clk_arc_typ_{wname}"] = sram_clk_arc_activity.measure(
-                        macro_typ_lib, sliced, w_start, w_end, first_edge, 20, args.source_sha,
-                        delivered_bytes=int(win["delivered_bytes"]),
+                    report["power"][f"opensta_typ_{wname}"] = _run_opensta_power(
+                        sta_bin or "sta", args.netlist, args.spef, args.sdc,
+                        stdcell_typ_lib, macro_typ_lib, vcd_p, "tb/u_dut", args.out / f"opensta_{wname}",
+                        docker_image=None if sta_bin else args.docker_image,
+                        pdk_root=args.pdk_root,
                     )
                 except Exception as exc:
-                    report["power"][f"sram_clk_arc_typ_{wname}"] = {"status": "ERROR", "reason": str(exc)}
+                    report["power"][f"opensta_typ_{wname}"] = {"status": "ERROR", "reason": str(exc)}
             else:
-                report["power"][f"sram_clk_arc_typ_{wname}"] = {"status": "EMPTY_WINDOW", "rows": n_rows}
+                report["power"][f"opensta_typ_{wname}"] = {"status": "BLOCKED", "vcd_exists": vcd_p.exists()}
+            vcd_p.unlink(missing_ok=True)
 
-    # 3. Three SDF corners (fast=MINIMUM, typ=TYPICAL, slow=MAXIMUM) across idle + uart_1m + spi + i2c
-    for corner in ("fast", "typ", "slow"):
+            # Slice SRAM CSV ledger strictly to exact half-open [start_ns, end_ns) from windows.json
+            win = run_res.get("windows", {}).get(win_key)
+            if win and led_p.exists() and macro_typ_lib.exists():
+                sliced = args.out / f"gl_{wname}" / "sram_edges_window.csv"
+                w_start = int(win["start_ns"])
+                w_end = int(win["end_ns"])
+                w_end = w_start + ((w_end - w_start) // 20) * 20
+                n_rows, first_edge = _slice_ledger_window(led_p, sliced, w_start, w_end)
+                if n_rows > 0 and first_edge is not None and w_end > w_start:
+                    try:
+                        report["power"][f"sram_clk_arc_typ_{wname}"] = sram_clk_arc_activity.measure(
+                            macro_typ_lib, sliced, w_start, w_end, first_edge, 20, args.source_sha,
+                            delivered_bytes=int(win["delivered_bytes"]),
+                        )
+                    except Exception as exc:
+                        report["power"][f"sram_clk_arc_typ_{wname}"] = {"status": "ERROR", "reason": str(exc)}
+                else:
+                    report["power"][f"sram_clk_arc_typ_{wname}"] = {"status": "EMPTY_WINDOW", "rows": n_rows}
+
+    # 3. Three SDF corners (fast=MINIMUM, typ=TYPICAL, slow=MAXIMUM) with -gspecify -ginterconnect
+    corners_to_run = ("fast", "typ", "slow") if args.mode == "all" else (
+        (args.mode,) if args.mode in ("fast", "typ", "slow") else ()
+    )
+    for corner in corners_to_run:
         sdf_p = corner_map.get(corner)
         if sdf_p is None:
             report["runs"][f"sdf_{corner}"] = {"status": "BLOCKED_MISSING_SDF"}
@@ -519,7 +534,7 @@ def main() -> int:
             )
 
     # 4. Negative control: x30 delay amplification strictly on IOPATH/INTERCONNECT lines of typ SDF
-    if "typ" in corner_map:
+    if args.mode in ("all", "typ") and "typ" in corner_map:
         amp_sdf = args.out / "negctrl_x30.sdf"
         n_scaled = _scale_sdf_delays(corner_map["typ"], amp_sdf, 30.0)
         nc = _compile_and_run_cocotb(
@@ -531,10 +546,12 @@ def main() -> int:
         )
         nc["scaled_delay_entries"] = n_scaled
         nc["expected"] = "FAIL (delay amplification negative control)"
-        nc["caught"] = (nc.get("passed", 0) < nc.get("total", 1)) or (nc.get("rc", 0) != 0)
+        nc["caught"] = (not nc.get("sdf_omitted_by_simulator", False)) and (
+            (nc.get("passed", 0) < nc.get("total", 1)) or (nc.get("rc", 0) != 0)
+        )
         report["runs"]["negctrl_sdf_x30"] = nc
 
-    # Strict exit code: non-zero if any nominal run failed or negative control missed!
+    # Strict exit code: non-zero if any nominal run failed, SDF was omitted, or negative control missed!
     failures = []
     for k, v in report["runs"].items():
         if k == "negctrl_sdf_x30":
@@ -542,6 +559,8 @@ def main() -> int:
                 failures.append(f"{k}:missed")
         elif v.get("status") == "BLOCKED_MISSING_SDF":
             failures.append(f"{k}:blocked")
+        elif v.get("sdf_omitted_by_simulator", False):
+            failures.append(f"{k}:sdf_omitted")
         elif v.get("rc", 1) != 0 or v.get("passed", 0) != v.get("total", 1) or v.get("total", 0) == 0:
             failures.append(f"{k}:failed")
     report["summary_failures"] = failures

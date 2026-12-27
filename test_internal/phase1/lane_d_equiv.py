@@ -92,6 +92,8 @@ design -stash gate
 
 design -copy-from gold -as gold tt_um_tripwire
 design -copy-from gate -as gate tt_um_tripwire
+read_verilog -sv "{bb}"
+setattr -mod -set blackbox 1 RM_IHPSG13_1P_512x16_c2_bm_bist sg13cmos5l_lgcp_1
 equiv_make gold gate equiv
 prep -top equiv
 equiv_simple -undef

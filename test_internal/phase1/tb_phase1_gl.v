@@ -47,6 +47,18 @@ module tb (
     end
 `endif
 
+    // Real-time clk->uo_out[0] transition delay probe (proves nonzero SDF back-annotation!)
+    realtime last_clk_rise_ps = 0.0;
+    integer  uo0_changes = 0;
+    always @(posedge clk) last_clk_rise_ps = $realtime * 1000.0;
+    always @(uo_out[0]) begin
+        if (rst_n === 1'b1 && uo0_changes < 12) begin
+            $display("[phase1_delay] uo0=%b t_ps=%0.1f clk_to_uo0_ps=%0.1f",
+                     uo_out[0], $realtime * 1000.0, ($realtime * 1000.0) - last_clk_rise_ps);
+            uo0_changes = uo0_changes + 1;
+        end
+    end
+
 `ifdef LEDGER_FILE
     integer fd_ledger;
     initial begin

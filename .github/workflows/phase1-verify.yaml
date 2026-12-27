@@ -37,9 +37,13 @@ jobs:
           name: phase1-lane-c
           path: build/phase1_lane_c/
 
-  lanes-abd-sdf-power-equiv:
+  lane-a-sdf-and-power:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [controls, fast, typ, slow]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -55,7 +59,6 @@ jobs:
           echo "00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd  build/v110/sub/tt_submission/tt_um_tripwire.v" | sha256sum -c -
           gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17740914279/zip > build/v110/GDS_logs.zip
           unzip -q build/v110/GDS_logs.zip -d build/v110/gds_logs
-          find build/v110/gds_logs -name '*.sdf' -o -name '*.sdc' | head -n 40
       - name: Read pinned PDK version
         run: |
           echo "PDK_VERSION=$(jq -r .PDK_VERSION build/v110/sub/tt_submission/pdk.json)" >> "$GITHUB_ENV"
@@ -65,29 +68,29 @@ jobs:
           pdk_name: ihp-sg13cmos5l
           pdk_version: ${{ env.PDK_VERSION }}
           pdk_root: /home/runner/pdk
-      - name: Install Tiny Tapeout Icarus 13, apt Icarus 12 (RTL), Yosys, sigrok-cli, and Python packages
+      - name: Install Tiny Tapeout Icarus 13, apt Icarus 12 (RTL), sigrok-cli, and Python packages
         run: |
           mkdir -p build/iv13
           curl -sfL -o build/iv13.deb https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
           dpkg-deb -x build/iv13.deb build/iv13
           sudo apt-get update -qq
-          sudo apt-get install -y -qq iverilog yosys sigrok-cli
+          sudo apt-get install -y -qq iverilog sigrok-cli
           python -m pip install --upgrade pip
           python -m pip install cocotb==2.0.1 pytest pyyaml
-      - name: Run Lane A (3-corner SDF + neg ctrl + setup/hold probe) & Lane B (OpenSTA VCD power)
+      - name: Run Lane A/B (${{ matrix.mode }})
         continue-on-error: true
         run: |
-          mkdir -p build/phase1_abd
+          mkdir -p "build/phase1_ab_${{ matrix.mode }}"
           SDC="build/v110/gds_logs/runs/wokwi/final/sdc/tt_um_tripwire.sdc"
-          echo "Using SDC: $SDC"
           EXTRA_ARGS="--sdc $SDC"
-          if ! command -v sta >/dev/null 2>&1; then
+          if [ "${{ matrix.mode }}" = "controls" ] && ! command -v sta >/dev/null 2>&1; then
             IMG="ghcr.io/librelane/librelane:${FLOW_VERSION}"
             if docker pull "$IMG" && docker run --rm "$IMG" which sta >/dev/null 2>&1; then
               EXTRA_ARGS="$EXTRA_ARGS --docker-image $IMG"
             fi
           fi
           python test_internal/phase1/lane_a_sdf_and_power.py \
+            --mode "${{ matrix.mode }}" \
             --netlist build/v110/sub/tt_submission/tt_um_tripwire.v \
             --spef build/v110/sub/tt_submission/tt_um_tripwire.nom.spef \
             $EXTRA_ARGS \
@@ -96,31 +99,56 @@ jobs:
             --iverilog-prefix "$(pwd)/build/iv13" \
             --rtl-iverilog-bin /usr/bin \
             --source-sha a04661389a8c6cf2ca8123534ca801d7d2bfed6d \
-            --out build/phase1_abd/sdf_power
+            --out "build/phase1_ab_${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phase1-ab-${{ matrix.mode }}
+          path: |
+            build/phase1_ab_${{ matrix.mode }}/phase1_sdf_power_report.json
+            build/phase1_ab_${{ matrix.mode }}/opensta_*/
+            build/phase1_ab_${{ matrix.mode }}/*/results.xml
+            build/phase1_ab_${{ matrix.mode }}/*/windows.json
+            build/phase1_ab_${{ matrix.mode }}/*/run.log
+            build/phase1_ab_${{ matrix.mode }}/*/sram_edges_window.csv
+
+  lane-d-equiv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Download exact frozen v1.1.0 (run 51506495934) tt_submission and verify SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/v110/sub build/phase1_d
+          gh api repos/$GITHUB_REPOSITORY/actions/artifacts/17742421018/zip > build/v110/tt_submission.zip
+          unzip -q build/v110/tt_submission.zip -d build/v110/sub
+          echo "00f1e03fbb3b81d0828894f39eea6916e0af812ca094cb048ec1dcb652c7a4bd  build/v110/sub/tt_submission/tt_um_tripwire.v" | sha256sum -c -
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION build/v110/sub/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          echo "FLOW_VERSION=$(jq -r .FLOW_VERSION build/v110/sub/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
       - name: Run Lane D (RTL vs routed netlist equivalence via LibreLane Yosys + negative control)
         continue-on-error: true
         run: |
           IMG="ghcr.io/librelane/librelane:${FLOW_VERSION}"
-          D_EXTRA=""
-          if docker run --rm "$IMG" which yosys >/dev/null 2>&1; then
-            D_EXTRA="--docker-image $IMG"
-          fi
+          docker pull "$IMG"
           python test_internal/phase1/lane_d_equiv.py \
             --src src \
             --netlist build/v110/sub/tt_submission/tt_um_tripwire.v \
             --stdcell-lib /home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib \
-            $D_EXTRA \
-            --out build/phase1_abd/lane_d_equiv.json \
-            --timeout 300
+            --docker-image "$IMG" \
+            --out build/phase1_d/lane_d_equiv.json \
+            --timeout 600
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: phase1-lanes-abd
-          path: |
-            build/phase1_abd/sdf_power/phase1_sdf_power_report.json
-            build/phase1_abd/sdf_power/opensta_*/
-            build/phase1_abd/sdf_power/*/results.xml
-            build/phase1_abd/sdf_power/*/windows.json
-            build/phase1_abd/sdf_power/*/run.log
-            build/phase1_abd/sdf_power/*/sram_edges_window.csv
-            build/phase1_abd/lane_d_equiv.json
+          name: phase1-lane-d
+          path: build/phase1_d/lane_d_equiv.json

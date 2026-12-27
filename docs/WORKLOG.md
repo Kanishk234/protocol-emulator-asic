@@ -3400,7 +3400,8 @@ No RTL, layout, encoding or official workflow changes.
 - **README.** A table at the top says what works and how to check it. The TV is now listed as a real device everywhere.
 - **Two checks failed after the merge**, and neither found a fault of the chip or of a program. One proof in `repo-audit`
   (52070634943) sometimes took more than ten minutes (BUGS #192). One TV test in `nightly` (52122935479) did not make the two
-  devices collide when the lanes run at half speed (BUGS #193). The test is fixed. The proof is not: a faster setting for its
-  solver works, but the checker of the results refuses it (52152067429), so it was taken back.
+  devices collide when the lanes run at half speed (BUGS #193). Both are fixed. The first try at
+  the proof failed in CI (52152067429), because the checker of the results knew only the old solver setting. It now expects the
+  new one for this proof and nothing else.
 
 Next: the demos with real devices.

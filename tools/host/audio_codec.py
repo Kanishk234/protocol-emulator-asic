@@ -51,7 +51,8 @@ class AudioCodec:
     def write(self, register, data):
         sent = [ADDRESS << 1, register >> 8, register & 0xFF, *data]
         if any(self._run([START, *((DATA, byte) for byte in sent), STOP], len(sent))):
-            raise AssertionError(f"audio chip: no acknowledge in a write to {register:#06x}")
+            raise AssertionError(f"audio chip: no acknowledge in a write to {register:#06x}. After an SPI test it listens "
+                                 "to I2C again only when the board was switched off and on")
 
     def read(self, register, count=1):
         sent = [START, (DATA, ADDRESS << 1), (DATA, register >> 8), (DATA, register & 0xFF),
@@ -61,15 +62,17 @@ class AudioCodec:
             raise AssertionError(f"audio chip: no acknowledge in a read from {register:#06x}")
         return got[4:]
 
-    def watch_pll(self, reads, first=()):
-        """Queue `first` and then full reads of the PLL register, so that the bus sets the pace and not Python.
+    def watch_pll(self, reads, on=False):
+        """Switch the PLL on if asked, and queue full reads of the PLL register, so that the bus sets the pace and not Python.
 
         Every read must give our settings back. Returns the last byte of each, which holds the lock bit, and the
         average time of one read.
         """
         one = [START, (DATA, ADDRESS << 1), (DATA, PLL_CONTROL >> 8), (DATA, PLL_CONTROL & 0xFF),
                START, (DATA, ADDRESS << 1 | 1), *[(CTRL, 0)] * 5, (CTRL, 1), STOP]
-        acks = sum(tag == DATA for tag, _ in first)
+        write = [ADDRESS << 1, PLL_CONTROL >> 8, PLL_CONTROL & 0xFF, *self.pll, PLL_ON]
+        first = [START, *((DATA, byte) for byte in write), STOP] if on else []
+        acks = len(write) if on else 0
         start = monotonic()
         got = self._run([*first, *one * reads], acks + 10 * reads)
         seconds = (monotonic() - start) / reads
@@ -104,8 +107,7 @@ class AudioCodec:
         """Switch the PLL off and on with the core clock off, and watch the lock bit."""
         self.write(CLOCK_CONTROL, [0x0E])                   # core clock off, from the PLL, 1024 x fS
         self.write(PLL_CONTROL, [*self.pll, 0])
-        on = [ADDRESS << 1, PLL_CONTROL >> 8, PLL_CONTROL & 0xFF, *self.pll, PLL_ON]
-        return self.watch_pll(reads, [START, *((DATA, byte) for byte in on), STOP])
+        return self.watch_pll(reads, on=True)
 
     def lock_time(self, watched):
         """The PLL must first be seen on but not locked, then locked for good.

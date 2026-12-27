@@ -34,25 +34,35 @@ class QuadSpi:
         regs.write(CR, CR_BASE | CR_FIFO_RESET | CR_INHIBIT)
 
     def __call__(self, data):
+        self.regs.write(CR, CR_BASE | CR_FIFO_RESET | CR_INHIBIT)
+        self.select()
+        try:
+            return self.clock(data)
+        finally:
+            self.release()
+
+    def select(self):
+        self.regs.write(SSR, 0)
+
+    def release(self):
+        self.regs.write(CR, CR_BASE | CR_INHIBIT)
+        self.regs.write(SSR, 1)
+
+    def clock(self, data):
+        """Send bytes and return the reply, with chip select left as it is."""
         read, write, reply = self.regs.read, self.regs.write, bytearray()
         deadline = monotonic() + self.timeout
-        write(CR, CR_BASE | CR_FIFO_RESET | CR_INHIBIT)
-        write(SSR, 0)
-        try:
-            for start in range(0, len(data), FIFO):         # the clock pauses between FIFO loads
-                chunk = data[start:start + FIFO]
-                for byte in chunk:
-                    write(DTR, byte)
-                write(CR, CR_BASE)
-                for _ in chunk:
-                    while read(SR) & SR_RX_EMPTY:
-                        if monotonic() > deadline:
-                            raise TimeoutError("host SPI transfer did not finish")
-                    reply.append(read(DRR) & 0xFF)
-                write(CR, CR_BASE | CR_INHIBIT)
-        finally:
+        for start in range(0, len(data), FIFO):             # the clock pauses between FIFO loads
+            chunk = data[start:start + FIFO]
+            for byte in chunk:
+                write(DTR, byte)
+            write(CR, CR_BASE)
+            for _ in chunk:
+                while read(SR) & SR_RX_EMPTY:
+                    if monotonic() > deadline:
+                        raise TimeoutError("host SPI transfer did not finish")
+                reply.append(read(DRR) & 0xFF)
             write(CR, CR_BASE | CR_INHIBIT)
-            write(SSR, 1)
         return bytes(reply)
 
     def prepare(self, data):
@@ -116,6 +126,10 @@ class HostStream:
         value = self.regs.read(self.RX)
         return (value >> 16 & 3, value & 0xFFFF) if value >> 31 else None
 
+    def queued(self):
+        """How many tokens wait to be sent. Always 0 with an FPGA build from before December 27, 2026."""
+        return self.regs.read(self.TX)
+
     def waiting(self):
         """How many received tokens can be read."""
         return self.regs.read(self.STATUS) >> 16
@@ -149,11 +163,13 @@ class Board(Host):
 
     PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6,
                 "tv": 6,        # with TV: the control wire of the HDMI output
-                "usb": 7, "audio": 0}       # the audio chip is partner 0 with INSIDE
+                "usb": 7, "audio": 0,       # the audio chip is partner 0 with INSIDE
+                "audio_spi": 0,             # the same over SPI, and it makes the sound clocks
+                "volume": 0}                # the audio chip over I2C, with the UART and SPI controller partners
     RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
     HOTPLUG = AUDIO_CLOCK_OFF = UART_LOW    # the same bit, for the monitor and the audio chip
     AUDIO_SOUND = TV = STRETCH
-    PICTURE = MEMORY                        # with a TV: the text screen of text_screen.v
+    PICTURE = AUDIO_SPI = MEMORY            # with a TV: the text screen of text_screen.v
 
     def __init__(self, spi_regs, gpio_regs, stream_regs):
         self.gpio, self.fifo, self.control = gpio_regs, HostStream(stream_regs), 0
@@ -191,7 +207,9 @@ class Board(Host):
         """
         self.fifo.stop(clear=True)
         self.control = (self.PARTNERS[partner] << 2 | self.INSIDE * bool(inside and partner)
-                        | self.STRETCH * stretch | self.TV * (partner == "tv") | self.MEMORY * memory)
+                        | self.STRETCH * stretch | self.TV * (partner == "tv") | self.AUDIO_SPI * (partner in ("audio_spi", "volume"))
+                        | self.AUDIO_SOUND * (partner == "volume")
+                        | self.MEMORY * memory)
         self.gpio.write(GPIO_CONTROL, self.control)
 
     def uart_low(self, seconds):
@@ -199,6 +217,11 @@ class Board(Host):
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.UART_LOW)
         sleep(seconds)
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N)
+
+    def hold(self):
+        """Stop the chip in reset until the next load()."""
+        self.fifo.stop(clear=True)
+        self.gpio.write(GPIO_CONTROL, self.control & ~self.RESET_N)
 
     def plug_monitor(self, there=True):
         """With partner "monitor", after loading edid_monitor: tell the PC at the HDMI input that a screen is there."""

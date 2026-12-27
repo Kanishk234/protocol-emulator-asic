@@ -36,6 +36,33 @@ def _sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def _strip_sdf_interconnect(src_sdf: Path, dst_sdf: Path) -> int:
+    """Return copy of SDF with (INTERCONNECT ...) entries removed for Icarus 13.0 -gspecify.
+
+    Tiny Tapeout Icarus 13.0 aborts inside vpi_iter.cc:71 (NULL vpi_scan) on v1.1.0's
+    INTERCONNECT entries both with and without -ginterconnect. Stripping only INTERCONNECT
+    preserves all real cell IOPATH delays; wire RC is covered separately by OpenSTA SPEF STA.
+    """
+    removed = 0
+    out_lines: list[str] = []
+    skip_depth = 0
+    for line in src_sdf.read_text(encoding="latin1").splitlines(keepends=True):
+        if skip_depth > 0:
+            skip_depth += line.count("(") - line.count(")")
+            continue
+        if "(INTERCONNECT" in line:
+            removed += 1
+            depth = line.count("(") - line.count(")")
+            if depth > 0:
+                skip_depth = depth
+            elif depth < 0:
+                out_lines.append(")" * (-depth) + "\n")
+            continue
+        out_lines.append(line)
+    dst_sdf.write_text("".join(out_lines), encoding="latin1")
+    return removed
+
+
 def _scale_sdf_delays(src_sdf: Path, dst_sdf: Path, factor: float) -> int:
     """Multiply SDF numeric values strictly on IOPATH and INTERCONNECT lines."""
     num_pat = r"-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
@@ -425,7 +452,7 @@ def main() -> int:
         "all_discovered_sdf_count": len(sdfs),
         "rtl_iverilog_bin": rtl_iv_bin,
         "gl_iverilog_bin": iv_bin,
-        "sdf_flag_mode": "-gspecify -T{min,typ,max} (IOPATH cell delays; -ginterconnect omitted due to Icarus 13.0 vpi_iter.cc:71 NULL vpi_scan crash on tt_um_tripwire.v)",
+        "sdf_flag_mode": "-gspecify -T{min,typ,max}, IOPATH-only (INTERCONNECT stripped due to Icarus 13.0 vpi_iter.cc:71 NULL vpi_scan crash; wire RC covered by OpenSTA SPEF STA)",
         "iverilog_setup_hold_probes": {"with_functional": probe_func, "without_functional": probe_nofunc},
         "runs": {},
         "power": {},
@@ -520,6 +547,9 @@ def main() -> int:
         if sdf_p is None:
             report["runs"][f"sdf_{corner}"] = {"status": "BLOCKED_MISSING_SDF"}
             continue
+        iopath_sdf = args.out / f"{corner}_iopath_only.sdf"
+        n_ic_stripped = _strip_sdf_interconnect(sdf_p, iopath_sdf)
+        report.setdefault("sdf_interconnect_stripped", {})[corner] = n_ic_stripped
         mtm = CORNER_MTM[corner]
         for tc, wname in (
             ("test_idle_clocked", "idle"),
@@ -530,15 +560,18 @@ def main() -> int:
             report["runs"][f"sdf_{corner}_{wname}"] = _compile_and_run_cocotb(
                 f"sdf_{corner}_{wname}", args.out / f"sdf_{corner}_{wname}",
                 iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
-                pdk_root=args.pdk_root, netlist=args.netlist, sdf=sdf_p, sdf_mtm=mtm,
+                pdk_root=args.pdk_root, netlist=args.netlist, sdf=iopath_sdf, sdf_mtm=mtm,
                 vcd_out=None, ledger_out=None,
                 modules="test_phase1_gl", testcase=tc, timeout=args.timeout,
             )
 
-    # 4. Negative control: x30 delay amplification strictly on IOPATH/INTERCONNECT lines of typ SDF
+    # 4. Negative control: x30 delay amplification strictly on IOPATH lines of INTERCONNECT-stripped typ SDF
     if args.mode in ("all", "typ") and "typ" in corner_map:
+        typ_iopath = args.out / "typ_iopath_only.sdf"
+        if not typ_iopath.exists():
+            _strip_sdf_interconnect(corner_map["typ"], typ_iopath)
         amp_sdf = args.out / "negctrl_x30.sdf"
-        n_scaled = _scale_sdf_delays(corner_map["typ"], amp_sdf, 30.0)
+        n_scaled = _scale_sdf_delays(typ_iopath, amp_sdf, 30.0)
         nc = _compile_and_run_cocotb(
             "negctrl_sdf_x30", args.out / "negctrl_sdf_x30",
             iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",

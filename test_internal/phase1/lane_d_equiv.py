@@ -99,6 +99,8 @@ setattr -mod -set blackbox 1 RM_IHPSG13_1P_512x16_c2_bm_bist sg13cmos5l_lgcp_1
 equiv_make gold gate equiv
 prep -top equiv
 async2sync
+cutpoint t:RM_IHPSG13_1P_512x16_c2_bm_bist t:sg13cmos5l_lgcp_1
+delete t:RM_IHPSG13_1P_512x16_c2_bm_bist t:sg13cmos5l_lgcp_1
 equiv_simple -undef
 equiv_induct -undef -seq 1
 equiv_status -assert

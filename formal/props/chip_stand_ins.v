@@ -1,5 +1,5 @@
-// Stand-ins for scripts/formal_proof_conditions.py. The host's SPI, the lanes, the SRAM and the pin units do anything that they
-// could do towards the rest of trw_chip.v. What the proofs of the lanes and pin units take for granted is checked here and
+// Stand-ins for scripts/formal_proof_conditions.py. The host's SPI, the lanes, the memory macro and the pin units do anything
+// that they could do towards the rest of the chip. What the proofs of the lanes and pin units take for granted is checked here and
 // in proof_conditions.vh, on the real settings store, slot store and channels.
 `default_nettype none
 `include "trw_defs.vh"
@@ -11,7 +11,7 @@ module z_top(input wire none);                              // a real clock with
     (* anyseq *) reg [16:0] z_any;
     reg [16:0] z_in;
     always @(posedge clk) z_in <= z_any;                    // everything from outside changes only at a clock edge
-    trw_chip dut(.clk(clk), .rst_n(z_in[16]), .ui_in(z_in[7:0]), .uio_in(z_in[15:8]), .ena(1'b1), .uo_out(), .uio_out(), .uio_oe());
+    tt_um_tripwire dut(.clk(clk), .rst_n(z_in[16]), .ui_in(z_in[7:0]), .uio_in(z_in[15:8]), .ena(1'b1), .uo_out(), .uio_out(), .uio_oe());
 endmodule
 
 // The host writes any words, in any order. As in trw_spi.v, two writes never come in two clocks in a row, and address and data
@@ -35,11 +35,15 @@ module trw_spi(
     assign {miso, rd_req, rd_addr, rd_ack, rd_done} = z_q;
 endmodule
 
-module trw_sram(input wire clk, rst_n, en, we, input wire [8:0] addr, input wire [15:0] wdata, output reg [15:0] rdata,
-                output wire [27:0] z_told);
-    assign z_told = {rst_n, en, we, addr, wdata};
+// The memory macro, as bought. Everything else in trw_sram.v is real.
+module RM_IHPSG13_1P_512x16_c2_bm_bist(
+    input wire A_CLK, A_MEN, A_WEN, A_REN, A_DLY, input wire [8:0] A_ADDR, input wire [15:0] A_DIN, A_BM, output reg [15:0] A_DOUT,
+    input wire A_BIST_CLK, A_BIST_EN, A_BIST_MEN, A_BIST_WEN, A_BIST_REN, input wire [8:0] A_BIST_ADDR, input wire [15:0] A_BIST_DIN, A_BIST_BM,
+    output wire [30:0] z_told
+);
+    assign z_told = {A_DLY, A_BM == 16'hffff, A_BIST_EN, A_MEN, A_WEN, A_REN, A_ADDR, A_DIN};
     (* anyseq *) reg [15:0] z_any;
-    always @(posedge clk) rdata <= z_any;
+    always @(posedge A_CLK) A_DOUT <= z_any;
 endmodule
 
 // The two output registers follow F3, F4 and F6, as formal_lane_reference.py proves. The rest is free.

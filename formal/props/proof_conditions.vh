@@ -62,13 +62,13 @@
     always @(posedge clk) if (z_on) assert (z_fab == {p_valid, p_seq, z_loads, p_tok, take, z_connects, z_wd[9:0], z_clears});
 
     // The turns at the memory (R1): lane 0, lane 1, nobody, the host. Each access goes there unchanged.
-    wire [27:0] z_mem;
+    wire [30:0] z_mem;                                      // at the pins of the memory macro
     always @(posedge clk) if (z_on) begin
-        assert (z_mem[27] == rst_n);
-        if (z_time[1:0] == 0) assert (z_mem[26:0] == {l_en[0], l_we[0], l_addr[8:0], l_wd[15:0]});
-        if (z_time[1:0] == 1) assert (z_mem[26:0] == {l_en[1], l_we[1], l_addr[17:9], l_wd[31:16]});
-        if (z_time[1:0] == 2) assert (!z_mem[26]);
-        if (z_time[1:0] == 3) assert (z_mem[26:0] == {h_en, h_we, h_addr, h_wd});
+        assert (z_mem[30:28] == 3'b110);                    // whole words, no self-test
+        if (z_time[1:0] == 0) assert (z_mem[27:0] == {rst_n && l_en[0], l_we[0], !l_we[0], l_addr[8:0], l_wd[15:0]});
+        if (z_time[1:0] == 1) assert (z_mem[27:0] == {rst_n && l_en[1], l_we[1], !l_we[1], l_addr[17:9], l_wd[31:16]});
+        if (z_time[1:0] == 2) assert (!z_mem[27]);
+        if (z_time[1:0] == 3) assert (z_mem[27:0] == {rst_n && h_en, h_we, !h_we, h_addr, h_wd});
     end
 
     // What the host reads comes from the right places: the clock counter, flags, connections, owners, channels, the memory and ...

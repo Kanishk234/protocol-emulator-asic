@@ -2,8 +2,8 @@
 """The proofs of the lanes and pin units take some things for granted about the rest of the chip. This proves those things.
 
 formal/props/proof_conditions.vh is put into a copy of trw_chip.v, with the real settings store, slot store, host decoder,
-channels and pad owners, and a clock with two halves, because the stores are latches. formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes,
-the SRAM and the pin units. They do anything that they could do, in any order, for any length of time. Proven:
+channels, pad owners, memory wrapper and top module, and a clock with two halves, because the stores are latches.
+formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes, the memory macro and the pin units. They do anything that they could do, in any order, for any length of time. Proven:
   - each write of the host reaches the part of the chip that the table in section 9 names, and nothing else: settings, slots,
     lane registers, connections, pad owners, HOST_IN, RUN, STEP and the flags. What was written last is what the unit or lane
     sees one clock later, bit by bit,
@@ -29,10 +29,10 @@ import sys
 import time
 
 from formal_channels import ROOT, sha
-from reference_proof import edit
+from reference_proof import SOLVER, edit
 
 FILES = ['trw_chip.v', 'trw_host.v', 'trw_sync.v', 'trw_fabric.v', 'trw_chan_port.v', 'trw_chan_prod.v', 'trw_slots.v', 'trw_pin_cfg.v',
-         'trw_pins.v', 'trw_defs.vh', 'trw_assert.vh']
+         'trw_pins.v', 'trw_sram.v', 'tt_um_tripwire.v', 'trw_defs.vh', 'trw_assert.vh']
 PROPS = ['proof_conditions.vh', 'chip_stand_ins.v']
 PLACES = [('trw_chip.v', '    localparam NL  = `TRW_LANES;'), ('trw_chip.v', "    wire _unused = &{1'b0, ena,"),
           ('trw_chip.v', '            assign pin_a[5*u +: 5] = cfg['),
@@ -47,7 +47,7 @@ mode {mode}
 depth {depth}
 multiclock on
 [engines]
-smtbmc bitwuzla
+smtbmc {solver}
 [script]
 read_verilog -formal -sv chip_stand_ins.v {verilog}
 prep -top z_top
@@ -59,6 +59,7 @@ chip_stand_ins.v
 """
 C, G, S, P, H = 'trw_chip.v', 'trw_pin_cfg.v', 'trw_slots.v', 'trw_chan_port.v', 'trw_chan_prod.v'
 HOST = 'trw_host.v'
+TOP = 'tt_um_tripwire.v'
 MISTAKES = {
     'IDLE of the next clock ignores a write': (C, '(rst_n && hwd[`TRW_PC_IDLE_LSB]) : cfg', 'cfg[`TRW_PC_IDLE_LSB] : cfg'),
     'bit-sync mode of the next clock forgets the old mode': (C, ': bitsync_active);', ": 1'b0);"),
@@ -91,6 +92,9 @@ MISTAKES = {
     'clearing LATE and OVERRUN swapped': (C, '.clr_late (clr_late[u]), .clr_overrun (clr_overrun[u])', '.clr_late (clr_overrun[u]), .clr_overrun (clr_late[u])'),
     'memory: the address always comes from lane 0': (C, 's_addr = l_addr[9*j +: 9];', 's_addr = l_addr[8:0];'),
     'memory: the host has the free turn too': (C, "s_en = h_en;", "s_en = h_en || slot == 2'd2;"),
+    'memory: always on': ('trw_sram.v', 'wire men = en && rst_n;', 'wire men = rst_n;'),
+    'memory: reads while it writes': ('trw_sram.v', '.A_REN       (!we),', ".A_REN       (1'b1),"),
+    'the top module swaps uio outputs and enables': (TOP, '.uio_out (uio_out), .uio_oe (uio_oe),', '.uio_out (uio_oe), .uio_oe (uio_out),'),
     'channels are told a load too often': (C, '.p_load (p_load)', '.p_load (p_valid)'),
     'host: registers of the other lane are written': (C, '.lane_hwe (lane_hwe),', '.lane_hwe ({lane_hwe[0], lane_hwe[1]}),'),
     'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
@@ -182,6 +186,12 @@ def build(out, mistake=None, flat=False):
          'assign z_reads = {time_now, host_slot, mosi, sck, csn, late, overrun, own_q, hin_free, hout_avail, hout_head, mem_rdata, port_state, '
          'dropped, rst_n, lane_dbg};')
     edit(out/HOST, '        .rd_ack (rd_ack), .rd_done (rd_done)', '.z_bus(z_bus),        .rd_ack (rd_ack), .rd_done (rd_done)')
+    edit(out/'trw_sram.v', '    output wire [15:0] rdata\n);', '    output wire [15:0] rdata, output wire [30:0] z_told\n);')
+    edit(out/'trw_sram.v', '        .A_CLK  ', '        .z_told(z_told), .A_CLK  ')
+    pads = '{ui_in, uio_in, uo_out, uio_out, uio_oe, ena, rst_n}'     # the same at the top as inside
+    edit(out/C, '    input  wire       rst_n\n);', f'    input  wire       rst_n, output wire [41:0] z_inside\n); assign z_inside = {pads};')
+    edit(out/TOP, 'low to reset\n);', f'low to reset\n); wire [41:0] z_inside; always @(posedge clk) assert (z_inside == {pads});')
+    edit(out/TOP, '        .ena (ena),', '        .z_inside(z_inside), .ena (ena),')
     for place, extra in TOLD:                               # what the stand-ins of the units and lanes see
         edit(out/C, place, line(extra) + place)
 
@@ -191,7 +201,7 @@ def one(name):
     out.mkdir(parents=True)
     proof = name not in MISTAKES
     build(out, MISTAKES.get(name))
-    (out/'proof.sby').write_text(SBY.format(mode='prove' if proof else 'bmc', depth=6 if proof else 16, files='\n'.join(FILES),
+    (out/'proof.sby').write_text(SBY.format(solver=SOLVER, mode='prove' if proof else 'bmc', depth=6 if proof else 16, files='\n'.join(FILES),
                                             verilog=' '.join(f for f in FILES if f.endswith('.v'))))
     begin = time.monotonic()
     subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=out, capture_output=True, timeout=1800)
@@ -205,7 +215,7 @@ def one(name):
 def main():
     out = ROOT/'build/formal_proof_conditions'
     shutil.rmtree(out, ignore_errors=True)
-    names = [n for n in ['conditions', *RESTARTS, *MISTAKES] if not sys.argv[1:] or n in sys.argv[1:]]
+    names = [n for n in ['conditions', *RESTARTS, *MISTAKES] if not sys.argv[1:] or n in sys.argv[1:] or (sys.argv[1:] == ['proofs'] and n == 'conditions')]
     inputs = [*(ROOT/'src'/f for f in dict.fromkeys(FILES + UNIT)), *(ROOT/'formal/props'/f for f in PROPS)]
     before = {p.name: sha(p) for p in inputs}
     with ThreadPoolExecutor(min(6, os.cpu_count() or 4)) as pool:

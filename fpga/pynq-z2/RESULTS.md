@@ -93,6 +93,32 @@ With laptop B, clock ticks arrived on SCL each time the board announced a screen
 no START, so it had nothing to answer. We do not know why. One theory is the laptop's own port. We have not tried a third
 computer.
 
+## A TV obeys
+
+On 2026-12-26 an LG TV was connected to the board's HDMI output, input 1 of the TV, with HDMI-CEC (SIMPLINK) turned on.
+`hdmi_cec` ran on TRIPWIRE. It made and checked every bit on the control wire, and the board's processor chose the messages.
+This first build had no picture.
+
+| Test | Result |
+| --- | --- |
+| Nothing plugged in: 20 messages of 10 bytes to everyone | TRIPWIRE read all 20 back right, 24.0 ms per byte. A message to a TV got no confirmation |
+| "Who made you?" and "are you on?" | The TV answered LG and on. It asked for our name and got it |
+| Off | The TV went to standby and said so |
+| On | The TV woke up and said so |
+| Volume up, volume down (also held for 2 s) and mute | The TV confirmed every message, and nothing happened |
+| A text for the screen (Set OSD String) | The TV confirmed every message, and no text appeared |
+
+One person watched the TV. We do not know why it ignores the volume keys and the text. One TV, and we have not tried another.
+
+Build SHA-256: `0ebe432663a21a6219535d6e3bc563567a925bbf5e09c0af84aa801e7d0316bd`. Timing is met with 0.825 ns setup and 0.035 ns
+hold slack.
+
+**Text on the screen.** A later build the same day adds a picture. TRIPWIRE sent HELLO JUDGES over its UART to a separate
+circuit in the FPGA, which drew it. The circuit returned every letter right, and the person saw the words on the TV. Then the
+whole demo was filmed in one take: the TV answered our questions, went off and on, and showed TRIPWIRE and HELLO JUDGES. In
+simulation, all 921,600 pixels of one frame were right. SHA-256:
+`14d774046606b6ba90efd56585b547ca62f1dea56181decbe79bc709381747f5`. Timing is met with 1.050 ns setup and 0.027 ns hold slack.
+
 ## Three protocols at once
 
 On 2026-12-25 `uart_spi_i2c` ran a UART, an SPI target and an I²C target at the same time, against three separate partners

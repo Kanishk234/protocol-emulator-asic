@@ -3342,3 +3342,19 @@ No RTL, layout or official workflow changes.
   empty spaces are left.
 
 Next: HDMI-CEC, so that TRIPWIRE can control a TV.
+
+## 2026-12-26: TRIPWIRE controls a TV
+
+No RTL, layout or official workflow changes.
+
+- **It works on one LG TV.** Off, on, "who made you?" and "are you on?" all work. The TV confirms the volume keys and ignores
+  them. [Results](../fpga/pynq-z2/RESULTS.md#a-tv-obeys).
+- **Program.** `hdmi_cec.trw` sends and receives on the CEC wire, confirms messages and gives way to another sender. It passes
+  8 model tests, 2 chip tests that sigrok's CEC decoder agrees with, and one test through the FPGA adapter. These run 50 times
+  faster than real time.
+- **PYNQ-Z2.** The adapter reaches the CEC wire of the HDMI output, in a new build.
+- **Remote control.** `tools/host/tv_remote.py` serves a web page with buttons and a chat between TRIPWIRE and the TV.
+- **Text on the TV.** TRIPWIRE sends letters with `uart.trw`, and the new `text_screen.v` in the FPGA draws them. HELLO JUDGES
+  showed on the TV. Vivado 2024.1 crashed until the font got a module of its own.
+
+Next: film the TV demo and add it to chapter 6.

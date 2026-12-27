@@ -12,7 +12,7 @@ from cocotb.simtime import get_sim_time
 from cocotb.task import bridge, resume
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
-from host import audio_codec, audio_sound, partners, pynq_z2, selftest
+from host import audio_codec, audio_sound, audio_spi, console, partners, pynq_z2, selftest, volume
 from host.audio_codec import ADDRESS
 from host.cec import quiet
 from test_partners import PROGRAMS, Bench
@@ -121,7 +121,7 @@ class UartModel:
     @resume
     async def read(self, offset):
         await Timer(2, "us")
-        return int(bool(self.rx)) | self.framing << 6 if offset == 8 else self.rx.pop(0)
+        return int(bool(self.rx)) | (not self.tx) << 2 | self.framing << 6 if offset == 8 else self.rx.pop(0)
 
 
 class IicModel:
@@ -196,10 +196,10 @@ async def drive(dut, function, *args, pause=1.0, **kwargs):
         await Timer(max(1, round(seconds * pause * 1e9)), "ns")
 
     now = lambda: get_sim_time("ns") * 1e-9
-    for module in (pynq_z2, partners, audio_codec, audio_sound):
+    for module in (pynq_z2, partners, audio_codec, audio_sound, audio_spi, console, volume):
         module.sleep, module.monotonic = sleep, now
     generator = random.Random(1)
-    partners.os = audio_codec.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
+    partners.os = audio_codec.os = console.os = volume.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
 
     def body():
         board = pynq_z2.Board(host, GpioModel(dut), StreamRegs(bench))
@@ -338,3 +338,70 @@ async def driver_tv_screen(dut):
     row = "".join(chr(32 + int(text[2 * 32 + column].value)) for column in range(20))
     assert row == "       HI YOU       " and dut.screen_on.value == 1, row
     assert not any(int(text[i].value) for i in range(256) if not 64 <= i < 84)
+
+
+@cocotb.test()
+async def driver_audio_spi(dut):
+    """The audio chip over SPI: it changes from I2C, its start values are right, and random bytes come back."""
+    await drive(dut, audio_spi.registers, pause=0.05, rounds=2, reads=24)
+    assert dut.codec.spi.value == 1 and dut.codec.spi_transfers.value > 30 and dut.codec.starts.value == 0
+    assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0
+
+
+@cocotb.test()
+async def driver_audio_spi_music(dut):
+    """Volume changes over SPI while samples play over I2S, with the sound clocks from the audio chip."""
+    rng, said, middle = random.Random(3), [], []
+    words = [rng.randrange(1, 1 << 16) for _ in range(400)]
+
+    def body(board):
+        player = audio_spi.Player(board, words, reads=24, fill=16)
+        player.open()
+        for name in ("play", "left", "louder"):
+            player.handle(name)
+            middle.append((player.codec.music.sent, player.codec.transactions))
+        while not player.codec.music.done() or board.fifo.queued():
+            player.codec.music.feed()
+        said.extend(player.feed.items)
+        pynq_z2.sleep(0.04)                                 # 2 ms: the chip still holds up to 32 samples, 1 ms
+        volumes = [player.codec.read(register)[0] for register in audio_sound.HEADPHONES]
+        player.close()
+        return volumes
+
+    results = []
+    await drive(dut, lambda board: results.append(body(board)), pause=0.05)
+    codec = dut.codec
+    heard = [int(codec.heard[i].value) for i in range(codec.count.value)]
+    pairs = [(i & 1) << 16 | word for i, word in enumerate(words)]
+    wrong = [i for i, (a, b) in enumerate(zip(heard, pairs)) if a != b]
+    assert len(heard) >= len(pairs) and not wrong, (len(heard), wrong[:8], middle)      # also no silence in between
+    assert results == [[57 - 24 << 2 | 3, 57 - 24 << 2 | 1]], results
+    # Eight SPI messages went out between samples, not before or after the music.
+    assert 0 < middle[0][0] < middle[2][0] < len(words) and middle[2][1] - middle[0][1] == 8, middle
+    assert len(said) == 7 and all(item["good"] for item in said), said
+    assert codec.rate_errors.value == 0 and codec.conflicts.value == 0 and codec.timing_errors.value == 0
+
+
+@cocotb.test()
+async def driver_console(dut):
+    """The byte mover of the Linux terminal: random bytes both ways at once, a stop in reset, and again."""
+    def body(board):
+        link = console.Link(board)
+        for _ in range(2):
+            link.start()
+            console.random_bytes(link, 40, timeout=0.005)
+            board.hold()
+            pynq_z2.sleep(0.0005)
+        assert link.to_linux == link.to_laptop == 80
+
+    await drive(dut, body, pause=0.05)
+
+
+@cocotb.test()
+async def driver_volume(dut):
+    """Random keys over UART change the audio chip's volume over I2C, and every new value comes back over SPI."""
+    said = []
+    await drive(dut, lambda board: said.append(volume.test(board, count=40, reads=8)), pause=0.05)
+    dut._log.info(said[0])
+    assert "UART 40," in said[0] and "In 0 of" not in said[0]
+    assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0 and dut.codec.spi.value == 0

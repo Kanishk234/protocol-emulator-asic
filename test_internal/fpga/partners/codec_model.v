@@ -1,5 +1,5 @@
-// The I2C port of an ADAU1761, as far as tools/host/audio_codec.py uses it. Written from the register map in the Linux
-// driver and the I2C limits in table 7 of the data sheet, not from our firmware.
+// The I2C and SPI ports of an ADAU1761, as far as tools/host/audio_codec.py and audio_spi.py use them. Written from the
+// register map in the Linux driver and the I2C limits in table 7 of the data sheet, not from our firmware.
 `timescale 1ns/1ps
 `default_nettype none
 module codec_model #(parameter real LOCK_NS = 1.4e6) (
@@ -8,7 +8,57 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
     output reg adc
 );
     reg low = 0;
-    assign sda = low ? 1'b0 : 1'bz;
+    assign sda = low ? 1'b0 : cout_on ? cout : 1'bz;
+
+    // SPI, from the timing table in the data sheet and the Linux driver: the chip changes to SPI after three pulses on
+    // the select wire, until it loses power. Mode 0. First byte: 7 zeros and read (1), then a 16-bit register.
+    wire cclk = scl, clatch = addr[0], cdata = addr[1];
+    reg spi = 0, cout = 0, cout_on = 0;
+    reg [7:0] spi_shift = 0;
+    integer pulses = 0, spi_bits = 0, spi_bytes = 0, spi_transfers = 0;
+    reg spi_read = 0;
+    real cclk_rose = -1e9, cclk_fell = -1e9, clatch_fell = -1e9;
+    always @(negedge clatch) if ($realtime > 0) begin
+        spi_bits = 0; spi_bytes = 0; spi_read = 0; clatch_fell = $realtime;
+        if (spi) spi_transfers = spi_transfers + 1;
+    end
+    always @(posedge clatch) if ($realtime > 0) begin
+        if (spi && spi_bits != 0) begin timing_errors = timing_errors + 1; $display("codec_model: select ended inside a byte"); end
+        if (spi) limit($realtime - cclk_rose, 10, "CLATCH hold");
+        cout_on = 0;
+        pulses = pulses + 1;
+        if (pulses == 3) spi = 1;
+    end
+    always @(posedge cclk) if (spi && clatch === 1'b0) begin
+        limit($realtime - clatch_fell, 5, "CLATCH setup");
+        limit($realtime - cclk_fell, 10, "CCLK low");
+        cclk_rose = $realtime;
+        spi_shift = {spi_shift[6:0], cdata};
+        spi_bits = spi_bits + 1;
+        if (spi_bits == 8) begin
+            spi_bits = 0;
+            if (spi_bytes == 0) begin spi_read = spi_shift[0]; if (spi_shift[7:1] !== 0) spi_bytes = 100; end
+            else if (spi_bytes == 1) pointer[15:8] = spi_shift;
+            else if (spi_bytes == 2) pointer[7:0] = spi_shift;
+            else if (!spi_read && spi_bytes < 100) begin
+                if (pointer[15:8] == 8'h40 && (pointer[7:0] <= 7 || core)) r[pointer[7:0]] = spi_shift;
+                pointer = pointer + 1;
+            end
+            spi_bytes = spi_bytes + 1;
+        end
+    end
+    always @(negedge cclk) if (spi && clatch === 1'b0) begin
+        limit($realtime - cclk_rose, 10, "CCLK high");
+        cclk_fell = $realtime;
+        if (spi_read && spi_bytes >= 3 && spi_bytes < 100) begin
+            if (spi_bits == 0) begin
+                if (spi_bytes > 3) pointer = pointer + 1;
+                out = value(pointer);
+                if (core && pointer[7:0] > 7) left = out;
+            end
+            #50 cout_on = 1; cout = out[7 - spi_bits];
+        end
+    end
     wire scl_in = scl !== 1'b0, sda_in = sda !== 1'b0;
 
     reg [7:0] r [0:255];                    // 0x4000 to 0x40FF
@@ -54,24 +104,33 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
         else value = r[a[7:0]];
     endfunction
 
+    // Bit 1 of a headphone volume unmutes it. As clock source it counts samples also with an ear muted.
+    wire ears = r[8'h15][0] || (r[8'h23][1] && r[8'h24][1]);
     // The sound port: I2S with 16-bit samples. It only hears something with the settings that sound needs.
     wire master = r[8'h15][0] || fault_master;
-    wire set_up = core && r[8'h15] == 0 && r[8'h16] == 8'h20 && r[8'h17][2:0] == 3 && r[8'hF8][2:0] == 3
+    wire set_up = core && r[8'h15][7:1] == 0 && r[8'h16] == 8'h20 && r[8'h17][2:0] == 3 && r[8'hF8][2:0] == 3
                   && r[8'hF2][3:0] == 1 && r[8'h2A][1:0] == 3 && r[8'h29][1:0] == 3 && r[8'h1C] == 8'h21
-                  && r[8'h1E] == 8'h41 && r[8'h23][1:0] == 3 && r[8'h24][1:0] == 3 && r[8'hF9] == 8'h7F
+                  && r[8'h1E] == 8'h41 && r[8'h23][0] && r[8'h24][0] && ears && r[8'hF9] == 8'h7F
                   && r[8'hFA] == 3;
-    reg [16:0] heard [0:255];                                   // {right, sample}
+    reg [16:0] heard [0:511];                                   // {right, sample}, as clock source from the first sound on
     reg [15:0] sound = 0, sent = 0;
     reg channel = 0, last_side = 0;
     integer count = 0, sound_bits = -1, samples = 0, conflicts = 0, rate_errors = 0, ticks = 0;
     always @(posedge mclk) ticks = ticks + 1;
-    always #100 if (master && (dac[0] !== 1'bz || dac[2] !== 1'bz)) conflicts = conflicts + 1;
+    always #100 if (fault_master ? dac[0] !== 1'bz || dac[2] !== 1'bz : master && (dac[0] === 1'bx || dac[2] === 1'bx))
+        conflicts = conflicts + 1;
+    // As the clock source: 1024 * 3 core clocks per sample, and 32 bit clocks, which are 24 of the 12.5 MHz clock each.
+    reg [9:0] divider = 0;
+    always @(posedge mclk) divider <= !(core && r[8'h15][0]) || divider == 767 ? 0 : divider + 1;
+    wire bck = divider % 24 >= 12, lrck = divider >= 384;
+    assign dac[0] = r[8'h15][0] ? bck : 1'bz;
+    assign dac[2] = r[8'h15][0] ? lrck : 1'bz;
     always @(posedge dac[0]) if (set_up && dac[0] === 1'b1) begin
         // The first bit of a word comes one clock after the left/right clock has changed.
         if (sound_bits >= 0 && sound_bits < 16) begin
             sound = {sound[14:0], dac[1]};
             sound_bits = sound_bits + 1;
-            if (sound_bits == 16 && count < 256) begin heard[count] = {channel, sound}; count = count + 1; end
+            if (sound_bits == 16 && count < 512 && (count > 0 || sound != 0 || !r[8'h15][0])) begin heard[count] = {channel, sound}; count = count + 1; end
         end
         if (dac[2] !== last_side) begin
             channel = dac[2]; sound_bits = 0;
@@ -105,7 +164,7 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
         end
     endtask
     always @(sda_in) begin
-        if (scl_in && $realtime > 0) begin
+        if (scl_in && !spi && $realtime > 0) begin
             if (!sda_in) begin                                  // START
                 limit($realtime - scl_rose, active ? 600 : 0, "start setup");
                 limit($realtime - stopped, 600, "bus free");
@@ -116,7 +175,7 @@ module codec_model #(parameter real LOCK_NS = 1.4e6) (
         end
         sda_moved = $realtime;
     end
-    always @(posedge scl_in) if ($realtime > 0) begin
+    always @(posedge scl_in) if (!spi && $realtime > 0) begin
         if (active) limit($realtime - scl_fell, 1300, "SCL low");
         if (active) limit($realtime - sda_moved, 100, "data setup");
         scl_rose = $realtime;

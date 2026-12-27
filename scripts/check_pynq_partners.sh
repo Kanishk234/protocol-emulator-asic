@@ -11,7 +11,8 @@ tests=(uart/inside=True uart/inside=False spi_target/inside=True spi_target/insi
        driver_three_at_once monitor_plug usb_plug tv_plug
        driver_audio_registers/period=500 driver_audio_registers/period=130 driver_audio_needs_clock
        driver_audio_finds/index=0 driver_audio_finds/index=1 driver_audio_finds/index=2 driver_audio_finds/index=3
-       driver_audio_finds/index=4 driver_audio_sound driver_audio_sound_refuses driver_tv_screen)
+       driver_audio_finds/index=4 driver_audio_sound driver_audio_sound_refuses driver_tv_screen
+       driver_audio_spi driver_audio_spi_music driver_console driver_volume)
 [ $# -gt 0 ] && tests=("$@") || for inside in True False; do
   for stretch in 0 64; do tests+=("i2c_controller/inside=$inside/stretch=$stretch"); done
   for quarter in 2500 625; do tests+=("i2c_target/inside=$inside/quarter=$quarter"); done

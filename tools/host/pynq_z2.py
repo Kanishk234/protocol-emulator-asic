@@ -10,6 +10,7 @@ from time import monotonic, sleep
 from tripwire_spec import HOST_IRQ_BITS, TAGS
 
 from .host import HM, Host
+from .screen import layout
 
 SPI_BASE, GPIO_BASE, STREAM_BASE = 0x41E00000, 0x41200000, 0x43C00000
 UART_BASE, PEER_SPI_BASE, IIC_BASE, SPAN = 0x42C00000, 0x41E10000, 0x41600000, 0x10000
@@ -147,10 +148,12 @@ class Board(Host):
     """
 
     PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6,
+                "tv": 6,        # with TV: the control wire of the HDMI output
                 "usb": 7, "audio": 0}       # the audio chip is partner 0 with INSIDE
     RESET_N, INSIDE, UART_LOW, STRETCH, MEMORY = 1, 1 << 1, 1 << 5, 1 << 6, 1 << 7
     HOTPLUG = AUDIO_CLOCK_OFF = UART_LOW    # the same bit, for the monitor and the audio chip
-    AUDIO_SOUND = STRETCH
+    AUDIO_SOUND = TV = STRETCH
+    PICTURE = MEMORY                        # with a TV: the text screen of text_screen.v
 
     def __init__(self, spi_regs, gpio_regs, stream_regs):
         self.gpio, self.fifo, self.control = gpio_regs, HostStream(stream_regs), 0
@@ -188,7 +191,7 @@ class Board(Host):
         """
         self.fifo.stop(clear=True)
         self.control = (self.PARTNERS[partner] << 2 | self.INSIDE * bool(inside and partner)
-                        | self.STRETCH * stretch | self.MEMORY * memory)
+                        | self.STRETCH * stretch | self.TV * (partner == "tv") | self.MEMORY * memory)
         self.gpio.write(GPIO_CONTROL, self.control)
 
     def uart_low(self, seconds):
@@ -199,9 +202,23 @@ class Board(Host):
 
     def plug_monitor(self, there=True):
         """With partner "monitor", after loading edid_monitor: tell the PC at the HDMI input that a screen is there."""
-        if self.control >> 2 & 7 != self.PARTNERS["monitor"]:
+        if self.control >> 2 & 7 != self.PARTNERS["monitor"] or self.control & self.TV:
             raise RuntimeError('call connect("monitor") first')
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.HOTPLUG * there)
+
+    def write_screen(self, text, image):
+        """After connect("tv"): load `image`, which is programs/uart.trw, and send the text with it.
+
+        The first text turns the picture on. It stays, also with other firmware, until the next connect.
+        The screen returns every byte. True if they all came back right. Load the next firmware afterwards.
+        """
+        if self.control >> 2 & 7 != self.PARTNERS["tv"] or not self.control & self.TV:
+            raise RuntimeError('call connect("tv") first')
+        data = layout(text)
+        self.control |= self.PICTURE
+        self.load(image)
+        self.collect(4, 0.002)                              # nothing, unless the line was not quiet yet
+        return [value for _, value in self.stream(data, len(data), idle=0.1)] == list(data)
 
     def audio_clock(self, on):
         """Start or stop the 12.5 MHz clock that the FPGA gives the board's audio chip."""

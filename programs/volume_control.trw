@@ -1,0 +1,255 @@
+# A volume control that TRIPWIRE runs on its own. It uses UART, I2C and SPI at the same time.
+#   1. A key arrives over UART: + or -. All others change nothing.
+#   2. TRIPWIRE works out the new volume and writes it to the audio chip over I2C, for both ears.
+#   3. It reads the volume back over I2C, and only if that is right:
+#   4. it hands the value to a volume bar over SPI.
+# Keys that arrive during steps 2 to 4 are counted, and the next round uses them all. The host only loads the program and
+# listens. L0 (11 slots) is the lane of i2c_controller.trw, and L1 (4 slots) gives it commands instead of the host.
+#   UART: RX = ui0, 8N1.   I2C: SDA = uio0, SCL = uio1.   SPI target, mode 0: SCK = ui1, CS = ui2, MISO = uio2.
+# SPI word, 16 bits: number of keys so far (low 8 bits), then the volume register as the audio chip returned it.
+# HOST_OUT, all tagged ERR so that they pass the I2C lane by:
+#   0x00cc = key received   0x80nn = an SPI word is ready, after nn keys   0x2000 = bad UART frame
+#   0x4000 | e = the I2C answers were wrong, no SPI word
+program volume_control
+param BAUD = 115200
+param PERIOD = 130                      # I2C at 50 MHz / 130 = 385 kHz
+param START = 0x6F                      # volume register: (57 + dB) * 4 + 3. This is -30 dB
+param MAX = 0x97                        # -20 dB. TRIPWIRE never goes above it
+param STEP = 8                          # 2 dB
+const MIN = 0x03                        # -57 dB
+const BIT = 50000000 / BAUD
+const LEVEL0 = 0x1000
+const LEVEL1 = 0x1800
+const LEN8 = 0x7000                     # DATA: 8-bit length tag
+const WAIT_FALL = 0x7000                # CTRL: WAIT for a falling edge of pin B
+const WAIT_RISE = 0x7001
+const CLK1 = 0x3001
+const CLK8 = 0x3008
+const CLK9 = 0x3009
+const GAP = 0x4000
+
+pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 order=msb txmode=shift tx_edge=fall tx_lentok=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true
+pin U1: pin_a=uio1 pin_b=uio0 od=true idle=1 txmode=clkgen period=PERIOD stretch=true
+pin U2: pin_a=ui0 rxmode=shift_rx nbits=10 period=BIT idle=1
+pin U3: pin_a=uio2 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=16 txmode=shift tx_edge=fall tx_preload=true
+own uio0 U0
+own uio1 U1
+own uio2 U3
+connect L0.I0 <- L1.O1 accept=DATA|CTRL|EVENT
+connect L0.I1 <- U0.rx accept=DATA      # START/STOP events are dropped at the port
+connect U0.tx <- L0.O0
+connect U1.tx <- L0.O1 accept=CTRL
+connect L1.I0 <- U2.rx
+connect L1.I1 <- L0.O1 accept=DATA      # ACK bits and bytes read
+connect U3.tx <- L1.O0
+connect HOST_OUT <- L1.O1 accept=ERR
+
+# The two I2C messages. After answer number i, L1 sends NEXT[i]. Bit 8: STOP first, bit 9: START first, bit 10: read a
+# byte (bit 0: the last one). Bit 11: this was the last answer. The routine `begin` fills in the volume.
+table NEXT:
+    0x40, 0x23, 0, 0
+    0x376, 0x40, 0x23, 0x277, 0x400, 0x401, 0x800
+# What each answer must be: 0 is an ACK.
+table EXPECT:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+table VARS:                             # answer number, keys so far, keys in this round, wrong bits
+    0, 0, 0, 0
+const AT = VARS
+const KEYS = VARS + 1
+const ROUND = VARS + 2
+const WRONG = VARS + 3
+
+lane L0:
+    K0 = LEVEL0
+    K1 = LEN8                           # also WAIT_FALL when sent as a CTRL token
+    K2 = CLK9
+    K3 = CLK8
+    r0 = 1
+    states IDLE START2 BUSY WR2 WACK RD1 RD2 RD3
+    # START from idle: arm SCL's WAIT for the SDA fall first, then make SDA fall
+    slot: when IDLE, rb == 0, I0 is EVENT, head15 == 0     do MOVB O1 <- I0, K1, tag CTRL         then START2
+    slot: when START2, I0 is EVENT, head15 == 0            do MOVB O0 <- I0, K0, tag CTRL, deq    then BUSY
+    # repeated START and STOP run as routines (we own SCL: nothing races a deadline)
+    slot: when BUSY, rb == 0, I0 is EVENT, head15 == 0     do CALL rstart <- I0, deq
+    slot: when BUSY, rb == 0, I0 is EVENT, head15 == 1     do CALL stop <- I0, deq                then IDLE
+    # write a byte: 8 data bits + the target's ACK bit
+    slot: when BUSY, rb == 0, I0 is DATA                   do OR O0 <- I0, K1, deq                then WR2
+    slot: when WR2                                         do MOVB O1 <- zero, K2, tag CTRL       then WACK
+    slot: when WACK, I1 is DATA                            do MOV O1 <- I1, deq                   then BUSY
+    # read a byte: 8 clocks, byte to the host, then our ACK/NACK bit and the 9th clock
+    slot: when BUSY, rb == 0, I0 is CTRL                   do MOVB O1 <- I0, K3, tag CTRL         then RD1
+    slot: when RD1, I1 is DATA                             do MOV O1 <- I1, deq                   then RD2
+    slot: when RD2                                         do MOV O0 <- I0, tag DATA, deq         then RD3
+    slot: when RD3                                         do MKCTL O1 <- r0, f=0x30              then BUSY
+
+routine rstart:                         # repeated START
+    ldi r1, 1
+    out O0, r1, DATA                    # SDA: release at the next SCL fall
+    load16 r2, CLK1
+    out O1, r2, CTRL                    # SCL: one clock (ends high)
+    load16 r2, WAIT_FALL
+    out O1, r2, CTRL                    # SCL: arm WAIT for the START edge
+    load16 r2, WAIT_RISE
+    out O0, r2, CTRL                    # SDA: wait for SCL high
+    load16 r2, LEVEL0 | PERIOD // 2
+    out O0, r2, CTRL                    # SDA falls: repeated START
+    ret
+
+routine stop:
+    ldi r1, 0
+    out O0, r1, DATA                    # SDA: low at the next SCL fall
+    load16 r2, CLK1
+    out O1, r2, CTRL
+    load16 r2, WAIT_RISE
+    out O0, r2, CTRL
+    load16 r2, LEVEL1 | PERIOD // 2
+    out O0, r2, CTRL                    # SDA rises: STOP
+    load16 r2, GAP | PERIOD
+    out O0, r2, CTRL                    # bus free time (tBUF) before the next START
+    ret
+
+lane L1:                                # r1 = the volume register, f0 = a round is on its way
+    r1 = START
+    states LISTEN ANSWER KEY
+    slot: when LISTEN, rb == 0, I1 is DATA      do MOV r0 <- I1, deq        then ANSWER
+    slot: when ANSWER                           do CALL answer              then LISTEN
+    slot: when LISTEN, rb == 0, I0 is DATA      do MOV r0 <- I0, deq        then KEY
+    slot: when KEY                              do CALL key                 then LISTEN
+
+routine key:                            # r0 = a raw UART frame: start, 8 bits, stop
+    ldi r2, 0x201                       # start and stop bit
+    and r2, r0, r2
+    ldi r3, 0x200
+    xor r2, r2, r3
+    br bad if nrz
+    shl r0, r0, 7
+    shr r0, r0, 8
+    out O1, r0, ERR
+    ldi r3, 0
+    ld r2, r3, KEYS
+    add r2, r2, 1
+    st r2, r3, KEYS
+    ldi r2, 0x2B                        # +
+    xor r2, r0, r2
+    br louder if rz
+    ldi r2, 0x2D                        # -
+    xor r2, r0, r2
+    br changed if nrz
+    ltu r2, r1, MIN + STEP
+    br lowest if rz
+    sub r1, r1, STEP
+    br changed
+  lowest:
+    ldi r1, MIN
+    br changed
+  louder:
+    add r1, r1, STEP
+    ldi r2, MAX
+    ltu r2, r2, r1
+    br changed if nrz
+    ldi r1, MAX
+  changed:
+    tstf 0
+    br begin if nrz
+    ret
+  bad:
+    load16 r2, 0x2000
+    out O1, r2, ERR
+    ret
+  begin:
+    setf 0
+    ldi r3, 0
+    ld r2, r3, KEYS
+    st r2, r3, ROUND
+    st r3, r3, AT
+    st r3, r3, WRONG
+    st r1, r3, NEXT + 2
+    st r1, r3, NEXT + 3
+    st r1, r3, EXPECT + 9
+    st r1, r3, EXPECT + 10
+    out O1, r3, EVENT                   # START
+    ldi r2, 0x76
+    out O1, r2, DATA
+    ret
+
+routine answer:                         # r0 = an ACK bit or a byte from the audio chip
+    ldi r3, 0
+    ld r2, r3, AT
+    add r2, r2, 1
+    st r2, r3, AT
+    sub r3, r2, 1
+    ld r2, r3, EXPECT
+    xor r2, r2, r0
+    ldi r0, 0
+    ld r0, r0, WRONG
+    or r0, r0, r2
+    ldi r2, 0
+    st r0, r2, WRONG
+    ld r2, r3, NEXT
+    shr r3, r2, 11
+    br last if nrz
+    ext r3, r2, 0x08                    # bit 8
+    br go if rz
+    load16 r3, 0x8000
+    out O1, r3, EVENT                   # STOP
+  go:
+    ext r3, r2, 0x09
+    br byte if rz
+    ldi r3, 0
+    out O1, r3, EVENT                   # START
+  byte:
+    shl r3, r2, 8
+    shr r3, r3, 8
+    shr r2, r2, 10
+    br read if nrz
+    out O1, r3, DATA
+    ret
+  read:
+    out O1, r3, CTRL
+    ret
+  last:
+    load16 r3, 0x8000
+    out O1, r3, EVENT                   # STOP
+    ldi r3, 0
+    ld r0, r3, WRONG
+    or r0, r0, 0
+    br failed if nrz
+    ld r0, r3, ROUND
+    shl r2, r0, 8
+    shr r0, r2, 8
+    ld r3, r3, NEXT + 2                 # the same as what was read back
+    or r2, r2, r3
+    out O0, r2, DATA                    # to the volume bar
+    load16 r2, 0x8000
+    or r0, r0, r2
+    out O1, r0, ERR
+    br more
+  failed:
+    shl r0, r0, 8
+    shr r0, r0, 8
+    load16 r2, 0x4000
+    or r0, r0, r2
+    out O1, r0, ERR
+  more:
+    ldi r3, 0
+    ld r0, r3, ROUND
+    ld r2, r3, KEYS
+    xor r2, r2, r0
+    br begin if nrz
+    clrf 0
+    ret
+  begin:
+    setf 0
+    ldi r3, 0
+    ld r2, r3, KEYS
+    st r2, r3, ROUND
+    st r3, r3, AT
+    st r3, r3, WRONG
+    st r1, r3, NEXT + 2
+    st r1, r3, NEXT + 3
+    st r1, r3, EXPECT + 9
+    st r1, r3, EXPECT + 10
+    out O1, r3, EVENT                   # START
+    ldi r2, 0x76
+    out O1, r2, DATA
+    ret

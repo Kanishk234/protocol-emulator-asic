@@ -241,6 +241,7 @@ host SPI loading.
 | [spi_capture.trw](spi_capture.trw) | L0: 3 | 99 | 23 clocks |
 | [spi_controller.trw](spi_controller.trw) | L0: 4 | — | — |
 | [spi_controller_modes.trw](spi_controller_modes.trw) | L0: 5 | — | — |
+| [spi_i2s.trw](spi_i2s.trw) | L0: 10, L1: 4 | 95 | — |
 | [spi_target.trw](spi_target.trw) | L0: 3 | — | — |
 | [spi_target_flash.trw](spi_target_flash.trw) | L0: 12 | 300 | — |
 | [swd.trw](swd.trw) | L0: 12 | 103 | — |
@@ -254,5 +255,6 @@ host SPI loading.
 | [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | — |
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
+| [volume_control.trw](volume_control.trw) | L0: 11, L1: 4 | 215 | — |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

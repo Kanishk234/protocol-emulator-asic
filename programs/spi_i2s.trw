@@ -1,0 +1,95 @@
+# SPI controller (mode 0, MSB first) and I2S sound at the same time, for an audio chip that makes the sound clocks itself.
+# That leaves one pin unit for the sound and three for SPI. 10 + 4 slots, 4 pin units.
+#   SPI:  SCK = uo0, MOSI = uo1, CS = uo2, MISO = ui0, as in spi_controller.trw.
+#   I2S:  data = uo5, bit clock = ui1, left/right clock = ui2. The other end drives both clocks.
+#   Host: DATA = 16-bit sample, left and right in turn. CTRL = SPI byte, and the byte read comes back as DATA.
+#         EVENT data[0] = CS level. All share one queue, so a SPI byte leaves after the samples that were sent before it.
+#         A ring in the SRAM holds 32 samples, so that the sound goes on while SPI bytes come over the host link.
+#         Put at least two samples behind each SPI byte, or a long message empties it.
+# A sample that comes too late leaves a gap of silence, and left stays left.
+program spi_i2s
+param PERIOD = 50                       # SCK period in clocks (50 = 1 MHz)
+const CLK8 = 0x3008
+
+pin U0: pin_a=uo0 txmode=clkgen period=PERIOD idle=0                                                # SCK
+pin U1: pin_a=uo1 pin_b=uo0 pin_s=ui0 txmode=shift tx_edge=fall tx_preload=true nbits=8 order=msb idle=0 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true
+pin U2: pin_a=uo5 pin_b=ui1 pin_s=ui2 txmode=shift tx_edge=fall nbits=16 order=msb idle=0 ev_edge=both      # sound, and an event when the side changes
+pin U3: pin_a=uo2 txmode=level idle=1                                                               # CS
+own uo0 U0
+own uo1 U1
+own uo5 U2
+own uo2 U3
+connect L0.I0 <- U2.rx
+connect L0.I1 <- HOST_IN accept=DATA
+connect U2.tx <- L0.O0
+connect L1.I0 <- HOST_IN accept=CTRL|EVENT
+connect L1.I1 <- U1.rx
+connect U0.tx <- L1.O0 accept=CTRL
+connect U1.tx <- L1.O0 accept=DATA
+connect U3.tx <- L1.O0 accept=EVENT
+connect HOST_OUT <- L1.O1
+
+table RING:                             # samples that wait: 32 of them last 1 ms
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+const SIZE = 32
+
+# Sound. Bit 15 of an event is the new level of the left/right clock: 0 is left.
+# r1 = the next sample, if f0. r2 = where the ring is written, r3 = samples in it. f1 = it is full.
+lane L0:
+    states LEFT LEFT2 PUTL RIGHT RIGHT2 PUTR
+    slot: when LEFT, I0 is EVENT, head15 == 0, f0 == 1      do MOVB O0 <- I0, r1, deq, tag DATA    then LEFT2
+    slot: when LEFT2                                        do CALL fetch                          then RIGHT
+    slot: when RIGHT, I0 is EVENT, head15 == 1, f0 == 1     do MOVB O0 <- I0, r1, deq, tag DATA    then RIGHT2
+    slot: when RIGHT2                                       do CALL fetch                          then LEFT
+    slot: when LEFT, I0 is EVENT                            do MOV none <- I0, deq                 # the other side, or no sample
+    slot: when RIGHT, I0 is EVENT                           do MOV none <- I0, deq
+    slot: when LEFT, rb == 0, f1 == 0, I1 is DATA           do MOV r0 <- I1, deq                   then PUTL
+    slot: when PUTL                                         do CALL store                          then LEFT
+    slot: when RIGHT, rb == 0, f1 == 0, I1 is DATA          do MOV r0 <- I1, deq                   then PUTR
+    slot: when PUTR                                         do CALL store                          then RIGHT
+
+lane L1:                                                        # SPI
+    K0 = CLK8
+    states IDLE CLK WAITRX
+    slot: when IDLE, I0 is CTRL          do MOV O0 <- I0, deq, tag DATA    then CLK
+    slot: when CLK                       do MOVB O0 <- zero, K0, tag CTRL  then WAITRX
+    slot: when WAITRX, I1 is DATA        do MOV O1 <- I1, deq              then IDLE
+    slot: when IDLE, I0 is EVENT         do MOV O0 <- I0, deq, keep
+
+routine store:                          # r0 = a new sample
+    st r0, r2, RING
+    add r2, r2, 1
+    and r2, r2, SIZE - 1
+    add r3, r3, 1
+    xor r0, r3, SIZE
+    cpyf 1
+    tstf 0
+    br fetch if nrz
+    ret
+  fetch:
+    or r3, r3, 0
+    br none if rz
+    sub r0, r2, r3
+    and r0, r0, SIZE - 1
+    ld r1, r0, RING
+    sub r3, r3, 1
+    clrf 1
+    setf 0
+    ret
+  none:
+    clrf 0
+    ret
+
+routine fetch:
+    or r3, r3, 0
+    br none if rz
+    sub r0, r2, r3
+    and r0, r0, SIZE - 1
+    ld r1, r0, RING
+    sub r3, r3, 1
+    clrf 1
+    setf 0
+    ret
+  none:
+    clrf 0
+    ret

@@ -238,7 +238,7 @@ Total & 112 & 112\\ \bottomrule
 
 It was not 112 at the first try. One mistake slipped through because a test tried only a single wrong setting, so we made that test try them all. A few others needed a longer or more focused run than the first one gave them.
 
-We chose these 112 by hand, and only in three parts of the design. So for the submitted chip we let a computer choose. A tool listed 388,421 ways to change a single wire anywhere in our Verilog: invert it, hold it at 0 or 1, or mix it with another wire. It drew 2,000 of them, and each one went through everything we have.
+We chose these 112 by hand, and only in three parts of the design. So for the submitted chip we let a computer choose. A tool listed 388,421 ways to change a single wire anywhere in our Verilog: invert it, hold it at 0 or 1, or mix it with another wire. It drew 2,000 of them. Each one went down this list until something noticed it.
 
 \begin{table}[H]\centering
 \caption{2,000 random faults in version 1.1, and what noticed them first}\label{tab:random-faults}
@@ -261,7 +261,7 @@ We also went through the channels completely. There are 52 ways in which a recei
 The tools turn the Verilog into about 44,000 cells and more than two meters of wire. Is that still the same design?
 
 \begin{overview}
-\item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the demos of \chap{1} and eight of its randomly picked protocols. We compared the checksums of the files to be sure that it is the submitted one. All 146 recordings of chip tests also give the same outputs on these gates, no matter what the storage holds when the power comes on: we started it with zeros, with ones, and three times at random. These simulations have no delays.
+\item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the demos of \chap{1} and eight of its randomly picked protocols. We compared the checksums of the files to be sure that it is the submitted one. All 146 recordings of chip tests also give the same outputs on these gates. We ran them five times with different contents of the storage at power-on: zeros, ones, and three random fillings. These simulations have no delays.
 \item \textbf{The gates are proven.}\quad Section~\ref{sec:formal} shows that the netlist and the Verilog are the same design.
 \item \textbf{The gates are tested with delays.}\quad We also simulated the netlist with the delays that the tools calculated from the finished layout, 89,529 of them, for the slow, the normal and the fast chip. UART, SPI and I$^2$C pass in all three, and CAN, SWD and JTAG in the cases that \repo{docs/reports/GATE_DELAYS.md} lists. No simulator we have can read the file of delays as it is, so a small program of ours sets each delay and stops if one is missing. Setup and hold times are not checked in the simulation. The calculation in the next point covers them.
 \item \textbf{The timing is calculated.}\quad A tool adds up the delays along the paths of the finished layout, for a slow and hot chip, a normal one, and a fast and cold one. At 50 MHz it finds no violation in any of the three.
@@ -424,7 +424,7 @@ It did not always work. Here is what got through the first time.
 Icarus Verilog, Verilator & simulating the Verilog and the gates\\
 cocotb, pytest & writing and running tests in Python\\
 sigrok & decoding protocols, recordings of real devices\\
-SymbiYosys, Yosys, ABC, Z3 & proofs\\
+SymbiYosys, Yosys, ABC, Z3, Bitwuzla & proofs\\
 LibreLane, OpenROAD, KLayout & layout, timing and factory rules\\
 GitHub Actions & tests and proofs on every change, and the layout when the design changes\\
 Vivado & building for the FPGA\\ \bottomrule

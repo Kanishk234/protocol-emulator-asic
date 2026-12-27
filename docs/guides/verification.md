@@ -23,7 +23,7 @@ links to exact inputs and receipts.
 
 ## Known faults of the chip
 
-These are all 13 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
+These are all 20 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
 meet come first.
 
 | What goes wrong | When | Does a normal program meet it? | [BUGS.md](../BUGS.md#bugs-in-the-released-chip) |
@@ -34,22 +34,29 @@ meet come first.
 | An HDLC frame gets no end marker. It and the next arrive as one good frame | The frame has 256 bytes with its checksum, or a multiple of that | Only if such a frame arrives. Avoid these lengths | #158 |
 | An SPI target starts its answer one bit late | The controller breaks off in the last bit of a byte, and the answer arrives in that very clock | No, if the controller finishes its bytes. To be safe, answer only after the end of the transfer is reported | #165 |
 | Stray bits count as a short bad frame, or one timing correction is skipped. Error reports count bits from 0, not from 1 | Bit-sync mode, with noise just before a frame, or a damaged frame | Only on a noisy wire, and the checksum rejects the bad frame. No program of ours uses the bit number | #161, #162, #163 |
+| All bits of a frame come up to 20 ns later than the specification says, all by the same amount | Bit-sync mode, in a frame that the chip starts itself | Yes, in every such frame. It has no effect on a receiver | #182 |
 | A wrong, missing or extra bit | A new word length inside a word, two samples in one clock, stuffed bits with nothing after them, or a forbidden setting of `JAM` | No program of ours does this. The compiler does not warn about it | #160, #166, #172, #173 |
+| A `FRAME` command is lost, an abort is not reported, or an armed `JAM` is one bit too long | Bit-sync mode. The command arrives in the very clock (20 ns) in which a frame starts or its last bit is sampled, or IDLE_BITS or SAMPLEOFS is at the edge of what is allowed | No. Our CAN programs send the length again, or 15 bits early, and no program uses such settings | #185, #186, #187, #188 |
+| A timed output comes a few clocks early, less than one tick | A pause of more than 32,767 ticks, and then eight or more long `GAP` commands before anything else | No. Our programs send a `LEVEL` or `SYNC` first | #189 |
+| Two bursts of clock pulses join, without the pause between them | A lane drives a pin unit over a tap, and the command for the pause comes 20 ns before the end of a burst | No. All our programs use a blocking connection there | #190 |
 | The host reads the tag of one token with the data of another | The host's output is connected as a tap | No. All our programs use a blocking connection | #167 |
 
-[Random programs](../reports/RANDOM_LOCKSTEP.md) found eight of them, and a review of the Verilog the other five. We
-left them in, because none of them stops a protocol that we tested, and a new layout takes hours and may fail
+[Random programs](../reports/RANDOM_LOCKSTEP.md) found eight of them, a review of the Verilog five, running all our
+programs on the model and the Verilog together one (#182), and the [proofs of the pin units](../reports/VERIFICATION_CLOSEOUT.md)
+the last six, #185 to #190. We left them in, because none of them stops a protocol that we tested, and a new layout takes
+hours and may fail
 ([D-214](../DECISIONS.md)).
 
 ## Limits
 
-- Full typical-corner timing annotation remains unverified. The available
-  simulators could apply only part of the official timing file. Functional
-  gate-level tests and static timing signoff passed. [SDF replay audit](../reports/PHASE5_SDF_REPLAY.md)
+- The gates were simulated with their real delays only for [six short programs](../reports/GATE_DELAYS.md). Static timing
+  covers all paths.
+- Most tests change the inputs in step with the chip's clock. With uncertain inputs an I²C device has to change SDA after SCL
+  falls, as the chip sees them, and SWD needs 7 clocks per bit instead of 6. [Report](../reports/INPUT_UNCERTAINTY.md)
 - v1.1.0 includes the correction for the BITSYNC flag and abort priority
   issue reproduced at `STUFF_N=15`. The directed regression covers both
   bit orders and valid frames after flag or abort handling. [Directed regression and scope](../reports/BITSYNC_FLAG_PRIORITY_CURRENT_MAIN.md) ·
   [v1.1.0 qualification](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
-- The PYNQ-Z2 ran 146 pin replays and exercised on-FPGA protocol partners.
-  External device interoperability and silicon measurements remain open.
+- The PYNQ-Z2 ran 146 pin replays and exercised on-FPGA protocol partners. The only real devices so far are an audio chip
+  on the same board and two laptops, of which one read our monitor's name. There is no silicon to measure.
   [Board results and limits](../../fpga/pynq-z2/RESULTS.md)

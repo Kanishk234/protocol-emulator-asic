@@ -41,7 +41,7 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
-| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for a rule that is loaded alone. In simulation an urgent rule at the top of a full lane also took 7 clocks, 400 times out of 400, while a routine ran and the host sent bytes |
+| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output |
 | **Checked by** | Tests in two simulators, [random programs against a model](docs/reports/RANDOM_LOCKSTEP.md), [proofs of the parts](writeup/5-verification.pdf), and an [FPGA at 50 MHz](fpga/pynq-z2/RESULTS.md) |
 | **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
 | **Not done** | No silicon yet. Only two real devices so far, both with the FPGA: [an audio chip](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip) and [a laptop](fpga/pynq-z2/RESULTS.md#a-laptop-finds-a-monitor). No gate-level simulation with full delays |
@@ -93,7 +93,9 @@ or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 | --- | --- |
 | Submitted layout | Hardening at 50 MHz, precheck, gate-level tests and viewer all passed on the v1.1.0 tag itself. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
 | Protocols on the gates | 22 + 28 protocol cases passed on that same netlist, without delays. [First receipt](docs/reports/phase3_host_out_protocol_replay_51461985884.json) · [Second receipt](docs/reports/phase3_host_out_showcase_replay_51461990642.json) |
-| Chip against model | 560 random programs agree on every clock, after we fixed the model and told it about the chip's known faults. So do 490 more with the pin settings of our CAN, HDLC, USB and Ethernet programs. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
+| Chip against model | 1,930 random programs agree on every clock, after we fixed the model and told it about the chip's known faults. [Report](docs/reports/RANDOM_LOCKSTEP.md) |
+| Chip against its specification | Proven for the lanes, the channels, the host link, the pin units, the wiring between them and the 7-clock reaction. The released gates are proven to be the same design as the Verilog. [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md) |
+| Would we notice a mistake? | A computer planted 2,000 random faults in the Verilog. Tests and proofs noticed all 1,823 that can have an effect. [Report](docs/reports/PLANTED_FAULTS.md) |
 | FPGA board | A PYNQ-Z2 at 50 MHz matched 146 recorded RTL cases and ran UART and I²C at once, with test partners inside the FPGA. [Results and limits](fpga/pynq-z2/RESULTS.md) |
 
 [Verification limits](docs/guides/verification.md#limits) · [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) · [Full bug log](docs/BUGS.md)

@@ -127,22 +127,22 @@ routine close:
 routine send:
     tstf 2
     br long if rz
-    ldi r3, 0
-  pack:                                 # four bytes give 16 bits for each line
-    ld r2, r3, FRAME
-    shr r0, r0, 4
-    shor r0, r2, 0x0C                   # r0 | r2 << 12
+    ldi r3, 64
+  pack:                                 # from the last byte to the first. Four of them give 16 bits for each line
+    ld r2, r3, FRAME - 1
     shr r2, r2, 8
-    shr r1, r1, 4
-    shor r1, r2, 0x1C
-    add r3, r3, 1
-    and r2, r3, 3
-    br pack if nrz
+    shor r1, r1, 0x24                   # r1 << 4 | r2
+    ld r2, r3, FRAME - 1
+    and r2, r2, 15
+    shor r0, r0, 0x24                   # r0 << 4 | r2
+    sub r2, r3, 1
+    and r2, r2, 3
+    br more if nrz
     shr r2, r3, 2
-    st r0, r2, EVEN + 1
-    st r1, r2, ODD + 1
-    shr r2, r3, 6
-    br pack if rz
+    st r0, r2, EVEN + 2
+    st r1, r2, ODD + 2
+  more:
+    djnz r3, pack
     ldi r3, EVEN
     out O0, r3, EVENT                   # lane 1 starts
     load16 r0, SYNC

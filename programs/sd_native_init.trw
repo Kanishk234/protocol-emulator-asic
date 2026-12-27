@@ -205,10 +205,13 @@ routine word:
     xor r2, r2, 1
   show:
     ldi r3, VARS
-    ld r3, r3, LAST
+    ld r3, r3, EXPECT
+    and r3, r3, 2
+    ldi r3, 3                           # words of the answer
+    br send if rz
+    ldi r3, 9
+  send:
     ldi r0, VARS + FIRST
-    sub r3, r3, r0
-    add r3, r3, 1
   each:
     ld r1, r0, 0
     out O0, r1, DATA

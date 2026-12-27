@@ -232,9 +232,9 @@ host SPI loading.
 | [profibus_status.trw](profibus_status.trw) | L0: 4 | 149 | 27 clocks |
 | [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
 | [pt2262_tx.trw](pt2262_tx.trw) | L0: 3 | 51 | — |
-| [rmii_tx.trw](rmii_tx.trw) | L0: 10, L1: 1 | 353 | — |
+| [rmii_tx.trw](rmii_tx.trw) | L0: 10, L1: 1 | 352 | — |
 | [sbus_rx.trw](sbus_rx.trw) | L0: 4 | 135 | 27 clocks |
-| [sd_native_init.trw](sd_native_init.trw) | L0: 5, L1: 12 | 202 | — |
+| [sd_native_init.trw](sd_native_init.trw) | L0: 5, L1: 12 | 204 | — |
 | [servo.trw](servo.trw) | L0: 2 | 55 | — |
 | [smbus.trw](smbus.trw) | L0: 12 | 119 | — |
 | [spi_capture.trw](spi_capture.trw) | L0: 3 | 99 | 23 clocks |

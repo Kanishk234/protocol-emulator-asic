@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -142,7 +143,7 @@ def _run_cocotb(
     env.pop("TESTCASE", None)
     env.pop("COCOTB_TESTCASE", None)
     if flt:
-        env["COCOTB_TEST_FILTER"] = flt
+        env["COCOTB_TEST_FILTER"] = shlex.quote(flt).replace("$", "$$")
     else:
         env.pop("COCOTB_TEST_FILTER", None)
     with log.open("w", encoding="utf-8") as fh:
@@ -156,7 +157,7 @@ def _run_cocotb(
     if not xml.exists():
         return "build_or_tool_error", [], []
     root_el = ET.parse(xml).getroot()
-    cases = root_el.findall(".//testcase")
+    cases = [t for t in root_el.findall(".//testcase") if t.find("skipped") is None]
     names = [f"{t.get('classname')}.{t.get('name')}" for t in cases]
     fails = [f"{t.get('classname')}.{t.get('name')}" for t in cases if t.find("failure") is not None]
     errs = [f"{t.get('classname')}.{t.get('name')}" for t in cases if t.find("error") is not None]

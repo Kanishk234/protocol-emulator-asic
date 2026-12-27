@@ -19,6 +19,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -120,7 +121,7 @@ def _compile_and_run_cocotb(
     work_dir: Path,
     *,
     iverilog_bin: str,
-    ivl_dir: str,
+    ivl_dir: str | None,
     src_dir: Path,
     pdk_root: Path,
     netlist: Path | None,
@@ -132,16 +133,25 @@ def _compile_and_run_cocotb(
     testcase: str,
     timeout: int,
 ) -> dict:
+    work_dir = work_dir.resolve()
+    src_dir = src_dir.resolve()
+    pdk_root = pdk_root.resolve()
+    netlist = netlist.resolve() if netlist is not None else None
+    sdf = sdf.resolve() if sdf is not None else None
+    vcd_out = vcd_out.resolve() if vcd_out is not None else None
+    ledger_out = ledger_out.resolve() if ledger_out is not None else None
     work_dir.mkdir(parents=True, exist_ok=True)
     xml = work_dir / "results.xml"
     win_json = work_dir / "windows.json"
     log = work_dir / "run.log"
-    macro_dir = ROOT / "macro" / "RM_IHPSG13_1P_512x16_c2_bm_bist"
+    macro_dir = (ROOT / "macro" / "RM_IHPSG13_1P_512x16_c2_bm_bist").resolve()
     sources = [
         macro_dir / "RM_IHPSG13_1P_core_behavioral_bm_bist.v",
         macro_dir / "RM_IHPSG13_1P_512x16_c2_bm_bist.v",
     ]
-    cargs = [f"-B {ivl_dir}", f"-I{src_dir}", "-DFUNCTIONAL"]
+    cargs = [f"-I{src_dir}", "-DFUNCTIONAL"]
+    if ivl_dir is not None:
+        cargs.insert(0, f"-B {ivl_dir}")
     if netlist is None:
         for f in (
             "tt_um_tripwire.v", "trw_chip.v", "trw_sync.v", "trw_fabric.v",
@@ -192,9 +202,13 @@ def _compile_and_run_cocotb(
     env = os.environ.copy()
     env.pop("TESTCASE", None)
     env.pop("COCOTB_TESTCASE", None)
-    env["COCOTB_TEST_FILTER"] = f"^{re.escape(modules)}\\.{re.escape(testcase)}$"
+    pattern = f"^{re.escape(modules)}\\.{re.escape(testcase)}$"
+    env["COCOTB_TEST_FILTER"] = shlex.quote(pattern).replace("$", "$$")
     env["PATH"] = f"{iverilog_bin}:{env.get('PATH', '')}"
-    env["IVERILOG_VPI_MODULE_PATH"] = ivl_dir
+    if ivl_dir is not None:
+        env["IVERILOG_VPI_MODULE_PATH"] = ivl_dir
+    else:
+        env.pop("IVERILOG_VPI_MODULE_PATH", None)
     env["PHASE1_WINDOW_JSON"] = str(win_json)
     env["PYTHONPATH"] = f"{HERE}:{ROOT / 'test_internal' / 'chip'}:{env.get('PYTHONPATH', '')}"
     with log.open("w", encoding="utf-8") as fh:
@@ -209,8 +223,12 @@ def _compile_and_run_cocotb(
     sdf_ann_errs = len(re.findall(r"SDF.*(?:error|cannot|failed|not found)", log_txt, re.I))
     sdf_ann_warns = len(re.findall(r"SDF.*warning", log_txt, re.I))
     cases = []
+    skipped = 0
     if xml.exists():
         for tc in ET.parse(xml).getroot().findall(".//testcase"):
+            if tc.find("skipped") is not None:
+                skipped += 1
+                continue
             cases.append({
                 "name": tc.get("name"),
                 "passed": tc.find("failure") is None and tc.find("error") is None,
@@ -223,6 +241,7 @@ def _compile_and_run_cocotb(
         "sdf_mtm": sdf_mtm if sdf else None,
         "passed": sum(1 for c in cases if c["passed"]),
         "total": len(cases),
+        "skipped": skipped,
         "cases": cases,
         "sdf_annotation_errors": sdf_ann_errs,
         "sdf_annotation_warnings": sdf_ann_warns,
@@ -329,21 +348,51 @@ def main() -> int:
     ap.add_argument("--sdf-dir", type=Path, required=True)
     ap.add_argument("--pdk-root", type=Path, required=True)
     ap.add_argument("--iverilog-prefix", type=Path, required=True)
+    ap.add_argument("--rtl-iverilog-bin", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--source-sha", required=True)
     ap.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
 
+    args.netlist = args.netlist.resolve()
+    args.spef = args.spef.resolve()
+    args.sdc = args.sdc.resolve() if args.sdc is not None else None
+    args.sdf_dir = args.sdf_dir.resolve()
+    args.pdk_root = args.pdk_root.resolve()
+    args.iverilog_prefix = args.iverilog_prefix.resolve()
+    args.out = args.out.resolve()
+
     iv_bin = str(args.iverilog_prefix / "usr" / "bin")
     ivl_dir = str(args.iverilog_prefix / "usr" / "lib" / "ivl")
+    if args.rtl_iverilog_bin is not None:
+        rtl_iv_bin = str(args.rtl_iverilog_bin.resolve())
+        rtl_ivl_dir: str | None = None
+    elif Path("/usr/bin/iverilog").is_file():
+        rtl_iv_bin = "/usr/bin"
+        rtl_ivl_dir = None
+    else:
+        rtl_iv_bin = iv_bin
+        rtl_ivl_dir = ivl_dir
     ref = args.pdk_root / "ihp-sg13cmos5l" / "libs.ref"
     stdcell_v = ref / "sg13cmos5l_stdcell" / "verilog" / "sg13cmos5l_stdcell.v"
     udp_v = ref / "sg13cmos5l_stdcell" / "verilog" / "sg13cmos5l_udp.v"
     stdcell_typ_lib = ref / "sg13cmos5l_stdcell" / "lib" / "sg13cmos5l_stdcell_typ_1p20V_25C.lib"
-    macro_typ_lib = ROOT / "macro" / "RM_IHPSG13_1P_512x16_c2_bm_bist" / "RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib"
+    macro_typ_lib = (ROOT / "macro" / "RM_IHPSG13_1P_512x16_c2_bm_bist" / "RM_IHPSG13_1P_512x16_c2_bm_bist_typ_1p20V_25C.lib").resolve()
 
     args.out.mkdir(parents=True, exist_ok=True)
-    sdfs = sorted(args.sdf_dir.rglob("*.sdf"))
+    # Prefer signoff final/sdf over *-openroad-stapostpnr over pre-PNR stages.
+    def _sdf_rank(p: Path) -> tuple[int, int, str]:
+        sp = str(p).replace("\\", "/")
+        if "/final/sdf/" in sp:
+            return (0, 0, sp)
+        m = re.search(r"/(\d+)-openroad-stapostpnr/", sp)
+        if m:
+            return (1, -int(m.group(1)), sp)
+        if "staprepnr" in sp:
+            return (3, 0, sp)
+        return (2, 0, sp)
+
+    sdfs = sorted(args.sdf_dir.rglob("*.sdf"), key=_sdf_rank)
     corner_map: dict[str, Path] = {}
     for s in sdfs:
         nm = s.name.lower()
@@ -361,12 +410,15 @@ def main() -> int:
         "netlist_sha256": _sha256(args.netlist),
         "spef_sha256": _sha256(args.spef),
         "discovered_sdfs": {k: str(v) for k, v in corner_map.items()},
+        "all_discovered_sdf_count": len(sdfs),
+        "rtl_iverilog_bin": rtl_iv_bin,
+        "gl_iverilog_bin": iv_bin,
         "iverilog_setup_hold_probes": {"with_functional": probe_func, "without_functional": probe_nofunc},
         "runs": {},
         "power": {},
     }
 
-    # 1. Matched RTL controls for all 4 representative cases
+    # 1. Matched RTL controls for all 4 representative cases (apt Icarus 12 matches test.yaml)
     for tc, wname in (
         ("test_idle_clocked", "idle"),
         ("test_uart_1m_active", "uart_1m"),
@@ -375,7 +427,7 @@ def main() -> int:
     ):
         report["runs"][f"rtl_{wname}"] = _compile_and_run_cocotb(
             f"rtl_{wname}", args.out / f"rtl_{wname}",
-            iverilog_bin=iv_bin, ivl_dir=ivl_dir, src_dir=ROOT / "src",
+            iverilog_bin=rtl_iv_bin, ivl_dir=rtl_ivl_dir, src_dir=ROOT / "src",
             pdk_root=args.pdk_root, netlist=None, sdf=None,
             vcd_out=None, ledger_out=None,
             modules="test_phase1_gl", testcase=tc, timeout=args.timeout,

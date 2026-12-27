@@ -31,7 +31,12 @@ def run_yosys_equiv(
     out_json: Path,
     *,
     timeout: int = 300,
+    docker_image: str | None = None,
 ) -> dict:
+    src_dir = src_dir.resolve()
+    netlist_path = netlist_path.resolve()
+    stdcell_lib = stdcell_lib.resolve()
+    out_json = out_json.resolve()
     rtl_files = [
         src_dir / f for f in (
             "tt_um_tripwire.v", "trw_chip.v", "trw_sync.v", "trw_fabric.v",
@@ -58,12 +63,15 @@ endmodule
 """
 
     def _run_one(label: str, gate_nl: Path, expect_equiv: bool) -> dict:
+        gate_nl = gate_nl.resolve()
         with tempfile.TemporaryDirectory(prefix=f"tw_eq_{label}_") as td:
-            t = Path(td)
+            t = Path(td).resolve()
             bb = t / "bb.v"
             bb.write_text(macro_bb, encoding="utf-8")
             ys = t / "run.ys"
             rtl_reads = " ".join(f'"{p}"' for p in rtl_files)
+            # Load Liberty *without* -lib so cell functional equations/FFs are imported
+            # and flattened into primitives; SRAM macro & ICG stay blackboxed.
             ys.write_text(
                 f"""
 read_verilog -sv "{bb}"
@@ -71,10 +79,15 @@ read_verilog -I"{src_dir}" {rtl_reads}
 prep -top tt_um_tripwire -flatten
 design -stash gold
 
-read_liberty -lib -ignore_miss_func "{stdcell_lib}"
+read_liberty -ignore_miss_func -ignore_miss_dir -nooverwrite "{stdcell_lib}"
 read_verilog -sv "{bb}"
 read_verilog "{gate_nl}"
-prep -top tt_um_tripwire -flatten
+hierarchy -check -top tt_um_tripwire
+proc
+flatten
+setattr -mod -set blackbox 1 RM_IHPSG13_1P_512x16_c2_bm_bist sg13cmos5l_lgcp_1
+opt_clean -purge
+prep -top tt_um_tripwire
 design -stash gate
 
 design -copy-from gold -as gold tt_um_tripwire
@@ -87,17 +100,28 @@ equiv_status -assert
 """,
                 encoding="utf-8",
             )
+            if docker_image:
+                mounts = {str(src_dir), str(gate_nl.parent), str(stdcell_lib.parent), str(t)}
+                cmd = ["docker", "run", "--rm"]
+                for m in sorted(mounts):
+                    cmd += ["-v", f"{m}:{m}"]
+                cmd += [docker_image, "yosys", "-q", "-s", str(ys)]
+            else:
+                cmd = ["yosys", "-q", "-s", str(ys)]
             try:
-                proc = subprocess.run(
-                    ["yosys", "-q", "-s", str(ys)],
-                    capture_output=True, text=True, timeout=timeout,
-                )
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
                 rc = proc.returncode
-                tail = (proc.stdout + "\n" + proc.stderr)[-2000:]
+                tail = (proc.stdout + "\n" + proc.stderr)[-2500:]
+                unproven_hit = bool(re.search(r"Found \d+ unproven|unproven \$equiv|EQUIV.*FAIL", tail, re.I))
                 if expect_equiv:
                     status = "PROVED_EQUIV" if rc == 0 else "UNPROVED_OR_FAILED"
                 else:
-                    status = "NEGCTRL_CAUGHT" if rc != 0 else "NEGCTRL_MISSED"
+                    if rc != 0 and unproven_hit:
+                        status = "NEGCTRL_CAUGHT"
+                    elif rc == 0:
+                        status = "NEGCTRL_MISSED"
+                    else:
+                        status = "NEGCTRL_TOOL_OR_SCRIPT_ERROR"
             except subprocess.TimeoutExpired:
                 rc = -9
                 tail = f"timeout after {timeout}s"
@@ -108,6 +132,7 @@ equiv_status -assert
                 status = "TOOL_UNAVAILABLE"
             return {
                 "label": label,
+                "engine": f"{docker_image}:yosys" if docker_image else "yosys",
                 "expect_equiv": expect_equiv,
                 "returncode": rc,
                 "status": status,
@@ -163,8 +188,12 @@ def main() -> int:
     ap.add_argument("--stdcell-lib", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--docker-image", default=None)
     args = ap.parse_args()
-    rep = run_yosys_equiv(args.src, args.netlist, args.stdcell_lib, args.out, timeout=args.timeout)
+    rep = run_yosys_equiv(
+        args.src, args.netlist, args.stdcell_lib, args.out,
+        timeout=args.timeout, docker_image=args.docker_image,
+    )
     ok = (
         rep["results"][0]["status"] == "PROVED_EQUIV"
         and rep["results"][1]["status"] == "NEGCTRL_CAUGHT"

@@ -65,23 +65,22 @@ jobs:
           pdk_name: ihp-sg13cmos5l
           pdk_version: ${{ env.PDK_VERSION }}
           pdk_root: /home/runner/pdk
-      - name: Install Tiny Tapeout Icarus 13, Yosys, sigrok-cli, and Python packages
+      - name: Install Tiny Tapeout Icarus 13, apt Icarus 12 (RTL), Yosys, sigrok-cli, and Python packages
         run: |
           mkdir -p build/iv13
           curl -sfL -o build/iv13.deb https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
           dpkg-deb -x build/iv13.deb build/iv13
           sudo apt-get update -qq
-          sudo apt-get install -y -qq yosys sigrok-cli
+          sudo apt-get install -y -qq iverilog yosys sigrok-cli
           python -m pip install --upgrade pip
           python -m pip install cocotb==2.0.1 pytest pyyaml
       - name: Run Lane A (3-corner SDF + neg ctrl + setup/hold probe) & Lane B (OpenSTA VCD power)
         continue-on-error: true
         run: |
           mkdir -p build/phase1_abd
-          SDC=$(find build/v110/gds_logs -name '*.sdc' | grep -iE 'final/sdc|signoff|pnr' | head -n 1 || true)
-          echo "Using SDC: ${SDC:-<inline fallback>}"
-          EXTRA_ARGS=""
-          if [ -n "$SDC" ]; then EXTRA_ARGS="--sdc $SDC"; fi
+          SDC="build/v110/gds_logs/runs/wokwi/final/sdc/tt_um_tripwire.sdc"
+          echo "Using SDC: $SDC"
+          EXTRA_ARGS="--sdc $SDC"
           if ! command -v sta >/dev/null 2>&1; then
             IMG="ghcr.io/librelane/librelane:${FLOW_VERSION}"
             if docker pull "$IMG" && docker run --rm "$IMG" which sta >/dev/null 2>&1; then
@@ -92,18 +91,25 @@ jobs:
             --netlist build/v110/sub/tt_submission/tt_um_tripwire.v \
             --spef build/v110/sub/tt_submission/tt_um_tripwire.nom.spef \
             $EXTRA_ARGS \
-            --sdf-dir build/v110/gds_logs \
+            --sdf-dir build/v110/gds_logs/runs/wokwi/final/sdf \
             --pdk-root /home/runner/pdk \
             --iverilog-prefix "$(pwd)/build/iv13" \
+            --rtl-iverilog-bin /usr/bin \
             --source-sha a04661389a8c6cf2ca8123534ca801d7d2bfed6d \
             --out build/phase1_abd/sdf_power
-      - name: Run Lane D (RTL vs routed netlist equivalence via read_liberty + negative control)
+      - name: Run Lane D (RTL vs routed netlist equivalence via LibreLane Yosys + negative control)
         continue-on-error: true
         run: |
+          IMG="ghcr.io/librelane/librelane:${FLOW_VERSION}"
+          D_EXTRA=""
+          if docker run --rm "$IMG" which yosys >/dev/null 2>&1; then
+            D_EXTRA="--docker-image $IMG"
+          fi
           python test_internal/phase1/lane_d_equiv.py \
             --src src \
             --netlist build/v110/sub/tt_submission/tt_um_tripwire.v \
             --stdcell-lib /home/runner/pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib \
+            $D_EXTRA \
             --out build/phase1_abd/lane_d_equiv.json \
             --timeout 300
       - uses: actions/upload-artifact@v7

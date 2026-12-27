@@ -208,6 +208,7 @@ host SPI loading.
 | [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | — |
 | [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
+| [hdmi_cec.trw](hdmi_cec.trw) | L0: 12, L1: 8 | 155 | — |
 | [i2c_capture.trw](i2c_capture.trw) | L0: 1 | — | — |
 | [i2c_controller.trw](i2c_controller.trw) | L0: 11 | 62 | — |
 | [i2c_controller_arbitration.trw](i2c_controller_arbitration.trw) | L0: 12 | 153 | — |

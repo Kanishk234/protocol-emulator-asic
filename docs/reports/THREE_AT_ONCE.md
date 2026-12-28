@@ -48,11 +48,22 @@ baud and SPI at 186 kHz.
   bytes faster, and SPI replies came late.
 - An I²C read returns the last value that the host set, like a simple sensor.
 - The chip is the target for SPI and I²C, not the controller.
-- **SPI speed.** All three share one output to the host, and the simulated host takes about 550 clocks for each item. With
-  SPI and UART sending without a pause, and I²C at 100 kHz, nothing was lost up to 556 kHz SPI. At 625 kHz, 6 of 162 SPI
-  bytes were lost. At 781 kHz, 22 of 24 UART bytes and 19 of 203 SPI bytes were, because lane 1 serves SPI first. The chip
-  raised its overrun flags each time. With UART first, no UART byte was lost, but SPI already lost some at 556 kHz, so the
-  order stays. This was one simulation run of the v1.1.0 RTL for each speed, with a test that is not in the repository.
+- **Non-stop traffic loses SPI bytes.** All three share one output to the host, and the simulated host takes about 530
+  clocks for each item. When bytes of all three arrive together, they wait behind each other, and the next SPI byte can come
+  too soon. We sent 1,000 SPI bytes without a pause, with UART and I²C at 100 kHz also sending all the time, from ten
+  starting points for each speed:
+
+  | SPI | Runs with a loss | SPI bytes lost of 1,000 | UART bytes lost | I²C bytes lost |
+  | --- | --- | --- | --- | --- |
+  | 417 kHz | 10 of 10 | 2 to 7 | none | none |
+  | 556 kHz | 10 of 10 | 17 to 22 | none | none |
+  | 625 kHz | 10 of 10 | 62 to 71 | 2 to 5 of 149 | none |
+  | 781 kHz | 10 of 10 | 127 to 128 | 115 to 117 of 120 | none |
+
+  The chip raised its overrun flags in every run. The test is in
+  [pull request #36](https://github.com/Kanishk234/protocol-emulator-asic/pull/36) ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52238349487), v1.1.0 RTL, both simulators agree). An
+  earlier version of this page said that nothing is lost up to 556 kHz. That came from one short run for each speed. We did
+  not look for a speed without any loss. The runs in the table above, with pauses between messages, lose nothing.
 - The devices on the board were blocks in the same FPGA, not separate chips.
 
 ## Run it

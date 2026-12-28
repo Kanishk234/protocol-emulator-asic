@@ -58,5 +58,5 @@ hours and may fail
   bit orders and valid frames after flag or abort handling. [Directed regression and scope](../reports/BITSYNC_FLAG_PRIORITY_CURRENT_MAIN.md) ·
   [v1.1.0 qualification](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0)
 - The PYNQ-Z2 ran 146 pin replays and exercised on-FPGA protocol partners. The only real devices so far are an audio chip
-  on the same board and two laptops, of which one read our monitor's name. There is no silicon to measure.
+  on the same board, a TV, and two laptops, of which one read our monitor's name. There is no silicon to measure.
   [Board results and limits](../../fpga/pynq-z2/RESULTS.md)

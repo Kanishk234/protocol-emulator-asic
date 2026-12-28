@@ -16,6 +16,21 @@ changing the hardware.
 
 TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
+## Watch it work
+
+The chip's design has not changed since December 23, 2026. The programs of the first three demos were written after that. In all
+five TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
+
+| Video | Protocols |
+| --- | --- |
+| [It turns a TV off and on](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view), and sends the words that a separate circuit draws | HDMI-CEC, UART |
+| [It changes the volume while music plays](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) | SPI and I²S at the same time |
+| [A laptop finds a monitor called TRIPWIRE](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) | I²C, as the target |
+| [It carries a Linux login](https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view) | UART |
+| [It plays music in headphones](https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view) | I²C, then I²S |
+
+[How each demo works, and what it does not show](../writeup/6-demos.pdf) · [Every measurement](../fpga/pynq-z2/RESULTS.md)
+
 ## See two protocols run together
 
 Open [UART + I²C together](https://tripwire-ide.netlify.app/?demo=together). UART sends

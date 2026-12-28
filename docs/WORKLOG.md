@@ -3436,3 +3436,16 @@ No RTL, layout, encoding or official workflow changes.
   was on. Section 6.5 of the write-up.
 
 Next: the volume control on the board. Switch the board off and on first.
+
+## 2026-12-28: the demos come first
+
+No RTL, layout, encoding or workflow changes.
+
+- **README, submission page and chapter 0** now start with the five videos. Three of their programs were written after the last
+  change to the chip (`900aa40a`, 2026-12-23): `edid_monitor`, `hdmi_cec` and `spi_i2s`. All five links open without a login.
+- **Fresh copy.** On Ubuntu 26.04, with a new clone and only the README, the replay, the compiler, the 8 model tests and the
+  Verilog test pass. The setup refuses the Python 3.14 that comes with it, and the guide now says what to do. Icarus and Python
+  3.12 were on the machine already.
+- **Corrected:** the number of programs (136), and places that left out the TV.
+
+Next: a person who has not seen the project reads the README and chapter 0.

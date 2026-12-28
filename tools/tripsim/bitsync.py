@@ -82,6 +82,8 @@ class BitSync:
     # ------------------------------------------------------------ helpers
     def _emit(self, tag, data):
         """A token of this clock. A word or a verdict goes before a status EVENT of the same clock (§14 P26)."""
+        if self.u.inactive:                     # §14 H2a
+            return
         self.out.insert(len(self.out) if self._is_status((tag, data)) else self.waiting, (tag, data))
 
     @staticmethod
@@ -190,6 +192,8 @@ class BitSync:
         self._load_waiting()
 
     def _load_waiting(self):
+        if self.u.inactive:                     # §14 H2a: what waits goes on waiting
+            return
         prod = self.u.rx_prod
         if self.out and prod.free() and prod._load is None:
             prod.load(*self.out.popleft())

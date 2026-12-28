@@ -107,6 +107,7 @@ class PinUnit:
         self.rx_prod = rx_prod
         self.cfg = PinConfig()
         self.t_cfg = 0
+        self.inactive = False
         self.reset_state()
         self.flags = {"LATE": 0, "OVERRUN": 0}
         self.stats = {"tx_tokens": 0, "rx_tokens": 0, "overruns": 0, "bad_tokens": 0}
@@ -147,6 +148,7 @@ class PinUnit:
         self._tx_apply = []
         self._rx = "wait_idle"
         self._rx_t0_q8 = 0
+        self._rx_n = 0                  # samples since the start edge
         self._rx_bits = []
         self._rx_phase = 0
         self._rx_taint = False
@@ -227,12 +229,17 @@ class PinUnit:
     def _has_fence(self):
         """§14 P46: the answer fence of U1, for I2C targets."""
         c = self.cfg
-        return (self.idx == FENCE_UNIT and self._linked() and c.rxmode == "linked_rx" and c.ev_reset
+        return (self.idx == FENCE_UNIT and not self.inactive and self._linked() and c.rxmode == "linked_rx" and c.ev_reset
                 and c.ev_qual is not None)
 
     def stop(self):
-        """The units become inactive (§14 H2a)."""
+        """The unit becomes inactive (§14 H2a): it takes no token and loads none. What it has taken goes on."""
+        self.inactive = True
         self._fenced = self._fence = self._event_out = False
+
+    def start(self):
+        """The first RUN or STEP (§14 H1a)."""
+        self.inactive = False
 
     def _commit_fence(self):
         if not self._has_fence():
@@ -258,7 +265,7 @@ class PinUnit:
         """b: synchronised pin B (linked shifts, WAIT); a: synchronised pin A (CLKGEN STRETCH)."""
         c = self.cfg
         if self.bs is not None:
-            self.bs.accept(now, self.tx_port, _BITSYNC_CMDS)
+            self.bs.accept(now, None if self.inactive else self.tx_port, _BITSYNC_CMDS)
             return
         apply = self._tx_apply = []
         shifting = self._linked() and (self.linked_bits or any(kind == "sbit" for _, kind, _ in self.actions))
@@ -271,14 +278,14 @@ class PinUnit:
             # §14 P16: WAIT satisfied; the unit's timeline restarts at this edge
             self.wait_edge = None
             self.cursor_q8 = (now + 1) << 8
-        port = self.tx_port
+        port = None if self.inactive else self.tx_port
         idle, taken = not self.linked_end, self.stats["tx_tokens"]
         if self._fence and port is not None and port.avail():
             port.take()                       # §14 P46: dropped
         elif port is not None and port.avail():
             tag, data = port.head()
             clk_more = (self.clk is not None and tag == isa.TAG_CTRL and data >> 12 == CMD_CLK
-                        and self.clk["n"] + (data & 0xFF) <= 511)       # §14 P34: 9-bit count
+                        and self.clk["n"] - (self.clk["phase"] == "active") + (data & 0xFF) <= 511)       # §14 P34: 9 bits
             if self.clk is not None and not clk_more:
                 self._clk_last(now, a)
             if (self._tx_ready(now) and not shifting and self._cursor_fits(now, tag, data)) or clk_more:
@@ -296,8 +303,9 @@ class PinUnit:
             elif kind == "sample":
                 if a is not None and self._sel_next:   # §14 P15: discarded while deselected
                     if self._framed:                   # §14 P38: one framing bit per clock
-                        self.flags["OVERRUN"] = 1
-                        self.stats["overruns"] += 1
+                        if not self.inactive:
+                            self.flags["OVERRUN"] = 1
+                            self.stats["overruns"] += 1
                     else:
                         self._sample(a)
             else:
@@ -528,11 +536,11 @@ class PinUnit:
             if sample != c.idle:               # start edge detected this clock
                 self._rx = "shift"
                 self._rx_t0_q8 = (now << 8) + round(c.sampleofs * c.period_q8)
-                self._rx_bits = []
+                self._rx_bits, self._rx_n = [], 0
         if self._rx == "shift":
-            i = len(self._rx_bits)
-            if now == (self._rx_t0_q8 + i * c.period_q8) >> 8:
-                last = i + 1 == self._word_len()
+            if now == (self._rx_t0_q8 + self._rx_n * c.period_q8) >> 8:      # §14 P5: bits from SAMPLE do not move them
+                self._rx_n += 1
+                last = len(self._rx_bits) + 1 == self._word_len()
                 self._sample(sample)
                 if last:
                     self._rx = "wait_idle" if c.autorearm else "off"
@@ -540,6 +548,8 @@ class PinUnit:
     def _emit(self, tag, data):
         # §14 P19: one RX load per clock. Call order gives the priority: EVENT, then the
         # LINKED_RX/SHIFT_RX word (compute_rx), then the SAMPLE word (compute_tx). BUGS #35
+        if self.inactive:
+            return                              # §14 H1a, H2a
         if self.rx_prod.free() and not self._loaded:
             self.rx_prod.load(tag, data)
             self._loaded, self._loaded_tag = True, tag

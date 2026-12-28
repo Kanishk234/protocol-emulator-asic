@@ -80,6 +80,8 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
 - [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
 - [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
       two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
+- [x] A proof that a cleared chip acts like a fresh one, whatever ran before (`scripts/formal_clear.py`). It found #203, a fault in the
+      order of the host's writes. Fixed without a change of the chip (D-220).
 - [ ] New planted faults over the whole Verilog, drawn after the last change. Each one is noticed, or shown to have no effect.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock.

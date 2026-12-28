@@ -2473,3 +2473,17 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Cost:** one gate in `trw_pin_bs.v`. It needs a new layout, as any change of the source.
 - **Alternatives:** only ask hosts to write the pin settings before the ports. Rejected: the next person would not know.
 - **Status:** candidate, like D-216.
+
+## D-220 (2026-12-28): the clear releases all pads first
+
+- **Context:** H2a left the pad owners alone until the load wrote the new ones, after the settings. An inactive receiver already follows its pins,
+  so it could count an edge that the old program's output pad made during the load (BUGS #203).
+- **Decision:** right after the halt, the host writes 7 (none) to all pad owners, before the lanes, the ports and the settings. `clear_sequence()` does it.
+  The pads then look like after a reset: `uo` pads are 0, `uio` pads are not driven.
+- **Proof:** `scripts/formal_clear.py`. Two chips with any two pasts get the same clear and load. From RUN on, all output pads, all
+  memory accesses and the words that the host reads are the same in every clock, for any program and any length of time. The leftovers
+  that a host can still read are named in the script. It takes for granted that a program only reads memory that was loaded or that it wrote.
+- **Cost:** 16 more host writes at each change of the program. No change of the chip.
+- **Alternatives:** hold the receiver in reset while the unit is inactive. That also covers edges from outside, but it needs a new
+  layout, and it changes what a unit does after a reset. Not now.
+- **Status:** candidate, like D-216.

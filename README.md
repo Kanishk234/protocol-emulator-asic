@@ -7,16 +7,31 @@ Two lanes each hold 12 "when this, do that" rules. A lane tests all 12 on every 
 ready. Four pin units handle bit timing. Slower work runs as ordinary programs from the SRAM, and the rules keep
 watching meanwhile.
 
+## See it work
+
+One chip, a different program each time. The chip's design has not changed since December 23, and the three programs
+marked **new** were written after that.
+
+| [![Video: a TV shows HELLO JUDGES](docs/img/demos/tv.jpg)](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view) | [![Video: a page with buttons for the music](docs/img/demos/spi.jpg)](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) | [![Video: a laptop finds a monitor](docs/img/demos/monitor.jpg)](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) |
+| --- | --- | --- |
+| **Controls a TV** (new). It turns the TV off and on over HDMI-CEC and asks it questions. It also sends the words that a separate circuit draws. | **Changes the volume while music plays** (new). It speaks SPI and I²S to an audio chip at the same time. | **Pretends to be a monitor** (new). Windows finds a display called TRIPWIRE. Load another name, and it finds HELLO JUDGES. |
+| [![Video: a Linux login in a web page](docs/img/demos/terminal.jpg)](https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view) | [![Video: headphones on the board](docs/img/demos/music.jpg)](https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view) | [![A picture of the browser IDE](docs/img/demos/browser.jpg)](https://tripwire-ide.netlify.app/?demo=together) |
+| **Carries a Linux login** over UART. Hold the chip in reset, and the terminal is dead. | **Plays music** in headphones, over I²C and I²S. | **Your turn.** Run UART and I²C together in the browser, and change the program. |
+
+In the videos TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
+[How each demo works](writeup/6-demos.pdf) · [Every measurement](fpga/pynq-z2/RESULTS.md)
+
 ## Does it work?
 
 | Question | Answer | Check it |
 | --- | --- | --- |
+| Can it learn a protocol that we did not plan for? | Yes. HDMI-CEC, the language of the TV above, came three days after the last change to the chip. And of 16 protocols that public randomness chose for us, 13 work in simulation, 1 works in part, and 2 do not fit because they need eight data lines at once | [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests at 50 MHz | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
 | Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,453 compared points | `scripts/formal_netlist_equivalence.py` |
 | Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [20 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
 | Does it match its model? | 1,930 random programs, 4.7 million clocks, no difference, after we fixed the model and told it about the known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
 | Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect. Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
-| Does it work with real devices? | On an FPGA at 50 MHz it played music through an audio chip, one laptop out of two found our "monitor", and it switched a TV off and on | [Results and limits](fpga/pynq-z2/RESULTS.md), [videos](writeup/6-demos.pdf) |
+| Does it work with real devices? | With an audio chip, a TV and one laptop out of two, all with the FPGA. The TV ignored our volume keys | [Results and limits](fpga/pynq-z2/RESULTS.md) |
 | UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA | [Report](docs/reports/THREE_AT_ONCE.md) |
 
 There is no silicon yet. [What else we do not know](docs/guides/verification.md#limits) ·
@@ -54,13 +69,12 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | | |
 | --- | --- |
 | **Protocols** | UART, SPI and I²C from both ends. CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more, most of them in one direction or with a few frames. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
-| **Picked by chance** | After the hardware was frozen we published lists of protocols that we had no program for, and public randomness chose 16. In simulation 13 work, 1 works with half of its data lines, and 2 do not fit because they need eight data lines at once. [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output |
 | **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
-| **Not done** | No silicon yet. Three kinds of real device so far, all with the FPGA: [an audio chip](fpga/pynq-z2/RESULTS.md#a-real-device-the-audio-chip), [laptops](fpga/pynq-z2/RESULTS.md#a-laptop-finds-a-monitor) and [a TV](fpga/pynq-z2/RESULTS.md#a-tv-obeys). With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
+| **Not done** | No silicon yet. Few real devices, and nothing wired to the pins of the board. With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
 
 [Write-up](writeup/README.md) ·
 [How it differs from PIO and PRU](writeup/0-overview.pdf) ·
@@ -88,8 +102,8 @@ PYTHONPATH=tools python3 -m tripide --replay docs/reviewer-kit/uart-i2c.json
 
 It runs the same demo in the software model and prints `"passed": true`.
 
-For the Verilog, follow the [environment setup](docs/DEVELOPMENT.md#environment) first. Then, with the
-project venv active:
+For the Verilog, follow the [environment setup](docs/DEVELOPMENT.md#environment) first. It needs Python 3.11 to 3.13.
+Then, with the project venv active:
 
 ```sh
 mkdir -p build
@@ -99,7 +113,7 @@ python -m pytest -q tools/kernels/tests/test_uart.py
 make -C test COCOTB_TEST_FILTER='test_uart$'
 ```
 
-Eight model tests and one RTL test should pass. The RTL test loads the firmware over host SPI and
+Eight model tests and one RTL test should pass. The RTL test takes a minute or two. It loads the firmware over host SPI and
 checks the UART output at three baud rates. Next, try the [SPI and I²C recipes](programs/RECIPES.md)
 or the [full regression](docs/DEVELOPMENT.md#choose-the-right-check).
 

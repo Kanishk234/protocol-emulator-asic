@@ -48,11 +48,13 @@ MISTAKES = {
     'STRETCH counts from the release': (T, "sw_go ? step : fire", "sw_go ? bt : fire"),
     'clock starts with the active half': (T, "wire k_hi   = m_clk && fire && (ph || p_first);", "wire k_hi   = m_clk && fire && ph;"),
     'OE at the wrong time': (T, "due_oe_v  <= (pend_go && pend_k == K_OE) || (tk_now && c_oe);", "due_oe_v  <= (pend_v && pend_k == K_OE) || (tk_now && c_oe);"),
+    'second SAMPLE for a clock not told': (T, "smp_two   <= (pend_go && pend_k == K_SMP) && (tk_now && c_smp);", "smp_two   <= 1'b0;"),
     'SAMPLE lost if it is late': (T, "smp       <= (pend_go && pend_k == K_SMP) || (tk_now && c_smp);", "smp       <= (pend_go && pend_k == K_SMP) || (tk_now && !tk_late && c_smp);"),
     'word length for the receiver': (T, "rxset_n   <= (tk_now && h_rxs) ? arg[4:0] : pend_a;", "rxset_n   <= (tk_now && h_rxs) ? {1'b0, arg[3:0]} : pend_a;"),
     'DATA in level mode ignored': (T, "c_lvl || (m_level && (t_data || t_ev));", "c_lvl || (m_level && t_ev);"),
 }
 FULL_ONLY = {
+    'BUGS #159 again: one clock between two words of pulses': (T, "|| ((pt == 12'd1) && (ps == 8'd0) && (presc == 8'd0));", ';'),
     'pulse of the other bit': (T, "p_bit ? sym1_first : sym0_first;", "p_bit ? sym0_first : sym1_first;"),
     'second half as long as the first': (T, "wire [11:0] p_tn    = pl_ph ? p_t2 : p_t1;", "wire [11:0] p_tn    = p_t1;"),
     'pulse one tick too long': (T, "(p_tn == 12'd0) ? 12'd0 : p_tn - 12'd1;", "p_tn;"),
@@ -65,5 +67,5 @@ FULL_ONLY = {
 if __name__ == '__main__':
     unit = '-set FULL {} -set USE_LEVEL_CACHE 1'
     run('The timed sender (with the exception for BUGS #189)', 'formal_pin_timed_tx_reference', 'pin_timed_tx_reference.vh', [T, 'trw_defs.vh'], 'trw_pin_tx',
-        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={'BUGS #159': 'STRICT_P17', 'BUGS #190': 'STRICT_P34'},
+        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={'BUGS #190': 'STRICT_P34'},
         mistakes={**MISTAKES, **FULL_ONLY}, depth=24, jobs=8)

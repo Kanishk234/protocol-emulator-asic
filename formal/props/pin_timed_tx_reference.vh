@@ -38,7 +38,7 @@
     reg  [2:0]  z_wait;                                     // 0: none
     reg  [4:0]  z_wait_a;
     reg  [5:1]  z_act;
-    reg         z_act_l, z_act_oe;
+    reg         z_act_l, z_act_oe, z_act_two;               // z_act_two: two SAMPLEs for the same clock (P38)
     reg  [4:0]  z_act_n;
 
     // A burst: a word of bits, clock periods or pulses. z_b: from the start of this clock to its next edge, in 1/512 clocks.
@@ -63,9 +63,7 @@
     wire        z_end    = (z_tail && z_edge) || (z_read && z_edges == 0);
     wire        z_end1   = z_pulse ? (z_lastbit && (z_t == 0 || (z_t == 1 && presc == 0)))
                                      || (z_tail && z_ticks == 0 && z_clocks == 1)
-`ifdef STRICT_P17
                                      || (z_tail && z_ticks == 1 && z_clocks == 0 && presc == 0)                     // BUGS #159
-`endif
                                    : (z_lastbit && z_b2 < 1024) || (z_tail && z_b >= 512 && z_b < 1024);
     wire [7:0]  z_endf   = z_pulse || z_line ? 8'd0 : z_lastbit ? z_b2[8:1] : z_b[8:1];
 
@@ -148,7 +146,7 @@
 
     always @(posedge clk)
         if (!rst_n || restart) begin
-            z_ago <= 0; z_sub <= 0; z_frac <= 0; z_wait <= 0; z_act <= 0; z_wait_a <= 0; z_act_l <= 0; z_act_oe <= 0; z_act_n <= 0; z_run <= 0; z_known <= 0;
+            z_ago <= 0; z_sub <= 0; z_frac <= 0; z_wait <= 0; z_act <= 0; z_wait_a <= 0; z_act_l <= 0; z_act_oe <= 0; z_act_two <= 0; z_act_n <= 0; z_run <= 0; z_known <= 0;
             z_b <= 0; z_bits <= 0; z_left <= 0; z_edges <= 0; z_line <= 0; z_second <= 0; z_ticks <= 0; z_clocks <= 0;
             z_waits <= 0; z_rise <= 0; z_set <= 0; z_set_n <= 0; z_level <= idle_next; z_own <= 0; z_oe <= 1; z_begin <= 0;
             z_off <= 0; z_toggle <= 0;
@@ -166,6 +164,7 @@
             end
             // actions
             z_act <= 0;
+            z_act_two <= z_due && z_wait == Z_SAMPLE && z_plan && z_next && z_kind == Z_SAMPLE;
             if (z_due) begin : z_waited
                 z_act[z_wait] <= 1; z_wait <= 0;
                 if (z_wait == Z_LEVEL) z_act_l <= z_wait_a[0];
@@ -226,7 +225,7 @@
     always @* if (z_on && rst_n && !restart) begin
         assert (tx_take == z_take);
         assert (lvl == (z_off ? idle : z_level) && lvl == z_lvl_next && oe == z_oe && echo == z_own);
-        assert (rxset == z_act[Z_RXLEN] && smp == z_act[Z_SAMPLE]);
+        assert (rxset == z_act[Z_RXLEN] && smp == z_act[Z_SAMPLE] && smp_two == z_act_two);
         if (rxset) assert (rxset_n == z_act_n);
         assert (late_set == (z_take && (z_t_level || z_t_oe) && z_delay != 0 && z_past));
     end
@@ -234,7 +233,7 @@
     integer z_k;
     always @* if (z_on && z_new) begin
         assert ({z_ago, z_sub, z_frac, z_wait, z_act, z_run, z_known, z_line, z_second, z_left, z_edges, z_waits, z_set, z_own} == 0);
-        assert ({eq, er, cf, e_own, pend_v, due_lvl_v, due_oe_v, rxset, smp, p_act, p_sw, rem, cn, lk_ret, lk_pre, w_v, ntx_v,
+        assert ({eq, er, cf, e_own, pend_v, due_lvl_v, due_oe_v, rxset, smp, smp_two, p_act, p_sw, rem, cn, lk_ret, lk_pre, w_v, ntx_v,
                  lvx, echo, cph, pl_ph} == 0 && oe && z_oe);
     end
     always @* if (z_on && rst_n && !restart) begin

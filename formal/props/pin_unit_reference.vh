@@ -39,10 +39,10 @@
     wire [399:0] z_tx_ref = {rst_n, restart, live, z_w0[2:0], z_w0[5], z_idle, idle_next, z_w0[10], z_w0[11], z_w0[12], z_w1[12:11],
         z_period, z_w5[15:8], z_w7[11:8], cfg[155:144], cfg[156], cfg[171:160], cfg[187:176], cfg[188], cfg[203:192], cfg[231:208],
         carrier_active, z_a, z_b && !z_b1, !z_b && z_b1, z_sel, z_sel1 && !z_sel, tx_avail && !z_bs, tx_tag, tx_data,
-        take_t, lvl_t, lvl_t_next, oe, echo_t, rxset, rxset_n, smp, late_t};
+        take_t, lvl_t, lvl_t_next, oe, echo_t, rxset, rxset_n, smp, smp_two, late_t};
     wire [399:0] z_rx_ref = {rst_n, restart, live, z_w0[4:3], z_w0[5], z_idle, z_w0[8], z_w0[9], z_w1[10], z_w3[5], z_w3[7:6],
         z_w3[9:8], z_w3[10], z_period, z_sample, z_w5[15:8], z_w7[11:8], z_w8[4:0], z_w8[9:5], z_a, z_a1, z_b, z_b && !z_b1,
-        !z_b && z_b1, z_c, z_c1, z_sel, !z_bs && echo_t, rxset, rxset_n, smp, rx_free,
+        !z_b && z_b1, z_c, z_c1, z_sel, !z_bs && echo_t, rxset, rxset_n, smp, smp_two, rx_free,
         load_h, tag_h, data_h, ovr_h};
     wire [399:0] z_bs_ref = {rst_n, restart, live, z_bs, idle_next, z_idle, z_w0[5], z_w0[10], z_w0[13], z_w0[14], z_w16[15:14],
         z_period, sample_delta, z_sample, z_w16[7:0], cfg[255:240], z_w16[12:8], z_w16[13], z_w7[11:8], z_w8[4:0], z_w17[3:0], z_w17[5:4],

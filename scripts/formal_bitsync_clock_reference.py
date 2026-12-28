@@ -21,7 +21,8 @@ MISTAKES = {
     'resync on every edge': (B, '(resync_both ? any_edge : dom_edge);', 'any_edge;'),
     'resync on our own edge': (B, '!rs_done && !own_lvl &&', '!rs_done &&'),
     'resync twice in a bit': (B, "else if (rs_do_ungated)\n                rs_done <= 1'b1;", "else if (rs_do_ungated)\n                rs_done <= 1'b0;"),
-    'resync blocked in the next bit': (B, "if (bnd)\n                rs_done <= 1'b0;", "if (1'b0)\n                rs_done <= 1'b0;"),
+    'resync blocked in the next bit': (B, "if (bnd || hsync_ungated) ", "if (hsync_ungated) "),
+    'BUGS #163 again: no resync in the first bit': (B, "if (bnd || hsync_ungated) ", "if (bnd) "),
     'resync in the wrong direction': (B, "((tb < sj) ? 25'd0 : tb - sj);", '((tb < sj) ? per : tb + sj);'),
     'late edge moves too far': (B, '!smp_done ? ((e < sj) ? per : tb + sj)', '!smp_done ? per'),
     'early edge moves too far': (B, "((tb < sj) ? 25'd0 : tb - sj);", "25'd0;"),
@@ -36,4 +37,4 @@ MISTAKES = {
 if __name__ == '__main__':
     run('The bit clock', 'formal_bitsync_clock_reference', 'bitsync_clock_reference.vh', [B, 'trw_defs.vh', 'trw_assert.vh'],
         'trw_pin_bs', proofs={'bit clock': '-set USE_SAMPLE_DELTA 1 -set USE_LEVEL_CACHE 1'}, mistakes=MISTAKES,
-        known={'BUGS #163': 'STRICT_FLAG', 'BUGS #182': 'STRICT_OWN_START'}, depth=40, jobs=8)
+        known={'BUGS #182': 'STRICT_OWN_START'}, depth=40, jobs=8)

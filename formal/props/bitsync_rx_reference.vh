@@ -6,9 +6,7 @@
 // Taken from the real engine: the clock of each sample point, whether our own sender drives a bit or starts a frame, and
 // whether the frame is ours. The proofs of the bit clock and the sender show that these are right, and this one shows what they
 // take from the receiver. Conditions: the settings change only with a restart, a sample point lies at least one clock
-// after the start of its bit, and a frame has fewer than 2,048 line bits (BUGS #158). Written as the chip does it: line bits
-// count from 0 (BUGS #161), words are made from the first edge after an idle line (#162), and a word that finds the
-// producer full is lost (#164).
+// after the start of its bit. What happens to a token when the producer is full is part of the sender's proof.
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);
@@ -114,7 +112,8 @@
     wire        z_say     = z_verdict || z_error || z_aborts || z_full_w;
     wire [1:0]  z_tag     = z_error || z_aborts || (z_verdict && !z_good) ? `TRW_TAG_ERR :
                             z_verdict ? `TRW_TAG_EVENT : `TRW_TAG_DATA;
-    wire [15:0] z_token   = z_error ? {4'd1, z_lines} : z_aborts ? {4'd2, z_lines} :
+    wire [11:0] z_nth     = z_lines + 12'd1;                // line bits count from 1, in 11 bits
+    wire [15:0] z_token   = z_error ? {5'd2, z_nth[10:0]} : z_aborts ? {5'd4, z_nth[10:0]} :
                             z_verdict ? {1'b0, z_good && own, 2'd0, z_value[11:0]} : z_value;
 
     always @(posedge clk)
@@ -136,7 +135,7 @@
             if (z_wrong) begin z_open <= 0; z_stuffing <= 0; end
             if (z_abort) z_open <= 0;
             if (z_data && z_flags) begin z_held <= {z_held[14:0], z_bit}; if (!z_full) z_holds <= z_holds + 5'd1; end
-            if (z_commit) begin z_bits <= z_bits + 12'd1; z_crc <= z_crc1; z_word <= z_word1; z_count <= z_count1; end
+            if (z_commit) begin if (z_bits != 12'd2047) z_bits <= z_bits + 12'd1; z_crc <= z_crc1; z_word <= z_word1; z_count <= z_count1; end
             if (z_length && !tx_data[11] && !z_late) begin z_n_v <= 1; z_n <= tx_data[10:0]; end
             if (z_full_w || z_setn) z_count <= 0;
             if (z_setn) z_setn_n <= tx_data[4:0] == 0 || tx_data[4:0] > 16 ? 5'd16 : tx_data[4:0];
@@ -144,30 +143,27 @@
             if (z_se0 || z_sleep) begin z_frame <= 0; z_open <= 0; z_stuffing <= 0; z_after <= 0; z_mark <= 0; end
             if (z_sleep) z_idle <= 1;
             if (z_opens || z_flag) begin                    // a new frame
-                z_idle <= 0; z_frame <= 1; z_open <= 1; z_stuffing <= 1; z_after <= 0; z_mark <= 0;
+                z_idle <= 0; z_frame <= 1; z_open <= z_flag || !z_flags; z_stuffing <= 1; z_after <= 0; z_mark <= 0;
                 z_lines <= 0; z_bits <= 0; z_count <= 0; z_holds <= 0;
                 z_crc <= crc_init << z_pad;
-                z_n_v <= z_next_v; z_n <= z_next; z_next_v <= 0;
+                z_n_v <= 0;                                 // P27: with DELIM = flag words begin after the first flag
+                if (z_flag || !z_flags) begin z_n_v <= z_next_v; z_n <= z_next; z_next_v <= 0; end
             end
             if (z_opens) begin z_level <= !idle; z_run <= 0; end                            // its first bit starts a run
 `ifdef STRICT_NEXT
             if (z_length && tx_data[11]) begin z_next_v <= 1; z_next <= tx_data[10:0]; end
 `else
-            if (z_length && tx_data[11]) begin z_next_v <= !(z_opens || z_flag); z_next <= tx_data[10:0]; end
+            if (z_length && tx_data[11]) begin z_next_v <= z_opens && z_flags && !z_flag ? z_next_v : !(z_opens || z_flag); z_next <= tx_data[10:0]; end
 `endif
         end
 
     always @* if (z_on && rst_n && !restart) begin
-        assume (z_lines < 12'd2047);
         assert (bus_idle == z_idle && in_frame == z_frame);
         assert (late_set == z_late);
-        if (z_say && live && !(oe_auto && own)) begin       // P29: with OE_AUTO our own frames are not reported
-            assert (rx_load == rx_free && ovr_set >= !rx_free);
-            if (rx_load) assert (rx_tag == z_tag && rx_data == z_token);
-        end else if (rx_load) assert (rx_tag == `TRW_TAG_EVENT && rx_data[15]);             // the sender's reports (P26)
         // The sender's proof takes these from the real receiver.
         assert (goes_idle == z_sleep && se0_s == z_se0 && s_err == z_wrong && s_bit == z_stuff);
-        assert (fr_want == (z_say && live && !(oe_auto && own)));
+        assert (fr_want == (z_say && live && !(oe_auto && own)));                           // P29: with OE_AUTO our own frames are not reported
+        if (fr_want) assert (fr_tag == z_tag && fr_data == z_token);
     end
     // How the two keep the same things. This connects their states for the induction.
     integer z_k;
@@ -177,12 +173,11 @@
         assert (words_on == z_open && stuff_on == z_stuffing && post == z_after && f6 == z_mark);
         assert ((!z_open || z_stuffing) && !(z_stuffing && z_after) && (!z_mark || z_flags));
         if (z_stuffing || z_after || z_mark) assert (rl == z_level && rc == z_run);
-        if (z_stuffing && !z_open) assert (!fr_v && z_flags);                               // after an abort
+        if (z_stuffing && !z_open) assert (!fr_v && z_flags);                               // after an abort, or before the first flag
         assert (fnx_v == z_next_v && (!z_next_v || fnx_n == z_next));
-        assert (!st_v || st_d[15]);
         if (z_frame) assert (lcnt == z_lines[10:0]);
         if (z_open) begin
-            assert (dcnt == z_bits[10:0] && z_bits <= z_lines);
+            assert (dcnt == z_bits[10:0] && z_bits <= 12'd2047);
             assert (z_crc == crc << z_pad && (crc & ~(16'hffff >> z_pad)) == 0);
             assert (fr_v == z_n_v && (!z_n_v || fr_n == z_n));
             assert (wn == z_count && z_count < z_wlen);

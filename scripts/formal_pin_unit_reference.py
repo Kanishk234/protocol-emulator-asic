@@ -49,15 +49,15 @@ COMMON = 'rst_n, restart, live, '
 PORTS = [
     told('trw_pin_tx', '    output wire        late_set', COMMON + 'txmode, order, idle, idle_next, tx_lentok, tx_preload, stretch, tx_edge, '
          'period, presc, nbits, sym0_t1, sym0_first, sym0_t2, sym1_t1, sym1_first, sym1_t2, carrier, carrier_active, a_in, b_rise, '
-         'b_fall, sel, sel_fall, tx_avail, tx_tag, tx_data, tx_take, lvl, lvl_next, oe, echo, rxset, rxset_n, smp, late_set'),
+         'b_fall, sel, sel_fall, tx_avail, tx_tag, tx_data, tx_take, lvl, lvl_next, oe, echo, rxset, rxset_n, smp, smp_two, late_set'),
     told('trw_pin_rx', '    output wire        ovr_set', COMMON + 'rxmode, order, idle, autorearm, rx_echo, rx_edge, ev_pin, ev_edge, '
          'ev_qual, ev_reset, period, sampleofs, presc, nbits, rx_nbits, rx_nbits2, a_in, a_prev, b_in, b_rise, b_fall, c_in, c_prev, '
-         'sel, echo, rxset, rxset_n, smp, rx_free, rx_load, rx_tag, rx_data, ovr_set'),
+         'sel, echo, rxset, rxset_n, smp, smp_two, rx_free, rx_load, rx_tag, rx_data, ovr_set'),
     told('trw_pin_bs', '    output wire        smp           // a sample in this clock'.split('  //')[0].rstrip(), COMMON +
          'active, idle_next, idle, order, tx_lentok, nrzi, oe_auto, delim, period, sample_delta, sampleofs, sjw, idle_bits, resync_both, '
          'nbits, rx_nbits, stuff_n, stuff_lvl, crc_width, crc_skip, crc_poly, crc_init, crc_res, crc_xor, a_in, a_prev, b_in, tx_avail, '
          'tx_tag, tx_data, rx_free, tx_take, late_set, rx_load, rx_tag, rx_data, ovr_set, tx_lvl, tx_lvl_next, tx_se0, tx_se0_next, tx_drv'),
-    (U, '.late_set (late_t)\n', '.late_set (late_t), .z_told (z_tx)\n'),
+    (U, '.late_set (late_t), .smp_two (smp_two)\n', '.late_set (late_t), .smp_two (smp_two), .z_told (z_tx)\n'),
     (U, '.rx_data (data_h), .ovr_set (ovr_h)\n', '.rx_data (data_h), .ovr_set (ovr_h), .z_told (z_rx)\n'),
     (U, '.bnd (bs_bnd), .smp (bs_smp)\n', '.bnd (bs_bnd), .smp (bs_smp), .z_told (z_bsi)\n'),
 ]

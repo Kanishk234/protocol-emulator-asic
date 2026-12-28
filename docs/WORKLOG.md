@@ -3520,3 +3520,15 @@ trial of the checks that the final chip needs.
   `sk6812_full_pixel_after_two_host_writes` differ as they should: the last pulse of a word is 30 clocks long, not 31 (the fix of
   #159). They have to be recorded again from the new Verilog.
 - Still to do on the final layout: the same two checks, and the runs with real delays.
+
+## 2026-12-28: second verification pass, first part
+
+- **#40 is in `v1.2-asic`**: the six test pull requests, 87 of 87 checks passed.
+- **Review of every changed line** of the chip: one fault. After a clear without a reset (H2a), a word that waited in U0 could reach the next
+  program (#200, D-219). The proof's reference had the same gap. Fixed, with a test, a planted mistake and a new mode of the random
+  programs. The proofs of the pin units, of U0's engine and of the whole chip pass with it, with all their planted mistakes.
+- **3,040 new random programs**, 1,040 of them loaded after a clear. They showed two mistakes in the model (#201, #202), none in the chip.
+- `scripts/formal_status_queue.py` does not run on this source. It proves one older version of the engine, by checksum.
+  `formal_bitsync_tx_reference.py` covers the rule now.
+
+Next: planted faults over the whole chip, all programs on the Verilog, inputs that do not keep to the clock, and the layout of step 4.

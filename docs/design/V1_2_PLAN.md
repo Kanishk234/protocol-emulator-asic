@@ -30,6 +30,7 @@ First room in the timing, then the faults. Each step contains the ones before it
 | 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout running |
 | 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
 | 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, layout running |
+| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219) | #200 | `trw_pin_bs.v` | Contains steps 1 to 3 and #40, layout running |
 
 This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
 all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
@@ -74,10 +75,11 @@ the fault fixes on December 28. Krithik's yes is still open.
 
 ## A second verification pass, on the new chip
 
-The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 3.
+The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4.
 
-- [ ] A critical review of every changed line, and of what the changes can do together.
-- [ ] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences.
+- [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
+- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
+      two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
 - [ ] New planted faults over the whole Verilog, drawn after the last change. Each one is noticed, or shown to have no effect.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock.

@@ -27,6 +27,20 @@ In the last two rows the host read 4,782 words. Two programs, in seeds 9104 and 
 any `SYNC` or `LINE` [6], and the specification does not say what the CRC register holds then. The test now takes this start
 value from the chip. We ran both seeds again in full.
 
+## The v1.2 chip
+
+On December 28 the source of `v1.2-asic` ran against the model, with new seeds and no known differences.
+
+| Start of each program | Programs | Agree | Clocks compared | Slots fired |
+|---|---|---|---|---|
+| Reset, seeds 12001-12008 | 2,000 | 1,999, then 2,000 | 4,980,986 | 6,128,752 |
+| Clear without a reset (ARCHITECTURE H2a), seeds 13001-13008 | 1,040 | 1,040 | 2,597,185 | 3,179,393 |
+
+- **The one program that differed**, seed 12006187, showed a mistake in the model (BUGS #202). With the model corrected it agrees.
+- **The second row is new.** The chip carries on after the program before, and must then do on every clock what a model does that starts
+  from a reset. The first runs of it showed the chip's fault #200 and the model's mistake #201. The table has the runs after both fixes.
+- The first row ran before the fix of #200, which changes one gate, and only matters after a clear.
+
 ## What it found
 
 The first runs did not agree. We traced each difference to a cause:
@@ -52,6 +66,8 @@ The first runs did not agree. We traced each difference to a cause:
 make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
   RANDOM_SEED=6001 RANDOM_EPISODES=40
 ```
+
+With `RANDOM_CLEAR=1` each further program is loaded after a clear. CI runs 20 programs that way too.
 
 Set `RANDOM_PINS="can can_passive_rx hdlc usb_ls eth10_rx"` for the second row. CI runs the command above
 on every push, with this fixed seed.

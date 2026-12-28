@@ -8,7 +8,7 @@ cd "$ROOT"
 
 PYTHON="${PYTHON:-python3}"
 if ! "$PYTHON" -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] <= (3, 13))'; then
-  echo "error: $("$PYTHON" -V) is not supported; use 3.11 or 3.12, e.g. PYTHON=python3.12 scripts/setup_venv.sh" >&2
+  echo "error: $("$PYTHON" -V) is not supported; use 3.11 to 3.13, e.g. PYTHON=python3.12 scripts/setup_venv.sh" >&2
   exit 1
 fi
 # A venv without pip or activate is one that an earlier run left half made.

@@ -175,6 +175,9 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
             RANDOM_SEED=6001 RANDOM_EPISODES=40 COCOTB_RESULTS_FILE=results_random.xml
+          # the same, but each program is loaded after a clear (ARCHITECTURE H2a) and not after a reset
+          make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs RANDOM_CLEAR=1 \
+            RANDOM_SEED=6002 RANDOM_EPISODES=20 COCOTB_RESULTS_FILE=results_random_clear.xml
 
       - name: "SRAM bandwidth variant suite, Yosys delta and formal arbiter proof (Verilator, Issue #10)"
         run: |

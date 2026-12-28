@@ -2461,3 +2461,15 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** leave them in, since no program of ours meets them. Rejected: this chip is new anyway, and without
   exceptions the proofs say more.
 - **Status:** candidate, like D-216. Needs a layout and its timing.
+
+## D-219 (2026-12-28): what an inactive pin unit does
+
+- **Context:** the clear of D-216 (H2a) makes the pin units inactive while they may be in the middle of something. H1a was written
+  for units that have not started yet. The second verification pass found that U0 could still hand out a word that waited (BUGS #200).
+- **Decision:** an inactive unit takes no token and loads none, also not one that waits in it. What it has already taken, for example a
+  clock burst, goes on until the write of its settings restarts it. H2a says so now.
+- **Two more places made exact:** the samples of SHIFT_RX keep their times when a `SAMPLE` or an EV_RESET comes in between (P5), and a
+  period leaves the burst counter when its ACTIVE half starts (P34). The chip did both already. The model did not (BUGS #201, #202).
+- **Cost:** one gate in `trw_pin_bs.v`. It needs a new layout, as any change of the source.
+- **Alternatives:** only ask hosts to write the pin settings before the ports. Rejected: the next person would not know.
+- **Status:** candidate, like D-216.

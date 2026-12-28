@@ -14,8 +14,9 @@ from reference_proof import run
 
 B = 'trw_pin_bs.v'
 MISTAKES = {
-    'period one clock too long': (B, "tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;", "tb       <= bnd ? tb1_ungated + per : tb1_ungated - 25'd256;"),
-    'fraction lost at each bit': (B, "(bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;", "(bnd ? per : tb1_ungated) - 25'd256;"),
+    'period one clock too long': (B, "tb       <= (bnd ? (o_open ? per : tb1_ungated + per) : tb1_ungated) - 25'd256;", "tb       <= bnd ? (o_open ? per : tb1_ungated + per) : tb1_ungated - 25'd256;"),
+    'BUGS #182 again: our own frame starts inside a clock': (B, "(o_open ? per : tb1_ungated + per)", "(tb1_ungated + per)"),
+    'fraction lost at each bit': (B, "(o_open ? per : tb1_ungated + per) : tb1_ungated) - 25'd256;", "per : tb1_ungated) - 25'd256;"),
     'no hard sync': (B, 'wire hsync_ungated   = f_start_ungated;', "wire hsync_ungated   = 1'b0;"),
     'hard sync inside a frame': (B, 'wire hsync_ungated   = f_start_ungated;', 'wire hsync_ungated   = dom_edge;'),
     'resync on every edge': (B, '(resync_both ? any_edge : dom_edge);', 'any_edge;'),
@@ -37,4 +38,4 @@ MISTAKES = {
 if __name__ == '__main__':
     run('The bit clock', 'formal_bitsync_clock_reference', 'bitsync_clock_reference.vh', [B, 'trw_defs.vh', 'trw_assert.vh'],
         'trw_pin_bs', proofs={'bit clock': '-set USE_SAMPLE_DELTA 1 -set USE_LEVEL_CACHE 1'}, mistakes=MISTAKES,
-        known={'BUGS #182': 'STRICT_OWN_START'}, depth=40, jobs=8)
+        known={}, depth=40, jobs=8)

@@ -46,7 +46,8 @@ MISTAKES = {
     'response counts stuff bits': (B, "if (smp && !s_bit && jp", "if (smp && jp"),
     'response in our own frame': (B, '!arg[0] && !own && !txoff;', '!arg[0] && !txoff;'),
     'response one bit too long': (B, "jb <= arg[11:8];", "jb <= arg[11:8] + 4'd1;"),
-    'armed JAM forgotten': (B, "if (err_any && av && !txoff)", "if (rb_err && av && !txoff)"),
+    'armed JAM forgotten': (B, "if (err_any && av &&", "if (rb_err && av &&"),
+    'BUGS #188 again: the armed JAM fires twice': (B, "av && !txoff && !j_start_a)", "av && !txoff)"),
     'disarm ignored': (B, 'jm_dis  = k_jam && jm_ctl && arg[4] && arg[0];', "jm_dis  = 1'b0;"),
     'listen-only keeps the line': (B, "drv <= 1'b0;  tlv <= idle;  se0_r <= 1'b0;  jbit <= 1'b0;\n                jp <= 1'b0;", "jp <= 1'b0;"),
     'WAIT ends listen-only': (B, "if (!txoff)\n                    dsc <= 1'b0;", "dsc <= 1'b0;"),
@@ -66,4 +67,4 @@ MISTAKES = {
 if __name__ == '__main__':
     run('The bit-sync sender', 'formal_bitsync_tx_reference', 'bitsync_tx_reference.vh', [B, 'trw_defs.vh', 'trw_assert.vh'],
         'trw_pin_bs', proofs={'bit-sync sender': '-set USE_SAMPLE_DELTA 1 -set USE_LEVEL_CACHE 1'}, mistakes=MISTAKES,
-        known={'BUGS #188': 'STRICT_ONCE'}, depth=40, jobs=8)
+        known={}, depth=40, jobs=8)

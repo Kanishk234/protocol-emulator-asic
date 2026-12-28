@@ -76,14 +76,9 @@
                            || tx_data[15:12] == 4'd8 || (tx_data[15:12] == 4'd6 && tx_data[5]));
     wire        z_new_c  = z_seen || z_end1 || z_at_end;
     wire        z_old    = !z_new_c && z_moves && (z_ago > 18'sd32767 || (z_ago == 18'sd32767 && z_sub != 0));
-`ifdef STRICT_P32
-    wire        z_exact  = z_old;
-`else
-    wire        z_exact  = 1'b0;                            // BUGS #189: the chip keeps the clocks and the fraction
-`endif
     wire signed [17:0] z_c = z_seen || z_end1 ? -18'sd1 : z_at_end ? 18'sd0 : z_old ? 18'sd32767 : z_ago;
-    wire [7:0]  z_cs     = z_seen || z_end1 ? presc : z_at_end || z_exact ? 8'd0 : z_sub;
-    wire [7:0]  z_cf     = z_seen || z_exact ? 8'd0 : z_end1 || z_at_end ? z_endf : z_frac;
+    wire [7:0]  z_cs     = z_seen || z_end1 ? presc : z_at_end || z_old ? 8'd0 : z_sub;
+    wire [7:0]  z_cf     = z_seen || z_old ? 8'd0 : z_end1 || z_at_end ? z_endf : z_frac;
 
     // The token
     wire        z_ctrl   = tx_tag == `TRW_TAG_CTRL;
@@ -98,14 +93,9 @@
     wire        z_t_smp  = z_ctrl && z_op == 4'd8;
     wire        z_t_word = z_data && (z_shift || z_pulse);
     wire [11:0] z_delay  = z_ctrl && (z_op == 1 || z_op == 2) ? tx_data[10:0] : z_t_gap || z_t_smp ? tx_data[11:0] : 12'd0;
-    wire        z_more   = z_t_clk && z_run;                // it makes the running burst longer
-`ifndef STRICT_P34
-    // BUGS #190: another token was taken one clock ago, one clock before the end of a burst, and now a CLK comes. That is two
-    // tokens in two clocks, which only a `tap` connection can bring (formal_proof_conditions.py). The chip then continues the
-    // burst (P34) and skips what the token between them asked for.
-    always @* assume (!(z_took && z_known && z_more && live && tx_avail));
-`endif
-    wire        z_starts = z_t_word || (z_t_clk && !z_run);
+    reg         z_between;                                  // another token was taken since the burst began
+    wire        z_more   = z_t_clk && z_run && !z_between;  // it makes the running burst longer (P34)
+    wire        z_starts = z_t_word || (z_t_clk && !z_more);
     wire        z_timed  = z_t_level || z_t_oe || z_t_rxn || z_t_smp || z_starts;
     wire signed [17:0] z_when = z_c - $signed({6'd0, z_delay});
     wire        z_past   = z_when >= 0;                     // before the earliest edge
@@ -146,7 +136,7 @@
 
     always @(posedge clk)
         if (!rst_n || restart) begin
-            z_ago <= 0; z_sub <= 0; z_frac <= 0; z_wait <= 0; z_act <= 0; z_wait_a <= 0; z_act_l <= 0; z_act_oe <= 0; z_act_two <= 0; z_act_n <= 0; z_run <= 0; z_known <= 0;
+            z_ago <= 0; z_sub <= 0; z_frac <= 0; z_wait <= 0; z_act <= 0; z_wait_a <= 0; z_act_l <= 0; z_act_oe <= 0; z_act_two <= 0; z_between <= 0; z_act_n <= 0; z_run <= 0; z_known <= 0;
             z_b <= 0; z_bits <= 0; z_left <= 0; z_edges <= 0; z_line <= 0; z_second <= 0; z_ticks <= 0; z_clocks <= 0;
             z_waits <= 0; z_rise <= 0; z_set <= 0; z_set_n <= 0; z_level <= idle_next; z_own <= 0; z_oe <= 1; z_begin <= 0;
             z_off <= 0; z_toggle <= 0;
@@ -184,6 +174,7 @@
                 z_set <= 1; z_set_n <= tx_data[4:0] == 0 || tx_data[4:0] > 16 ? 5'd16 : tx_data[4:0];
             end
             // the burst
+            z_between <= !z_go && (z_between || (z_take && !z_more));
             z_known <= (z_known || z_end1 || (z_run && z_take)) && !z_more;
             if (z_run && !z_pulse) z_b <= (z_read ? z_step : z_edge ? z_b2 : z_b) - 26'd512;
             if (z_edge) begin
@@ -238,7 +229,11 @@
     end
     always @* if (z_on && rst_n && !restart) begin
         assert (z_sub <= presc && z_ago >= -18'sd32768 && z_ago <= 18'sd32768 && er <= presc);
-        if (!z_run || z_known) assert ({{2{eq[15]}}, eq} == (z_ago == 18'sd32768 ? 18'sd32767 : z_ago) && er == z_sub && cf == z_frac);
+        // The chip keeps every cursor that is older than 32,767 ticks as this value, so nothing needs to move later (P32).
+        if (!z_run || z_known)
+            if (z_ago > 18'sd32767 || (z_ago == 18'sd32767 && z_sub != 0)) assert (eq == 16'h7fff && er == 0 && cf == 0);
+            else assert ({{2{eq[15]}}, eq} == z_ago && er == z_sub && cf == z_frac);
+        assert (e_own == z_between);
         assert (p_act == z_run && (!e_own || !z_run || z_known));
         assert (p_sw == z_line && (!z_line || (z_run && z_clock && stretch)));
         assert (pend_v == (z_wait != 0) && z_wait <= 5);

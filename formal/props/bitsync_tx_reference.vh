@@ -120,11 +120,7 @@
             end else if (z_free && z_due) begin z_due <= 0; z_run <= 0; end                 // P25: nothing follows
             if (z_begins) begin z_first <= 0; z_own <= 1; end
             // JAM (P28)
-`ifdef STRICT_ONCE
             if (z_error && z_armed && !z_silent && !(z_jambit && z_fire)) z_fire <= 1;
-`else
-            if (z_error && z_armed && !z_silent) z_fire <= 1;                               // BUGS #188
-`endif
             if (z_take && z_jamcmd && !tx_data[1]) begin
                 if (tx_data[2]) z_silent <= 0;
                 else if (tx_data[4] && tx_data[0]) begin z_armed <= 0; z_fire <= 0; end

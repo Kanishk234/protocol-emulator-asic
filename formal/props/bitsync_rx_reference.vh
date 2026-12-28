@@ -21,7 +21,8 @@
         assume (sampleofs >= 24'd256 && sampleofs < period && sample_delta == {1'b0, sampleofs} - {1'b0, period});
         if (z_on) assume (a_prev == z_a_before);
 `ifdef ONLY_FLAGS                                           // a quick search for mistakes that need a flag or an abort
-        assume (delim == 2'd1 && stuff_n == 4'd2 && period == 24'd512 && sampleofs == 24'd256 && sjw == 0 && !nrzi);
+        assume (delim == 2'd1 && stuff_n == 4'd2 && period == 24'd512 && sampleofs == 24'd256 && sjw == 0 && !nrzi
+                && crc_width == 0 && (idle_bits == 5'd1 || idle_bits == 5'd4 || idle_bits == 5'd6));
 `endif
         if (z_on && !z_new && !restart) assume (z_settings == z_before);
     end
@@ -39,12 +40,8 @@
     wire        z_bit    = nrzi ? a_in == z_line : a_in;    // P29
     wire        z_se0    = smp && z_frame && delim == 2'd2 && !a_in && !b_in;
     wire        z_sleep  = smp && a_in == idle && idle_bits != 0 && z_quiet + 6'd1 >= idle_bits && !drv
-                           && !(z_frame && delim == 2'd2);  // P20: this sample makes the bus idle
-`ifdef STRICT_ABORT
+                           && !(z_frame && delim == 2'd2) && !(z_flags && z_mark && !z_same);  // P20: this sample makes the bus idle, a flag does not
     wire        z_unread = z_sleep && !(z_flags && z_mark); // P20: an abort is still reported
-`else
-    wire        z_unread = z_sleep;
-`endif
     wire        z_opens  = (z_idle && a_prev == idle && a_in != idle) || o_start;           // P21, P-G32
     wire        z_sample = smp && z_frame && !z_se0 && !z_unread;                           // a line bit of the frame
 
@@ -98,11 +95,7 @@
     reg         z_n_v, z_next_v;
     reg  [10:0] z_n, z_next;
     wire        z_end    = z_commit && z_n_v && z_bits + 12'd1 == z_n;
-`ifdef STRICT_LATE
     wire        z_late   = z_length && !tx_data[11] && (!z_frame || !z_open || z_bits + z_commit >= tx_data[10:0]);
-`else
-    wire        z_late   = z_length && !tx_data[11] && (!z_frame || !z_open || z_bits >= tx_data[10:0]);
-`endif
 
     // What goes out
     wire        z_verdict = z_end || (z_open && (z_se0 || (z_flag && z_bits != 0)));
@@ -150,11 +143,7 @@
                 if (z_flag || !z_flags) begin z_n_v <= z_next_v; z_n <= z_next; z_next_v <= 0; end
             end
             if (z_opens) begin z_level <= !idle; z_run <= 0; end                            // its first bit starts a run
-`ifdef STRICT_NEXT
             if (z_length && tx_data[11]) begin z_next_v <= 1; z_next <= tx_data[10:0]; end
-`else
-            if (z_length && tx_data[11]) begin z_next_v <= z_opens && z_flags && !z_flag ? z_next_v : !(z_opens || z_flag); z_next <= tx_data[10:0]; end
-`endif
         end
 
     always @* if (z_on && rst_n && !restart) begin

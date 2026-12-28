@@ -8,10 +8,9 @@ tokens are free in every clock. The proof is an induction from any state in whic
 of time after a reset. Conditions: the settings change only with a restart, and PERIOD is at least one clock (two for clock
 bursts). Tokens may come in every clock. The linked mode has its own proof (formal_pin_linked_tx_reference.py).
 
-The chip differs from the document in three known cases, BUGS #159, #189 and #190. The same comparison without the exception
-for #159 or #190 must fail. #189 takes 32 768 clocks, too long for this search, so a test shows it
-(test_p32_a_very_old_cursor_moves_up_to_a_whole_tick with scripts/programs_on_rtl.sh). Then the solver must find each planted
-mistake, starting from a reset.
+Then the solver must find each planted mistake, starting from a reset. Among them are BUGS #159 and #190, faults of v1.1.0. The
+third one, #189, needs 32 768 clocks, too long for this search: with it the induction fails, and a test shows it
+(test_p32_a_very_old_cursor_moves_up_to_a_whole_tick with scripts/programs_on_rtl.sh).
 """
 from reference_proof import run
 
@@ -54,6 +53,7 @@ MISTAKES = {
     'DATA in level mode ignored': (T, "c_lvl || (m_level && (t_data || t_ev));", "c_lvl || (m_level && t_ev);"),
 }
 FULL_ONLY = {
+    'BUGS #190 again: CLK skips the GAP before it': (T, 'h_clk && clk_run && !e_own;', 'h_clk && clk_run;'),
     'BUGS #159 again: one clock between two words of pulses': (T, "|| ((pt == 12'd1) && (ps == 8'd0) && (presc == 8'd0));", ';'),
     'pulse of the other bit': (T, "p_bit ? sym1_first : sym0_first;", "p_bit ? sym0_first : sym1_first;"),
     'second half as long as the first': (T, "wire [11:0] p_tn    = pl_ph ? p_t2 : p_t1;", "wire [11:0] p_tn    = p_t1;"),
@@ -66,6 +66,6 @@ FULL_ONLY = {
 
 if __name__ == '__main__':
     unit = '-set FULL {} -set USE_LEVEL_CACHE 1'
-    run('The timed sender (with the exception for BUGS #189)', 'formal_pin_timed_tx_reference', 'pin_timed_tx_reference.vh', [T, 'trw_defs.vh'], 'trw_pin_tx',
-        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={'BUGS #190': 'STRICT_P34'},
+    run('The timed sender', 'formal_pin_timed_tx_reference', 'pin_timed_tx_reference.vh', [T, 'trw_defs.vh'], 'trw_pin_tx',
+        proofs={'full unit': unit.format(1), 'basic unit': unit.format(0)}, known={},
         mistakes={**MISTAKES, **FULL_ONLY}, depth=24, jobs=8)

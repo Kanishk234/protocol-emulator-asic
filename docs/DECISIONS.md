@@ -2394,8 +2394,10 @@ functional qualification. Keep banked-C as the existing green reference.
   `trw_pin_unit.v` and off. The four simple I2C target programs move to U1.
 - **Why not U0:** the fence also acts on our own START. On U0 the tests of `i2c_controller` and `smbus` do not finish.
   Controllers stay on U0, and so does the full unit's bit sync.
-- **Cost:** a little logic in U1. An I2C target now has to use U1, and an I2C controller must not. The model does not have
-  the fence.
+- **Cost:** a little logic in U1. An I2C target now has to use U1, and an I2C controller must not.
+- **Written down and checked (2026-12-28):** the rule is P46 in `ARCHITECTURE.md`, and the model has it. `formal_pin_unit_reference.py`
+  proves U1 against the rule and finds eight planted mistakes in the fence. The protocol-envelope tests moved with it (version 2 of
+  their matrix): the chip's own build must pass a late STOP, and a build without the fence must still lose the next message.
 - **Alternatives:** a configuration bit for each unit would remove that rule, but it changes the encoding. The guarded
   program needs no chip change, but a second pin unit.
 - **Status:** experiment. v1.1.0 stays the submission. The repository audit is expected to fail on this branch, because the
@@ -2416,7 +2418,8 @@ functional qualification. Keep banked-C as the existing green reference.
   three mistakes in the fixes themselves (#196 to #198). The proofs of the lane's scheduler and its
   host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
   takes the place of two proofs about the old status queue.
-- **Cost:** 0.17 % more cell area than v1.1.0 after Yosys, D-215 included (351,386 against 350,801 um2), and 4 flip-flops.
+- **Cost:** 0.68 % more cell area than v1.1.0 after Yosys, D-215 and D-217 included (352,564 against 350,174 um2), and 9
+  flip-flops.
   Not yet known: timing and routing, which need a full hardening.
 - **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
 - **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are

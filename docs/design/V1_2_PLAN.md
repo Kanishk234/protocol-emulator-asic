@@ -23,19 +23,17 @@ not, we submit v1.1.0 and lose nothing.
 
 ## Steps
 
-The order puts first what a user notices, and leaves for later what can cost timing.
+First room in the timing, then the faults. Each step contains the ones before it.
 
-| Step | What | Faults ([BUGS](../BUGS.md)) | Where | Fix written? |
+| Step | What | Faults ([BUGS](../BUGS.md)) | Where | Where it stands |
 | --- | --- | --- | --- | --- |
-| 0 | Find out why the timing is tight. No chip change. In #23 most of the paths that failed start at the settings of pin unit U0. The slowest paths of v1.1.0 start there too, says #32 | none | issue #32 | no |
-| 1 | **Load a second program without a reset**, and keep tag and data of the host output together | #157, #167 | `trw_lane.v`, `trw_host.v`, `trw_chip.v` | yes, in #23 |
-| 2 | I2C targets answer after a controller stops early (D-215 in #23) | none, a limit of the simple program | `trw_chip.v`, `trw_pin_unit.v` | yes, on `i2c-hw-fix`. Its [layout passed](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51864024360) alone. Its margin is not measured yet |
-| 3 | Pin units, receive and send | #160, #165, #172 | `trw_pin_rx.v`, `trw_pin_tx.v` | yes, in #23 |
-| 4 | U0 bit sync, first half | #158, #159, #161, #162, #163, #164, #166, #173 | `trw_pin_bs.v` | yes, in #23 |
-| 5 | The faults that the proofs found later | #182, #185, #186, #187, #188, #189, #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | **no** |
+| 1 | **Make room in the timing.** 48 of the 53 paths that failed in #23 start at one setting of pin unit U0, its open-drain bit. It was in a latch, which passes a value on late. Now it is in a flip-flop (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout running |
+| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
+| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | written and tested, contains steps 1 and 2 |
 
-If step 0 finds logic that depends only on settings, moving it off the slow paths is a step of its own, before step 4.
-Steps 4 and 5 change the block with the least time to spare, so expect trouble there. If step 4 fails, split it.
+This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
+all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
+that step gets split.
 
 **After the faults, one at a time, and only with time to spare:**
 
@@ -52,9 +50,9 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 
 | | What happens to it |
 | --- | --- |
-| #33 | Step 1 closes it |
-| #32, #13 | Step 0, then the layouts. The power part of #13 is in #27 |
-| #23 | Source of steps 1 to 4. Close it when they are in |
+| #33 | Step 2 closes it |
+| #32, #13 | Step 1 answers part of #32. The layouts show the rest. The power part of #13 is in #27 |
+| #23 | It is in step 2. Close it when that is in |
 | #14, #25 | The tests of the combined chip. Run them on `v1.2-asic` after each merge |
 | #8, #17, #11, #22, #34, #35 | The ideas above. What is not done by January 10 stays open, for after the competition |
 | #24, #27, #36, #28, #29, #30 | Tests and tools that need no new chip. After a review they can come into this branch now. If v1.2 does not make it, they go to `main` from their own pull requests |

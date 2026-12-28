@@ -162,7 +162,7 @@ def settings_of(name):
             shutil.copy(ROOT/'formal/props/channel_all.sv', folder)
         names = channels.S.FABRIC_PRODUCERS
         return dict(top='channel_all', files=[*channels.RTL, 'channel_all.sv'], depth=20, write=write_channels,
-                    proofs={n: f"-set SOURCE {i} -set CODE 36'h{channels.code(i):09x}" for i, n in enumerate(names)},
+                    proofs={n: f"-set SOURCE {i} -set CODE 36'h{channels.code(i):09x} -set WIRES 36'h{channels.WIRES:09x}" for i, n in enumerate(names)},
                     runs={'search': dict(options=SEARCH.format(depth=20), engine='abc bmc3', lower='techmap\nopt -fast\nsetundef -anyseq'),
                           'proof': dict(options='mode prove', engine='abc pdr', lower='')})
     if name.startswith('host_'):

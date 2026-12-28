@@ -9,10 +9,24 @@
 \renewcommand{\thefigure}{0.\arabic{figure}}\renewcommand{\thetable}{0.\arabic{table}}
 \chapter{Overview}
 
-TRIPWIRE is a chip that speaks many wire protocols, one program at a time or two at once. Its two small processors do not step through a list of instructions to find out what has happened. Each holds 12 rules of the form ``when this, do that'' and tests all 12 on every clock. Load
+TRIPWIRE is a chip that speaks many wire protocols, one at a time or several at once. Its two small processors do not step through a list of instructions to find out what has happened. Each holds 12 rules of the form ``when this, do that'' and tests all 12 on every clock. Load
 a new program, and the same hardware is a UART, an I$^2$C target or a CAN node.
 
 It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. It is designed for a 50 MHz clock and laid out on 8$\times$4 Tiny Tapeout tiles in IHP's 130 nm CMOS5L process, 58\% filled.
+
+\section{Seen Working}\label{sec:seen}
+
+\newcommand{\demo}[3]{\begin{minipage}[t]{2.6cm}\centering\href{https://drive.google.com/file/d/#1/view}{\includegraphics[width=\linewidth]{../../docs/img/demos/#2.jpg}}\\[2pt]\scriptsize #3\end{minipage}}
+\begin{figure}[H]\centering
+\demo{1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o}{tv}{It turns a TV off and on. \textbf{New}}\hfill
+\demo{1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p}{spi}{It changes the volume while music plays. \textbf{New}}\hfill
+\demo{1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg}{monitor}{A laptop finds a monitor called TRIPWIRE. \textbf{New}}\hfill
+\demo{1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3}{terminal}{It carries a Linux login}\hfill
+\demo{10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g}{music}{It plays music in headphones}
+\caption{Five demos. Click a picture to watch the video}\label{fig:seen}
+\end{figure}
+
+It is the same chip each time, with another program. Its design has not changed since December 23, 2026, and the three programs marked ``new'' were written after that. In the videos TRIPWIRE runs on an FPGA board, because the chip has not been made yet. \chap{6} explains each demo and says what it does not show.
 
 \section{One Rule}\label{sec:rule}
 
@@ -27,10 +41,7 @@ A rule does more than a line in the table of a state machine, which only says wh
 
 \section{How It Works}
 
-\begin{figure}[H]\centering
-\input{parts}
-\caption{The chip. Everything that passes through the channels is a \emph{token}: 16 bits and a tag}\label{fig:parts}
-\end{figure}
+Figure~\ref{fig:parts} shows the parts of the chip. Four ideas hold them together.
 
 \begin{overview}
 \item \textbf{Rules that all watch at once.}\quad We call the rules \emph{reflexes}. A lane waits for ``a byte arrived,'' ``the bus was released'' and ``the host wants to stop'' at the same time. There is no polling loop, and a rule that is not ready costs the others no time.
@@ -40,6 +51,11 @@ A rule does more than a line in the table of a state machine, which only says wh
 \end{overview}
 
 The shortest path from one pin through a rule to another pin takes 7 clocks (140 ns). This is proven for an \emph{urgent} rule at the top of its lane, whatever the other rules, the routines and the host do, as long as nothing else writes to its output (\chap{5}).
+
+\begin{figure}[H]\centering
+\input{parts}
+\caption{The chip. Everything that passes through the channels is a \emph{token}: 16 bits and a tag}\label{fig:parts}
+\end{figure}
 
 \subsection*{What is hardware, and what is a program}
 
@@ -77,7 +93,7 @@ I$^2$C & controller & 100 kHz, about 400 kHz and 1 MHz, also when the device hol
 \end{tabular}
 \end{table}
 
-CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 129 programs altogether, and some have run
+CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 136 programs altogether, and some have run
 only in the software model.
 
 \subsection*{Picked by chance}
@@ -122,7 +138,7 @@ The chip has two lanes, so it can run two programs side by side if four pin unit
 \caption{UART and I$^2$C on one chip, from a run of the chip's software model. S is an I$^2$C start and P a stop. The numbers are the bytes, in hexadecimal}\label{fig:together}
 \end{figure}
 
-The `t' comes out while the I$^2$C half is in the middle of a transfer. Neither half waits for the other. You can run this in a browser at \weburl{https://tripwire-ide.netlify.app/?demo=together}, change the speeds and look again. The same pair has also run on an FPGA board.
+The `t' comes out while the I$^2$C half is in the middle of a transfer. Neither half waits for the other. You can run this in a browser at \weburl{https://tripwire-ide.netlify.app/?demo=together}, change the speeds and look again. The same pair has also run on an FPGA board, and so has one program that is a UART, an SPI target and an I$^2$C target at the same time.
 
 \section{The Chip}
 
@@ -145,7 +161,7 @@ Does the Verilog work? & 297 block and chip tests pass in each of two simulators
 Does it match its model? & 1,930 random programs, 4.7 million clocks: no difference, after we corrected the model and told it about the known faults of the chip\\
 Does it follow its specification? & The lanes, the channels, the host link, the pin units and the wiring between them are proven to, for any input. The known faults are the exceptions\\
 Would the tests notice a mistake? & A computer planted 2,000 faults at random in the Verilog. Tests and proofs noticed all 1,823 that can have an effect\\
-Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 24,326 rounds of UART, SPI and I$^2$C went through without a failure\\ \bottomrule
+Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 24,326 rounds of UART, SPI and I$^2$C went through without a failure. With the FPGA it has also worked with an audio chip, a TV and a laptop\\ \bottomrule
 \end{tabular}
 \end{table}
 

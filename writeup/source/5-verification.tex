@@ -125,7 +125,7 @@ In the later runs, on December 26, we also compared every word that the host rea
 
 \subsection*{Our own programs}
 
-Random programs rarely do anything useful. So we also ran the tests of our own programs with the Verilog behind the model: 110 programs, 121.8 million clocks, with the pads and the state compared after every clock. The other 23 programs have tests on the Verilog chip already. This found two mistakes in the model and one small fault of the chip, number 182 in Section~\ref{sec:faults}.
+Random programs rarely do anything useful. So we also ran the tests of our own programs with the Verilog behind the model: 110 programs, 121.8 million clocks, with the pads and the state compared after every clock. The other 23 programs that we had then have tests on the Verilog chip already. This found two mistakes in the model and one small fault of the chip, number 182 in Section~\ref{sec:faults}.
 
 What these methods cannot find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
 
@@ -286,7 +286,7 @@ A real audio chip on the same board, set up and read back over I$^2$C & 88,000 r
 \end{tabular}
 \end{table}
 
-The recordings cover 99 of the 105 programs we had then. Apart from the audio chip, the test devices were inside the same FPGA. So this shows that the design works as hardware, but not that it works with every real device, or on a cable. The first run with the audio chip failed, because our test was wrong about two of its habits. Linux saw the same habits, so we corrected the test and not the design. The FPGA also uses its own kind of memory, and says nothing about the finished chip's power or top speed.
+The recordings cover 99 of the 105 programs we had then. In these tests the other devices were inside the same FPGA. So they show that the design works as hardware, but not that it works with every real device, or on a cable. \chap{6} shows it with an audio chip, a laptop and a TV. The first run with the audio chip failed, because our test was wrong about two of its habits. Linux saw the same habits, so we corrected the test and not the design. The FPGA also uses its own kind of memory, and says nothing about the finished chip's power or top speed.
 
 The full list, with the exceptions, is in \repo{fpga/pynq-z2/RESULTS.md}.
 
@@ -391,7 +391,7 @@ Software model & Limits in Table~\ref{tab:tol}\\ \bottomrule
 \begin{overview}
 \item How the finished chip behaves. It has not been made.
 \item Whether it works with other real devices, with real cables and voltages. Only an audio chip on the same board, the monitor ports of two laptops and one TV were tried with the FPGA, and one of the laptops did not work.
-\item Whether every program works in every case. The three main protocols were tested most. Many of the 134 programs have only one or two tests.
+\item Whether every program works in every case. The three main protocols were tested most. Many of the 136 programs have only one or two tests.
 \end{overview}
 
 \section{How We Used AI}\label{sec:ai}

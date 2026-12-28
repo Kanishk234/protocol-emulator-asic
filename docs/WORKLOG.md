@@ -3458,7 +3458,7 @@ Next: a person who has not seen the project reads the README and chapter 0.
 
 Next: step 0 of the plan (#32), and step 1 (#33).
 
-## 2026-12-28: two test pull requests for v1.2-asic
+## 2026-12-28: six test pull requests for v1.2-asic
 
 No RTL changes. Branch `v1.2-asic-tests`.
 
@@ -3468,7 +3468,9 @@ No RTL changes. Branch `v1.2-asic-tests`.
   measured host times, a loss in the tail counts as a loss, and an unused variable.
 - **Corrected:** `THREE_AT_ONCE.md` said that nothing is lost up to 556 kHz SPI. With non-stop traffic, SPI bytes are lost in all 40
   runs, from 417 kHz up. We repeated four of the runs on v1.1.0 with the same result. The entry of 2026-12-25 above has the old statement.
-- #24 stays out, because #27 measures the same and more. #22 and #25 try other schedulers for the lanes. Their patches still fit
-  the new source.
+- **#22, #25:** other schedulers for the lanes, tried on copies of the chip, and together with the SRAM variants of #10.
+  The chip keeps its own scheduler. All 12 variants pass in Verilator and Icarus on the source of step 3, and so do both
+  proof scripts. Two tests now take the pin units from the program, because step 3 has I²C on U1.
+- **#24:** SRAM activity, power and area research. #27 has the newer power numbers. **#26:** a report about an older `main`.
 
 Next: the firmware in issue #29 can lower the loss without a new chip.

@@ -41,8 +41,8 @@ Steps 4 and 5 change the block with the least time to spare, so expect trouble t
 
 | Idea | From | What we know |
 | --- | --- | --- |
-| Fairer lane scheduling | #11, #22 | Tried beside the chip, not in it. Needs a reason that a user would notice |
-| Faster host link | #8, #17 | Its layout passed, but left 0.03 ns of the 0.57 ns, by its own report. Not together with anything else |
+| Fairer lane scheduling | #11, #22 | #22 tries it on copies of the chip, and its tests are in this branch. The chip itself keeps its scheduler. A switch would make an urgent rule wait sometimes, so the 7-clock proof has to be done again |
+| Faster host link | #8, #17 | Works with one program only (`uart_rolling_capture`) and one session per reset. Its layout had the link switched off, so the timing with the link on is not known |
 | 60 MHz | #34 | Needs about 2.8 ns more, by its own estimate |
 | Reaction in 5 clocks instead of 7 | #35 | Works against 60 MHz. The proof of the reaction time has to be done again |
 
@@ -55,10 +55,10 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 | #33 | Step 1 closes it |
 | #32, #13 | Step 0, then the layouts. The power part of #13 is in #27 |
 | #23 | Source of steps 1 to 4. Close it when they are in |
-| #14, #25 | The tests of the combined chip. Run them on `v1.2-asic` after each merge |
+| #14, #25 | #25 is in this branch. The rest of #14 is the regression of the combined chip, after the layouts |
 | #8, #17, #11, #22, #34, #35 | The ideas above. What is not done by January 10 stays open, for after the competition |
-| #24, #27, #36, #28, #29, #30 | Tests and tools that need no new chip. After a review they can come into this branch now. If v1.2 does not make it, they go to `main` from their own pull requests |
-| #26 | A report about an older `main`. Bring it up to date or close it |
+| #22, #24, #26, #27, #36, #28 | In this branch: tests, tools and reports, no chip change. #26 describes an older `main`. If v1.2 does not make it, they go to `main` from their own pull requests |
+| #29, #30 | Firmware and warnings that need no new chip. Not done yet |
 | #18, #31 | Need the FPGA board, so not before January 10 |
 
 ## Dates

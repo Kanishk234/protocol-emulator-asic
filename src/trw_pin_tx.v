@@ -252,9 +252,7 @@ module trw_pin_tx #(
     wire [9:0] cn_sum = {1'b0, cn} + {2'b0, arg[7:0]};
     wire pend_go = pend_v && (eq == 16'hffff) && (er == presc);        // due at the next edge
     wire pend_ok = !pend_v || (pend_go && (pend_k != K_START));
-    // P6: all bits are out. P15: a word that waits in the clock of an abort is for the next selection. It is
-    // taken one clock later, so that its preload is not lost with the aborted word (BUGS #165).
-    wire lk_ok   = !linked || ((rem == 5'd0) && !lk_pre && !lk_abort);
+    wire lk_ok   = !linked || ((rem == 5'd0) && !lk_pre);              // P6: all bits are out
     wire w_ok    = !w_v || w_fire;
     wire can     = h_ext ? !cn_sum[9]
                          : (pend_ok && w_ok && lk_ok && (!p_act || tail_ok) && !(h_cur && q_uf));
@@ -434,11 +432,11 @@ module trw_pin_tx #(
             end
 
             // linked return-to-IDLE and preload
+            // A word taken in the clock of an abort is for the next selection, so its bit 0 still goes out (BUGS #165)
+            lk_pre <= tk && h_lk && tx_preload && (rem == 5'd0) && (!lk_ret || lk_abort);
             if (lk_abort) begin
                 lk_ret <= 1'b0;
-                lk_pre <= 1'b0;
             end else begin
-                lk_pre <= tk && h_lk && tx_preload && (rem == 5'd0) && !lk_ret;
                 if (lk_join)
                     lk_ret <= (lenm1 == 4'd0);
                 else if (lk_bit && (rem == 5'd1))

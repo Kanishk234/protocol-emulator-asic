@@ -195,8 +195,8 @@ module trw_pin_rx #(
             rt <= start ? rt_start_next : rt_track_next;
             if (!srx_on)
                 sst <= S_IDLE;
-            else if (rxset)                                 // P37: SETN rx restarts it, also inside a word
-                sst <= S_IDLE;
+            else if (rxset && ((sst == S_SAMP) || (sst == S_STOP) || start))    // P37: SETN rx restarts it, also inside
+                sst <= S_IDLE;                              // a word. If it already waits for a word, it goes on waiting
             else case (sst)
                 S_IDLE:  if (a_in == idle) sst <= S_START;
                 S_START: if (start) sst <= (srx_smp && done) ? (autorearm ? S_IDLE : S_STOP) : S_SAMP;

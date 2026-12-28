@@ -261,9 +261,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire [4:0]  wlen     = (wlen_o != 5'd0) ? wlen_o : wlen_c;
     wire [4:0]  wn1      = wn + 5'd1;
     wire [15:0] w1       = order ? {w[14:0], cbit} : (w | ({15'd0, cbit} << wn));
-    wire [10:0] dcnt1    = dcnt + 11'd1;
+    wire [11:0] dcnt1    = {1'b0, dcnt} + 12'd1;                // 12 bits: FRAME with n = 0 never matches
     wire [10:0] lcnt1    = lcnt + 11'd1;                    // line bits with this one: nnn in ERR 0x1nnn, 0x2nnn
-    wire        at_n     = cm && fr_v && (dcnt1 == fr_n);      // this bit is FRAME's n-th
+    wire        at_n     = cm && fr_v && (dcnt1 == {1'b0, fr_n});      // this bit is FRAME's n-th
     // the comparisons use registered state; the bit and c_in only select (timing, as the bit clock)
     wire        crc_ok   = c_in ? (cbit ? (cr1 == cres) : (cr0 == cres)) : (crc == cres);
     // P24/P-G30: at bit n the verdict carries the word (partial or complete) instead of a DATA word; a flag
@@ -392,7 +392,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        rep_ok   = !(oe_auto && own);
     // Qualify the late sample event after state-only completion decisions.
     wire        commit_ready = !s_due && !f6 && open_fr && (!dlf || hb_full);
-    wire        completion_ready = (fr_v && (dcnt1 == fr_n)) || (wn1 == wlen);
+    wire        completion_ready = (fr_v && (dcnt1 == {1'b0, fr_n})) || (wn1 == wlen);
     wire        frame_ready = (s_due && run_eq && !dlf && (words_on || post)) ||
                               (f6 && words_on && (dcnt != 11'd0)) ||
                               (commit_ready && words_on && completion_ready);
@@ -413,8 +413,8 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     // is a status, even if a word waited before it: a lost word is flagged, but nothing else tells of a lost
     // arbitration or a missing ACK.
     // Count independent status intents before the priority encoder merges them.
-    wire        st_second = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
-    wire        st_third  = rb_ev && sync_ev && ref_ev;
+    wire        st_second = live && ((rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev));
+    wire        st_third  = live && rb_ev && sync_ev && ref_ev;
     wire [15:0] st_second_data = (rb_ev && sync_ev) ? 16'h9001 : 16'hc001;
     wire        n_one    = fr_want || st_new;                   // this clock's tokens: at least one, two, three
     wire        n_two    = fr_want ? st_new : st_second;
@@ -642,7 +642,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                         hbn <= hbn + 5'd1;
                     if (cm) begin
                         if (dcnt != 11'h7ff)                   // stays at its maximum: 0 means an empty frame
-                            dcnt <= dcnt1;
+                            dcnt <= dcnt1[10:0];
                         if (c_in)
                             crc <= crc1;
                         if (at_n) begin                        // P24: verdict; stuffing stops (one more may be due)

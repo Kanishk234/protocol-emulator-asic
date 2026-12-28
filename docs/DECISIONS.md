@@ -2421,3 +2421,19 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
 - **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
   expected to fail on this branch.
+
+## D-218 (2026-12-28): the last seven known faults, #182 and #185 to #190
+- **Context:** D-216 fixes the 13 faults that were known on December 25. The proofs of the pin units found the others later.
+- **U0 bit sync:** our own frame starts its bit clock at a whole clock (#182). A `FRAME` counts the bit of its own clock (#185),
+  and one with [11] is kept when a frame starts in that clock (#186). A flag or an abort is seen before the bus counts as idle
+  (#187). An armed `JAM` fires once (#188).
+- **Pin units:** a cursor of 32,767 ticks stays there, at a whole tick (#189). A `CLK` continues a burst only if no other token
+  came in between (#190). P34 now says so. That is the only change of the text.
+- **Timing:** the new terms come from registers and settings. The start of our own frame is worked out before the late bit
+  boundary, and the cursor no longer waits for the choice of the token.
+- **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`). The reference proofs hold with
+  no exceptions. The random programs, and all programs on the Verilog, run without a list of known differences.
+- **Cost:** CELLS
+- **Alternatives:** leave them in, since no program of ours meets them. Rejected: this chip is new anyway, and without
+  exceptions the proofs say more.
+- **Status:** candidate, like D-216. Needs a layout and its timing.

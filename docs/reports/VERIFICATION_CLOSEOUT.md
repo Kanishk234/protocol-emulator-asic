@@ -33,17 +33,14 @@ NETLIST is `tt_um_tripwire.v` from the v1.1.0 release. LIBERTY is a corner of th
 | The parts are wired as the specification says: what the host writes arrives in the right place, settings stay as written, each unit and lane gets the words of the sender it is connected to, each pad shows its owner | **Proven** on the whole chip, with stand-ins for the lanes, the pin units, the SPI receiver and the memory macro that may do anything. 46 of 46 planted mistakes found | The insides of these four, which have their own proofs. The proof also shows what those proofs take for granted | `python scripts/formal_proof_conditions.py` |
 | Around its engines, a pin unit does what the specification says: pins, edges, open drain, LATE, OVERRUN, who sends to whom | **Proven** for both kinds of unit. 23 of 23 planted mistakes found | — | `python scripts/formal_pin_unit_reference.py` |
 | Lanes and host take turns at the memory, a pin has one owner, open-drain pins are never driven high | **Proven** | — | [Formal guide](../../formal/README.md), `python scripts/formal_controls.py` |
-| The receiver of a pin unit does what [ARCHITECTURE.md](../design/ARCHITECTURE.md) says: events, sample times, words, overrun | **Proven** for both kinds of unit, against a second receiver written from the document. 31 of 31 planted mistakes found | One known fault, #160 | `python scripts/formal_pin_rx_reference.py` |
-| So does the sender of an SPI or I²C target: bits, word lengths, preload, return to idle, open drain | **Proven** for both kinds of unit, 23 of 23 planted mistakes found | One known fault, #165 | `python scripts/formal_pin_linked_tx_reference.py` |
-| So does the bit-sync mode of U0 (CAN, USB, HDLC): bit clock, frames, stuff bits, CRC, readback, JAM, SE0 | **Proven** in three parts, with any allowed settings and any CRC up to 16 bits. 42, 40 and 17 planted mistakes, all found | Frames of 2,048 bits and more, and the known faults of this mode | `python scripts/formal_bitsync_rx_reference.py`, `..._tx_reference.py`, `..._clock_reference.py` |
-| So does the sender with timed commands: levels, UART shifts, clocks for SPI and I²C, pulses, carrier, late reports | **Proven** for both kinds of unit, 41 of 41 planted mistakes found | Three known faults, #159, #189 and #190 | `python scripts/formal_pin_timed_tx_reference.py` |
+| The receiver of a pin unit does what [ARCHITECTURE.md](../design/ARCHITECTURE.md) says: events, sample times, words, overrun | **Proven** for both kinds of unit, against a second receiver written from the document. 34 of 34 planted mistakes found | — | `python scripts/formal_pin_rx_reference.py` |
+| So does the sender of an SPI or I²C target: bits, word lengths, preload, return to idle, open drain | **Proven** for both kinds of unit, 24 of 24 planted mistakes found | — | `python scripts/formal_pin_linked_tx_reference.py` |
+| So does the bit-sync mode of U0 (CAN, USB, HDLC): bit clock, frames, stuff bits, CRC, readback, JAM, SE0 | **Proven** in three parts, with any allowed settings and any CRC up to 16 bits. 48, 48 and 19 planted mistakes, all found | — | `python scripts/formal_bitsync_rx_reference.py`, `..._tx_reference.py`, `..._clock_reference.py` |
+| So does the sender with timed commands: levels, UART shifts, clocks for SPI and I²C, pulses, carrier, late reports | **Proven** for both kinds of unit, 44 of 44 planted mistakes found | — | `python scripts/formal_pin_timed_tx_reference.py` |
 
-The known faults are exceptions in these proofs. For twelve of them there is also a run without the exception, and there the
-solver must find the fault by itself, and does. #189 has a test. The other four (#158, #161, #162 and #164) are conditions or
-written the chip's way.
-
-Writing the pin unit proofs showed six more faults (#185 to #190). Each needs two things in the same 20 ns, a very long pause,
-or a setting or connection at the edge of what is allowed, and no program of ours meets them.
+These proofs have no exceptions on this branch. v1.1.0 has 20 known faults, and 18 of them are in the pin units.
+Of these, 16 are planted mistakes now: the proof puts the fault back, and the solver has to find it. #158 and #189 show only
+after thousands of clocks, so they have tests instead. #185 to #190 were found by writing these proofs.
 
 The proofs of the pin units ask three things of a program: PERIOD is at least one clock, two for clock bursts, and a bit in
 bit-sync mode is sampled at least one clock after it starts. All 136 programs keep to that, and none sends commands to a pin
@@ -53,7 +50,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 
 | Claim | How we know | What it does not cover | Check it |
 | --- | --- | --- | --- |
-| They agree on random programs | **Tested**: 1,930 programs with random rules, routines, wiring and traffic, 4.7 million clocks. Every register, channel and pad is compared after every clock, in the last 880 also what the host reads. [Report](RANDOM_LOCKSTEP.md) | The known faults, which the test tells the model about | see the report |
+| They agree on random programs | **Tested**: 1,930 programs with random rules, routines, wiring and traffic, 4.7 million clocks. Every register, channel and pad is compared after every clock, in the last 880 also what the host reads. [Report](RANDOM_LOCKSTEP.md) | — | see the report |
 | They agree on our own programs | **Tested**: the tests of 110 programs run on both at once, 121.8 million clocks. The other 23 programs have tests on the Verilog chip. This run found two mistakes in the model (BUGS #181, #183) and one small fault of the chip (#182) | The SPI link, which this run leaves out | `scripts/programs_on_rtl.sh` |
 
 ## Would the tests notice a mistake?
@@ -74,6 +71,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 ## What is still open
 
 - There is no silicon. Nothing here says how the finished chip behaves.
-- The chip has [20 known faults](../guides/verification.md#known-faults-of-the-chip). None stops a protocol that we tested.
+- v1.1.0 has [20 known faults](../guides/verification.md#known-faults-of-the-chip). None stops a protocol that we tested, and
+  this branch fixes all of them.
 - A mistake in the specification itself would be in the model, the Verilog and the proofs alike. Only the outside judges can
   find that: sigrok, recordings of real devices, other people's controllers, and the board.

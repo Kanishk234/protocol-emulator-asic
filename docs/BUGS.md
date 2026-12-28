@@ -1269,7 +1269,7 @@ has a workaround.
 
 ### Bugs in the released chip
 
-On the branch `v1.2-asic`, #157 to #167, #172 and #173 are fixed (D-216). It is not the submission. The workarounds are for v1.1.0.
+On the branch `v1.2-asic` all 20 are fixed (D-216, D-218). It is not the submission. The workarounds are for v1.1.0.
 
 | # | Block | What happens | Cause | Found by | Workaround and check |
 |---|---|---|---|---|---|

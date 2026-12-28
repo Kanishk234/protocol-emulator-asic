@@ -39,8 +39,8 @@ The first runs did not agree. We traced each difference to a cause:
 
 ## Limits
 
-- The test tells the model about the known chip bugs (`apply_known_differences`), so that they do not hide
-  new ones. It ends a program early in the cases that `watch_for_the_end` lists. That happened in 3 of the
+- The runs in the table were made with v1.1.0, and the test told the model about its known faults. On the branch `v1.2-asic`
+  the faults are fixed and nothing is left out. The test ends a program early in the cases that `watch_for_the_end` lists. That happened in 3 of the
   560 programs and 41 of the 490, and in 4 of the 560 and 31 of the 320 of December 26.
 - Random programs rarely do useful protocol work. The protocol tests cover that.
 - In the first two rows, the words that the host reads back were not compared.

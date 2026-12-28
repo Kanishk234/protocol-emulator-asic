@@ -173,6 +173,14 @@ module trw_pin_cfg #(
         end
     end
 
+    // These settings choose the level of an output pad, or which pad U0 reads. The level comes back in and
+    // crosses the whole bit-sync engine in one clock. A flip-flop hands them on earlier than a latch (D-217).
+    localparam [`TRW_PC_BITS-1:0] ONE = 1;
+    localparam [`TRW_PC_BITS-1:0] FIVE = 31;
+    localparam [`TRW_PC_BITS-1:0] PAD_LOOP = (ONE << `TRW_PC_OD_LSB) | (ONE << `TRW_PC_C_OE_LSB)
+                                           | (FIVE << `TRW_PC_PIN_A_LSB) | (FIVE << `TRW_PC_PIN_N_LSB)
+        | ((FULL != 0) ? ((FIVE << `TRW_PC_PIN_B_LSB) | (FIVE << `TRW_PC_PIN_S_LSB)) : {`TRW_PC_BITS{1'b0}});
+
     genvar w, b;
     generate
         for (w = 0; w < NW; w = w + 1) begin : g_word
@@ -209,10 +217,7 @@ module trw_pin_cfg #(
                     if (STORE[16*w + b]) begin : g_latch
                         // Transparent while the gated clock is high (intentional latch).
                         reg q;
-                        if ((16*w + b) == `TRW_PC_IDLE_LSB ||
-                            // OD of U0 reaches an output pad, comes back in and crosses the whole bit-sync
-                            // engine in one clock. A flip-flop hands it on earlier than a latch (D-217).
-                            (FULL != 0 && (16*w + b) == `TRW_PC_OD_LSB) ||
+                        if ((16*w + b) == `TRW_PC_IDLE_LSB || PAD_LOOP[16*w + b] ||
                             (FULL != 0 && (16*w + b) >= `TRW_PC_PERIOD_LSB &&
                              (16*w + b) < `TRW_PC_PERIOD_LSB + 8)) begin : g_timing_ff
                             // Same write edge/visibility as the staged latch. Reset

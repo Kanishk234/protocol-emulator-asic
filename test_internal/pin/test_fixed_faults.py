@@ -1,6 +1,6 @@
-"""One test for each pin-unit fault of v1.1.0 that this branch fixes (BUGS #158 to #166, #172, #173).
+"""One test for each fault of v1.1.0 in the pin units (BUGS #158 to #166, #172, #173, #182, #185 to #190).
 
-Each fault has a test that fails on the v1.1.0 source and passes here. The size=255, more=True and
+Each fault has a test that fails on the v1.1.0 source and passes here. The size=255, more=True, idle_bits=8, sample=10 and
 a_status_takes_the_place cases are controls, which pass on both:
 
     make FULL=1 COCOTB_TEST_MODULES=test_fixed_faults                         # this branch
@@ -243,3 +243,117 @@ async def test_173_jam_with_only_bit_0_is_ignored(dut):
     await tb.until_taken(1)
     await tb.settle(10 * PERIOD)
     assert all(tb.line(BUS, n) for n in range(5, tb.n - 1))
+
+
+@cocotb.test(skip=not FULL)
+async def test_182_our_own_frame_starts_at_a_whole_clock(dut):
+    """P21: the bit clock starts anew with our first bit, so every frame has the same edges, whatever came before."""
+    tb, bit = PinTb(dut), 20 * 256 + 85                 # 20.33 clocks for each bit
+    await tb.start(cfg(period=bit, crc_width=0, stuff_n=0), pads=0xFFFFFF)
+    for i in range(6):
+        tb.send(ctrl("SYNC"), (DATA, 11 << 12 | 0b010101010101), at=tb.n + 1)
+        await tb.until_taken(2 * (i + 1))
+        await tb.settle(28 * 21 + 3 * i)
+    wave = [r["line"] >> BUS & 1 for r in tb.log]
+    edges = [n for n in range(1, len(wave)) if wave[n] != wave[n - 1]]
+    frames = [edges[i:i + 12] for i in range(0, len(edges), 12)]
+    assert len(frames) == 6
+    for frame in frames:
+        assert [n - frame[0] for n in frame] == [k * bit >> 8 for k in range(12)]
+
+
+def verdicts(tb, since, until):
+    return [d for n, tag, d in tb.loads if since <= n < until and tag == EVENT and not d >> 15]
+
+
+@cocotb.test(skip=not FULL)
+async def test_185_a_frame_length_is_used_or_late(dut):
+    """P24: `FRAME` 12, taken in any clock around bit 12, gives the verdict or sets LATE, never neither."""
+    tb, size, seen = PinTb(dut), 36 * PERIOD, []
+    await tb.start(cfg(crc_width=0, stuff_n=0), pads=0xFFFFFF)
+    offsets = range(-PERIOD, PERIOD)
+    base = tb.n + 14 * PERIOD
+    for i, k in enumerate(offsets):
+        at = base + i * size
+        tb.drive_bits(at, BUS, [0, 1] * 9 + [1], PERIOD)
+        tb.send(ctrl("FRAME", 12), at=at + 12 * PERIOD + k)
+        tb.pokes[at - 5], tb.pokes[at - 4] = {"clr_late": 1}, {"clr_late": 0}
+    await tb.until(base + len(offsets) * size)
+    for i, k in enumerate(offsets):
+        at = base + i * size
+        seen.append((len(verdicts(tb, at, at + size - 10)), tb.log[at + size - 10]["late"]))
+    assert set(seen) == {(1, 0), (0, 1)}, dict(zip(offsets, seen, strict=True))
+
+
+@cocotb.test(skip=not FULL)
+async def test_186_a_length_for_the_next_frame_is_kept(dut):
+    """`FRAME` [11], taken in any clock around the start of a frame, counts for this frame or for the next one."""
+    tb, size = PinTb(dut), 36 * PERIOD
+    await tb.start(cfg(crc_width=0, stuff_n=0), pads=0xFFFFFF)
+    offsets = range(-8, 12)
+    base = tb.n + 14 * PERIOD
+    for i, k in enumerate(offsets):
+        at = base + 2 * i * size
+        for start in (at, at + size):
+            tb.drive_bits(start, BUS, [0, 1] * 9 + [1], PERIOD)
+        tb.send(ctrl("FRAME", 1 << 11 | 12), at=at + k)
+    await tb.until(base + 2 * len(offsets) * size)
+    seen = {k: tuple(len(verdicts(tb, at, at + size)) for at in (base + 2 * i * size, base + (2 * i + 1) * size))
+            for i, k in enumerate(offsets)}
+    assert set(seen.values()) == {(1, 0), (0, 1)}, seen
+
+
+@cocotb.test(skip=not FULL)
+@cocotb.parametrize(idle_bits=[7, 8])
+async def test_187_an_abort_is_reported_before_the_bus_is_idle(dut, idle_bits):
+    """P20, P27: seven 1s abort the frame, also if the seventh one makes the bus idle."""
+    tb = await receive(dut, hdlc_cfg(idle_bits=idle_bits), hdlc.FLAG + [0, 1, 0, 0, 1, 0, 1, 1, 0, 0] + [1] * 12)
+    assert [(t, d if t == DATA else d >> 12) for t, d in got(tb)] == [(DATA, 0xD2), (ERR, 2)]
+
+
+@cocotb.test(skip=not FULL)
+@cocotb.parametrize(sample=[10, 20.9 - 1 / 256])
+async def test_188_an_armed_jam_fires_once(dut, sample):
+    """P28: nobody answers our fifth 1 (readback mode 2), and one bit later the sixth 1 is a stuff error. With the sample
+    point in the last clock of a bit, the second error comes in the very clock in which the JAM starts."""
+    tb, bit = PinTb(dut), 20.9
+    await tb.start(cfg(period=q8(bit), crc_width=0, sampleofs=q8(sample)), pads=0xFFFFFF)
+    tb.send(ctrl("JAM", 2 << 8 | 1 << 4), ctrl("SYNC"), (DATA, 4 << 12 | 0b01111), ctrl("LINE", 2), (DATA, 1), at=tb.n + 1)
+    await tb.until_taken(5)
+    await tb.settle(40 * PERIOD)
+    low = sum(not r["line"] >> BUS & 1 for r in tb.log)
+    assert round(low / bit) == 1 + 3, low / bit          # our 0 and the JAM
+
+
+@cocotb.test()
+async def test_189_a_very_old_cursor_moves_up_to_a_whole_tick(dut):
+    """P32: the cursor is older than 32,767 ticks, by any number of clocks. After nine long GAPs the level comes at the same time."""
+    tb, presc, seen = PinTb(dut), 2, []
+    await tb.start(encode(txmode=enum("txmode", "level"), pin_a=UO0, idle=0, presc=presc - 1))
+    for extra in range(presc):
+        since = tb.n + 1
+        tb.send(ctrl("LEVEL", 0), ctrl("SYNC"), ctrl("GAP", 0), at=since)
+        tb.hook = lambda tb, start=since + 20: tb.n == start and setattr(dut.u_unit.u_tx.eq, "value", 32_760)
+        at = since + 20 + 40 * presc + extra
+        tb.send(*[ctrl("GAP", 4095)] * 9, ctrl("LEVEL", 1 << 11), at=at)
+        await tb.until(at + (9 * 4095 - 32767) * presc + 40)
+        first = next(n for n, _, d in tb.takes if n >= at)
+        seen.append(next(n for n in range(first, tb.n) if tb.line(UO0, n)) - first)
+    assert len(set(seen)) == 1 and 0 <= seen[0] - presc * (9 * 4095 - 32767) <= 1, seen
+
+
+@cocotb.test()
+async def test_190_a_gap_between_two_clk_tokens_counts(dut):
+    """P34: `CLK` 1, `GAP` 60, `CLK` 1 in clocks after each other. The pause is there, whenever the tokens come."""
+    tb = PinTb(dut)
+    await tb.start(encode(txmode=enum("txmode", "clkgen"), pin_a=UO0, idle=0, period=q8(3)))
+    pauses = []
+    for i in range(12):
+        since = tb.n + 1
+        tb.send(ctrl("SYNC"), ctrl("CLK", 1), at=since)
+        tb.send(ctrl("GAP", 60), ctrl("CLK", 1), at=since + i)
+        await tb.until(since + 160)
+        wave = [tb.line(UO0, n) for n in range(since, since + 160)]
+        rises = [n for n in range(1, 160) if wave[n] and not wave[n - 1]]
+        pauses.append(rises[1] - rises[0])
+    assert all(62 <= pause <= 64 for pause in pauses), pauses

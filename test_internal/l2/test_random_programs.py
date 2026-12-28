@@ -21,7 +21,6 @@ from adapter import CandidateMap, model_snapshot, rtl_snapshot
 import tripwire_spec as S
 from host import HM, frame_read, frame_write, slot_words
 from host_link import HostLink
-from known_differences import apply_known_differences
 from random_image import Episode, pin_setups, random_token
 from tripsim import Chip
 from tripsim.lockstep import first_difference
@@ -135,7 +134,7 @@ class Trace:
 
 
 class EndEpisode(Exception):
-    """The chip and the model part here for a known reason, so the rest of this program tells us nothing."""
+    """The document leaves the behaviour open from here on, so the rest of this program tells us nothing."""
 
 
 def watch_for_the_end(chip):

@@ -268,6 +268,7 @@ async def run_episode(dut, cmap, ep, sram, first, trace):
             chip.host_write(*write)
             if not live:
                 align_start(dut, chip)
+                apply_known_differences(chip)
                 watch_for_the_end(chip)
                 live = True
         if not live:

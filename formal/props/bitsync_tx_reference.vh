@@ -159,7 +159,8 @@
     always @* begin
         z_ev = {!live ? 3'd0 : {z_sync && z_silent, (z_opens && z_first) || z_joins, z_tell}, fr_want};
         z_w_v1 = z_w_v; z_w1 = z_w; z_out_v = 0; z_out = 0; z_over = 0;
-        if (z_w_v && rx_free) begin z_out_v = 1; z_out = z_w; z_w_v1 = 0; end
+        if (z_w_v && rx_free && live) begin z_out_v = 1;        // H1a, H2a: inactive units load nothing
+            z_out = z_w; z_w_v1 = 0; end
         for (z_i = 0; z_i < 4; z_i = z_i + 1) if (z_ev[z_i]) begin
             z_ev_d = z_i == 0 ? {fr_tag, fr_data} : z_i == 2 ? {`TRW_TAG_EVENT, 16'h9001} : z_i == 3 ? {`TRW_TAG_EVENT, 16'hC001} :
                      {`TRW_TAG_EVENT, (z_mode == 1 ? 16'h8000 : z_mode == 2 ? 16'hA000 : 16'hB000) | {1'b0, a_in, 14'd0} | {4'd0, lcnt, 1'b0}};

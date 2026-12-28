@@ -56,6 +56,8 @@ MISTAKES = {
     'refused frame not reported': (B, 'ref_ev   = k_sync && txoff;', "ref_ev   = 1'b0;"),
     'second status token lost': (B, "(ld_new ? n_two : n_one)", "(ld_new ? 1'b0 : n_one)"),
     'lost word not reported': (B, 'assign ovr_set = !st_open ? n_one :', 'assign ovr_set = !st_open ? st_new :'),
+    'BUGS #200 again: an inactive unit loads the token that waits':
+        (B, 'assign rx_load = live && rx_free &&', 'assign rx_load = rx_free &&'),
     'new token before the one that waits': (B, 'assign rx_data = st_v ? st_d : fr_want ? fr_data : st_nd;', 'assign rx_data = (st_v && !fr_want) ? st_d : fr_want ? fr_data : st_nd;'),
     'BUGS #164 again: a word does not wait': (B, 'wire        wt_fr    = fr_want && !st_new; ', "wire        wt_fr    = 1'b0; "),
     'BUGS #166 again: stuff bit with nothing after it': (B, "ts_go    = ts_p && (q_any || (sq != 5'd0));", 'ts_go    = ts_p;'),

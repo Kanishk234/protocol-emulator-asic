@@ -51,6 +51,9 @@ reachability checks and deliberate fault controls. They write raw output under
   `formal_merged_pin_output.py` retain status-queue fault reproduction and
   current production integration/output checks.
 
+`six_faults.py` plants [six chosen faults](../docs/reports/SIX_FAULTS.md) in the blocks of two of these proofs, which must
+catch them.
+
 The `formal/` directory supplies SBY tasks and property harnesses. A task named
 as a mutation or baseline control may be expected to find a counterexample;
 that is different from a native property failing. Consult

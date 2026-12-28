@@ -37,6 +37,8 @@ MISTAKES = {
     'C_OE without the clock of delay': (U, '(!c_oe || sel_q)', '(!c_oe || sel)'),
     'clearing wins over a new LATE': (U, 'late_set || (late && !clr_late)', '(late_set || late) && !clr_late'),
     'OVERRUN of the bit-sync engine lost': (U, 'assign ovr_set = ovr_h || ovr_b;', 'assign ovr_set = ovr_h;'),
+    'the bit-sync engine hands out a word in other modes': ('trw_pin_bs.v', '(st_v || n_one);', '(st_v || n_one || !active);'),
+    'LATE of the bit-sync engine in other modes': ('trw_pin_bs.v', 'assign late_set = f_now && (', 'assign late_set = !active || f_now && ('),
 }
 FENCE = {
     'fence: closes one clock after the event': (U, '(boundary || fenced);', 'fenced;'),

@@ -90,6 +90,8 @@
         if (a_oe) assert (a_out == (!z_od && z_level));     // open drain never drives high
         assert (late == z_late && overrun == z_over);
     end
+    // The proofs of the bit-sync engine are about the time while it is on. In any other mode it stays out of it.
+    always @* if (z_on && rst_n && !z_new && !restart && !z_bs) assert ({take_b, late_b, load_b, ovr_b, se0_b, drv_b} == 0);
     // How the two keep the same things. This connects their states for the induction.
     always @* if (z_on) begin
         assert (a_prev == z_a1 && b_prev == z_b1 && c_prev == z_c1 && sel_q == z_sel1);

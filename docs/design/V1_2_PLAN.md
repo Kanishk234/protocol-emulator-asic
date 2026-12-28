@@ -29,7 +29,7 @@ First room in the timing, then the faults. Each step contains the ones before it
 | --- | --- | --- | --- | --- |
 | 1 | **Make room in the timing.** 48 of the 53 paths that failed in #23 start at one setting of pin unit U0, its open-drain bit. It was in a latch, which passes a value on late. Now it is in a flip-flop (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout running |
 | 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
-| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | written and tested, contains steps 1 and 2 |
+| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, layout running |
 
 This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
 all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
@@ -55,7 +55,10 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 | #23 | It is in step 2. Close it when that is in |
 | #14, #25 | The tests of the combined chip. Run them on `v1.2-asic` after each merge |
 | #8, #17, #11, #22, #34, #35 | The ideas above. What is not done by January 10 stays open, for after the competition |
-| #24, #27, #36, #28, #29, #30 | Tests and tools that need no new chip. After a review they can come into this branch now. If v1.2 does not make it, they go to `main` from their own pull requests |
+| #27, #36 (issue #28) | Tests that need no new chip. In [#40](https://github.com/Kanishk234/protocol-emulator-asic/pull/40). If v1.2 does not make it, they go to `main` from their own pull requests |
+| #24 | #27 measures the same and more. Close it if Aditya agrees |
+| #29 | Firmware for more speed with three protocols at once. Aditya works on it |
+| #30 | Warnings for faults of v1.1.0. This chip does not have them, so it is only useful if v1.1.0 stays the entry |
 | #26 | A report about an older `main`. Bring it up to date or close it |
 | #18, #31 | Need the FPGA board, so not before January 10 |
 

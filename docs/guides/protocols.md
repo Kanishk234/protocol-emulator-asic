@@ -75,6 +75,17 @@ RTL-internal monitors are not relabeled as routed tests. The port-level ACK
 case is included; the ACK-entry monitor and SRAM rotation internals retain their
 separate RTL/formal evidence. The receipt lists the exact selected cases.
 
+## I²C on v1.2: targets on U1, controllers elsewhere
+
+A controller can stop, or start again, while the target's ACK for the last byte still waits in the pin unit. On v1.1.0 that ACK
+goes out in the next message, and the target misses it. On v1.2, U1 drops such an answer at START and STOP (rule P46 in
+[ARCHITECTURE.md](../design/ARCHITECTURE.md)). So:
+
+- **An I²C target goes on U1.** `i2c_target`, `i2c_target_eeprom`, `edid_monitor` and `uart_spi_i2c` do that. On another unit it
+  works as on v1.1.0.
+- **An I²C controller stays off U1.** Its own START and STOP would drop its next byte. `i2c_controller`, `smbus`, `tm1637_display`
+  and `volume_control` use U0.
+
 ## Extended protocol demonstrations
 
 The SRAM-backed I2C memory personality is verified separately from the historical 22-case run. It passes the independent model, chip RTL and the exact official final netlist at 400 kHz and 1 MHz, including the short-high waveform, with required sigrok decoding. See [its scope and hashed evidence](../reports/PHASE3_I2C_MEMORY.md). This is volatile immediate-write memory, not full EEPROM conformance; the [independent RTL peer](../reports/PHASE3_I2C_PEER.md) passes. The [guarded deadline evidence](../reports/PHASE3_I2C_DEADLINE_EVIDENCE.md) now combines conditional compiler bounds and observed workload premises for the finite I2C showcase checkpoint. Generalized arrival/deadlock certificates remain open.

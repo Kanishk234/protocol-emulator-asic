@@ -3559,5 +3559,9 @@ Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over
 - **A mistake of ours in a proof:** the last change of `formal/props/channel_all.sv` left one of its registers without a start value. The proof
   failed for the old port too, and CI showed it on `8285892b`. It starts at 0 now, so it also checks that DROPPED is 0 after a reset.
 - All programs pass on the Verilog of step 4 (`scripts/programs_on_rtl.sh`, before D-221).
+- **New: the power-up.** `scripts/formal_clear.py` has one more case. Two chips with any contents of all registers and stores get two clocks
+  of reset and a load. They then do the same at all pads, at the memory and for the host, for any program. During the load the pads are the
+  same too, and quiet until they get their owners. No fault found. Six more planted mistakes, all found, 25 in all. Until now only
+  gate-level simulations of single programs started from unknown registers.
 
 Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1.2-asic`. If not, step 3's chip is the way back.

@@ -268,7 +268,7 @@ jobs:
       fail-fast: false
       matrix:
         sim: [icarus, verilator]
-        config: [default, p6, split]
+        config: [default, no_fence, split]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
       COCOTB_RANDOM_SEED: '4194304'
@@ -304,7 +304,7 @@ jobs:
           mkdir -p build/protocol-envelope
           git rev-parse HEAD > build/protocol-envelope/sha.txt
           { python --version; cocotb-config --version; if [ "$SIM" = icarus ]; then iverilog -V; else verilator --version; fi; } > build/protocol-envelope/versions.txt 2>&1
-          read -r extra fence modules < <(python -c 'import json,os; c=json.load(open("test_internal/chip/protocol_envelope_matrix_v1.json"))["native"]["configs"][os.environ["ENVELOPE_CONFIG"]]; print(c["extra"],c["fence"],c["modules"])')
+          read -r extra fence modules < <(python -c 'import json,os; c=json.load(open("test_internal/chip/protocol_envelope_matrix_v2.json"))["native"]["configs"][os.environ["ENVELOPE_CONFIG"]]; print(c["extra"],c["fence"],c["modules"])')
           make -C test_internal/chip SIM="$SIM" SIM_BUILD="sim_build/envelope_${SIM}_${ENVELOPE_CONFIG}" RX_EXTRA_SLOT_UNIT="$extra" RX_EVENT_FENCE_UNIT="$fence" COCOTB_TEST_MODULES="$modules" COCOTB_RESULTS_FILE=results_envelope.xml 2>&1 | tee build/protocol-envelope/run.log
           cp test_internal/chip/results_envelope.xml build/protocol-envelope/results.xml
           python scripts/ci/protocol_envelope_receipts.py collect --config "$ENVELOPE_CONFIG" --simulator "$SIM" --log build/protocol-envelope/run.log --xml build/protocol-envelope/results.xml --output build/protocol-envelope/receipt.json

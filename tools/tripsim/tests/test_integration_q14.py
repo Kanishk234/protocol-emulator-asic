@@ -81,11 +81,13 @@ def test_admission_witness_and_tamper_negative_control():
 
 def test_protocol_envelope_manifest_present_and_intact():
     """Verify #20 frozen protocol envelope matrix exists with pinned seed and explicit configs."""
-    path = ROOT / "test_internal" / "chip" / "protocol_envelope_matrix_v1.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    paths = sorted((ROOT / "test_internal" / "chip").glob("protocol_envelope_matrix_v*.json"))
+    data = json.loads(paths[-1].read_text(encoding="utf-8"))
     assert data["seed"] == 4194304
     assert data["core_hz"] == 50_000_000
-    assert set(data["native"]["configs"]) == {"default", "p6", "split"}
+    # v1 (chip v1.1.0) has the control p6, v2 (I2C targets on U1) has no_fence
+    control = {"protocol_envelope_matrix_v1.json": "p6", "protocol_envelope_matrix_v2.json": "no_fence"}
+    assert set(data["native"]["configs"]) == {"default", control[paths[-1].name], "split"}
 
 
 @pytest.mark.parametrize("seed", (1401, 1402, 1403))

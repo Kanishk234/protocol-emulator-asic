@@ -75,14 +75,15 @@ def test_f10_uart_spi_i2c_flood(policy):
     trw_load(chip, img)
     chip.host_fifo_depth = 10_000
     s_i, u_i = [0], [0]
+    source = {c[0]: c[1] for c in img["connect"]}   # lane 1 reads SPI on I0 and UART on I1
     def flood(c, t):
-        u1 = c.fabric.producers["U1.rx"]
-        u3 = c.fabric.producers["U3.rx"]
-        if u1.free() and u1._load is None:
-            u1.load(isa.TAG_DATA, 0xA0 | (s_i[0] & 0x0F))
+        spi = c.fabric.producers[source["L1.I0"]]
+        uart = c.fabric.producers[source["L1.I1"]]
+        if spi.free() and spi._load is None:
+            spi.load(isa.TAG_DATA, 0xA0 | (s_i[0] & 0x0F))
             s_i[0] += 1
-        if u3.free() and u3._load is None:
-            u3.load(isa.TAG_DATA, 0x200 | ((0x50 + (u_i[0] & 0x0F)) << 1))
+        if uart.free() and uart._load is None:
+            uart.load(isa.TAG_DATA, 0x200 | ((0x50 + (u_i[0] & 0x0F)) << 1))
             u_i[0] += 1
     r = run_fairness(chip, 600, policy=policy, active_slots=(0, 1, 2, 3, 4, 5), env=flood)
     tags = Counter(tag for tag, _ in chip.host_out)

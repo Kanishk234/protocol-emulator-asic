@@ -20,6 +20,7 @@ from test_l2 import CSN, MISO, MOSI, RTL_DIR, SCK, _bits
 from adapter import CandidateMap, model_snapshot, rtl_snapshot
 import tripwire_spec as S
 from host import HM, frame_read, frame_write, slot_words
+from host.host import clear_sequence
 from host_link import HostLink
 from random_image import Episode, pin_setups, random_token
 from tripsim import Chip
@@ -29,6 +30,7 @@ SEED = int(os.environ.get("RANDOM_SEED", "1"))
 EPISODES = int(os.environ.get("RANDOM_EPISODES", "4"))
 CLOCKS = int(os.environ.get("RANDOM_CLOCKS", "2500"))
 TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py)
+CLEAR = os.environ.get("RANDOM_CLEAR") == "1"          # load each further program after a clear (§14 H2a), not a reset
 PINS = os.environ.get("RANDOM_PINS", "").split()       # use only the pin settings of these programs
 HOST_UI = 1 << CSN | 1 << SCK | 1 << MOSI
 IRQ = 6
@@ -87,7 +89,10 @@ def host_traffic(rng):
         return frame_write(HM["unit_flags"] + rng.randrange(4), [rng.randrange(4)])
     if kind < 0.96:                                     # clear a lane, which only a halted one obeys
         return frame_write(HM["lanes"] + S.HOST_LANE_STRIDE * rng.randrange(2) + S.HOST_LANE_WORDS.index("flags"), [0])
-    return frame_write(HM["run"], [rng.choice((0, 1, 2, 3, 3, 3))])
+    run = rng.choice((0, 1, 2, 3, 3, 3))
+    if CLEAR and run == 0:                              # every other halt also makes the pin units inactive (§14 H2a)
+        run = rng.randrange(2) << S.HOST_RUN_LIVE_BIT
+    return frame_write(HM["run"], [run])
 
 
 def restart_unit(unit, now):
@@ -111,6 +116,29 @@ def align_start(dut, chip):
         engine.sampled, engine.resynced = bool(_bits(rtl.smp_done)), bool(_bits(rtl.rs_done))
         engine.idle_cnt, engine.bus_idle = _bits(rtl.icnt), bool(_bits(rtl.bus_idle))
         engine.tcrc = _bits(rtl.tcrc)
+
+
+async def clear_chip(dut, sram):
+    """Stop the program that runs and clear the chip as the host does (§14 H2a). The SRAM keeps what the program left."""
+    dut.ui_in.value = _bits(dut.ui_in) & ~HOST_UI | 1 << CSN            # the last transaction may have been cut off
+    await ClockCycles(dut.clk, 4 * HALF, rising=False)
+    for address, words in clear_sequence():
+        for level in waveform(frame_write(address, words)):
+            dut.ui_in.value = _bits(dut.ui_in) & ~HOST_UI | level
+            await ClockCycles(dut.clk, HALF, rising=False)
+    assert _bits(dut.dbg_run) == 0 and _bits(dut.dbg_live) == 0
+    memory = dut.dut.u_chip.u_sram.sram.i_SRAM_1P_behavioral_bm_bist.memory
+    sram[:] = [_bits(memory[i]) for i in range(512)]
+
+
+def carry_channels(dut, chip, cmap):
+    """After a clear, a producer keeps its last token and sequence bit. No port may still offer it."""
+    assert _bits(dut.dut.u_chip.avail) == 0, f"old tokens at the ports {_bits(dut.dut.u_chip.avail):09b}"
+    for name, (valid, seq, tag, data) in rtl_snapshot(dut, cmap)["producers"]:
+        producer = chip.fabric.producers[name]
+        producer.valid, producer.seq, producer.tag, producer.data = valid, seq, tag, data
+        for port in producer.subs:
+            port.last_seq = seq
 
 
 class Trace:
@@ -204,16 +232,23 @@ class SramReads:
         return {**state, "lanes": tuple(lanes)}
 
 
-async def run_episode(dut, cmap, ep, sram, first, trace):
+async def run_episode(dut, cmap, ep, sram, first, trace, clear=False):
     ui, uio = 1 << CSN | ep.rng.randrange(256) & ~HOST_UI, ep.rng.randrange(256)
-    dut.ui_in.value, dut.uio_in.value, dut.rst_n.value = ui, uio, 0
-    await ClockCycles(dut.clk, 10, rising=False)
-    dut.rst_n.value = 1
+    if clear:
+        await clear_chip(dut, sram)
+        dut.ui_in.value, dut.uio_in.value = ui, uio
+    else:
+        dut.ui_in.value, dut.uio_in.value, dut.rst_n.value = ui, uio, 0
+        await ClockCycles(dut.clk, 10, rising=False)
+        dut.rst_n.value = 1
     await ClockCycles(dut.clk, 5, rising=False)
 
     chip = Chip(host_fifo_depth=0)            # the RTL has no FIFO: a token leaves when the host reads it
     chip.sram.mem = sram
-    for address, words in load_writes(ep, sram, first):
+    writes = list(load_writes(ep, sram, first))
+    if clear:
+        ep.rng.shuffle(writes)                # the order of a load does not matter
+    for address, words in writes:
         for level in waveform(frame_write(address, words)):
             dut.ui_in.value = ui & ~HOST_UI | level
             await ClockCycles(dut.clk, HALF, rising=False)
@@ -267,6 +302,8 @@ async def run_episode(dut, cmap, ep, sram, first, trace):
             chip.host_write(*write)
             if not live:
                 align_start(dut, chip)
+                if clear:
+                    carry_channels(dut, chip, cmap)
                 watch_for_the_end(chip)
                 live = True
         if not live:
@@ -303,7 +340,7 @@ async def random_programs(dut):
     for n in range(EPISODES):
         ep = Episode(SEED * 1000 + n, setups)
         try:
-            stats = await run_episode(dut, cmap, ep, sram, n == 0 or bool(bad), trace)
+            stats = await run_episode(dut, cmap, ep, sram, n == 0 or bool(bad), trace, CLEAR and n > 0 and not bad)
         except AssertionError as error:
             dut._log.error("%s", error)
             bad.append(ep.seed)

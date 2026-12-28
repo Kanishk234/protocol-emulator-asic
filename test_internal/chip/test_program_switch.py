@@ -115,6 +115,44 @@ async def clear_drops_a_store_that_waits(dut):
         assert (await p.read(HM["sram"] + 100))[0] == 0x1234, wait
 
 
+HDLC_IN = """pin U0: pin_a=uo0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=50 sampleofs=0.5 sjw=12 idle=1 idle_bits=8 \
+order=lsb nbits=8 rx_nbits=8 stuff_n=5 stuff_lvl=1 delim=flag
+own uo0 U0
+"""
+
+
+@cocotb.test()
+async def waiting_word_does_not_reach_the_next_program(dut):
+    """BUGS #200: nobody reads, so U0 holds one word and a second one waits in its engine. After the clear the host
+    writes the ports before the pin settings. The next program must not get the word that waited."""
+    p = await start(dut, ui=1)
+    old = tripc.compile_text("program old\n" + HDLC_IN + "connect HOST_OUT <- U0.rx\n"
+                             "lane L0:\n    slot: when I0 is DATA do MOV r0 <- I0, deq\n")[0]
+    new = tripc.compile_text("program new\n" + HDLC_IN + "connect L0.I0 <- U0.rx\nconnect HOST_OUT <- L0.O0\n"
+                             "lane L0:\n    slot: when I0 is DATA do MOV O0 <- I0, deq\n")[0]
+
+    async def receive():
+        await ClockCycles(dut.clk, 700)
+        for byte in (0x7E, 0x11, 0x22, 0x33, 0x44):
+            for i in range(8):
+                p.set_ui(0, byte >> i & 1)
+                await ClockCycles(dut.clk, 50)
+        p.set_ui(0, 1)
+
+    for address, words in load_sequence(old):
+        await p.write(address, words)
+    await receive()
+    assert (await p.read(HM["unit_flags"]))[0] & 1, "OVERRUN: two words were kept and the third was lost"
+    writes = load_sequence(new)
+    writes.sort(key=lambda write: write[0] != HM["ports"])                  # the ports first
+    for address, words in clear_sequence() + writes:
+        await p.write(address, words)
+    await ClockCycles(dut.clk, 500)
+    assert await p.pop() is None
+    await receive()
+    assert await p.pop() == (0, 0x11)
+
+
 @cocotb.test()
 async def host_out_never_drops(dut):
     """BUGS #167: HOST_OUT is blocking even if the host asks for a tap, so two words are read in order."""

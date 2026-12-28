@@ -2421,3 +2421,14 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
 - **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
   expected to fail on this branch.
+
+## D-217 (2026-12-28): the open-drain setting of U0 is kept in a flip-flop
+- **Context:** branch `v1.2-asic`. The layout of `v1.2-candidate` missed setup by 1.06 ns. 48 of its 53 failing paths start at one
+  bit, the open-drain setting (OD) of U0. It selects the level of an output pad, comes back in through the pad (P7), and crosses
+  the whole bit-sync engine in the same clock.
+- **Change:** this bit moves from a latch to a flip-flop, as IDLE and the low byte of PERIOD did before. It is written at the same
+  clock edge and visible at the same time. A latch hands its value on more than 1 ns later than a flip-flop.
+- **Cost:** one flip-flop instead of one latch.
+- **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
+  changes the constraints, and pin units can run while the lanes are halted (D-066).
+- **Status:** on `v1.2-asic-timing`, waiting for its layout. (D-215 and D-216 are on `v1.2-candidate`.)

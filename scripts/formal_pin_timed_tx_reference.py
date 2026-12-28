@@ -6,7 +6,8 @@ and for the full unit. It covers levels, output enable, GAP, SYNC and WAIT, time
 STRETCH (SPI and I2C controllers), pulses, the carrier, the timed commands for the receiver, and LATE. Settings, pins and
 tokens are free in every clock. The proof is an induction from any state in which the two agree, so it holds for any length
 of time after a reset. Conditions: the settings change only with a restart, and PERIOD is at least one clock (two for clock
-bursts). Tokens may come in every clock. The linked mode has its own proof (formal_pin_linked_tx_reference.py).
+bursts). Tokens may come in every clock. In linked mode this proof is about the commands, LATE and the takes. The bits on the
+pin have their own proof there (formal_pin_linked_tx_reference.py).
 
 Then the solver must find each planted mistake, starting from a reset. Among them are BUGS #159 and #190, faults of v1.1.0. The
 third one, #189, needs 32 768 clocks, too long for this search: with it the induction fails, and a test shows it
@@ -50,6 +51,10 @@ MISTAKES = {
     'second SAMPLE for a clock not told': (T, "smp_two   <= (pend_go && pend_k == K_SMP) && (tk_now && c_smp);", "smp_two   <= 1'b0;"),
     'SAMPLE lost if it is late': (T, "smp       <= (pend_go && pend_k == K_SMP) || (tk_now && c_smp);", "smp       <= (pend_go && pend_k == K_SMP) || (tk_now && !tk_late && c_smp);"),
     'word length for the receiver': (T, "rxset_n   <= (tk_now && h_rxs) ? arg[4:0] : pend_a;", "rxset_n   <= (tk_now && h_rxs) ? {1'b0, arg[3:0]} : pend_a;"),
+    'linked: a command in the middle of a word': (T, "wire lk_ok   = !linked || (", "wire lk_ok   = !linked || !t_data || ("),
+    'linked: a word moves the cursor': (T, "wire h_shift = t_data && (tshift || m_pulse);", "wire h_shift = t_data && (m_shift || m_pulse);"),
+    'linked: LATE is not told': (T, "assign late_set = tk_late &&", "assign late_set = tk_late && !linked &&"),
+    'linked: OE one clock late': (T, "(tk_now && c_oe);", "(tk_now && c_oe && !linked);"),
     'DATA in level mode ignored': (T, "c_lvl || (m_level && (t_data || t_ev));", "c_lvl || (m_level && t_ev);"),
 }
 FULL_ONLY = {

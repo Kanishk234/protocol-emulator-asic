@@ -21,7 +21,8 @@
         assume (sampleofs >= 24'd256 && sampleofs < period && sample_delta == {1'b0, sampleofs} - {1'b0, period});
         if (z_on) assume (a_prev == z_a_before);
 `ifdef ONLY_FLAGS                                           // a quick search for mistakes that need a flag or an abort
-        assume (delim == 2'd1 && stuff_n == 4'd2 && period == 24'd512 && sampleofs == 24'd256 && sjw == 0 && !nrzi);
+        assume (delim == 2'd1 && stuff_n == 4'd2 && period == 24'd512 && sampleofs == 24'd256 && sjw == 0 && !nrzi
+                && crc_width == 0 && (idle_bits == 5'd1 || idle_bits == 5'd4 || idle_bits == 5'd6));
 `endif
         if (z_on && !z_new && !restart) assume (z_settings == z_before);
     end

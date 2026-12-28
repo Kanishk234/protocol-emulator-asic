@@ -3469,7 +3469,7 @@ Next: step 0 of the plan (#32), and step 1 (#33).
 
 RTL changes, on branches only. `main` and v1.1.0 are as they were.
 
-- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop. 48 of the 53 paths that missed the timing
+- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop (more settings since, see the next entry). 48 of the 53 paths that missed the timing
   in #23 started at its latch (D-217).
 - **Step 2** (`v1.2-asic-faults`, #38): the 13 faults of #23. The proofs found three mistakes in those fixes, now corrected
   (BUGS #196 to #198). A waiting I2C answer is dropped at START and STOP on U1. That rule is P46 now, the model has it, and U1 is
@@ -3483,3 +3483,11 @@ RTL changes, on branches only. `main` and v1.1.0 are as they were.
 - **Red as expected:** `repo-audit`, because it compares `src/` with v1.1.0.
 
 Next: the results of the three layouts, then `official-timing-audit` for each. A step comes into `v1.2-asic` when its margin is known.
+
+## 2026-12-28: the first layout of step 1 failed
+
+- The layout of #37 (gds run 52353115166) missed setup by 0.83 ns in the slow corner, on 7 paths. DRC, LVS and hold were clean.
+- All 7 start at the latch of one setting, U3's PIN_A. D-217 now moves all settings on this way to flip-flops, not one bit.
+- The layouts of #38 and #39 with the first version: one passed with 0.19 ns to spare, the other missed by 0.12 ns. So the times of
+  U0's bit clock are in flip-flops too.
+- Lint, pin, host, I²C peer and USB/Ethernet/program switch tests pass, and 40 random programs. The new layout decides.

@@ -2418,20 +2418,28 @@ functional qualification. Keep banked-C as the existing green reference.
   three mistakes in the fixes themselves (#196 to #198). The proofs of the lane's scheduler and its
   host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
   takes the place of two proofs about the old status queue.
-- **Cost:** 0.68 % more cell area than v1.1.0 after Yosys, D-215 and D-217 included (352,564 against 350,174 um2), and 9
+- **Cost:** 0.68 % more cell area than v1.1.0 after Yosys, with D-215 and the first version of D-217 (352,564 against 350,174 um2), and 9
   flip-flops.
   Not yet known: timing and routing, which need a full hardening.
 - **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
 - **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
   expected to fail on this branch.
 
-## D-217 (2026-12-28): the open-drain setting of U0 is kept in a flip-flop
+## D-217 (2026-12-28): settings at the start of the longest paths are kept in flip-flops
 - **Context:** branch `v1.2-asic`. The layout of `v1.2-candidate` missed setup by 1.06 ns. 48 of its 53 failing paths start at one
   bit, the open-drain setting (OD) of U0. It selects the level of an output pad, comes back in through the pad (P7), and crosses
   the whole bit-sync engine in the same clock.
-- **Change:** this bit moves from a latch to a flip-flop, as IDLE and the low byte of PERIOD did before. It is written at the same
-  clock edge and visible at the same time. A latch hands its value on more than 1 ns later than a flip-flop.
-- **Cost:** one flip-flop instead of one latch.
+- **First try:** only this bit moved to a flip-flop. Its layout (gds run 52353115166) missed setup by 0.83 ns. All 7 failing paths
+  start at one bit of U3's PIN_A, and take the same way through the pad into U0.
+- **Second and third layout,** with the fault fixes (gds runs 52358329054 and 52363425837): one passed with 0.19 ns to spare, and 22 of
+  its 25 tightest paths start at one bit of U0's PIN_A. The other missed by 0.12 ns, on 2 paths from bit 8 of U0's PERIOD.
+- **Change:** these settings move from latches to flip-flops, as IDLE and the low byte of PERIOD did before: OD, C_OE, PIN_A and
+  PIN_N of all units, and PIN_B, PIN_S, PERIOD, SAMPLEOFS and SJW of U0. The difference SAMPLEOFS - PERIOD that is kept beside
+  them does too, and no longer needs a stage and a clock gate. All are written at the same clock edge and read the same at every
+  later edge. A latch hands its value on more than 1 ns later than a flip-flop.
+- **Check:** the old block, the block of v1.1.0 and the new one agree in 2.4 million clocks with random writes and resets. Two
+  planted mistakes are found.
+- **Cost:** 122 flip-flops instead of latches. 2.4 % more cell area than v1.1.0 after Yosys (358,672 against 350,174 um2).
 - **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
   changes the constraints, and pin units can run while the lanes are halted (D-066).
 - **Status:** on `v1.2-asic-timing`, waiting for its layout. (D-215 and D-216 are on `v1.2-candidate`.)

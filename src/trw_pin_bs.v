@@ -431,7 +431,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        st_hold  = st_open ? (ld_new ? n_two : n_one) : (st_new && st_word);
     wire        wt_fr    = fr_want && !st_new;                  // it is the frame token that waits
     wire [15:0] st_wait_data = wt_fr ? fr_data : (ld_new && !fr_want) ? st_second_data : st_nd;
-    assign rx_load = rx_free && (st_v || n_one);
+    assign rx_load = live && rx_free && (st_v || n_one);        // H1a, H2a: nothing goes out while inactive
     assign rx_tag  = st_v ? st_t : fr_want ? fr_tag : `TRW_TAG_EVENT;
     assign rx_data = st_v ? st_d : fr_want ? fr_data : st_nd;
     assign ovr_set = !st_open ? n_one : ld_new ? n_three : n_two;
@@ -594,7 +594,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 st_v <= 1'b1;
                 st_t <= wt_fr ? fr_tag : `TRW_TAG_EVENT;
                 st_d <= st_wait_data;
-            end else if (rx_free) begin
+            end else if (live && rx_free) begin
                 st_v <= 1'b0;
             end
 

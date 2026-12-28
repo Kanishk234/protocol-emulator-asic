@@ -1,0 +1,29 @@
+{
+  "A_30": {
+    "count": 30,
+    "slots_total": 257,
+    "slots_mean": 8.57,
+    "slots_max": 24,
+    "urgent_total": 35,
+    "sram_max": 354,
+    "sram_mean": 105.83
+  },
+  "B_30": {
+    "count": 30,
+    "slots_total": 257,
+    "slots_mean": 8.57,
+    "slots_max": 24,
+    "urgent_total": 35,
+    "sram_max": 380,
+    "sram_mean": 107.3
+  },
+  "B_129": {
+    "count": 129,
+    "slots_total": 794,
+    "slots_mean": 6.16,
+    "slots_max": 24,
+    "urgent_total": 57,
+    "sram_max": 495,
+    "sram_mean": 97.31
+  }
+}

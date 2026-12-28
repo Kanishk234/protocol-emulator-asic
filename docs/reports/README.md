@@ -20,7 +20,9 @@ binds the published artifacts to the exact source and official GDS run.
 | Basys 3 build and route | [Release FPGA evidence](PHASE6_RELEASE_CANDIDATE.md#full-design-fpga-result) |
 | Every claim with its proof or test, limits and command | [Verification of v1.1.0](VERIFICATION_CLOSEOUT.md) |
 | Gates with real delays | [Results and limits](GATE_DELAYS.md), [earlier attempt](PHASE5_SDF_REPLAY.md) |
+| Power while the SRAM is busy, estimated by tools | [Results and limits](SRAM_POWER.md) |
 | Faults planted at random | [2,000 faults and who noticed them](PLANTED_FAULTS.md) |
+| Six chosen faults that one test missed | [The proofs catch all six](SIX_FAULTS.md) |
 | Inputs that do not keep to the chip's clock | [Results and limits](INPUT_UNCERTAINTY.md) |
 | Firmware and waveforms | [Demo index](demo/README.md) |
 

@@ -3469,8 +3469,8 @@ Next: step 0 of the plan (#32), and step 1 (#33).
 
 RTL changes, on branches only. `main` and v1.1.0 are as they were.
 
-- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop (more settings since, see the next entry). 48 of the 53 paths that missed the timing
-  in #23 started at its latch (D-217).
+- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop. 48 of the 53 paths that missed the timing
+  in #23 started at its latch (D-217). More settings followed, see below.
 - **Step 2** (`v1.2-asic-faults`, #38): the 13 faults of #23. The proofs found three mistakes in those fixes, now corrected
   (BUGS #196 to #198). A waiting I2C answer is dropped at START and STOP on U1. That rule is P46 now, the model has it, and U1 is
   proven against it.
@@ -3483,6 +3483,23 @@ RTL changes, on branches only. `main` and v1.1.0 are as they were.
 - **Red as expected:** `repo-audit`, because it compares `src/` with v1.1.0.
 
 Next: the results of the three layouts, then `official-timing-audit` for each. A step comes into `v1.2-asic` when its margin is known.
+
+## 2026-12-28: six test pull requests for v1.2-asic
+
+No RTL changes. Branch `v1.2-asic-tests`.
+
+- **#27:** a power estimate for ten workloads, and the six faults that got past one test each. All six are also caught on the source
+  of step 3.
+- **#36:** a load test with UART, SPI and I²C sending without a pause. Three small open items of the pull request are done: the
+  measured host times, a loss in the tail counts as a loss, and an unused variable.
+- **Corrected:** `THREE_AT_ONCE.md` said that nothing is lost up to 556 kHz SPI. With non-stop traffic, SPI bytes are lost in all 40
+  runs, from 417 kHz up. We repeated four of the runs on v1.1.0 with the same result. The entry of 2026-12-25 above has the old statement.
+- **#22, #25:** other schedulers for the lanes, tried on copies of the chip, and together with the SRAM variants of #10.
+  The chip keeps its own scheduler. All 12 variants pass in Verilator and Icarus on the source of step 3, and so do both
+  proof scripts. Two tests now take the pin units from the program, because step 3 has I²C on U1.
+- **#24:** SRAM activity, power and area research. #27 has the newer power numbers. **#26:** a report about an older `main`.
+
+Next: the firmware in issue #29 can lower the loss without a new chip.
 
 ## 2026-12-28: the first layout of step 1 failed
 

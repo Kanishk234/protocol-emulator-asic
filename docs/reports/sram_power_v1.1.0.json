@@ -1,0 +1,4048 @@
+{
+ "kind": "tool estimate, not a silicon measurement",
+ "units": "mW, pJ, nJ per byte, ns",
+ "runs": {
+  "no_delays": {
+   "ethernet_receive": {
+    "workload": "ethernet_receive",
+    "delays": false,
+    "delivered_bytes": 64,
+    "delivered_means": "frame bytes stored in the SRAM, FCS checked after readback",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.64205,
+       "switching": 0.0189708,
+       "leakage": 0.00192947,
+       "total": 6.66294
+      },
+      "combinational": {
+       "internal": 0.177885,
+       "switching": 0.262625,
+       "leakage": 0.00659979,
+       "total": 0.447109
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0259872,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0260862
+      },
+      "total": {
+       "internal": 8.96194,
+       "switching": 2.2904,
+       "leakage": 0.0372463,
+       "total": 11.2896
+      },
+      "pins": 138731,
+      "pins_moving": 9241,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 419.908,
+        "input_toggles": 118.725,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0270037
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.69448,
+       "switching": 0.0222584,
+       "leakage": 0.00193895,
+       "total": 6.71867
+      },
+      "combinational": {
+       "internal": 0.26921,
+       "switching": 0.419328,
+       "leakage": 0.00659883,
+       "total": 0.695137
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.136118,
+       "switching": 0.000646971,
+       "leakage": 9.90077e-05,
+       "total": 0.136864
+      },
+      "total": {
+       "internal": 9.21579,
+       "switching": 2.45103,
+       "leakage": 0.037254,
+       "total": 11.7041
+      },
+      "pins": 138731,
+      "pins_moving": 20267,
+      "ns": 58560.0,
+      "sram_exact": {
+       "clocks": 2928,
+       "reads": 288,
+       "writes": 72,
+       "different_addresses": 76,
+       "energy_pj": {
+        "accesses": 7324.73,
+        "clock_without_access": 1117.82,
+        "input_toggles": 699.924,
+        "leakage": 5.79789
+       },
+       "power_mw": 0.15622
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.66294,
+       "clock": 4.15344,
+       "logic": 0.447109,
+       "sram": 0.0270037,
+       "total": 11.2905
+      },
+      "active": {
+       "sequential": 6.71867,
+       "clock": 4.15344,
+       "logic": 0.695137,
+       "sram": 0.156867,
+       "total": 11.7241
+      },
+      "nj_per_byte": 10.7275,
+      "nj_per_byte_over_quiet": 0.396712,
+      "sram_nj_per_byte": 0.143534
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.37206,
+       "switching": 0.0148041,
+       "leakage": 0.00896612,
+       "total": 5.39583
+      },
+      "combinational": {
+       "internal": 0.14038,
+       "switching": 0.204999,
+       "leakage": 0.0282615,
+       "total": 0.373641
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0231822,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0238355
+      },
+      "total": {
+       "internal": 7.1917,
+       "switching": 1.79072,
+       "leakage": 0.0523584,
+       "total": 9.03479
+      },
+      "pins": 138731,
+      "pins_moving": 9241,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.266,
+        "input_toggles": 86.275,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0254056
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.42074,
+       "switching": 0.017423,
+       "leakage": 0.00900947,
+       "total": 5.44717
+      },
+      "combinational": {
+       "internal": 0.211339,
+       "switching": 0.328426,
+       "leakage": 0.0282635,
+       "total": 0.568028
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.11145,
+       "switching": 0.000517998,
+       "leakage": 0.000653294,
+       "total": 0.112621
+      },
+      "total": {
+       "internal": 7.39963,
+       "switching": 1.91729,
+       "leakage": 0.0524041,
+       "total": 9.36932
+      },
+      "pins": 138731,
+      "pins_moving": 20267,
+      "ns": 58560.0,
+      "sram_exact": {
+       "clocks": 2928,
+       "reads": 288,
+       "writes": 72,
+       "different_addresses": 76,
+       "energy_pj": {
+        "accesses": 5953.46,
+        "clock_without_access": 1083.47,
+        "input_toggles": 506.071,
+        "leakage": 38.2569
+       },
+       "power_mw": 0.129461
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.39583,
+       "clock": 3.24148,
+       "logic": 0.373641,
+       "sram": 0.0254056,
+       "total": 9.03636
+      },
+      "active": {
+       "sequential": 5.44717,
+       "clock": 3.24148,
+       "logic": 0.568028,
+       "sram": 0.129979,
+       "total": 9.38668
+      },
+      "nj_per_byte": 8.58881,
+      "nj_per_byte_over_quiet": 0.320541,
+      "sram_nj_per_byte": 0.118931
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.06002,
+       "switching": 0.0239924,
+       "leakage": 0.0041837,
+       "total": 8.0882
+      },
+      "combinational": {
+       "internal": 0.225991,
+       "switching": 0.332484,
+       "leakage": 0.0153223,
+       "total": 0.573798
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0390049,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0392397
+      },
+      "total": {
+       "internal": 11.0149,
+       "switching": 2.88887,
+       "leakage": 0.123293,
+       "total": 14.0271
+      },
+      "pins": 138731,
+      "pins_moving": 9241,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.458,
+        "input_toggles": 256.775,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0400067
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.12904,
+       "switching": 0.0280609,
+       "leakage": 0.00418994,
+       "total": 8.16129
+      },
+      "combinational": {
+       "internal": 0.337402,
+       "switching": 0.528979,
+       "leakage": 0.0153348,
+       "total": 0.881716
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.180551,
+       "switching": 0.00079403,
+       "leakage": 0.000234797,
+       "total": 0.181579
+      },
+      "total": {
+       "internal": 11.3368,
+       "switching": 3.09022,
+       "leakage": 0.123311,
+       "total": 14.5503
+      },
+      "pins": 138731,
+      "pins_moving": 20267,
+      "ns": 58560.0,
+      "sram_exact": {
+       "clocks": 2928,
+       "reads": 288,
+       "writes": 72,
+       "different_addresses": 76,
+       "energy_pj": {
+        "accesses": 9223.57,
+        "clock_without_access": 1431.31,
+        "input_toggles": 1460.5,
+        "leakage": 13.7497
+       },
+       "power_mw": 0.207123
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.0882,
+       "clock": 5.3259,
+       "logic": 0.573798,
+       "sram": 0.0400067,
+       "total": 14.0279
+      },
+      "active": {
+       "sequential": 8.16129,
+       "clock": 5.3259,
+       "logic": 0.881716,
+       "sram": 0.207917,
+       "total": 14.5767
+      },
+      "nj_per_byte": 13.3377,
+      "nj_per_byte_over_quiet": 0.502162,
+      "sram_nj_per_byte": 0.190244
+     }
+    }
+   },
+   "ethernet_send": {
+    "workload": "ethernet_send",
+    "delays": false,
+    "delivered_bytes": 72,
+    "delivered_means": "frame bytes on the wire, with preamble and FCS",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.61419,
+       "switching": 0.00924696,
+       "leakage": 0.00191727,
+       "total": 6.62535
+      },
+      "combinational": {
+       "internal": 0.0653842,
+       "switching": 0.0685513,
+       "leakage": 0.00660091,
+       "total": 0.140536
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0264076,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0265066
+      },
+      "total": {
+       "internal": 8.82201,
+       "switching": 2.0866,
+       "leakage": 0.0372351,
+       "total": 10.9459
+      },
+      "pins": 138731,
+      "pins_moving": 5731,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 127.325,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0274445
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.67241,
+       "switching": 0.0147474,
+       "leakage": 0.00192839,
+       "total": 6.68909
+      },
+      "combinational": {
+       "internal": 0.200227,
+       "switching": 0.286172,
+       "leakage": 0.00659408,
+       "total": 0.492993
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.150043,
+       "switching": 0.00104421,
+       "leakage": 9.90077e-05,
+       "total": 0.151186
+      },
+      "total": {
+       "internal": 9.13858,
+       "switching": 2.31076,
+       "leakage": 0.0372383,
+       "total": 11.4866
+      },
+      "pins": 138731,
+      "pins_moving": 24894,
+      "ns": 66320.0,
+      "sram_exact": {
+       "clocks": 3316,
+       "reads": 474,
+       "writes": 0,
+       "different_addresses": 78,
+       "energy_pj": {
+        "accesses": 9274.47,
+        "clock_without_access": 1245.54,
+        "input_toggles": 660.948,
+        "leakage": 6.56619
+       },
+       "power_mw": 0.16869
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.62535,
+       "clock": 4.15344,
+       "logic": 0.140536,
+       "sram": 0.0274445,
+       "total": 10.9468
+      },
+      "active": {
+       "sequential": 6.68909,
+       "clock": 4.15344,
+       "logic": 0.492993,
+       "sram": 0.169734,
+       "total": 11.5051
+      },
+      "nj_per_byte": 10.5975,
+      "nj_per_byte_over_quiet": 0.514294,
+      "sram_nj_per_byte": 0.156344
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.34915,
+       "switching": 0.00716334,
+       "leakage": 0.008888,
+       "total": 5.3652
+      },
+      "combinational": {
+       "internal": 0.051241,
+       "switching": 0.054179,
+       "leakage": 0.0282113,
+       "total": 0.133631
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0236194,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0242726
+      },
+      "total": {
+       "internal": 7.08009,
+       "switching": 1.63226,
+       "leakage": 0.0522301,
+       "total": 8.76458
+      },
+      "pins": 138731,
+      "pins_moving": 5731,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.451,
+        "input_toggles": 95.175,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0258594
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.40193,
+       "switching": 0.0115049,
+       "leakage": 0.00893966,
+       "total": 5.42237
+      },
+      "combinational": {
+       "internal": 0.155445,
+       "switching": 0.225274,
+       "leakage": 0.0282258,
+       "total": 0.408945
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.122944,
+       "switching": 0.000836282,
+       "leakage": 0.000653294,
+       "total": 0.124433
+      },
+      "total": {
+       "internal": 7.33645,
+       "switching": 1.80854,
+       "leakage": 0.0522965,
+       "total": 9.19728
+      },
+      "pins": 138731,
+      "pins_moving": 24894,
+      "ns": 66320.0,
+      "sram_exact": {
+       "clocks": 3316,
+       "reads": 474,
+       "writes": 0,
+       "different_addresses": 78,
+       "energy_pj": {
+        "accesses": 7495.93,
+        "clock_without_access": 1206.06,
+        "input_toggles": 488.445,
+        "leakage": 43.3265
+       },
+       "power_mw": 0.13923
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.3652,
+       "clock": 3.24148,
+       "logic": 0.133631,
+       "sram": 0.0258594,
+       "total": 8.76617
+      },
+      "active": {
+       "sequential": 5.42237,
+       "clock": 3.24148,
+       "logic": 0.408945,
+       "sram": 0.140067,
+       "total": 9.21292
+      },
+      "nj_per_byte": 8.48612,
+      "nj_per_byte_over_quiet": 0.411503,
+      "sram_nj_per_byte": 0.129017
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.02389,
+       "switching": 0.0117889,
+       "leakage": 0.00418306,
+       "total": 8.03987
+      },
+      "combinational": {
+       "internal": 0.0834546,
+       "switching": 0.0855226,
+       "leakage": 0.0153378,
+       "total": 0.184315
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0397464,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0399812
+      },
+      "total": {
+       "internal": 10.837,
+       "switching": 2.6297,
+       "leakage": 0.123309,
+       "total": 13.59
+      },
+      "pins": 138731,
+      "pins_moving": 5731,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.72,
+        "input_toggles": 271.825,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0407715
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.10126,
+       "switching": 0.0186728,
+       "leakage": 0.00419032,
+       "total": 8.12413
+      },
+      "combinational": {
+       "internal": 0.244563,
+       "switching": 0.35874,
+       "leakage": 0.0153327,
+       "total": 0.618636
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.195887,
+       "switching": 0.00128112,
+       "leakage": 0.000234797,
+       "total": 0.197403
+      },
+      "total": {
+       "internal": 11.2315,
+       "switching": 2.91108,
+       "leakage": 0.123311,
+       "total": 14.2659
+      },
+      "pins": 138731,
+      "pins_moving": 24894,
+      "ns": 66320.0,
+      "sram_exact": {
+       "clocks": 3316,
+       "reads": 474,
+       "writes": 0,
+       "different_addresses": 78,
+       "energy_pj": {
+        "accesses": 11628.7,
+        "clock_without_access": 1593.91,
+        "input_toggles": 1356.13,
+        "leakage": 15.5717
+       },
+       "power_mw": 0.220059
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.03987,
+       "clock": 5.3259,
+       "logic": 0.184315,
+       "sram": 0.0407715,
+       "total": 13.5908
+      },
+      "active": {
+       "sequential": 8.12413,
+       "clock": 5.3259,
+       "logic": 0.618636,
+       "sram": 0.22134,
+       "total": 14.2898
+      },
+      "nj_per_byte": 13.1625,
+      "nj_per_byte_over_quiet": 0.643881,
+      "sram_nj_per_byte": 0.203879
+     }
+    }
+   },
+   "host_read": {
+    "workload": "host_read",
+    "delays": false,
+    "delivered_bytes": 128,
+    "delivered_means": "bytes read from the SRAM",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.52064,
+       "switching": 0.00124384,
+       "leakage": 0.00193395,
+       "total": 6.52382
+      },
+      "combinational": {
+       "internal": 0.0403415,
+       "switching": 0.0607238,
+       "leakage": 0.00658043,
+       "total": 0.107646
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0280963,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0281954
+      },
+      "total": {
+       "internal": 8.70512,
+       "switching": 2.07077,
+       "leakage": 0.0372358,
+       "total": 10.8131
+      },
+      "pins": 138731,
+      "pins_moving": 4233,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 419.908,
+        "input_toggles": 161.4,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0291354
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.52808,
+       "switching": 0.0019852,
+       "leakage": 0.00193575,
+       "total": 6.532
+      },
+      "combinational": {
+       "internal": 0.0475249,
+       "switching": 0.0718066,
+       "leakage": 0.00657611,
+       "total": 0.125908
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0301689,
+       "switching": 5.58301e-05,
+       "leakage": 9.90077e-05,
+       "total": 0.0303238
+      },
+      "total": {
+       "internal": 8.72177,
+       "switching": 2.08265,
+       "leakage": 0.0372329,
+       "total": 10.8417
+      },
+      "pins": 138731,
+      "pins_moving": 9340,
+      "ns": 169300.0,
+      "sram_exact": {
+       "clocks": 8465,
+       "reads": 66,
+       "writes": 0,
+       "different_addresses": 66,
+       "energy_pj": {
+        "accesses": 1291.38,
+        "clock_without_access": 2606.3,
+        "input_toggles": 1227.64,
+        "leakage": 16.762
+       },
+       "power_mw": 0.0303726
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.52382,
+       "clock": 4.15344,
+       "logic": 0.107646,
+       "sram": 0.0291354,
+       "total": 10.8141
+      },
+      "active": {
+       "sequential": 6.532,
+       "clock": 4.15344,
+       "logic": 0.125908,
+       "sram": 0.0304285,
+       "total": 10.8418
+      },
+      "nj_per_byte": 14.3399,
+      "nj_per_byte_over_quiet": 0.0366438,
+      "sram_nj_per_byte": 0.0402464
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.25399,
+       "switching": 0.000994405,
+       "leakage": 0.00907572,
+       "total": 5.26406
+      },
+      "combinational": {
+       "internal": 0.0315806,
+       "switching": 0.0484588,
+       "leakage": 0.0280033,
+       "total": 0.108043
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.025023,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0256763
+      },
+      "total": {
+       "internal": 6.96667,
+       "switching": 1.62037,
+       "leakage": 0.0522085,
+       "total": 8.63925
+      },
+      "pins": 138731,
+      "pins_moving": 4233,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.266,
+        "input_toggles": 123.475,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0272638
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.25826,
+       "switching": 0.00158252,
+       "leakage": 0.00908532,
+       "total": 5.26893
+      },
+      "combinational": {
+       "internal": 0.0372282,
+       "switching": 0.0569294,
+       "leakage": 0.0279775,
+       "total": 0.122135
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0272523,
+       "switching": 4.47127e-05,
+       "leakage": 0.000653294,
+       "total": 0.0279503
+      },
+      "total": {
+       "internal": 6.9788,
+       "switching": 1.62948,
+       "leakage": 0.0521924,
+       "total": 8.66047
+      },
+      "pins": 138731,
+      "pins_moving": 9340,
+      "ns": 169300.0,
+      "sram_exact": {
+       "clocks": 8465,
+       "reads": 66,
+       "writes": 0,
+       "different_addresses": 66,
+       "energy_pj": {
+        "accesses": 1043.74,
+        "clock_without_access": 2676.4,
+        "input_toggles": 914.192,
+        "leakage": 110.603
+       },
+       "power_mw": 0.0280268
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.26406,
+       "clock": 3.24148,
+       "logic": 0.108043,
+       "sram": 0.0272638,
+       "total": 8.64084
+      },
+      "active": {
+       "sequential": 5.26893,
+       "clock": 3.24148,
+       "logic": 0.122135,
+       "sram": 0.0280715,
+       "total": 8.66059
+      },
+      "nj_per_byte": 11.455,
+      "nj_per_byte_over_quiet": 0.0261247,
+      "sram_nj_per_byte": 0.037129
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 7.906,
+       "switching": 0.00153209,
+       "leakage": 0.00419099,
+       "total": 7.91172
+      },
+      "combinational": {
+       "internal": 0.0515263,
+       "switching": 0.0748728,
+       "leakage": 0.0152857,
+       "total": 0.141685
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0430666,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0433014
+      },
+      "total": {
+       "internal": 10.6905,
+       "switching": 2.60879,
+       "leakage": 0.123266,
+       "total": 13.4226
+      },
+      "pins": 138731,
+      "pins_moving": 4233,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.458,
+        "input_toggles": 338.85,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0441063
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 7.91676,
+       "switching": 0.00245342,
+       "leakage": 0.00419207,
+       "total": 7.92341
+      },
+      "combinational": {
+       "internal": 0.0605841,
+       "switching": 0.0892753,
+       "leakage": 0.0152805,
+       "total": 0.16514
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.044789,
+       "switching": 6.8498e-05,
+       "leakage": 0.000234797,
+       "total": 0.0450923
+      },
+      "total": {
+       "internal": 10.7121,
+       "switching": 2.62418,
+       "leakage": 0.123261,
+       "total": 13.4595
+      },
+      "pins": 138731,
+      "pins_moving": 9340,
+      "ns": 169300.0,
+      "sram_exact": {
+       "clocks": 8465,
+       "reads": 66,
+       "writes": 0,
+       "different_addresses": 66,
+       "energy_pj": {
+        "accesses": 1619.18,
+        "clock_without_access": 3455.76,
+        "input_toggles": 2531.26,
+        "leakage": 39.7511
+       },
+       "power_mw": 0.0451622
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 7.91172,
+       "clock": 5.3259,
+       "logic": 0.141685,
+       "sram": 0.0441063,
+       "total": 13.4234
+      },
+      "active": {
+       "sequential": 7.92341,
+       "clock": 5.3259,
+       "logic": 0.16514,
+       "sram": 0.0452307,
+       "total": 13.4596
+      },
+      "nj_per_byte": 17.8025,
+      "nj_per_byte_over_quiet": 0.0479773,
+      "sram_nj_per_byte": 0.0598247
+     }
+    }
+   },
+   "host_write": {
+    "workload": "host_write",
+    "delays": false,
+    "delivered_bytes": 128,
+    "delivered_means": "bytes written to the SRAM, read back later",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.49611,
+       "switching": 0.00125587,
+       "leakage": 0.00189668,
+       "total": 6.49926
+      },
+      "combinational": {
+       "internal": 0.0150782,
+       "switching": 0.0365432,
+       "leakage": 0.00659737,
+       "total": 0.0582188
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.64266,
+       "switching": 2.0466,
+       "leakage": 0.037215,
+       "total": 10.7265
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.53011,
+       "switching": 0.00226999,
+       "leakage": 0.00194489,
+       "total": 6.53433
+      },
+      "combinational": {
+       "internal": 0.052866,
+       "switching": 0.0787293,
+       "leakage": 0.00658282,
+       "total": 0.138178
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0352476,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0353466
+      },
+      "total": {
+       "internal": 8.73425,
+       "switching": 2.08981,
+       "leakage": 0.0372494,
+       "total": 10.8613
+      },
+      "pins": 138731,
+      "pins_moving": 12746,
+      "ns": 168020.0,
+      "sram_exact": {
+       "clocks": 8401,
+       "reads": 0,
+       "writes": 64,
+       "different_addresses": 64,
+       "energy_pj": {
+        "accesses": 1501.87,
+        "clock_without_access": 3454.9,
+        "input_toggles": 1521.31,
+        "leakage": 16.6353
+       },
+       "power_mw": 0.0386544
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.49926,
+       "clock": 4.15344,
+       "logic": 0.0582188,
+       "sram": 0.015484,
+       "total": 10.7265
+      },
+      "active": {
+       "sequential": 6.53433,
+       "clock": 4.15344,
+       "logic": 0.138178,
+       "sram": 0.0386544,
+       "total": 10.8646
+      },
+      "nj_per_byte": 14.2615,
+      "nj_per_byte_over_quiet": 0.181341,
+      "sram_nj_per_byte": 0.0507399
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.22486,
+       "switching": 0.00100374,
+       "leakage": 0.00881047,
+       "total": 5.23467
+      },
+      "combinational": {
+       "internal": 0.0118322,
+       "switching": 0.028997,
+       "leakage": 0.0281104,
+       "total": 0.0689396
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.015825,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0164783
+      },
+      "total": {
+       "internal": 6.9086,
+       "switching": 1.60092,
+       "leakage": 0.0520491,
+       "total": 8.56157
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 316.817,
+        "input_toggles": 0.0,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0164783
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.25702,
+       "switching": 0.00181263,
+       "leakage": 0.00915312,
+       "total": 5.26798
+      },
+      "combinational": {
+       "internal": 0.04141,
+       "switching": 0.0624621,
+       "leakage": 0.0280112,
+       "total": 0.131883
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0304539,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0311072
+      },
+      "total": {
+       "internal": 6.98493,
+       "switching": 1.6352,
+       "leakage": 0.0522944,
+       "total": 8.67242
+      },
+      "pins": 138731,
+      "pins_moving": 12746,
+      "ns": 168020.0,
+      "sram_exact": {
+       "clocks": 8401,
+       "reads": 0,
+       "writes": 64,
+       "different_addresses": 64,
+       "energy_pj": {
+        "accesses": 1243.53,
+        "clock_without_access": 3373.64,
+        "input_toggles": 1115.05,
+        "leakage": 109.766
+       },
+       "power_mw": 0.0347696
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.23467,
+       "clock": 3.24148,
+       "logic": 0.0689396,
+       "sram": 0.0164783,
+       "total": 8.56157
+      },
+      "active": {
+       "sequential": 5.26798,
+       "clock": 3.24148,
+       "logic": 0.131883,
+       "sram": 0.0347696,
+       "total": 8.67608
+      },
+      "nj_per_byte": 11.3887,
+      "nj_per_byte_over_quiet": 0.150319,
+      "sram_nj_per_byte": 0.0456405
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 7.8759,
+       "switching": 0.00154742,
+       "leakage": 0.00418115,
+       "total": 7.88163
+      },
+      "combinational": {
+       "internal": 0.0192228,
+       "switching": 0.0452899,
+       "leakage": 0.0153145,
+       "total": 0.0798272
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.02042,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0206548
+      },
+      "total": {
+       "internal": 10.6055,
+       "switching": 2.57922,
+       "leakage": 0.123285,
+       "total": 13.308
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 408.808,
+        "input_toggles": 0.0,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0206548
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 7.92067,
+       "switching": 0.00280014,
+       "leakage": 0.00419428,
+       "total": 7.92766
+      },
+      "combinational": {
+       "internal": 0.0675262,
+       "switching": 0.0978225,
+       "leakage": 0.0152857,
+       "total": 0.180634
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0530055,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0532403
+      },
+      "total": {
+       "internal": 10.7312,
+       "switching": 2.63301,
+       "leakage": 0.123271,
+       "total": 13.4875
+      },
+      "pins": 138731,
+      "pins_moving": 12746,
+      "ns": 168020.0,
+      "sram_exact": {
+       "clocks": 8401,
+       "reads": 0,
+       "writes": 64,
+       "different_addresses": 64,
+       "energy_pj": {
+        "accesses": 1918.26,
+        "clock_without_access": 4443.5,
+        "input_toggles": 3235.21,
+        "leakage": 39.4506
+       },
+       "power_mw": 0.0573528
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 7.88163,
+       "clock": 5.3259,
+       "logic": 0.0798272,
+       "sram": 0.0206548,
+       "total": 13.308
+      },
+      "active": {
+       "sequential": 7.92766,
+       "clock": 5.3259,
+       "logic": 0.180634,
+       "sram": 0.0573528,
+       "total": 13.4916
+      },
+      "nj_per_byte": 17.7098,
+      "nj_per_byte_over_quiet": 0.240994,
+      "sram_nj_per_byte": 0.0752845
+     }
+    }
+   },
+   "memory_stress": {
+    "workload": "memory_stress",
+    "delays": false,
+    "delivered_bytes": 0,
+    "delivered_means": "none",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.50872,
+       "switching": 0.00123819,
+       "leakage": 0.00189828,
+       "total": 6.51185
+      },
+      "combinational": {
+       "internal": 0.0294293,
+       "switching": 0.0480131,
+       "leakage": 0.00658691,
+       "total": 0.0840293
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0261907,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0262897
+      },
+      "total": {
+       "internal": 8.68037,
+       "switching": 2.05806,
+       "leakage": 0.0372059,
+       "total": 10.7756
+      },
+      "pins": 138731,
+      "pins_moving": 4169,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 123.025,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0272297
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.58137,
+       "switching": 0.00609793,
+       "leakage": 0.00192328,
+       "total": 6.58939
+      },
+      "combinational": {
+       "internal": 0.219758,
+       "switching": 0.362762,
+       "leakage": 0.0065798,
+       "total": 0.5891
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.459617,
+       "switching": 0.00121533,
+       "leakage": 9.90077e-05,
+       "total": 0.460932
+      },
+      "total": {
+       "internal": 9.37676,
+       "switching": 2.37888,
+       "leakage": 0.0372231,
+       "total": 11.7929
+      },
+      "pins": 138731,
+      "pins_moving": 15985,
+      "ns": 30020.0,
+      "sram_exact": {
+       "clocks": 1501,
+       "reads": 643,
+       "writes": 108,
+       "different_addresses": 120,
+       "energy_pj": {
+        "accesses": 15115.6,
+        "clock_without_access": 398.625,
+        "input_toggles": 299.404,
+        "leakage": 2.97221
+       },
+       "power_mw": 0.526869
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.51185,
+       "clock": 4.15344,
+       "logic": 0.0840293,
+       "sram": 0.0272297,
+       "total": 10.7766
+      },
+      "active": {
+       "sequential": 6.58939,
+       "clock": 4.15344,
+       "logic": 0.5891,
+       "sram": 0.528084,
+       "total": 11.86
+      }
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.23981,
+       "switching": 0.00098988,
+       "leakage": 0.00881131,
+       "total": 5.24961
+      },
+      "combinational": {
+       "internal": 0.0230541,
+       "switching": 0.0381997,
+       "leakage": 0.0280475,
+       "total": 0.0893014
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0233963,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0240496
+      },
+      "total": {
+       "internal": 6.94234,
+       "switching": 1.61011,
+       "leakage": 0.0519873,
+       "total": 8.60444
+      },
+      "pins": 138731,
+      "pins_moving": 4169,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.451,
+        "input_toggles": 90.725,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0256371
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.31215,
+       "switching": 0.00484784,
+       "leakage": 0.00896132,
+       "total": 5.32596
+      },
+      "combinational": {
+       "internal": 0.169452,
+       "switching": 0.28573,
+       "leakage": 0.0280041,
+       "total": 0.483186
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.373535,
+       "switching": 0.000973319,
+       "leakage": 0.000653294,
+       "total": 0.375162
+      },
+      "total": {
+       "internal": 7.51121,
+       "switching": 1.86247,
+       "leakage": 0.052095,
+       "total": 9.42578
+      },
+      "pins": 138731,
+      "pins_moving": 15985,
+      "ns": 30020.0,
+      "sram_exact": {
+       "clocks": 1501,
+       "reads": 643,
+       "writes": 108,
+       "different_addresses": 120,
+       "energy_pj": {
+        "accesses": 12267.0,
+        "clock_without_access": 376.05,
+        "input_toggles": 219.518,
+        "leakage": 19.6119
+       },
+       "power_mw": 0.42912
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.24961,
+       "clock": 3.24148,
+       "logic": 0.0893014,
+       "sram": 0.0256371,
+       "total": 8.60602
+      },
+      "active": {
+       "sequential": 5.32596,
+       "clock": 3.24148,
+       "logic": 0.483186,
+       "sram": 0.430093,
+       "total": 9.48071
+      }
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 7.89138,
+       "switching": 0.00152516,
+       "leakage": 0.00418067,
+       "total": 7.89709
+      },
+      "combinational": {
+       "internal": 0.0375744,
+       "switching": 0.0593859,
+       "leakage": 0.0152828,
+       "total": 0.112243
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0393558,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0395906
+      },
+      "total": {
+       "internal": 10.6582,
+       "switching": 2.5933,
+       "leakage": 0.123252,
+       "total": 13.3748
+      },
+      "pins": 138731,
+      "pins_moving": 4169,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.72,
+        "input_toggles": 264.3,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0403956
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 7.98485,
+       "switching": 0.00755824,
+       "leakage": 0.00419149,
+       "total": 7.9966
+      },
+      "combinational": {
+       "internal": 0.26078,
+       "switching": 0.454557,
+       "leakage": 0.0152914,
+       "total": 0.730627
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.579642,
+       "switching": 0.00149111,
+       "leakage": 0.000234797,
+       "total": 0.581368
+      },
+      "total": {
+       "internal": 11.5152,
+       "switching": 2.996,
+       "leakage": 0.123272,
+       "total": 14.6345
+      },
+      "pins": 138731,
+      "pins_moving": 15985,
+      "ns": 30020.0,
+      "sram_exact": {
+       "clocks": 1501,
+       "reads": 643,
+       "writes": 108,
+       "different_addresses": 120,
+       "energy_pj": {
+        "accesses": 19011.8,
+        "clock_without_access": 502.275,
+        "input_toggles": 592.356,
+        "leakage": 7.04861
+       },
+       "power_mw": 0.670004
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 7.89709,
+       "clock": 5.3259,
+       "logic": 0.112243,
+       "sram": 0.0403956,
+       "total": 13.3756
+      },
+      "active": {
+       "sequential": 7.9966,
+       "clock": 5.3259,
+       "logic": 0.730627,
+       "sram": 0.671495,
+       "total": 14.7246
+      }
+     }
+    }
+   },
+   "reset_idle": {
+    "workload": "reset_idle",
+    "delays": false,
+    "delivered_bytes": 0,
+    "delivered_means": "none",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.49611,
+       "switching": 0.00125587,
+       "leakage": 0.00189668,
+       "total": 6.49926
+      },
+      "combinational": {
+       "internal": 0.0150782,
+       "switching": 0.0365432,
+       "leakage": 0.00659737,
+       "total": 0.0582188
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.64266,
+       "switching": 2.0466,
+       "leakage": 0.037215,
+       "total": 10.7265
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.49658,
+       "switching": 0.00124166,
+       "leakage": 0.00189676,
+       "total": 6.49971
+      },
+      "combinational": {
+       "internal": 0.0150001,
+       "switching": 0.0364836,
+       "leakage": 0.00659728,
+       "total": 0.058081
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.643,
+       "switching": 2.04653,
+       "leakage": 0.037215,
+       "total": 10.7267
+      },
+      "pins": 138731,
+      "pins_moving": 4069,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.49926,
+       "clock": 4.15344,
+       "logic": 0.0582188,
+       "sram": 0.015484,
+       "total": 10.7265
+      },
+      "active": {
+       "sequential": 6.49971,
+       "clock": 4.15344,
+       "logic": 0.058081,
+       "sram": 0.015484,
+       "total": 10.7267
+      }
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.22486,
+       "switching": 0.00100374,
+       "leakage": 0.00881047,
+       "total": 5.23467
+      },
+      "combinational": {
+       "internal": 0.0118322,
+       "switching": 0.028997,
+       "leakage": 0.0281104,
+       "total": 0.0689396
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.015825,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0164783
+      },
+      "total": {
+       "internal": 6.9086,
+       "switching": 1.60092,
+       "leakage": 0.0520491,
+       "total": 8.56157
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 316.817,
+        "input_toggles": 0.0,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0164783
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.22542,
+       "switching": 0.00099266,
+       "leakage": 0.00881076,
+       "total": 5.23523
+      },
+      "combinational": {
+       "internal": 0.011771,
+       "switching": 0.0289513,
+       "leakage": 0.0281097,
+       "total": 0.068832
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.015825,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0164783
+      },
+      "total": {
+       "internal": 6.90909,
+       "switching": 1.60086,
+       "leakage": 0.0520487,
+       "total": 8.562
+      },
+      "pins": 138731,
+      "pins_moving": 4069,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 316.817,
+        "input_toggles": 0.0,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0164783
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.23467,
+       "clock": 3.24148,
+       "logic": 0.0689396,
+       "sram": 0.0164783,
+       "total": 8.56157
+      },
+      "active": {
+       "sequential": 5.23523,
+       "clock": 3.24148,
+       "logic": 0.068832,
+       "sram": 0.0164783,
+       "total": 8.56201
+      }
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 7.8759,
+       "switching": 0.00154742,
+       "leakage": 0.00418115,
+       "total": 7.88163
+      },
+      "combinational": {
+       "internal": 0.0192228,
+       "switching": 0.0452899,
+       "leakage": 0.0153145,
+       "total": 0.0798272
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.02042,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0206548
+      },
+      "total": {
+       "internal": 10.6055,
+       "switching": 2.57922,
+       "leakage": 0.123285,
+       "total": 13.308
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 408.808,
+        "input_toggles": 0.0,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0206548
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 7.87647,
+       "switching": 0.00152942,
+       "leakage": 0.00418121,
+       "total": 7.88218
+      },
+      "combinational": {
+       "internal": 0.0191228,
+       "switching": 0.0452129,
+       "leakage": 0.0153146,
+       "total": 0.0796503
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.02042,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0206548
+      },
+      "total": {
+       "internal": 10.6059,
+       "switching": 2.57913,
+       "leakage": 0.123285,
+       "total": 13.3083
+      },
+      "pins": 138731,
+      "pins_moving": 4069,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 408.808,
+        "input_toggles": 0.0,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0206548
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 7.88163,
+       "clock": 5.3259,
+       "logic": 0.0798272,
+       "sram": 0.0206548,
+       "total": 13.308
+      },
+      "active": {
+       "sequential": 7.88218,
+       "clock": 5.3259,
+       "logic": 0.0796503,
+       "sram": 0.0206548,
+       "total": 13.3083
+      }
+     }
+    }
+   },
+   "spi_capture": {
+    "workload": "spi_capture",
+    "delays": false,
+    "delivered_bytes": 48,
+    "delivered_means": "bytes stored in the SRAM, read back later",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.62038,
+       "switching": 0.0112438,
+       "leakage": 0.00191736,
+       "total": 6.63354
+      },
+      "combinational": {
+       "internal": 0.0734233,
+       "switching": 0.0750785,
+       "leakage": 0.00659667,
+       "total": 0.155099
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0261924,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0262914
+      },
+      "total": {
+       "internal": 8.83602,
+       "switching": 2.09513,
+       "leakage": 0.0372309,
+       "total": 10.9684
+      },
+      "pins": 138731,
+      "pins_moving": 6666,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 123.025,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0272297
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.65518,
+       "switching": 0.0101122,
+       "leakage": 0.00192494,
+       "total": 6.66722
+      },
+      "combinational": {
+       "internal": 0.0857745,
+       "switching": 0.0942561,
+       "leakage": 0.00659823,
+       "total": 0.186629
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0468433,
+       "switching": 9.5868e-05,
+       "leakage": 9.90077e-05,
+       "total": 0.0470382
+      },
+      "total": {
+       "internal": 8.90378,
+       "switching": 2.11327,
+       "leakage": 0.0372392,
+       "total": 11.0543
+      },
+      "pins": 138731,
+      "pins_moving": 16018,
+      "ns": 247620.0,
+      "sram_exact": {
+       "clocks": 12381,
+       "reads": 192,
+       "writes": 48,
+       "different_addresses": 52,
+       "energy_pj": {
+        "accesses": 4883.15,
+        "clock_without_access": 5121.11,
+        "input_toggles": 2594.76,
+        "leakage": 24.5163
+       },
+       "power_mw": 0.0509795
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.63354,
+       "clock": 4.15344,
+       "logic": 0.155099,
+       "sram": 0.0272297,
+       "total": 10.9693
+      },
+      "active": {
+       "sequential": 6.66722,
+       "clock": 4.15344,
+       "logic": 0.186629,
+       "sram": 0.0510753,
+       "total": 11.0583
+      },
+      "nj_per_byte": 57.0471,
+      "nj_per_byte_over_quiet": 0.459123,
+      "sram_nj_per_byte": 0.263485
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.35389,
+       "switching": 0.00872611,
+       "leakage": 0.00888185,
+       "total": 5.3715
+      },
+      "combinational": {
+       "internal": 0.057595,
+       "switching": 0.0591123,
+       "leakage": 0.0281976,
+       "total": 0.144905
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0233966,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0240499
+      },
+      "total": {
+       "internal": 7.09097,
+       "switching": 1.63876,
+       "leakage": 0.0522103,
+       "total": 8.78193
+      },
+      "pins": 138731,
+      "pins_moving": 6666,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.451,
+        "input_toggles": 90.725,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0256371
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.39009,
+       "switching": 0.0078478,
+       "leakage": 0.00891508,
+       "total": 5.40686
+      },
+      "combinational": {
+       "internal": 0.0671005,
+       "switching": 0.0744549,
+       "leakage": 0.0282397,
+       "total": 0.169795
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0396721,
+       "switching": 7.67979e-05,
+       "leakage": 0.000653294,
+       "total": 0.0404022
+      },
+      "total": {
+       "internal": 7.15295,
+       "switching": 1.6533,
+       "leakage": 0.0522862,
+       "total": 8.85853
+      },
+      "pins": 138731,
+      "pins_moving": 16018,
+      "ns": 247620.0,
+      "sram_exact": {
+       "clocks": 12381,
+       "reads": 192,
+       "writes": 48,
+       "different_addresses": 52,
+       "energy_pj": {
+        "accesses": 3968.98,
+        "clock_without_access": 4987.16,
+        "input_toggles": 1895.81,
+        "leakage": 161.769
+       },
+       "power_mw": 0.0444783
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.3715,
+       "clock": 3.24148,
+       "logic": 0.144905,
+       "sram": 0.0256371,
+       "total": 8.78352
+      },
+      "active": {
+       "sequential": 5.40686,
+       "clock": 3.24148,
+       "logic": 0.169795,
+       "sram": 0.0445551,
+       "total": 8.86269
+      },
+      "nj_per_byte": 45.7204,
+      "nj_per_byte_over_quiet": 0.408391,
+      "sram_nj_per_byte": 0.229848
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.03207,
+       "switching": 0.0143053,
+       "leakage": 0.00418069,
+       "total": 8.05055
+      },
+      "combinational": {
+       "internal": 0.0936101,
+       "switching": 0.094082,
+       "leakage": 0.0153373,
+       "total": 0.203029
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0393698,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0396046
+      },
+      "total": {
+       "internal": 10.855,
+       "switching": 2.64078,
+       "leakage": 0.123305,
+       "total": 13.619
+      },
+      "pins": 138731,
+      "pins_moving": 6666,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.72,
+        "input_toggles": 264.3,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0403956
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.07758,
+       "switching": 0.0128671,
+       "leakage": 0.0041858,
+       "total": 8.09463
+      },
+      "combinational": {
+       "internal": 0.10862,
+       "switching": 0.117687,
+       "leakage": 0.0153411,
+       "total": 0.241647
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0685852,
+       "switching": 0.000117584,
+       "leakage": 0.000234797,
+       "total": 0.0689375
+      },
+      "total": {
+       "internal": 10.9446,
+       "switching": 2.66305,
+       "leakage": 0.123314,
+       "total": 13.7309
+      },
+      "pins": 138731,
+      "pins_moving": 16018,
+      "ns": 247620.0,
+      "sram_exact": {
+       "clocks": 12381,
+       "reads": 192,
+       "writes": 48,
+       "different_addresses": 52,
+       "energy_pj": {
+        "accesses": 6149.05,
+        "clock_without_access": 6575.83,
+        "input_toggles": 5482.96,
+        "leakage": 58.1405
+       },
+       "power_mw": 0.0737662
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.05055,
+       "clock": 5.3259,
+       "logic": 0.203029,
+       "sram": 0.0403956,
+       "total": 13.6198
+      },
+      "active": {
+       "sequential": 8.09463,
+       "clock": 5.3259,
+       "logic": 0.241647,
+       "sram": 0.0738837,
+       "total": 13.7359
+      },
+      "nj_per_byte": 70.8601,
+      "nj_per_byte_over_quiet": 0.598803,
+      "sram_nj_per_byte": 0.381148
+     }
+    }
+   },
+   "spi_memory_read": {
+    "workload": "spi_memory_read",
+    "delays": false,
+    "delivered_bytes": 24,
+    "delivered_means": "memory bytes read by the SPI controller",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.61625,
+       "switching": 0.00924604,
+       "leakage": 0.00191436,
+       "total": 6.62742
+      },
+      "combinational": {
+       "internal": 0.067968,
+       "switching": 0.0706187,
+       "leakage": 0.00660664,
+       "total": 0.145193
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0266228,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0267218
+      },
+      "total": {
+       "internal": 8.82688,
+       "switching": 2.08867,
+       "leakage": 0.0372377,
+       "total": 10.9528
+      },
+      "pins": 138731,
+      "pins_moving": 5762,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 131.625,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0276593
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.66576,
+       "switching": 0.0124994,
+       "leakage": 0.00192463,
+       "total": 6.68018
+      },
+      "combinational": {
+       "internal": 0.0926105,
+       "switching": 0.102274,
+       "leakage": 0.00660355,
+       "total": 0.201488
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0447251,
+       "switching": 0.000105417,
+       "leakage": 9.90077e-05,
+       "total": 0.0449295
+      },
+      "total": {
+       "internal": 8.91911,
+       "switching": 2.12367,
+       "leakage": 0.0372442,
+       "total": 11.08
+      },
+      "pins": 138731,
+      "pins_moving": 23759,
+      "ns": 287620.0,
+      "sram_exact": {
+       "clocks": 14381,
+       "reads": 246,
+       "writes": 0,
+       "different_addresses": 39,
+       "energy_pj": {
+        "accesses": 4813.33,
+        "clock_without_access": 5958.46,
+        "input_toggles": 2969.53,
+        "leakage": 28.4766
+       },
+       "power_mw": 0.047875
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.62742,
+       "clock": 4.15344,
+       "logic": 0.145193,
+       "sram": 0.0276593,
+       "total": 10.9537
+      },
+      "active": {
+       "sequential": 6.68018,
+       "clock": 4.15344,
+       "logic": 0.201488,
+       "sram": 0.0479804,
+       "total": 11.0831
+      },
+      "nj_per_byte": 132.821,
+      "nj_per_byte_over_quiet": 1.55019,
+      "sram_nj_per_byte": 0.575005
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.35194,
+       "switching": 0.00716264,
+       "leakage": 0.00884177,
+       "total": 5.36794
+      },
+      "combinational": {
+       "internal": 0.0532558,
+       "switching": 0.0558458,
+       "leakage": 0.0282594,
+       "total": 0.137361
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0238421,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0244954
+      },
+      "total": {
+       "internal": 7.08512,
+       "switching": 1.63393,
+       "leakage": 0.052232,
+       "total": 8.77128
+      },
+      "pins": 138731,
+      "pins_moving": 5762,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.451,
+        "input_toggles": 99.625,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0260817
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.39929,
+       "switching": 0.00974315,
+       "leakage": 0.00888849,
+       "total": 5.41792
+      },
+      "combinational": {
+       "internal": 0.0725034,
+       "switching": 0.0807474,
+       "leakage": 0.0282981,
+       "total": 0.181549
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0381128,
+       "switching": 8.43843e-05,
+       "leakage": 0.000653294,
+       "total": 0.0388505
+      },
+      "total": {
+       "internal": 7.16594,
+       "switching": 1.66149,
+       "leakage": 0.0523179,
+       "total": 8.87975
+      },
+      "pins": 138731,
+      "pins_moving": 23759,
+      "ns": 287620.0,
+      "sram_exact": {
+       "clocks": 14381,
+       "reads": 246,
+       "writes": 0,
+       "different_addresses": 39,
+       "energy_pj": {
+        "accesses": 3890.29,
+        "clock_without_access": 5803.16,
+        "input_toggles": 2209.36,
+        "leakage": 187.9
+       },
+       "power_mw": 0.0420371
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.36794,
+       "clock": 3.24148,
+       "logic": 0.137361,
+       "sram": 0.0260817,
+       "total": 8.77286
+      },
+      "active": {
+       "sequential": 5.41792,
+       "clock": 3.24148,
+       "logic": 0.181549,
+       "sram": 0.0421215,
+       "total": 8.88302
+      },
+      "nj_per_byte": 106.456,
+      "nj_per_byte_over_quiet": 1.32016,
+      "sram_nj_per_byte": 0.504791
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.02626,
+       "switching": 0.0117877,
+       "leakage": 0.00417028,
+       "total": 8.04222
+      },
+      "combinational": {
+       "internal": 0.0867519,
+       "switching": 0.0880384,
+       "leakage": 0.0153528,
+       "total": 0.190143
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0401231,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0403579
+      },
+      "total": {
+       "internal": 10.843,
+       "switching": 2.63221,
+       "leakage": 0.12331,
+       "total": 13.5986
+      },
+      "pins": 138731,
+      "pins_moving": 5762,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.72,
+        "input_toggles": 279.35,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0411474
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.09184,
+       "switching": 0.015821,
+       "leakage": 0.00417706,
+       "total": 8.11183
+      },
+      "combinational": {
+       "internal": 0.117585,
+       "switching": 0.127746,
+       "leakage": 0.0153529,
+       "total": 0.260684
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0656895,
+       "switching": 0.000129412,
+       "leakage": 0.000234797,
+       "total": 0.0660537
+      },
+      "total": {
+       "internal": 10.9649,
+       "switching": 2.67608,
+       "leakage": 0.123317,
+       "total": 13.7643
+      },
+      "pins": 138731,
+      "pins_moving": 23759,
+      "ns": 287620.0,
+      "sram_exact": {
+       "clocks": 14381,
+       "reads": 246,
+       "writes": 0,
+       "different_addresses": 39,
+       "energy_pj": {
+        "accesses": 6035.14,
+        "clock_without_access": 7651.48,
+        "input_toggles": 6244.01,
+        "leakage": 67.5323
+       },
+       "power_mw": 0.0695298
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.04222,
+       "clock": 5.3259,
+       "logic": 0.190143,
+       "sram": 0.0411474,
+       "total": 13.5994
+      },
+      "active": {
+       "sequential": 8.11183,
+       "clock": 5.3259,
+       "logic": 0.260684,
+       "sram": 0.0696592,
+       "total": 13.7679
+      },
+      "nj_per_byte": 164.997,
+      "nj_per_byte_over_quiet": 2.02012,
+      "sram_nj_per_byte": 0.834808
+     }
+    }
+   },
+   "uart_ring": {
+    "workload": "uart_ring",
+    "delays": false,
+    "delivered_bytes": 32,
+    "delivered_means": "bytes stored in the SRAM, read back later",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.61927,
+       "switching": 0.00924726,
+       "leakage": 0.0019171,
+       "total": 6.63044
+      },
+      "combinational": {
+       "internal": 0.0680036,
+       "switching": 0.0717358,
+       "leakage": 0.00660189,
+       "total": 0.146341
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.026838,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.026937
+      },
+      "total": {
+       "internal": 8.83014,
+       "switching": 2.08979,
+       "leakage": 0.0372358,
+       "total": 10.9572
+      },
+      "pins": 138731,
+      "pins_moving": 5755,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 135.925,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0278741
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.65664,
+       "switching": 0.0105153,
+       "leakage": 0.00192442,
+       "total": 6.66908
+      },
+      "combinational": {
+       "internal": 0.107067,
+       "switching": 0.130245,
+       "leakage": 0.00659833,
+       "total": 0.24391
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0874506,
+       "switching": 0.000382789,
+       "leakage": 9.90077e-05,
+       "total": 0.0879324
+      },
+      "total": {
+       "internal": 8.96712,
+       "switching": 2.14994,
+       "leakage": 0.0372388,
+       "total": 11.1543
+      },
+      "pins": 138731,
+      "pins_moving": 16298,
+      "ns": 155620.0,
+      "sram_exact": {
+       "clocks": 7781,
+       "reads": 468,
+       "writes": 62,
+       "different_addresses": 47,
+       "energy_pj": {
+        "accesses": 10612.0,
+        "clock_without_access": 3101.71,
+        "input_toggles": 1523.22,
+        "leakage": 15.4076
+       },
+       "power_mw": 0.0980102
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.63044,
+       "clock": 4.15344,
+       "logic": 0.146341,
+       "sram": 0.0278741,
+       "total": 10.9581
+      },
+      "active": {
+       "sequential": 6.66908,
+       "clock": 4.15344,
+       "logic": 0.24391,
+       "sram": 0.098393,
+       "total": 11.1648
+      },
+      "nj_per_byte": 54.2956,
+      "nj_per_byte_over_quiet": 1.00498,
+      "sram_nj_per_byte": 0.478498
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.35513,
+       "switching": 0.00716356,
+       "leakage": 0.00887668,
+       "total": 5.37117
+      },
+      "combinational": {
+       "internal": 0.053287,
+       "switching": 0.0567556,
+       "leakage": 0.0282139,
+       "total": 0.138257
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.0240648,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0247181
+      },
+      "total": {
+       "internal": 7.08856,
+       "switching": 1.63484,
+       "leakage": 0.0522215,
+       "total": 8.77562
+      },
+      "pins": 138731,
+      "pins_moving": 5755,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 409.451,
+        "input_toggles": 104.075,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.026304
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.39259,
+       "switching": 0.00817191,
+       "leakage": 0.00890901,
+       "total": 5.40967
+      },
+      "combinational": {
+       "internal": 0.0833231,
+       "switching": 0.102817,
+       "leakage": 0.0282094,
+       "total": 0.21435
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.072592,
+       "switching": 0.000306496,
+       "leakage": 0.000653294,
+       "total": 0.0735518
+      },
+      "total": {
+       "internal": 7.20457,
+       "switching": 1.68222,
+       "leakage": 0.0522496,
+       "total": 8.93904
+      },
+      "pins": 138731,
+      "pins_moving": 16298,
+      "ns": 155620.0,
+      "sram_exact": {
+       "clocks": 7781,
+       "reads": 468,
+       "writes": 62,
+       "different_addresses": 47,
+       "energy_pj": {
+        "accesses": 8605.72,
+        "clock_without_access": 3014.2,
+        "input_toggles": 1138.03,
+        "leakage": 101.666
+       },
+       "power_mw": 0.0826347
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.37117,
+       "clock": 3.24148,
+       "logic": 0.138257,
+       "sram": 0.026304,
+       "total": 8.77721
+      },
+      "active": {
+       "sequential": 5.40967,
+       "clock": 3.24148,
+       "logic": 0.21435,
+       "sram": 0.0829412,
+       "total": 8.94843
+      },
+      "nj_per_byte": 43.5173,
+      "nj_per_byte_over_quiet": 0.832667,
+      "sram_nj_per_byte": 0.403353
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.03016,
+       "switching": 0.0117893,
+       "leakage": 0.00417971,
+       "total": 8.04613
+      },
+      "combinational": {
+       "internal": 0.0868031,
+       "switching": 0.0893854,
+       "leakage": 0.0153461,
+       "total": 0.191535
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.0404997,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0407345
+      },
+      "total": {
+       "internal": 10.8474,
+       "switching": 2.63356,
+       "leakage": 0.123313,
+       "total": 13.6043
+      },
+      "pins": 138731,
+      "pins_moving": 5755,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 539.72,
+        "input_toggles": 286.875,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0415232
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.07892,
+       "switching": 0.0133601,
+       "leakage": 0.00418462,
+       "total": 8.09647
+      },
+      "combinational": {
+       "internal": 0.132883,
+       "switching": 0.162739,
+       "leakage": 0.0153461,
+       "total": 0.310969
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.11834,
+       "switching": 0.000469771,
+       "leakage": 0.000234797,
+       "total": 0.119044
+      },
+      "total": {
+       "internal": 11.0201,
+       "switching": 2.70895,
+       "leakage": 0.123318,
+       "total": 13.8524
+      },
+      "pins": 138731,
+      "pins_moving": 16298,
+      "ns": 155620.0,
+      "sram_exact": {
+       "clocks": 7781,
+       "reads": 468,
+       "writes": 62,
+       "different_addresses": 47,
+       "energy_pj": {
+        "accesses": 13339.8,
+        "clock_without_access": 3977.77,
+        "input_toggles": 3160.09,
+        "leakage": 36.5391
+       },
+       "power_mw": 0.131822
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.04613,
+       "clock": 5.3259,
+       "logic": 0.191535,
+       "sram": 0.0415232,
+       "total": 13.605
+      },
+      "active": {
+       "sequential": 8.09647,
+       "clock": 5.3259,
+       "logic": 0.310969,
+       "sram": 0.132292,
+       "total": 13.8656
+      },
+      "nj_per_byte": 67.4302,
+      "nj_per_byte_over_quiet": 1.26723,
+      "sram_nj_per_byte": 0.643353
+     }
+    }
+   },
+   "uart_send": {
+    "workload": "uart_send",
+    "delays": false,
+    "delivered_bytes": 11,
+    "delivered_means": "UART bytes decoded on uo0",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.61943,
+       "switching": 0.0175454,
+       "leakage": 0.00191605,
+       "total": 6.63889
+      },
+      "combinational": {
+       "internal": 0.0801688,
+       "switching": 0.0869611,
+       "leakage": 0.00659077,
+       "total": 0.173721
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.83101,
+       "switching": 2.11331,
+       "leakage": 0.0372238,
+       "total": 10.9815
+      },
+      "pins": 138731,
+      "pins_moving": 7705,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.65159,
+       "switching": 0.0183909,
+       "leakage": 0.00193315,
+       "total": 6.67192
+      },
+      "combinational": {
+       "internal": 0.094455,
+       "switching": 0.103754,
+       "leakage": 0.00658334,
+       "total": 0.204793
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.87717,
+       "switching": 2.13095,
+       "leakage": 0.0372331,
+       "total": 11.0454
+      },
+      "pins": 138731,
+      "pins_moving": 21276,
+      "ns": 200520.0,
+      "sram_exact": {
+       "clocks": 10026,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 3085.0,
+        "input_toggles": 0.0,
+        "leakage": 19.853
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.63889,
+       "clock": 4.15344,
+       "logic": 0.173721,
+       "sram": 0.015484,
+       "total": 10.9815
+      },
+      "active": {
+       "sequential": 6.67192,
+       "clock": 4.15344,
+       "logic": 0.204793,
+       "sram": 0.015484,
+       "total": 11.0453
+      },
+      "nj_per_byte": 201.347,
+      "nj_per_byte_over_quiet": 1.1632,
+      "sram_nj_per_byte": 0.282259
+     }
+    },
+    "slow": {
+     "quiet": {
+      "sequential": {
+       "internal": 5.34748,
+       "switching": 0.0136841,
+       "leakage": 0.00887512,
+       "total": 5.37004
+      },
+      "combinational": {
+       "internal": 0.0630466,
+       "switching": 0.0678691,
+       "leakage": 0.0281346,
+       "total": 0.15905
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.015825,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0164783
+      },
+      "total": {
+       "internal": 7.08243,
+       "switching": 1.65247,
+       "leakage": 0.0521403,
+       "total": 8.78705
+      },
+      "pins": 138731,
+      "pins_moving": 7705,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 316.817,
+        "input_toggles": 0.0,
+        "leakage": 13.0789
+       },
+       "power_mw": 0.0164783
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 5.37751,
+       "switching": 0.0143487,
+       "leakage": 0.00898316,
+       "total": 5.40085
+      },
+      "combinational": {
+       "internal": 0.0741146,
+       "switching": 0.0810129,
+       "leakage": 0.0281316,
+       "total": 0.183259
+      },
+      "clock": {
+       "internal": 1.65608,
+       "switching": 1.57092,
+       "leakage": 0.0144789,
+       "total": 3.24148
+      },
+      "macro": {
+       "internal": 0.015825,
+       "switching": 0.0,
+       "leakage": 0.000653294,
+       "total": 0.0164783
+      },
+      "total": {
+       "internal": 7.12359,
+       "switching": 1.66628,
+       "leakage": 0.0522463,
+       "total": 8.84212
+      },
+      "pins": 138731,
+      "pins_moving": 21276,
+      "ns": 200520.0,
+      "sram_exact": {
+       "clocks": 10026,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 3173.23,
+        "input_toggles": 0.0,
+        "leakage": 130.999
+       },
+       "power_mw": 0.0164783
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 5.37004,
+       "clock": 3.24148,
+       "logic": 0.15905,
+       "sram": 0.0164783,
+       "total": 8.78705
+      },
+      "active": {
+       "sequential": 5.40085,
+       "clock": 3.24148,
+       "logic": 0.183259,
+       "sram": 0.0164783,
+       "total": 8.84212
+      },
+      "nj_per_byte": 161.184,
+      "nj_per_byte_over_quiet": 1.00388,
+      "sram_nj_per_byte": 0.300384
+     }
+    },
+    "fast": {
+     "quiet": {
+      "sequential": {
+       "internal": 8.03186,
+       "switching": 0.0222017,
+       "leakage": 0.00417868,
+       "total": 8.05824
+      },
+      "combinational": {
+       "internal": 0.102156,
+       "switching": 0.109985,
+       "leakage": 0.0153382,
+       "total": 0.227479
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.02042,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0206548
+      },
+      "total": {
+       "internal": 10.8443,
+       "switching": 2.66458,
+       "leakage": 0.123304,
+       "total": 13.6322
+      },
+      "pins": 138731,
+      "pins_moving": 7705,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 408.808,
+        "input_toggles": 0.0,
+        "leakage": 4.70064
+       },
+       "power_mw": 0.0206548
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 8.07498,
+       "switching": 0.0232666,
+       "leakage": 0.00418543,
+       "total": 8.10243
+      },
+      "combinational": {
+       "internal": 0.120096,
+       "switching": 0.131253,
+       "leakage": 0.0153242,
+       "total": 0.266673
+      },
+      "clock": {
+       "internal": 2.68997,
+       "switching": 2.53239,
+       "leakage": 0.103548,
+       "total": 5.3259
+      },
+      "macro": {
+       "internal": 0.02042,
+       "switching": 0.0,
+       "leakage": 0.000234797,
+       "total": 0.0206548
+      },
+      "total": {
+       "internal": 10.9053,
+       "switching": 2.68691,
+       "leakage": 0.123297,
+       "total": 13.7155
+      },
+      "pins": 138731,
+      "pins_moving": 21276,
+      "ns": 200520.0,
+      "sram_exact": {
+       "clocks": 10026,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 4094.62,
+        "input_toggles": 0.0,
+        "leakage": 47.0815
+       },
+       "power_mw": 0.0206548
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 8.05824,
+       "clock": 5.3259,
+       "logic": 0.227479,
+       "sram": 0.0206548,
+       "total": 13.6322
+      },
+      "active": {
+       "sequential": 8.10243,
+       "clock": 5.3259,
+       "logic": 0.266673,
+       "sram": 0.0206548,
+       "total": 13.7155
+      },
+      "nj_per_byte": 250.02,
+      "nj_per_byte_over_quiet": 1.51739,
+      "sram_nj_per_byte": 0.376518
+     }
+    }
+   }
+  },
+  "with_delays": {
+   "ethernet_receive": {
+    "workload": "ethernet_receive",
+    "delays": false,
+    "delivered_bytes": 64,
+    "delivered_means": "frame bytes stored in the SRAM, FCS checked after readback",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.65205,
+       "switching": 0.0189708,
+       "leakage": 0.0019295,
+       "total": 6.67295
+      },
+      "combinational": {
+       "internal": 0.231742,
+       "switching": 0.322821,
+       "leakage": 0.00659978,
+       "total": 0.561162
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0259837,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0260827
+      },
+      "total": {
+       "internal": 9.0258,
+       "switching": 2.3506,
+       "leakage": 0.0372464,
+       "total": 11.4136
+      },
+      "pins": 138731,
+      "pins_moving": 9730,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 419.908,
+        "input_toggles": 118.725,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0270037
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.71476,
+       "switching": 0.0222584,
+       "leakage": 0.00193899,
+       "total": 6.73895
+      },
+      "combinational": {
+       "internal": 0.397586,
+       "switching": 0.571166,
+       "leakage": 0.0065988,
+       "total": 0.975351
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.135561,
+       "switching": 0.000646971,
+       "leakage": 9.90077e-05,
+       "total": 0.136307
+      },
+      "total": {
+       "internal": 9.36388,
+       "switching": 2.60287,
+       "leakage": 0.0372539,
+       "total": 12.004
+      },
+      "pins": 138731,
+      "pins_moving": 21510,
+      "ns": 58560.0,
+      "sram_exact": {
+       "clocks": 2928,
+       "reads": 288,
+       "writes": 72,
+       "different_addresses": 76,
+       "energy_pj": {
+        "accesses": 7324.73,
+        "clock_without_access": 1117.82,
+        "input_toggles": 699.924,
+        "leakage": 5.79789
+       },
+       "power_mw": 0.15622
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.67295,
+       "clock": 4.15344,
+       "logic": 0.561162,
+       "sram": 0.0270037,
+       "total": 11.4146
+      },
+      "active": {
+       "sequential": 6.73895,
+       "clock": 4.15344,
+       "logic": 0.975351,
+       "sram": 0.156867,
+       "total": 12.0246
+      },
+      "nj_per_byte": 11.0025,
+      "nj_per_byte_over_quiet": 0.558158,
+      "sram_nj_per_byte": 0.143534
+     }
+    }
+   },
+   "ethernet_send": {
+    "workload": "ethernet_send",
+    "delays": false,
+    "delivered_bytes": 72,
+    "delivered_means": "frame bytes on the wire, with preamble and FCS",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.61653,
+       "switching": 0.00924696,
+       "leakage": 0.00191727,
+       "total": 6.6277
+      },
+      "combinational": {
+       "internal": 0.0735764,
+       "switching": 0.0760281,
+       "leakage": 0.00660091,
+       "total": 0.156205
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0264083,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0265073
+      },
+      "total": {
+       "internal": 8.83255,
+       "switching": 2.09408,
+       "leakage": 0.0372351,
+       "total": 10.9639
+      },
+      "pins": 138731,
+      "pins_moving": 5761,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 127.325,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0274445
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.68759,
+       "switching": 0.0147474,
+       "leakage": 0.00192841,
+       "total": 6.70426
+      },
+      "combinational": {
+       "internal": 0.309506,
+       "switching": 0.420371,
+       "leakage": 0.00659409,
+       "total": 0.736472
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.145492,
+       "switching": 0.00104421,
+       "leakage": 9.90077e-05,
+       "total": 0.146635
+      },
+      "total": {
+       "internal": 9.2585,
+       "switching": 2.44496,
+       "leakage": 0.0372382,
+       "total": 11.7407
+      },
+      "pins": 138731,
+      "pins_moving": 25659,
+      "ns": 66320.0,
+      "sram_exact": {
+       "clocks": 3316,
+       "reads": 474,
+       "writes": 0,
+       "different_addresses": 78,
+       "energy_pj": {
+        "accesses": 9274.47,
+        "clock_without_access": 1245.54,
+        "input_toggles": 660.948,
+        "leakage": 6.56619
+       },
+       "power_mw": 0.16869
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.6277,
+       "clock": 4.15344,
+       "logic": 0.156205,
+       "sram": 0.0274445,
+       "total": 10.9648
+      },
+      "active": {
+       "sequential": 6.70426,
+       "clock": 4.15344,
+       "logic": 0.736472,
+       "sram": 0.169734,
+       "total": 11.7638
+      },
+      "nj_per_byte": 10.8358,
+      "nj_per_byte_over_quiet": 0.73597,
+      "sram_nj_per_byte": 0.156344
+     }
+    }
+   },
+   "memory_stress": {
+    "workload": "memory_stress",
+    "delays": false,
+    "delivered_bytes": 0,
+    "delivered_means": "none",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.50935,
+       "switching": 0.00123819,
+       "leakage": 0.00189828,
+       "total": 6.51249
+      },
+      "combinational": {
+       "internal": 0.0312981,
+       "switching": 0.0526298,
+       "leakage": 0.0065869,
+       "total": 0.0905148
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.0276928,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.0277918
+      },
+      "total": {
+       "internal": 8.68438,
+       "switching": 2.06267,
+       "leakage": 0.0372059,
+       "total": 10.7843
+      },
+      "pins": 138731,
+      "pins_moving": 4175,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 420.131,
+        "input_toggles": 123.025,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.0272297
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.60705,
+       "switching": 0.00609793,
+       "leakage": 0.00192335,
+       "total": 6.61507
+      },
+      "combinational": {
+       "internal": 0.400293,
+       "switching": 0.572282,
+       "leakage": 0.00657982,
+       "total": 0.979155
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.435363,
+       "switching": 0.00121533,
+       "leakage": 9.90077e-05,
+       "total": 0.436678
+      },
+      "total": {
+       "internal": 9.55873,
+       "switching": 2.5884,
+       "leakage": 0.037223,
+       "total": 12.1844
+      },
+      "pins": 138731,
+      "pins_moving": 17747,
+      "ns": 30020.0,
+      "sram_exact": {
+       "clocks": 1501,
+       "reads": 643,
+       "writes": 108,
+       "different_addresses": 120,
+       "energy_pj": {
+        "accesses": 15115.6,
+        "clock_without_access": 398.625,
+        "input_toggles": 299.404,
+        "leakage": 2.97221
+       },
+       "power_mw": 0.526869
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.51249,
+       "clock": 4.15344,
+       "logic": 0.0905148,
+       "sram": 0.0272297,
+       "total": 10.7837
+      },
+      "active": {
+       "sequential": 6.61507,
+       "clock": 4.15344,
+       "logic": 0.979155,
+       "sram": 0.528084,
+       "total": 12.2758
+      }
+     }
+    }
+   },
+   "reset_idle": {
+    "workload": "reset_idle",
+    "delays": false,
+    "delivered_bytes": 0,
+    "delivered_means": "none",
+    "typ": {
+     "quiet": {
+      "sequential": {
+       "internal": 6.49674,
+       "switching": 0.00125587,
+       "leakage": 0.00189668,
+       "total": 6.49989
+      },
+      "combinational": {
+       "internal": 0.0169466,
+       "switching": 0.04116,
+       "leakage": 0.00659737,
+       "total": 0.0647039
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.64516,
+       "switching": 2.05122,
+       "leakage": 0.037215,
+       "total": 10.7336
+      },
+      "pins": 138731,
+      "pins_moving": 5464,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "active": {
+      "sequential": {
+       "internal": 6.49721,
+       "switching": 0.00124166,
+       "leakage": 0.00189676,
+       "total": 6.50035
+      },
+      "combinational": {
+       "internal": 0.0168723,
+       "switching": 0.0411036,
+       "leakage": 0.00659728,
+       "total": 0.0645732
+      },
+      "clock": {
+       "internal": 2.11603,
+       "switching": 2.0088,
+       "leakage": 0.0286108,
+       "total": 4.15344
+      },
+      "macro": {
+       "internal": 0.015385,
+       "switching": 0.0,
+       "leakage": 9.90077e-05,
+       "total": 0.015484
+      },
+      "total": {
+       "internal": 8.6455,
+       "switching": 2.05115,
+       "leakage": 0.037215,
+       "total": 10.7339
+      },
+      "pins": 138731,
+      "pins_moving": 4078,
+      "ns": 20020.0,
+      "sram_exact": {
+       "clocks": 1001,
+       "reads": 0,
+       "writes": 0,
+       "different_addresses": 0,
+       "energy_pj": {
+        "accesses": 0,
+        "clock_without_access": 308.008,
+        "input_toggles": 0.0,
+        "leakage": 1.98213
+       },
+       "power_mw": 0.015484
+      }
+     },
+     "summary": {
+      "quiet": {
+       "sequential": 6.49989,
+       "clock": 4.15344,
+       "logic": 0.0647039,
+       "sram": 0.015484,
+       "total": 10.7336
+      },
+      "active": {
+       "sequential": 6.50035,
+       "clock": 4.15344,
+       "logic": 0.0645732,
+       "sram": 0.015484,
+       "total": 10.7339
+      }
+     }
+    }
+   }
+  }
+ }
+}

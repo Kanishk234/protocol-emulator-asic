@@ -52,6 +52,9 @@ reachability checks and deliberate fault controls. They write raw output under
   current production integration/output checks. The first two are about the
   queue of v1.1.0. `formal_bs_queue.py` proves the one of D-216.
 
+`six_faults.py` plants [six chosen faults](../docs/reports/SIX_FAULTS.md) in the blocks of two of these proofs, which must
+catch them.
+
 The `formal/` directory supplies SBY tasks and property harnesses. A task named
 as a mutation or baseline control may be expected to find a counterexample;
 that is different from a native property failing. Consult

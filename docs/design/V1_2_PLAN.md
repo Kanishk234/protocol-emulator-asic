@@ -39,8 +39,8 @@ that step gets split.
 
 | Idea | From | What we know |
 | --- | --- | --- |
-| Fairer lane scheduling | #11, #22 | Tried beside the chip, not in it. Needs a reason that a user would notice |
-| Faster host link | #8, #17 | Its layout passed, but left 0.03 ns of the 0.57 ns, by its own report. Not together with anything else |
+| Fairer lane scheduling | #11, #22 | #22 tries it on copies of the chip, and its tests are in this branch. The chip itself keeps its scheduler. A switch would make an urgent rule wait sometimes, so the 7-clock proof has to be done again |
+| Faster host link | #8, #17 | Works with one program only (`uart_rolling_capture`) and one session per reset. Its layout had the link switched off, so the timing with the link on is not known |
 | 60 MHz | #34 | Needs about 2.8 ns more, by its own estimate |
 | Reaction in 5 clocks instead of 7 | #35 | Works against 60 MHz. The proof of the reaction time has to be done again |
 
@@ -53,13 +53,11 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 | #33 | Step 2 closes it |
 | #32, #13 | Step 1 answers part of #32. The layouts show the rest. The power part of #13 is in #27 |
 | #23 | It is in step 2. Close it when that is in |
-| #14, #25 | The tests of the combined chip. Run them on `v1.2-asic` after each merge |
+| #14, #25 | #25 is in this branch. The rest of #14 is the second verification pass below |
 | #8, #17, #11, #22, #34, #35 | The ideas above. What is not done by January 10 stays open, for after the competition |
-| #27, #36 (issue #28) | Tests that need no new chip. In [#40](https://github.com/Kanishk234/protocol-emulator-asic/pull/40). If v1.2 does not make it, they go to `main` from their own pull requests |
-| #24 | #27 measures the same and more. Close it if Aditya agrees |
+| #22, #24, #26, #27, #36, #28 | In this branch since [#40](https://github.com/Kanishk234/protocol-emulator-asic/pull/40): tests, tools and reports, no chip change. #26 describes an older `main`. If v1.2 does not make it, they go to `main` from their own pull requests |
 | #29 | Firmware for more speed with three protocols at once. Aditya works on it |
 | #30 | Warnings for faults of v1.1.0. This chip does not have them, so it is only useful if v1.1.0 stays the entry |
-| #26 | A report about an older `main`. Bring it up to date or close it |
 | #18, #31 | Need the FPGA board, so not before January 10 |
 
 ## Dates

@@ -1,0 +1,245 @@
+{
+  "schema": "tripwire.round2.rebaseline.v1",
+  "generated_utc": "2026-12-26T19:58:01.496394+00:00",
+  "host_toolchain": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "local_eda_available": {
+      "iverilog": false,
+      "verilator": false,
+      "yosys": false,
+      "sby": false,
+      "openroad": false,
+      "sigrok_cli": false,
+      "wsl": "Wsl/E_ACCESSDENIED"
+    },
+    "note": "Local Windows Python 3.12 runs tripc/tripsim/gen/repo_audit; RTL/formal/decoder/synthesis evidence comes from exact-SHA hosted GitHub Actions artifacts."
+  },
+  "revisions": {
+    "A_original_baseline": {
+      "sha": "8d2a95c3ae624690077c06562ee2ba42d78a7b0b",
+      "tree": "c657c98848beaa93804d342a75cbf05d654f9a96",
+      "date": "2026-12-10T21:59:30-06:00",
+      "subject": "docs: update phase 4 handoff",
+      "clean_worktree": true,
+      "clock_target": "20 ns (50 MHz)",
+      "default_config": "stock (2 lanes, 4 timed pin units, U0 full, 512x16 1P SRAM, mod-4 arbiter, S0 priority, P2/P6 off)",
+      "ci_runs": {
+        "unit": 48709872457,
+        "formal": 48709872398,
+        "phase4_functional": 48709872435,
+        "repo_audit": 48709872349,
+        "lint": 48709872416,
+        "docs": 48709872459,
+        "test": 48709872322,
+        "nightly_latest": 49865289284
+      },
+      "artifact_sha256": {
+        "rtl-results.zip": "51bf28632a8bb95cc61f3e385110ed958b6509cca56dfddb5a3475147a229b30",
+        "rtl-verilator-results.zip": "8e4fbf08648cd6dbbaa1510a683cf7cc69bb8b18a98ae4dec01ec0965f63bb2a"
+      }
+    },
+    "B_current_main": {
+      "sha": "68e75807532cf538e5d5e4608b4cf5da65a35729",
+      "tree": "20e6ddc6aaaf3078b1d46cb0cd244559e0e5a113",
+      "date": "2026-12-26T13:13:24-06:00",
+      "subject": "writeup: video of the HDMI demo",
+      "clean_worktree": true,
+      "code_equivalent_ci_sha": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+      "diff_from_fbf229cb": "1 docs/writeup commit only (docs/WORKLOG.md, fpga/pynq-z2/RESULTS.md, writeup/*); zero RTL/compiler/simulator/test/workflow changes",
+      "physical_diff_from_v1_1_0": "info.yaml author metadata line only (36/37 physical/workflow blobs byte-identical to a0466138)",
+      "merged_prs": [
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#15",
+        "#16 (v1.1.0)",
+        "#19 (#9)",
+        "#20 (#12)",
+        "#21 (#10)"
+      ],
+      "clock_target": "20 ns (50 MHz)",
+      "default_config": "stock + merged data-loss P1-P7/BITSYNC/HOST_OUT fixes (P2/P6 opt-in off, C0 mod-4 arbiter, S0 priority, PR #17 latency absent)",
+      "ci_runs": {
+        "unit": 51995347672,
+        "formal": 51995347751,
+        "phase4_functional": 51995347684,
+        "repo_audit": 51995347703,
+        "lint": 51995347671,
+        "docs": 51995347710,
+        "test": 51995347697,
+        "fbf229cb_unit": 51904096385,
+        "fbf229cb_nightly": 51958821111
+      },
+      "artifact_sha256": {
+        "B_rtl-verilator-results.zip": "1909855d24b1318fdd7b8529c83e5fb225ce7195acadeb34c577a35afae13169",
+        "B_random-draw-results.zip": "fbe3521221ef64d4530de5858650792f7e22d8abd831050c88c0ac82e27750c3",
+        "B_envelope-comparison.zip": "3caf7ef888bc58bafdce169e5283afa1ed88b1d674257a5b4ab3416d7998aa19",
+        "B_envelope-model.zip": "80e76580126f39407b4d75dd2f754d91e46806e651d6c3cfa174e21a525dae65",
+        "B_envelope-icarus-default.zip": "11cde214e0d4b940adcb13ccd0096564d2cf0200d49bd6fee48567b8d278cd3d",
+        "B_envelope-verilator-default.zip": "5ab384612a6c0cd4ff57ba4c910231a99d9d7164eb586870c2258c9f41145c0b",
+        "B_fbf_rtl-results.zip": "c01ab7c6e63a1d8b938cbba1bdb1888bb1777ebf96c59343ff80680e0a0aa810"
+      }
+    },
+    "C_accepted_integrated_design": {
+      "status": "PENDING_NOT_YET_AVAILABLE",
+      "reason": "No team-accepted integrated revision exists on main or in a single approved branch; draft PRs #17, #22, #23, #24, #25 remain open/unmerged and PR #23 carries an explicit hold until 2027-01-18.",
+      "open_draft_prs": {
+        "PR_17": {
+          "head": "e0bbdefc7058ee6fff19c42569685c0f028172a4",
+          "issue": "#8",
+          "status": "draft, needs rebase onto main; conflicts with PR #23"
+        },
+        "PR_22": {
+          "head": "7239a7454b7e97a604e3f0a98827ee04b9032c52",
+          "issue": "#11",
+          "status": "draft, isolated variants; unit.yaml conflict with main"
+        },
+        "PR_23": {
+          "head": "cca0cc1aa76da5956910db5c9621053722a8934b",
+          "issue": "v1.2",
+          "status": "draft, HOLD until 2027-01-18; 71/78 CI (4 failures incl. GDS)"
+        },
+        "PR_24": {
+          "head": "07b69da0a837faa7c96a6686adc5c9c9778d2bfd",
+          "issue": "#13",
+          "status": "draft, PPA research + activity helper; clean merge"
+        },
+        "PR_25": {
+          "head": "f38c23c660bd894dcb476c45732ce84cc740d8b6",
+          "issue": "#14",
+          "status": "draft, 77/77 CI, 30/30 Icarus==Verilator, S7_C4wc isolated"
+        }
+      },
+      "missing_team_decisions": [
+        "Adopt/defer PR #17 compact UART host endpoint (after rebase and slow-corner STA closure: historical 29.0 ps margin)",
+        "Adopt/defer PR #21 C2/C4_wc SRAM arbiter (isolated variants only in main today)",
+        "Adopt/defer PR #22 S7_toggle lane scheduler (resolve/accept documented !rt_ok urgent-priority delta)",
+        "Reconcile PR #23 v1.2-candidate after 2027-01-18 (BUG #167 HOST_OUT tap=0 vs test_chip_tap_saturation, GDS setup/slew/hold6553, PR #17 conflict)",
+        "Run fresh Issue #13 PnR/3-corner STA/activity-based power on the chosen C commit",
+        "Run Issue #18 PYNQ-Z2 board validation on the chosen C commit (team-owned)"
+      ]
+    },
+    "v1_1_0_frozen_release": {
+      "tag": "v1.1.0",
+      "commit": "a04661389a8c6cf2ca8123534ca801d7d2bfed6d",
+      "official_gds_run": 51506495934,
+      "stock_timing_ref": {
+        "source": "900aa40a4713ff56fa6e3bf7907ffa818d706b71",
+        "gds": 51429060071,
+        "timing": 51461981663,
+        "protocol": 51461985884,
+        "showcase": 51461990642
+      }
+    }
+  },
+  "frozen_acceptance_categories": [
+    "expected_success",
+    "expected_overload_or_intentional_reject",
+    "unexpected_data_loss_corruption_duplicate_order_error",
+    "known_negative_control",
+    "new_only_not_executable_on_A",
+    "blocked_pending_C_or_physical_or_fpga"
+  ],
+  "measured_metrics": {
+    "ci_xml": {
+      "A_icarus": 207,
+      "A_verilator": 207,
+      "B_fbf_icarus": 377,
+      "B_verilator": 350,
+      "B_random_draw": 39,
+      "B_envelope_model": 92,
+      "B_envelope_native_compared": 53,
+      "B_envelope_native_diffs": 0,
+      "B_envelope_unique_native_xml_per_sim": 38,
+      "B_envelope_unique_native_xml_note": "Each envelope-*-default.zip stores two byte-identical 38-test XML files (build/protocol-envelope/results.xml and test_internal/chip/results_envelope.xml)."
+    },
+    "local_pytest": {
+      "A_tripc": "281 passed in 37.94s",
+      "B_tripc": "403 passed in 23.29s",
+      "A_tripsim": "138 passed, 2 skipped in 1.45s",
+      "B_tripsim": "150 passed, 2 skipped in 1.87s"
+    },
+    "hosted_pytest": {
+      "A_unit": "1265 passed in 304.83s",
+      "B_unit": "1775 passed in 962.82s",
+      "A_nightly_full": "1270 passed in 788.10s",
+      "B_fbf_nightly_full": "1781 passed in 918.49s"
+    },
+    "compiler_and_programs": {
+      "shared_30_compile_ms_A": 36.2,
+      "shared_30_compile_ms_B": 36.56,
+      "programs_A": 30,
+      "programs_B": 129,
+      "slot_stats": {
+        "A_30": {
+          "count": 30,
+          "slots_total": 257,
+          "slots_mean": 8.57,
+          "slots_max": 24,
+          "urgent_total": 35,
+          "sram_max": 354,
+          "sram_mean": 105.83
+        },
+        "B_30": {
+          "count": 30,
+          "slots_total": 257,
+          "slots_mean": 8.57,
+          "slots_max": 24,
+          "urgent_total": 35,
+          "sram_max": 380,
+          "sram_mean": 107.3
+        },
+        "B_129": {
+          "count": 129,
+          "slots_total": 794,
+          "slots_mean": 6.16,
+          "slots_max": 24,
+          "urgent_total": 57,
+          "sram_max": 495,
+          "sram_mean": 97.31
+        }
+      },
+      "periodic": {
+        "A": {
+          "7,11,0,0": {
+            "ms": 0.0096,
+            "result": "{'status': 'overrun', 'clock': 7}"
+          },
+          "101,103,0,0": {
+            "ms": 0.0109,
+            "result": "{'status': 'overrun', 'clock': 101}"
+          },
+          "997,991,17,5": {
+            "ms": 7.064,
+            "result": "{'status': 'unknown', 'clocks_checked': 100000}"
+          }
+        },
+        "B": {
+          "7,11,0,0": {
+            "ms": 0.0088,
+            "result": "{'status': 'overrun', 'clock': 7}"
+          },
+          "101,103,0,0": {
+            "ms": 0.0105,
+            "result": "{'status': 'overrun', 'clock': 101}"
+          },
+          "997,991,17,5": {
+            "ms": 7.0095,
+            "result": "{'status': 'unknown', 'clocks_checked': 100000}"
+          },
+          "fast_997,991,17,5": {
+            "ms": 0.0037,
+            "result": "{'status': 'no_overrun', 'proof': 'closed_form_strictly_faster_service', 'clocks_checked': 0, 'phase_shift_fix': None, '"
+          },
+          "fast_100003,100019,1234,98765": {
+            "ms": 0.007,
+            "result": "{'status': 'overrun', 'clock': 15601702, 'phase_shift_fix': None, 'method': 'periodic_math.v1', 'release_latency_clocks'"
+          }
+        }
+      },
+      "periodic_framing_note": "Compares B new closed-form periodic_math.v1 (analyze_periodic_blocking_fast) against legacy bounded-horizon analyze_periodic_channel (still ~7.010 ms on B)."
+    }
+  }
+}

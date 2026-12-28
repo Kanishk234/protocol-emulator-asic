@@ -3464,3 +3464,22 @@ Next: a person who has not seen the project reads the README and chapter 0.
 - `main` with v1.1.0 stays the entry. The team decides on January 10.
 
 Next: step 0 of the plan (#32), and step 1 (#33).
+
+## 2026-12-28: v1.2-asic, all 20 known faults fixed, layouts running
+
+RTL changes, on branches only. `main` and v1.1.0 are as they were.
+
+- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop. 48 of the 53 paths that missed the timing
+  in #23 started at its latch (D-217).
+- **Step 2** (`v1.2-asic-faults`, #38): the 13 faults of #23. The proofs found three mistakes in those fixes, now corrected
+  (BUGS #196 to #198). A waiting I2C answer is dropped at START and STOP on U1. That rule is P46 now, the model has it, and U1 is
+  proven against it.
+- **Step 3** (`v1.2-asic-faults2`): the last seven faults (D-218). The proofs of the pin units have no exceptions left, and the random
+  programs and all programs on the Verilog run without a list of known differences.
+- **Text of the specification** made clearer in three places: P34 (another token ends a clock burst), P37 (a waiting receiver goes
+  on waiting) and P46 (new, the answer fence).
+- **Local checks of step 3:** pin units 144 of 144 and 113 of 113 (19 more need U0's engine), lanes, host, USB and Ethernet, 40 random programs,
+  and every reference proof with all its planted mistakes.
+- **Red as expected:** `repo-audit`, because it compares `src/` with v1.1.0.
+
+Next: the results of the three layouts, then `official-timing-audit` for each. A step comes into `v1.2-asic` when its margin is known.

@@ -2387,7 +2387,7 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a new hardening takes hours, may fail, and none of the faults stops a tested protocol.
 - **Status:** proposed by the review and carried out at the team's request to apply its fixes. Team to confirm.
 
-## D-217 (2026-12-28): the settings that choose a pad's level are kept in flip-flops
+## D-217 (2026-12-28): settings at the start of the longest paths are kept in flip-flops
 - **Context:** branch `v1.2-asic`. The layout of `v1.2-candidate` missed setup by 1.06 ns. 48 of its 53 failing paths start at one
   bit, the open-drain setting (OD) of U0. It selects the level of an output pad, comes back in through the pad (P7), and crosses
   the whole bit-sync engine in the same clock.

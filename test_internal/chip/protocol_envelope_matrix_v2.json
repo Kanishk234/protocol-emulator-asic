@@ -13,32 +13,32 @@
     "configs": {
       "default": {
         "extra": -1,
-        "fence": -1,
+        "fence": 1,
         "modules": "test_envelope_uart,test_envelope_spi,test_envelope_i2c,test_envelope_mixed,test_p6_event_fence,test_rx_extra_slot",
         "xml_tests": 38
       },
-      "p6": {
+      "no_fence": {
         "extra": -1,
-        "fence": 0,
+        "fence": -1,
         "modules": "test_envelope_i2c,test_p6_event_fence",
         "xml_tests": 2
       },
       "split": {
-        "extra": 1,
-        "fence": 0,
+        "extra": 0,
+        "fence": 1,
         "modules": "test_envelope_mixed,test_p6_event_fence,test_rx_extra_slot",
         "xml_tests": 6
       }
     }
   },
   "model": {
-    "xml_tests": 92,
+    "xml_tests": 95,
     "uart_spi_cadences": [
       1,
       2
     ],
     "i2c_mixed_cadence": 1,
-    "raw_cases": 77
+    "raw_cases": 80
   },
   "uart": {
     "rows": [
@@ -320,7 +320,7 @@
         "expectation": "strict-pass"
       },
       {
-        "name": "legacy_late_stop_control",
+        "name": "late_stop_anchor",
         "program": "i2c_target_eeprom",
         "period": 50,
         "high": 13,
@@ -329,7 +329,43 @@
         "bits": 7,
         "restart": false,
         "idle": 0,
-        "expectation": "known-legacy-loss"
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "late_write_anchor",
+        "program": "i2c_target_eeprom",
+        "period": 50,
+        "high": 13,
+        "phase": 0,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "strict-pass"
+      },
+      {
+        "name": "late_adjacent_low",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 13,
+        "phase": 1,
+        "kind": "address",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
+      },
+      {
+        "name": "late_adjacent_high",
+        "program": "i2c_target_eeprom",
+        "period": 51,
+        "high": 26,
+        "phase": 2,
+        "kind": "write",
+        "bits": 7,
+        "restart": false,
+        "idle": 0,
+        "expectation": "exploratory"
       },
       {
         "name": "guard_late_stop_anchor",
@@ -428,9 +464,9 @@
         "expectation": "exploratory"
       }
     ],
-    "p6": [
+    "no_fence": [
       {
-        "name": "p6_late_stop_anchor",
+        "name": "no_fence_late_stop",
         "program": "i2c_target_eeprom",
         "period": 50,
         "high": 13,
@@ -439,10 +475,10 @@
         "bits": 7,
         "restart": false,
         "idle": 0,
-        "expectation": "strict-pass"
+        "expectation": "known-legacy-loss"
       },
       {
-        "name": "p6_late_write_anchor",
+        "name": "no_fence_late_write",
         "program": "i2c_target_eeprom",
         "period": 50,
         "high": 13,
@@ -451,10 +487,10 @@
         "bits": 7,
         "restart": false,
         "idle": 0,
-        "expectation": "strict-pass"
+        "expectation": "known-legacy-loss"
       },
       {
-        "name": "p6_adjacent_low",
+        "name": "no_fence_adjacent_low",
         "program": "i2c_target_eeprom",
         "period": 51,
         "high": 13,
@@ -466,7 +502,7 @@
         "expectation": "exploratory"
       },
       {
-        "name": "p6_adjacent_high",
+        "name": "no_fence_adjacent_high",
         "program": "i2c_target_eeprom",
         "period": 51,
         "high": 26,

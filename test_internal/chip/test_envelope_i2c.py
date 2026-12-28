@@ -1,8 +1,8 @@
 """Native-pin replay of the frozen adjacent I2C recovery case contract.
 
-Default: make COCOTB_TEST_MODULES=test_envelope_i2c SIM=icarus
-Opt-in:  make COCOTB_TEST_MODULES=test_envelope_i2c SIM=icarus \
-             RX_EVENT_FENCE_UNIT=0 RX_EXTRA_SLOT_UNIT=-1 SIM_BUILD=sim_build/p6
+The chip:      make COCOTB_TEST_MODULES=test_envelope_i2c SIM=icarus
+Without fence: make COCOTB_TEST_MODULES=test_envelope_i2c SIM=icarus \
+                   RX_EVENT_FENCE_UNIT=-1 RX_EXTRA_SLOT_UNIT=-1 SIM_BUILD=sim_build/no_fence
 Use a separate build directory for each backend and elaboration configuration.
 No assertion is a claim of electrical timing, FPGA operation, or target stretch.
 """
@@ -12,13 +12,13 @@ import cocotb
 from cocotb.triggers import ClockCycles
 from chiplib import Wire, load, start
 from host import HM
-from kernels.tests.test_envelope_i2c import DEFAULT_CASES, P6_CASES, RecoveryProbe, classify
+from kernels.tests.test_envelope_i2c import DEFAULT_CASES, NO_FENCE_CASES, RecoveryProbe, classify
 
 
 def selected_cases(dut):
-    fence = int(os.environ.get('RX_EVENT_FENCE_UNIT', '-1'))
+    fence = int(os.environ.get('RX_EVENT_FENCE_UNIT', '1'))
     extra = int(os.environ.get('RX_EXTRA_SLOT_UNIT', '-1'))
-    assert (fence, extra) in ((-1, -1), (0, -1)), 'unsupported elaboration for this lane'
+    assert (fence, extra) in ((1, -1), (-1, -1)), 'unsupported elaboration for this lane'
     # Most backends expose integer top-level parameters. Match where available;
     # runner must still pass the same recorded build parameters and environment.
     for name, expected in (('RX_EVENT_FENCE_UNIT', fence), ('RX_EXTRA_SLOT_UNIT', extra)):
@@ -28,7 +28,7 @@ def selected_cases(dut):
             if observed == 0xFFFFFFFF:
                 observed = -1
             assert observed == expected, (name, observed, expected)
-    return (DEFAULT_CASES if fence == -1 else P6_CASES), fence
+    return (DEFAULT_CASES if fence == 1 else NO_FENCE_CASES), fence
 
 
 @cocotb.test()

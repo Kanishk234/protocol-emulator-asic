@@ -244,6 +244,11 @@
                 1: z_r1 <= host_wdata;
                 2: z_r2 <= host_wdata;
                 3: z_r3 <= host_wdata;
+                5: begin                                    // H2a: everything as after a reset, but O0 and O1 stay
+                    {z_r0, z_r1, z_r2, z_r3, z_state, z_rb, z_rz} <= 0;
+                    z_f <= 0; z_pend <= 0; z_reserved <= 0;
+                    {z_pc, z_ask, z_come, z_wait, z_ex, z_ex_step, z_ex_ld} <= 0;
+                end
                 default: z_state <= host_wdata[3:0];
             endcase
         end

@@ -1,6 +1,6 @@
 """Mixed native pin traffic; real legacy HOST_OUT SPI polling, not model FIFO.
 
-Run both with default -1/-1 and an independently verified split U1/U0 build.
+Run it with the chip's settings (fence on U1) and with the extra slot on U0 as well.
 The declared configuration is recorded; if VPI exposes the parameters, audit
 their values. Separate P2/P6 directed tests must verify the elaboration as well.
 """
@@ -16,9 +16,9 @@ from protomodels import uart
 
 
 def selected(dut):
-    config = tuple(int(os.environ.get(name, '-1')) for name in
-                   ('RX_EXTRA_SLOT_UNIT', 'RX_EVENT_FENCE_UNIT'))
-    assert config in ((-1, -1), (1, 0)), config
+    config = tuple(int(os.environ.get(name, usual)) for name, usual in
+                   (('RX_EXTRA_SLOT_UNIT', '-1'), ('RX_EVENT_FENCE_UNIT', '1')))
+    assert config in ((-1, 1), (0, 1)), config
     verified = []
     for name, want in zip(('RX_EXTRA_SLOT_UNIT', 'RX_EVENT_FENCE_UNIT'), config):
         obj = getattr(dut, name, None)
@@ -50,8 +50,8 @@ async def test_native_mixed_uart_i2c(dut, case_id):
 
     wire = Wire(pins, environment, {'uart': lambda *_: pins.ui & 1})
     chip = dut.u_chip
-    unit = chip.g_unit[1]
-    producer_id = S.FABRIC_PRODUCERS.index('U1.rx')
+    unit = chip.g_unit[0]
+    producer_id = S.FABRIC_PRODUCERS.index('U0.rx')
     host_id = S.FABRIC_CONSUMERS.index('HOST_OUT')
     offers, accepted, published, takes, delivered, polls = [], [], [], [], [], []
     async def monitor():

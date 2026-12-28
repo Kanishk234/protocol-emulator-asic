@@ -100,7 +100,8 @@ MISTAKES = {
     'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
     'host reads the flags of the wrong lane': (C, 'rpc, pend, flags, state, regs};', 'rpc, pend, state, flags, regs};'),
     'host reads LATE and OVERRUN swapped': (C, '.overrun (overrun), .late (late),', '.overrun (late), .late (overrun),'),
-    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1])', '.cfg_en (hwd[1]), .cfg_tap (hwd[0])'),
+    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1] &&', '.cfg_en (hwd[1]), .cfg_tap (hwd[0] &&'),
+    'connections: BUGS #167 again: HOST_OUT as a tap': (C, '.cfg_tap (hwd[1] && !port_we[C_H])', '.cfg_tap (hwd[1])'),
     'host: pin settings can change while a lane runs': (HOST, 'wire w_pc   = wr && !(|run) &&', 'wire w_pc   = wr && !(&run) &&'),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
 }

@@ -31,12 +31,14 @@
             if (z_wr && z_wa == 0) z_run <= z_wd[1:0];
             z_step <= z_wr && z_wa == 1 ? z_wd[1:0] & ~z_run : 2'd0;
             if (z_wr && (z_wa == 0 ? z_wd[1:0] != 0 : z_wa == 1 && (z_wd[1:0] & ~z_run) != 0)) z_live <= 1;
+            else if (z_wr && z_wa == 0 && z_wd[15]) z_live <= 0;                                // H2a
         end
     wire [8:0]  z_connects = z_wr && z_wa[15:4] == 12'h200 ? 16'd1 << z_wa[3:0] : 16'd0;
     wire [8:0]  z_clears = z_wr && z_wa[15:4] == 12'h204 ? 16'd1 << z_wa[3:0] : 16'd0;
+    wire [9:0]  z_setting = {z_wd[9:2], z_wd[1] && !z_connects[8], z_wd[0]};        // F8: HOST_OUT is never a tap
     (* anyconst *) reg [3:0] z_c;                           // any connection: like the last write, or none since the reset
     reg  [9:0]  z_connection;
-    always @(posedge clk) if (!rst_n) z_connection <= 0; else if (z_wr && z_wa == 16'h2000 + z_c) z_connection <= z_wd[9:0];
+    always @(posedge clk) if (!rst_n) z_connection <= 0; else if (z_wr && z_wa == 16'h2000 + z_c) z_connection <= z_setting;
     // The pads. Inputs come two clocks late, our own outputs at once (P1, P7).
     reg  [15:0] z_in1, z_in2;
     always @(posedge clk) begin z_in1 <= {uio_in, ui_in}; z_in2 <= z_in1; end
@@ -59,7 +61,7 @@
     wire [8:0]  z_loads;
     wire [225:0] z_fab;
     assign z_loads[8] = z_sends;
-    always @(posedge clk) if (z_on) assert (z_fab == {p_valid, p_seq, z_loads, p_tok, take, z_connects, z_wd[9:0], z_clears});
+    always @(posedge clk) if (z_on) assert (z_fab == {p_valid, p_seq, z_loads, p_tok, take, z_connects, z_setting, z_clears});
 
     // The turns at the memory (R1): lane 0, lane 1, nobody, the host. Each access goes there unchanged.
     wire [30:0] z_mem;                                      // at the pins of the memory macro
@@ -160,7 +162,7 @@
                 if (z_on && z_told[37]) assert (z_told[35:18] == z_tok[18*z_from(2*k + 1, port_state[10*(2*k+1) + 2 +: 4]) +: 18]);
                 // the clock counter and the turn at the SRAM that each lane sees
                 if (z_on) assert (z_told[738] == (z_time[1:0] == k) && z_told[754:739] == z_time);
-                if (z_on) assert (z_told[794:755] == {z_run[k], z_step[k], all_taken[5+2*k -: 2], s_rdata, z_wr && z_wa >= 16'h5000 + 32*k && z_wa <= 16'h5004 + 32*k,
+                if (z_on) assert (z_told[794:755] == {z_run[k], z_step[k], all_taken[5+2*k -: 2], s_rdata, z_wr && z_wa >= 16'h5000 + 32*k && z_wa <= 16'h5005 + 32*k,
                                                       lane_hsel, z_wd});
                 if (z_told[774]) assert (z_told[773:771] == z_wa[2:0]);
             end

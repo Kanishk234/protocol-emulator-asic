@@ -262,7 +262,7 @@ class PinUnit:
             if kind == "rxlen":                   # after this clock's RX: its sample is dropped
                 self._rx_len = value
                 self._rx_bits, self._rx_phase, self._rx_taint = [], 0, False
-                if c.rxmode == "shift_rx":            # §14 P37: back to wait-for-start, re-armed
+                if c.rxmode == "shift_rx" and self._rx in ("shift", "off"):    # §14 P37: restart; if it waits, it goes on
                     self._rx = "wait_idle"
             elif kind == "sample":
                 if a is not None and self._sel_next:   # §14 P15: discarded while deselected

@@ -3462,4 +3462,6 @@ Next: step 0 of the plan (#32), and step 1 (#33).
 
 - The layout of #37 (gds run 52353115166) missed setup by 0.83 ns in the slow corner, on 7 paths. DRC, LVS and hold were clean.
 - All 7 start at the latch of one setting, U3's PIN_A. D-217 now moves all settings on this way to flip-flops, not one bit.
+- The layouts of #38 and #39 with the first version: one passed with 0.19 ns to spare, the other missed by 0.12 ns. So the times of
+  U0's bit clock are in flip-flops too.
 - Lint, pin, host, I²C peer and USB/Ethernet/program switch tests pass, and 40 random programs. The new layout decides.

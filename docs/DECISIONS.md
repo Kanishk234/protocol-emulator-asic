@@ -2393,10 +2393,15 @@ functional qualification. Keep banked-C as the existing green reference.
   the whole bit-sync engine in the same clock.
 - **First try:** only this bit moved to a flip-flop. Its layout (gds run 52353115166) missed setup by 0.83 ns. All 7 failing paths
   start at one bit of U3's PIN_A, and take the same way through the pad into U0.
-- **Change:** every setting on that way moves from a latch to a flip-flop, as IDLE and the low byte of PERIOD did before: OD, C_OE,
-  PIN_A and PIN_N of all units, and PIN_B and PIN_S of U0. They are written at
-  the same clock edge and visible at the same time. A latch hands its value on more than 1 ns later than a flip-flop.
-- **Cost:** 58 flip-flops instead of latches. 1.4 % more cell area than v1.1.0 after Yosys (354,957 against 350,174 um2).
+- **Second and third layout,** with the fault fixes (gds runs 52358329054 and 52363425837): one passed with 0.19 ns to spare, and 22 of
+  its 25 tightest paths start at one bit of U0's PIN_A. The other missed by 0.12 ns, on 2 paths from bit 8 of U0's PERIOD.
+- **Change:** these settings move from latches to flip-flops, as IDLE and the low byte of PERIOD did before: OD, C_OE, PIN_A and
+  PIN_N of all units, and PIN_B, PIN_S, PERIOD, SAMPLEOFS and SJW of U0. The difference SAMPLEOFS - PERIOD that is kept beside
+  them does too, and no longer needs a stage and a clock gate. All are written at the same clock edge and read the same at every
+  later edge. A latch hands its value on more than 1 ns later than a flip-flop.
+- **Check:** the old block, the block of v1.1.0 and the new one agree in 2.4 million clocks with random writes and resets. Two
+  planted mistakes are found.
+- **Cost:** 122 flip-flops instead of latches. 2.4 % more cell area than v1.1.0 after Yosys (358,672 against 350,174 um2).
 - **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
   changes the constraints, and pin units can run while the lanes are halted (D-066).
 - **Status:** on `v1.2-asic-timing`, waiting for its layout. (D-215 and D-216 are on `v1.2-candidate`.)

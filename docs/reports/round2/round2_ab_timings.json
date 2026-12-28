@@ -1,0 +1,113 @@
+{
+  "note": "Compile timings are median of 5 runs after 1 warmup on Windows Python 3.12. Periodic comparison contrasts legacy bounded-horizon analyze_periodic_channel against B new closed-form periodic_math.v1.",
+  "shared_30_a_total_ms": 36.2,
+  "shared_30_b_total_ms": 36.56,
+  "shared_30_a_per_prog_ms": {
+    "can.trw": 3.397,
+    "dmx.trw": 0.7692,
+    "dshot.trw": 0.6228,
+    "hdlc.trw": 0.8226,
+    "i2c_capture.trw": 0.3664,
+    "i2c_controller.trw": 1.0138,
+    "i2c_controller_arbitration.trw": 1.5992,
+    "i2c_target.trw": 1.7782,
+    "i2c_target_eeprom.trw": 2.9929,
+    "i2c_target_eeprom_guard.trw": 3.0007,
+    "i2s.trw": 0.7148,
+    "ir_nec.trw": 1.3238,
+    "jtag.trw": 0.886,
+    "lin.trw": 1.9888,
+    "onewire.trw": 0.8138,
+    "onewire_master.trw": 0.8773,
+    "ps2_host.trw": 0.9059,
+    "servo.trw": 0.5652,
+    "smbus.trw": 1.3829,
+    "spi_capture.trw": 0.6631,
+    "spi_controller.trw": 0.606,
+    "spi_controller_modes.trw": 0.7127,
+    "spi_target.trw": 0.4916,
+    "spi_target_flash.trw": 1.5384,
+    "swd.trw": 1.2637,
+    "uart.trw": 0.6565,
+    "uart_bridge_capture.trw": 0.6399,
+    "uart_even_parity.trw": 0.8227,
+    "usb_ls.trw": 2.5376,
+    "ws2812.trw": 0.4435
+  },
+  "shared_30_b_per_prog_ms": {
+    "can.trw": 3.408,
+    "dmx.trw": 0.7619,
+    "dshot.trw": 0.5921,
+    "hdlc.trw": 0.8383,
+    "i2c_capture.trw": 0.4039,
+    "i2c_controller.trw": 1.0541,
+    "i2c_controller_arbitration.trw": 1.6211,
+    "i2c_target.trw": 1.7935,
+    "i2c_target_eeprom.trw": 3.0493,
+    "i2c_target_eeprom_guard.trw": 3.0372,
+    "i2s.trw": 0.7255,
+    "ir_nec.trw": 1.2734,
+    "jtag.trw": 0.8507,
+    "lin.trw": 1.8993,
+    "onewire.trw": 0.8217,
+    "onewire_master.trw": 0.8622,
+    "ps2_host.trw": 0.9044,
+    "servo.trw": 0.5733,
+    "smbus.trw": 1.388,
+    "spi_capture.trw": 0.6305,
+    "spi_controller.trw": 0.6446,
+    "spi_controller_modes.trw": 0.6984,
+    "spi_target.trw": 0.5024,
+    "spi_target_flash.trw": 1.545,
+    "swd.trw": 1.2525,
+    "uart.trw": 0.6164,
+    "uart_bridge_capture.trw": 0.6222,
+    "uart_even_parity.trw": 0.8307,
+    "usb_ls.trw": 2.8891,
+    "ws2812.trw": 0.4712
+  },
+  "all_b_129_compile_ms": {
+    "count": 129,
+    "total_ms": 133.65,
+    "median_ms": 0.84,
+    "max_ms": 3.81
+  },
+  "periodic": {
+    "A": {
+      "7,11,0,0": {
+        "ms": 0.0096,
+        "result": "{'status': 'overrun', 'clock': 7}"
+      },
+      "101,103,0,0": {
+        "ms": 0.0109,
+        "result": "{'status': 'overrun', 'clock': 101}"
+      },
+      "997,991,17,5": {
+        "ms": 7.064,
+        "result": "{'status': 'unknown', 'clocks_checked': 100000}"
+      }
+    },
+    "B": {
+      "7,11,0,0": {
+        "ms": 0.0088,
+        "result": "{'status': 'overrun', 'clock': 7}"
+      },
+      "101,103,0,0": {
+        "ms": 0.0105,
+        "result": "{'status': 'overrun', 'clock': 101}"
+      },
+      "997,991,17,5": {
+        "ms": 7.0095,
+        "result": "{'status': 'unknown', 'clocks_checked': 100000}"
+      },
+      "fast_997,991,17,5": {
+        "ms": 0.0037,
+        "result": "{'status': 'no_overrun', 'proof': 'closed_form_strictly_faster_service', 'clocks_checked': 0, 'phase_shift_fix': None, '"
+      },
+      "fast_100003,100019,1234,98765": {
+        "ms": 0.007,
+        "result": "{'status': 'overrun', 'clock': 15601702, 'phase_shift_fix': None, 'method': 'periodic_math.v1', 'release_latency_clocks'"
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ def replay(case, overload=False):
     ctrl = controller(case)
     starts, data, wave = uart_schedule(case, recovery=overload)
     expected = (UART_BYTES[:2] + (UART_RECOVERY,)) if overload else UART_BYTES
-    prod = chip.fabric.producers['U1.rx']
+    prod = chip.fabric.producers['U0.rx']
     accepted, delivered = [], []
     for clock in range(40 * case.period * 10 + len(wave) + 1000):
         _, outputs, enables = chip.outputs()
@@ -40,10 +40,10 @@ def replay(case, overload=False):
             break
     else:
         pytest.fail('mixed scenario did not drain and finish')
-    rejected = chip.pins[1].stats['overruns']
+    rejected = chip.pins[0].stats['overruns']
     assert rejected == (2 if overload else 0)
-    assert bool(chip.pins[1].flags['OVERRUN']) == overload
-    assert not any(chip.pins[0].flags.values()), chip.pins[0].flags
+    assert bool(chip.pins[0].flags['OVERRUN']) == overload
+    assert not any(chip.pins[1].flags.values()), chip.pins[1].flags
     assert not chip.host_out
     assert not chip.fabric.ports['HOST_OUT'].avail()
     latency = check_uart(accepted, delivered, len(data), rejected, expected,
@@ -56,7 +56,7 @@ def replay(case, overload=False):
                 offered=len(data), accepted=accepted, rejected=rejected, delivered=delivered,
                 missing=rejected, duplicate=0, reordered=0, admission_to_delivery_clocks=latency,
                 i2c_log=ctrl.log, i2c_bus_edges=ctrl.bus_edges, i2c_ack_min_sampled_setup_clocks=ack_setup,
-                uart_flags=chip.pins[1].flags, i2c_flags=chip.pins[0].flags)
+                uart_flags=chip.pins[0].flags, i2c_flags=chip.pins[1].flags)
 
 
 @pytest.mark.parametrize('case', CASES, ids=lambda case: case.case_id)

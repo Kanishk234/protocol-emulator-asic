@@ -3457,3 +3457,18 @@ Next: a person who has not seen the project reads the README and chapter 0.
 - `main` with v1.1.0 stays the entry. The team decides on January 10.
 
 Next: step 0 of the plan (#32), and step 1 (#33).
+
+## 2026-12-28: two test pull requests for v1.2-asic
+
+No RTL changes. Branch `v1.2-asic-tests`.
+
+- **#27:** a power estimate for ten workloads, and the six faults that got past one test each. All six are also caught on the source
+  of step 3.
+- **#36:** a load test with UART, SPI and I²C sending without a pause. Three small open items of the pull request are done: the
+  measured host times, a loss in the tail counts as a loss, and an unused variable.
+- **Corrected:** `THREE_AT_ONCE.md` said that nothing is lost up to 556 kHz SPI. With non-stop traffic, SPI bytes are lost in all 40
+  runs, from 417 kHz up. We repeated four of the runs on v1.1.0 with the same result. The entry of 2026-12-25 above has the old statement.
+- #24 stays out, because #27 measures the same and more. #22 and #25 try other schedulers for the lanes. Their patches still fit
+  the new source.
+
+Next: the firmware in issue #29 can lower the loss without a new chip.

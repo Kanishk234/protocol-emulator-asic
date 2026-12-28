@@ -3449,3 +3449,11 @@ No RTL, layout, encoding or workflow changes.
 - **Corrected:** the number of programs (136), and places that left out the TV.
 
 Next: a person who has not seen the project reads the README and chapter 0.
+
+## 2026-12-28: the branch v1.2-asic
+
+- **New branch `v1.2-asic`**, made from `main`, for the next chip. Only the plan is in it so far:
+  [V1_2_PLAN.md](design/V1_2_PLAN.md). No RTL has changed.
+- `main` with v1.1.0 stays the entry. The team decides on January 10.
+
+Next: step 0 of the plan (#32), and step 1 (#33).

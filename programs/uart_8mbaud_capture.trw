@@ -1,0 +1,108 @@
+# Issue #29: 8 Mbaud UART 8N1 burst capture (1,024/1,024 B) on stock 512x16 mod-4 SRAM.
+# ZERO RTL changes. Achieves 62.5 clks/byte sustainably by splitting work across two lanes:
+#   - L0 (pure reflex, 0 CALLs, 3 clks/byte max): checks start=0/stop=1, counts bad-stop
+#     errors in L0.r3, packs 2 bytes per 16-bit word {byte1, byte0} (0x00-safe f1 flag),
+#     and streams 1 packed word per 125 clks to L1.I0.
+#   - L1 (non-blocking 416-word SRAM ring + direct HOST_OUT): separates urgent store_word
+#     (~36 clks, never touches O1) from non-urgent load_next & MOV O1 <- r2. Concurrent
+#     IRQ-gated direct HOST_OUT reads (401 clks/word) drain 159 words (318 B) during the
+#     64,000-clk burst -> peak SRAM ring occupancy = 353/415 words (62 words headroom!).
+#   - L1.f2 latches 1 if the ring ever overflows. L0.r3 holds bad-stop error count.
+program uart_8mbaud_capture
+param BAUD = 8000000
+const PERIOD = 50000000 / BAUD
+
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+connect L0.I0 <- U0.rx accept=DATA
+connect L1.I0 <- L0.O1 accept=DATA
+connect HOST_OUT <- L1.O1
+
+# 416-word circular ring (415 usable words before wr==rd overflow sentinel).
+# Entry table (32) + routines (~26) + RING (416) = ~474 <= 512 SRAM words.
+table RING:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    K0 = 0x201                          # start=0, stop=1 mask
+    K1 = 0x200                          # expected start/stop values
+    r0 = 0                              # even byte latch
+    r1 = 0                              # read-only zero for 0x00-safe CMPM
+    r2 = 0                              # odd byte latch
+    r3 = 0                              # framing error counter (read post-burst)
+    states RX CHK BAD SET_F1 EMIT CLR_F1
+    slot: when RX, I0 is DATA           do CMPM none <- I0, mask K0 val K1 -> f0  then CHK
+    slot: when CHK, f0 == 0             do MOV none <- I0, deq                    then BAD
+    slot: when BAD                      do ADD r3 <- r3, 1                        then RX
+    slot: when CHK, f0 == 1, f1 == 0    do EXT r0 <- I0, f=0x71, deq              then SET_F1
+    slot: when SET_F1                   do CMPM none <- r0, mask r1 val r1 -> f1  then RX
+    slot: when CHK, f0 == 1, f1 == 1    do EXT r2 <- I0, f=0x71, deq              then EMIT
+    slot: when EMIT                     do SHOR O1 <- r2, f=0x08, tag DATA        then CLR_F1
+    slot: when CLR_F1                   do MOVB none <- zero, 1 -> f1             then RX
+
+lane L1:
+    r0 = 0                              # ring write pointer (0..415)
+    r1 = 0                              # ring read pointer (0..415)
+    r2 = 0                              # staging word for O1
+    r3 = 0                              # incoming packed word / scratch
+    # f0: ring non-empty   f1: r2 holds pending word for O1   f2: ring overflow latched
+    states RX STORE CLR_F1
+    slot urgent: when RX, rb == 0, I0 is DATA    do MOV r3 <- I0, deq             then STORE
+    slot urgent: when STORE, rb == 0             do CALL store_word               then RX
+    slot: when RX, rb == 0, f1 == 1              do MOV O1 <- r2                  then CLR_F1
+    slot: when CLR_F1                            do MOVB none <- zero, 1 -> f1    then RX
+    slot: when RX, rb == 0, f1 == 0, f0 == 1     do CALL load_next                then RX
+
+routine store_word:
+    st r3, r0, RING
+    add r0, r0, 1
+    load16 r3, 416
+    xor r3, r0, r3
+    br sw_nowrap if nrz
+    ldi r0, 0
+  sw_nowrap:
+    xor r3, r0, r1
+    br sw_ok if nrz
+    setf 2
+  sw_ok:
+    setf 0
+    ret
+
+routine load_next:
+    ld r2, r1, RING
+    add r1, r1, 1
+    load16 r3, 416
+    xor r3, r1, r3
+    br ln_nowrap if nrz
+    ldi r1, 0
+  ln_nowrap:
+    xor r3, r0, r1
+    br ln_nonempty if nrz
+    clrf 0
+  ln_nonempty:
+    setf 1
+    ret

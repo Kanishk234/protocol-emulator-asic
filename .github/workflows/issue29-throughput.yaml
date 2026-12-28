@@ -1,0 +1,187 @@
+name: issue29-throughput
+on:
+  push:
+    branches:
+      - perf/issue29-host-out-throughput
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSS_CAD_SUITE_TAG: '2026-06-29'
+
+jobs:
+  verilator-modes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [d1, d2, d3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sigrok-cli
+          pip install -r requirements-dev.txt
+      - name: Run full Workload (${{ matrix.mode }}, 10 offsets x 1000 SPI B) on Verilator
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: verilator
+          I29_MODE: ${{ matrix.mode }}
+          I29_ODD_TEST: "1"
+          LOAD_SPI_BYTES: "1000"
+          LOAD_OUT: ${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/issue29
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/vl_i29_${{ matrix.mode }}" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator.xml" \
+            COCOTB_TEST_MODULES=test_load_i29
+      - name: Run parity subset (${{ matrix.mode }}, 2 offsets x 200 SPI B) on Verilator
+        if: matrix.mode != 'd1'
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: verilator
+          I29_MODE: ${{ matrix.mode }}
+          I29_RATES: "556k:45,781k:32,1042k:24"
+          I29_OFFSETS: "0,131"
+          LOAD_SPI_BYTES: "200"
+          LOAD_OUT: ${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator_parity.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/vl_i29_${{ matrix.mode }}" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator_parity.xml" \
+            COCOTB_TEST_MODULES=test_load_i29
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue29-vl-${{ matrix.mode }}
+          path: build/issue29/
+
+  uart-8mbaud-verilator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install dependencies & run zero-gap model pytest
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -v test_internal/issue29/test_zerogap_model.py
+      - name: Run 8 Mbaud UART capture (1,024/1,024 B) on Verilator
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: verilator
+          M8_OUT: ${{ github.workspace }}/build/issue29/uart8m_verilator.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/issue29
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/vl_i29_8m" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/uart8m_verilator.xml" \
+            COCOTB_TEST_MODULES=test_uart_8mbaud
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue29-vl-8m
+          path: build/issue29/
+
+  icarus-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Icarus & deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq iverilog
+          pip install -r requirements-dev.txt
+      - name: Run 8 Mbaud UART capture (1,024/1,024 B, X/Z checked) on Icarus
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: icarus
+          M8_OUT: ${{ github.workspace }}/build/issue29/uart8m_icarus.json
+        run: |
+          mkdir -p build/issue29
+          make -C test_internal/chip SIM=icarus \
+            SIM_BUILD="${{ github.workspace }}/build/ic_i29_8m" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/uart8m_icarus.xml" \
+            COCOTB_TEST_MODULES=test_uart_8mbaud
+      - name: Run D2/D3 parity subsets (3 rates x 2 offsets x 200 SPI B, X/Z checked) on Icarus
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: icarus
+          I29_RATES: "556k:45,781k:32,1042k:24"
+          I29_OFFSETS: "0,131"
+          LOAD_SPI_BYTES: "200"
+        run: |
+          for m in d2 d3; do
+            I29_MODE=$m LOAD_OUT="${{ github.workspace }}/build/issue29/${m}_icarus_parity.json" \
+              make -C test_internal/chip SIM=icarus \
+              SIM_BUILD="${{ github.workspace }}/build/ic_i29_load" \
+              COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/${m}_icarus_parity.xml" \
+              COCOTB_TEST_MODULES=test_load_i29
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue29-icarus
+          path: build/issue29/
+
+  score:
+    needs: [verilator-modes, uart-8mbaud-verilator, icarus-parity]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: issue29-*
+          path: build/issue29_all
+      - name: Score Issue #29 gates & ±0-clk parity
+        run: |
+          mkdir -p build/issue29_flat
+          find build/issue29_all -type f -exec cp {} build/issue29_flat/ \;
+          python test_internal/issue29/score_issue29.py --dir build/issue29_flat --out build/issue29_flat/issue29_scorecard.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue29-scorecard
+          path: build/issue29_flat/issue29_scorecard.json

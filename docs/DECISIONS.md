@@ -2487,3 +2487,20 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** hold the receiver in reset while the unit is inactive. That also covers edges from outside, but it needs a new
   layout, and it changes what a unit does after a reset. Not now.
 - **Status:** candidate, like D-216.
+
+## D-221 (2026-12-28): a tap counts a missed token one step later inside, and the same outside
+
+- **Context:** the layout of step 4 (gds run 52394391656, source `632d7638`) missed setup by 0.17 ns on 2 paths. DRC, LVS and hold passed.
+  Step 3 passes with 0.86 ns, and its chip differs in two gates only. So a layout can lose about 1 ns by chance, and it helps to make the
+  slowest paths shorter. Both failing paths go from a pad through the whole bit-sync engine to U0's decision to send a token, and from
+  there into the read position (`last_seq`) of a channel port. The port needed that decision only to see that a tap missed a token.
+- **Decision:** `trw_chan_port.v` no longer looks at the sender's `load`. It keeps one bit, `unread`: a tap had a token and did not take it. If
+  the sender's sequence bit has moved on in the next clock, the tap missed that token. It counts it in the same clock as before.
+- **Nothing changes outside:** the old and the new port give the same outputs in every clock, for every input, for ports with 5, 6 and 7
+  senders (all that the chip has). Proven without assumptions about the host or the receiver, 6 of 6 planted mistakes found. F1 to F7
+  stay as they are.
+- **Cost:** the same number of flip-flops, 1 % more area per port. `avail` is one cell deeper, `last_seq` no longer waits for the 7 cells
+  after `load`. The input `src_load` stays, unused, so that the fabric and its proofs keep their ports.
+- **Alternatives:** use the chip of step 3 and cover #200 with the order of the host's writes only. It has a layout that passes, so it is
+  the way back if this one does not. Or run the same source again and hope: refused.
+- **Status:** on `v1.2-asic-clear`, waiting for its layout.

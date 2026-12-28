@@ -3549,3 +3549,15 @@ Next: planted faults over the whole chip, all programs on the Verilog, inputs th
   52401002358 and 52405446040). v1.1.0 has 0.57 ns. Step 2 alone was stopped, step 3 contains it. Step 4 is running.
 
 Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over the whole chip are running.
+
+## 2026-12-28: the first layout of step 4 misses the timing
+
+- **Layout of step 4** (gds run 52394391656): 2 paths miss setup by 0.17 and 0.06 ns in the slow corner. DRC, LVS and hold pass. Both end in the
+  read position of a channel port. The port no longer waits for the sender's late decision (D-221), and a new layout runs.
+- The new port acts like the old one in every clock (proven). The channel, clear and wiring proofs pass with it, with all their planted
+  mistakes (35 of 35 checks, 19 of 19, 47 of 47), and the channel tests with 10 of 10 mutants.
+- **A mistake of ours in a proof:** the last change of `formal/props/channel_all.sv` left one of its registers without a start value. The proof
+  failed for the old port too, and CI showed it on `8285892b`. It starts at 0 now, so it also checks that DROPPED is 0 after a reset.
+- All programs pass on the Verilog of step 4 (`scripts/programs_on_rtl.sh`, before D-221).
+
+Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1.2-asic`. If not, step 3's chip is the way back.

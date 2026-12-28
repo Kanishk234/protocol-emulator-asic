@@ -1,5 +1,5 @@
 // What a pin unit does around its three engines (timed or linked sender, receiver, bit-sync engine), written from ARCHITECTURE.md
-// sections 4.5, 7.1 and 7.2 and rules P7, P15, P19, P29 and P31. scripts/formal_pin_unit_reference.py puts it into trw_pin_unit.v.
+// sections 4.5, 7.1 and 7.2 and rules P7, P15, P19, P29, P31 and P46. scripts/formal_pin_unit_reference.py puts it into trw_pin_unit.v.
 // The engines are the real ones, and other proofs cover what they do. Here: every engine gets the right settings and pins, and
 // what comes out of them reaches the pads, the channels and the flags as the document says.
     reg z_on = 1'b0, z_new = 1'b1, z_idle_next, z_bs_next;
@@ -32,13 +32,26 @@
     reg  z_a1, z_b1, z_c1, z_sel1;
     always @(posedge clk) begin z_a1 <= z_a; z_b1 <= z_b; z_c1 <= z_c; z_sel1 <= z_sel; end
 
+    // The answer fence (P46): an event closes it at once. The event's token and then a DATA word open it again
+    wire z_fences = RX_EVENT_TX_FENCE != 0 && z_w0[4:3] == 2'd2 && z_w0[2:0] == 3'd1 && (z_w1[12:11] == 2'd1 || z_w1[12:11] == 2'd2)
+                    && z_w3[10] && z_w3[9];
+    wire z_src    = z_w3[5] ? z_c : z_a;
+    wire z_src1   = z_w3[5] ? z_c1 : z_a1;
+    wire z_event  = z_src != z_src1 && (z_src ? z_w3[6] : z_w3[7]) && z_b == z_w3[8] && z_b1 == z_w3[8];
+    reg  z_closed, z_told;                                    // closed before this clock; the event's token is out
+    wire z_fence  = live && z_fences && (z_event || z_closed);
+    always @(posedge clk)
+        if (!rst_n || restart || !live || !z_fences) begin z_closed <= 0; z_told <= 0; end
+        else if (z_event) begin z_closed <= 1; z_told <= load_h; end
+        else if (z_closed && z_told && load_h && tag_h == `TRW_TAG_DATA) begin z_closed <= 0; z_told <= 0; end
+
     // What the engines are told, and that what they answer arrives
     wire [399:0] z_tx;
     wire [399:0] z_rx;
     wire [399:0] z_bsi;
     wire [399:0] z_tx_ref = {rst_n, restart, live, z_w0[2:0], z_w0[5], z_idle, idle_next, z_w0[10], z_w0[11], z_w0[12], z_w1[12:11],
         z_period, z_w5[15:8], z_w7[11:8], cfg[155:144], cfg[156], cfg[171:160], cfg[187:176], cfg[188], cfg[203:192], cfg[231:208],
-        carrier_active, z_a, z_b && !z_b1, !z_b && z_b1, z_sel, z_sel1 && !z_sel, tx_avail && !z_bs, tx_tag, tx_data,
+        carrier_active, z_a, z_b && !z_b1, !z_b && z_b1, z_sel, (z_sel1 && !z_sel) || z_fence, tx_avail && !z_bs && !z_fence, tx_tag, tx_data,
         take_t, lvl_t, lvl_t_next, oe, echo_t, rxset, rxset_n, smp, smp_two, late_t};
     wire [399:0] z_rx_ref = {rst_n, restart, live, z_w0[4:3], z_w0[5], z_idle, z_w0[8], z_w0[9], z_w1[10], z_w3[5], z_w3[7:6],
         z_w3[9:8], z_w3[10], z_period, z_sample, z_w5[15:8], z_w7[11:8], z_w8[4:0], z_w8[9:5], z_a, z_a1, z_b, z_b && !z_b1,
@@ -67,7 +80,7 @@
         assert (z_tx == z_tx_ref);
         assert (z_rx == z_rx_ref);
         if (FULL != 0) assert (z_bsi == z_bs_ref);
-        assert (tx_take == (z_bs ? take_b : take_t));
+        assert (tx_take == (z_bs ? take_b : take_t || (z_fence && tx_avail)));
         assert (rx_load == (load_h || load_b));
         if (rx_load) assert ({rx_tag, rx_data} == (load_h ? {tag_h, data_h} : {tag_b, data_b}));
     end
@@ -82,3 +95,6 @@
         assert (a_prev == z_a1 && b_prev == z_b1 && c_prev == z_c1 && sel_q == z_sel1);
         if (!z_new) assert (late == z_late && overrun == z_over);
     end
+    generate if (RX_EVENT_TX_FENCE != 0) begin : z_inside
+        always @* if (z_on && !z_new) assert (g_linked_event_fence.fenced == z_closed && g_linked_event_fence.delivered == z_told);
+    end endgenerate

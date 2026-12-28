@@ -11,7 +11,9 @@
 //   - A present token whose tag is not accepted is dropped at the edge (last_seq := src.seq), as if taken
 //     (F7), so a filtered port never holds its producer back.
 //   - Tap: if the selected producer loads at this edge while the port had the token available and did
-//     not take it, DROPPED counts one and the drop counts as a take (F4, BUGS #2).
+//     not take it, DROPPED counts one and the drop counts as a take (F4, BUGS #2). The port sees it one
+//     clock later, when seq has moved on although `unread` says that there was a token. The new token is
+//     available at once. So nothing here waits for the producer's late decision to load (D-221).
 //   - Configuration write (`cfg_we`): en, tap, sel and accept take the written values and
 //     last_seq := the *newly selected* source's seq at the same edge (F5), so a re-pointed port never
 //     sees a stale token. A write wins over a take in the same clock. A `sel` beyond the list selects
@@ -37,7 +39,7 @@ module trw_chan_port #(
     // sources, in sel order
     input  wire [N-1:0]    src_valid,
     input  wire [N-1:0]    src_seq,
-    input  wire [N-1:0]    src_load,     // the source loads a new token at this edge
+    input  wire [N-1:0]    src_load,     // the source loads a new token at this edge (not used: seq tells it)
     input  wire [18*N-1:0] src_tok,      // {tag, data} per source
     // consumer
     input  wire            take,
@@ -63,20 +65,18 @@ module trw_chan_port #(
     end
 
     // selected source; a sel beyond the list selects nothing
-    reg        s_valid, s_seq, s_load, w_seq;
+    reg        s_valid, s_seq, w_seq;
     reg [17:0] s_tok;
     integer n;
     always @* begin
         s_valid = 1'b0;
         s_seq   = 1'b0;
-        s_load  = 1'b0;
         s_tok   = 18'd0;
         w_seq   = 1'b0;
         for (n = 0; n < N; n = n + 1) begin
             if (select_mask[n]) begin
                 s_valid = s_valid | src_valid[n];
                 s_seq   = s_seq | src_seq[n];
-                s_load  = s_load | src_load[n];
                 s_tok   = s_tok | src_tok[18*n +: 18];
             end
             if ({28'd0, cfg_sel} == n)
@@ -84,7 +84,9 @@ module trw_chan_port #(
         end
     end
 
-    wire present  = en && s_valid && (last_seq != s_seq);      // F1 before the tag filter
+    reg  unread;                                                // a tap had a token that was not taken
+    wire missed   = unread && (last_seq == s_seq);              // F4: and the next one is here already
+    wire present  = en && s_valid && ((last_seq != s_seq) || unread);  // F1 before the tag filter
     wire accepted = accept[s_tok[17:16]];                       // F7
     assign avail    = present && accepted;
     assign head     = s_tok;
@@ -92,7 +94,6 @@ module trw_chan_port #(
 
     wire took     = avail && take;                              // F2
     wire filtered = present && !accepted;                       // F7
-    wire drop     = tap && avail && !take && s_load;            // F4
 
     always @(posedge clk) begin
         if (!rst_n) begin
@@ -107,32 +108,29 @@ module trw_chan_port #(
             sel      <= cfg_sel;
             accept   <= cfg_accept;
             last_seq <= w_seq;
-        end else if (took || filtered || drop) begin
+        end else if (took || filtered) begin
             last_seq <= s_seq;
+        end else if (missed) begin
+            last_seq <= !s_seq;          // the old token counts as taken, the new one does not
         end
     end
+    always @(posedge clk) unread <= rst_n && tap && avail && !take && !cfg_we;
 
-    wire drop_inc = drop && !cfg_we;
-    // The public count includes the pending event in the same architectural cycle.
-    // Accumulation consumes the previous event; only the narrow event registers
-    // depend on the late producer/drop decision.
+    // The count shows a miss in the same clock as the port sees it, and keeps it one clock later.
     reg [7:0] count_base;
-    reg pending_drop_n;
-    wire pending_drop = !pending_drop_n;
     reg pending_clear;
     wire [7:0] count_incremented = (&count_base) ? count_base : count_base + 8'd1;
-    assign dropped = pending_drop ? count_incremented
+    assign dropped = missed ? count_incremented
                    : pending_clear ? 8'd0 : count_base;
     always @(posedge clk) begin
         if (!rst_n) begin
             count_base    <= 8'd0;
-            pending_drop_n <= 1'b1;
             pending_clear <= 1'b0;
         end else begin
             count_base    <= dropped;
-            pending_drop_n <= !drop_inc;
             pending_clear <= clr_dropped;
         end
     end
     `TRW_ASSERT(!(avail && !en), "a disabled port shows a token (F1)")
+    wire _unused = &{1'b0, src_load};
 endmodule

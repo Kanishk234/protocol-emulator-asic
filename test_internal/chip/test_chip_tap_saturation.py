@@ -1,4 +1,5 @@
-"""Native host/fabric traffic: saturate, clear and refill every tap counter."""
+"""Native host/fabric traffic: saturate, clear and refill every tap counter. HOST_OUT cannot be a tap (F8): it
+delivers every token."""
 import hashlib
 import json
 import os
@@ -37,7 +38,8 @@ async def test_all_tap_counters_saturate_clear_refill(dut):
     ports=list(S.FABRIC_CONSUMERS);sources=['L0.O0' if name=='HOST_OUT' else 'HOST_IN' for name in ports]
     words=[port_word(name,source,mode='tap',accept=15) for name,source in zip(ports,sources)]
     await host.write(HM['ports'],words)
-    assert await host.read(HM['ports'],9)==words
+    out=ports.index('HOST_OUT');blocking=port_word('HOST_OUT','L0.O0',mode='blocking',accept=15)
+    assert await host.read(HM['ports'],9)==[blocking if port==out else word for port,word in enumerate(words)]
     assert await host.read(HM['dropped'],9)==[0]*9
     producer_indices=[list(S.FABRIC_PRODUCERS).index(source) for source in sources]
     expected=[0]*9;loads=[0]*len(S.FABRIC_PRODUCERS);drop_events=[0]*9;clears=[0]*9
@@ -59,9 +61,11 @@ async def test_all_tap_counters_saturate_clear_refill(dut):
         # CTRL=0 is ignored; linked DATA stays paused without pin-B clocks.
         await host.write(HM['host_in'],[0]*4)
         await host.write(HM['step'],[1])
+        assert await host.pop()==(S.TAGS['DATA'],0),batch
         if (batch+1)%64==0:dut._log.info('Tap saturation batch %d/257',batch+1)
     saturated=await host.read(HM['dropped'],9)
-    assert saturated==expected==[255]*9,(saturated,expected,drop_events)
+    full=[0 if port==out else 255 for port in range(9)]
+    assert saturated==expected==full and drop_events[out]==0,(saturated,expected,drop_events)
     assert loads[list(S.FABRIC_PRODUCERS).index('HOST_IN')]==1028
     assert loads[list(S.FABRIC_PRODUCERS).index('L0.O0')]==257
     await host.write(HM['dropped'],[65535]*9)
@@ -70,7 +74,11 @@ async def test_all_tap_counters_saturate_clear_refill(dut):
     assert clears==[1]*9
     await host.write(HM['host_in'],[0]*4);await host.write(HM['step'],[1])
     refilled=await host.read(HM['dropped'],9)
-    assert refilled==expected and all(1<=value<=4 for value in refilled),(refilled,expected)
+    assert refilled==expected and refilled[out]==0 and all(1<=value<=4 for port,value in enumerate(refilled) if port!=out),(refilled,expected)
+    # One token waits for the host. Another step cannot push it out or go past it.
+    await host.write(HM['host_in'],[0]*4);await host.write(HM['step'],[1])
+    assert loads[list(S.FABRIC_PRODUCERS).index('L0.O0')]==258
+    assert (await host.read(HM['dropped'],9))[out]==0
     assert await host.read(HM['run'])==[32768]
     assert await host.pop()==(S.TAGS['DATA'],0)
     task.cancel()
@@ -79,6 +87,6 @@ async def test_all_tap_counters_saturate_clear_refill(dut):
         saturated=saturated,cleared=cleared,refilled=refilled,reference_refilled=expected,
         drop_events=drop_events,clear_events=clears,producer_loads=loads,
         source_sha256=before,simulator=cocotb.SIM_NAME,simulator_version=cocotb.SIM_VERSION,
-        scope='Real native SPI/multicast/STEP traffic; all nine tap counters saturate, clear and refill against independent F4 interface-event history. Paused linked units; no protocol timing or arbitrary backpressure theorem.')
+        scope='Real native SPI/multicast/STEP traffic; the eight tap counters saturate, clear and refill against independent F4 interface-event history; HOST_OUT stays blocking (F8) and delivers all 258 tokens. Paused linked units; no protocol timing or arbitrary backpressure theorem.')
     destination=os.environ.get('TRIPWIRE_TAP_SATURATION_RESULT')
     if destination:Path(destination).write_text(json.dumps(result,indent=2)+'\n')

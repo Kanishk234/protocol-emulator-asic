@@ -119,7 +119,7 @@ def group(name):
         return f'slots[{lane[1]}]' if lane[2] in ('slots', 'kk') else f'lane[{lane[1]}]'
     if unit and not unit[2].startswith('u_prod'):
         return f'cfg[{unit[1]}]' if unit[2] in ('cfg', 'carrier_active', 'bitsync_active', 'sample_delta') else f'unit[{unit[1]}]'
-    if port and port[2] not in ('count_base', 'pending_drop_n', 'pending_clear', 'last_seq'):
+    if port and port[2] not in ('count_base', 'unread', 'pending_clear', 'last_seq'):
         return f'port[{port[1]}]'
     return {'u_host.hp_v': 'hp', 'u_host.h_await': 'ha', 'u_host.h_rq': 'hrq', 'u_host.hout_avail_q': 'hq', 'u_host.out_pend': 'rd', 'u_host.st_av': 'rd',
             'u_host.st_seen': 'rd', 'u_host.irq_en': 'irqen', 'irq': 'irq'}.get(name)
@@ -139,7 +139,7 @@ class Harness:
         self.live = next(n for n in self.width if n.endswith('.live'))
         self.told = [n for n in self.width if n.startswith('u_sram') or n.endswith('.told')]
         loose = [n for n in self.width if not re.fullmatch(SHARED, n) and n not in self.told and not group(n) and not re.search(
-            r'(\.(ov|os|ot|a_lat|a_tag|valid|seq|tok|count_base|pending_drop_n|pending_clear|last_seq)|^h_(we|addr|wd)|^u_pins\.own)$', n)]
+            r'(\.(ov|os|ot|a_lat|a_tag|valid|seq|tok|count_base|unread|pending_clear|last_seq)|^h_(we|addr|wd)|^u_pins\.own)$', n)]
         if loose or len(set(self.id.values())) != len(self.id):
             raise RuntimeError(f'registers without a rule: {loose}')
 
@@ -164,8 +164,8 @@ class Harness:
             r = f'_u_fab_u_c{p}_'
             out.append((f'port {p}: word to read', f'{g}port[{p}]', f'{a}un{p} == {b}un{p} && (!{a}un{p} || {a}{r}select_mask == 0 || '
                         f'({a}va{p} && {b}va{p} && {a}tk{p} == {b}tk{p}))'))
-            out.append((f'port {p}: lost words', f'{g}drop[{p}]', f'{{{a}{r}pending_clear, {a}{r}pending_drop_n}} == {{{b}{r}pending_clear, {b}{r}pending_drop_n}} && '
-                        f'(({a}{r}pending_clear && {a}{r}pending_drop_n) || {a}{r}count_base == {b}{r}count_base)'))
+            out.append((f'port {p}: lost words', f'{g}drop[{p}]', f'{{{a}{r}pending_clear, {a}mi{p}}} == {{{b}{r}pending_clear, {b}mi{p}}} && '
+                        f'(({a}{r}pending_clear && !{a}mi{p}) || {a}{r}count_base == {b}{r}count_base)'))
         out.append(('memory access of the host', f'{g}hp', f'!{a}_u_host_hp_v || {{{a}_h_we, {a}_h_addr, {a}_h_wd}} == {{{b}_h_we, {b}_h_addr, {b}_h_wd}}'))
         for i in range(16):
             out.append((f'owner of pad {i + 8}', f'{g}own[{i}]' if i not in (3, 6) else "1'b1", f'{a}_u_pins_own[{3*i} +: 3] == {b}_u_pins_own[{3*i} +: 3]'))
@@ -231,8 +231,13 @@ class Harness:
             return f'(g_lane[{k}] && {self.used("A", k, lane[2])}) ? {a} : {q}'
         if port:
             p, r = port[1], f'A_u_fab_u_c{port[1]}_'
-            return {'last_seq': f'g_port[{p}] ? (Aun{p} ^ |(Bs{p} & B_u_fab_u_c{p}_select_mask)) : {q}',
-                    'count_base': f'(g_drop[{p}] && !({r}pending_clear && {r}pending_drop_n)) ? {a} : {q}'}.get(port[2], f'g_drop[{p}] ? {a} : {q}')
+            seq = f'|(Bs{p} & B_u_fab_u_c{p}_select_mask)'  # of its sender. Two registers say what `un` and `mi` are: see views()
+            free, some = f'(Q_{self.id[f"u_fab.u_c{p}.last_seq"]} != {seq})', f'(!g_port[{p}] || Aun{p})'
+            unread = f'Q_{self.id[f"u_fab.u_c{p}.unread"]}'
+            behind = f'(g_port[{p}] && (g_drop[{p}] || !{unread})) ? Aun{p} : ({free} && {some})'
+            return {'last_seq': f'{seq} ^ ((g_drop[{p}] && Ami{p}) ? 1\'b0 : ({behind}))',
+                    'unread': f'g_drop[{p}] ? (Ami{p} || ({unread} && (g_port[{p}] ? Aun{p} : {free}))) : ({unread} && {some})',
+                    'count_base': f'(g_drop[{p}] && !({r}pending_clear && !Ami{p})) ? {a} : {q}'}.get(port[2], f'g_drop[{p}] ? {a} : {q}')
         if n in ('h_we', 'h_addr', 'h_wd'):
             return f'(g_hp && A_u_host_hp_v) ? {a} : {q}'
         if n == 'u_pins.own':
@@ -254,7 +259,7 @@ class Harness:
         return '{' + ', '.join(text.format(j) for j in reversed(self.numbers(n))) + '}'
 
     def views(self, c):
-        """What the ports of copy c see: a word to read (un), if its sender ever sent one (va), and the word (tk)."""
+        """What the ports of copy c see: a word to read (un), if its sender ever sent one (va), the word (tk), and if it just missed one (mi)."""
         out = []
         for name, lane, width in (('valid', 'ov', 1), ('seq', 'os', 1), ('tok', 'ot', 18)):
             parts = [f'u_hin.{name}', f'g_lane[1].{lane}', f'g_lane[0].{lane}'] + [f'g_unit[{u}].u_prod.{name}' for u in (3, 2, 1, 0)]
@@ -263,7 +268,8 @@ class Harness:
             r, top = f'{c}_u_fab_u_c{p}_', len(source) - 1
             pick = {name: '{' + ', '.join(f'{c}_p_{name}[{s}]' for s in reversed(source)) + '}' for name in ('valid', 'seq')}
             out.append(f'wire [{top}:0] {c}v{p} = {pick["valid"]}, {c}s{p} = {pick["seq"]};')
-            out.append(f'wire {c}un{p} = {r}last_seq != |({c}s{p} & {r}select_mask), {c}va{p} = |({c}v{p} & {r}select_mask);')
+            seq = f'|({c}s{p} & {r}select_mask)'
+            out.append(f'wire {c}un{p} = {r}last_seq != {seq} || {r}unread, {c}mi{p} = {r}unread && {r}last_seq == {seq}, {c}va{p} = |({c}v{p} & {r}select_mask);')
             out.append(f'wire [17:0] {c}tk{p} = ' + ' | '.join(f'({{18{{{r}select_mask[{k}]}}}} & {c}_p_tok[{18*s} +: 18])' for k, s in enumerate(source)) + ';')
         return out
 

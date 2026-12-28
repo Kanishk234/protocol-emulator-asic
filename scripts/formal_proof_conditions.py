@@ -80,7 +80,7 @@ MISTAKES = {
     'slots: last word one bit too short': (S, '(w % 4 == 3)) ? 5 : 16;', '(w % 4 == 3)) ? 4 : 16;'),
     'slots: latches always open': (S, 'assign gclk = clk & en_l;', 'assign gclk = clk;'),
     'slots: data one clock late': (S, 'wdata_q <= wdata;', 'if (!we) wdata_q <= wdata;'),
-    'channel: a taken token stays': (P, 'else if (took || filtered || drop)', 'else if (filtered || drop)'),
+    'channel: a taken token stays': (P, 'else if (took || filtered)', 'else if (filtered)'),
     'inputs one clock too new': ('trw_sync.v', 'q  <= s1;', 'q  <= d;'),
     'ui and uio pads swapped': (C, '{uio_s, uo_out, ui_s};', '{ui_s, uo_out, uio_s};'),
     'MISO and IRQ swapped': (C, 'irq, pad_out[5:4], miso,', 'miso, pad_out[5:4], irq,'),

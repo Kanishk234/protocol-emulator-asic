@@ -2433,7 +2433,9 @@ functional qualification. Keep banked-C as the existing green reference.
   boundary, and the cursor no longer waits for the choice of the token.
 - **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`). The reference proofs hold with
   no exceptions. The random programs, and all programs on the Verilog, run without a list of known differences.
-- **Cost:** CELLS
+- **Cost:** with all 20 faults fixed the cells take 0.42 % more area than in v1.1.0 after Yosys (351,646 against
+  350,174 um2), and there are 8 more flip-flops. That is less than with D-216 alone (352,779), because the cursor logic
+  became simpler. Measured without D-217.
 - **Alternatives:** leave them in, since no program of ours meets them. Rejected: this chip is new anyway, and without
   exceptions the proofs say more.
 - **Status:** candidate, like D-216. Needs a layout and its timing.

@@ -74,6 +74,19 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 Issues #33 to #35 ask for a written yes from Kanishk and Krithik before a layout starts. Kanishk asked for this branch and for
 the fault fixes on December 28. Krithik's yes is still open.
 
+## A second verification pass, on the new chip
+
+The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 3.
+
+- [ ] A critical review of every changed line, and of what the changes can do together.
+- [ ] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences.
+- [ ] New planted faults over the whole Verilog, drawn after the last change. Each one is noticed, or shown to have no effect.
+- [ ] All reference proofs, with all their planted mistakes.
+- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock.
+- [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
+
+It can show that we know of no fault. It cannot show that there is none.
+
 ## When it may replace `main`
 
 All of these, on the same commit:
@@ -81,6 +94,7 @@ All of these, on the same commit:
 - [ ] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner.
 - [ ] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has.
 - [ ] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
+- [ ] The second verification pass above is done, and every fault it found is fixed.
 - [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
 - [ ] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.

@@ -2411,7 +2411,9 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Where the text was open:** ERR bit numbers count from 1, as D-055 has it (#161). If only one token can wait, a
   status takes the place of a word (#164). Both are now in `ARCHITECTURE.md`.
 - **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`, `test_program_switch.py`). The
-  random programs agree with the model without a list of known differences. The proofs of the lane's scheduler and its
+  random programs agree with the model without a list of known differences. The reference proofs of the pin units and of the
+  bit-sync engine now hold without exceptions for these faults, and each fault put back is found. They also found
+  three mistakes in the fixes themselves (#196 to #198). The proofs of the lane's scheduler and its
   host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
   takes the place of two proofs about the old status queue.
 - **Cost:** 0.17 % more cell area than v1.1.0 after Yosys, D-215 included (351,386 against 350,801 um2), and 4 flip-flops.

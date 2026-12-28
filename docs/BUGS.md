@@ -1269,7 +1269,7 @@ has a workaround.
 
 ### Bugs in the released chip
 
-All 13 are fixed on the branch `v1.2-candidate` (D-216), which is not the submission. The workarounds are for v1.1.0.
+On the branch `v1.2-asic`, #157 to #167, #172 and #173 are fixed (D-216). It is not the submission. The workarounds are for v1.1.0.
 
 | # | Block | What happens | Cause | Found by | Workaround and check |
 |---|---|---|---|---|---|
@@ -1317,3 +1317,13 @@ All 13 are fixed on the branch `v1.2-candidate` (D-216), which is not the submis
 | 193 | `test_cec.py` | The nightly job with lanes at half speed failed in `test_the_tv_wins_when_both_start` | A mistake of the test. It let the TV start after 7 bit times, but at half speed we start after 7.25. The TV was simply first, and we waited and then sent our message, as we should. Fixed: the test measures when we start, so both start together at either speed |
 | 194 | `spi_i2s.trw` | With music over I²S and settings over SPI at once, a setting left silent samples in the music. HOST_IN holds one token. With an SPI byte between two samples, the second one needed two trips over our host link, about 30 µs, and a sample is due every 31 µs | Found in simulation, before the first run on the board. Fixed in the program: a ring in the SRAM holds 32 samples. The script also sends four samples behind each SPI byte. Our first test had missed it, because the model let the host's queue wait inside the chip. The test now copies the timing of the link, and the old program fails 8 of 9 cases |
 | 195 | `tools/host/audio_sound.py` | A WAV file played with gaps: 2.75 s of sound, 2.75 s of silence, and so on. `read_wav` multiplied each sample number by 48,000 before it divided. NumPy on the board's 32-bit processor counts with 32 bits, so this overflowed after 2.75 s | Found in the recording of the first SPI demo on the board. The chip had sent every sample it got, but every other piece was silence. Fixed: the division comes first. Our PCs count with 64 bits, so no test had noticed. A new test counts with 32 bits, and the old code fails it |
+
+### Mistakes in the fixes for v1.2-asic
+
+These were never in a released chip. The strict proofs found them before the first layout with these fixes.
+
+| # | Where | What happened | Cause and fix |
+|---|---|---|---|
+| 196 | `trw_pin_rx.v`, model | After the fix of #160, a `SETN` rx that came while SHIFT_RX already waited for a word made it wait for the idle level again. A word that started in the next clock was lost. v1.1.0 receives it | The restart did not look at whether a word had begun. Now it does, in the chip and in the model, and P37 says so. Tests: `test_160_setn_rx_while_waiting_does_not_hide_the_next_start`, `test_setn_rx_while_waiting_does_not_hide_the_next_start` |
+| 197 | `trw_pin_bs.v` | A unit that is switched off could set its OVERRUN flag | The queue from the fix of #164 counted the second and third report of a clock without asking whether the unit is live. Found by `scripts/formal_bitsync_tx_reference.py` |
+| 198 | `trw_pin_bs.v` | With `FRAME` n = 0, each bit after the 2,047th ended the frame again | The bit counter from the fix of #158 stops at 2,047, and 2,047 + 1 is 0 in 11 bits. The comparison now has 12 bits. Found by `scripts/formal_bitsync_rx_reference.py` |

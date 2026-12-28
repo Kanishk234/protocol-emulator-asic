@@ -1,0 +1,757 @@
+{
+  "schema": "tripwire.issue11.model_results.v1",
+  "base_sha": "c934a130efe13101e09a33067ea19e41972b8caf",
+  "s1_program_scan": {
+    "can.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 18,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      },
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 20,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "can_passive_rx.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 6,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "dmx.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 6,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "dynamixel2_ping.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "edid_monitor.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 6,
+        "exceeds_k4": true,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "espi_get_config.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 3,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      },
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 6,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "eth10_rx.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 5,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "eth10_rx_crc.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 13,
+        "intra_class_overlap": 2,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "eth10_tx_crc.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 2,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "hdlc.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 9,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "i2c_controller_arbitration.trw": {
+      "L0": {
+        "catchalls": 1,
+        "cross_class": 8,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": false
+      }
+    },
+    "i2c_controller_arbitration_1mhz.trw": {
+      "L0": {
+        "catchalls": 3,
+        "cross_class": 8,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": false
+      }
+    },
+    "i2c_target.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 6,
+        "exceeds_k4": true,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "i2c_target_eeprom.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 6,
+        "exceeds_k4": true,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "i2c_target_eeprom_guard.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 6,
+        "exceeds_k4": true,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "i2s.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 6,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "lin.trw": {
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 2,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "modbus_rtu_rx.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 3,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "profibus_status.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "ps2_host.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 1,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "sbus_rx.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "servo.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "spi_target.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 2,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "uart.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 3,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "uart_rolling_capture.trw": {
+      "L0": {
+        "catchalls": 1,
+        "cross_class": 2,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": false
+      }
+    },
+    "uart_spi_i2c.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 0,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 6,
+        "exceeds_k4": true,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      },
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 11,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "ultrasonic_echo.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "usb_ls.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 1,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "usb_ls_keyboard.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 6,
+        "intra_class_overlap": 1,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      },
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 4,
+        "intra_class_overlap": 1,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "usb_ls_uart.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 1,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": false,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "usb_pd_sink.trw": {
+      "L0": {
+        "catchalls": 0,
+        "cross_class": 7,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      },
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 5,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    },
+    "wiegand.trw": {
+      "L1": {
+        "catchalls": 0,
+        "cross_class": 1,
+        "intra_class_overlap": 0,
+        "always_ready_urgent": [],
+        "max_urgent_chain": 0,
+        "exceeds_k4": false,
+        "no_intra_class_overlap": true,
+        "catchall_order_preserved_under_class_rr": true,
+        "slot_rr_safe": true
+      }
+    }
+  },
+  "matrix": {
+    "F10_uart_spi_i2c": {
+      "S0": {
+        "host_out_tags": {
+          "0": 174
+        },
+        "slot_grants": {
+          "L1.s1": 175,
+          "L1.s2": 1,
+          "L1.s3": 0,
+          "L1.s5": 25
+        },
+        "cls_starved": [],
+        "slot_starved": [
+          "L1.s3"
+        ]
+      },
+      "S3": {
+        "host_out_tags": {
+          "0": 99,
+          "1": 75
+        },
+        "slot_grants": {
+          "L1.s1": 100,
+          "L1.s2": 76,
+          "L1.s3": 75,
+          "L1.s5": 25
+        },
+        "cls_starved": [],
+        "slot_starved": []
+      },
+      "S4": {
+        "host_out_tags": {
+          "0": 99,
+          "1": 75
+        },
+        "slot_grants": {
+          "L1.s1": 100,
+          "L1.s2": 76,
+          "L1.s3": 75,
+          "L1.s5": 25
+        },
+        "cls_starved": [],
+        "slot_starved": []
+      },
+      "S7_toggle": {
+        "host_out_tags": {
+          "0": 99,
+          "1": 75
+        },
+        "slot_grants": {
+          "L1.s1": 100,
+          "L1.s2": 76,
+          "L1.s3": 75,
+          "L1.s5": 25
+        },
+        "cls_starved": [],
+        "slot_starved": []
+      }
+    },
+    "catchall_same_state": {
+      "S0": {
+        "L0.s0": 16,
+        "L0.s1": 0
+      },
+      "S2": {
+        "L0.s0": 8,
+        "L0.s1": 8
+      },
+      "S3": {
+        "L0.s0": 16,
+        "L0.s1": 0
+      },
+      "S4": {
+        "L0.s0": 16,
+        "L0.s1": 0
+      },
+      "S7_toggle": {
+        "L0.s0": 16,
+        "L0.s1": 0
+      }
+    },
+    "F3_urgent_storm_p1": {
+      "S0": {
+        "rt_grants": {
+          "L0": 0
+        },
+        "rt_max_wait": null,
+        "rt_max_open_wait": 491,
+        "rt_starved": [
+          "L0"
+        ]
+      },
+      "S3": {
+        "rt_grants": {
+          "L0": 0
+        },
+        "rt_max_wait": null,
+        "rt_max_open_wait": 491,
+        "rt_starved": [
+          "L0"
+        ]
+      },
+      "S4": {
+        "rt_grants": {
+          "L0": 123
+        },
+        "rt_max_wait": 0,
+        "rt_max_open_wait": 0,
+        "rt_starved": []
+      },
+      "S7_toggle": {
+        "rt_grants": {
+          "L0": 123
+        },
+        "rt_max_wait": 0,
+        "rt_max_open_wait": 0,
+        "rt_starved": []
+      }
+    },
+    "F10b_triple_flood": {
+      "S0": {
+        "rt_grants": {
+          "L0": 0
+        },
+        "rt_max_wait": null,
+        "cls_grants": {
+          "L0.c0": 0,
+          "L0.c1": 0,
+          "L0.c2": 1
+        },
+        "cls_max_wait": {
+          "L0.c0": null,
+          "L0.c1": null,
+          "L0.c2": 0
+        },
+        "cls_starved": [
+          "L0.c0",
+          "L0.c1"
+        ]
+      },
+      "S3": {
+        "rt_grants": {
+          "L0": 0
+        },
+        "rt_max_wait": null,
+        "cls_grants": {
+          "L0.c0": 0,
+          "L0.c1": 0,
+          "L0.c2": 1
+        },
+        "cls_max_wait": {
+          "L0.c0": null,
+          "L0.c1": null,
+          "L0.c2": 0
+        },
+        "cls_starved": [
+          "L0.c0",
+          "L0.c1"
+        ]
+      },
+      "S4": {
+        "rt_grants": {
+          "L0": 123
+        },
+        "rt_max_wait": 0,
+        "cls_grants": {
+          "L0.c0": 0,
+          "L0.c1": 0,
+          "L0.c2": 1
+        },
+        "cls_max_wait": {
+          "L0.c0": null,
+          "L0.c1": null,
+          "L0.c2": 0
+        },
+        "cls_starved": [
+          "L0.c0",
+          "L0.c1"
+        ]
+      },
+      "S7_toggle": {
+        "rt_grants": {
+          "L0": 41
+        },
+        "rt_max_wait": 7,
+        "cls_grants": {
+          "L0.c0": 42,
+          "L0.c1": 41,
+          "L0.c2": 1
+        },
+        "cls_max_wait": {
+          "L0.c0": 11,
+          "L0.c1": 11,
+          "L0.c2": 0
+        },
+        "cls_starved": []
+      }
+    },
+    "F7_sram_compat": {
+      "C0": {
+        "sram_grants": {
+          "L0": 99,
+          "L1": 100
+        },
+        "host_grants": 100,
+        "sram_jain": 1.0,
+        "l0_gap": {
+          "n": 98,
+          "min": 4,
+          "p50": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 4.0
+        },
+        "l1_gap": {
+          "n": 99,
+          "min": 4,
+          "p50": 4,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 4.0
+        }
+      },
+      "C2": {
+        "sram_grants": {
+          "L0": 133,
+          "L1": 133
+        },
+        "host_grants": 133,
+        "sram_jain": 1.0,
+        "l0_gap": {
+          "n": 132,
+          "min": 3,
+          "p50": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 3.0
+        },
+        "l1_gap": {
+          "n": 132,
+          "min": 3,
+          "p50": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3,
+          "mean": 3.0
+        }
+      },
+      "C4_wc": {
+        "sram_grants": {
+          "L0": 134,
+          "L1": 133
+        },
+        "host_grants": 100,
+        "sram_jain": 1.0,
+        "l0_gap": {
+          "n": 133,
+          "min": 2,
+          "p50": 3,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 2.99
+        },
+        "l1_gap": {
+          "n": 132,
+          "min": 2,
+          "p50": 3.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4,
+          "mean": 3.0
+        }
+      }
+    }
+  }
+}

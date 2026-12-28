@@ -1,0 +1,204 @@
+{
+  "schema": "tripwire.issue14.traceability_ledger.v1",
+  "denominator_total": 16,
+  "status_counts": {
+    "blocked_local_env_covered_by_ci": 1,
+    "blocked_v12_hold_and_failures": 1,
+    "deferred_issue13": 1,
+    "deferred_issue18": 1,
+    "deferred_requires_rebase_onto_main": 1,
+    "failed_on_pr23": 1,
+    "pass_local": 2,
+    "pass_on_main_ci": 5,
+    "pending_q14_ci": 3
+  },
+  "zero_skips_as_passes": true,
+  "items": [
+    {
+      "id": "I14-C1-ADM",
+      "criterion": "C1",
+      "domain": "Compiler admission vs producer/consumer obligations",
+      "config": "B_main",
+      "tests": [
+        "tools/tripc/tests/test_admission.py",
+        "test_internal/chan/test_admission_monitor.py"
+      ],
+      "status": "pass_on_main_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-MOD",
+      "criterion": "C1",
+      "domain": "Cross-feature Python differential stress (5 urgent-chain=6 programs + admission tamper + SRAM C0/C2/C4_wc)",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "tools/tripsim/tests/test_integration_q14.py"
+      ],
+      "status": "pass_local",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-ENV",
+      "criterion": "C1",
+      "domain": "UART/SPI/I2C/mixed operating envelopes (#12)",
+      "config": "B_main",
+      "tests": [
+        "test_internal/chip/test_envelope_uart.py",
+        "test_internal/chip/test_envelope_spi.py",
+        "test_internal/chip/test_envelope_i2c.py",
+        "test_internal/chip/test_envelope_mixed.py"
+      ],
+      "status": "pass_on_main_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-DL",
+      "criterion": "C1",
+      "domain": "Data-loss fixes, BITSYNC abort/status priority, FIFO/tap saturation",
+      "config": "B_main",
+      "tests": [
+        "test_internal/chip/test_data_loss_i2c_recovery.py",
+        "test_internal/chip/test_data_loss_sram_return.py",
+        "test_internal/chip/test_chip_tap_saturation.py"
+      ],
+      "status": "pass_on_main_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-SRAM",
+      "criterion": "C1",
+      "domain": "SRAM arbitration, wrap, lookahead, C0/C2/C4_wc (#10)",
+      "config": "E_sram_variants",
+      "tests": [
+        "test_internal/sram_bw/test_sram_bw.py",
+        "test_internal/sram_bw/check_synth_formal.py"
+      ],
+      "status": "pass_on_main_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-INT",
+      "criterion": "C1",
+      "domain": "Cross-feature integration: S7_toggle + C4_wc + urgent-chain=6 + 8 Mbaud + triple flood",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "test_internal/integration_q14/test_integration_q14.py",
+        "tools/tripsim/tests/test_integration_q14.py"
+      ],
+      "status": "pending_q14_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-DFORM",
+      "criterion": "C1",
+      "domain": "Direct trw_lane.v formal equivalence (S7 vs S0), safety & C4_wc+S7 arbiter proof",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "test_internal/integration_q14/check_direct_formal.py"
+      ],
+      "status": "pending_q14_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-PR17",
+      "criterion": "C1",
+      "domain": "PR #17 latency opt-in/off compatibility on current main",
+      "config": "C_main_pr17_off / D_pr17_on",
+      "tests": [
+        "test_internal/chip/test_autonomous_production.py (on PR #17 parent f14710ed)"
+      ],
+      "status": "deferred_requires_rebase_onto_main",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C1-PR23",
+      "criterion": "C1",
+      "domain": "PR #23 v1.2 fault fixes & BUG #167 chip_tap spec-delta",
+      "config": "G_pr23_v12",
+      "tests": [
+        "PR #23 check-runs (cca0cc1a)"
+      ],
+      "status": "blocked_v12_hold_and_failures",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C2-DEC",
+      "criterion": "C2",
+      "domain": "Independent protocol decoders (sigrok-cli UART & I2C + existing main captures)",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "test_internal/integration_q14/test_integration_q14.py (sigrok-cli)"
+      ],
+      "status": "pending_q14_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C2-COV",
+      "criterion": "C2",
+      "domain": "Structural line/branch/toggle coverage (explicit denominator on main)",
+      "config": "B_main",
+      "tests": [
+        "docs/reports/phase4_coverage_closure.json",
+        ".github/workflows/phase4-functional.yaml (56 jobs)"
+      ],
+      "status": "pass_on_main_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C2-WIN-SIGROK",
+      "criterion": "C2",
+      "domain": "Local Windows sigrok-cli/Icarus/Verilator/Yosys/SBY/WSL execution",
+      "config": "local_windows",
+      "tests": [
+        "unavailable locally; WSL E_ACCESSDENIED"
+      ],
+      "status": "blocked_local_env_covered_by_ci",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C3-PPA",
+      "criterion": "C3",
+      "domain": "Fresh PnR/STA/GDS/SDF on integrated S7_toggle_C4wc",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "deferred to Issue #13 post-RTL-adoption"
+      ],
+      "status": "deferred_issue13",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C3-PR23-GDS",
+      "criterion": "C3",
+      "domain": "PR #23 v1.2 GDS closure (nom_slow_1p08V_125C setup/slew/hold-pin)",
+      "config": "G_pr23_v12",
+      "tests": [
+        "PR #23 gds job 160368593620"
+      ],
+      "status": "failed_on_pr23",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C4-FPGA",
+      "criterion": "C4",
+      "domain": "PYNQ-Z2 FPGA & external electrical validation (#18)",
+      "config": "hardware",
+      "tests": [
+        "owned by team under Issue #18"
+      ],
+      "status": "deferred_issue18",
+      "skip_counted_as_pass": false
+    },
+    {
+      "id": "I14-C5-REP",
+      "criterion": "C5",
+      "domain": "Reproducible manifest, independent audit & PR handoff",
+      "config": "H_integrated_S7_C4wc",
+      "tests": [
+        "tools/integration_manifest.py",
+        "tools/tests/test_integration_manifest.py"
+      ],
+      "status": "pass_local",
+      "skip_counted_as_pass": false
+    }
+  ]
+}

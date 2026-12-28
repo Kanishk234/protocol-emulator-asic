@@ -1,0 +1,161 @@
+name: issue28-load-test
+on:
+  push:
+    branches:
+      - test/issue28-load-test
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verilator-full:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install sigrok-cli and Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sigrok-cli
+          pip install -r requirements-dev.txt
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          verilator --version
+      - name: Run local metrics & negative-control self-tests
+        run: python -m pytest -v test_internal/load_test/test_metrics_local.py
+      - name: Run full Workload A (4 rates x 10 offsets x 1000 SPI B) on Verilator
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/load_test:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: verilator
+          LOAD_SPI_BYTES: "1000"
+          LOAD_DUPLEX: "rx"
+          LOAD_OUT: ${{ github.workspace }}/build/load_test/wla_verilator.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p build/load_test
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/verilator_wla" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/load_test/wla_verilator.xml" \
+            COCOTB_TEST_MODULES=test_load_wla
+      - name: Run Workload A parity subset (4 rates x 2 offsets x 200 SPI B) on Verilator
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/load_test:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: verilator
+          LOAD_SPI_BYTES: "200"
+          LOAD_OFFSETS: "0,131"
+          LOAD_DUPLEX: "rx"
+          LOAD_OUT: ${{ github.workspace }}/build/load_test/wla_verilator_parity.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/verilator_wla" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/load_test/wla_verilator_parity.xml" \
+            COCOTB_TEST_MODULES=test_load_wla
+      - name: Run Workload B (7-clk busy L0/L1 + negctrls) on Verilator
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/load_test:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          WLB_SIM: verilator
+          WLB_OUT: ${{ github.workspace }}/build/load_test/wlb_verilator.json
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/verilator_wlb" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/load_test/wlb_verilator.xml" \
+            COCOTB_TEST_MODULES=test_load_wlb
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue28-verilator
+          path: build/load_test/
+
+  icarus-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install Icarus Verilog and Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq iverilog
+          pip install -r requirements-dev.txt
+          iverilog -V | head -n 1
+      - name: Run Workload A parity subset (4 rates x 2 offsets x 200 SPI B, X/Z checked) on Icarus
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/load_test:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          LOAD_SIM: icarus
+          LOAD_SPI_BYTES: "200"
+          LOAD_OFFSETS: "0,131"
+          LOAD_DUPLEX: "rx"
+          LOAD_OUT: ${{ github.workspace }}/build/load_test/wla_icarus_parity.json
+        run: |
+          mkdir -p build/load_test
+          make -C test_internal/chip SIM=icarus \
+            SIM_BUILD="${{ github.workspace }}/build/icarus_wla" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/load_test/wla_icarus_parity.xml" \
+            COCOTB_TEST_MODULES=test_load_wla
+      - name: Run Workload B (7-clk busy L0/L1 + negctrls) on Icarus
+        env:
+          PYTHONPATH: ${{ github.workspace }}/test_internal/load_test:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
+          WLB_SIM: icarus
+          WLB_OUT: ${{ github.workspace }}/build/load_test/wlb_icarus.json
+        run: |
+          make -C test_internal/chip SIM=icarus \
+            SIM_BUILD="${{ github.workspace }}/build/icarus_wlb" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/load_test/wlb_icarus.xml" \
+            COCOTB_TEST_MODULES=test_load_wlb
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue28-icarus
+          path: build/load_test/
+
+  score-and-parity:
+    needs: [verilator-full, icarus-parity]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: issue28-verilator
+          path: build/load_test
+      - uses: actions/download-artifact@v7
+        with:
+          name: issue28-icarus
+          path: build/load_test
+      - name: Score Issue #28 gates & verify exact ±0-clk dual-sim parity
+        run: |
+          python test_internal/load_test/score_issue28.py \
+            --wla-verilator build/load_test/wla_verilator.json \
+            --wla-verilator-parity build/load_test/wla_verilator_parity.json \
+            --wla-icarus build/load_test/wla_icarus_parity.json \
+            --wlb-verilator build/load_test/wlb_verilator.json \
+            --wlb-icarus build/load_test/wlb_icarus.json \
+            --out build/load_test/issue28_scorecard.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue28-scorecard
+          path: build/load_test/issue28_scorecard.json

@@ -1,0 +1,110 @@
+--- a/src/trw_lane.v
++++ b/src/trw_lane.v
+@@ -84,6 +84,8 @@
+     reg [15:0]   acc_wd;
+     reg [1:0]    ld_rd;     // LD destination, from the LD step to its result step
+     reg [1:0]    ret;       // what mem_rdata holds this clock: 0 nothing, 1 fetch, 2 entry, 3 LD data
++    reg [1:0]    nu_rr;       // Issue #11: 3-class non-urgent RR (0=I0, 1=I1, 2=OTHER)
++    reg [1:0]    u_streak;    // Issue #11: consecutive urgent grant counter (0..3)
+ 
+     // EXEC stage, loaded at EVAL
+     reg        ex_slot, ex_rt, ex_ld;
+@@ -109,7 +111,7 @@
+     assign ofree[0] = !resv[0] && (!out_valid[0] || out_all_taken[0]);
+     assign ofree[1] = !resv[1] && (!out_valid[1] || out_all_taken[1]);
+ 
+-    wire [11:0] ready, urgent;
++    wire [11:0] ready, urgent, cls_i0, cls_i1, cls_ot;
+     genvar i;
+     generate
+         for (i = 0; i < 12; i = i + 1) begin : g_cond
+@@ -149,6 +151,9 @@
+ 
+             assign ready[i]  = eval_en && explicit_ok && in_ok && out_ok && call_ok;
+             assign urgent[i] = s[`TRW_SLOT_U_LSB];
++            assign cls_i0[i] = (asrc == `TRW_ASRC_I0);
++            assign cls_i1[i] = (asrc == `TRW_ASRC_I1);
++            assign cls_ot[i] = !a_in;
+         end
+     endgenerate
+ 
+@@ -167,12 +172,47 @@
+ 
+     // Select the ready and urgent priority masks before late routine eligibility.
+     // Share the wide slot-data reduction; only its one-hot mask is selected late.
++    // Compute urgent and 3-class non-urgent winners IN PARALLEL before late rt_ok.
+     wire [11:0] urgent_ready = ready & urgent;
+-    wire [11:0] first_ready = ready & (~ready + 12'd1);
++    wire [11:0] nu_ready     = ready & ~urgent;
++    wire [11:0] r_i0         = nu_ready & cls_i0;
++    wire [11:0] r_i1         = nu_ready & cls_i1;
++    wire [11:0] r_ot         = nu_ready & cls_ot;
+     wire [11:0] first_urgent = urgent_ready & (~urgent_ready + 12'd1);
+-    wire [11:0] onehot = rt_ok ? first_urgent : first_ready;
+-    wire fire = rt_ok ? (|urgent_ready) : (|ready);
+-    wire rt_take = rt_ok && !fire;
++    wire [11:0] first_i0     = r_i0 & (~r_i0 + 12'd1);
++    wire [11:0] first_i1     = r_i1 & (~r_i1 + 12'd1);
++    wire [11:0] first_ot     = r_ot & (~r_ot + 12'd1);
++    wire [2:0]  cls_av       = {|r_ot, |r_i1, |r_i0};
++    wire        u_any        = |urgent_ready;
++    wire        nu_any       = |cls_av;
++    reg  [1:0]  nu_sel_cls;
++    reg  [11:0] nu_onehot;
++    always @* begin
++        case (nu_rr)
++            2'd1: begin
++                if      (cls_av[1]) begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++                else if (cls_av[2]) begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++                else                begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++            end
++            2'd2: begin
++                if      (cls_av[2]) begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++                else if (cls_av[0]) begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++                else                begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++            end
++            default: begin
++                if      (cls_av[0]) begin nu_sel_cls = 2'd0; nu_onehot = first_i0; end
++                else if (cls_av[1]) begin nu_sel_cls = 2'd1; nu_onehot = first_i1; end
++                else                begin nu_sel_cls = 2'd2; nu_onehot = first_ot; end
++            end
++        endcase
++    end
++    wire        u_yield  = (u_streak == 2'd3) && (rt_ok || nu_any);
++    wire        force_nu = u_yield && !rt_ok && nu_any;
++    wire        u_win    = u_any && !u_yield;
++    wire        nu_win   = nu_any && (force_nu || (!rt_ok && !u_any));
++    wire        fire    = u_win || nu_win;
++    wire [11:0] onehot  = u_win ? first_urgent : nu_onehot;
++    wire        rt_take = rt_ok && !fire;
+ 
+     reg [SB-1:0] ss;
+     integer j;
+@@ -362,7 +402,9 @@
+             acc_addr  <= {AW{1'b0}};
+             acc_wd    <= 16'd0;
+             ld_rd     <= 2'd0;
+-            ret       <= 2'd0;
++            ret         <= 2'd0;
++            nu_rr       <= 2'd0;
++            u_streak    <= 2'd0;
+             ex_slot   <= 1'b0;
+             ex_rt     <= 1'b0;
+             ex_ld     <= 1'b0;
+@@ -443,6 +485,16 @@
+                 endcase
+             end
+ 
++            // ---- Issue #11 commit-only scheduling state updates
++            if (nu_win)
++                nu_rr <= (nu_sel_cls == 2'd2) ? 2'd0 : (nu_sel_cls + 2'd1);
++            if (eval_en) begin
++                if (u_win)
++                    u_streak <= (u_streak == 2'd3) ? 2'd3 : (u_streak + 2'd1);
++                else
++                    u_streak <= 2'd0;
++            end
++
+             // ---- EVAL static updates (L4, L6)
+             ex_slot <= fire;
+             ex_rt   <= rt_take;

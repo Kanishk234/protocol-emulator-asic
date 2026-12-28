@@ -3532,3 +3532,20 @@ trial of the checks that the final chip needs.
   `formal_bitsync_tx_reference.py` covers the rule now.
 
 Next: planted faults over the whole chip, all programs on the Verilog, inputs that do not keep to the clock, and the layout of step 4.
+
+## 2026-12-28: second verification pass, second part
+
+- **A cleared chip acts like a fresh one**, proven for any two pasts, any program and any length of time (`scripts/formal_clear.py`, six cases,
+  19 of 19 planted mistakes found). It found #203: during the load, the output pads still belonged to the old program, and a new
+  receiver could count an edge on them. The SPI controller then returned 0x52 instead of 0xA5. The host now releases all pads first (D-220).
+  No change of the chip. v1.1.0 has no such clear. 120 new random programs with the new order agree with the model.
+- **Which outputs does no proof look at?** (`scripts/formal_proof_coverage.py`) Four gaps, all closed now, no fault in the chip behind them:
+  1. in linked mode (SPI and I²C targets), when the sender takes a command, when LEVEL, OE and SAMPLE act, and LATE,
+  2. the wires that bring a lane's registers to the host,
+  3. a channel that is switched off is offered nothing,
+  4. in all other modes, U0's bit-sync engine stays silent.
+- `scripts/faults_against_proofs.py` did not know an option of the newer proofs and would have stopped. Fixed.
+- **Layouts:** step 1 passes with 0.46 ns to spare in the slow corner, step 3 with 0.86 ns (runs 52378263694 and 52384866339, audits
+  52401002358 and 52405446040). v1.1.0 has 0.57 ns. Step 2 alone was stopped, step 3 contains it. Step 4 is running.
+
+Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over the whole chip are running.

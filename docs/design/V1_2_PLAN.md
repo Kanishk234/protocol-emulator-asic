@@ -82,6 +82,8 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
 - [x] A proof that a cleared chip acts like a fresh one, whatever ran before (`scripts/formal_clear.py`). It found #203, a fault in the
       order of the host's writes. Fixed without a change of the chip (D-220).
+- [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
+      the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 43 assumptions is proven, tested or explained.
 - [ ] New planted faults over the whole Verilog, drawn after the last change. Each one is noticed, or shown to have no effect.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock.

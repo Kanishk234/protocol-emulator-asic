@@ -9,6 +9,9 @@ halt on, both get the same writes and the same pins. Proven, for any program and
 What the host has to do is in `writes` below: halt, then release the pads and clear IRQ_EN, clear both lanes, then DROPPED and the
 ports, the settings of all units after the pads, the owners after the settings, a lane's rule store before it runs, and nothing else
 before the RUN write. `follow` checks that tools/host does this for every program in programs/.
+The same after a reset (H1): every register and store may hold anything when the power comes on. Two clocks of reset with the same pins, and
+both chips are as after a clear, so the rest of the proof goes on from there. It needs nothing but the load of tools/host.
+From the reset, or from the release of the pads, on, the pads are the same too, and until the new owners are written they are quiet.
 Taken for granted: both copies are in the same clock of the global time, and a program reads only memory words that were loaded or
 that it wrote.
 
@@ -51,7 +54,8 @@ write_rtlil chip.il
 '''
 QUESTIONS = '''read_rtlil {chip}; read_verilog -sv -I{src} z.v; hierarchy -top z; proc; flatten; setundef -zero; opt -full; opt_clean -purge;
 techmap; setundef -zero; opt -fast; aigmap; setundef -zero; opt_clean; write_aiger z.aig'''
-CASES = {'before the halt': None, 'during the load': None, 'running, both lanes at work': 0, 'running, lane 0 at rest': 1, 'running, lane 1 at rest': 2,
+RESET = 'in a reset'
+CASES = {RESET: None, 'before the halt': None, 'during the load': None, 'running, both lanes at work': 0, 'running, lane 0 at rest': 1, 'running, lane 1 at rest': 2,
          'running, both lanes at rest': 3}
 # the groups, with their number of parts: clean (1) or not (0)
 GROUPS = dict(ctl=1, hp=1, ha=1, irqen=1, irq=1, hq=1, rd=1, hrq=1, lane=2, slots=2, port=9, drop=9, own=16, cfg=4, unit=4)
@@ -81,6 +85,12 @@ MISTAKES = {                                                # name -> (file, old
     'settings write: the receiver goes on inside a word': (X, 'fph <= 1\'b0;  ftaint <= 1\'b0;\n            fo_v', 'ftaint <= 1\'b0;\n            fo_v'),
     'settings write: LATE stays': (U, "            late    <= 1'b0;\n", ''),
     'settings write: the sender keeps its bits': (T, "p_act <= 1'b0;  bt <= {BW{1'b0}};", "bt <= {BW{1'b0}};"),
+    'reset: a missed word is still counted': (P, 'unread <= rst_n && tap', 'unread <= tap'),
+    'reset: the units stay active': (H, "            live   <= 1'b0;\n", ''),
+    'reset: a pad keeps its owner': ('trw_pins.v', "own <= {16{3'd7}};", "own <= {own[2:0], {15{3'd7}}};"),
+    'reset: a lane keeps its pending flags': (L, 'if (!rst_n || clear) begin', "if (!rst_n) begin regs <= 64'd0; end else if (clear) begin"),
+    'reset: the sequence bit of a sender stays': ('trw_chan_prod.v', "                    seq   <= 1'b0;\n", ''),
+    'reset: the host link stays inside a word': ('trw_spi.v', "cnt <= 4'd0;  is_wr <= 1'b0;", "is_wr <= 1'b0;"),
     'an old memory access of the host stays': (H, 'end else if (mem_en || (hp_v && hp_we && (|run)))', 'end else if (hp_v && hp_we && (|run))'),
 }
 
@@ -90,16 +100,22 @@ def tool(command, folder, limit=600):
 
 
 def build_chip(folder, mistake=None):
+    """chip.il, and power.il for the reset, with the host link itself in place of its stand-in"""
     folder.mkdir(parents=True)
-    for file in FILES + HEADERS:
+    for file in FILES + HEADERS + ['trw_spi.v']:
         shutil.copy(ROOT/'src'/file, folder)
-    shutil.copy(STAND_INS, folder/'stand_ins.v')
+    stand_ins = STAND_INS.read_text()
+    (folder/'stand_ins.v').write_text(stand_ins)
+    (folder/'stand_ins_power.v').write_text(re.sub(r'module trw_spi\(.*?endmodule\n', '', stand_ins, flags=re.S))
     if mistake:
         edit(folder/mistake[0], *mistake[1:])
-    (folder/'chip.ys').write_text(CHIP.format(files=' '.join(FILES)))
-    run = tool(['yosys', '-q', 'chip.ys'], folder)
-    if run.returncode:
-        raise RuntimeError(run.stderr[-2000:])
+    chip = CHIP.format(files=' '.join(FILES))
+    (folder/'chip.ys').write_text(chip)
+    (folder/'power.ys').write_text(chip.replace('stand_ins.v', 'stand_ins_power.v trw_spi.v').replace('chip.il', 'power.il'))
+    for script in ('chip.ys', 'power.ys'):
+        run = tool(['yosys', '-q', script], folder)
+        if run.returncode:
+            raise RuntimeError(run.stderr[-2000:])
 
 
 def senders():
@@ -127,8 +143,9 @@ def group(name):
 
 class Harness:
     def __init__(self, chip, case, broken=None, complete=True):
-        self.complete = complete
-        self.case, self.rest, self.broken = list(CASES).index(case), CASES[case], broken
+        self.reset = case == RESET
+        self.complete = complete and not self.reset         # there: P and Q themselves, any two states
+        self.case, self.rest, self.broken = list(CASES).index(case) - 1, CASES[case], broken
         self.running = self.rest is not None
         self.source = senders()
         self.width = {}
@@ -138,7 +155,7 @@ class Harness:
         self.id = {n: re.sub(r'\W+', '_', n) for n in self.width}
         self.live = next(n for n in self.width if n.endswith('.live'))
         self.told = [n for n in self.width if n.startswith('u_sram') or n.endswith('.told')]
-        loose = [n for n in self.width if not re.fullmatch(SHARED, n) and n not in self.told and not group(n) and not re.search(
+        loose = [n for n in self.width if not re.fullmatch(SHARED, n) and not (self.reset and n.startswith('u_host.u_spi.')) and n not in self.told and not group(n) and not re.search(
             r'(\.(ov|os|ot|a_lat|a_tag|valid|seq|tok|count_base|unread|pending_clear|last_seq)|^h_(we|addr|wd)|^u_pins\.own)$', n)]
         if loose or len(set(self.id.values())) != len(self.id):
             raise RuntimeError(f'registers without a rule: {loose}')
@@ -190,6 +207,8 @@ class Harness:
     def first(self, n):
         i, lane = self.id[n], re.match(r'g_lane\[(\d)\]\.(?:u_lane\.)?(\w+)$', n)
         value = f'P_{i}'
+        if self.reset:
+            return value
         if n in ('run', 'step'):
             value = f'{value} & g_slots' if self.running else f'g_ctl ? 0 : {value}'
         elif n == self.live and not self.running:
@@ -215,6 +234,8 @@ class Harness:
     def second(self, n):
         i, port, lane = self.id[n], re.match(r'u_fab\.u_c(\d)\.(\w+)$', n), re.match(r'g_lane\[(\d)\]\.u_lane\.(a_lat|a_tag)$', n)
         a, q = f'A_{i}', f'Q_{i}'
+        if self.reset:
+            return q
         if re.fullmatch(SHARED, n):
             return a
         if n in self.told:
@@ -295,6 +316,8 @@ class Harness:
         for name, width in GROUPS.items():
             allowed = f' & {{{width}{{{first[name]}}}}}' if name in first else ''
             lines.append(f'wire [{width - 1}:0] n_{name} = g_{name} | (({event[name]}){allowed});')
+        if self.reset:                                      # what is clean after one clock of it
+            lines = [f'wire [{w - 1}:0] n_{g} = {{{w}{{1\'b{int(g not in ("cfg", "unit", "slots", "hrq"))}}}}};' for g, w in GROUPS.items()]
         whole = lambda g: ' && '.join(f'&{g}{n}' if n != 'own' else f'&({g}own | {OWNERS})' for n in GROUPS if n not in ('slots', 'hrq'))
         rules = {
             'RUN and STEP only when everything is clean, and only lanes with a loaded rule store':
@@ -303,6 +326,8 @@ class Harness:
             'no word to HOST_IN until then': f'all || !{at("HOST_IN", 4)}',
             'the host does not read until then': 'all || !(A_u_host_rd_ack || A_u_host_rd_done)',
             'new owners after the settings of all units': f'all || &g_unit || !{at("OWNERS", 16)} || {WD}[2:0] == 7'}
+        if self.reset:
+            rules = {}
         order = [(f'{name} after what it builds on', f'!(|G_{name}) || ({text})') for name, text in first.items()] + [('slots, cfg: units after their settings', '!(G_unit & ~G_cfg)')]
         return lines, whole, rules, order, first
 
@@ -314,7 +339,7 @@ class Harness:
         o += ['output wire [@@-1:0] bad, output wire possible);', 'wire all, all_n; wire [8:0] held;']
         for g, w in GROUPS.items():                         # the groups in this case
             value = f'f_{g}'
-            if self.case == 0 or (self.case == 1 and g == 'hrq'):
+            if self.case <= 0 or (self.case == 1 and g == 'hrq'):
                 value = '0'
             elif g == 'ctl' or (self.running and g not in ('slots', 'hrq', 'own')):
                 value = f'{{{w}{{1\'b1}}}}'
@@ -332,17 +357,24 @@ class Harness:
             for c in 'AB':
                 ports[c] += [f'.\\{n}.q ({c}_{i})', f'.\\{n}.d ({c}d_{i})']
         for c in 'AB':
-            o.append(f"wire [7:0] uo_{c}, uio_{c}, oe_{c}; chip {c}(.clk(1'b0), .rst_n(1'b1), .ena(1'b1), .ui_in(ui_in), .uio_in(uio_in), "
+            o.append(f"wire [7:0] uo_{c}, uio_{c}, oe_{c}; chip {c}(.clk(1'b0), .rst_n(1'b{int(not self.reset)}), .ena(1'b1), .ui_in(ui_in), .uio_in(uio_in), "
                      f".uo_out(uo_{c}), .uio_out(uio_{c}), .uio_oe(oe_{c}), {', '.join(ports[c])});")
         for c in ('A', 'B', 'Ad', 'Bd', 'P', 'Q'):
             o += self.views(c)
         held = [f'({{9{{g_port[{p}] && Aun{p}}}}} & {{' + ', '.join(f'A_u_fab_u_c{p}_select_mask[{s.index(j)}]' if j in s else "1'b0" for j in reversed(range(9))) + '})'
                 for p, s in self.source.items()]
         o.append('assign held = ' + ' | '.join(held) + ';')
-        o.append('wire ok = ' + ' && '.join(f'({r})' for r in rules.values()) + ('' if self.running else f' && !(g_ctl && {whole("g_")})') + ';')
+        o.append('wire ok = ' + ' && '.join(["1'b1", *(f'({r})' for r in rules.values())]) + ('' if self.running or self.reset else f' && !(g_ctl && {whole("g_")})') + ';')
         # 1. the relation holds in the next clock
         goals = [(name, f'ok && ({when}) && !({then})') for name, when, then in self.relations('Ad', 'Bd', 'n_') if not re.fullmatch(STORES, name)]
         goals += [(name, 'ok && !(' + re.sub(r'\b[Gg]_', 'n_', text).replace('all', 'all_n') + ')') for name, text in order]
+        if self.reset:                                      # what both copies share from then on. The second clock brings s, the pins two clocks ago
+            goals += [(f'the same: {n}', f'Ad_{i} != Bd_{i}') for n, i in self.id.items() if (re.fullmatch(SHARED, n) or n.startswith('u_host.u_spi.')) and n != 's']
+            goals.append(('s follows s1', 'Ad_s != A_u_sync_s1 || Bd_s != B_u_sync_s1'))
+        if self.case == 1:
+            owned = f'ok && &(g_own | {OWNERS}) && g_irq'
+            goals += [('SEEN: pads during the load', f'{owned} && {{uo_A, uio_A, oe_A}} != {{uo_B, uio_B, oe_B}}'),
+                      ('SEEN: quiet pads before the settings are written', f"{owned} && !(&g_unit) && (oe_A != 0 || (uo_A & ~8'h48) != 0)")]
         # 2. what can be seen while the program runs
         if self.running:
             ra, s = 'A_u_host_ra', '_u_sram_t_'
@@ -358,7 +390,8 @@ class Harness:
         else:
             o.append("assign here = 1'b1;")
         o += [f'assign bad[{k}] = {text};   // {name}' for k, (name, text) in enumerate(goals)]
-        o += [f'assign possible = ok && here{" && all_n" if self.case else " && n_ctl"};', 'endmodule']
+        possible = 'A_u_pins_own != B_u_pins_own && A_run != B_run' if self.reset else 'all_n' if self.case else 'n_ctl'
+        o += [f'assign possible = ok && here && {possible};', 'endmodule']
         return '\n'.join(o).replace('@@', str(len(goals))), [name for name, _ in goals]
 
     def completeness(self, o, first):
@@ -409,26 +442,29 @@ def answers(folder, names, jobs):
 def prove(out, case, broken=None, jobs=3, complete=True):
     folder = out/re.sub(r'\W+', '_', case)
     folder.mkdir()
-    text, names = Harness(out/'chip.il', case, broken, complete).text()
+    text, names = Harness(out/('power.il' if case == RESET else 'chip.il'), case, broken, complete).text()
     (folder/'z.v').write_text(text)
-    run = tool(['yosys', '-q', '-p', QUESTIONS.format(chip='../chip.il', src='..')], folder)
+    run = tool(['yosys', '-q', '-p', QUESTIONS.format(chip='../power.il' if case == RESET else '../chip.il', src='..')], folder)
     if run.returncode:
         raise RuntimeError(run.stderr[-2000:])
     return answers(folder, names, jobs)
 
 
 def follow():
-    """Do tools/host's clear and load keep to `writes`, for every program? Returns the number of programs."""
+    """Do tools/host's clear and load, and its load after a reset, keep to `writes`, for every program? Returns the number of programs."""
     from host.host import HM, clear_sequence, load_sequence
     from tripc.compiler import compile_file
-    count = 0
-    for path in sorted((ROOT/'programs').glob('*.trw')):
-        singles = [(a + k, w) for a, words in clear_sequence() + load_sequence(compile_file(path)[0]) for k, w in enumerate(words)]
-        clean = {'ctl': False, 'irq': False, 'lane': set(), 'own': set(), 'cfg': {}, 'port': set(), 'drop': set(), 'slots': {}}
+    paths = sorted((ROOT/'programs').glob('*.trw'))
+    for path, reset in [(path, reset) for path in paths for reset in (False, True)]:
+        singles = [(a + k, w) for a, words in ([] if reset else clear_sequence()) + load_sequence(compile_file(path)[0]) for k, w in enumerate(words)]
+        clean = {'ctl': reset, 'irq': reset, 'lane': set(), 'own': set(), 'cfg': {}, 'port': set(), 'drop': set(), 'slots': {}}
+        if reset:                                           # the reset cleans these, see the first case of the proof
+            clean.update(lane={HM['lanes'] + 5, HM['lanes'] + 37}, own={HM['owners'] + i for i in range(16) if i not in (3, 6)},
+                         port={HM['ports'] + i for i in range(9)}, drop={HM['dropped'] + i for i in range(9)})
         everything = lambda: clean['irq'] and len(clean['lane']) == 2 and len(clean['own']) == 14 and all(len(clean['cfg'].get(u, ())) == 22 for u in range(4)) and \
             len(clean['port']) == 9 and len(clean['drop']) == 9
         for a, w in singles:
-            where = f'{path.name}: {a:#06x} <- {w:#06x}'
+            where = f'{path.name}{" after a reset" if reset else ""}: {a:#06x} <- {w:#06x}'
             settings = all(len(clean['cfg'].get(u, ())) == 22 for u in range(4))
             if a == HM['run'] and w == 0x8000:
                 clean['ctl'] = True
@@ -457,15 +493,14 @@ def follow():
                 clean['slots'].setdefault((a - HM['slots']) >> 8, set()).add(a)
             else:                                           # registers of a halted lane, and the memory
                 assert clean['ctl'] and (HM['lanes'] <= a < HM['lanes'] + 64 or HM['sram'] <= a < HM['sram'] + 512), where
-        count += 1
-    return count
+    return len(paths)
 
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
-    inputs = [STAND_INS, *(ROOT/'src'/f for f in FILES + HEADERS), ROOT/'tools/host/host.py']
+    inputs = [STAND_INS, *(ROOT/'src'/f for f in FILES + HEADERS + ['trw_spi.v']), ROOT/'tools/host/host.py']
     before, begin = {p.name: sha(p) for p in inputs}, time.monotonic()
-    print(f'the clear and load of tools/host keep to the order of the proof: {follow()} programs', flush=True)
+    print(f'the clear and load of tools/host, and its load after a reset, keep to the order of the proof: {follow()} programs', flush=True)
     build_chip(OUT/'proof')
     with ThreadPoolExecutor(3) as pool:
         results = dict(zip(CASES, pool.map(lambda case: prove(OUT/'proof', case), CASES)))
@@ -484,7 +519,7 @@ def main():
             number, (name, mistake) = item
             out = OUT/f'mistake{number}'
             build_chip(out, None if isinstance(mistake, str) else mistake)
-            for case in sorted(CASES, key=lambda c: c != 'during the load'):       # most show there
+            for case in sorted(CASES, key=lambda c: (c != RESET) if name.startswith('reset') else (c != 'during the load')):    # most show there
                 wrong = [n for n, a in prove(out, case, mistake if isinstance(mistake, str) else None, 2, False).items() if a == 'NOT TRUE']
                 if wrong:
                     print(f'{name}: found, {case}: {wrong[0]}' + (f' and {len(wrong) - 1} more' if wrong[1:] else ''), flush=True)
@@ -498,7 +533,7 @@ def main():
     (OUT/'result.json').write_text(json.dumps(dict(sha256=before, proven=results, mistakes=found, seconds=round(time.monotonic() - begin)), indent=1) + '\n')
     if not good:
         sys.exit('clear = fresh chip: NOT as expected')
-    print('after a clear and a load, the chip does the same whatever ran before: proven' + (f'; {len(found)} of {len(found)} planted mistakes found' if found else ''))
+    print('after a reset or a clear, and a load, the chip does the same whatever was in it before: proven' + (f'; {len(found)} of {len(found)} planted mistakes found' if found else ''))
 
 
 if __name__ == '__main__':

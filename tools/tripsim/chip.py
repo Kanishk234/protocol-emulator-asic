@@ -214,7 +214,9 @@ class Chip:
         """Write one word through the D-046 register map; return whether accepted."""
         address &= 0xFFFF; value &= 0xFFFF
         if address == _S.HOST_MAP["run"][0]:
-            if value >> _S.HOST_RUN_LIVE_BIT & 1: self.live = False         # §14 H2a; a RUN bit wins
+            if value >> _S.HOST_RUN_LIVE_BIT & 1 and not value & (1 << len(self.lanes)) - 1:
+                self.live = False                                           # §14 H2a; a RUN bit wins
+                for unit in self.pins: unit.stop()
             self.run([i for i in range(len(self.lanes)) if value >> i & 1]); self.halt([i for i in range(len(self.lanes)) if not value >> i & 1]); return True
         if address == _S.HOST_MAP["step"][0]:
             stepping = [lane for i, lane in enumerate(self.lanes)

@@ -210,6 +210,9 @@ module trw_pin_cfg #(
                         // Transparent while the gated clock is high (intentional latch).
                         reg q;
                         if ((16*w + b) == `TRW_PC_IDLE_LSB ||
+                            // OD of U0 reaches an output pad, comes back in and crosses the whole bit-sync
+                            // engine in one clock. A flip-flop hands it on earlier than a latch (D-217).
+                            (FULL != 0 && (16*w + b) == `TRW_PC_OD_LSB) ||
                             (FULL != 0 && (16*w + b) >= `TRW_PC_PERIOD_LSB &&
                              (16*w + b) < `TRW_PC_PERIOD_LSB + 8)) begin : g_timing_ff
                             // Same write edge/visibility as the staged latch. Reset

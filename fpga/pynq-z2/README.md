@@ -116,7 +116,8 @@ One person has listened to it so far. [What they heard](RESULTS.md#sound-in-head
 
 **The same chip over SPI.** The audio chip also has an SPI port. This needs a build from December 27, 2026 or later. The first
 command writes and reads settings and random bytes, without sound. The second serves a page at `http://BOARD:8000` that plays a
-WAV file. Its buttons move the music between the ears and change the volume while it plays, and every setting is read back:
+WAV file. Its buttons move the music between the ears and change the volume while it plays, and every setting is read back. Both have
+[worked on the board](RESULTS.md#the-audio-chip-over-spi-while-it-plays):
 
 ```bash
 sudo -E python3 -m host.audio_spi ../tripwire_pynq_z2.bit --test

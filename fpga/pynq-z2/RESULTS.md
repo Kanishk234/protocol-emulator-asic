@@ -72,9 +72,27 @@ the headphones on a table, and the march sounded clean.
 
 **A faster version did not work out.** At 24,414 samples per second `i2s` stalled, because our link from the FPGA to the
 processor could not carry the samples that the audio chip sends back. A program that only plays kept up. At full volume its
-sound cut out in the headphones, although every sample was sent in time. We do not know why, so we went back to `i2s`.
+sound cut out in the headphones, although every sample was sent in time, so we went back to `i2s`. A fault in how we read WAV
+files, found two days later, would explain it (BUGS #195).
 
 This was one listener. We did not measure the sound. It used the build described in the next section.
+
+## The audio chip over SPI, while it plays
+
+On 2026-12-27 `spi_i2s` played music over I²S and changed the volume over SPI at the same time. The audio chip made the sound clocks.
+
+| Test | Result |
+| --- | --- |
+| Random bytes written and read back with `spi_controller`, no music | 10,000 at 1 MHz and 10,000 at 5 MHz, 20,048 messages, 0 errors |
+| Volume settings during and around the filmed run, SPI at 1 MHz | 54 of 54 read back right |
+| The video's sound against the original march, in pieces of 1 s | Found in all 54 pieces, but only weakly in the two quietest, at −12 dB. The two stay together within about 1 ms |
+| Pieces with only one ear on | 24 of 24 match that ear's half of the stereo better than the other's |
+
+The last two rows compare the sound of a phone with the song, by cross-correlation from 400 Hz to 5 kHz. The phone was far from the
+headphones, so this says nothing about how good the music sounds. Before this, the first video had gaps of 2.75 s. The script that reads
+the song had put silence there, and the chip played it (BUGS #195).
+
+The build is the one of [the terminal](#a-linux-terminal-over-uart).
 
 ## A laptop finds a monitor
 

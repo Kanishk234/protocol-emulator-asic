@@ -3422,3 +3422,17 @@ No RTL, layout, encoding or official workflow changes. The terminal ran on the b
   demos: 1.52 ns of setup slack, 23.89% of the LUTs.
 
 Next: run the other two on the board, listen, and film them.
+
+## 2026-12-27: the SPI demo on the board
+
+No RTL, layout, encoding or official workflow changes.
+
+- **It works.** 20,000 random bytes over SPI without an error. Then the march played while buttons moved it between the ears and
+  changed the volume, and all 54 settings read back right.
+- **A bug in our WAV reader.** The first video had 2.75 s of music, then 2.75 s of silence, and so on. `read_wav` overflowed on the
+  board's 32-bit processor (BUGS #195). Fixed, with a test that counts with 32 bits. It would also explain the faster player that
+  cut out on 2026-12-25 (BUGS #179).
+- **Filmed again, and checked.** The sound of the video matches the song from start to end, and the correct ear whenever only one
+  was on. Section 6.5 of the write-up.
+
+Next: the volume control on the board. Switch the board off and on first.

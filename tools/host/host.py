@@ -89,8 +89,11 @@ def load_sequence(image, run=True):
 
 def clear_sequence():
     """Host writes that bring a chip that has run back to where a load can start (§14 H2a): halt the lanes and make
-    the pin units inactive, clear both lanes, the DROPPED counts and the IRQ enables. v1.1.0 does not have this."""
-    return [(HM["run"], [1 << S.HOST_RUN_LIVE_BIT])] + [(lane_addr(k, "flags"), [0]) for k in range(LANES)] + \
+    the pin units inactive, release all pads, clear both lanes, the DROPPED counts and the IRQ enables. The pads come
+    before the new settings: a unit that already listens to an output pad must not see the old program leave (BUGS #203).
+    v1.1.0 does not have this."""
+    return [(HM["run"], [1 << S.HOST_RUN_LIVE_BIT]), (HM["owners"], [7] * 16)] + \
+        [(lane_addr(k, "flags"), [0]) for k in range(LANES)] + \
         [(HM["dropped"], [0] * len(S.FABRIC_CONSUMERS)), (HM["irq_en"], [0])]
 
 

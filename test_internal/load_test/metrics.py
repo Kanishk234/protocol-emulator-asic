@@ -14,10 +14,10 @@ from typing import Any
 DEFAULT_OFFSETS_CLK = [0, 37, 82, 131, 174, 219, 265, 316, 368, 413]
 
 # Default SPI half-periods at 50 MHz (1 byte = 16 * half clocks):
-#   half=60 -> 416.7 kHz (960 clks/B, lower clean bracket)
-#   half=45 -> 555.6 kHz (720 clks/B, documented ceiling)
+#   half=60 -> 416.7 kHz (960 clks/B, lowest rate)
+#   half=45 -> 555.6 kHz (720 clks/B)
 #   half=40 -> 625.0 kHz (640 clks/B, knee)
-#   half=32 -> 781.3 kHz (512 clks/B, guaranteed overload < 524 clks/poll)
+#   half=32 -> 781.3 kHz (512 clks/B, guaranteed overload < 529 clks/poll)
 DEFAULT_RATES = [
     ("417k", 60),
     ("556k", 45),
@@ -25,8 +25,8 @@ DEFAULT_RATES = [
     ("781k", 32),
 ]
 
-HOST_POLL_CLKS = 524   # chiplib.Pins.poll() at H=4 (SCK = clk/8)
-HOST_WRITE_CLKS = 396  # chiplib.Pins.write() at H=4 (SCK = clk/8)
+HOST_POLL_CLKS = 529   # chiplib.Pins.poll() at H=4 (SCK = clk/8), measured
+HOST_WRITE_CLKS = 337  # chiplib.Pins.write() at H=4 (SCK = clk/8), measured
 Z_95 = 1.959963984540054
 
 

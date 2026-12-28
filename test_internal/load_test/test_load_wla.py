@@ -127,7 +127,6 @@ async def _run_one(
     i2c_in = [b for blk in i2c_blocks for b in blk]
 
     # Shift UART & I2C start phases deterministically relative to SPI using offset_clk
-    uart_delay_bits = 6 + (offset_clk / CPB)
     i2c_wait = 1000 + ((offset_clk * 3) % 1000)
 
     p = await start(dut, ui=(1 << 2) | 1, uio=0xFF, clock=is_first)

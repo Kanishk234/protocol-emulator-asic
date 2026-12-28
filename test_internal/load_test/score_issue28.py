@@ -65,6 +65,7 @@ def main() -> int:
             if r["spi"]["dropped_count"] > 0
             or r["uart"]["dropped_count"] > 0
             or r["i2c"]["dropped_count"] > 0
+            or any(r[p]["tail_unmatched_count"] > 0 for p in ("spi", "uart", "i2c"))
             or r["unit_flags_final"] != [0, 0, 0, 0]
             or any(v != 0 for v in r["dropped_regs_final"])
         )
@@ -152,8 +153,8 @@ def main() -> int:
             "wlb_dual_sim_parity_exact_0clk": wlb_parity.get("parity_ok"),
         },
         "note": (
-            "If 556k fails zero-loss under continuous 3-protocol + write() load (>100% host utilization), "
-            "report the real measured NDR honestly as a finding for Issue #29 — never tune load down silently."
+            "Without host writes, 556k needs 97 % of the host's time and still loses SPI bytes: bytes of all three "
+            "protocols that arrive together wait behind each other for HOST_OUT. Issue #29 works on that."
         ),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

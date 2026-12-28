@@ -34,7 +34,7 @@ def test_utilization_math_flags_556k_headroom_and_781k_overload():
     u417 = M.utilization_budget(60, include_uart_tx_write=True, include_i2c_ev_write=True)
     assert not u417["exceeds_100pct_rx_only"]
     u556 = M.utilization_budget(45, include_uart_tx_write=False, include_i2c_ev_write=False)
-    assert 0.96 <= u556["u_rx_only_sum"] <= 0.97
+    assert 0.97 <= u556["u_rx_only_sum"] <= 0.98
     u556_w = M.utilization_budget(45, include_uart_tx_write=True, include_i2c_ev_write=False)
     assert u556_w["exceeds_100pct_with_writes"]
     u781 = M.utilization_budget(32, include_uart_tx_write=False, include_i2c_ev_write=False)

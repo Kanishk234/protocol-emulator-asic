@@ -10,6 +10,7 @@ on:
       - 'formal/props/**'
       - 'programs/**'
       - 'tools/tripsim/**'
+      - 'tools/host/host.py'
       - 'tools/tripc/**'
       - 'tools/kernels/**'
       - 'test_internal/l2/**'
@@ -43,6 +44,9 @@ jobs:
             scripts: pin_rx_reference pin_linked_tx_reference pin_timed_tx_reference
           - part: bit-sync
             scripts: bitsync_rx_reference bitsync_tx_reference bitsync_clock_reference
+          # after a clear without a reset, nothing of the old program is left
+          - part: clear
+            scripts: clear
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:

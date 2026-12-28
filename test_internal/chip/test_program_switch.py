@@ -153,6 +153,39 @@ async def waiting_word_does_not_reach_the_next_program(dut):
     assert await p.pop() == (0, 0x11)
 
 
+async def one_spi_byte(p, dut, before):
+    """Load `before`, clear, load the SPI controller. Its answer to one byte, with MISO at 1010 0101."""
+    for address, words in load_sequence(before):
+        await p.write(address, words)
+    await ClockCycles(dut.clk, 100)
+    for address, words in clear_sequence() + load_sequence(tripc.compile_file(ROOT / "programs/spi_controller.trw")[0]):
+        await p.write(address, words)
+
+    async def device():
+        for i in reversed(range(8)):
+            p.set_ui(0, 0xA5 >> i & 1)
+            while not int(dut.uo_out.value) & 1:
+                await FallingEdge(dut.clk)
+            while int(dut.uo_out.value) & 1:
+                await FallingEdge(dut.clk)
+
+    task = cocotb.start_soon(device())
+    await p.write(HM["host_in"], [0x3C])
+    await ClockCycles(dut.clk, 400)
+    task.cancel()
+    return await p.pop()
+
+
+@cocotb.test()
+async def pads_of_the_old_program_are_not_received(dut):
+    """BUGS #203: the old program holds uo0 low with U3. While the SPI controller is loaded, U3 gets IDLE = 1 before its
+    new pin, so uo0 rises once. U2 already listens to uo0 as its clock. It must not count this as a bit."""
+    p = await start(dut)
+    old = tripc.compile_text("program old\npin U3: pin_a=uo0 txmode=level idle=0\nown uo0 U3\n"
+                             "lane L0:\n    slot: when I0 is DATA do MOV r0 <- I0, deq\n")[0]
+    assert await one_spi_byte(p, dut, old) == (0, 0xA5)
+
+
 @cocotb.test()
 async def host_out_never_drops(dut):
     """BUGS #167: HOST_OUT is blocking even if the host asks for a tap, so two words are read in order."""

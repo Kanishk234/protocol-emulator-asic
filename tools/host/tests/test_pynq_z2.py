@@ -234,6 +234,26 @@ def test_wav_keeps_pitch_and_ears(tmp_path, rate, size):
     assert words[:2] == words[-2:] == [0, 0]
 
 
+def test_a_long_wav_file_has_no_gaps_on_a_32_bit_board(tmp_path, monkeypatch):
+    """The board's NumPy counts with 32 bits, so 48000 times a sample number overflows after 2.7 s (BUGS #195)."""
+    np = pytest.importorskip("numpy")
+    path, real = tmp_path / "long.wav", np.arange
+    with wave.open(str(path), "wb") as file:
+        file.setparams((1, 2, 48000, 0, "NONE", ""))
+        tone = np.round(8000 * np.sin(2 * np.pi * 440 * real(12 * 48000) / 48000))
+        file.writeframes(tone.astype("<i2").tobytes())
+
+    def narrow(*args, **kwargs):
+        numbers = real(*args, **kwargs)
+        return numbers.astype(np.int32) if numbers.dtype == np.int64 else numbers
+
+    monkeypatch.setattr(np, "arange", narrow)
+    words = np.array(audio_sound.read_wav(str(path)), np.uint16).astype(np.int16)[::2]
+    block = round(audio_sound.RATE / 20)
+    loud = np.abs(words[:len(words) // block * block].reshape(-1, block).astype(int)).max(1)
+    assert len(words) == int(12 * audio_sound.RATE) and loud[1:-1].min() > 7000
+
+
 def test_wav_mono_part_and_high_notes(tmp_path):
     def sound(t):                       # 500 Hz, then 1000 Hz. The 15 kHz must not come back as noise
         return 0.4 * math.sin(2 * math.pi * (500 if t < 0.5 else 1000) * t) + 0.4 * math.sin(2 * math.pi * 15000 * t)

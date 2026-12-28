@@ -115,7 +115,7 @@ def read_wav(path, start=0, seconds=60, loud=EAR_LOUD):
     if size == 1:
         whole[:, 3] ^= 0x80                 # 8-bit WAV files count from 0, with silence at 128
     sound = whole.view("<i4").reshape(-1, channels).astype(np.float32) / 2**31
-    times = np.arange(int(len(sound) * RATE / rate)) * rate / RATE
+    times = np.arange(int(len(sound) * RATE / rate)) * (rate / RATE)    # not "* rate / RATE": 32 bits overflow
     ears = []
     for ear in (sound[:, 0], sound[:, min(1, channels - 1)]):
         ear = ear - ear.mean()

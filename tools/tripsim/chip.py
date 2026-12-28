@@ -214,6 +214,7 @@ class Chip:
         """Write one word through the D-046 register map; return whether accepted."""
         address &= 0xFFFF; value &= 0xFFFF
         if address == _S.HOST_MAP["run"][0]:
+            if value >> _S.HOST_RUN_LIVE_BIT & 1: self.live = False         # §14 H2a; a RUN bit wins
             self.run([i for i in range(len(self.lanes)) if value >> i & 1]); self.halt([i for i in range(len(self.lanes)) if not value >> i & 1]); return True
         if address == _S.HOST_MAP["step"][0]:
             stepping = [lane for i, lane in enumerate(self.lanes)
@@ -262,7 +263,7 @@ class Chip:
             new_source = srcs[sel] if sel < len(srcs) else None
             port._take = False
             if port.src is not None: port.src.subs.remove(port)
-            port.en = value & 1; port.blocking = int(not (value >> 1 & 1)); port.accept = (value >> 6) & 15
+            port.en = value & 1; port.blocking = int(not (value >> 1 & 1) or name == "HOST_OUT"); port.accept = (value >> 6) & 15
             port.src = self.fabric.producers.get(new_source) if new_source else None
             if port.src is not None:
                 port.src.subs.append(port)
@@ -276,6 +277,7 @@ class Chip:
             if l.running: return False
             if word < 4: l.write_reg(word, value); return True
             if word == 4: l.write_state(value); return True
+            if word == 5: l.clear(); return True                            # §14 H2a
             return False
         i = self._map_block("owners", address)
         if i is not None:

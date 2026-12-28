@@ -79,6 +79,7 @@ module trw_pin_tx #(
     output reg         rxset,
     output reg  [4:0]  rxset_n,
     output reg         smp,
+    output reg         smp_two,     // a second SAMPLE is due in the same clock: its bit is lost (P38)
     output wire        lvl_next,
     output wire        late_set
 );
@@ -184,6 +185,8 @@ module trw_pin_tx #(
     // ------------------------------------------------------------------ the running shift / burst
     wire [15:0] bt_i    = bt[BW-1:FRAC+1];
     wire        pl_zero = (pt == 12'd0) && (ps == 8'd0);
+    wire        p_one   = ((pt == 12'd0) && (ps == 8'd1))          // one clock left after this one; with
+                       || ((pt == 12'd1) && (ps == 8'd0) && (presc == 8'd0));   // PRESC = 1 that is a whole tick
     wire        fire    = p_act && !p_sw && (m_pulse ? pl_zero : (bt_i == 16'd0));
     wire [BW-1:0] step  = m_clk ? {1'b0, per} : {per, 1'b0};  // CLKGEN: half periods (P11)
     wire [BW:0] bt_add  = {1'b0, bt} + {1'b0, step};
@@ -212,9 +215,9 @@ module trw_pin_tx #(
     wire p_end   = (tail && fire) || c_swend;                          // the burst ends at this edge
     // P3: all pending pad actions at edges <= n+1
     wire tail_ok = (!m_pulse && tail && (bt_i <= 16'd1)) || (lastb && (bt_add_i == 16'd1)) || c_swend
-                || (p_tail && (pt == 12'd0) && (ps <= 8'd1)) || (p_lastb && p_t2one);
+                || (p_tail && (pl_zero || p_one)) || (p_lastb && p_t2one);
     wire pe_m1   = (!m_pulse && tail && (bt_i == 16'd1)) || (lastb && (bt_add_i == 16'd1))
-                || (p_tail && (pt == 12'd0) && (ps == 8'd1)) || (p_lastb && p_t2one);
+                || (p_tail && p_one) || (p_lastb && p_t2one);
     wire pe_fv   = lastb || c_swend || p_lastb;                        // the end time is known now
     wire [FRAC-1:0] pe_f = (c_swend || m_pulse) ? {FRAC{1'b0}} : bt_add[FRAC:1];   // PULSE: whole clocks
 
@@ -249,7 +252,9 @@ module trw_pin_tx #(
     wire [9:0] cn_sum = {1'b0, cn} + {2'b0, arg[7:0]};
     wire pend_go = pend_v && (eq == 16'hffff) && (er == presc);        // due at the next edge
     wire pend_ok = !pend_v || (pend_go && (pend_k != K_START));
-    wire lk_ok   = !linked || ((rem == 5'd0) && !lk_pre);              // P6: all bits are out
+    // P6: all bits are out. P15: a word that waits in the clock of an abort is for the next selection. It is
+    // taken one clock later, so that its preload is not lost with the aborted word (BUGS #165).
+    wire lk_ok   = !linked || ((rem == 5'd0) && !lk_pre && !lk_abort);
     wire w_ok    = !w_v || w_fire;
     wire can     = h_ext ? !cn_sum[9]
                          : (pend_ok && w_ok && lk_ok && (!p_act || tail_ok) && !(h_cur && q_uf));
@@ -325,7 +330,7 @@ module trw_pin_tx #(
             eq <= 16'h0000;  er <= 8'h00;  cf <= {FRAC{1'b0}};  e_own <= 1'b0;
             pend_v <= 1'b0;  pend_k <= K_LVL;  pend_a <= 5'd0;
             due_lvl_v <= 1'b0;  due_lvl <= 1'b0;  due_oe_v <= 1'b0;  due_oe <= 1'b0;
-            rxset <= 1'b0;  rxset_n <= 5'd0;  smp <= 1'b0;
+            rxset <= 1'b0;  rxset_n <= 5'd0;  smp <= 1'b0;  smp_two <= 1'b0;
             p_act <= 1'b0;  bt <= {BW{1'b0}};  rem <= 5'd0;  bi <= 4'd0;  sreg <= 16'h0000;
             cn <= 9'd0;  ph <= 1'b0;  p_first <= 1'b0;  p_sw <= 1'b0;
             lk_ret <= 1'b0;  lk_pre <= 1'b0;  w_v <= 1'b0;  w_rise <= 1'b0;
@@ -357,6 +362,7 @@ module trw_pin_tx #(
             rxset     <= (pend_go && pend_k == K_RXS) || (tk_now && h_rxs);
             rxset_n   <= (tk_now && h_rxs) ? arg[4:0] : pend_a;
             smp       <= (pend_go && pend_k == K_SMP) || (tk_now && c_smp);
+            smp_two   <= (pend_go && pend_k == K_SMP) && (tk_now && c_smp);
 
             // pad registers
             lvx  <= nlvx;

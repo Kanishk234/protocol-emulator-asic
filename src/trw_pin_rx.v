@@ -54,6 +54,7 @@ module trw_pin_rx #(
     input  wire        rxset,
     input  wire [4:0]  rxset_n,
     input  wire        smp,
+    input  wire        smp_two,
     // producer register
     input  wire        rx_free,
     output wire        qualified_event,
@@ -129,7 +130,7 @@ module trw_pin_rx #(
     wire lrx_smp = m_lrx && sel && (rx_edge ? b_fall : b_rise);
     wire ms      = srx_smp || lrx_smp;         // the RX mode's sample
     wire smp_ok  = smp && sel;                  // SAMPLE bits are discarded while deselected (P15)
-    wire smp_lost = ms && smp_ok;               // P-G11: two bits in one clock: the SAMPLE bit is lost
+    wire smp_lost = smp_ok && (ms || smp_two);  // P38: one bit per clock: a further SAMPLE bit is lost
     wire bit_v   = ms || smp_ok;
 
     // ------------------------------------------------------------------ word framing (P13, P18)
@@ -194,11 +195,13 @@ module trw_pin_rx #(
             rt <= start ? rt_start_next : rt_track_next;
             if (!srx_on)
                 sst <= S_IDLE;
+            else if (rxset)                                 // P37: SETN rx restarts it, also inside a word
+                sst <= S_IDLE;
             else case (sst)
                 S_IDLE:  if (a_in == idle) sst <= S_START;
                 S_START: if (start) sst <= (srx_smp && done) ? (autorearm ? S_IDLE : S_STOP) : S_SAMP;
                 S_SAMP:  if (srx_smp && done) sst <= autorearm ? S_IDLE : S_STOP;
-                default: if (rxset) sst <= S_IDLE;          // P-G10: SETN rx re-arms
+                default: ;                                  // stopped until a SETN rx
             endcase
         end
     end

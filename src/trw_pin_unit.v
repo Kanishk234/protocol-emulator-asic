@@ -162,7 +162,7 @@ module trw_pin_unit #(
     end endgenerate
 
     // ------------------------------------------------------------------ TX half
-    wire lvl_t, lvl_t_next, lvl_b_next, oe, echo_t, rxset, smp, late_t, take_t;
+    wire lvl_t, lvl_t_next, lvl_b_next, oe, echo_t, rxset, smp, smp_two, late_t, take_t;
     wire [4:0] rxset_n;
     trw_pin_tx #(.FULL (FULL), .USE_LEVEL_CACHE(USE_LEVEL_CACHE), .FRAC (FRAC)) u_tx (
         .clk (clk), .rst_n (rst_n), .restart (restart), .live (live),
@@ -174,7 +174,7 @@ module trw_pin_unit #(
         .a_in (a_in), .b_rise (b_rise), .b_fall (b_fall), .sel (sel), .sel_fall (sel_fall || tx_fence),
         .tx_avail (tx_avail && !bs_on && !tx_fence), .tx_tag (tx_tag), .tx_data (tx_data), .tx_take (take_t),
         .lvl (lvl_t), .lvl_next(lvl_t_next), .oe (oe), .echo (echo_t),
-        .rxset (rxset), .rxset_n (rxset_n), .smp (smp), .late_set (late_t)
+        .rxset (rxset), .rxset_n (rxset_n), .smp (smp), .late_set (late_t), .smp_two (smp_two)
     );
 
     // In BITSYNC the engine drives pin A; the RX half's echo flag belongs to the other modes
@@ -207,7 +207,7 @@ module trw_pin_unit #(
         .rx_nbits (rx_nbits), .rx_nbits2 (rx_nbits2),
         .a_in (a_in), .a_prev (a_prev), .b_in (b_in), .b_rise (b_rise), .b_fall (b_fall), .c_in (c_in), .c_prev (c_prev),
         .sel (sel),
-        .echo (echo), .rxset (rxset), .rxset_n (rxset_n), .smp (smp),
+        .echo (echo), .rxset (rxset), .rxset_n (rxset_n), .smp (smp), .smp_two (smp_two),
         .qualified_event (qualified_event), .rx_free (rx_free), .rx_load (load_h), .rx_tag (tag_h), .rx_data (data_h), .ovr_set (ovr_h)
     );
 

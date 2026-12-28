@@ -86,6 +86,8 @@ def host_traffic(rng):
         return frame_write(HM["irq_en"], [rng.randrange(1 << 11) & rng.randrange(1 << 11)])
     if kind < 0.95:
         return frame_write(HM["unit_flags"] + rng.randrange(4), [rng.randrange(4)])
+    if kind < 0.96:                                     # clear a lane, which only a halted one obeys
+        return frame_write(HM["lanes"] + S.HOST_LANE_STRIDE * rng.randrange(2) + S.HOST_LANE_WORDS.index("flags"), [0])
     return frame_write(HM["run"], [rng.choice((0, 1, 2, 3, 3, 3))])
 
 
@@ -141,29 +143,8 @@ def watch_for_the_end(chip):
 
     - BITSYNC data sent on an idle bus without a SYNC first: ARCHITECTURE.md does not define its timing.
       Every program in programs/ sends the SYNC.
-    - A linked shift takes a word in the clock pin C is deselected, with the last word still ending (BUGS #165).
-    - SETN rx in the middle of a SHIFT_RX word (BUGS #160).
-    - Two SAMPLE commands due in the same clock (BUGS #172).
     - SE0 with readback on: P26 does not say if SE0 counts as a bit that we drive. No program does this.
     """
-    for unit in chip.pins:
-        act = unit.compute_tx
-
-        def compute_with_due(now, b=None, a=None, unit=unit, act=act):
-            due = [kind for edge, kind, _ in unit.actions if edge <= now]
-            if due.count("sample") > 1 or "rxlen" in due and unit.cfg.rxmode == "shift_rx" and unit._rx == "shift":
-                raise EndEpisode
-            act(now, b, a)
-        unit.compute_tx = compute_with_due
-        if unit._linked():
-            compute = unit.compute_tx
-
-            def compute_tx(now, b=None, a=None, unit=unit, compute=compute):
-                ending, taken = unit._deselect and unit.linked_end, unit.stats["tx_tokens"]
-                compute(now, b, a)
-                if ending and unit.stats["tx_tokens"] > taken:
-                    raise EndEpisode
-            unit.compute_tx = compute_tx
     engine = chip.pins[0].bs
     if engine is not None:
         drive, start = engine._drive, engine._start_frame
@@ -287,7 +268,6 @@ async def run_episode(dut, cmap, ep, sram, first, trace):
             chip.host_write(*write)
             if not live:
                 align_start(dut, chip)
-                apply_known_differences(chip)
                 watch_for_the_end(chip)
                 live = True
         if not live:

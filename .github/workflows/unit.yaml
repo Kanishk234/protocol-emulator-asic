@@ -97,6 +97,15 @@ jobs:
             make -C test_internal/lane_fairness VARIANT=$v SIM=icarus COCOTB_RESULTS_FILE=results_lf_$v.xml
           done
 
+      - name: "Integrated cross-feature suite (Icarus, Issue #14)"
+        env:
+          IVERILOG_DUMPER: none
+        run: |
+          for v in S0_C0 S0_C4wc S7_C0 S7_C4wc S2_neg; do
+            make -C test_internal/integration_q14 VARIANT=$v SIM=icarus \
+              SIM_BUILD=sim_build/ic_$v COCOTB_RESULTS_FILE=results_q14_ic_$v.xml
+          done
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -106,6 +115,7 @@ jobs:
             test_internal/**/results*.xml
             test_internal/sram_bw/results/*.json
             test_internal/lane_fairness/results/*.json
+            test_internal/integration_q14/results/*.json
             test_internal/chip/*.vcd
             test_internal/i2c_peer/*.vcd
 
@@ -187,6 +197,15 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           python3 test_internal/lane_fairness/check_synth_formal.py
 
+      - name: "Integrated cross-feature suite and direct formal equivalence (Verilator, Issue #14)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          for v in S0_C0 S0_C4wc S7_C0 S7_C4wc S2_neg; do
+            make -C test_internal/integration_q14 VARIANT=$v SIM=verilator \
+              SIM_BUILD=sim_build/vl_$v COCOTB_RESULTS_FILE=results_vl_q14_$v.xml
+          done
+          python3 test_internal/integration_q14/check_direct_formal.py
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -196,6 +215,7 @@ jobs:
             test_internal/**/results_vl*.xml
             test_internal/sram_bw/results/*.json
             test_internal/lane_fairness/results/*.json
+            test_internal/integration_q14/results/*.json
             test_internal/i2c_peer/*.vcd
 
   # The protocols picked by public randomness (docs/reports/RANDOM_DRAW.md) on the chip's Verilog. Some are slow on

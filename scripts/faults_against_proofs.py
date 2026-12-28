@@ -179,7 +179,7 @@ def settings_of(name):
                     depth=12 if path == host.HOST else 90, write=write_host)
     given, original = {}, reference_proof.run
 
-    def note(what, script, reference, files, top, proofs, known, mistakes, ports=(), depth=24, jobs=4):
+    def note(what, script, reference, files, top, proofs, known, mistakes, ports=(), depth=24, jobs=4, variants={}):
         def write(folder, kind):
             for file in files:
                 shutil.copy(ROOT/'src'/file, folder)

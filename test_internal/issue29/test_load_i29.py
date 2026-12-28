@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "test_internal" / "chip"))
 
 import metrics as M  # noqa: E402
-from chiplib import CSN, H, MISO, MOSI, SCK, TAGS, Wire, frame_read, load, start  # noqa: E402
+from chiplib import CSN, H, HM, MISO, MOSI, SCK, TAGS, Wire, frame_read, load, start  # noqa: E402
 from protomodels import uart  # noqa: E402
 from protomodels.i2c import I2CController  # noqa: E402
 from protomodels.spi import SPIController  # noqa: E402

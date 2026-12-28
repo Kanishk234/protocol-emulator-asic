@@ -82,7 +82,7 @@ Then we load \repo{programs/i2s.trw} in its place. I$^2$S needs three wires for 
 \caption[One sample for each ear]{One sample for each ear. The highest bit, 15, goes first. The left-or-right wire changes one bit \emph{before} the sample does, as the I$^2$S standard asks}\label{fig:i2s}
 \end{figure}
 
-That early change is the awkward part of I$^2$S. Here it needs no special circuit. Pin unit U2 simply sends a second pattern of 16 bits next to the sound, and the program puts the change one place early in that pattern.
+That early change is the awkward part of I$^2$S. Here it needs no special circuit. TRIPWIRE has four \emph{pin units}, U0 to U3, which do the timing on its wires. U2 simply sends a second pattern of 16 bits next to the sound, and the program puts the change one place early in that pattern.
 
 \needroom{3cm}
 These three rules send a sample to the left ear:
@@ -492,24 +492,60 @@ Music plays in the headphones. Click \textbf{Left}, and only the left ear has it
 
 In Section~\ref{sec:music} TRIPWIRE set the audio chip up over I$^2$C, and then a second program played the music. Here one program does both. The settings go over \emph{SPI}, which the audio chip also understands.
 
+There is a catch. SPI and I$^2$S together would need six pin units, and TRIPWIRE has four. So we let the audio chip make the two sound clocks, and TRIPWIRE follows them. Then the music needs only one pin unit, and SPI gets the other three.
+
+Two \emph{lanes} share the work. A lane follows a list of rules and tells its pin units what to do. Lane 1 has the settings and lane 0 has the music. They run at the same time and share no pin unit.
+
 \begin{figure}[H]\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[blk,minimum width=2.4cm,minimum height=36mm] (cpu) at (1.2,0) {\textbf{Processor}\\\scriptsize reads the song\\[-2pt]\scriptsize and the buttons};
-\draw[line width=1.3pt] (4.0,-1.8) rectangle (7.0,1.8); \node[font=\small\bfseries] at (5.5,1.45) {TRIPWIRE};
-\node[blk,minimum width=2.6cm,minimum height=10mm] (l1) at (5.5,0.6) {\textbf{Lane 1}\\\scriptsize settings};
-\node[blk,minimum width=2.6cm,minimum height=10mm] (l0) at (5.5,-0.95) {\textbf{Lane 0}\\\scriptsize music};
-\node[dev,minimum width=2.2cm,minimum height=36mm] (codec) at (10.4,0) {\textbf{Audio chip}\\\scriptsize ADAU1761};
-\node[dev,minimum width=1.6cm,minimum height=10mm] (hp) at (12.8,0) {\textbf{Head-}\\\textbf{phones}};
-\draw[bi] (cpu.east) -- (4.0,0);
-\draw[bi] (7.0,0.6) -- node[s,above=0.3mm] {SPI: 4 wires} (codec.west |- 0,0.6);
-\draw[hw] (7.0,-0.55) -- node[s,above=0.6mm] {sound} (codec.west |- 0,-0.55);
-\draw[c] (codec.west |- 0,-1.35) -- node[s,above=0.3mm] {2 clocks} (7.0,-1.35);
-\draw[hw] (codec.east) -- (hp.west);
+\begin{tikzpicture}[x=1cm,y=1cm,
+  n/.style={circle,draw,fill=white,inner sep=0pt,minimum size=3.6mm,font=\scriptsize\bfseries},
+  u/.style={blk,minimum width=2.1cm,minimum height=8.5mm},
+  t/.style={-{Latex[length=1.6mm]}}]
+\draw[line width=1.3pt] (2.35,-3.75) rectangle (9.75,3.45); \node[font=\small\bfseries] at (6.05,3.15) {TRIPWIRE};
+\node[blk,minimum width=1.6cm,minimum height=66mm] (cpu) at (0.55,-0.4) {\textbf{Proces-}\\\textbf{sor}\\[2pt]\scriptsize reads the\\[-2pt]\scriptsize song and\\[-2pt]\scriptsize the buttons};
+\node[blk,minimum width=2.3cm,minimum height=30mm] (l1) at (4.55,1.25) {\textbf{Lane 1}\\\scriptsize settings\\[-2pt]\scriptsize 4 rules};
+\node[blk,minimum width=2.3cm,minimum height=11mm] (l0) at (4.55,-1.45) {\textbf{Lane 0}\\\scriptsize music, 10 rules};
+\node[blk,minimum width=2.3cm,minimum height=8.5mm] (ram) at (4.55,-3.05) {\scriptsize \textbf{Memory}\\[-2pt]\scriptsize 32 samples};
+\node[u] (sel) at (8.4,2.35) {\scriptsize\textbf{Pin unit U3}\\[-2pt]\scriptsize select};
+\node[u] (ck) at (8.4,1.25) {\scriptsize\textbf{Pin unit U0}\\[-2pt]\scriptsize clock};
+\node[u] (dat) at (8.4,0.15) {\scriptsize\textbf{Pin unit U1}\\[-2pt]\scriptsize data};
+\node[u,minimum height=17mm] (snd) at (8.4,-1.9) {\scriptsize\textbf{Pin unit U2}\\[-2pt]\scriptsize sound};
+\node[dev,minimum width=1.6cm,minimum height=66mm] (codec) at (11.85,-0.4) {\textbf{Audio}\\\textbf{chip}\\[2pt]\scriptsize to the\\[-2pt]\scriptsize headphones};
+% settings
+\draw[t] (1.35,1.75) -- node[s,above=0.2mm,pos=0.25] {bytes} (3.4,1.75);
+\draw[t] (3.4,0.65) -- node[s,above=0.2mm,pos=0.75] {answer} (1.35,0.65);
+\draw[t] (5.7,2.35) -- (sel.west); \draw[t] (5.7,1.25) -- (ck.west);
+\draw[t] (5.7,0.35) -- (7.35,0.35); \draw[t] (7.35,-0.05) -- (5.7,-0.05);
+% music
+\draw[t] (1.35,-1.45) -- node[s,above=0.2mm,pos=0.25] {samples} (l0.west);
+\draw[bi] (l0.south) -- (ram.north);
+\draw[t] (5.7,-1.25) -- node[s,above=0.1mm,pos=0.55] {sample} (7.35,-1.25);
+\draw[t] (7.35,-1.7) -- node[s,below=0.1mm,pos=0.45] {side} (5.7,-1.7);
+% wires
+\draw[hw] (sel.east) -- node[s,above=0.3mm,pos=0.6] {select} (11.05,2.35);
+\draw[hw] (ck.east) -- node[s,above=0.3mm,pos=0.6] {clock} (11.05,1.25);
+\draw[hw] (9.45,0.35) -- node[s,above=0.3mm,pos=0.6] {data to chip} (11.05,0.35);
+\draw[c] (11.05,-0.05) -- node[s,below=0.2mm,pos=0.4] {data back} (9.45,-0.05);
+\draw[hw] (9.45,-1.35) -- node[s,above=0.3mm,pos=0.6] {sound} (11.05,-1.35);
+\draw[c] (11.05,-1.9) -- node[s,above=0.2mm,pos=0.4] {bit clock} (9.45,-1.9);
+\draw[c] (11.05,-2.45) -- node[s,above=0.2mm,pos=0.4] {left or right} (9.45,-2.45);
+\draw (12.75,2.75) -- (12.85,2.75) -- node[right=0.3mm,font=\small] {SPI} (12.85,-0.35) -- (12.75,-0.35);
+\draw (12.75,-1.05) -- (12.85,-1.05) -- node[right=0.3mm,font=\small] {I$^2$S} (12.85,-2.75) -- (12.75,-2.75);
+% the steps of one byte
+\node[n] at (6.5,2.35) {1}; \node[n] at (6.3,0.35) {2}; \node[n] at (6.5,1.25) {3}; \node[n] at (6.75,-0.05) {4};
 \end{tikzpicture}
-\caption[Two protocols at once]{Two protocols at once. The lower three wires are I$^2$S. The two clocks are the bit clock and the left-or-right wire of Figure~\ref{fig:i2s}. This time the audio chip makes them}\label{fig:spiparts}
+\caption[Two protocols at once]{Two protocols at once. The numbers follow a setting on its way. The bit clock and the left-or-right wire are those of Figure~\ref{fig:i2s}, but here the audio chip makes them}\label{fig:spiparts}
 \end{figure}
 
-There is a catch. SPI and I$^2$S together would need six pin units, and TRIPWIRE has four. So we let the audio chip make the two sound clocks, and TRIPWIRE follows them. Then the music needs only one pin unit, and SPI gets the other three.
+\textbf{A setting} is a message of four bytes. First lane 1 pulls the \emph{select} wire low, which tells the audio chip to listen (1). Then this happens for every byte:
+
+\begin{itemize}[itemsep=1pt]
+\item Lane 1 gives the byte to the data unit (2) and orders eight ticks from the clock unit (3).
+\item At each tick one bit goes to the audio chip, and one bit comes back on the other data wire.
+\item After eight ticks the data unit has a whole byte from the audio chip. Lane 1 passes it on to the processor (4) and takes the next byte.
+\end{itemize}
+
+After the last byte the select wire goes high again.
 
 \needroom{3.4cm}
 Each click changes the volume of both ears, with one message for each. The message for the left ear looks like this:
@@ -524,7 +560,9 @@ Each click changes the volume of both ears, with one message for each. The messa
 \caption[A setting on its way]{A setting on its way, in hexadecimal. The select wire is low for the whole message. A second message that starts with 01 reads the value back, and the page shows a check mark if it is right}\label{fig:spimessage}
 \end{figure}
 
-The music cannot wait for that. The audio chip wants a new sample every 31 millionths of a second. So lane 0 keeps up to 32 samples in TRIPWIRE's memory, about a thousandth of a second of music, and plays from there while the processor is busy with a setting. The program is \repo{programs/spi\_i2s.trw}. It has 14 rules, 10 for the music and 4 for SPI.
+\textbf{The music} cannot wait for any of this. The audio chip wants a new sample every 31 millionths of a second. When the left-or-right wire changes, the sound unit tells lane 0 which side is next, and lane 0 hands it the next sample. Lane 0 keeps up to 32 samples in TRIPWIRE's memory, about a thousandth of a second of music, and plays from there while the processor is busy with a setting.
+
+The program is \repo{programs/spi\_i2s.trw}. It has 14 rules, 10 for the music and 4 for SPI.
 
 \subsection*{What happened}
 

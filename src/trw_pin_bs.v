@@ -222,11 +222,14 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     // while this unit is driving a bit, and never with DELIM = se0 (P29)
     wire [4:0]  icnt_r    = (icnt == 5'd31) ? icnt : icnt + 5'd1;   // the count if this sample is recessive
     wire [4:0]  icnt1     = rec ? icnt_r : 5'd0;
+    // P20: a flag or an abort (P27) in that sample is still seen; after a flag the bus is not idle
+    wire        rec_bit   = nrzi ? (idle == rxl) : idle;        // the data bit, if the sample is recessive
     wire        goes_idle = smp && rec && (icnt_r >= idle_bits) && (idle_bits != 5'd0) && !drv &&
-                            !(dls && in_frame);
+                            !(dls && in_frame) && !(f6 && (rec_bit != rl));
     // P29: with DELIM = se0 a frame ends (with its verdict) when pin S and pin B both sample low
     wire        se0_s    = smp && in_frame && dls && !a_in && !b_in;
-    wire        fbit     = smp && in_frame && !goes_idle && !se0_s;  // P-G29: the idle-making sample is no frame bit
+    wire        fbit     = smp && in_frame && (!goes_idle || f6) && !se0_s;  // P-G29: the idle-making sample is no frame bit,
+                                                               // but the one that aborts a frame counts (BUGS #187)
 
     // P23: a stuff bit is due after STUFF_N equal bits (of STUFF_LVL, if set)
     wire        lvl_ok   = !stuff_lvl[1] || (rl == stuff_lvl[0]);
@@ -325,7 +328,10 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     wire        se_go    = bnd && !j_bit && !ts_p && !q_any && (sq != 5'd0);
     wire        jj_go    = bnd && !j_bit && !ts_p && !q_any && (sq == 5'd0) && jq;
     // P-G32: our frame opens at the bit start of a SYNC frame's first bit, or of a dominant bit sent at bus idle
-    wire        o_start  = go && !ts_p && bus_idle && (sync_p || (nl != idle));
+    // Everything but the bit clock is state, so that the late `bnd` only selects.
+    wire        o_open   = !(af || (jp && (jc == 3'd0)) || (jdv && (jb != 4'd0))) && !ts_p && q_any && bus_idle
+                           && (sync_p || (nl != idle));
+    wire        o_start  = bnd && o_open;
     wire        new_run  = o_start || jn_ungated;
     wire        q_dbit   = deq && !ts_p;                        // a queued bit (data or CRC) leaves the queue
     wire [3:0]  trc1     = (new_run || (nd != trl)) ? 4'd1 : ((trc == 4'hf) ? trc : trc + 4'd1);
@@ -430,9 +436,10 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     assign rx_data = st_v ? st_d : fr_want ? fr_data : st_nd;
     assign ovr_set = !st_open ? n_one : ld_new ? n_three : n_two;
 
-    // FRAME without [11] is LATE with no frame in progress, word framing stopped, or the count at/after n
+    // FRAME without [11] is LATE with no frame in progress, word framing stopped, or the count at/after n,
+    // with the bit of this clock (BUGS #185)
     wire f_now   = tx_take && c_frame && !arg[11];
-    assign late_set = f_now && (!in_frame || !words_on || (dcnt >= arg[10:0]));
+    assign late_set = f_now && (!in_frame || !words_on || (dcnt >= arg[10:0]) || (cm && (dcnt1 == {1'b0, arg[10:0]})));
 
 `ifdef TRW_ASSERT_ON
     wire st_clash = (rb_ev && (sync_ev || ref_ev)) || (sync_ev && ref_ev);
@@ -455,7 +462,8 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             jp <= 1'b0;  jc <= 3'd0;  jb <= 4'd0;  jl <= 1'b0;  jdv <= 1'b0;
             av <= 1'b0;  an <= 4'd0;  al <= 1'b0;  af <= 1'b0;
         end else begin
-            tb       <= (bnd ? tb1_ungated + per : tb1_ungated) - 25'd256;
+            // P21: the first bit of our own frame starts at a whole clock (BUGS #182)
+            tb       <= (bnd ? (o_open ? per : tb1_ungated + per) : tb1_ungated) - 25'd256;
             smp_done <= bnd ? 1'b0 : (done_ungated || smp);
             if (bnd || hsync_ungated)                          // P22: once per bit; a hard sync starts a new bit
                 rs_done <= 1'b0;
@@ -504,7 +512,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             end
             if (smp && !s_bit && jp && (jc != 3'd0))           // d + 1 non-stuff sample points
                 jc <= jc - 3'd1;
-            if (err_any && av && !txoff)
+            if (err_any && av && !txoff && !j_start_a)         // P28: it fires once (BUGS #188)
                 af <= 1'b1;
             if (jm_rsp) begin                                  // a new response replaces one in progress
                 jp <= 1'b1;  jc <= {1'b0, arg[7:6]} + 3'd1;  jb <= arg[11:8];  jl <= arg[5];  jdv <= 1'b0;
@@ -575,10 +583,7 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                 wlen_o <= ((arg[4:0] == 5'd0) || (arg[4:0] > 5'd16)) ? 5'd16 : arg[4:0];
             end
             if (tx_take && c_frame) begin
-                if (arg[11]) begin
-                    fnx_v <= 1'b1;
-                    fnx_n <= arg[10:0];
-                end else if (!late_set) begin
+                if (!arg[11] && !late_set) begin
                     fr_v <= 1'b1;
                     fr_n <= arg[10:0];
                 end
@@ -668,6 +673,10 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
             // clock a frame opens)
             if (dbit && dlf)
                 hb <= {hb[14:0], bit_in};
+            if (tx_take && c_frame && arg[11]) begin           // for the next frame, also in the clock in which one
+                fnx_v <= 1'b1;                                 // starts (BUGS #186)
+                fnx_n <= arg[10:0];
+            end
             if (tx_take && c_rxs) begin                        // SETN rx restarts the framing (applies at once)
                 w <= 16'd0;
                 wn <= 5'd0;

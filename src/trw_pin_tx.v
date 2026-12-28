@@ -248,7 +248,8 @@ module trw_pin_tx #(
     wire h_timed = h_lvl || c_oe || h_rxs || c_smp || h_shift || h_clk;
     wire h_cur   = h_timed || c_gap || c_sync;
     wire clk_run = m_clk && p_act;                                     // P34: up to and including the final release
-    wire h_ext   = h_clk && clk_run;                                   // P11, P34: extends the burst
+    // P11, P34: extends the burst, but not past another token that was taken since it began (BUGS #190)
+    wire h_ext   = h_clk && clk_run && !e_own;
     wire [9:0] cn_sum = {1'b0, cn} + {2'b0, arg[7:0]};
     wire pend_go = pend_v && (eq == 16'hffff) && (er == presc);        // due at the next edge
     wire pend_ok = !pend_v || (pend_go && (pend_k != K_START));
@@ -299,21 +300,6 @@ module trw_pin_tx #(
     wire       necho = d_hi ? (lk_join || s_bit || lk_bit || pb1 || pb2) : (due_lvl_v || d_lo) ? 1'b0 : echo;
 
     // ------------------------------------------------------------------ next cursor
-    reg [15:0] qn;
-    reg [7:0]  rn;
-    always @* begin
-        qn = q_b;
-        rn = r_b;
-        if (tk && !h_ext) begin
-            if (c_sync || tk_late) begin
-                qn = 16'hffff;             // cursor := earliest
-                rn = presc;
-            end else if (c_gap || tk_timed) begin
-                qn = q_sub[15:0];
-            end
-        end
-    end
-    wire        r_wrap = (rn == presc);
     // Compute cursor arithmetic independently of the late token selection.
     wire q_reset = tk && !h_ext && (c_sync || tk_late);
     wire q_delay = tk && !h_ext && !(c_sync || tk_late) && (c_gap || tk_timed);
@@ -321,7 +307,10 @@ module trw_pin_tx #(
     wire [15:0] base_inc = (base_wrap && (q_b != 16'h7fff)) ? q_b + 16'd1 : q_b;
     wire [15:0] delay_inc = (base_wrap && (q_sub[15:0] != 16'h7fff)) ? q_sub[15:0] + 16'd1 : q_sub[15:0];
     wire [15:0] q_inc = q_reset ? 16'd0 : q_delay ? delay_inc : base_inc;
-    wire [7:0]  r_inc  = r_wrap ? 8'h00 : rn + 8'd1;
+    // P32: a cursor of 32 767 ticks stays there, at a whole tick and without a fraction (BUGS #189). A new cursor at the
+    // earliest edge (q_reset) starts at clock 0 as well, so the late token only selects.
+    wire        q_old  = q_delay ? (q_sub[15:0] == 16'h7fff) : (q_b == 16'h7fff);
+    wire [7:0]  r_inc  = (q_reset || base_wrap || q_old) ? 8'h00 : r_b + 8'd1;
 
     always @(posedge clk) begin
         if (!rst_n || restart) begin
@@ -339,7 +328,7 @@ module trw_pin_tx #(
             // cursor
             eq <= q_inc;
             er <= r_inc;
-            cf <= ((tk && !h_ext && (c_sync || tk_late)) || w_fire) ? {FRAC{1'b0}} : cf_eff;
+            cf <= (q_reset || w_fire || q_old) ? {FRAC{1'b0}} : cf_eff;
             if (load_proc)
                 e_own <= 1'b0;
             else if (tk && !h_ext)

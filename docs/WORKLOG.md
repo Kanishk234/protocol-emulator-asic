@@ -3491,3 +3491,15 @@ Next: the results of the three layouts, then `official-timing-audit` for each. A
 - The layouts of #38 and #39 with the first version: one passed with 0.19 ns to spare, the other missed by 0.12 ns. So the times of
   U0's bit clock are in flip-flops too.
 - Lint, pin, host, I²C peer and USB/Ethernet/program switch tests pass, and 40 random programs. The new layout decides.
+
+## 2026-12-28: trial of the last checks on the first layout of step 2
+
+The layout of gds run 52358329054 (source `f644913a`) passed, but with 0.19 ns to spare it is not the one we want. It was good for a
+trial of the checks that the final chip needs.
+
+- **Gates against Verilog:** proven equal at all 9,469 compared points, and 13 of 13 planted wrong gates refused. Synthesis made the same
+  13 state machines one-hot as in v1.1.0, so the list in `formal/` still holds.
+- **Recordings:** 144 of 146 are the same on the new gates, 50.8 million clocks. `l3_ws2812_tx` and
+  `sk6812_full_pixel_after_two_host_writes` differ as they should: the last pulse of a word is 30 clocks long, not 31 (the fix of
+  #159). They have to be recorded again from the new Verilog.
+- Still to do on the final layout: the same two checks, and the runs with real delays.

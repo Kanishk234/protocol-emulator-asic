@@ -2387,13 +2387,16 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a new hardening takes hours, may fail, and none of the faults stops a tested protocol.
 - **Status:** proposed by the review and carried out at the team's request to apply its fixes. Team to confirm.
 
-## D-217 (2026-12-28): the open-drain setting of U0 is kept in a flip-flop
+## D-217 (2026-12-28): the settings that choose a pad's level are kept in flip-flops
 - **Context:** branch `v1.2-asic`. The layout of `v1.2-candidate` missed setup by 1.06 ns. 48 of its 53 failing paths start at one
   bit, the open-drain setting (OD) of U0. It selects the level of an output pad, comes back in through the pad (P7), and crosses
   the whole bit-sync engine in the same clock.
-- **Change:** this bit moves from a latch to a flip-flop, as IDLE and the low byte of PERIOD did before. It is written at the same
-  clock edge and visible at the same time. A latch hands its value on more than 1 ns later than a flip-flop.
-- **Cost:** one flip-flop instead of one latch.
+- **First try:** only this bit moved to a flip-flop. Its layout (gds run 52353115166) missed setup by 0.83 ns. All 7 failing paths
+  start at one bit of U3's PIN_A, and take the same way through the pad into U0.
+- **Change:** every setting on that way moves from a latch to a flip-flop, as IDLE and the low byte of PERIOD did before: OD, C_OE,
+  PIN_A and PIN_N of all units, and PIN_B and PIN_S of U0. They are written at
+  the same clock edge and visible at the same time. A latch hands its value on more than 1 ns later than a flip-flop.
+- **Cost:** 58 flip-flops instead of latches. 1.4 % more cell area than v1.1.0 after Yosys (354,957 against 350,174 um2).
 - **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
   changes the constraints, and pin units can run while the lanes are halted (D-066).
 - **Status:** on `v1.2-asic-timing`, waiting for its layout. (D-215 and D-216 are on `v1.2-candidate`.)

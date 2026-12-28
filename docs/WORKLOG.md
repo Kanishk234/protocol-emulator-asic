@@ -3457,3 +3457,9 @@ Next: a person who has not seen the project reads the README and chapter 0.
 - `main` with v1.1.0 stays the entry. The team decides on January 10.
 
 Next: step 0 of the plan (#32), and step 1 (#33).
+
+## 2026-12-28: the first layout of step 1 failed
+
+- The layout of #37 (gds run 52353115166) missed setup by 0.83 ns in the slow corner, on 7 paths. DRC, LVS and hold were clean.
+- All 7 start at the latch of one setting, U3's PIN_A. D-217 now moves all settings on this way to flip-flops, not one bit.
+- Lint, pin, host, I²C peer and USB/Ethernet/program switch tests pass, and 40 random programs. The new layout decides.

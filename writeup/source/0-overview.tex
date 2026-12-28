@@ -155,7 +155,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
-\item It has worked with only three real devices: the audio chip on our FPGA board, over I$^2$C and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
+\item It has worked with only three real devices: the audio chip on our FPGA board, over I$^2$C, SPI and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
 \item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
 \item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 20.
 \end{overview}

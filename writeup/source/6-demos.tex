@@ -6,13 +6,14 @@
 \newcommand{\hdmivideo}{https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view}
 \newcommand{\tvvideo}{https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view}
 \newcommand{\uartvideo}{https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view}
+\newcommand{\spivideo}{https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view}
 \begin{document}
 \setcounter{chapter}{5}
 \chapter{Demos}
 
 The other chapters explain the chip and how we tested it. This one shows it doing something you can see or hear.
 
-A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with something that we did not design. In the first three that is a separate device. In the last one it is a finished circuit inside the same FPGA. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
+A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with something that we did not design. For the terminal in Section~\ref{sec:terminal} that is a finished circuit inside the same FPGA. For all the others it is a separate device. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
 \newhere
 
 \section{TRIPWIRE Plays Music}\label{sec:music}
@@ -118,7 +119,7 @@ After the tones we played real recordings, among them the two in Figure~\ref{fig
 \item It ran on an FPGA. This says nothing about the power or the top speed of a manufactured chip.
 \item One person listened. We did not measure the sound with instruments.
 \item The audio chip is on the same board, a short distance away. We have not tried a cable.
-\item It played one protocol at a time. We have not run a second one next to the music.
+\item It played one protocol at a time. Section~\ref{sec:spi} runs a second one next to the music.
 \item The sound is not CD quality. We play 16{,}276 samples per second for each ear, and a CD has 44{,}100, so the highest notes are missing. The limit is the link that brings the samples from the processor.
 \end{overview}
 
@@ -463,5 +464,109 @@ You need a PYNQ-Z2 board and a computer.
 \item Click the terminal and log in with the board's user name and password.
 \item Type a command. Then press \textbf{Hold in reset} and type again.
 \end{enumerate}
+
+\newpage
+\section{TRIPWIRE Changes the Music While It Plays}\label{sec:spi}
+
+Music plays in the headphones. Click \textbf{Left}, and only the left ear has it. Click \textbf{Quieter}, and it gets quieter. The music does not stop for any of this, because TRIPWIRE speaks two protocols to the audio chip at the same time.
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{6.0cm}\href{\spivideo}{\includegraphics[width=\linewidth]{spi-video.jpg}}\end{minipage}\hspace{9mm}
+\begin{minipage}[c]{6.0cm}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\textbf{0:08} & The march starts, left ear only\\[2pt]
+\textbf{0:12} & Right ear only\\[2pt]
+\textbf{0:16} & Both ears\\[2pt]
+\textbf{0:20} & Quieter, twice\\[2pt]
+\textbf{0:26} & Louder again\\[2pt]
+\textbf{0:43} & Right ear, quieter and louder\\[2pt]
+\textbf{0:54} & Left ear\\[2pt]
+\textbf{1:01} & Stop
+\end{tabular}\\[9pt]
+\qrcode[nolink,height=2.1cm]{\spivideo}\hspace{3mm}\href{\spivideo}{\textbf{Watch the video}}
+\end{minipage}
+\caption[The SPI demo on video]{The demo on video, 62 seconds in one take, with sound. A phone recorded the headphones on the floor, so the sound is faint. We made it louder and took out some of the noise of the room. We blurred the room and private details.}\label{fig:spivideo}
+\end{figure}
+
+\subsection*{Two protocols, four pin units}
+
+In Section~\ref{sec:music} TRIPWIRE set the audio chip up over I$^2$C, and then a second program played the music. Here one program does both. The settings go over \emph{SPI}, which the audio chip also understands.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[blk,minimum width=2.4cm,minimum height=36mm] (cpu) at (1.2,0) {\textbf{Processor}\\\scriptsize reads the song\\[-2pt]\scriptsize and the buttons};
+\draw[line width=1.3pt] (4.0,-1.8) rectangle (7.0,1.8); \node[font=\small\bfseries] at (5.5,1.45) {TRIPWIRE};
+\node[blk,minimum width=2.6cm,minimum height=10mm] (l1) at (5.5,0.6) {\textbf{Lane 1}\\\scriptsize settings};
+\node[blk,minimum width=2.6cm,minimum height=10mm] (l0) at (5.5,-0.95) {\textbf{Lane 0}\\\scriptsize music};
+\node[dev,minimum width=2.2cm,minimum height=36mm] (codec) at (10.4,0) {\textbf{Audio chip}\\\scriptsize ADAU1761};
+\node[dev,minimum width=1.6cm,minimum height=10mm] (hp) at (12.8,0) {\textbf{Head-}\\\textbf{phones}};
+\draw[bi] (cpu.east) -- (4.0,0);
+\draw[bi] (7.0,0.6) -- node[s,above=0.3mm] {SPI: 4 wires} (codec.west |- 0,0.6);
+\draw[hw] (7.0,-0.55) -- node[s,above=0.6mm] {sound} (codec.west |- 0,-0.55);
+\draw[c] (codec.west |- 0,-1.35) -- node[s,above=0.3mm] {2 clocks} (7.0,-1.35);
+\draw[hw] (codec.east) -- (hp.west);
+\end{tikzpicture}
+\caption[Two protocols at once]{Two protocols at once. The lower three wires are I$^2$S. The two clocks are the bit clock and the left-or-right wire of Figure~\ref{fig:i2s}. This time the audio chip makes them}\label{fig:spiparts}
+\end{figure}
+
+There is a catch. SPI and I$^2$S together would need six pin units, and TRIPWIRE has four. So we let the audio chip make the two sound clocks, and TRIPWIRE follows them. Then the music needs only one pin unit, and SPI gets the other three.
+
+\needroom{3.4cm}
+Each click changes the volume of both ears, with one message for each. The message for the left ear looks like this:
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.55cm,y=1cm]
+\draw (-0.5,0.95) -- (-0.15,0.95) -- (-0.15,0.65) -- (4.15,0.65) -- (4.15,0.95) -- (4.5,0.95);
+\node[s,anchor=east] at (-0.6,0.8) {select}; \node[s,anchor=east] at (-0.6,0.22) {data};
+\foreach \h [count=\i from 0] in {00,40,23,CF} {\draw (\i,0) rectangle +(1,0.45); \node[font=\ttfamily\footnotesize] at (\i+0.5,0.225) {\h};}
+\node[s] at (0.5,-0.25) {write}; \draw (1,-0.08) -- (1,-0.17) -- (3,-0.17) -- (3,-0.08); \node[s] at (2,-0.38) {volume of the left ear}; \node[s] at (3.5,-0.25) {$-6$ dB};
+\end{tikzpicture}
+\caption[A setting on its way]{A setting on its way, in hexadecimal. The select wire is low for the whole message. A second message that starts with 01 reads the value back, and the page shows a check mark if it is right}\label{fig:spimessage}
+\end{figure}
+
+The music cannot wait for that. The audio chip wants a new sample every 31 millionths of a second. So lane 0 keeps up to 32 samples in TRIPWIRE's memory, about a thousandth of a second of music, and plays from there while the processor is busy with a setting. The program is \repo{programs/spi\_i2s.trw}. It has 14 rules, 10 for the music and 4 for SPI.
+
+\subsection*{What happened}
+
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.6\linewidth]{spi-page.jpg}}
+\caption[The page after three clicks]{The page at 0:15 in the video. We straightened and sharpened this picture. The small text is the SPI message}\label{fig:spipage}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption{Settings over SPI while music plays, 27 December 2026}\label{tab:spi}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+20{,}000 random bytes written to the audio chip and read back, without music & 0 errors, half of them at 1 MHz and half at 5 MHz\\
+54 settings while filming & All read back right\\
+The recording against the original song & The march is there from start to end, and the two stay together within about a millisecond\\
+Seconds with only one ear on: 24 & The recording matches that ear's half of the stereo in all 24\\ \bottomrule
+\end{tabular}
+\end{table}
+
+For the last two rows a computer compared the sound in the video with the song, second by second. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\needroom{4cm}
+\subsection*{What this does not show}
+
+\begin{overview}
+\item The audio chip makes the sound clocks. With this program TRIPWIRE could not play to a device that expects the clocks from it.
+\item The phone's recording is faint. It shows that the music kept going, not how good it sounds.
+\item The sound has the same limit as in Section~\ref{sec:music}, 16{,}276 samples per second for each ear.
+\item It ran on an FPGA, and the audio chip is on the same board.
+\end{overview}
+
+\needroom{3.5cm}
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board, wired headphones and a computer.
+
+\begin{enumerate}[itemsep=1pt]
+\item Plug the headphones into the \textbf{HP+MIC} jack. Do not put them on yet.
+\item Start the page with a WAV file, as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#a-real-device-the-boards-audio-chip}{guide} describes, and open it on the computer.
+\item Press \textbf{Play}, and then the other buttons.
+\end{enumerate}
+
+Afterwards, switch the board off and on before you use the audio chip over I$^2$C again. It stays with SPI until it loses power.
 
 \end{document}

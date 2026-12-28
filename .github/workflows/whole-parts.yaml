@@ -44,9 +44,9 @@ jobs:
             scripts: pin_rx_reference pin_linked_tx_reference pin_timed_tx_reference
           - part: bit-sync
             scripts: bitsync_rx_reference bitsync_tx_reference bitsync_clock_reference
-          # after a clear without a reset, nothing of the old program is left
+          # after a clear without a reset, nothing of the old program is left. And: which outputs does no proof look at?
           - part: clear
-            scripts: clear
+            scripts: clear proof_coverage
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
     steps:

@@ -90,6 +90,31 @@ async def test_160_setn_rx_inside_a_word_waits_for_idle(dut):
     assert got(tb) == [(DATA, 0x5A)]
 
 
+@cocotb.test()
+async def test_160_setn_rx_while_waiting_does_not_hide_the_next_start(dut):
+    """P37: a SETN rx changes nothing for a receiver that already waits: a start edge one clock later still counts."""
+    tb = PinTb(dut)
+    sets, edges = [], []
+
+    def watch(tb):
+        rx = dut.u_unit.u_rx
+        if int(rx.rxset.value):
+            sets.append(tb.n)
+        if not int(rx.a_in.value) and int(rx.a_prev.value):
+            edges.append(tb.n)
+    tb.hook = watch
+    await tb.start(encode(rxmode=enum("rxmode", "shift_rx"), pin_a=UI0, idle=1, autorearm=1, period=q8(10),
+                          sampleofs=q8(15), rx_nbits=8))
+    offsets = range(-6, 12)
+    for i, k in enumerate(offsets):                      # a word of zeros, so that no edge inside it starts another
+        tb.send(ctrl("SYNC"), ctrl("SETN", 1 << 5 | 8), at=100 + 200 * i)
+        tb.drive_bits(100 + 200 * i + k, UI0, [0] + bits_of(0, 8) + [1], 10)
+    await tb.until(100 + 200 * len(offsets))
+    after = [edge - at for at, edge in zip(sets, edges, strict=True)]
+    assert 0 in after and 1 in after
+    assert got(tb) == [(DATA, 0)] * sum(d > 0 for d in after)
+
+
 @cocotb.test(skip=not FULL)
 async def test_161_stuff_error_counts_from_one(dut):
     """Six equal bits at the start of a frame: the sixth line bit is the error."""

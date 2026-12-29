@@ -259,6 +259,14 @@ class Board(Host):
         if run:
             self.fifo.start()
 
+    def switch(self, image, run=True):
+        """Load over the program that runs now, without a reset (ARCHITECTURE H2a). Needs a chip from v1.2 on."""
+        self.fifo.stop(clear=True)
+        super().load(image, run)
+        self.write(HM["irq_en"], [1 << HOST_IRQ_BITS["host_out"]])      # the clear switched it off
+        if run:
+            self.fifo.start()
+
     def push(self, data, tag=TAGS["DATA"]):
         return self.fifo.push(data, tag)
 

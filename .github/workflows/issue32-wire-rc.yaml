@@ -85,16 +85,12 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.pr23_run || '51871208621' }}
 
-      - name: Run local unit tests first
-        run: |
-          python3 -m pip install --quiet pytest
-          python3 -m pytest -q scripts/issue32/test_issue32_local.py
-
-      - name: Run read-only Issue #32 wire RC and U0 25-path audit
+      - name: Run local unit tests and read-only Issue #32 wire RC and U0 25-path audit
         run: |
           scripts/setup_venv.sh
           source .venv/bin/activate
-          pip install "librelane==$FLOW_VERSION"
+          pip install --quiet pytest "librelane==$FLOW_VERSION"
+          python -m pytest -q scripts/issue32/test_issue32_local.py
           python scripts/issue32/run_issue32_ci.py --candidate candidate --pr23 pr23 --pdk-root /home/runner/pdk --output build/issue32
 
       - uses: actions/upload-artifact@v7

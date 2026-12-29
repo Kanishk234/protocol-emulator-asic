@@ -46,7 +46,13 @@ def main():
         name, _, expr = p.partition("=")
         params[name] = evaluate(expr, {})
     try:
-        image, report = compile_file(args.program, params)
+        image, report = compile_file(
+            args.program,
+            params,
+            warn_faults=not args.no_warn_faults,
+            disabled_faults=args.no_warn_fault,
+            chip_version=args.chip_version,
+        )
     except TrwError as e:
         print(f"tripc: {e}", file=sys.stderr)
         return 1

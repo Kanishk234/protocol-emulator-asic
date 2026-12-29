@@ -202,7 +202,7 @@ class Host:
         if self.started():
             raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         if warn_faults:
-            from tripc.fault_warnings import check_image_faults
+            from tripc.fault_warnings import SOUNDINESS_LIMITS, check_image_faults
             found = check_image_faults(
                 image, chip_version=chip_version, disabled=disabled_faults
             )
@@ -210,7 +210,11 @@ class Host:
                 joined = "\n".join(fw.format() for fw in found)
                 if error_on_fault:
                     raise RuntimeError(f"known chip fault(s) detected before load:\n{joined}")
-                warnings.warn(f"known chip fault(s) detected before load:\n{joined}", RuntimeWarning, stacklevel=2)
+                warnings.warn(
+                    f"known chip fault(s) detected before load:\n{joined}\nNote: {SOUNDINESS_LIMITS}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
         for addr, words in load_sequence(image, run):
             self.write(addr, words)
 

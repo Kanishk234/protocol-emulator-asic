@@ -67,10 +67,22 @@ class Lane:
 
 
 class Compiler:
-    def __init__(self, text, params=None, file=None):
+    def __init__(
+        self,
+        text,
+        params=None,
+        file=None,
+        *,
+        warn_faults=True,
+        disabled_faults=(),
+        chip_version="v1.1.0",
+    ):
         self.file = file
         self.lines = text.splitlines()
         self.overrides = dict(params or {})
+        self.warn_faults = warn_faults
+        self.disabled_faults = tuple(disabled_faults)
+        self.chip_version = chip_version
         self.names = {}
         self.params = []
         self.program = None
@@ -483,8 +495,13 @@ class Compiler:
             "routines": {name: {"index": i, "words": nw, "max_steps": st}
                          for i, (name, nw, st) in enumerate(rinfo)},
         }
-        for fw in check_image_faults(image):
-            self.warnings.append(fw.format())
+        if self.warn_faults:
+            for fw in check_image_faults(
+                image,
+                chip_version=self.chip_version,
+                disabled=self.disabled_faults,
+            ):
+                self.warnings.append(fw.format())
         return image, self.report(image, rinfo)
 
     def report(self, image, rinfo):
@@ -547,13 +564,42 @@ class Compiler:
         return "\n".join(L) + "\n"
 
 
-def compile_text(text, params=None, file=None):
-    return Compiler(text, params, file).build()
+def compile_text(
+    text,
+    params=None,
+    file=None,
+    *,
+    warn_faults=True,
+    disabled_faults=(),
+    chip_version="v1.1.0",
+):
+    return Compiler(
+        text,
+        params,
+        file,
+        warn_faults=warn_faults,
+        disabled_faults=disabled_faults,
+        chip_version=chip_version,
+    ).build()
 
 
-def compile_file(path, params=None):
+def compile_file(
+    path,
+    params=None,
+    *,
+    warn_faults=True,
+    disabled_faults=(),
+    chip_version="v1.1.0",
+):
     path = pathlib.Path(path)
-    return compile_text(path.read_text(), params, file=str(path))
+    return compile_text(
+        path.read_text(),
+        params,
+        file=str(path),
+        warn_faults=warn_faults,
+        disabled_faults=disabled_faults,
+        chip_version=chip_version,
+    )
 
 
 def required_delivery_ports(text, params=None, file=None):

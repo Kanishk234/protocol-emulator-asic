@@ -317,6 +317,8 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     )
     assert p_sup.returncode == 0
     assert "fault #173" not in p_sup.stderr
+    assert "fault #173" not in p_sup.stdout
+    assert "## Warnings" not in p_sup.stdout
     # Byte-identical firmware image regardless of warning flags!
     assert out_warn.read_bytes() == out_nowarn.read_bytes()
 
@@ -326,6 +328,7 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     )
     assert p_one.returncode == 0
     assert "fault #173" not in p_one.stderr
+    assert "fault #173" not in p_one.stdout
 
     p_v12 = subprocess.run(
         [sys.executable, "-m", "tripc", str(bad_file), "--chip-version", "v1.2"],
@@ -333,6 +336,7 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     )
     assert p_v12.returncode == 0
     assert "fault #173" not in p_v12.stderr
+    assert "fault #173" not in p_v12.stdout
 
     p_err = subprocess.run(
         [sys.executable, "-m", "tripc", str(bad_file), "--error-on-fault"],
@@ -340,3 +344,130 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     )
     assert p_err.returncode == 2
     assert json.loads(out_warn.read_text(encoding="utf-8"))["program"] == "bad173"
+
+
+# ------------------------------------------------------------------ auditor regressions
+def test_alu_immediate_uses_bs_bit_for_173():
+    # FN regression: imm=1 must be read as literal 1, not regs[1].
+    fn_src = """\
+program bad173_alu_imm
+pin U0: pin_a=uo0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is EVENT do CALL send <- I0, deq
+routine send:
+    load16 r1, 0xB000
+    or r1, r1, 1
+    out O0, r1, CTRL
+    ret
+"""
+    assert [w.fault_id for w in check_image_faults(compile_text(fn_src)[0])] == ["173"]
+
+    # FP regression: imm=0x12 (0xB012, legal) must NOT be misread as regs[0x12 & 3] == regs[2] == 1.
+    fp_src = """\
+program ok173_alu_imm
+pin U0: pin_a=uo0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is EVENT do CALL send <- I0, deq
+routine send:
+    load16 r1, 0xB000
+    load16 r2, 1
+    or r1, r1, 0x12
+    out O0, r1, CTRL
+    ret
+"""
+    assert check_image_faults(compile_text(fp_src)[0]) == []
+
+
+def test_166_unused_line_bit5_does_not_suppress():
+    src = """\
+program bad166_bit5
+pin U0: pin_a=uo0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8 stuff_n=5
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is DATA do CALL send <- I0, deq
+routine send:
+    out O0, r0, DATA
+    load16 r1, 0xA020
+    out O0, r1, CTRL
+    ret
+"""
+    ws = check_image_faults(compile_text(src)[0])
+    assert [w.fault_id for w in ws] == ["166"]
+    assert "bit [5]" not in ws[0].remediation
+
+
+def test_bitsync_requires_both_txmode_and_rxmode():
+    src_173_half = """\
+program ok173_half_bs
+pin U0: pin_a=uo0 rxmode=shift_rx txmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is EVENT do CALL send <- I0, deq
+routine send:
+    load16 r1, 0xB001
+    out O0, r1, CTRL
+    ret
+"""
+    assert check_image_faults(compile_text(src_173_half)[0]) == []
+
+    src_166_half = """\
+program ok166_half_bs
+pin U0: pin_a=uo0 rxmode=shift_rx txmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8 stuff_n=5
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is DATA do CALL send <- I0, deq
+routine send:
+    out O0, r0, DATA
+    ret
+"""
+    assert check_image_faults(compile_text(src_166_half)[0]) == []
+
+
+def test_172_data_in_level_mode_does_not_space_sample():
+    level_src = """\
+program bad172_level_data
+pin U0: pin_a=uo0 txmode=level period=100 idle=1
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is DATA do CALL send <- I0, deq
+routine send:
+    load16 r1, 0x8000
+    out O0, r1, CTRL
+    out O0, r0, DATA
+    out O0, r1, CTRL
+    ret
+"""
+    assert [w.fault_id for w in check_image_faults(compile_text(level_src)[0])] == ["172"]
+
+    shift_src = """\
+program ok172_shift_data
+pin U0: pin_a=uo0 txmode=shift period=100 idle=1 nbits=8 order=msb
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is DATA do CALL send <- I0, deq
+routine send:
+    load16 r1, 0x8000
+    out O0, r1, CTRL
+    out O0, r0, DATA
+    out O0, r1, CTRL
+    ret
+"""
+    assert check_image_faults(compile_text(shift_src)[0]) == []
+
+
+def test_movb_propagates_b_when_a_is_unknown():
+    src = """\
+program bad173_movb
+pin U0: pin_a=uo0 pin_s=ui0 txmode=bitsync rxmode=bitsync period=100 sampleofs=0.5 sjw=10 idle=1 idle_bits=2 order=msb nbits=8
+connect U0.tx <- L0.O0
+lane L0:
+    slot: when I0 is EVENT do CALL send <- I0, deq
+routine send:
+    load16 r2, 0xB001
+    movb r1, r0, r2
+    out O0, r1, CTRL
+    ret
+"""
+    assert [w.fault_id for w in check_image_faults(compile_text(src)[0])] == ["173"]

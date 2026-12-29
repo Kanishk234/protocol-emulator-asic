@@ -10,8 +10,9 @@ Soundiness / conservative limits (explicitly NOT proven safe by 0 warnings):
 - Dynamic host SPI writes issued after load (e.g., runtime HOST_IN CTRL words).
 - Indirect or table-loaded command words (`ld`) and ALU expressions that widen
   to UNKNOWN (>8 possible values or runtime-dependent inputs).
-- Dynamic cross-lane interleaving, external pin phase, or variable-delay `GAP`
-  values that may still align two `SAMPLE` commands on the same clock (#172).
+- Dynamic cross-lane interleaving, external pin phase, slot-emitted `SAMPLE`
+  pairs across reflex firings, or variable-delay `GAP` values that may still
+  align two `SAMPLE` commands on the same clock (#172).
 - Runtime `SETN rx` timing relative to an active `SHIFT_RX` word (#160) — this
   checker warns whenever a `SETN rx` CTRL word can reach a `shift_rx` unit.
 - Opaque register-only images missing `pins` / `connect` / `lanes` metadata
@@ -29,7 +30,7 @@ import tripwire_spec as S
 CHIP_FAULT_REGISTRY: dict[str, dict[str, Any]] = {
     "160": {
         "versions": ("v1.1.0",),
-        "rtl_ref": "src/trw_pin_rx.v:194-205",
+        "rtl_ref": "src/trw_pin_rx.v:189-197",
         "certainty": "conditional",
         "summary": "SETN rx sent to a unit configured with rxmode=shift_rx does not return SHIFT_RX state to S_IDLE (one wrong word can arrive first).",
         "remediation": "Send SETN rx only while the line is idle, or verify no SHIFT_RX word is in progress.",
@@ -38,12 +39,12 @@ CHIP_FAULT_REGISTRY: dict[str, dict[str, Any]] = {
         "versions": ("v1.1.0",),
         "rtl_ref": "src/trw_pin_bs.v:320",
         "certainty": "conditional",
-        "summary": "U0 bitsync TX has stuff_n>0 and connected U0.tx with no delim or LINE CRC/SE0/J terminator; a trailing stuff bit is sent if nothing follows.",
-        "remediation": "Follow stuffed TX data with a CRC (`LINE` bit [3]), `SE0` (bit [4]), `J`, or configure `delim=flag` / `delim=se0`.",
+        "summary": "U0 bitsync TX has stuff_n>0 and connected U0.tx with no delim or LINE CRC/SE0 terminator; a trailing stuff bit is sent if nothing follows.",
+        "remediation": "Follow stuffed TX data with a CRC (`LINE` bit [3]), `SE0` (bit [4], which appends J), or configure `delim=flag` / `delim=se0`.",
     },
     "172": {
         "versions": ("v1.1.0",),
-        "rtl_ref": "src/trw_pin_tx.v:346-359",
+        "rtl_ref": "src/trw_pin_tx.v:346-358",
         "certainty": "conditional",
         "summary": "Two SAMPLE commands can be emitted to the same unit without an intervening timing spacer; if due on the same clock, one bit is dropped without OVERRUN.",
         "remediation": "Insert at least one clock of spacing (e.g., `GAP >= 1`, `CLK`, `WAIT`, or `SYNC`) between consecutive SAMPLE commands to the same unit.",
@@ -131,16 +132,16 @@ def _binop_sets(
     a: frozenset[int] | None,
     b: frozenset[int] | None,
 ) -> frozenset[int] | None:
+    if op_name == "MOV":
+        return a
+    if op_name == "MOVB":
+        return b
     if a is None or b is None:
         return None
     out: set[int] = set()
     for x in a:
         for y in b:
-            if op_name == "MOV":
-                v = x
-            elif op_name == "MOVB":
-                v = y
-            elif op_name == "ADD":
+            if op_name == "ADD":
                 v = (x + y) & 0xFFFF
             elif op_name == "SUB":
                 v = (x - y) & 0xFFFF
@@ -196,11 +197,17 @@ def _decode_routine_inst(word: int) -> tuple[str, dict[str, int]]:
     return kind, {k: _rfield(word, b) for k, b in f.items()}
 
 
+def _is_bitsync_enabled(ucfg: dict[str, Any]) -> bool:
+    """Matches src/trw_pin_unit.v:117-119 (BITSYNC active iff both txmode and rxmode are bitsync)."""
+    return ucfg.get("txmode") == "bitsync" and ucfg.get("rxmode") == "bitsync"
+
+
 def _analyze_routine(
     name: str,
     words: list[int],
     lane_k: list[int],
     caller_port_routes: dict[str, list[tuple[str, int]]],
+    pins: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     """Monotone forward dataflow over one routine CFG.
 
@@ -269,7 +276,7 @@ def _analyze_routine(
         elif kind == "ALU":
             op_name = _OP_NAME_BY_CODE.get(fields["op"], "")
             ra_s = regs[fields["ra"]]
-            b_s = frozenset((fields["b"] & 0x3F,)) if fields.get("imm", 0) else regs[fields["b"] & 3]
+            b_s = frozenset((fields["b"] & 0x3F,)) if fields["bs"] else regs[fields["b"] & 3]
             if op_name in ("MOV", "MOVB", "ADD", "SUB", "AND", "OR", "XOR", "SHL", "SHR"):
                 regs[fields["rd"]] = _binop_sets(op_name, ra_s, b_s)
             else:
@@ -309,10 +316,11 @@ def _analyze_routine(
             tag = fields["tag"]
             if tag == _TAG_DATA:
                 data_ports.add(pname)
-                # DATA shift advances TX cursor on every unit receiving DATA on this port.
+                # DATA consumes time on shifting/pulse TX modes; in `level` mode DATA acts as LEVEL (0 delay).
                 for u, accept in caller_port_routes.get(pname, []):
                     if accept & (1 << _TAG_DATA):
-                        smp_units.discard(u)
+                        if pins.get(u, {}).get("txmode") in ("shift", "pulse"):
+                            smp_units.discard(u)
             elif tag == _TAG_CTRL:
                 vals = regs[fields["ra"]]
                 key = (pc, pname)
@@ -442,8 +450,8 @@ def check_image_faults(
     def _record_ctrl_word(unit: str, word: int, loc: str, construct: str) -> None:
         unit_ctrl_words.setdefault(unit, []).append((word, loc, construct))
         op = word >> 12
-        if op == _CMD_LINE and (word & 0x0038):
-            # LINE [3]=CRC, [4]=SE0, [5]=J terminate/bound stuffed TX runs (#166)
+        if op == _CMD_LINE and (word & 0x0018):
+            # LINE [3]=CRC, [4]=SE0 (which auto-appends J); bit [5] is unused in src/trw_pin_bs.v:435-445.
             unit_has_line_term.add(unit)
 
     # Walk lanes: inspect reflex slots and map CALL targets to routines.
@@ -489,7 +497,7 @@ def check_image_faults(
                         continue
                     if a_known is not None:
                         _record_ctrl_word(u, (cmd_op << 12) | a_known, loc, f"MKCTL 0x{(cmd_op << 12) | a_known:04x}")
-                    elif cmd_op == _CMD_JAM and "173" in active_ids and u == "U0" and pins.get("U0", {}).get("txmode") == "bitsync":
+                    elif cmd_op == _CMD_JAM and "173" in active_ids and u == "U0" and _is_bitsync_enabled(pins.get("U0", {})):
                         # Unknown arg with JAM opcode: do not claim definite fault (soundiness limit).
                         continue
                 continue
@@ -533,7 +541,7 @@ def check_image_faults(
                 pn: routes.get(f"{lname}.{pn}", [])
                 for pn in ("O0", "O1")
             }
-            res = _analyze_routine(rname, rwords, lane_k, p_routes)
+            res = _analyze_routine(rname, rwords, lane_k, p_routes, pins)
             for pname in res["data_ports"]:
                 for u, accept in p_routes.get(pname, []):
                     if accept & (1 << _TAG_DATA):
@@ -561,11 +569,11 @@ def check_image_faults(
         ucfg = pins.get(u, {})
         for word, loc, construct in items:
             op = word >> 12
-            # #173: U0 bitsync, JAM (0xB) with [2:1]=00, [4]=0, [0]=1
+            # #173: U0 bitsync (both txmode & rxmode), JAM (0xB) with [2:1]=00, [4]=0, [0]=1
             if (
                 "173" in active_ids
                 and u == "U0"
-                and ucfg.get("txmode") == "bitsync"
+                and _is_bitsync_enabled(ucfg)
                 and op == _CMD_JAM
                 and (word & 0x0017) == 0x0001
             ):
@@ -579,7 +587,7 @@ def check_image_faults(
             ):
                 _add(_mk_warning("160", chip_version, u, loc, construct))
 
-    # #166: U0 bitsync TX, stuff_n>0, connected U0.tx, emits DATA, no delim & no LINE CRC/SE0/J
+    # #166: U0 bitsync TX (both txmode & rxmode), stuff_n>0, connected U0.tx, emits DATA, no delim & no LINE CRC/SE0
     if "166" in active_ids:
         u0_cfg = pins.get("U0", {})
         u0_tx_connected = any(
@@ -588,7 +596,7 @@ def check_image_faults(
         stuff_n = u0_cfg.get("stuff_n", 0)
         delim = u0_cfg.get("delim")
         if (
-            u0_cfg.get("txmode") == "bitsync"
+            _is_bitsync_enabled(u0_cfg)
             and isinstance(stuff_n, int)
             and stuff_n > 0
             and u0_tx_connected

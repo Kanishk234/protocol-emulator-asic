@@ -7,6 +7,7 @@ import pytest
 
 from host.host import HM, Host
 from tripc import compile_text
+from tripc.fault_warnings import SOUNDINESS_LIMITS
 
 BAD_173_TRW = """\
 program host_bad173
@@ -55,8 +56,9 @@ def test_host_load_warns_on_fault_173_and_still_loads():
     img, _ = compile_text(BAD_173_TRW)
     xfer = FakeHostXfer()
     h = Host(xfer)
-    with pytest.warns(RuntimeWarning, match=r"fault #173"):
+    with pytest.warns(RuntimeWarning, match=r"fault #173") as rec:
         h.load(img)
+    assert SOUNDINESS_LIMITS in str(rec[0].message)
     assert xfer.writes > 0
 
 

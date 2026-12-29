@@ -88,8 +88,9 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 45 assumptions is proven, tested or explained.
 - [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. On step 4, 500 faults: 451
       noticed, 49 without an effect. On step 5, 500 more: 442 noticed, 58 without an effect ([report](../reports/PLANTED_FAULTS.md)).
-- [ ] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
-      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
+- [x] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
+      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: one wrong sentence in
+      the specification (#220, D-224), and stale numbers. All corrected.
 - [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the
       firmware), one a gap in the specification (P25), one is no fault: a glitch on an idle CAN bus is ignored or answered as CAN wants it.
 - [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts in the middle of traffic

@@ -85,9 +85,11 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
 - [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.
 - [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
       the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 43 assumptions is proven, tested or explained.
-- [ ] New planted faults over the whole Verilog, drawn after the last change. Each one is noticed, or shown to have no effect.
+- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
+      effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
+- [ ] Four reviewers with fresh eyes, who did not write any of it: pin units, the rest of the chip, the proofs, and the documents.
 - [ ] All reference proofs, with all their planted mistakes.
-- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock.
+- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
 - [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
 
 It can show that we know of no fault. It cannot show that there is none.

@@ -17,6 +17,7 @@
 program can
 param PERIOD = 50                       # bit time in clocks (50 = 1 Mbit/s)
 const SYNC = 0x5000
+const LEN7 = 0x6000
 const LEN8 = 0x7000
 const LEN12 = 0xB000
 const LEN6 = 0x5000
@@ -156,10 +157,11 @@ routine txtail:                         # CRC; delimiter; ACK slot (expect an ov
     out O0, r2, DATA
     load16 r1, LINE_TRAIL
     out O0, r1, CTRL
-    load16 r1, LEN8 | 0xFF
+    load16 r1, LEN7 | 0x7F
     out O0, r1, DATA
-    load16 r1, LINE_OFF
-    out O0, r1, CTRL
+    load16 r1, LINE_OFF                 # the last EOF bit is not checked: the SYNC of the next frame may already
+    out O0, r1, CTRL                    # wait behind it, and an error would throw that away too (BUGS #217)
+    out O0, r2, DATA
     setst IDLE
     ret
 

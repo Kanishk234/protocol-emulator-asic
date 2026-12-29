@@ -4,13 +4,16 @@
 //   2. what it is offered is the last token that SOURCE sent, unchanged;
 //   3. SOURCE can not send while a blocking receiver still has a token to take, so nothing is lost or overwritten;
 //   4. SOURCE can send again as soon as every blocking receiver is done, so nothing is stuck;
-//   5. a tap that misses a token of SOURCE counts exactly one in its DROPPED, up to 255. A write by the host clears it.
+//   5. a receiver that is switched off, or whose `sel` names no sender, is offered nothing;
+//   6. a tap that misses a token of SOURCE counts exactly one in its DROPPED, up to 255. A write by the host clears it.
 // Free, in every clock: what each sender wants to send, what each receiver takes, and every settings write by the
-// host, also in the middle of traffic. CODE is the receiver's `sel` value for SOURCE (15: it has no such wire).
-// It comes from spec/tripwire.yaml, not from the RTL.
+// host, also in the middle of traffic. CODE is the receiver's `sel` value for SOURCE (15: it has no such wire),
+// WIRES the number of senders that it has a wire to.
+// Both come from spec/tripwire.yaml, not from the RTL.
 module channel_all #(
     parameter SOURCE = 0,
-    parameter [35:0] CODE = 36'hfffffffff
+    parameter [35:0] CODE = 36'hfffffffff,
+    parameter [35:0] WIRES = 36'h000000000
 ) (input wire clk);
     reg started = 0;
     always @(posedge clk) started <= 1;
@@ -40,15 +43,16 @@ module channel_all #(
     always @(posedge clk) if (sends && rst_n) begin sent <= 1; last <= tokens[18*SOURCE +: 18]; end
     wire [8:0] waits;                                       // blocking receivers with a token still to take
     generate for (g = 0; g < 9; g = g + 1) begin : receivers
-        reg listens = 0, tap = 0, open = 0;                 // open: a token was sent and is not yet taken or skipped
+        reg off = 1, listens = 0, tap = 0, open = 0;                 // open: a token was sent and is not yet taken or skipped
         reg [3:0] accept = 0;
-        reg missed = 0, cleared = 0, watched = 0;
-        reg [7:0] before;
+        reg missed = 0, cleared = 0, watched = 1;
+        reg [7:0] before = 0;
         wire wired = CODE[4*g +: 4] != 4'd15;
         wire offered = listens && open && accept[last[17:16]];
         assign waits[g] = listens && open && !tap;
         always @(posedge clk) if (rst_n) begin
             if (cfg_we[g]) begin
+                off <= !cfg_en || cfg_sel >= WIRES[4*g +: 4];
                 listens <= cfg_en && wired && cfg_sel == CODE[4*g +: 4];
                 tap <= cfg_tap;
                 accept <= cfg_accept;
@@ -56,9 +60,10 @@ module channel_all #(
             end else if (sends) open <= 1;
             else if (listens && open && (take[g] || !accept[last[17:16]])) open <= 0;
             missed <= offered && tap && !take[g] && sends && !cfg_we[g];
-            cleared <= clear[g]; before <= dropped[8*g +: 8]; watched <= listens;
+            cleared <= clear[g]; before <= dropped[8*g +: 8]; watched <= listens || off;
             if (watched) assert(dropped[8*g +: 8] == (missed ? before + (before != 8'd255) : cleared ? 8'd0 : before));
             if (listens) assert(avail[g] == offered);
+            if (off) assert(!avail[g]);
             if (offered) assert(head[18*g +: 18] == last);
             if (sends) assert(!waits[g]);
             cover(CODE[4*g +: 4] == 4'd15 || (offered && !tap && take[g] && sent));

@@ -74,6 +74,7 @@ class BitSync:
         # NRZI (D-027): the line level we last drove / last sampled; SE0 on the complement pad
         self.nrzi_tx = self.nrzi_rx = self.rec
         self.tx_line = None                     # line level we drive this bit (None: released)
+        self.tx_raw = False                     # it is a JAM, SE0 or J bit: it starts no frame of ours (§14 P21)
         self.se0 = False
         self.sense_b = None
         self.out = deque()                      # tokens for the producer; one may wait for it (§14 P26)
@@ -117,6 +118,7 @@ class BitSync:
         else:
             line = v
         self.tx_line = None if v is None else line
+        self.tx_raw = raw
         self.u._tx_apply.append((now, "level", line))
         if c.oe_auto:
             self.u._tx_apply.append((now, "oe", 0 if v is None else 1))
@@ -160,7 +162,7 @@ class BitSync:
         edge = self.prev is not None and s != self.prev
         if edge and (s != self.rec or c.resync == "both"):
             if (not self.in_frame and self.bus_idle and s != self.rec
-                    and self.tx_line is not None and self.tx_line != self.rec):
+                    and self.tx_line is not None and self.tx_line != self.rec and not self.tx_raw):
                 self._start_frame(self.t)       # the echo of our own first bit: keep our timing
                 self.own = True
             elif not self.in_frame and self.bus_idle and s != self.rec:
@@ -409,7 +411,7 @@ class BitSync:
                 val = self.tcrc ^ c.crc_xor
                 for i in reversed(range(c.crc_width)):
                     self.q.appendleft(("b", (val >> (c.crc_width - 1 - i)) & 1, False))
-        if self.newframe:
+        if self.newframe and not (self.q and self.q[0][0] == "x"):       # an SE0 without bits does not wait (§14 P29)
             self.tx_bit = None                  # waiting for bus idle, or for another node's frame to end
             self._drive(now, None)
             return

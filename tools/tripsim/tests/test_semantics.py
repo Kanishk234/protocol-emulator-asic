@@ -723,6 +723,30 @@ def test_p28_jam_drives_the_line_level_also_with_nrzi():
             assert bs.u._tx_apply[-1] == (1, "level", 1 - level)
 
 
+def test_p29_se0_without_bits_does_not_wait_for_the_sync():
+    bs = bitsync_unit(nrzi=True).pins[0].bs
+    bs.newframe = True
+    bs.q.append(("line", 0x010))
+    seen = []
+    for bit in range(3):
+        bs._tx_bit_start(bit)
+        seen.append((bs.tx_bit, bs.se0))
+    assert seen == [(0, True), (bs.rec, False), (None, False)]  # SE0, J, released: BUGS #205
+    assert bs.newframe                                          # the SYNC is for the bits that come later
+
+
+def test_p21_the_echo_of_an_se0_starts_no_frame_of_ours():
+    for kind, own in (("x", False), ("b", True)):
+        bs = bitsync_unit(nrzi=True).pins[0].bs
+        bs.prev, bs.bus_idle = bs.rec, True
+        bs.q.append((kind, "se0") if kind == "x" else (kind, 0, False))
+        bs._tx_bit_start(0)
+        start = bs.t
+        bs.step(3, 1 - bs.rec)
+        assert bs.in_frame and bs.own == own
+        assert bs.t == (start if own else 3 << 8)               # a hard sync to the echo: BUGS #205
+
+
 def test_p23_foreign_frame_stuff_error_preserves_queued_tx():
     bs = bitsync_unit(stuff_n=1, stuff_lvl=0).pins[0].bs
     bs.in_frame, bs.rx_on, bs.rx_stuff, bs.own = True, True, True, False

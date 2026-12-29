@@ -3457,6 +3457,21 @@ No RTL, layout, encoding or workflow changes.
 
 Next: a person who has not seen the project reads the README and chapter 0.
 
+## 2026-12-28: UART, SPI and I2C at once, two of them with real devices
+
+No RTL, layout, encoding or official workflow changes.
+
+- **`volume_monitor.trw` and `tools/host/volume_monitor.py`.** A key arrives over UART, the audio chip gets the volume over SPI, and a
+  laptop reads it over I2C as the name of a monitor. The pin unit that sends the chip select also receives UART. Without that, the
+  three would need five pin units. All 24 slots are used.
+- **FPGA adapter.** A new way to connect the partners, `monitor_volume`. New build: 1.44 ns of setup slack.
+- **On the board.** 36,000 random letters without a laptop, then two runs with a laptop and music, 0 errors. In the video the laptop
+  lists seven names, and all match the page. Section 6.6 of the write-up, and first on
+  the README, the submission page and chapter 0.
+- `volume_control.trw` does the same with UART and SPI partners inside the FPGA. It has not run on the board.
+
+Next: DOOM, with TRIPWIRE as the sound card.
+
 ## 2026-12-28: the branch v1.2-asic
 
 - **New branch `v1.2-asic`**, made from `main`, for the next chip. Only the plan is in it so far:

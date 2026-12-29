@@ -165,6 +165,27 @@ This used a later build, with the HDMI and USB plugs, the audio chip and a faste
 again. SHA-256: `35ffee4edb601483e6d61755a4663938a6b911f66a3a8ceee12bb8bce79099c5`. Timing is met with 1.481 ns setup and
 0.012 ns hold slack. The USB plug has not been tested with a computer.
 
+## UART, SPI and I²C at once, with an audio chip and a laptop
+
+On 2026-12-28 `volume_monitor` took keys over UART, set the volume of the board's audio chip over SPI, and gave a Windows laptop the
+volume as the name of a monitor, over I²C (DDC, HDMI input). SPI ran at 5 MHz and UART at 115200 baud.
+
+| Test | Result |
+| --- | --- |
+| Without the laptop and the audio chip: the board's own I²C controller reads the second half of the EDID 200 times, while 16,000 random letters arrive | 12,800 bytes, 0 errors |
+| 20,000 random letters with the audio chip, no laptop | 40,002 SPI messages, 0 errors. The audio chip then had the right volume in both ears |
+| A first run with the laptop and music | 18,809 letters, 37,620 SPI messages, 17 full reads by the laptop, 0 errors |
+| The filmed run | 14,219 letters, 28,440 SPI messages, 13 full reads by the laptop, 0 errors |
+| Names in the Windows settings in the video | `VOLUME` 14, 24, 25, 18, 17, 15 and 20. All 7 match the page |
+
+An error means a report from TRIPWIRE that is missing or not the expected one, or a wrong byte over I²C. For SPI, TRIPWIRE reports what it
+sent. It does not read the audio chip back while it runs. The music got louder and quieter with the keys, for one listener and in the
+video. It goes through the audio chip and not through TRIPWIRE. The other end of UART is a Xilinx block in the same FPGA, and it only
+sends. A laptop reads the name only when a monitor is announced, so the board's processor drops and raises the hot plug wire after
+the last key.
+
+This is a new build. SHA-256: `a95f876365cc154db8557a40fb22d5ced508d3f409bb876a8507658541adb4bf`. Timing is met with 1.444 ns setup and 0.019 ns hold slack.
+
 ## What a recording is
 
 A chip-level simulation test that passed, saved as every input and output pin on

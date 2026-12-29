@@ -256,5 +256,6 @@ host SPI loading.
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
 | [volume_control.trw](volume_control.trw) | L0: 11, L1: 4 | 215 | — |
+| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | — |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

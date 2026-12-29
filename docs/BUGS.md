@@ -1,5 +1,7 @@
 # TRIPWIRE bug ledger
 
+The faults of the submitted chip are in [the review of v1.1.0](#pre-submission-review-of-v110-december-24).
+
 This is a historical ledger, including old failed candidates and early rows whose fix column was written as pending. Read the [current baseline](BASELINE.md) and [phase summary](summaries/PHASE3.md) for accepted status. The documented one-unit I2C STOP-recovery limitation remains outside the guarded personality's tested scope; current status/host fixes are adopted and requalified. Do not infer that an old failure is still present solely from its original wording.
 
 Every bug found by any layer, newest at the bottom. Nothing is fixed silently.

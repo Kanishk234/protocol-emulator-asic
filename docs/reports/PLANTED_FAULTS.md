@@ -89,6 +89,28 @@ anything reads them, and conditions that are never true.
 
 One line of the channel port changed after this draw (D-221). Its new form is proven to do the same in every clock.
 
+## A fourth draw, on step 5
+
+On December 28 and 29 we did it again on the source with the last change of the chip (step 5, `63d29c70`), and with the proofs that a
+reviewer had made us improve: 500 new faults, seed 2029, out of 394,189 possible ones, and nine new recordings of random programs.
+
+| | Faults |
+|---|---|
+| Noticed by random programs | 314 |
+| Noticed by proofs | 128 |
+| No effect | 58 |
+
+Nothing that can have an effect was missed: 442 of 442. For 116 of the 128 the solver found inputs that show the mistake. For 12 the proof
+does not go through any more. For four of the 116 the script did not find the wire in its own copy of the pin unit (two wires into the
+bit-sync engine, two in the answer fence of U1). We planted these by hand, and the proof of the pin unit found all four.
+
+ABC showed that 51 faults have no effect. For the other 7 all proofs still go through, and we looked at each one:
+
+- Two change what the settings store keeps of the last written word. It is read only in the clock after the write.
+- Three change a value that is set during reset, or while the bus is at SE0, and is written again before anything uses it.
+- One gives a wrong value to a setting that is written while the chip is held in reset. A program load writes all settings again.
+- One makes a state number of the SPI receiver count that does not exist.
+
 ## Limits
 
 - One change to one wire is not every possible mistake. A misunderstanding in the specification is not one of them.
@@ -98,7 +120,7 @@ One line of the channel port changed after this draw (D-221). Its new form is pr
 ## Run it
 
 ```sh
-python scripts/planted_faults.py --faults 2000 --seed 2026 TRACE...           # some hours, --faults 500 --seed 2027 for the second draw
+python scripts/planted_faults.py --faults 2000 --seed 2026 TRACE...           # some hours, --faults 500 and --seed 2027, 2028 or 2029 for the other draws
 python scripts/faults_against_proofs.py build/planted_faults/result.json build/planted_faults/chip.il
 ```
 

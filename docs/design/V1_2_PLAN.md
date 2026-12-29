@@ -86,8 +86,8 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
 - [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.
 - [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
       the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 45 assumptions is proven, tested or explained.
-- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
-      effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
+- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. On step 4, 500 faults: 451
+      noticed, 49 without an effect. On step 5, 500 more: 442 noticed, 58 without an effect ([report](../reports/PLANTED_FAULTS.md)).
 - [ ] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
       chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
 - [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the

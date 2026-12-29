@@ -2518,3 +2518,13 @@ functional qualification. Keep banked-C as the existing green reference.
 - **The limits that stay** are now in the text: EV_RESET, the carrier and the selection by pin C have no effect on BITSYNC framing, and
   STUFF_N is at most 14 with DELIM = flag.
 - **Status:** candidate for v1.2, needs its own layout.
+
+## D-223 (2026-12-28, proposed, not built): an abort keeps the SYNC of the next frame
+
+- **Context:** a `SYNC` that is taken while the last bit of our frame is still on the line belongs to the next frame. If the readback of that
+  bit fails, P26 clears it with the rest of the queue, and the next frame is thrown away. `can.trw` then waited forever (BUGS #217).
+- **Now:** the chip follows P26, and P26 says how a program avoids this. `can.trw` no longer checks the last bit of its EOF.
+- **Proposal:** the abort leaves a waiting `SYNC`, and what comes after it, alone. The general need is that an error in one frame ends that
+  frame only. No program would have to think about it, and CAN could check its last bit again.
+- **Cost:** a condition on five register inputs of `trw_pin_bs.v`, the model, the sender's proof, and a new layout.
+- **Status:** open, for the team. Every program that we ship works without it.

@@ -1,6 +1,6 @@
 # Plan for v1.2-asic
 
-**`main` with v1.1.0 is our entry. This branch is the next chip.** The goal is to fix all 20 known faults and to settle
+**`main` with v1.1.0 is our entry. This branch is the next chip.** The goal is to fix all 21 known faults and to settle
 every open issue and pull request. It replaces `main` only if it passes everything at the end of this page. If it does
 not, we submit v1.1.0 and lose nothing.
 
@@ -31,7 +31,7 @@ First room in the timing, then the faults. Each step contains the ones before it
 | 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, merged with step 4 |
 | 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, merged. Layout passes with 0.86 ns to spare |
 | 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), merged, with steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns. The next one, with D-221, passes with 0.90 ns to spare |
-| 5 | **What the reviewers find.** HDLC reception when the other side sends flags all the time, or after `FRAME` ends a frame early (D-222) | #210, #211 | `trw_pin_bs.v` | branch `v1.2-asic-flags`, needs its layout |
+| 5 | **What the reviewers find.** HDLC reception when the other side sends flags all the time, or after `FRAME` ends a frame early (D-222) | #210, #211 | `trw_pin_bs.v` | [#44](https://github.com/Kanishk234/protocol-emulator-asic/pull/44), its layout is running |
 
 This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
 all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
@@ -88,7 +88,13 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 43 assumptions is proven, tested or explained.
 - [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
       effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
-- [ ] Four reviewers with fresh eyes, who did not write any of it: pin units, the rest of the chip, the proofs, and the documents.
+- [ ] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
+      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
+- [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the
+      firmware), one a gap in the specification (P25), one is no fault: a glitch on an idle CAN bus is ignored or answered as CAN wants it.
+- [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts at any point of traffic that is already
+      running (`test_start_in_traffic.py`), and a message is cut off or disturbed at any bit (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
+      USB and Ethernet in both, I2C in the first and in `test_i2c_recovery.py`. On v1.1.0 the first of them finds #210.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
 - [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.

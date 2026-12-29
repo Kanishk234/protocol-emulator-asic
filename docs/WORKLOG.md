@@ -3565,3 +3565,16 @@ Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over
   gate-level simulations of single programs started from unknown registers.
 
 Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1.2-asic`. If not, step 3's chip is the way back.
+
+## 2026-12-28, evening: reviewers, loading faults, more random programs
+- **Reviewer of lanes, host link, channels and memory:** no fault in the Verilog. An independent reference agreed for 540 million clocks. It found three
+  mistakes in how `tools/host` loads a program (BUGS #206 to #208) and an endless delay loop that the documents did not mention (#209). All fixed,
+  with tests on the chip's pins. `tripc` warns about such a loop.
+- **Random programs, 600 with seeds 88001 to 88008:** two differed. Both were the model (#204, #205). The two seeds agree now. Another 720 with seeds
+  89001 to 89006 are running, the first 240 agree. They started before the last part of #205 was fixed in the model.
+- **Switching programs without a reset** passes in the board simulation, 3 seeds. `tools/host/full_check.py` runs all board checks.
+- **Old faults put back, 173 recordings:** #157, #159, #162, #163 and #164 are noticed, #158, #160, #161 and #165 are not. The others are still running.
+- **Open:** the result of layout run 52410669049 (source ef8daf31), then `official-timing-audit`, and the merge of #42 if the reserve is about 0.57 ns.
+  Two reviewers' reports (pin units, proofs). Recordings for the faults that none notices. RANDOM_LOCKSTEP.md and the text of #42. A new zip for the board.
+- **For `main`:** the local branch `verification-wording` has the corrections of the write-up and the load fix. It is not pushed.
+- No box ticked.

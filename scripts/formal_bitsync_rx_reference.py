@@ -53,6 +53,9 @@ MISTAKES = {
     'words go on after an abort': (B, "words_on <= 1'b0;  fr_v <= 1'b0;  hbn <= 5'd0;", "fr_v <= 1'b0;  hbn <= 5'd0;", 'ONLY_FLAGS'),
     'own mark': (B, "{1'b0, own, 2'b00, vw}", "{1'b0, 1'b0, 2'b00, vw}"),
     'own frames reported': (B, 'wire        rep_ok   = !(oe_auto && own);', "wire        rep_ok   = 1'b1;"),
+    # The line-bit number stays after the frame, for a readback status there (P26)
+    'line bits forgotten at SE0': (B,"            end else if (se0_s) begin                          // P29: SE0 ends the frame (verdict above)\n                in_frame <= 1'b0;","            end else if (se0_s) begin                          // P29: SE0 ends the frame (verdict above)\n                in_frame <= 1'b0; lcnt <= 11'd0;"),
+    'line bits forgotten when the bus becomes idle': (B,"                bus_idle <= 1'b1;\n                in_frame <= 1'b0;","                bus_idle <= 1'b1;\n                in_frame <= 1'b0; lcnt <= 11'd0;"),
     # What the sender takes from the receiver. The first one was found by planting faults (scripts/planted_faults.py).
     'stuff bits not told to the sender': (B, 'wire        s_bit    = fbit && s_due && !run_eq;', "wire        s_bit    = 1'b0 && s_due && !run_eq;"),
     'stuff errors not told to the sender': (B, 'wire        s_err    = fbit && s_due && run_eq && !dlf;',

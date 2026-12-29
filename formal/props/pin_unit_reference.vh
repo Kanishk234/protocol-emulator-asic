@@ -77,6 +77,13 @@
         if (a_oe) assert (a_out == (!z_od && z_level));     // open drain never drives high
         assert (late == z_late && overrun == z_over);
     end
+    // P31: after a reset and after a settings write the pins show IDLE, and the flags are clear
+    always @* if (z_on && rst_n && z_new && !restart) begin
+        assert (n_out == !z_idle && n_oe == (!(z_bs && z_w0[14]) && (!z_w2[6] || z_sel1)));
+        assert (a_oe == (z_od ? n_oe && !z_idle : n_oe));
+        if (a_oe) assert (a_out == (!z_od && z_idle));
+        assert (!late && !overrun);
+    end
     // The proofs of the bit-sync engine are about the time while it is on. In any other mode it stays out of it.
     always @* if (z_on && rst_n && !z_new && !restart && !z_bs) assert ({take_b, late_b, load_b, ovr_b, se0_b, drv_b} == 0);
     // How the two keep the same things. This connects their states for the induction.

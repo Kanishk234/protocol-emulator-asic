@@ -55,8 +55,11 @@ def lane_addr(lane, name):
 
 def load_sequence(image, run=True):
     """Every host write that loads a tripc image, in §14 H1 order, as [(address, [words]), ...]:
-    halt, every pin unit's block, owners, every fabric port (unused ones disabled), each used lane's 12
-    slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN for the used lanes.
+    halt, every pin unit's block, owners, the first setting of every unit once more, every fabric port (unused
+    ones disabled), each used lane's 12 slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN
+    for the used lanes. The owners bring the output pads to their idle levels. A receiver that already listens to
+    one of them counts that as a bit, and the second write of its settings restarts it (BUGS #207).
+    The pin units work only after a RUN (§14 H1a), so a program without lanes runs an empty lane 0 (BUGS #208).
 
     The sequence starts from a reset chip. To switch programs, pulse rst_n first (BUGS #157)."""
     seq = [(HM["run"], [0])]
@@ -68,13 +71,15 @@ def load_sequence(image, run=True):
         owners[pad] = unit
     for pad, unit in sorted(owners.items()):
         seq.append((HM["owners"] + pad - 8, [unit]))
+    seq += [(addr, words[:1]) for addr, words in seq[1:1 + UNITS]]
     ports = {c: 0 for c in S.FABRIC_CONSUMERS}
     for port, producer, mode, accept in image["connect"]:
         ports[port] = port_word(port, producer, mode, accept)
     seq.append((HM["ports"], [ports[c] for c in S.FABRIC_CONSUMERS]))
-    used = sorted(int(name[1:]) for name in image["lanes"])
+    lanes = image["lanes"] or {"L0": {"slots": [], "k": [0] * 4, "regs": [0] * 4}}
+    used = sorted(int(name[1:]) for name in lanes)
     for k in used:
-        lane = image["lanes"][f"L{k}"]
+        lane = lanes[f"L{k}"]
         words = [int(w, 16) for w in lane["slots"]] + [0] * (12 - len(lane["slots"]))
         for s, w in enumerate(words):               # slots are 16 addresses apart: one transaction each
             seq.append((slot_addr(k, s, 0), slot_words(w)))

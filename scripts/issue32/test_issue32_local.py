@@ -263,3 +263,38 @@ endmodule
     c = trace_launch_cone(g, "hold1")
     assert c["classification"] == "runtime_only"
     assert c["latch_count"] == 0 and c["flop_count"] == 1
+
+
+def test_parse_sta_paths_full_clock_expanded_skew() -> None:
+    rpt = """
+Startpoint: u_latch (positive level-sensitive latch clocked by clk)
+Endpoint: u_ff (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout         Cap        Slew       Delay        Time   Description
+---------------------------------------------------------------------------------------------
+                                  0.000000    0.000000   clock clk (rise edge)
+                                  0.000000    0.000000   clock source latency
+     4    0.208679    0.338750    0.272679    0.272679 ^ clk (in)
+                                                         clk (net)
+                      0.057599    1.181009    1.453688 ^ u_latch/GATE (sg13cmos5l_dlhq_1)
+                      0.120590    0.000000    1.453688 ^ u_latch/D (sg13cmos5l_dlhq_1)
+     1    0.008411    0.068177    0.374512    1.828200 ^ u_latch/Q (sg13cmos5l_dlhq_1)
+                                                         n_q (net)
+                      0.056232    0.000176    1.828376 ^ u_ff/D (sg13cmos5l_dfrbpq_1)
+                                              1.828376   data arrival time
+
+                                 20.000000   20.000000   clock clk (rise edge)
+                                  0.000000   20.000000   clock source latency
+     4    0.208679    0.338750    0.246555   20.246555 ^ clk (in)
+                                                         clk (net)
+                      0.050000    1.500000   21.746555 ^ u_ff/CLK (sg13cmos5l_dfrbpq_1)
+                                             21.400000   data required time
+---------------------------------------------------------------------------------------------
+                                             19.571624   slack (MET)
+"""
+    p = parse_sta_paths(rpt)[0]
+    assert math.isclose(p["launch_clk_delay_ns"], 1.453688, abs_tol=1e-6)
+    assert math.isclose(p["capture_clk_delay_ns"], 1.746555, abs_tol=1e-6)
+    assert math.isclose(p["clock_skew_ns"], 0.292867, abs_tol=1e-6)

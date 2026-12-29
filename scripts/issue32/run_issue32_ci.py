@@ -449,8 +449,10 @@ def main() -> None:
 
     # 4. Resolve exact unmasked signoff SDC (explicitly NOT any masked final/sdc!)
     sdc_candidates = []
-    if (slow_dir / "issue32_effective_slow.sdc").is_file():
-        sdc_candidates.append(("stapostpnr_effective_slow_sdc", slow_dir / "issue32_effective_slow.sdc"))
+    for name in ("issue32_effective_slow.sdc", "resolved.sdc"):
+        if (slow_dir / name).is_file():
+            sdc_candidates.append((f"stapostpnr_{name.removesuffix('.sdc')}", slow_dir / name))
+            break
     if pr_state and pr_state.get("sdc"):
         sdc_candidates.append(("preroute_state_sdc", Path(pr_state["sdc"])))
     if state.get("sdc"):
@@ -458,16 +460,19 @@ def main() -> None:
     if (physical / "final/sdc/tt_um_tripwire.sdc").is_file():
         sdc_candidates.append(("final_sdc", physical / "final/sdc/tt_um_tripwire.sdc"))
     sdc_audits = {lbl: audit_sdc_text(sp) for lbl, sp in sdc_candidates if sp.is_file()}
-    # Prefer effective unmasked slow-corner SDC emitted by Pass A (carries exact derates/uncertainty/driving cells)
-    eff_sdc = slow_dir / "issue32_effective_slow.sdc"
-    if eff_sdc.is_file() and not sdc_audits["stapostpnr_effective_slow_sdc"]["has_masking_exceptions"]:
-        unmasked_sdc = eff_sdc
-    elif state.get("sdc") and Path(state["sdc"]).is_file():
-        unmasked_sdc = Path(state["sdc"])
-    elif pr_state and pr_state.get("sdc") and Path(pr_state["sdc"]).is_file():
-        unmasked_sdc = Path(pr_state["sdc"])
-    else:
-        raise FileNotFoundError("Could not find unmasked SDC for Pass B re-timing")
+    # Prefer effective unmasked slow-corner SDC emitted by Pass A (or resolved.sdc)
+    unmasked_sdc = None
+    for lbl, sp in sdc_candidates:
+        if lbl.startswith("stapostpnr_") and sp.is_file() and not sdc_audits[lbl]["has_masking_exceptions"]:
+            unmasked_sdc = sp
+            break
+    if unmasked_sdc is None:
+        if state.get("sdc") and Path(state["sdc"]).is_file():
+            unmasked_sdc = Path(state["sdc"])
+        elif pr_state and pr_state.get("sdc") and Path(pr_state["sdc"]).is_file():
+            unmasked_sdc = Path(pr_state["sdc"])
+        else:
+            raise FileNotFoundError("Could not find unmasked SDC for Pass B re-timing")
     print(f"I32_SELECTED_SDC: {unmasked_sdc}")
 
     # 5. Pass B: Re-time pre-route ODB (stock vs fitted) & final routed ODB (stock vs fitted, no SPEF!)
@@ -715,6 +720,9 @@ def main() -> None:
     (output / "issue32_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     (output / "u0_top25_detailed.json").write_text(json.dumps(ext_paths, indent=2) + "\n", encoding="utf-8")
 
+    r_lv = rc_fit.get("signal_r_length_via_fit", {})
+    sig_half_med = rc_fit["signal_fits"]["c_half_cc_ff"].get("unweighted_median", {})
+    clk_half_med = rc_fit["clock_fits"]["c_half_cc_ff"].get("unweighted_median", {})
     # Emit compact Markdown report
     lines = [
         "# Issue #32 — Pre-Route vs. Extracted Wire RC & U0 25-Path Audit",
@@ -726,13 +734,24 @@ def main() -> None:
         f"- Extracted slow functional worst setup slack (2,436 flop-D + 24 outputs): `{ext_paths[0]['slack_ns']:.6f} ns`" if ext_paths else "- Extracted slow functional worst setup slack: `N/A`",
         "",
         "## Gate Check",
-        f"- Signal C_total unweighted median <= 10% APE: `{sig_med_gate}`",
-        f"- Signal C_total length-weighted <= 10% APE: `{sig_lw_gate}`",
+        f"- Resistance 2-param `R = a*L + b*vias` <= 10% median APE: `{sig_r_lv_gate}` (`a={r_lv.get('a_sheet_ohm_per_um')}` Ohm/um, `b={r_lv.get('b_via_ohm_per_via')}` Ohm/via, median APE `{r_lv.get('holdout', {}).get('r_median_ape_pct')}`%, Spearman `{r_lv.get('holdout', {}).get('r_spearman_rho')}`)",
+        f"- Signal `C_half_cc` C-only median <= 10% APE: `{sig_half_c_gate}` (`{sig_half_med.get('c_ff_per_um')}` fF/um, median APE `{sig_half_med.get('holdout', {}).get('c_median_ape_pct')}`%, Spearman `{sig_half_med.get('holdout', {}).get('c_spearman_rho')}`)",
+        f"- Clock `C_half_cc` C-only: `{clk_half_med.get('c_ff_per_um')}` fF/um, median APE `{clk_half_med.get('holdout', {}).get('c_median_ape_pct')}`%, Spearman `{clk_half_med.get('holdout', {}).get('c_spearman_rho')}`",
+        f"- Signal `C_total` unweighted median <= 10% APE (combined w/ scalar R): `{sig_med_gate}`",
+        f"- Signal `C_total` length-weighted <= 10% APE (combined w/ scalar R): `{sig_lw_gate}`",
         f"- Pre-route stock err: `{stock_err}` ns | Best fitted err: `{best_fit_err}` ns",
         f"- Within 0.75 ns of extracted: `{retime_within_075}` | >= 1.5 ns closer than stock: `{retime_1p5_closer}`",
         "",
         "## U0 Top-25 Path Class Summary",
         json.dumps(summary["u0_class_summary"], indent=2),
+        "",
+        "## PR #23 Read-Only Violation Comparison",
+        (
+            f"- `max.rpt` violated paths: `{pr23_info['violated_count']}` (worst `{pr23_info['worst_slack_ns']}` ns, "
+            f"`{pr23_info['overlap_count']}/25` endpoint overlap with `v1.1.0`; note: PR #23 netlist pin-cones are intentionally untraced)."
+            if pr23_info
+            else "- PR #23 report not present."
+        ),
         "",
         "## OpenSTA Comparisons vs. Extracted Slow Functional 25 Paths",
         "| Mode | Worst Pred (ns) | Err (ns) | Top-25 Recall | Spearman rho |",

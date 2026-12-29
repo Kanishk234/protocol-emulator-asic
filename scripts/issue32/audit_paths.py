@@ -97,6 +97,8 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
         capture_clk_edge = None
         launch_clk_delay = None
         capture_clk_delay = None
+        launch_clk_pin_time = None
+        capture_clk_pin_time = None
         latch_borrow_ns = 0.0
         clk_edge_seen = 0
         clk_delay_seen = 0
@@ -121,7 +123,7 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                 if not seen_data_arrival and clk_edge_seen == 0:
                     launch_clk_edge = val
                     clk_edge_seen = 1
-                elif seen_data_arrival:
+                elif seen_data_arrival and capture_clk_edge is None:
                     capture_clk_edge = val
                 continue
 
@@ -131,11 +133,16 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                 if not seen_data_arrival and clk_delay_seen == 0:
                     launch_clk_delay = val
                     clk_delay_seen = 1
-                elif seen_data_arrival:
+                elif seen_data_arrival and capture_clk_delay is None:
                     capture_clk_delay = val
                 continue
 
             if seen_data_arrival:
+                pm_cap = _PIN_ROW_RE.match(line)
+                if pm_cap:
+                    _fo, _cap, _slew, _incr, time_s, _dir, pin_n, _ct = pm_cap.groups()
+                    if pin_n.endswith(("/CLK", "/CK", "/GATE", "/G", "/GN", "/A_CLK")):
+                        capture_clk_pin_time = float(time_s)
                 continue
 
             nm = _NET_ROW_RE.match(line)
@@ -148,8 +155,13 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
 
             pm = _PIN_ROW_RE.match(line)
             if pm:
-                fo_s, cap_s, _slew_s, incr_s, _time_s, _dir, pin_name, cell_type = pm.groups()
+                fo_s, cap_s, _slew_s, incr_s, time_s, _dir, pin_name, cell_type = pm.groups()
                 incr = float(incr_s)
+                if not in_data and pin_name.endswith(("/CLK", "/CK", "/GATE", "/G", "/GN", "/A_CLK")):
+                    if pin_name == startpoint or pin_name.startswith(startpoint + "/"):
+                        launch_clk_pin_time = float(time_s)
+                    after_net = False
+                    continue
                 if (
                     not in_data
                     and (pin_name == startpoint or pin_name.startswith(startpoint + "/"))
@@ -195,10 +207,15 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                 after_net = False
                 continue
 
-        # Also catch startpoint pin line without cell type on primary input
+        # Prefer summary clock network delay lines when present; otherwise compute from
+        # pin-by-pin full_clock_expanded launch/capture clock pin arrival times.
+        if launch_clk_delay is None and launch_clk_pin_time is not None and launch_clk_edge is not None:
+            launch_clk_delay = round(launch_clk_pin_time - launch_clk_edge, 6)
+        if capture_clk_delay is None and capture_clk_pin_time is not None and capture_clk_edge is not None:
+            capture_clk_delay = round(capture_clk_pin_time - capture_clk_edge, 6)
         clock_skew = None
         if launch_clk_delay is not None and capture_clk_delay is not None:
-            clock_skew = capture_clk_delay - launch_clk_delay
+            clock_skew = round(capture_clk_delay - launch_clk_delay, 6)
 
         paths.append({
             "startpoint": startpoint,

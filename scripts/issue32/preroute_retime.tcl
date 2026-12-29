@@ -99,8 +99,6 @@ puts "ESTIMATOR_USED $i32_est_used"
 puts "LIBS_LOADED $i32_lib_count"
 puts "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
 puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
-catch { report_wire_rc } i32_wrc_msg
-puts "WIRE_RC: $i32_wrc_msg"
 puts "%I32_END_REPORT"
 
 puts "%I32_CREATE_REPORT ${i32_mode}_summary.txt"

@@ -97,7 +97,7 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
       USB and Ethernet in both, I2C in the first and in `test_i2c_recovery.py`. On v1.1.0 the first of them finds #210.
 - [ ] All reference proofs, with all their planted mistakes.
-- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
+- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, again on step 5, 276 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
 - [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
 
 It can show that we know of no fault. It cannot show that there is none.

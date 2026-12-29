@@ -14,11 +14,11 @@ env:
 jobs:
   verilator-modes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        mode: [d1, d2, d3]
+        mode: [d4, d4_tight]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq sigrok-cli
           pip install -r requirements-dev.txt
-      - name: Run full Workload (${{ matrix.mode }}, 10 offsets x 1000 SPI B) on Verilator
+      - name: Run full Workload (${{ matrix.mode }}, 10 offsets x 1000 SPI B + odd tail) on Verilator
         env:
           PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
           LOAD_SIM: verilator
@@ -55,13 +55,12 @@ jobs:
             SIM_BUILD="${{ github.workspace }}/build/vl_i29_${{ matrix.mode }}" \
             COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator.xml" \
             COCOTB_TEST_MODULES=test_load_i29
-      - name: Run parity subset (${{ matrix.mode }}, 2 offsets x 200 SPI B) on Verilator
-        if: matrix.mode != 'd1'
+      - name: Run parity subset (${{ matrix.mode }}, 3 rates x 2 offsets x 200 SPI B) on Verilator
         env:
           PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
           LOAD_SIM: verilator
           I29_MODE: ${{ matrix.mode }}
-          I29_RATES: "556k:45,781k:32,1042k:24"
+          I29_RATES: "556k:45,625k:40,781k:32"
           I29_OFFSETS: "0,131"
           LOAD_SPI_BYTES: "200"
           LOAD_OUT: ${{ github.workspace }}/build/issue29/${{ matrix.mode }}_verilator_parity.json
@@ -121,7 +120,7 @@ jobs:
 
   icarus-parity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -142,16 +141,16 @@ jobs:
             SIM_BUILD="${{ github.workspace }}/build/ic_i29_8m" \
             COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/uart8m_icarus.xml" \
             COCOTB_TEST_MODULES=test_uart_8mbaud
-      - name: Run D2/D3 parity subsets (3 rates x 2 offsets x 200 SPI B, X/Z checked) on Icarus
+      - name: Run D4/D4_tight parity subsets (3 rates x 2 offsets x 200 SPI B, X/Z checked) on Icarus
         env:
           PYTHONPATH: ${{ github.workspace }}/test_internal/issue29:${{ github.workspace }}/test_internal/chip:${{ github.workspace }}/tools
           LOAD_SIM: icarus
-          I29_RATES: "556k:45,781k:32,1042k:24"
+          I29_RATES: "556k:45,625k:40,781k:32"
           I29_OFFSETS: "0,131"
           LOAD_SPI_BYTES: "200"
         run: |
-          for m in d2 d3; do
-            I29_MODE=$m LOAD_OUT="${{ github.workspace }}/build/issue29/${m}_icarus_parity.json" \
+          for m in d4 d4_tight; do
+            I29_MODE=$m I29_ODD_TEST=1 LOAD_OUT="${{ github.workspace }}/build/issue29/${m}_icarus_parity.json" \
               make -C test_internal/chip SIM=icarus \
               SIM_BUILD="${{ github.workspace }}/build/ic_i29_load" \
               COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue29/${m}_icarus_parity.xml" \

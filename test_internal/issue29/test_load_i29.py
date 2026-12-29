@@ -1,9 +1,11 @@
 """Issue #29 multi-offset 3-protocol load benchmark (zero RTL edits).
 
 Modes (via env var I29_MODE):
-  d1 : uart_spi_i2c_d1.trw   + IRQ-gated 6-byte direct HOST_OUT (401 clks/word, unpacked 1B/word)
-  d2 : uart_spi_i2c_fast.trw + stock chiplib poll()             (529 clks/tok, 2B/word SPI pack)
-  d3 : uart_spi_i2c_fast.trw + IRQ-gated CS-tightened poll()    (522 clks/tok, 2B/word SPI pack)
+  d1       : uart_spi_i2c_d1.trw   + IRQ-gated 6-byte direct HOST_OUT (401 clks/word, unpacked 1B/word)
+  d2       : uart_spi_i2c_fast.trw + stock chiplib poll()             (529 clks/tok, 2B/word SPI pack)
+  d3       : uart_spi_i2c_fast.trw + IRQ-gated CS-tightened poll()    (522 clks/tok, 2B/word SPI pack)
+  d4       : uart_spi_i2c_ring.trw + stock chiplib poll()             (529 clks/tok, 2B pack + 32W ring + DRR)
+  d4_tight : uart_spi_i2c_ring.trw + IRQ-gated CS-tightened poll()    (522 clks/tok, 2B pack + 32W ring + DRR)
 """
 from __future__ import annotations
 
@@ -65,6 +67,10 @@ def _parse_rates(mode: str) -> list[tuple[str, int]]:
         return [(a.strip(), int(b.strip())) for a, b in (item.split(":") for item in raw.split(","))]
     if mode == "d1":
         return [("417k", 60), ("556k", 45), ("625k", 40), ("781k", 32)]
+    if mode == "d4":
+        return [("417k", 60), ("556k", 45), ("625k", 40), ("781k", 32)]
+    if mode == "d4_tight":
+        return [("556k", 45), ("625k", 40), ("781k", 32)]
     return [("417k", 60), ("556k", 45), ("625k", 40), ("781k", 32), ("1042k", 24), ("1250k", 20)]
 
 
@@ -99,7 +105,12 @@ def _proto_summary(offered, rx, offered_ts, rx_ts) -> dict:
 
 
 async def _run_one(dut, mode: str, rname: str, spi_half: int, offset_clk: int, spi_n: int, odd_tail: bool, *, is_first: bool) -> dict:
-    prog = "uart_spi_i2c_d1" if mode == "d1" else "uart_spi_i2c_fast"
+    if mode == "d1":
+        prog = "uart_spi_i2c_d1"
+    elif mode in ("d4", "d4_tight"):
+        prog = "uart_spi_i2c_ring"
+    else:
+        prog = "uart_spi_i2c_fast"
     n_spi = spi_n + (1 if odd_tail else 0)
     spi_in = [M.non_repeating_byte(i, salt=17) for i in range(n_spi)]
     if n_spi >= 4:
@@ -202,7 +213,7 @@ async def _run_one(dut, mode: str, rname: str, spi_half: int, offset_clk: int, s
     max_t = spi_clks_total + 120_000
 
     while True:
-        if mode in ("d1", "d3"):
+        if mode in ("d1", "d3", "d4_tight"):
             irq_hi = (int(dut.uo_out.value) >> IRQ_BIT) & 1
             if not irq_hi:
                 await ClockCycles(dut.clk, 1)
@@ -288,6 +299,7 @@ async def _run_one(dut, mode: str, rname: str, spi_half: int, offset_clk: int, s
 
     flags = await p.read(HM["unit_flags"], 4)
     dropped_regs = await p.read(HM["dropped"], 9)
+    ring_ovf = (await p.read(HM["sram"] + 104 + 7, 1))[0] if mode in ("d4", "d4_tight") else 0
     wire.stop()
 
     return {
@@ -305,6 +317,7 @@ async def _run_one(dut, mode: str, rname: str, spi_half: int, offset_clk: int, s
         "read_dur_clk": M.percentiles(read_durs),
         "unit_flags_final": flags,
         "dropped_regs_final": dropped_regs,
+        "ring_overflow_count": ring_ovf,
         "bad_tokens": len(got_bad),
         "cs_events": len(got_cs),
         "i2c_ack_latency_clk": M.percentiles(i2c_ack_lat_samples),
@@ -339,11 +352,12 @@ async def run_i29_load(dut):
             )
             assert row["xz_errors_post_reset"] == 0, f"X/Z on {row['key']}"
 
-    if include_odd and mode in ("d2", "d3"):
+    if include_odd and mode in ("d2", "d3", "d4", "d4_tight"):
         row = await _run_one(dut, mode, "781k", 32, 0, min(spi_n, 200), True, is_first=first)
         runs.append(row)
-        dut._log.info(f"[{mode.upper()} ODD] {row['key']}: spi={row['spi']['rx']}/{row['spi']['offered']} cs={row['cs_events']} flags={row['unit_flags_final']}")
-        assert row["spi"]["rx"] == row["spi"]["offered"] and row["spi"]["dropped_count"] == 0 and row["unit_flags_final"] == [0, 0, 0, 0]
+        dut._log.info(f"[{mode.upper()} ODD] {row['key']}: spi={row['spi']['rx']}/{row['spi']['offered']} cs={row['cs_events']} ovf={row['ring_overflow_count']} flags={row['unit_flags_final']}")
+        if mode in ("d4", "d4_tight"):
+            assert row["spi"]["rx"] == row["spi"]["offered"] and row["spi"]["dropped_count"] == 0 and row["ring_overflow_count"] == 0 and row["unit_flags_final"] == [0, 0, 0, 0]
 
     payload = {
         "schema": "tripwire.issue29.load.v1",

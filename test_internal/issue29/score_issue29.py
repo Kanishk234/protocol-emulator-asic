@@ -72,13 +72,13 @@ def main() -> int:
     d = args.dir
 
     summaries = {}
-    for m in ("d1", "d2", "d3"):
+    for m in ("d1", "d2", "d3", "d4", "d4_tight"):
         p = d / f"{m}_verilator.json"
         if p.exists():
             summaries[m] = _summarize_load(p)
 
     parity = {}
-    for m in ("d2", "d3"):
+    for m in ("d4", "d4_tight"):
         pv, pi = d / f"{m}_verilator_parity.json", d / f"{m}_icarus_parity.json"
         if pv.exists() and pi.exists():
             rv = {r["key"]: _compact(r) for r in json.loads(pv.read_text())["runs"]}
@@ -92,11 +92,11 @@ def main() -> int:
             m8[sim] = json.loads(p.read_text())
 
     zg = eval_zerogap()
-    d3_rates = summaries.get("d3", {}).get("rates", {})
+    d4_rates = summaries.get("d4", {}).get("rates", {})
     gate_beat_556 = any(
-        d3_rates.get(rk, {}).get("zero_loss_runs", 0) == 10
-        for rk in ("625k", "781k", "1042k", "1250k")
-    ) and d3_rates.get("556k", {}).get("zero_loss_runs", 0) == 10
+        d4_rates.get(rk, {}).get("zero_loss_runs", 0) == 10
+        for rk in ("625k", "781k")
+    ) and d4_rates.get("556k", {}).get("zero_loss_runs", 0) == 10
     gate_8m = all(m8.get(s, {}).get("exact_match") and m8.get(s, {}).get("received_bytes") == 1024 for s in ("verilator", "icarus"))
 
     card = {

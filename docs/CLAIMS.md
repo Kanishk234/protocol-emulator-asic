@@ -1,6 +1,7 @@
 # TRIPWIRE claims and evidence
 
-The claims in the README, about the submitted chip, are in [the last section](#current-readme-claims-on-the-frozen-design).
+The README is about version 1.2. Its claims are in [the section about that chip](#claims-added-on-2026-12-29-the-v12-chip). Claims about older chips
+stay in the other sections, with the version they belong to.
 
 For current results, start with [the baseline](BASELINE.md), [main qualification receipt](reports/phase3_main_official_green_47246278170.json), [formal acceptance table](#phase-3-formal-gate-audit) and [compiler gate evidence](#phase-3-compiler-gate-evidence). Earlier rows retain their named experiment/model scope and do not become whole-chip or silicon claims. This ledger keeps details; the [evidence index](reports/README.md) is the reading guide.
 
@@ -855,7 +856,29 @@ The 100-million-clock lockstep covers one receive program with two instructions,
 | Six short programs run on the released netlist with the delays of the finished layout | [Report](reports/GATE_DELAYS.md) | UART, SPI and I²C at three corners, CAN at two, SWD and JTAG at one. No setup or hold checks |
 | Five more protocols from the random lists: EM4100, SD card commands, smart card and RMII pass, LPC does not fit | [Report](reports/RANDOM_DRAW.md#going-on-in-the-same-order) | One role each, in simulation. RMII is a sender only and not Ethernet support |
 
+## Claims added on 2026-12-29 (the v1.2 chip)
+
+The source is step 5 of [the plan](design/V1_2_PLAN.md), `63d29c70`. The layout of the branch `v1.2-asic` ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52488838736)) gave the same netlist
+as the layout of the step ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945)), SHA-256 `97070c7a…`. [Claim by claim](reports/VERIFICATION_CLOSEOUT.md) has the commands.
+
+| Claim | Evidence | Blind spot |
+| --- | --- | --- |
+| The layout passes Tiny Tapeout's flow, precheck and gate-level tests, with no violation of timing or layout rules at three corners | [Run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945) | Magic's design rule check and the XOR of two layouts are off, as in v1.1.0 (D-185) |
+| The slowest path has 1.48 ns of 20 ns to spare at the slow corner. v1.1.0 has 0.57 ns | [Timing audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861) | Calculated, not measured |
+| All 21 known faults of v1.1.0 are fixed. Each has a test that fails on v1.1.0, and we know of no other fault | [BUGS](BUGS.md#bugs-in-the-released-chip), [plan](design/V1_2_PLAN.md) | We know of none. That does not mean that there is none |
+| The gates and the Verilog are the same design. Proven, any length of time | `scripts/formal_netlist_equivalence.py`: 9,443 points equal, 13 of 13 changed netlists refused | No delays, no power-on values. The insides of the clock gates and the SRAM are not compared |
+| Lanes, channels, host link, pin units and the wiring between them follow `ISA.md` and `ARCHITECTURE.md`. Proven, any length of time after a reset, without exceptions for known faults | [CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020), all planted mistakes found. A second solver gives the same results | Against second designs that we wrote from the same documents. The conditions are in the table of each proof |
+| Two clocks of reset and a load give the same chip, whatever it held at power-on. A clear without a reset leaves nothing of the old program. Proven | `scripts/formal_clear.py` | How the supply comes up. Memory that a program reads although nobody wrote it |
+| 1,200 random programs agree with the model, 2.9 million clocks | [Report](reports/RANDOM_LOCKSTEP.md) | Two differed at first: a mistake in the model and one in the test. Mistakes that model and chip share stay hidden |
+| The tests of 106 of 137 programs give the same pads and the same state on the Verilog as in the model, 137.2 million clocks | [CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020) | Without the SPI link. The tests of the other 31 programs are slow or do not fit this method |
+| 213 recordings give the same outputs on the gates, 204.8 million clocks, with five power-up states | `scripts/gl_replay.sh` | No delays. `random.clear_89005` differs in one clock in Verilator and in none in Icarus (BUGS #216) |
+| Seven short programs run on the gates with their real delays, 14 runs | [Report](reports/GATE_DELAYS.md) | No setup or hold checks. Not every program at every corner |
+| Random programs, chip tests and proofs together noticed all 442 of 500 randomly drawn faults that can have an effect. The other 58 have none | [Report](reports/PLANTED_FAULTS.md) | One changed wire at a time. For 12 of them the sign is a proof that does not go through any more |
+| In an FPGA at 50 MHz: 213 of 213 recordings match, 300 of 300 rounds of changing programs without a reset, 12,904 random rounds in an hour, none failed | [Results](../fpga/pynq-z2/RESULTS.md#the-v12-chip) | The other devices are inside the same FPGA. The audio chip, the TV and the laptops ran with v1.1.0 only |
+
 ## Current README claims on the frozen design
+
+These rows are from Phase 5, about the design frozen on December 21 (`ac0f660e`), and are kept for their evidence.
 
 | README claim | Evidence and scope |
 | --- | --- |

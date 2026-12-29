@@ -96,6 +96,7 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       (`test_start_in_traffic.py`), and a message is cut off or disturbed at many places, for CAN, HDLC and SPI at every bit
       (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
       USB and Ethernet in both, I2C in the first and in `test_i2c_recovery.py`. On v1.1.0 the first of them finds #210.
+      `test_start_in_traffic_2.py` adds DMX, Modbus, NMEA 0183, SBUS, SLIP, COBS, PS/2 and servo pulses. It found #219 in the PS/2 program.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, again on step 5, 276 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
 - [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.

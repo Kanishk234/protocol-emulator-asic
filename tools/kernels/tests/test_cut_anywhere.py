@@ -1,7 +1,7 @@
 """A message is cut off or disturbed, at every bit or at many places. The next message must work, and a broken one with a
 checksum must not count as good.
 
-I²C has the same in test_i2c_recovery.py. The start of the chip inside a message is in test_start_in_traffic.py."""
+I²C has the same in test_i2c_recovery.py, PS/2 in test_ps2.py. The start of the chip inside a message is in test_start_in_traffic.py."""
 
 import pytest
 

@@ -8,8 +8,11 @@ pin units, random pad levels and random host traffic.
 
 Compared: every lane register, flag, state, routine and output register, every producer and consumer, unit
 flags and the pads, with the host's MISO and IRQ (host_link.py works out what they must be).
+
+With RANDOM_TRACE=file.rpl.gz the run becomes a recording for the FPGA board and for the gates (scripts/random_replays.sh).
 """
 
+import gzip
 import os
 
 import cocotb
@@ -29,7 +32,7 @@ from tripsim.lockstep import first_difference
 SEED = int(os.environ.get("RANDOM_SEED", "1"))
 EPISODES = int(os.environ.get("RANDOM_EPISODES", "4"))
 CLOCKS = int(os.environ.get("RANDOM_CLOCKS", "2500"))
-TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py)
+TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py, or *.rpl.gz)
 CLEAR = os.environ.get("RANDOM_CLEAR") == "1"          # load each further program after a clear (§14 H2a), not a reset
 PINS = os.environ.get("RANDOM_PINS", "").split()       # use only the pin settings of these programs
 HOST_UI = 1 << CSN | 1 << SCK | 1 << MOSI
@@ -159,6 +162,35 @@ class Trace:
             self.file.write(bytes((get(dut.rst_n) | self.flags, get(dut.ui_in), get(dut.uio_in), get(dut.uo_out),
                                    get(dut.uio_out) & oe, oe)))
             self.flags = 0
+
+
+class Recording(Trace):
+    """The same for fpga/pynq-z2/replay.v and scripts/gl_replay.sh: one 64-bit word for each time that the pins stay the same.
+    From bit 63: clocks[21], last word, compare, rst_n, uio_oe, uio_out, uo_out, uio_in, ui_in."""
+
+    async def record(self):
+        dut, held, clocks, resets = self.dut, None, 0, 0
+        while True:
+            await FallingEdge(dut.clk)
+            await ReadOnly()                                    # nothing changes any more before the rising edge
+            rst_n = _bits(dut.rst_n)
+            now = rst_n << 40 | _bits(dut.uio_in) << 8 | _bits(dut.ui_in)
+            if resets == 2:                                     # before two clocks of reset the outputs can be anything
+                now |= 1 << 41 | _bits(dut.uio_oe) << 32 | _bits(dut.uio_out) << 24 | _bits(dut.uo_out) << 16
+            elif not rst_n:
+                resets += 1
+            if clocks and (now != held or clocks == (1 << 21) - 1):
+                self.file.write((clocks << 43 | held).to_bytes(8, "little"))
+                clocks = 0
+            held, clocks = now, clocks + 1
+            self.last = clocks << 43 | 1 << 42 | held
+
+    def pack(self, path):
+        self.file.write(self.last.to_bytes(8, "little"))
+        self.file.close()
+        with open(self.file.name, "rb") as raw, open(path, "wb") as packed:
+            packed.write(gzip.compress(raw.read(), 6, mtime=0))
+        os.unlink(self.file.name)
 
 
 class EndEpisode(Exception):
@@ -335,7 +367,8 @@ async def random_programs(dut):
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     cmap, setups, sram, total, bad = CandidateMap(RTL_DIR), pin_setups(), [0] * 512, {}, []
     setups = {name: setups[name] for name in PINS or setups}
-    trace = Trace(dut, TRACE)
+    board = TRACE and TRACE.endswith(".rpl.gz")
+    trace = Recording(dut, TRACE[:-7] + ".rpl") if board else Trace(dut, TRACE)
     await FallingEdge(dut.clk)
     for n in range(EPISODES):
         ep = Episode(SEED * 1000 + n, setups)
@@ -348,7 +381,9 @@ async def random_programs(dut):
             continue
         for key, value in stats.items():
             total[key] = total.get(key, 0) + value
-    if trace.file:
+    if board and not bad:
+        trace.pack(TRACE)
+    elif trace.file:
         trace.file.flush()
     dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - len(bad), EPISODES,
                   ", ".join(f"{v} {k}" for k, v in total.items()))

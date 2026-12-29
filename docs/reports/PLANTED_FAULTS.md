@@ -72,7 +72,7 @@ changes a value that is written again before anything reads it, or a condition f
 
 ## A third draw, on the chip of v1.2
 
-On December 28 we did the same on the branch `v1.2-asic-clear` (source of `632d7638`), where all known faults of v1.1.0 are fixed:
+On December 28 we did the same on the branch `v1.2-asic-clear` (source of `632d7638`), where all faults of v1.1.0 that we knew then are fixed:
 500 new faults, seed 2028, out of 394,466 possible ones. Only the nine recordings of random programs were played.
 
 | | Faults |

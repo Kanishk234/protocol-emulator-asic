@@ -79,8 +79,8 @@ the fault fixes on December 28. Krithik said yes by text message to Kanishk on t
 The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4, and what a later step touches runs again on that step.
 
 - [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
-- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
-      two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
+- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs
+      on step 4: two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
 - [x] A proof that a cleared chip acts like a fresh one, whatever ran before (`scripts/formal_clear.py`). It found #203, a fault in the
       order of the host's writes. Fixed without a change of the chip (D-220).
 - [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.

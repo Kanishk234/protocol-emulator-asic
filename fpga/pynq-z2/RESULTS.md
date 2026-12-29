@@ -53,7 +53,8 @@ The programs are those of `63d29c70`. `can` changed right after it and `ps2_host
 
 **What the recordings would not notice.** We put the faults of v1.1.0 back into this chip, one at a time, and played 173 of the recordings in
 simulation. They notice six of them (#157, #159, #162, #163, #164 and #167), but not #158, #160, #161, #165, #166, #172, #173, #182 and #185 to
-#190. Those need rare moments, and the tests of the pin units and the proofs cover them.
+#190. Those need rare moments, and the tests of the pin units and the proofs cover them. We did not try #210. It has its own test at the
+pins (`test_hdlc_fill.py`).
 
 Bitstream SHA-256: `b5a3b91f88ae24c577c34d9953ff982483f64a5d6d10b9a940d7afc384d5aa8a`. Timing is met with 1.080 ns setup and
 0.022 ns hold slack.

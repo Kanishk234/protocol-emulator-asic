@@ -303,7 +303,7 @@ Pin suites **59/59** on both builds, under Icarus and Verilator; chip tests 10/1
 
 **B2a readings (D-052):**
 - **P-G27** (open, for B2b): ERR `0x1nnn` "nnn = line bit" (P23) is read as the frame's line-bit count at the stuff error.
-- **P-G28** in BITSYNC the RX half's event generator stays active and wins a clock it loads in; the engine's token is then lost with OVERRUN (P19's "EVENT first").
+- **P-G28** in BITSYNC the RX half's event generator stays active and wins a clock it loads in; the engine's token is then lost with OVERRUN (P19's "EVENT first"). In v1.2 it waits (P26, D-216).
 - **P-G29** the sample that makes the bus idle (the IDLE_BITS-th recessive one) is not a frame bit: a word it would complete is dropped with the frame.
 
 **Readings where the text leaves a choice (for the model side, D-051):**

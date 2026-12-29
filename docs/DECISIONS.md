@@ -2442,7 +2442,7 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Cost:** 122 flip-flops instead of latches. 2.4 % more cell area than v1.1.0 after Yosys (358,672 against 350,174 um2).
 - **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
   changes the constraints, and pin units can run while the lanes are halted (D-066).
-- **Status:** on `v1.2-asic-timing`, waiting for its layout. (D-215 and D-216 are on `v1.2-candidate`.)
+- **Status:** in `v1.2-asic`. Its layout passes with 0.46 ns to spare (gds run 52378263694).
 
 ## D-218 (2026-12-28): the last seven known faults, #182 and #185 to #190
 - **Context:** D-216 fixes the 13 faults that were known on December 25. The proofs of the pin units found the others later.
@@ -2460,7 +2460,7 @@ functional qualification. Keep banked-C as the existing green reference.
   became simpler. Measured without D-217.
 - **Alternatives:** leave them in, since no program of ours meets them. Rejected: this chip is new anyway, and without
   exceptions the proofs say more.
-- **Status:** candidate, like D-216. Needs a layout and its timing.
+- **Status:** in `v1.2-asic`. Its layout passes with 0.86 ns to spare (gds run 52384866339).
 
 ## D-219 (2026-12-28): what an inactive pin unit does
 
@@ -2503,7 +2503,7 @@ functional qualification. Keep banked-C as the existing green reference.
   after `load`. The input `src_load` stays, unused, so that the fabric and its proofs keep their ports.
 - **Alternatives:** use the chip of step 3 and cover #200 with the order of the host's writes only. It has a layout that passes, so it is
   the way back if this one does not. Or run the same source again and hope: refused.
-- **Status:** on `v1.2-asic-clear`, waiting for its layout.
+- **Status:** in `v1.2-asic`. Its layout passes with 0.90 ns to spare (gds run 52410669049).
 
 ## D-222 (2026-12-28): with DELIM = flag the receiver always looks for a flag
 
@@ -2517,7 +2517,7 @@ functional qualification. Keep banked-C as the existing green reference.
   not ours to control, and the fault is silent.
 - **The limits that stay** are now in the text: EV_RESET, the carrier and the selection by pin C have no effect on BITSYNC framing, and
   STUFF_N is at most 14 with DELIM = flag.
-- **Status:** candidate for v1.2, needs its own layout.
+- **Status:** step 5 of v1.2. Its layout passes with 1.48 ns to spare (gds run 52448845945).
 
 ## D-223 (2026-12-28, proposed, not built): an abort keeps the SYNC of the next frame
 
@@ -2528,3 +2528,15 @@ functional qualification. Keep banked-C as the existing green reference.
   frame only. No program would have to think about it, and CAN could check its last bit again.
 - **Cost:** a condition on five register inputs of `trw_pin_bs.v`, the model, the sender's proof, and a new layout.
 - **Status:** open, for the team. Every program that we ship works without it.
+
+## D-224 (2026-12-29): the text follows the chip where runs are longer than 15
+
+- **Context:** a reviewer read the documents against the Verilog. With STUFF_N = 15, a run that is 15 long or longer when stuffing is switched
+  on still gets a stuff bit after its next bit. P25 said that such a run gets none (BUGS #220).
+- **Decision:** the text changes, not the chip. Runs are counted in 4 bits. P25 now says that its rule holds for STUFF_N up to 14.
+- **Alternatives:** a fifth bit for the counter of the sender. It costs a flip-flop and a new layout for a case that no protocol we know has:
+  CAN stuffs after 5 bits, HDLC after 5 and USB after 6.
+- **Also clearer now, with no change of the chip:** the start of a `JAM` (P28 and the table of commands), `JAM` with [0] and without [4], the
+  line-bit number after 2,047 (P23), EVENT tokens at a BITSYNC unit (P34), and an event whose token is lost while the fence of U1 is closed (P46).
+- **For the next change of `src/`:** two comments are out of date. The one above `k_jam` in `trw_pin_bs.v` says that [0] without [4] is a response,
+  and the one above `u_bs` in `trw_pin_unit.v` says that a token of the engine is lost when an event comes in the same clock. It waits (P26).

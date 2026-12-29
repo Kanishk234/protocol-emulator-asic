@@ -30,7 +30,9 @@ EACH = ' || '.join
 BLOCKS = {
     'lane': (['lane'], None, dict(mem_addr='a.mem_en', mem_wdata='a.mem_en && a.mem_we', dbg_rir='a.dbg_rir_valid')),
     'pin unit': (['pin_unit'], None, dict(WORD, a_out='a.a_oe')),
-    'receiver, at the outputs of the unit': (['pin_rx'], ['rx_load', 'rx_tag', 'rx_data', 'overrun'], WORD),
+    # in bit-sync mode the engine loads words too, and the proof of the pin unit fixes these outputs
+    'receiver, at the outputs of the unit': (['pin_rx'], ['rx_load', 'rx_tag', 'rx_data', 'overrun'],
+                                             {o: ' && '.join(filter(None, ['!a.bitsync_active', WORD.get(o)])) for o in ('rx_load', 'rx_tag', 'rx_data', 'overrun')}),
     'sender': (['pin_timed_tx'], None, dict(rxset_n='a.rxset', lvl='!a.z_link', echo='!a.z_link')),
     'sender in linked mode, at the outputs of the unit': (['pin_linked_tx'], ['n_oe', 'n_out', 'a_oe', 'a_out', 'echo_t'], dict(a_out='a.a_oe')),
     'bit-sync engine': (['bitsync_rx', 'bitsync_tx', 'bitsync_clock'], None, WORD),

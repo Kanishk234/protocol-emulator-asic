@@ -2,7 +2,7 @@
 
 The v1.1 TRIPWIRE RTL, main at `cfcc3a00`, running on a PYNQ-Z2 at 50 MHz on
 2026-12-23. All tests in the first table ran inside the FPGA, with no wires and no outside devices. On 2026-12-25 it
-also [talked to a real chip](#a-real-device-the-audio-chip).
+also [talked to a real chip](#a-real-device-the-audio-chip). The next chip, v1.2, has [its own results](#the-v12-chip).
 
 The bitstream was built before this work was committed: the test hardware now in
 `57b5bede` (only a comment has changed since) and the v1.1 `src/trw_host.v` fix. Every file in its `src/` and `programs/` is identical
@@ -27,6 +27,36 @@ Timing is met with 1.585 ns setup and 0.042 ns hold slack.
 
 Changing between UART and I²C takes about 90 ms, including the firmware load,
 without reprogramming the FPGA. Speed limits are in [TEST_PLAN.md](TEST_PLAN.md).
+
+## The v1.2 chip
+
+On 2026-12-28 and 29 the chip of step 5 of [the plan for v1.2](../../docs/design/V1_2_PLAN.md) (`63d29c70`) ran the full check
+(`tools/host/full_check.py`) on the same board at 50 MHz. All other results on this page are from v1.1.0. The real devices below were not
+connected again.
+
+| Test | Result |
+| --- | --- |
+| Chip ID | 2,000 of 2,000 reads correct, over 20 resets |
+| Chip checking itself: UART, SPI, I²C | 10 of 10 rounds |
+| Separate UART, SPI and I²C partners inside the FPGA, also two and three at once | All pass |
+| UART bursts of 8,192 bytes | 50 of 50 |
+| Recordings of simulations of this chip, 67 of them with random programs | 213 of 213 match on all 24 output signals |
+| A new program loaded over the old one, without a reset | 300 of 300 rounds. 917 loads, 137 different programs |
+| Random tests for one hour | 12,904 rounds, 0 failed. Each of the nine kinds ran 1,376 to 1,482 times |
+
+**The first run had one wrong recording.** 185 of 186 matched, and `random.clear_89005` differed in one clock while a program was loaded. The
+board was right. The simulator that made the recording let a new setting through one clock early (BUGS #216). We made this recording again
+from a build with flip-flops in place of the latches, and added 27 new ones. We stopped the first run in its random hour, where the wrong
+recording had failed twice more. The table is the second run, from start to end.
+
+The programs are those of `63d29c70`. `can` changed right after it and `ps2_host` a day later (BUGS #217 and #219).
+
+**What the recordings would not notice.** We put the faults of v1.1.0 back into this chip, one at a time, and played 173 of the recordings in
+simulation. They notice six of them (#157, #159, #162, #163, #164 and #167), but not #158, #160, #161, #165, #166, #172, #173, #182 and #185 to
+#190. Those need rare moments, and the tests of the pin units and the proofs cover them.
+
+Bitstream SHA-256: `b5a3b91f88ae24c577c34d9953ff982483f64a5d6d10b9a940d7afc384d5aa8a`. Timing is met with 1.080 ns setup and
+0.022 ns hold slack.
 
 ## A real device: the audio chip
 

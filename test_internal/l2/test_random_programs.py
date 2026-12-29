@@ -31,6 +31,7 @@ from tripsim.lockstep import first_difference
 
 SEED = int(os.environ.get("RANDOM_SEED", "1"))
 EPISODES = int(os.environ.get("RANDOM_EPISODES", "4"))
+FIRST = int(os.environ.get("RANDOM_FIRST", "0"))       # to repeat a late program quickly: skip those before it
 CLOCKS = int(os.environ.get("RANDOM_CLOCKS", "2500"))
 TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py, or *.rpl.gz)
 CLEAR = os.environ.get("RANDOM_CLEAR") == "1"          # load each further program after a clear (§14 H2a), not a reset
@@ -370,10 +371,10 @@ async def random_programs(dut):
     board = TRACE and TRACE.endswith(".rpl.gz")
     trace = Recording(dut, TRACE[:-7] + ".rpl") if board else Trace(dut, TRACE)
     await FallingEdge(dut.clk)
-    for n in range(EPISODES):
+    for n in range(FIRST, EPISODES):
         ep = Episode(SEED * 1000 + n, setups)
         try:
-            stats = await run_episode(dut, cmap, ep, sram, n == 0 or bool(bad), trace, CLEAR and n > 0 and not bad)
+            stats = await run_episode(dut, cmap, ep, sram, n == FIRST or bool(bad), trace, CLEAR and n > FIRST and not bad)
         except AssertionError as error:
             dut._log.error("%s", error)
             bad.append(ep.seed)
@@ -385,6 +386,6 @@ async def random_programs(dut):
         trace.pack(TRACE)
     elif trace.file:
         trace.file.flush()
-    dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - len(bad), EPISODES,
+    dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - FIRST - len(bad), EPISODES - FIRST,
                   ", ".join(f"{v} {k}" for k, v in total.items()))
     assert not bad, f"different seeds: {bad}"

@@ -12,12 +12,14 @@ sigrok decoders provide independent checks on selected waveforms.
 | Internal simulation | Individual blocks, SRAM scheduling, recovery and extended whole-chip traffic | [test_internal/](../../test_internal/README.md) |
 | Formal | Stated scheduling, isolation and program-specific properties under documented premises | [Verification plan](../design/VERIFICATION.md), [program proof receipt](../reports/phase4_l5b_combined_ci_1412f52b.json), [formal source map](../../formal/README.md) |
 | Coverage and mutation | Which code directions were exercised or explained and which injected faults the tests detected | [Coverage receipt](../reports/phase4_coverage_closure.json), [mutation report](../reports/PHASE5_MUTATION.md) |
+| Proofs against the specification | Every lane instruction, the channels, the host link, the pin units and the wiring, for any input, and that the finished gates are the same design as the Verilog | [Claim by claim](../reports/VERIFICATION_CLOSEOUT.md) |
+| Planted faults | Would we notice a mistake? 2,500 random changes of the Verilog | [Report](../reports/PLANTED_FAULTS.md) |
 | Hardened ASIC | Top-port tests on the released netlist and static timing checks on the extracted design | [v1.1.0 official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934), [v1.0 qualification](../reports/PHASE6_RELEASE_CANDIDATE.md) |
 
 The [protocol limits report](../reports/PROTOCOL_OPERATING_ENVELOPE.md) tests
 UART, SPI target and I²C target timing at and beyond the edge.
-The [verification report](../reports/VERIFICATION_REPORT.md) summarizes the
-numbers and methods. The [protocol matrix](protocols.md) records the
+[Verification of v1.1.0, claim by claim](../reports/VERIFICATION_CLOSEOUT.md) has the
+numbers, the limits and the commands. The [protocol matrix](protocols.md) records the
 behavior and configuration behind each demo. The [evidence index](../reports/README.md)
 links to exact inputs and receipts.
 

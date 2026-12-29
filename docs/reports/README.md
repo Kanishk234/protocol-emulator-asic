@@ -5,8 +5,8 @@ investigations; an old report's "next step" is not the project's current status.
 
 ## Current qualification
 
-Start with the [verification report](VERIFICATION_REPORT.md) for the accepted
-results and their scope. The [v1.0 release receipt](PHASE6_RELEASE_CANDIDATE.md)
+Start with [Verification of v1.1.0, claim by claim](VERIFICATION_CLOSEOUT.md). The
+[older report](VERIFICATION_REPORT.md) is about v1.0. The [v1.0 release receipt](PHASE6_RELEASE_CANDIDATE.md)
 binds the published artifacts to the exact source and official GDS run.
 
 | Evidence | Where to look |

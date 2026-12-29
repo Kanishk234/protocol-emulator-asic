@@ -7,7 +7,7 @@ For current results, start with [the baseline](BASELINE.md), [main qualification
 Every claim made in the README or the submission, with its evidence and blind spot.
 Evidence status is one of: **proven unbounded**, **proven bounded (depth N)**, **tested**, **simulated only**, **not yet verified**.
 
-Never claim: zero latency, sub-ns timing, USB/Ethernet support, real-hardware testing, or "formally verified" without naming the property and its bound.
+Never claim: zero latency, sub-ns timing, USB/Ethernet support, tests of our own silicon, or "formally verified" without naming the property and its bound.
 
 | # | Claim | Evidence (check ID, run, file) | Status | Blind spot |
 |---|---|---|---|---|
@@ -844,7 +844,7 @@ The 100-million-clock lockstep covers one receive program with two instructions,
 | The linked sender of a pin unit (SPI and I²C targets) follows `ARCHITECTURE.md`. Proven, any length of time after a reset | `scripts/formal_pin_linked_tx_reference.py`, both kinds of unit, 23 of 23 planted mistakes found | But for BUGS #165. The clock of a `LEVEL` or `OE` command is taken from the real sender |
 | The sender of a pin unit with timed commands follows `ARCHITECTURE.md`: levels, output enable, shifts, clock bursts, pulses, carrier, WAIT, LATE. Proven, any length of time after a reset | `scripts/formal_pin_timed_tx_reference.py`, both kinds of unit, 41 of 41 planted mistakes found | But for BUGS #159, #189 and #190. PERIOD is at least one clock, two for clock bursts. All programs in `programs/` keep to that, `tools/tripc/tests/test_proof_conditions.py` |
 | The bit-sync mode of U0 follows `ARCHITECTURE.md`: bit clock, receiver, sender. Proven, any length of time after a reset | `scripts/formal_bitsync_clock_reference.py`, `..._rx_reference.py`, `..._tx_reference.py`, 17, 42 and 40 planted mistakes, all found | But for BUGS #158, #161 to #164, #166, #173, #182 and #185 to #188. Frames below 2,048 line bits, a sample point at least one clock after the start of its bit |
-| The tests of 110 programs and the rule tests of the model give the same pads and the same state on the Verilog as in the model, 121.8 million clocks | `scripts/programs_on_rtl.sh`: 1,139 tests pass, and four differ as expected, for known faults | Without the SPI link. The other 23 programs have tests on the Verilog chip |
+| The tests of 104 of 136 programs and the rule tests of the model give the same pads and the same state on the Verilog as in the model, 84.1 million clocks | `scripts/programs_on_rtl.sh`, [CI run 52188590260](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52188590260) | Without the SPI link. The tests of the other 32 programs are slow or do not fit this method |
 | 880 more random programs agree with the model, the words that the host reads included | [Report](reports/RANDOM_LOCKSTEP.md) | The test tells the model about the known faults |
 | All 146 recordings give the same outputs on the released netlist, 50,871,352 clocks. The same with five power-up states: all storage 0, all 1, and three random ones | `scripts/gl_replay.sh` | No delays |
 | Random programs, chip tests and proofs together noticed all of 2,000 randomly drawn faults that can have an effect: 1,823. The other 177 have none. A second draw of 500, with nothing changed, gave 450 of 450. | [Report](reports/PLANTED_FAULTS.md), `scripts/planted_faults.py`, `scripts/faults_against_proofs.py` | One changed wire at a time. The proofs were improved with some of the first 2,000 |

@@ -224,11 +224,11 @@
     "status": "partial"
   },
   "L2-RAND": {
-    "note": "Seeded 100-million-clock campaign. This receipt alone does not establish every injected-error or Hypothesis scenario.",
+    "note": "1,930 random programs, 4.7 million clocks, chip against model after every clock.",
     "paths": [
-      "docs/reports/phase4_lockstep_100m.json"
+      "docs/reports/RANDOM_LOCKSTEP.md"
     ],
-    "status": "partial"
+    "status": "evidence"
   },
   "L3-1W": {
     "note": "Reviewed finite protocol matrix.",
@@ -355,9 +355,11 @@
     "status": "evidence"
   },
   "L8-EQY": {
-    "note": "No reviewed whole-chip equivalence receipt located.",
-    "paths": [],
-    "status": "open"
+    "note": "Released netlist and Verilog are equal at 9,453 points. 13 of 13 changed netlists refused.",
+    "paths": [
+      "docs/reports/VERIFICATION_CLOSEOUT.md"
+    ],
+    "status": "evidence"
   },
   "L8-GL": {
     "note": "Same-revision official gate-level tests and signoff metrics.",
@@ -367,11 +369,11 @@
     "status": "evidence"
   },
   "L8-SDF": {
-    "note": "Full typical-corner replay remains unverified. Icarus aborted at the SRAM vector IOPATH. CVC reported 5,144 unmatched entries. Phase 5 accepted the documented-absence option.",
+    "note": "Six short programs run with the real delays. No setup or hold checks.",
     "paths": [
-      "docs/reports/PHASE5_SDF_REPLAY.md"
+      "docs/reports/GATE_DELAYS.md"
     ],
-    "status": "open"
+    "status": "partial"
   },
   "L8-STA": {
     "note": "Same-revision official gate-level tests and signoff metrics.",

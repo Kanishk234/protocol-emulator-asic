@@ -49,12 +49,12 @@ puts "%OL_END_REPORT"
 
 puts "%OL_CREATE_REPORT issue32_extracted_summary.txt"
 puts "CORNER $corner_name"
-puts -nonewline "WST_MAX: "; report_worst_slack -max -corner $corner_name
-puts -nonewline "WST_MIN: "; report_worst_slack -min -corner $corner_name
-puts -nonewline "WNS_MAX: "; report_wns -max -corner $corner_name
-puts -nonewline "TNS_MAX: "; report_tns -max -corner $corner_name
+puts -nonewline "WST_MAX: "; report_worst_slack -max
+puts -nonewline "WST_MIN: "; report_worst_slack -min
+puts -nonewline "WNS_MAX: "; report_wns -max
+puts -nonewline "TNS_MAX: "; report_tns -max
 puts "--- VIOLATORS MAX ---"
-report_check_types -max_delay -violators -corner $corner_name
+report_check_types -max_delay -violators
 puts "%OL_END_REPORT"
 
 puts "%OL_CREATE_REPORT issue32_clock_nets.txt"

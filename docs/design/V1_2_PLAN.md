@@ -27,10 +27,11 @@ First room in the timing, then the faults. Each step contains the ones before it
 
 | Step | What | Faults ([BUGS](../BUGS.md)) | Where | Where it stands |
 | --- | --- | --- | --- | --- |
-| 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout passes with 0.46 ns to spare |
-| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
-| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, layout passes with 0.86 ns to spare |
-| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), contains steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns, the next one has D-221 |
+| 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), merged. Layout passes with 0.46 ns to spare |
+| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, merged with step 4 |
+| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, merged. Layout passes with 0.86 ns to spare |
+| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), merged, with steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns. The next one, with D-221, passes with 0.90 ns to spare |
+| 5 | **What the reviewers find.** HDLC reception when the other side sends flags all the time, or after `FRAME` ends a frame early (D-222) | #210, #211 | `trw_pin_bs.v` | branch `v1.2-asic-flags`, needs its layout |
 
 This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
 all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
@@ -75,7 +76,7 @@ the fault fixes on December 28. Krithik said yes by text message to Kanishk on t
 
 ## A second verification pass, on the new chip
 
-The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4.
+The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4, and what a later step touches runs again on that step.
 
 - [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
 - [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,

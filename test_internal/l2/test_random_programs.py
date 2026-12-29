@@ -107,9 +107,10 @@ def restart_unit(unit, now):
 
 
 def align_start(dut, chip):
-    """Three start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
+    """Start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
     level of pin C seen before RUN, the phase of the free-running bit clock of BITSYNC (it means nothing
-    before the first edge on the bus), and its TX CRC register before the first SYNC or LINE [6]."""
+    before the first edge on the bus), its TX CRC register before the first SYNC or LINE [6], and how far its search
+    for the first flag has come."""
     for unit in chip.pins:
         selected = chip.synced(unit.cfg.pin_c)
         unit._sel = unit._sel_next = selected is None or selected == unit.cfg.c_active
@@ -120,6 +121,13 @@ def align_start(dut, chip):
         engine.sampled, engine.resynced = bool(_bits(rtl.smp_done)), bool(_bits(rtl.rs_done))
         engine.idle_cnt, engine.bus_idle = _bits(rtl.icnt), bool(_bits(rtl.bus_idle))
         engine.tcrc = _bits(rtl.tcrc)
+        cfg = chip.pins[0].cfg
+        if cfg.delim == "flag":                             # it looks for a flag from the last settings write on (§14 P27)
+            assert not _bits(rtl.words_on), "a whole flag came before RUN"
+            engine.in_frame = engine.rx_on = bool(_bits(rtl.in_frame))
+            ones = _bits(rtl.rl) == (1 if cfg.stuff_lvl is None else cfg.stuff_lvl)
+            engine.run_n, engine.after6 = _bits(rtl.rc) * ones, bool(_bits(rtl.f6))
+            engine.bitno = _bits(rtl.lcnt)
 
 
 async def clear_chip(dut, sram):

@@ -81,8 +81,8 @@ On December 28 we did the same on the branch `v1.2-asic-clear` (source of `632d7
 | Noticed by proofs | 115 |
 | No effect | 49 |
 
-Again nothing that can have an effect was missed: 451 of 451. For 105 of the 115 the solver found inputs that show the mistake. For 10 the
-proof does not go through any more. For one of the 105 the script did not find the wire in its own copy of the unit, so we planted this
+Again nothing that can have an effect was missed: 451 of 451. For 102 of the 115 the solver found inputs that show the mistake. For 13 the
+proof does not go through any more. For one of the 102 the script did not find the wire in its own copy of the unit, so we planted this
 fault by hand (a wrong bit in the CRC setting of the bit-sync engine), and the proof of the pin unit found it. ABC showed that 40 faults
 have no effect. We checked the other 9 in the Verilog: test inputs of the memory that are switched off, values that are written again before
 anything reads them, and conditions that are never true.

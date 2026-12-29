@@ -114,7 +114,8 @@ All of these, on the same commit:
 - [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
 - [ ] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.
-- [ ] The tests on the FPGA board are repeated with the new chip. This needs Krithik and the board.
+- [ ] The tests on the FPGA board are repeated with the new chip. Inside the FPGA: done on December 29 with step 5, all pass
+      ([results](../../fpga/pynq-z2/RESULTS.md#the-v12-chip)). The demos with real devices are open. They need Krithik and the board.
 - [ ] README, write-up and claims say what is true for the new chip. "The design has not changed since December 23" and the
       videos belong to v1.1.0.
 - [ ] Kanishk and Krithik both say yes.

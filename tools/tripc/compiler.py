@@ -39,6 +39,7 @@ from tripsim.pinunit import PinConfig
 
 from .channel_graph import report_channel_graph
 from .expr import ExprError, evaluate
+from .fault_warnings import check_image_faults
 from .reaction import analyze_lane
 from .service import routine_service
 
@@ -482,6 +483,8 @@ class Compiler:
             "routines": {name: {"index": i, "words": nw, "max_steps": st}
                          for i, (name, nw, st) in enumerate(rinfo)},
         }
+        for fw in check_image_faults(image):
+            self.warnings.append(fw.format())
         return image, self.report(image, rinfo)
 
     def report(self, image, rinfo):

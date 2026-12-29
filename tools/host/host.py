@@ -3,6 +3,8 @@
 Addresses and layouts come from tools/tripwire_spec.py (generated from spec/tripwire.yaml `host_map`).
 """
 
+import warnings
+
 import tripwire_spec as S
 
 HM = {name: addr for name, (addr, _) in S.HOST_MAP.items()}
@@ -181,7 +183,16 @@ class Host:
         """True once a lane has run since the last reset: RUN bit 15, which only rst_n clears."""
         return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
 
-    def load(self, image, run=True):
+    def load(
+        self,
+        image,
+        run=True,
+        *,
+        warn_faults=True,
+        error_on_fault=False,
+        disabled_faults=(),
+        chip_version="v1.1.0",
+    ):
         """Load an image into a chip that has not run since reset.
 
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
@@ -190,6 +201,16 @@ class Host:
         """
         if self.started():
             raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
+        if warn_faults:
+            from tripc.fault_warnings import check_image_faults
+            found = check_image_faults(
+                image, chip_version=chip_version, disabled=disabled_faults
+            )
+            if found:
+                joined = "\n".join(fw.format() for fw in found)
+                if error_on_fault:
+                    raise RuntimeError(f"known chip fault(s) detected before load:\n{joined}")
+                warnings.warn(f"known chip fault(s) detected before load:\n{joined}", RuntimeWarning, stacklevel=2)
         for addr, words in load_sequence(image, run):
             self.write(addr, words)
 

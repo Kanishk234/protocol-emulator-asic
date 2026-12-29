@@ -18,7 +18,7 @@ from audit_paths import (
     parse_verilog_netlist,
     trace_launch_cone,
 )
-from run_issue32_ci import convert_wire_rc_for_openroad, parse_report_units
+from run_issue32_ci import _collect_slow_libs, convert_wire_rc_for_openroad, parse_report_units
 from spef_rc_fit import analyze_spef_vs_odb, parse_spef, spearman_rho, stratified_split
 
 
@@ -224,3 +224,21 @@ def test_compare_path_sets_recall() -> None:
     assert cmp["overlap_count"] == 2
     assert math.isclose(cmp["top_k_endpoint_recall"], 0.5)
     assert math.isclose(cmp["worst_slack_error_ns"], 0.5)
+
+
+def test_collect_slow_libs_requires_stdcell(tmp_path: Path) -> None:
+    macro_lib = tmp_path / "sram_slow_1p08V_125C.lib"
+    std_lib = tmp_path / "sg13cmos5l_stdcell_slow_1p08V_125C.lib"
+    macro_lib.write_text("", encoding="utf-8")
+    std_lib.write_text("", encoding="utf-8")
+
+    cfg_missing = {"MACROS": {"m": {"lib": {"*_slow_*": [str(macro_lib)]}}}}
+    with pytest.raises(ValueError, match="stdcell"):
+        _collect_slow_libs(cfg_missing, tmp_path, tmp_path)
+
+    cfg_ok = {
+        "CELL_LIBS": {"*_slow_1p08V_125C": [str(std_lib)]},
+        "MACROS": {"m": {"lib": {"*_slow_*": [str(macro_lib)]}}},
+    }
+    libs = _collect_slow_libs(cfg_ok, tmp_path, tmp_path)
+    assert std_lib in libs and macro_lib in libs

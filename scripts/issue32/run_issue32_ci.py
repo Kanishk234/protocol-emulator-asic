@@ -23,9 +23,11 @@ sys.path.insert(0, str(_ROOT / "scripts/ci"))
 sys.path.insert(0, str(_ROOT / "scripts/issue32"))
 
 from audit_paths import classify_path_and_gates, compare_path_sets, parse_sta_paths, parse_verilog_netlist, write_paths_csv
+from def_wirelengths import def_to_wirelength_csv
 from protocol_replay import validate_metadata
 from spef_rc_fit import analyze_spef_vs_odb
 from status_merge_screen import CORNERS, invoke
+import fnmatch
 
 PR23_EXPECTED_SHA = "cca0cc1aa76da5956910db5c9621053722a8934b"
 OLD_RUNNER_ROOT = "/home/runner/work/protocol-emulator-asic/protocol-emulator-asic"
@@ -123,37 +125,48 @@ def _rebase(obj: Any, old_root: str, old_pdk: str, new_root: Path, new_pdk: Path
 
 def _collect_slow_libs(config: dict[str, Any], candidate: Path, pdk_root: Path) -> list[Path]:
     """Collect exact slow-corner Liberty files (stdcell + SRAM macro) from STAPostPNR config."""
+    corner = "nom_slow_1p08V_125C"
     libs: list[Path] = []
-    lib_cfg = config.get("LIB", {})
-    if isinstance(lib_cfg, dict) and "nom_slow_1p08V_125C" in lib_cfg:
-        for item in lib_cfg["nom_slow_1p08V_125C"]:
-            p = Path(item)
-            if p.is_file() and p not in libs:
-                libs.append(p)
-    # Fallback: check LIB_SLOWEST / EXTRA_LIBS
-    if not libs:
-        for key in ("LIB_SLOWEST", "EXTRA_LIBS"):
-            val = config.get(key)
-            if isinstance(val, str) and Path(val).is_file():
-                libs.append(Path(val))
-            elif isinstance(val, list):
-                for item in val:
+    # LibreLane 3.1.0 stores stdcell Liberty globs under CELL_LIBS (e.g. "*_slow_1p08V_125C").
+    for dict_key in ("CELL_LIBS", "LIB", "PAD_LIBS"):
+        lib_cfg = config.get(dict_key)
+        if not isinstance(lib_cfg, dict):
+            continue
+        for pat, plist in lib_cfg.items():
+            if fnmatch.fnmatch(corner, pat) or "slow" in pat.lower():
+                if isinstance(plist, str):
+                    plist = [plist]
+                for item in plist:
                     p = Path(item)
                     if p.is_file() and p not in libs:
                         libs.append(p)
+    # Fallback: check EXTRA_LIBS / LIB_SLOWEST
+    for key in ("LIB_SLOWEST", "EXTRA_LIBS"):
+        val = config.get(key)
+        if isinstance(val, str) and Path(val).is_file() and Path(val) not in libs:
+            libs.append(Path(val))
+        elif isinstance(val, list):
+            for item in val:
+                p = Path(item)
+                if p.is_file() and p not in libs:
+                    libs.append(p)
     # Macro slow libs
     macros = config.get("MACROS", {})
     if isinstance(macros, dict):
         for mcfg in macros.values():
             mlibs = mcfg.get("lib", {})
             for pat, plist in mlibs.items():
-                if "slow" in pat.lower():
+                if fnmatch.fnmatch(corner, pat) or "slow" in pat.lower():
                     for item in plist:
                         p = Path(item)
                         if p.is_file() and p not in libs:
                             libs.append(p)
-    if not libs:
-        raise ValueError("Could not resolve any slow-corner Liberty files from STAPostPNR config")
+    # Require stdcell lib (not just macro!) so SDC driving cells like sg13cmos5l_buf_4 resolve
+    has_stdcell = any("stdcell" in p.name.lower() for p in libs)
+    if not has_stdcell:
+        raise ValueError(
+            f"Missing slow-corner stdcell Liberty file! Found only: {[str(p) for p in libs]}"
+        )
     return libs
 
 
@@ -217,6 +230,8 @@ def _find_pr23_violation_report(pr23_dir: Path) -> Path | None:
     if not pr23_dir.is_dir():
         return None
     for pat in (
+        "runs/wokwi/*-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt",
+        "**/nom_slow_1p08V_125C/max.rpt",
         "runs/wokwi/*-openroad-stapostpnr/nom_slow_1p08V_125C/checks.rpt",
         "runs/wokwi/*-openroad-stapostpnr/nom_slow_1p08V_125C/*viol*.rpt",
         "**/nom_slow_1p08V_125C/checks.rpt",
@@ -382,8 +397,19 @@ def main() -> None:
     odb_csv_path = _locate("issue32_odb_wirelengths.csv")
     tech_rc = json.loads(tech_rc_path.read_text(encoding="utf-8"))
 
-    # 3. SPEF vs ODB wire RC correlation & stratified 80/20 fit on selected (and all available!) SPEF corners
-    rc_fit = analyze_spef_vs_odb(slow_spef, odb_csv_path, tech_rc_path=tech_rc_path)
+    # Use exact IEEE DEF routed wirelengths (avoids dbWireDecoder branch-jump artifacts!)
+    routed_def = Path(state["def"]) if state.get("def") and Path(state["def"]).is_file() else (
+        extracted_dir / "sta/final/def/tt_um_tripwire.def"
+    )
+    if not routed_def.is_file():
+        raise FileNotFoundError(f"Missing routed DEF for exact wirelength parsing: {routed_def}")
+    def_csv_path = output / "def_wirelengths.csv"
+    def_stats = def_to_wirelength_csv(routed_def, odb_csv_path, def_csv_path)
+    print(f"I32_DEF_STATS: {json.dumps(def_stats)}")
+
+    # 3. SPEF vs DEF/ODB wire RC correlation & stratified 80/20 fit on selected (and all available!) SPEF corners
+    rc_fit = analyze_spef_vs_odb(slow_spef, def_csv_path, tech_rc_path=tech_rc_path)
+    rc_fit["def_stats"] = def_stats
     rc_fit["selected_spef_key"] = selected_spef_key
     rc_fit["all_spef_keys"] = spef_keys
     (output / "spef_rc_fit.json").write_text(json.dumps(rc_fit, indent=2) + "\n", encoding="utf-8")
@@ -393,7 +419,7 @@ def main() -> None:
             continue
         sp = Path(spef_map[sk])
         if sp.is_file():
-            alt_fit = analyze_spef_vs_odb(sp, odb_csv_path, tech_rc_path=tech_rc_path)
+            alt_fit = analyze_spef_vs_odb(sp, def_csv_path, tech_rc_path=tech_rc_path)
             safe_sk = re.sub(r"[^A-Za-z0-9_.-]+", "_", sk)
             (output / f"spef_rc_fit_{safe_sk}.json").write_text(json.dumps(alt_fit, indent=2) + "\n", encoding="utf-8")
             all_spef_fits[sk] = {
@@ -428,6 +454,7 @@ def main() -> None:
 
     # 5. Pass B: Re-time pre-route ODB (stock vs fitted) & final routed ODB (stock vs fitted, no SPEF!)
     slow_libs = _collect_slow_libs(config, candidate, pdk_root)
+    print(f"I32_SLOW_LIBS: {[str(p) for p in slow_libs]}")
     libs_file = output / "slow_libs.txt"
     libs_file.write_text("\n".join(str(p) for p in slow_libs) + "\n", encoding="utf-8")
     retime_tcl = _ROOT / "scripts/issue32/preroute_retime.tcl"
@@ -551,6 +578,8 @@ def main() -> None:
         if info.get("ok") and Path(info["rpt"]).is_file():
             pp = parse_sta_paths(Path(info["rpt"]).read_text(encoding="utf-8", errors="replace"))
             comparisons[mode] = compare_path_sets(ext_paths, pp, k=25)
+    if not comparisons:
+        raise RuntimeError(f"All Pass B OpenROAD re-timing modes failed: {json.dumps(retime_runs, indent=2)}")
 
     # 7. Also parse PR #23's existing failing checks.rpt if downloaded (read-only!)
     pr23_info: dict[str, Any] | None = None
@@ -576,6 +605,8 @@ def main() -> None:
         raise ValueError("Read-only violation: extracted input SHA-256 changed!")
 
     # 9. Evaluate Issue #32 pass gates honestly
+    sig_r_lv_gate = rc_fit.get("signal_r_length_via_fit", {}).get("gate_10pct_median", False)
+    sig_half_gate = rc_fit["signal_fits"]["c_half_cc_ff"].get("gate_10pct_median_median_model", False)
     sig_med_gate = rc_fit["signal_fits"]["c_total_ff"].get("gate_10pct_median_median_model", False)
     sig_lw_gate = rc_fit["signal_fits"]["c_total_ff"].get("gate_10pct_median_weighted_model", False)
     stock_err = comparisons.get("preroute_stock_grt", {}).get("abs_worst_slack_error_ns")
@@ -611,6 +642,8 @@ def main() -> None:
         "retime_runs": retime_runs,
         "comparisons": comparisons,
         "rc_fit_gates": {
+            "signal_r_length_via_10pct": sig_r_lv_gate,
+            "signal_c_half_cc_median_10pct": sig_half_gate,
             "signal_c_total_median_10pct": sig_med_gate,
             "signal_c_total_weighted_10pct": sig_lw_gate,
             "retime_best_err_ns": best_fit_err,
@@ -640,7 +673,8 @@ def main() -> None:
         f"- Official v1.1.0 run: `{run['id']}` (`{run['head_sha']}`)",
         f"- PDK: `{pdk_json['PDK']}` (`{pdk_json['PDK_VERSION']}`), LibreLane `{flow_ver}`, image `{image}`",
         f"- STA step: `{sta_step.name}`, pre-route step: `{summary['preroute_step']}`",
-        f"- Official slow setup slack (parity verified): `{metrics_a['timing__setup__ws__corner:nom_slow_1p08V_125C']:.6f} ns`",
+        f"- Official slow setup slack (clamped all-endpoint WNS, parity verified): `{metrics_a['timing__setup__ws__corner:nom_slow_1p08V_125C']:.6f} ns`",
+        f"- Extracted slow functional worst setup slack (2,436 flop-D + 24 outputs): `{ext_paths[0]['slack_ns']:.6f} ns`" if ext_paths else "- Extracted slow functional worst setup slack: `N/A`",
         "",
         "## Gate Check",
         f"- Signal C_total unweighted median <= 10% APE: `{sig_med_gate}`",

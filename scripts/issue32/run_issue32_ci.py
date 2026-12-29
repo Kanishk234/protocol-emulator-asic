@@ -223,7 +223,25 @@ def _run_openroad_retime(
         for k, v in wire_rc.items():
             cmd += ["-e", f"{k}={v}"]
     cmd += [image, "openroad", "-exit", "-no_init", str(tcl_script.resolve())]
-    subprocess.run(cmd, check=True)
+    proc = subprocess.run(cmd, check=True, text=True, capture_output=True)
+    # Extract %I32_CREATE_REPORT <name> ... %I32_END_REPORT blocks deterministically
+    cur_name: str | None = None
+    cur_lines: list[str] = []
+    written = 0
+    for line in proc.stdout.splitlines():
+        if line.startswith("%I32_CREATE_REPORT "):
+            cur_name = line.split(" ", 1)[1].strip()
+            cur_lines = []
+        elif line.strip() == "%I32_END_REPORT" and cur_name is not None:
+            (out_dir / cur_name).write_text("\n".join(cur_lines) + "\n", encoding="utf-8")
+            written += 1
+            cur_name = None
+            cur_lines = []
+        elif cur_name is not None:
+            cur_lines.append(line)
+    (out_dir / f"{mode}_stdout.log").write_text(proc.stdout + "\n" + proc.stderr, encoding="utf-8")
+    if written == 0:
+        raise RuntimeError(f"OpenROAD mode {mode} produced zero %I32_CREATE_REPORT blocks")
 
 
 def _find_pr23_violation_report(pr23_dir: Path) -> Path | None:

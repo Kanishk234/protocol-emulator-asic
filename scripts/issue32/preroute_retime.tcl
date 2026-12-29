@@ -1,7 +1,8 @@
 # Issue #32 read-only OpenROAD/OpenSTA re-timing script.
 # Evaluates an exact saved ODB (pre-route OR final routed, NO SPEF loaded)
 # under stock RC or explicitly fitted -signal / -clock set_wire_rc values.
-# Always reads exact report_units and checks explicit unmasked SDC.
+# Emits %I32_CREATE_REPORT <name> / %I32_END_REPORT markers to stdout so Python
+# captures every report deterministically without relying on `redirect`.
 
 proc i32_req_env {name} {
     if {![info exists ::env($name)] || $::env($name) eq ""} {
@@ -13,10 +14,8 @@ proc i32_req_env {name} {
 set i32_odb [i32_req_env I32_ODB]
 set i32_sdc [i32_req_env I32_SDC]
 set i32_libs_file [i32_req_env I32_LIBS_FILE]
-set i32_out [i32_req_env I32_OUT_DIR]
 set i32_mode [i32_req_env I32_MODE]
 set i32_est [expr {[info exists ::env(I32_ESTIMATOR)] && $::env(I32_ESTIMATOR) ne "" ? $::env(I32_ESTIMATOR) : "global_routing"}]
-file mkdir $i32_out
 
 # Load exact resolved corner Liberty files (stdcells + SRAM macro slow corner)
 set i32_fp [open $i32_libs_file r]
@@ -35,22 +34,23 @@ if {$i32_lib_count == 0} {
 
 read_db $i32_odb
 read_sdc $i32_sdc
+# Match LibreLane STAPostPNR exact signoff derates (idempotent, verified in sta.log)
+set_timing_derate -early 0.9500
+set_timing_derate -late 1.0500
 
 # Dump units verbatim before any set_wire_rc call
-redirect [file join $i32_out "${i32_mode}_units.txt"] { report_units }
+puts "%I32_CREATE_REPORT ${i32_mode}_units.txt"
+report_units
+puts "%I32_END_REPORT"
 
 # Apply wire RC if requested (units ALREADY converted in Python from report_units!)
 if {[info exists ::env(I32_SIG_R)] && $::env(I32_SIG_R) ne ""} {
-    set i32_sr $::env(I32_SIG_R)
-    set i32_sc $::env(I32_SIG_C)
-    set_wire_rc -signal -resistance $i32_sr -capacitance $i32_sc
+    set_wire_rc -signal -resistance $::env(I32_SIG_R) -capacitance $::env(I32_SIG_C)
 } elseif {[info exists ::env(I32_SIG_LAYER)] && $::env(I32_SIG_LAYER) ne ""} {
     set_wire_rc -signal -layer $::env(I32_SIG_LAYER)
 }
 if {[info exists ::env(I32_CLK_R)] && $::env(I32_CLK_R) ne ""} {
-    set i32_cr $::env(I32_CLK_R)
-    set i32_cc $::env(I32_CLK_C)
-    set_wire_rc -clock -resistance $i32_cr -capacitance $i32_cc
+    set_wire_rc -clock -resistance $::env(I32_CLK_R) -capacitance $::env(I32_CLK_C)
 } elseif {[info exists ::env(I32_CLK_LAYER)] && $::env(I32_CLK_LAYER) ne ""} {
     set_wire_rc -clock -layer $::env(I32_CLK_LAYER)
 }
@@ -80,41 +80,35 @@ foreach i32_cell [get_cells *] {
 }
 set i32_func_ends [concat $i32_flop_d [all_outputs]]
 
-set i32_sfp [open [file join $i32_out "${i32_mode}_meta.txt"] w]
-puts $i32_sfp "MODE $i32_mode"
-puts $i32_sfp "ODB $i32_odb"
-puts $i32_sfp "SDC $i32_sdc"
-puts $i32_sfp "ESTIMATOR_REQUESTED $i32_est"
-puts $i32_sfp "ESTIMATOR_USED $i32_est_used"
-puts $i32_sfp "LIBS_LOADED $i32_lib_count"
-puts $i32_sfp "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
-puts $i32_sfp "OUTPUT_ENDPOINTS [llength [all_outputs]]"
-close $i32_sfp
+puts "%I32_CREATE_REPORT ${i32_mode}_meta.txt"
+puts "MODE $i32_mode"
+puts "ODB $i32_odb"
+puts "SDC $i32_sdc"
+puts "ESTIMATOR_REQUESTED $i32_est"
+puts "ESTIMATOR_USED $i32_est_used"
+puts "LIBS_LOADED $i32_lib_count"
+puts "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
+puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
+catch { report_wire_rc } i32_wrc_msg
+puts "WIRE_RC: $i32_wrc_msg"
+puts "%I32_END_REPORT"
 
-redirect [file join $i32_out "${i32_mode}_summary.txt"] {
-    puts "ESTIMATOR_USED $i32_est_used"
-    report_worst_slack -max
-    report_worst_slack -min
-    report_wns -max
-    report_tns -max
-    report_check_types -max_delay -violators
-}
+puts "%I32_CREATE_REPORT ${i32_mode}_summary.txt"
+puts "ESTIMATOR_USED $i32_est_used"
+report_worst_slack -max
+report_worst_slack -min
+report_wns -max
+report_tns -max
+puts "%I32_END_REPORT"
 
-redirect [file join $i32_out "${i32_mode}_functional_25.rpt"] {
-    puts "TRIPWIRE_ISSUE32_RETIME $i32_mode"
-    puts "ESTIMATOR_USED $i32_est_used"
-    puts "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
-    puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
-    report_checks -path_delay max -to $i32_func_ends -sort_by_slack \
-        -group_path_count 25 -endpoint_path_count 1 -format full_clock_expanded \
-        -fields {slew cap input net fanout} -digits 6
-}
-
-redirect [file join $i32_out "${i32_mode}_all_25.rpt"] {
-    puts "TRIPWIRE_ISSUE32_RETIME_ALL $i32_mode"
-    report_checks -path_delay max -sort_by_slack \
-        -group_path_count 25 -endpoint_path_count 1 -format full_clock_expanded \
-        -fields {slew cap input net fanout} -digits 6
-}
+puts "%I32_CREATE_REPORT ${i32_mode}_functional_25.rpt"
+puts "TRIPWIRE_ISSUE32_RETIME $i32_mode"
+puts "ESTIMATOR_USED $i32_est_used"
+puts "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
+puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
+report_checks -path_delay max -to $i32_func_ends -sort_by_slack \
+    -group_path_count 25 -endpoint_path_count 1 -format full_clock_expanded \
+    -fields {slew cap input net fanout} -digits 6
+puts "%I32_END_REPORT"
 
 puts "I32_RETIME_DONE $i32_mode estimator=$i32_est_used"

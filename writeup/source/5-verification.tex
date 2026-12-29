@@ -52,7 +52,7 @@ Each box is checked in its own way. Table~\ref{tab:layers} is a map of this chap
 \textbf{Check} & \textbf{The question it answers} & \textbf{Section}\\ \midrule
 Block and chip tests & Does each part, and the whole, do what it should? & \ref{sec:tests}\\
 Model against Verilog & Do two separate versions agree on every clock? & \ref{sec:lock}\\
-Outside judges & Do judges that know nothing of our chip agree with it? & \ref{sec:judges}\\
+Outside judges & Do tools and devices that know nothing of our programs agree with them? & \ref{sec:judges}\\
 Changes that must not matter & Does the answer stay the same when it should? & \ref{sec:meta}\\
 Proofs & Is it true in every case, not only the tested ones? & \ref{sec:formal}\\
 Testing the tests & Would we notice a mistake? & \ref{sec:mut}\\
@@ -127,7 +127,7 @@ In the later runs, on December 26, we also compared every word that the host rea
 
 Random programs rarely do anything useful. So we also ran the tests of our own programs with the Verilog behind the model: 104 of our 136 programs, 84.1 million clocks, with the pads and the state compared after every clock. The tests of the other 32 are slow or do not fit this method. This found two mistakes in the model and one small fault of the chip, number 182 in Section~\ref{sec:faults}.
 
-What these methods cannot find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
+Section~\ref{sec:formal} adds proofs. We needed both: the random programs found eight faults of the chip, and the proofs then found six more. What neither can find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
 
 \section{Outside Judges}\label{sec:judges}
 
@@ -173,9 +173,11 @@ Run at half the speed & The programmed times on the wire double\\ \bottomrule
 
 \section{Proofs}\label{sec:formal}
 
-A test tries some cases. In a \emph{formal proof}, a program called a solver looks for any input that would break a rule. Some of our proofs cover any length of time. Others are \emph{bounded}: they cover every input, but only for a number of clocks after reset. Table~\ref{tab:formal} says which is which.
+A test tries some cases. In a \emph{formal proof}, a program called a solver looks for any input that would break a rule. Some of our proofs cover any length of time. Others are \emph{bounded}: they cover every input, but only for a number of clocks after reset. Table~\ref{tab:formal} says which is which. The last page of \chap{0} explains the words, such as tap, routine and urgent.
 
-\begin{table}[H]\centering
+One example shows how such a proof works: the one about the instructions. We wrote the lane a second time, straight from the document \repo{docs/design/ISA.md}, and let the solver look for any program and any input on which the two lanes differ. There is none. Then we planted 34 mistakes, at least one in every instruction, and it found all 34.
+
+\begin{table}[!t]\centering
 \caption{What is proven for the parts, and under which conditions. The known faults in Section~\ref{sec:faults} are exceptions}\label{tab:formal}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
 \textbf{Rule} & \textbf{Conditions} & \textbf{Length}\\ \midrule
@@ -203,9 +205,7 @@ each byte before the next one is complete. The UART proof ends where the chip of
 
 A proof can fool you too. If the conditions are impossible, everything is ``true.'' So most proofs come with two controls: the solver must find an example in which something really happens, and it must catch a mistake that we put in on purpose. 
 
-The proof about the instructions works like this. We wrote the lane a second time, straight from the document \repo{docs/design/ISA.md}, and let the solver look for any program and any input on which the two lanes differ. There is none. Then we planted 34 mistakes, at least one in every instruction, and it found all 34.
-
-The pin units got the same treatment: a second receiver, two more senders, and a second bit-sync mode, each written from \repo{docs/design/ARCHITECTURE.md}, and 194 planted mistakes, all found. Here the chip and the document do differ, because the chip has known faults. We built these in as exceptions. For twelve of them we also ran the comparison without the exception, and each time the solver found the fault by itself. This work also showed six that we did not know, numbers 185 to 190 in Section~\ref{sec:faults}. Each needs two things to happen in the same 20 ns, a very long pause, or a setting or connection at the very edge of what is allowed.
+The pin units got the same treatment as the lane: a second receiver, two more senders, and a second bit-sync mode, each written from \repo{docs/design/ARCHITECTURE.md}, and 194 planted mistakes, all found. Here the chip and the document do differ, because the chip has known faults. We built these in as exceptions. For twelve of them we also ran the comparison without the exception, and each time the solver found the fault by itself. This work also showed six that we did not know, numbers 185 to 190 in Section~\ref{sec:faults}. Each needs two things to happen in the same 20 ns, a very long pause, or a setting or connection at the very edge of what is allowed.
 
 A proof of one part takes things for granted about its neighbors, for example that the settings of a pin unit never change without a restart. If that were wrong, the proof would be worth little. So we proved these things as well, on the whole chip, with stand-ins for the lanes, the pin units and the memory block that may do anything at any time. The same proof follows each word that the host writes to the place where it must arrive, and each token to its receiver. It found all 46 mistakes that we planted.
 
@@ -256,8 +256,6 @@ So every fault that can do anything was noticed. That was not so at first. A few
 
 On December 28 we asked the question the other way round, and let a solver list every output of a block that no proof looks at. It found four gaps, for example the moment at which an SPI target takes a command. The proofs now cover all four, and again the chip was right.
 
-We also went through the channels completely. There are 52 ways in which a receiver can hold up a sender. We removed each of them once, and the tests of the channels caught all 52. At first they had missed 6, so we added a test that tries every connection.
-
 \section{Gates and Timing}\label{sec:gates}
 
 The tools turn the Verilog into about 44,000 cells and more than two meters of wire. Is that still the same design?
@@ -266,8 +264,8 @@ The tools turn the Verilog into about 44,000 cells and more than two meters of w
 \item \textbf{The gates are tested.}\quad UART sending, the SPI controller and the I$^2$C controller are tested on the routed netlist in Tiny Tapeout's own flow. Our own 50 protocol cases, from CAN and HDLC to SWD and 1-Wire, pass on the same netlist, and so do the demos of \chap{1} and eight of its randomly picked protocols. We compared the checksums of the files to be sure that it is the submitted one. All 146 recordings of chip tests also give the same outputs on these gates. We ran them five times with different contents of the storage at power-on: zeros, ones, and three random fillings. These simulations have no delays.
 \item \textbf{The gates are proven.}\quad Section~\ref{sec:formal} shows that the netlist and the Verilog are the same design.
 \item \textbf{The gates are tested with delays.}\quad We also simulated the netlist with the delays that the tools calculated from the finished layout, 89,529 of them, for the slow, the normal and the fast chip. UART, SPI and I$^2$C pass in all three, and CAN, SWD and JTAG in the cases that \repo{docs/reports/GATE_DELAYS.md} lists. No simulator we have can read the file of delays as it is, so a small program of ours sets each delay and stops if one is missing. Setup and hold times are not checked in the simulation. The calculation in the next point covers them.
-\item \textbf{The timing is calculated.}\quad A tool adds up the delays along the paths of the finished layout, for a slow and hot chip, a normal one, and a fast and cold one. At 50 MHz it finds no violation in any of the three.
-\item \textbf{The layout is checked.}\quad It follows the factory's rules, and the wires match the circuit. Tiny Tapeout's precheck passes. \chap{3} names three checks whose settings differ from the default.
+\item \textbf{The timing is calculated.}\quad A tool adds up the delays along the paths of the finished layout, for a slow and hot chip, a normal one, and a fast and cold one. At 50 MHz it finds no violation in any of the three. On the slow chip, the tightest path has 0.57 of the 20 ns to spare.
+\item \textbf{The layout is checked.}\quad It follows the factory's rules, and the wires match the circuit. Tiny Tapeout's precheck passes. Two checks are off: Magic's rule check, which does not support the memory block, and the comparison of the two programs' layouts (XOR). KLayout's rule check is on and clean. \chap{3} explains this.
 \end{overview}
 
 \section{On Real Hardware}\label{sec:fpga}

@@ -9,14 +9,16 @@ watching meanwhile.
 
 ## See it work
 
-One chip, a different program each time. The chip's design has not changed since December 23, and the three programs
+One chip, a different program each time. The chip's design has not changed since December 23, and the four programs
 marked **new** were written after that.
 
-| [![Video: a TV shows HELLO JUDGES](docs/img/demos/tv.jpg)](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view) | [![Video: a page with buttons for the music](docs/img/demos/spi.jpg)](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) | [![Video: a laptop finds a monitor](docs/img/demos/monitor.jpg)](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) |
+| [![Video: a page and a laptop show the same volume](docs/img/demos/three.jpg)](https://drive.google.com/file/d/1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA/view) | [![Video: a TV shows HELLO JUDGES](docs/img/demos/tv.jpg)](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view) | [![Video: a page with buttons for the music](docs/img/demos/spi.jpg)](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) |
 | --- | --- | --- |
-| **Controls a TV** (new). It turns the TV off and on over HDMI-CEC and asks it questions. It also sends the words that a separate circuit draws. | **Changes the volume while music plays** (new). It speaks SPI and I²S to an audio chip at the same time. | **Pretends to be a monitor** (new). Windows finds a display called TRIPWIRE. Load another name, and it finds HELLO JUDGES. |
-| [![Video: a Linux login in a web page](docs/img/demos/terminal.jpg)](https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view) | [![Video: headphones on the board](docs/img/demos/music.jpg)](https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view) | [![A picture of the browser IDE](docs/img/demos/browser.jpg)](https://tripwire-ide.netlify.app/?demo=together) |
-| **Carries a Linux login** over UART. Hold the chip in reset, and the terminal is dead. | **Plays music** in headphones, over I²C and I²S. | **Your turn.** Run UART and I²C together in the browser, and change the program. |
+| **Speaks three protocols at once** (new). A key comes in over UART. TRIPWIRE sets the volume in an audio chip over SPI, and a laptop reads it over I²C as the name of a monitor. | **Controls a TV** (new). It turns the TV off and on over HDMI-CEC and asks it questions. It also sends the words that a separate circuit draws. | **Changes the volume while music plays** (new). It speaks SPI and I²S to an audio chip at the same time. |
+| [![Video: a laptop finds a monitor](docs/img/demos/monitor.jpg)](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) | [![Video: a Linux login in a web page](docs/img/demos/terminal.jpg)](https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view) | [![Video: headphones on the board](docs/img/demos/music.jpg)](https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view) |
+| **Pretends to be a monitor** (new). Windows finds a display called TRIPWIRE. Load another name, and it finds HELLO JUDGES. | **Carries a Linux login** over UART. Hold the chip in reset, and the terminal is dead. | **Plays music** in headphones, over I²C and I²S. |
+
+**Your turn.** [Run UART and I²C together in the browser](https://tripwire-ide.netlify.app/?demo=together), and change the program.
 
 In the videos TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
 [How each demo works](writeup/6-demos.pdf) · [Every measurement](fpga/pynq-z2/RESULTS.md)
@@ -28,7 +30,7 @@ In the videos TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not
 | Can it learn a protocol that we did not plan for? | Yes. HDMI-CEC, the language of the TV above, came three days after the last change to the chip. And of 16 protocols that public randomness chose for us, 13 work in simulation, 1 works in part, and 2 do not fit because they need eight data lines at once | [Rules and results](docs/reports/RANDOM_DRAW.md) |
 | Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests. Static timing finds no violation at 50 MHz at three corners | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
 | Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,453 compared points | `scripts/formal_netlist_equivalence.py` |
-| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [20 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
+| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [21 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
 | Does it match its model? | 1,930 random programs, 4.7 million clocks, no difference, after we fixed the model and told it about the known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
 | Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect (for 16 of them the sign is a proof that does not go through any more). Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
 | Does it work with real devices? | With an audio chip, a TV and one laptop out of two, all with the FPGA. The TV ignored our volume keys | [Results and limits](fpga/pynq-z2/RESULTS.md) |
@@ -73,7 +75,7 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output, for one change on a quiet pin. A change right at a clock edge can take one clock more |
-| **Limits** | Four pin units, and an SPI controller uses all of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
+| **Limits** | Four pin units, and an SPI controller needs three of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
 | **Not done** | No silicon yet. Few real devices, and nothing wired to the pins of the board. With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
 
 [Write-up](writeup/README.md) ·

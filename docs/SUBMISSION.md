@@ -18,11 +18,12 @@ TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
 ## Watch it work
 
-The chip's design has not changed since December 23, 2026. The programs of the first three demos were written after that. In all
-five TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
+The chip's design has not changed since December 23, 2026. The programs of the first four demos were written after that. In all
+six TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
 
 | Video | Protocols |
 | --- | --- |
+| [It speaks three protocols at once](https://drive.google.com/file/d/1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA/view): a key comes in, the volume of an audio chip changes, and a laptop reads it as the name of a monitor | UART, SPI and I²C at the same time |
 | [It turns a TV off and on](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view), and sends the words that a separate circuit draws | HDMI-CEC, UART |
 | [It changes the volume while music plays](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) | SPI and I²S at the same time |
 | [A laptop finds a monitor called TRIPWIRE](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) | I²C, as the target |

@@ -10,7 +10,7 @@ Start with the [overview](0-overview.pdf). It takes about ten minutes.
 | [3. Microarchitecture](3-microarchitecture.pdf) | What the circuits do on each clock, the layout and the area |
 | [4. Toolchain](4-toolchain.pdf) | How to write a program and run it |
 | [5. Verification](5-verification.pdf) | How we know that it works, what we do not know, and how we used AI |
-| [6. Demos](6-demos.pdf) | What it has done on real hardware: TRIPWIRE plays music through an audio chip, controls a TV, pretends to be a monitor and carries a Linux terminal |
+| [6. Demos](6-demos.pdf) | What it has done on real hardware: TRIPWIRE plays music through an audio chip, controls a TV, pretends to be a monitor, carries a Linux terminal and speaks three protocols at once |
 
 If you have half an hour, read 1 and 5. To learn to program the chip, read 4. The last page of 0 explains the words that
 the others use.

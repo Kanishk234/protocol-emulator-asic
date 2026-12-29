@@ -4,7 +4,7 @@ import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 
 from chiplib import HM, ROOT, S, load_sequence, start, tripc
-from host.host import clear_sequence
+from host.host import Host, clear_sequence
 
 PERIOD = 50                                   # UART at 1 Mbaud
 HEXDIGIT = ROOT / "writeup/source/examples/hexdigit.trw"
@@ -184,6 +184,95 @@ async def pads_of_the_old_program_are_not_received(dut):
     old = tripc.compile_text("program old\npin U3: pin_a=uo0 txmode=level idle=0\nown uo0 U3\n"
                              "lane L0:\n    slot: when I0 is DATA do MOV r0 <- I0, deq\n")[0]
     assert await one_spi_byte(p, dut, old) == (0, 0xA5)
+
+
+OLD = ("program old\npin U3: pin_a=uo0 txmode=level idle=0\nown uo0 U3\n"
+       "lane L0:\n    slot: when I0 is DATA do MOV r0 <- I0, deq\n")
+
+
+def host(p, transfers=None):
+    """tools/host over the pins of the chip. After `transfers` transfers the cable comes loose."""
+    left = [transfers]
+
+    def exchange(data):
+        if left[0] is not None:
+            if not left[0]:
+                raise ConnectionError
+            left[0] -= 1
+        return cocotb.task.resume(p.xfer)(data)
+    return Host(exchange)
+
+
+async def spi_after(p, dut, load_first, mode=0, transfers=None):
+    """Load the old program as `load_first` says, then the SPI controller. Its answers to two bytes, with MISO at 1010 0101."""
+    if load_first is not None:
+        try:
+            await cocotb.task.bridge(host(p, transfers).load)(tripc.compile_text(OLD)[0], load_first)
+        except ConnectionError:
+            pass
+        else:
+            assert transfers is None
+    text = (ROOT / "programs/spi_controller.trw").read_text()
+    if mode == 3:
+        for a, b in (("txmode=clkgen period=PERIOD idle=0", "txmode=clkgen period=PERIOD idle=1"), ("tx_preload=true", "tx_preload=false")):
+            assert a in text
+            text = text.replace(a, b)
+    await cocotb.task.bridge(host(p).load)(tripc.compile_text(text)[0])
+
+    async def device():
+        first, then = (1, 0) if mode == 0 else (0, 1)                       # mode 3: the data changes when the clock falls
+        for i in reversed(range(8)):
+            if mode == 0:
+                p.set_ui(0, 0xA5 >> i & 1)
+            while int(dut.uo_out.value) & 1 != first:
+                await FallingEdge(dut.clk)
+            if mode == 3:
+                p.set_ui(0, 0xA5 >> i & 1)
+            while int(dut.uo_out.value) & 1 != then:
+                await FallingEdge(dut.clk)
+
+    answers = []
+    for _ in range(2):
+        task = cocotb.start_soon(device())
+        await p.write(HM["host_in"], [0x3C])
+        await ClockCycles(dut.clk, 400)
+        task.cancel()
+        answers.append(await p.pop())
+    return answers
+
+
+@cocotb.test()
+async def load_after_a_load_without_a_run(dut):
+    """BUGS #206: the chip does not count as started, but the old settings are there."""
+    assert await spi_after(await start(dut), dut, False) == [(0, 0xA5)] * 2
+
+
+WHOLE = len(clear_sequence()) + 1 + len(load_sequence(tripc.compile_text(OLD)[0]))
+
+
+@cocotb.test()
+@cocotb.parametrize(transfers=[1, 3, WHOLE // 2, WHOLE - 1])
+async def load_after_a_load_that_was_broken_off(dut, transfers):
+    """BUGS #206: the cable comes loose in the first load."""
+    assert await spi_after(await start(dut), dut, True, transfers=transfers) == [(0, 0xA5)] * 2
+
+
+@cocotb.test()
+async def spi_mode_3_after_a_reset(dut):
+    """BUGS #207: the clock pad rises to its idle level when its unit gets it. The receiver must not count this as a bit."""
+    assert await spi_after(await start(dut), dut, None, mode=3) == [(0, 0xA5)] * 2
+
+
+@cocotb.test()
+async def a_program_without_lanes_works(dut):
+    """BUGS #208: the host sends words to a pin unit directly."""
+    p = await start(dut)
+    image = tripc.compile_text("program wires\npin U0: pin_a=uo0 txmode=shift nbits=8 period=16.0\nown uo0 U0\nconnect U0.tx <- HOST_IN\n")[0]
+    h = host(p)
+    await cocotb.task.bridge(h.load)(image)
+    for _ in range(4):
+        assert await cocotb.task.bridge(h.push)(0x55)
+        await ClockCycles(dut.clk, 200)
 
 
 @cocotb.test()

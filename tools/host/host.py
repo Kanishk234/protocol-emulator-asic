@@ -55,8 +55,11 @@ def lane_addr(lane, name):
 
 def load_sequence(image, run=True):
     """Every host write that loads a tripc image, in §14 H1 order, as [(address, [words]), ...]:
-    halt, every pin unit's block, owners, every fabric port (unused ones disabled), each used lane's 12
-    slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN for the used lanes.
+    halt, every pin unit's block, owners, the first setting of every unit once more, every fabric port (unused
+    ones disabled), each used lane's 12 slots (unused with V = 0) and K, its r0-r3 and STATE, the SRAM, then RUN
+    for the used lanes. The owners bring the output pads to their idle levels. A receiver that already listens to
+    one of them counts that as a bit, and the second write of its settings restarts it (BUGS #207).
+    The pin units work only after a RUN (§14 H1a), so a program without lanes runs an empty lane 0 (BUGS #208).
 
     The sequence starts from a reset chip, or one after `clear_sequence` (BUGS #157)."""
     seq = [(HM["run"], [0])]
@@ -68,13 +71,15 @@ def load_sequence(image, run=True):
         owners[pad] = unit
     for pad, unit in sorted(owners.items()):
         seq.append((HM["owners"] + pad - 8, [unit]))
+    seq += [(addr, words[:1]) for addr, words in seq[1:1 + UNITS]]
     ports = {c: 0 for c in S.FABRIC_CONSUMERS}
     for port, producer, mode, accept in image["connect"]:
         ports[port] = port_word(port, producer, mode, accept)
     seq.append((HM["ports"], [ports[c] for c in S.FABRIC_CONSUMERS]))
-    used = sorted(int(name[1:]) for name in image["lanes"])
+    lanes = image["lanes"] or {"L0": {"slots": [], "k": [0] * 4, "regs": [0] * 4}}
+    used = sorted(int(name[1:]) for name in lanes)
     for k in used:
-        lane = image["lanes"][f"L{k}"]
+        lane = lanes[f"L{k}"]
         words = [int(w, 16) for w in lane["slots"]] + [0] * (12 - len(lane["slots"]))
         for s, w in enumerate(words):               # slots are 16 addresses apart: one transaction each
             seq.append((slot_addr(k, s, 0), slot_words(w)))
@@ -187,14 +192,14 @@ class Host:
         return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
 
     def load(self, image, run=True):
-        """Load an image. A chip that has run is cleared first.
+        """Load an image. The chip is always cleared first: also a load that was broken off, or one without a RUN,
+        leaves settings behind, and RUN bit 15 does not show that (BUGS #206).
 
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
         program (BUGS #157). v1.1.0 cannot be cleared by a register write, and needs a pulse on rst_n.
         """
-        if self.started():
-            for addr, words in clear_sequence():
-                self.write(addr, words)
+        for addr, words in clear_sequence():
+            self.write(addr, words)
         if self.started():
             raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         for addr, words in load_sequence(image, run):
@@ -208,6 +213,7 @@ class RegisterModel:
     def __init__(self):
         self.mem = {}
         self.run = 0
+        self.live = False                               # RUN bit 15 (§14 H2a)
 
     def write(self, addr, words):
         for i, w in enumerate(words):
@@ -218,8 +224,12 @@ class RegisterModel:
                     and self.run >> ((a - HM["slots"]) >> 8 & 3) & 1:
                 continue                                # a running lane's slots are not written
             self.mem[a] = w
-            if a == HM["run"]:
-                self.run = w
+            if a in (HM["run"], HM["step"]):
+                lanes = w & (1 << LANES) - 1
+                self.live = bool(lanes) or self.live and not (a == HM["run"] and w >> S.HOST_RUN_LIVE_BIT & 1)
+                if a == HM["run"]:
+                    self.run = lanes
+                self.mem[HM["run"]] = self.run | self.live << S.HOST_RUN_LIVE_BIT
 
     def slot(self, lane, s):
         w = [self.mem.get(slot_addr(lane, s, i), None) for i in range(4)]

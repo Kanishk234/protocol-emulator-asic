@@ -46,6 +46,7 @@ def test_load_sequence_programs_every_register(path):
     seq = load_sequence(image)
     assert seq[0] == (HM["run"], [0])
     used = sorted(int(n[1:]) for n in image["lanes"])
+    assert used
     assert seq[-1] == (HM["run"], [sum(1 << k for k in used)])
     m = RegisterModel()
     for addr, words in seq:
@@ -142,9 +143,11 @@ def test_load_refuses_a_chip_that_has_run():
     assert writes == [frame_write(address, words) for address, words in clear_sequence()]
 
 
-def test_load_clears_a_chip_that_has_run():
+@pytest.mark.parametrize("has_run", [True, False])
+def test_load_always_clears_the_chip(has_run):
+    """BUGS #206: also a chip that is not live can hold the settings of a load without a RUN, or of one that was broken off."""
     image, _ = tripc.compile_file(PROGRAMS[0])
-    writes, live = [], [True]
+    writes, live = [], [has_run]
 
     def xfer(frame):
         if frame[0] & 0x80:
@@ -155,6 +158,17 @@ def test_load_clears_a_chip_that_has_run():
 
     Host(xfer).load(image)
     assert writes == [frame_write(address, words) for address, words in clear_sequence() + load_sequence(image)]
+
+
+def test_a_program_without_lanes_runs_an_empty_lane():
+    """BUGS #208: the pin units work only after a RUN."""
+    image, _ = tripc.compile_text("program wires\npin U0: pin_a=uo0 txmode=shift nbits=8\nown uo0 U0\nconnect U0.tx <- HOST_IN\n")
+    seq = load_sequence(image)
+    assert seq[-1] == (HM["run"], [1])
+    m = RegisterModel()
+    for addr, words in seq:
+        m.write(addr, words)
+    assert [m.slot(0, s) for s in range(12)] == [0] * 12
 
 
 def test_pop_reads_status_and_token_in_one_frame():

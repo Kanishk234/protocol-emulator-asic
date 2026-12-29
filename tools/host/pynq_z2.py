@@ -255,9 +255,7 @@ class Board(Host):
 
     def load(self, image, run=True):
         self.reset()
-        super().load(image, run)
-        if run:
-            self.fifo.start()
+        self.switch(image, run)
 
     def switch(self, image, run=True):
         """Load over the program that runs now, without a reset (ARCHITECTURE H2a). Needs a chip from v1.2 on."""

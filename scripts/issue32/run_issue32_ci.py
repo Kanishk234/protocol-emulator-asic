@@ -282,8 +282,29 @@ def main() -> None:
     # Check exact extracted inputs immutability
     routed_odb = Path(state["odb"])
     routed_nl = Path(state["nl"])
-    slow_spef = Path(state["spef"]["nom_slow_1p08V_125C"])
-    protected_paths = [routed_odb, routed_nl, *map(Path, state["spef"].values())]
+    spef_map = state.get("spef", {})
+    if not isinstance(spef_map, dict) or not spef_map:
+        raise ValueError(f"Expected non-empty dict for state['spef'], got: {type(spef_map).__name__} {spef_map}")
+    spef_keys = sorted(spef_map.keys())
+    print(f"I32_SPEF_KEYS: {spef_keys}")
+    print(f"I32_STATE_KEYS: {sorted(state.keys())}")
+    # Pick slow/max-RC SPEF key cleanly (LibreLane/OpenRCX keys by RC corner such as nom_*/min_*/max_*)
+    selected_spef_key = None
+    for pred in (
+        lambda k: k == "nom_slow_1p08V_125C",
+        lambda k: "slow" in k.lower(),
+        lambda k: "max" in k.lower(),
+        lambda k: "nom" in k.lower(),
+    ):
+        hits = [k for k in spef_keys if pred(k)]
+        if hits:
+            selected_spef_key = hits[0]
+            break
+    if selected_spef_key is None:
+        selected_spef_key = spef_keys[0]
+    slow_spef = Path(spef_map[selected_spef_key])
+    print(f"I32_SELECTED_SPEF_KEY: {selected_spef_key} -> {slow_spef}")
+    protected_paths = [routed_odb, routed_nl, *map(Path, spef_map.values())]
     if preroute_step is not None:
         pr_state_raw = json.loads((preroute_step / "state_in.json").read_text(encoding="utf-8"))
         pr_state = _rebase(pr_state_raw, OLD_RUNNER_ROOT, old_pdk, candidate, pdk_root)
@@ -346,9 +367,26 @@ def main() -> None:
     units = parse_report_units(units_path.read_text(encoding="utf-8", errors="replace"))
     tech_rc = json.loads(tech_rc_path.read_text(encoding="utf-8"))
 
-    # 3. SPEF vs ODB wire RC correlation & stratified 80/20 fit (using slow-corner SPEF!)
+    # 3. SPEF vs ODB wire RC correlation & stratified 80/20 fit on selected (and all available!) SPEF corners
     rc_fit = analyze_spef_vs_odb(slow_spef, odb_csv_path, tech_rc_path=tech_rc_path)
+    rc_fit["selected_spef_key"] = selected_spef_key
+    rc_fit["all_spef_keys"] = spef_keys
     (output / "spef_rc_fit.json").write_text(json.dumps(rc_fit, indent=2) + "\n", encoding="utf-8")
+    all_spef_fits: dict[str, Any] = {selected_spef_key: rc_fit}
+    for sk in spef_keys:
+        if sk == selected_spef_key:
+            continue
+        sp = Path(spef_map[sk])
+        if sp.is_file():
+            alt_fit = analyze_spef_vs_odb(sp, odb_csv_path, tech_rc_path=tech_rc_path)
+            safe_sk = re.sub(r"[^A-Za-z0-9_.-]+", "_", sk)
+            (output / f"spef_rc_fit_{safe_sk}.json").write_text(json.dumps(alt_fit, indent=2) + "\n", encoding="utf-8")
+            all_spef_fits[sk] = {
+                "selected": False,
+                "signal_c_total_lw": alt_fit["signal_fits"]["c_total_ff"].get("length_weighted"),
+                "signal_c_total_med": alt_fit["signal_fits"]["c_total_ff"].get("unweighted_median"),
+                "clock_c_total_lw": alt_fit["clock_fits"]["c_total_ff"].get("length_weighted"),
+            }
 
     # 4. Resolve exact unmasked signoff SDC (explicitly NOT any masked final/sdc!)
     sdc_candidates = []
@@ -537,6 +575,9 @@ def main() -> None:
         "all_steps": all_steps,
         "sta_step": sta_step.name,
         "preroute_step": preroute_step.name if preroute_step else None,
+        "selected_spef_key": selected_spef_key,
+        "all_spef_keys": spef_keys,
+        "spef_corner_overview": {k: v for k, v in all_spef_fits.items() if k != selected_spef_key},
         "parity": parity,
         "units": units,
         "tech_layer_rc": tech_rc,

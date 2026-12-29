@@ -4,7 +4,9 @@
 // own bits, the commands for the receiver, LATE and every take are the same in every clock.
 //
 // Conditions: the settings change only with a restart. PERIOD is at least one clock, and two for clock bursts. Tokens can come
-// in every clock. The linked mode has its own proof.
+// in every clock.
+// Linked mode (SHIFT with a TX_EDGE): here are the commands, LATE and every take. The bits on pin A and their mark have their own
+// proof (pin_linked_tx_reference.vh). It also proves what is taken from the real sender here: when all bits of a word are out.
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);
@@ -15,12 +17,13 @@
     always @(posedge clk) begin
         z_before <= z_settings; z_new <= restart || !rst_n; z_idle_next <= idle_next; z_took <= tx_take;
     end
-    wire z_shift = txmode == 3'd1;
+    wire z_link  = txmode == 3'd1 && (tx_edge == 2'd1 || tx_edge == 2'd2);
+    wire z_shift = txmode == 3'd1 && !z_link;
+    wire z_out   = rem == 0 && !lk_pre;                     // linked: nothing left to send
     wire z_clock = txmode == 3'd2;
     wire z_pulse = FULL != 0 && txmode == 3'd3;             // a basic unit has no pulses: P43 (D-040)
-    wire z_plain = !z_shift && !z_clock && !z_pulse;
+    wire z_plain = !z_shift && !z_clock && !z_pulse && !z_link;
     always @* begin
-        assume (!(z_shift && (tx_edge == 2'd1 || tx_edge == 2'd2)));
         assume (period >= (z_clock ? 24'd512 : 24'd256));
         assume (carrier_active == (carrier >= 24'd512));    // P30
         if (z_on) assume (idle == z_idle_next);
@@ -115,7 +118,7 @@
     wire        z_due    = z_wait != 0 && z_ago == -18'sd1 && z_sub == presc;
     wire        z_can    = z_more ? z_edges[10:1] + tx_data[7:0] < 11'd512
                          : (z_wait == 0 || (z_due && z_wait != Z_START)) && (!z_run || z_end || z_end1)             // P3
-                           && (!z_waits || z_seen) && !((z_timed || z_t_gap) && z_when < -18'sd32768);              // P32
+                           && (!z_waits || z_seen) && (!z_link || z_out) && !((z_timed || z_t_gap) && z_when < -18'sd32768);              // P32
     wire        z_take   = live && tx_avail && z_can;
     wire        z_plan   = z_take && z_timed && !z_more;
     wire [2:0]  z_kind   = z_t_level ? Z_LEVEL : z_t_oe ? Z_OE : z_t_rxn ? Z_RXLEN : z_t_smp ? Z_SAMPLE : Z_START;
@@ -225,7 +228,8 @@
     always @(posedge clk) z_lvl_next <= lvl_next;
     always @* if (z_on && rst_n && !restart) begin
         assert (tx_take == z_take);
-        assert (lvl == (z_off ? idle : z_level) && lvl == z_lvl_next && oe == z_oe && echo == z_own);
+        assert (lvl == z_lvl_next && oe == z_oe);
+        if (!z_link) assert (lvl == (z_off ? idle : z_level) && echo == z_own);
         assert (rxset == z_act[Z_RXLEN] && smp == z_act[Z_SAMPLE]);
         if (rxset) assert (rxset_n == z_act_n);
         assert (late_set == (z_take && (z_t_level || z_t_oe) && z_delay != 0 && z_past));
@@ -252,9 +256,9 @@
         if (due_oe_v) assert (due_oe == z_act_oe);
         assert (w_v == z_waits && (!w_v || w_rise == z_rise));
         assert (ntx_v == z_set && (!z_set || z_set_n == {1'b0, ntx} + 5'd1));
-        assert (lvx == z_level ^ idle && cph == z_off && (!z_off || z_level != idle));
-        if (z_carries && z_level != idle) assert (ct == z_toggle && z_toggle <= carrier);
-        assert (!lk_ret && !lk_pre);
+        if (z_link) assert (!z_run && z_wait != Z_START);
+        else assert (lvx == z_level ^ idle && cph == z_off && (!z_off || z_level != idle) && !lk_ret && !lk_pre);
+        if (!z_link && z_carries && z_level != idle) assert (ct == z_toggle && z_toggle <= carrier);
         if (z_run || z_wait == Z_START) begin
             if (z_clock) assert (z_edges != 0 || z_line);
             else begin

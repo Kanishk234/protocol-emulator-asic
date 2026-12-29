@@ -282,6 +282,10 @@
         assert(f == z_f && rb == z_rb && pend == z_pend && rz == z_rz && resv == z_reserved);
         assert(out_valid == z_valid && out_seq == z_seq && out_tok == {z_o1, z_o0});
         assert(rpc == z_pc);
+        // the same, as the host reads it (section 9)
+        assert(dbg_regs == {z_r3, z_r2, z_r1, z_r0} && dbg_state == z_state && dbg_flags == {z_rb, z_f} && dbg_pend == z_pend && dbg_rpc == z_pc && dbg_rz == z_rz);
+        assert(dbg_rir_valid == z_wait);
+        if (z_wait) assert(dbg_rir == z_wait_word);
         if (rst_n) begin
             assert(in_take == (z_fire && z_pick[30] && z_pick_in ? (z_pick[27] ? 2'b10 : 2'b01) : 2'b00));
             assert(out_load == (z_out ? (z_out_port ? 2'b10 : 2'b01) : 2'b00));

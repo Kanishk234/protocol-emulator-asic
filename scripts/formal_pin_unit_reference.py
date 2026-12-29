@@ -31,6 +31,8 @@ MISTAKES = {
     'bit-sync engine loads together with an EVENT': (U, '.rx_free (rx_free && !load_h)', '.rx_free (rx_free)'),
     'tag of the receiver on a bit-sync word': (U, 'assign rx_tag  = load_h ? tag_h : tag_b;', 'assign rx_tag  = tag_h;'),
     'pin level from the wrong engine for one clock': (U, 'level_q <= bitsync_next ? lvl_b_next : lvl_t_next;', 'level_q <= bs_on ? lvl_b_next : lvl_t_next;'),
+    'pin N low for a clock after a settings write, bit-sync mode': (U, "!(bitsync_next && se0_b_next);", "!(bitsync_next && se0_b_next) && !((restart || !rst_n) && bitsync_next);"),
+    'pin A not at IDLE for a clock after a settings write, bit-sync mode': (U, 'level_q <= bitsync_next ? lvl_b_next : lvl_t_next;', 'level_q <= bitsync_next ? (lvl_b_next ^ (restart || !rst_n)) : lvl_t_next;'),
     'pin N high during SE0': (U, "!(bitsync_next && se0_b_next);", "1'b1;"),
     'OE_AUTO ignored': (U, '((bs_on && oe_auto) ? drv_b : oe)', '(oe)'),
     'open drain drives high': (U, 'od ? (en && !lvl) : en', 'en'),

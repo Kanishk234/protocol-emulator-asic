@@ -142,6 +142,17 @@ def test_load_refuses_a_chip_that_has_run():
     assert not writes
 
 
+def test_a_program_without_lanes_runs_an_empty_lane():
+    """BUGS #208: the pin units work only after a RUN."""
+    image, _ = tripc.compile_text("program wires\npin U0: pin_a=uo0 txmode=shift nbits=8\nown uo0 U0\nconnect U0.tx <- HOST_IN\n")
+    seq = load_sequence(image)
+    assert seq[-1] == (HM["run"], [1])
+    m = RegisterModel()
+    for addr, words in seq:
+        m.write(addr, words)
+    assert [m.slot(0, s) for s in range(12)] == [0] * 12
+
+
 def test_pop_reads_status_and_token_in_one_frame():
     seen = []
     replies = iter([bytes.fromhex("00000000800355aa"), bytes.fromhex("000000000003aaaa")])

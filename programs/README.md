@@ -40,7 +40,7 @@ workload's queue/entry invariants or characterize pads.
 | `i2c_target_eeprom_guard.trw` | Separate memory firmware with existing select/abort primitives; uses U0 + U1 and reserves uo7 | 12 + 11 (2 lanes) | 3 | 190 guarded recovery model cases; RTL/exact official netlist timing/recovery and independent RTL peer; [scope and replay status](../docs/reports/PHASE3_I2C_GUARD.md) |
 | `ws2812.trw` | Classic WS2812B timing profile (PULSE mode) | 2 | — | Named Worldsemi timing-table reference decoder and sigrok `rgb_led_ws281x`; other LED variants remain unqualified |
 | `dshot.trw` | DShot150–1200 motor ESCs; checksum computed in a routine | 2 | 1 | Reference decoder (frames, checksums, bit timing) |
-| `ps2_host.trw` | PS/2 host: both directions, parity/framing errors, device ACK check | 12 | 1 | Reference device and raw-clock framing oracle; [pinned upstream sigrok, unmodified captures](../docs/reports/PHASE3_PS2_FRAMING.md) |
+| `ps2_host.trw` | PS/2 host: both directions, parity/framing errors, device ACK check, new start after a pause | 16 | 1 | Reference device and raw-clock framing oracle; [pinned upstream sigrok, unmodified captures](../docs/reports/PHASE3_PS2_FRAMING.md) |
 | `onewire.trw` | 1-Wire controller: reset/presence, byte write/read (AN126 standard speed) | 9 | 1 | DS18B20-like device (READ ROM + CRC-8) and sigrok `onewire_link`/`onewire_network` |
 | `onewire_master.trw` | Standard / overdrive profiles, with idle host reload after real speed entry | 9 | 1 | Model, both RTL simulators and exact official netlist pass entry, ROM reads, exit, presence corners and absence; independent decode and a specifically audited stock warning; [scope and evidence](../docs/reports/PHASE3_ONEWIRE_OVERDRIVE.md) |
 | `swd.trw` | SWD controller: DP/AP reads and writes, WAIT handling, turnarounds | 12 | 3 | ADIv5 target model and sigrok `swd`, SWCLK up to 8.3 MHz |
@@ -202,14 +202,14 @@ host SPI loading.
 
 | Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |
 | --- | --- | --- | --- |
-| [can.trw](can.trw) | L0: 12, L1: 12 | 354 | — |
+| [can.trw](can.trw) | L0: 12, L1: 12 | 355 | — |
 | [cjtag_idcode.trw](cjtag_idcode.trw) | L0: 6, L1: 1 | 145 | — |
 | [dcf77_rx.trw](dcf77_rx.trw) | L0: 4, L1: 7 | 140 | 19 clocks |
 | [dmx.trw](dmx.trw) | L0: 5 | 45 | — |
 | [dshot.trw](dshot.trw) | L0: 2 | 44 | — |
 | [dsi_tx.trw](dsi_tx.trw) | L0: 3 | — | — |
 | [dynamixel2_ping.trw](dynamixel2_ping.trw) | L0: 5 | 197 | — |
-| [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | — |
+| [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | 31 clocks |
 | [em4100_reader.trw](em4100_reader.trw) | L0: 3 | 134 | — |
 | [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
@@ -231,7 +231,7 @@ host SPI loading.
 | [onewire_master.trw](onewire_master.trw) | L0: 9 | 51 | — |
 | [parallel4_rx.trw](parallel4_rx.trw) | L0: 3, L1: 3 | 48 | — |
 | [profibus_status.trw](profibus_status.trw) | L0: 4 | 149 | 27 clocks |
-| [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
+| [ps2_host.trw](ps2_host.trw) | L0: 12, L1: 4 | 46 | — |
 | [pt2262_tx.trw](pt2262_tx.trw) | L0: 3 | 51 | — |
 | [rmii_tx.trw](rmii_tx.trw) | L0: 10, L1: 1 | 352 | — |
 | [sbus_rx.trw](sbus_rx.trw) | L0: 4 | 135 | 27 clocks |
@@ -250,12 +250,12 @@ host SPI loading.
 | [uart.trw](uart.trw) | L0: 4 | — | — |
 | [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
 | [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
-| [uart_spi_i2c.trw](uart_spi_i2c.trw) | L0: 12, L1: 6 | 56 | — |
+| [uart_spi_i2c.trw](uart_spi_i2c.trw) | L0: 12, L1: 6 | 53 | 31 clocks |
 | [usb_ls.trw](usb_ls.trw) | L0: 6 | 380 | 135 clocks |
-| [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | — |
+| [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | 155 clocks |
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
 | [volume_control.trw](volume_control.trw) | L0: 11, L1: 4 | 215 | — |
-| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | — |
+| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | 27 clocks |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

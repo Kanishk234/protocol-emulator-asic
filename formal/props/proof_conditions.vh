@@ -71,6 +71,8 @@
         if (z_time[1:0] == 3) assert (z_mem[27:0] == {rst_n && h_en, h_we, !h_we, h_addr, h_wd});
     end
 
+    wire [15:0] z_memsays;
+    always @(posedge clk) assert (s_rdata == z_memsays && hin_free == (!p_valid[8] || all_taken[8]));
     // What the host reads comes from the right places: the clock counter, flags, connections, owners, channels, the memory and ...
     wire [589:0] z_reads;
     wire [203:0] z_shows;                                   // ... the lanes. Their bits are numbered as in host_map.vh
@@ -132,6 +134,8 @@
                 if (z_mode || u != 0) assert (bitsync_active == (u == 0 && cfg[4:0] == {2'd3, 3'd4}));
                 if (z_on) assert (z_told[427] == z_live && z_told[396:395] == (z_wr && z_wa == 16'h0010 + u ? {z_wd[1], z_wd[0]} : 2'd0));
                 assert (z_told[428:397] == {restart, live, idle_next, sample_delta, carrier_active, bitsync_active, bitsync_next, rx_free});
+                assert (z_says == {u == 0, 4'b1111, 1'b0, take[C_U+u], rx_load, rx_tag, rx_data, a_out[u], a_oe[u], n_out[u], n_oe[u], late[u], overrun[u]});
+                assert (rx_free == (!p_valid[u] || all_taken[u]));
                 // the pads, the pins that the pad owners look at, and the token of the chosen sender
                 if (z_on2) assert (z_told[42:19] == z_pads);
                 if (z_on && p_valid[u]) assert (p_tok[18*u +: 18] == z_rx);
@@ -155,6 +159,7 @@
                 if (z_wr && !z_run[k] && z_wa == 16'h1000 + 256*k + {z_s[5:2], 2'd0, z_s[1:0]}) begin z_known <= rst_n; z_word <= z_wd; end
                 if (z_known && z_slot <= 12)
                     assert (z_seen[16*z_s[1:0] +: 16] == (z_slot < 12 && z_s[1:0] == 3 ? z_word & 16'h001f : z_word));
+                assert (z_says == {take[2*k +: 2], p_valid[4+2*k +: 2], p_seq[4+2*k +: 2], p_tok[18*(4+2*k) +: 36], p_load[4+2*k +: 2], l_en[k], l_we[k], l_addr[9*k +: 9], l_wd[16*k +: 16]});
                 // the tokens of the chosen senders at I0 and I1
                 if (z_on && z_told[36]) assert (z_told[17:0] == z_tok[18*z_from(2*k, port_state[10*(2*k) + 2 +: 4]) +: 18]);
                 if (z_on && z_told[37]) assert (z_told[35:18] == z_tok[18*z_from(2*k + 1, port_state[10*(2*k+1) + 2 +: 4]) +: 18]);

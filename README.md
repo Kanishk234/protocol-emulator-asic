@@ -28,13 +28,13 @@ In the videos TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not
 | Question | Answer | Check it |
 | --- | --- | --- |
 | Can it learn a protocol that we did not plan for? | Yes. HDMI-CEC, the language of the TV above, came three days after the last change to the chip. And of 16 protocols that public randomness chose for us, 13 work in simulation, 1 works in part, and 2 do not fit because they need eight data lines at once | [Rules and results](docs/reports/RANDOM_DRAW.md) |
-| Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests at 50 MHz | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
+| Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests. Static timing finds no violation at 50 MHz at three corners | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
 | Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,453 compared points | `scripts/formal_netlist_equivalence.py` |
-| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [20 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
+| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [21 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
 | Does it match its model? | 1,930 random programs, 4.7 million clocks, no difference, after we fixed the model and told it about the known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
-| Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect. Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
+| Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect (for 16 of them the sign is a proof that does not go through any more). Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
 | Does it work with real devices? | With an audio chip, a TV and one laptop out of two, all with the FPGA. The TV ignored our volume keys | [Results and limits](fpga/pynq-z2/RESULTS.md) |
-| UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA | [Report](docs/reports/THREE_AT_ONCE.md) |
+| UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA, with SPI at 186 kHz. In simulation, SPI at 417 kHz and more without a pause loses bytes, and the chip's flag says so | [Report](docs/reports/THREE_AT_ONCE.md) |
 
 There is no silicon yet. [What else we do not know](docs/guides/verification.md#limits) ·
 [Every bug we found](docs/BUGS.md)
@@ -74,7 +74,7 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
 | **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
-| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output |
+| **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output, for one change on a quiet pin. A change right at a clock edge can take one clock more |
 | **Limits** | Four pin units, and an SPI controller needs three of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
 | **Not done** | No silicon yet. Few real devices, and nothing wired to the pins of the board. With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
 
@@ -105,7 +105,7 @@ PYTHONPATH=tools python3 -m tripide --replay docs/reviewer-kit/uart-i2c.json
 It runs the same demo in the software model and prints `"passed": true`.
 
 For the Verilog, follow the [environment setup](docs/DEVELOPMENT.md#environment) first. It needs Python 3.11 to 3.13.
-Then, with the project venv active:
+The tests need Icarus Verilog 12: versions 13 and 14 reject the Verilog. Then, with the project venv active:
 
 ```sh
 mkdir -p build

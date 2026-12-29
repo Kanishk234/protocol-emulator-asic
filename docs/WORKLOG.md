@@ -3611,3 +3611,11 @@ Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1
 
 Next: the layout of step 5 and its timing audit. The rest of the reviewer's notes on the pin units. #43.
 
+## 2026-12-28, 23:00: random programs on step 5
+
+- **1,200 new random programs** on the source of step 5. 1,198 agreed at once. The other two showed a mistake in the model (BUGS #215) and
+  one in the start values of the test, none in the chip. Now all agree (`docs/reports/RANDOM_LOCKSTEP.md`).
+- **All 186 recordings** for the board play back the same on the Verilog of step 5. The board image is built, with 1.08 ns of setup slack. It
+  has not run on the board yet.
+
+Next: the board, then the margin of the step 5 layout (run 52448845945).

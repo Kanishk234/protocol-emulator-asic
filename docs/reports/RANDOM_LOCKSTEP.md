@@ -37,12 +37,17 @@ On December 28 the source of `v1.2-asic` ran against the model, with new seeds a
 | Clear without a reset (ARCHITECTURE H2a), seeds 13001-13008 | 1,040 | 1,040 | 2,597,185 | 3,179,393 |
 | Step 4, all three kinds of `scripts/random_replays.sh`, seeds 88001-88008 | 600 | 598, then 600 | | |
 | Step 4, the same, seeds 89001-89006 | 720 | 718, then 720 | | |
+| Step 5, the same, seeds 91001-91006 | 720 | 718, then 720 | 1,748,470 | 1,986,760 |
+| Step 5, the same, seeds 94001-94004 | 480 | 480 | 1,171,620 | 1,421,381 |
 
 - **The one program that differed**, seed 12006187, showed a mistake in the model (BUGS #202). With the model corrected it agrees.
 - **The second row is new.** The chip carries on after the program before, and must then do on every clock what a model does that starts
   from a reset. The first runs of it showed the chip's fault #200 and the model's mistake #201. The table has the runs after both fixes.
-- **The programs that differed in the last two rows** (88003006, 88008023, and 89003009 in two kinds) showed mistakes in the model
+- **The programs that differed in step 4** (88003006, 88008023, and 89003009 in two kinds) showed mistakes in the model
   (BUGS #204, #205 and #212), none in the chip. With the model corrected they agree.
+- **The programs that differed in step 5** (91003008 and 91006003) use HDLC. In both, the test started the model as if it still looked for
+  a flag, while the bus of the chip was already idle. In the second, the model also had a mistake (BUGS #215). The chip was right. We ran both
+  seeds again in full, and then the last row with new seeds.
 - The first row ran before the fix of #200, which changes one gate, and only matters after a clear.
 
 ## What it found

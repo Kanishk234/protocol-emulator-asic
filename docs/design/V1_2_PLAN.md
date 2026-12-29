@@ -1,6 +1,6 @@
 # Plan for v1.2-asic
 
-**`main` with v1.1.0 is our entry. This branch is the next chip.** The goal is to fix all 20 known faults and to settle
+**`main` with v1.1.0 is our entry. This branch is the next chip.** The goal is to fix all 21 known faults and to settle
 every open issue and pull request. It replaces `main` only if it passes everything at the end of this page. If it does
 not, we submit v1.1.0 and lose nothing.
 
@@ -27,10 +27,11 @@ First room in the timing, then the faults. Each step contains the ones before it
 
 | Step | What | Faults ([BUGS](../BUGS.md)) | Where | Where it stands |
 | --- | --- | --- | --- | --- |
-| 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout passes with 0.46 ns to spare |
-| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
-| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, layout passes with 0.86 ns to spare |
-| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), contains steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns, the next one has D-221 |
+| 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), merged. Layout passes with 0.46 ns to spare |
+| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, merged with step 4 |
+| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, merged. Layout passes with 0.86 ns to spare |
+| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), merged, with steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns. The next one, with D-221, passes with 0.90 ns to spare |
+| 5 | **What the reviewers find.** HDLC reception when the other side sends flags all the time, or after `FRAME` ends a frame early (D-222) | #210, #211 | `trw_pin_bs.v` | [#44](https://github.com/Kanishk234/protocol-emulator-asic/pull/44). Layout passes with 1.48 ns to spare |
 
 This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
 all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
@@ -75,7 +76,7 @@ the fault fixes on December 28. Krithik said yes by text message to Kanishk on t
 
 ## A second verification pass, on the new chip
 
-The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4.
+The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4, and what a later step touches runs again on that step.
 
 - [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
 - [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
@@ -84,12 +85,22 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       order of the host's writes. Fixed without a change of the chip (D-220).
 - [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.
 - [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
-      the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 43 assumptions is proven, tested or explained.
+      the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 45 assumptions is proven, tested or explained.
 - [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
       effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
-- [ ] Four reviewers with fresh eyes, who did not write any of it: pin units, the rest of the chip, the proofs, and the documents.
-- [ ] All reference proofs, with all their planted mistakes.
-- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
+- [ ] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
+      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
+- [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the
+      firmware), one a gap in the specification (P25), one is no fault: a glitch on an idle CAN bus is ignored or answered as CAN wants it.
+- [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts in the middle of traffic
+      (`test_start_in_traffic.py`), and a message is cut off or disturbed at many places, for CAN, HDLC and SPI at every bit
+      (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
+      USB and Ethernet in both, I2C in the first and in `test_i2c_recovery.py`. On v1.1.0 the first of them finds #210.
+      `test_start_in_traffic_2.py` adds DMX, Modbus, NMEA 0183, SBUS, SLIP, COBS, PS/2 and servo pulses. It found #219 in the PS/2 program.
+- [x] All reference proofs, with all their planted mistakes, on step 5 ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991), jobs `proofs`).
+- [x] All programs, protocol tests and the public random draw on the new Verilog ([unit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546670), [protocols](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546933),
+      job `programs-on-verilog` of [this run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991)). Inputs that do not keep to the clock: 276 test cases, 0 fail
+      ([report](../reports/INPUT_UNCERTAINTY.md)).
 - [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
 
 It can show that we know of no fault. It cannot show that there is none.
@@ -98,14 +109,15 @@ It can show that we know of no fault. It cannot show that there is none.
 
 All of these, on the same commit:
 
-- [ ] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner.
-- [ ] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has.
+- [x] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), step 5).
+- [x] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has. Step 5 has 1.48 ns ([audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861)).
 - [ ] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
 - [ ] The second verification pass above is done, and every fault it found is fixed.
 - [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
 - [ ] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.
-- [ ] The tests on the FPGA board are repeated with the new chip. This needs Krithik and the board.
+- [ ] The tests on the FPGA board are repeated with the new chip. Inside the FPGA: done on December 29 with step 5, all pass
+      ([results](../../fpga/pynq-z2/RESULTS.md#the-v12-chip)). The demos with real devices are open. They need Krithik and the board.
 - [ ] README, write-up and claims say what is true for the new chip. "The design has not changed since December 23" and the
       videos belong to v1.1.0.
 - [ ] Kanishk and Krithik both say yes.

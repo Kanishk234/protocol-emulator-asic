@@ -4,8 +4,8 @@
 formal/props/bitsync_clock_reference.vh, a second bit clock written from rules P20 to P22, runs next to the real one inside
 trw_pin_bs. Each bit must start and be sampled in the clock that the document asks for: hard sync, resync by at most SJW and
 once per bit, and none on our own edges. Settings, line levels and tokens are free in every clock. Conditions: PERIOD is at
-least one clock, SAMPLEOFS is less than one bit, the settings change only with a restart, and PERIOD is not the last word that
-the host writes to the unit (our loader writes the words in order, and the CRC settings come last).
+least one clock, SAMPLEOFS is less than one bit, the settings change only with a restart, and a reset lasts two
+clocks (H1).
 
 The chip differs from the document in two small known cases. The same comparison without these exceptions must fail. Then
 the solver must find each planted mistake, starting from a reset.

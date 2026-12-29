@@ -3457,6 +3457,21 @@ No RTL, layout, encoding or workflow changes.
 
 Next: a person who has not seen the project reads the README and chapter 0.
 
+## 2026-12-28: UART, SPI and I2C at once, two of them with real devices
+
+No RTL, layout, encoding or official workflow changes.
+
+- **`volume_monitor.trw` and `tools/host/volume_monitor.py`.** A key arrives over UART, the audio chip gets the volume over SPI, and a
+  laptop reads it over I2C as the name of a monitor. The pin unit that sends the chip select also receives UART. Without that, the
+  three would need five pin units. All 24 slots are used.
+- **FPGA adapter.** A new way to connect the partners, `monitor_volume`. New build: 1.44 ns of setup slack.
+- **On the board.** 36,000 random letters without a laptop, then two runs with a laptop and music, 0 errors. In the video the laptop
+  lists seven names, and all match the page. Section 6.6 of the write-up, and first on
+  the README, the submission page and chapter 0.
+- `volume_control.trw` does the same with UART and SPI partners inside the FPGA. It has not run on the board.
+
+Next: DOOM, with TRIPWIRE as the sound card.
+
 ## 2026-12-28: the branch v1.2-asic
 
 - **New branch `v1.2-asic`**, made from `main`, for the next chip. Only the plan is in it so far:
@@ -3565,3 +3580,42 @@ Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over
   gate-level simulations of single programs started from unknown registers.
 
 Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1.2-asic`. If not, step 3's chip is the way back.
+
+## 2026-12-28, evening: reviewers, loading faults, more random programs
+- **Reviewer of lanes, host link, channels and memory:** no fault in the Verilog. An independent reference agreed for 540 million clocks. It found three
+  mistakes in how `tools/host` loads a program (BUGS #206 to #208) and an endless delay loop that the documents did not mention (#209). All fixed,
+  with tests on the chip's pins. `tripc` warns about such a loop.
+- **Random programs, 600 with seeds 88001 to 88008:** two differed. Both were the model (#204, #205). The two seeds agree now. Another 720 with seeds
+  89001 to 89006 are running, the first 240 agree. They started before the last part of #205 was fixed in the model.
+- **Switching programs without a reset** passes in the board simulation, 3 seeds. `tools/host/full_check.py` runs all board checks.
+- **Old faults put back, 173 recordings:** #157, #159, #162, #163 and #164 are noticed, #158, #160, #161 and #165 are not. The others are still running.
+- **Open:** the result of layout run 52410669049 (source ef8daf31), then `official-timing-audit`, and the merge of #42 if the reserve is about 0.57 ns.
+  Two reviewers' reports (pin units, proofs). Recordings for the faults that none notices. RANDOM_LOCKSTEP.md and the text of #42. A new zip for the board.
+- **For `main`:** the local branch `verification-wording` has the corrections of the write-up and the load fix. It is not pushed.
+- No box ticked.
+
+## 2026-12-28, night: step 4 is in, step 5 starts
+
+- **Step 4 is in `v1.2-asic`** (#42, with #37 to #39). Its layout (gds run 52410669049) passes all four jobs. The timing audit (run 52444140780) gives
+  0.897 ns to spare in the slow corner. v1.1.0 has 0.572 ns.
+- **The reviewer of the pin units found two faults in the chip.** An HDLC receiver stays deaf if the other side already sends flags when the
+  chip starts (#210, also in v1.1.0). And after `FRAME` ended an HDLC frame early, later frames were lost (#211, came in with our own fixes).
+  Both are fixed (D-222), with tests at the pins and with the shipped `hdlc.trw`. The tests fail on the chip of step 4.
+- **The reviewer of the proofs found no fault in the chip**, but 14 of 76 planted faults that no proof noticed. The proofs now cover them.
+- **Proofs on the new source:** receiver 52 of 52 planted mistakes, sender 49 of 49, bit clock 19 of 19, pin unit 35 of 35, wiring 58 of 58. The
+  receiver's proof failed at first: it let the settings change one clock after a restart, which the chip cannot do. It now has the rule of the bit clock's proof.
+- **Random programs, 720 with seeds 89001 to 89006:** 718 agreed. The other two are the same program, loaded in two ways, and the model was wrong (#212).
+- **Old faults put back, 173 recordings:** the recordings notice #157, #159, #162, #163, #164 and #167. They do not notice #158, #160, #161, #165, #166, #172, #173,
+  #182 and #185 to #188. #189 and #190 are still running. The pin tests cover all of them, the recordings on the board do not.
+- **`main` is merged in** (the volume monitor). CI's `unit` run is red on `main` since `0c1afc61`, because two test files have the same name. One has a new name here.
+
+Next: the layout of step 5 and its timing audit. The rest of the reviewer's notes on the pin units. #43.
+
+## 2026-12-28, 23:00: random programs on step 5
+
+- **1,200 new random programs** on the source of step 5. 1,198 agreed at once. The other two showed a mistake in the model (BUGS #215) and
+  one in the start values of the test, none in the chip. Now all agree (`docs/reports/RANDOM_LOCKSTEP.md`).
+- **All 186 recordings** for the board play back the same on the Verilog of step 5. The board image is built, with 1.08 ns of setup slack. It
+  has not run on the board yet.
+
+Next: the board, then the margin of the step 5 layout (run 52448845945).

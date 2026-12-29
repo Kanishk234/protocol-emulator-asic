@@ -146,3 +146,49 @@ def test_override_drives_exactly_one_bit_in_another_nodes_frame():
         if (chip.outputs()[0] & 1) == 0:
             seen["low_while_line_high"] += 1
     assert PERIOD - 2 <= seen["low_while_line_high"] <= PERIOD + 2   # exactly one bit
+
+
+def test_se0_goes_out_in_a_foreign_frame_although_syncs_wait():
+    """§14 P29: an SE0 without bits before it does not wait, also after a SYNC. BUGS #215: in another node's
+    frame the model let the SYNC hold up the SE0."""
+    chip = rx_chip()
+    chip.ui_in = 1
+    chip.run_for(12 * PERIOD)
+    chip.ui_in = 0                                           # another node starts a frame
+    chip.run_for(3 * PERIOD)
+    assert chip.pins[0].bs.in_frame and not chip.pins[0].bs.own
+    for _ in range(3):
+        chip.host_push(0x5000, tag=TAG_CTRL)                 # SYNC
+    chip.host_push(0xA110, tag=TAG_CTRL)                     # LINE: SE0 for two bits
+    low = 0
+    for i in range(6 * PERIOD):
+        chip.ui_in = i // PERIOD % 2                         # the other frame goes on
+        chip.step()
+        low += 1 - (chip.outputs()[0] & 1)
+    assert abs(low - 2 * PERIOD) <= PERIOD // 2              # its edges move our bit clock a little
+
+
+@pytest.mark.parametrize("before", [4, 5, 7])
+def test_stuffing_switched_on_inside_a_run(before):
+    """§14 P25: a stuff bit is due when a bit sent with stuffing on makes the run STUFF_N long. If the run is that long
+    already when stuffing is switched on, it gets none. The next run is stuffed as usual."""
+    chip = Chip(lanes=1)
+    chip.settle_inputs(ui=1)
+    chip.pin_config(0, pin_a=PAD_UO + 0, pin_s=PAD_UI + 0, **(HDLC | dict(tx_lentok=True, delim="flag")))
+    chip.own(PAD_UO + 0, 0)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.connect("HOST_OUT", "U0.rx")
+    chip.run([0])
+    chip.run_for(12 * PERIOD)
+    for tag, token in [(TAG_CTRL, 0x5000), (TAG_CTRL, 0xA000), (TAG_DATA, before << 12 | (1 << before + 1) - 2),  # 0, ones
+                       (TAG_CTRL, 0xA004), (TAG_DATA, 0x6000 | 0b0111111 & ~(1 << 3)), (TAG_DATA, 0x501F)]:
+        chip.host_push(token, tag=tag)
+    line = []                                                # with DELIM = flag the long run is no stuff error
+    for _ in range(40 * PERIOD):
+        chip.step()
+        line.append(chip.outputs()[0] & 1)
+    first = line.index(0)
+    got = [line[first + PERIOD // 2 + k * PERIOD] for k in range(24)]
+    stuffed = [0] if before == 4 else []                     # only here the fifth one is sent with stuffing on
+    bits = [0] + [1] * before + [1] + stuffed + [1, 1, 0, 1, 1, 0] + [1] * 5 + [0, 0]
+    assert got == bits + [1] * (24 - len(bits))

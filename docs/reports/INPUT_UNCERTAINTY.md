@@ -46,6 +46,9 @@ On December 28 the same tests ran on the branch `v1.2-asic-clear` (source of `ef
 244 pass as they are, 18 count one clock more or less with all data right, and 6 show the same limits as above: one for the SPI target, one
 for the I²C recording and four for eSPI.
 
+On December 29 they ran again on the source of step 5 (`63d29c70`), with other random numbers: 276 test cases, 0 fail. 252 pass as they
+are, 18 count one clock more or less, and the same 6 show the limits.
+
 ## Limits
 
 - The simulation shows the effect of a late change, not of the analog state behind it.

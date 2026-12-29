@@ -40,7 +40,7 @@ workload's queue/entry invariants or characterize pads.
 | `i2c_target_eeprom_guard.trw` | Separate memory firmware with existing select/abort primitives; uses U0 + U1 and reserves uo7 | 12 + 11 (2 lanes) | 3 | 190 guarded recovery model cases; RTL/exact official netlist timing/recovery and independent RTL peer; [scope and replay status](../docs/reports/PHASE3_I2C_GUARD.md) |
 | `ws2812.trw` | Classic WS2812B timing profile (PULSE mode) | 2 | — | Named Worldsemi timing-table reference decoder and sigrok `rgb_led_ws281x`; other LED variants remain unqualified |
 | `dshot.trw` | DShot150–1200 motor ESCs; checksum computed in a routine | 2 | 1 | Reference decoder (frames, checksums, bit timing) |
-| `ps2_host.trw` | PS/2 host: both directions, parity/framing errors, device ACK check | 12 | 1 | Reference device and raw-clock framing oracle; [pinned upstream sigrok, unmodified captures](../docs/reports/PHASE3_PS2_FRAMING.md) |
+| `ps2_host.trw` | PS/2 host: both directions, parity/framing errors, device ACK check, new start after a pause | 16 | 1 | Reference device and raw-clock framing oracle; [pinned upstream sigrok, unmodified captures](../docs/reports/PHASE3_PS2_FRAMING.md) |
 | `onewire.trw` | 1-Wire controller: reset/presence, byte write/read (AN126 standard speed) | 9 | 1 | DS18B20-like device (READ ROM + CRC-8) and sigrok `onewire_link`/`onewire_network` |
 | `onewire_master.trw` | Standard / overdrive profiles, with idle host reload after real speed entry | 9 | 1 | Model, both RTL simulators and exact official netlist pass entry, ROM reads, exit, presence corners and absence; independent decode and a specifically audited stock warning; [scope and evidence](../docs/reports/PHASE3_ONEWIRE_OVERDRIVE.md) |
 | `swd.trw` | SWD controller: DP/AP reads and writes, WAIT handling, turnarounds | 12 | 3 | ADIv5 target model and sigrok `swd`, SWCLK up to 8.3 MHz |
@@ -256,5 +256,6 @@ host SPI loading.
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
 | [volume_control.trw](volume_control.trw) | L0: 11, L1: 4 | 215 | — |
+| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | — |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

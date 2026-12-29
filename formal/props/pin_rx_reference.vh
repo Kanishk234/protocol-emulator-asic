@@ -13,7 +13,7 @@
         if (z_started && !z_new_cfg && !restart) assume (z_cfg == cfg);
         assume (bitsync_active == (FULL != 0 && txmode == 3'd4 && rxmode == 2'd3));     // a copy kept with the settings
     end
-    wire z_on = z_started && !bitsync_active;               // the bit-sync engine is not covered here
+    wire z_on = z_started;                                  // in bit-sync mode: only the events (P8)
 
     // The pins (P42, P15). Pad codes from 24 on mean "not attached".
     function z_pad(input [4:0] code, input none); z_pad = code < 5'd24 ? pads[code] : none; endfunction
@@ -118,9 +118,11 @@
         assert (load_h == z_load);
         if (z_load) assert (tag_h == z_tag && data_h == z_data);
         assert (ovr_h == z_lost);
-        assert (!rx_load || rx_free);
-        assert (rx_load == z_load && overrun == z_overrun);
-        if (z_load) assert (rx_tag == z_tag && rx_data == z_data);
+        if (!bitsync_active) begin                          // else the bit-sync engine loads words too, see pin_unit_reference.vh
+            assert (!rx_load || rx_free);
+            assert (rx_load == z_load && overrun == z_overrun);
+            if (z_load) assert (rx_tag == z_tag && rx_data == z_data);
+        end
     end
     wire [22:0] r_time; wire [28:0] r_frame; wire [23:0] r_rt; wire [1:0] r_sst;        // from u_rx, in the test copy
     wire [14:0] r_tick = r_time[14:0];  wire [7:0] r_pr = r_time[22:15];

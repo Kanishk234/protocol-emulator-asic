@@ -1,4 +1,4 @@
-"""One test for each fault of v1.1.0 in the pin units (BUGS #158 to #166, #172, #173, #182, #185 to #190).
+"""One test for each fault of v1.1.0 in the pin units (BUGS #158 to #166, #172, #173, #182, #185 to #190, #210), and one of v1.2 (#211).
 
 Each fault has a test that fails on the v1.1.0 source and passes here. The size=255, more=True, idle_bits=8, sample=10 and
 a_status_takes_the_place cases are controls, which pass on both:
@@ -357,3 +357,32 @@ async def test_190_a_gap_between_two_clk_tokens_counts(dut):
         rises = [n for n in range(1, 160) if wave[n] and not wave[n - 1]]
         pauses.append(rises[1] - rises[0])
     assert all(62 <= pause <= 64 for pause in pauses), pauses
+
+
+@cocotb.test(skip=not FULL)
+@cocotb.parametrize(cut=list(range(8)))
+async def test_210_flags_from_before_the_start(dut, cut):
+    """P27: the other side sends flags all the time, and the unit starts in the middle of one. No idle level comes first."""
+    frames = [[0x12, 0x34], [0x56, 0x78, 0x9A], [0xBC]]
+    tb = PinTb(dut)
+    await tb.start(hdlc_cfg(), pads=0xFFFFFF)
+    line = (hdlc.FLAG * 6)[cut:] + hdlc.encode(frames, flags_between=3)[20:]      # without its idle level
+    tb.drive_bits(tb.n + 1, BUS, line, PERIOD)
+    await tb.until(tb.n + (len(line) + 12) * PERIOD)
+    assert got(tb) == flag_expect(frames)
+
+
+@cocotb.test(skip=not FULL)
+@cocotb.parametrize(n=[16, 32])
+async def test_211_the_next_frame_after_frame_n(dut, n):
+    """P24, P27: `FRAME` ends the first frame after n bits (n = 32 is the whole frame). The next frames arrive in full."""
+    frames = [[0x12, 0x34], [0x56], [0x78, 0x9A]]
+    tb = PinTb(dut)
+    await tb.start(hdlc_cfg(), pads=0xFFFFFF)
+    tb.send(ctrl("FRAME", 0x800 | n))
+    line = hdlc.encode(frames, flags_between=1)
+    tb.drive_bits(tb.n + 1, BUS, line, PERIOD)
+    await tb.until(tb.n + (len(line) + 12) * PERIOD)
+    fcs = hdlc.fcs16(frames[0]) ^ 0xFFFF
+    first = [(DATA, 0x12), (ERR, 0x34)] if n == 16 else [(DATA, 0x12), (DATA, 0x34), (DATA, fcs & 0xFF), (EVENT, fcs >> 8)]
+    assert got(tb) == first + flag_expect(frames[1:])

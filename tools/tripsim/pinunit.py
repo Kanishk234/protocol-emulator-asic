@@ -293,6 +293,7 @@ class PinUnit:
                 self.stats["tx_tokens"] += 1
                 self._accept(now, tag, data)
         due = [x for x in self.actions if x[0] <= now]
+        due.sort(key=lambda x: x[1] == "rxlen")   # §14 P18: a bit of this clock comes before the restart
         self.actions = [x for x in self.actions if x[0] > now]
         for _, kind, value in due:
             if kind == "rxlen":                   # after this clock's RX: its sample is dropped
@@ -536,7 +537,7 @@ class PinUnit:
             if sample != c.idle:               # start edge detected this clock
                 self._rx = "shift"
                 self._rx_t0_q8 = (now << 8) + round(c.sampleofs * c.period_q8)
-                self._rx_bits, self._rx_n = [], 0
+                self._rx_n = 0                  # bits that SAMPLE took before stay in the word (§14 P13)
         if self._rx == "shift":
             if now == (self._rx_t0_q8 + self._rx_n * c.period_q8) >> 8:      # §14 P5: bits from SAMPLE do not move them
                 self._rx_n += 1

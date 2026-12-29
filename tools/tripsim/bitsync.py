@@ -43,9 +43,9 @@ class BitSync:
         self.bus_idle = False                   # set by a sample while we drive nothing, cleared by a frame
         self.prev = None
         # RX frame
-        self.in_frame = False
+        self.in_frame = c.delim == "flag"       # it looks for the first flag at once (§14 P27)
         self.bitno = 0                          # line bits sampled since the frame start
-        self.rx_on = False                      # word framing active
+        self.rx_on = self.in_frame              # word framing active
         self.frame_bits = 0                     # destuffed bits of the frame so far
         self.frame_n = self.frame_n_next = 0
         self.rx_stuff = False
@@ -62,6 +62,7 @@ class BitSync:
         self.tx_rb = 0                          # readback mode of that bit
         self.rb, self.tx_stuff = 0, False
         self.tx_run_lvl, self.tx_run_n = None, 0
+        self.tx_due = False                     # the last bit made the run STUFF_N long, with stuffing on (§14 P25)
         self.discard = False
         self.wait_sp = False
         self.own = False                        # this unit transmits the frame in progress
@@ -130,13 +131,14 @@ class BitSync:
         self.in_frame, self.rx_on = True, True
         self.bus_idle = False
         self.bitno = self.frame_bits = 0
-        self.frame_n, self.frame_n_next = self.frame_n_next, 0
+        if self.u.cfg.delim != "flag":          # else the first flag takes it (§14 P27)
+            self.frame_n, self.frame_n_next = self.frame_n_next, 0
         self.rx_stuff = c.stuff_n > 0
         self.run_lvl, self.run_n = None, 0
         self.post_check = False
         self.crc = c.crc_init
         self.bits = []
-        self.tx_run_lvl, self.tx_run_n = None, 0
+        self.tx_run_lvl, self.tx_run_n, self.tx_due = None, 0, False
         self.held, self.hunting, self.after6 = [], True, False
         self.nrzi_rx = self.rec
 
@@ -317,6 +319,7 @@ class BitSync:
             self._emit(isa.TAG_EVENT if ok else isa.TAG_ERR, w | self.own << 14 if ok else ERR_CRC << 12 | w)
         self.held, self.bits, self.frame_bits, self.hunting = [], [], 0, False
         self.bitno, self.crc = 0, c.crc_init
+        self.frame_n, self.frame_n_next = self.frame_n_next, 0
 
     def _stuff_due(self):
         return self.run_n >= self.u.cfg.stuff_n
@@ -345,8 +348,11 @@ class BitSync:
             w = self._word(self.bits) & 0xFFF
             # the last word: EVENT (data[14] = our own frame) if the CRC is good, else ERR
             self._emit(isa.TAG_EVENT if ok else isa.TAG_ERR, w | self.own << 14 if ok else ERR_CRC << 12 | w)
-            self.bits, self.rx_on = [], False
-            self.post_check = self.rx_stuff
+            self.bits = []
+            if c.delim == "flag":               # nothing more until the next flag (§14 P24)
+                self.hunting, self.held = True, []
+            else:
+                self.rx_on, self.post_check = False, self.rx_stuff
         elif len(self.bits) == self.rx_len:
             self._emit(isa.TAG_DATA, self._word(self.bits))
             self.bits = []
@@ -366,7 +372,7 @@ class BitSync:
         self.own = False
         self.q.clear()
         self.tx_bit, self.tx_rb = None, 0
-        self.rb, self.tx_stuff = 0, False
+        self.rb, self.tx_stuff, self.tx_due = 0, False, False
         self.newframe = False
         self.discard = True
 
@@ -389,16 +395,13 @@ class BitSync:
                 return
             self.jam = None
         # a stuff bit due after the last stuffed bit goes out before any LINE change (§14 P23)
-        due = self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n and self._stuff_follower()
+        due = self.tx_due and self._stuff_follower()
         while not due and self.q and self.q[0][0] not in ("b", "x"):
             item = self.q[0]
-            if item[0] == "sync":
-                if not self.in_frame or self.newframe:
-                    self.q.popleft()
-                    self.newframe = True
-                    self.tcrc = c.crc_init
-                break
             self.q.popleft()
+            if item[0] == "sync":                                # the next bits wait for bus idle, an SE0 does not (§14 P29)
+                self.newframe, self.tcrc, self.tx_due = True, c.crc_init, False
+                continue
             arg = item[1]
             self.rb, self.tx_stuff = arg & 3, bool(arg & 4)
             if arg & 0x10:                                       # SE0 for n bits, then J (§14 P29)
@@ -435,14 +438,15 @@ class BitSync:
         else:
             self.tx_bit, self.tx_rb = None, 0
             self._drive(now, None)
-            if self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n:
-                self.tx_run_lvl, self.tx_run_n = None, 0          # no stuff bit without a follower; the run is over
+            if self.tx_due:                     # no stuff bit without a follower; the run is over
+                self.tx_run_lvl, self.tx_run_n, self.tx_due = None, 0, False
             return
         if c.stuff_lvl is None:                 # runs count every bit sent, stuffed or not
             self.tx_run_n = self.tx_run_n + 1 if v == self.tx_run_lvl else 1
         else:
             self.tx_run_n = self.tx_run_n + 1 if v == c.stuff_lvl else 0
         self.tx_run_lvl = v
+        self.tx_due = bool(self.tx_stuff and c.stuff_n and self.tx_run_n == c.stuff_n)
         self.tx_bit, self.tx_rb = v, self.rb
         self._drive(now, v)
 

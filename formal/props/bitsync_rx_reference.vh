@@ -5,17 +5,17 @@
 //
 // Taken from the real engine: the clock of each sample point, whether our own sender drives a bit or starts a frame, and
 // whether the frame is ours. The proofs of the bit clock and the sender show that these are right, and this one shows what they
-// take from the receiver. Conditions: the settings change only with a restart, a sample point lies at least one clock
-// after the start of its bit. What happens to a token when the producer is full is part of the sender's proof.
+// take from the receiver. Conditions: the settings change only with a restart, a reset lasts two clocks (H1), a sample point
+// lies at least one clock after the start of its bit. What happens to a token when the producer is full is part of the sender's proof.
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);
     wire [83:0] z_settings = {idle, order, nrzi, oe_auto, delim, idle_bits, nbits, rx_nbits, stuff_n, stuff_lvl,
                                crc_width, crc_skip, crc_poly, crc_init, crc_res};
     reg  [83:0] z_before;
-    reg          z_new = 1'b1;                              // the settings may differ from those one clock ago
+    reg          z_rst = 1'b1, z_rst2 = 1'b1;               // no reset one and two clocks ago
     reg          z_a_before;
-    always @(posedge clk) begin z_before <= z_settings; z_new <= restart || !rst_n; z_a_before <= a_in; end
+    always @(posedge clk) begin z_before <= z_settings; z_rst <= rst_n; z_rst2 <= z_rst; z_a_before <= a_in; end
     always @* begin
         assume (active);
         assume (sampleofs >= 24'd256 && sampleofs < period && sample_delta == {1'b0, sampleofs} - {1'b0, period});
@@ -24,7 +24,8 @@
         assume (delim == 2'd1 && stuff_n == 4'd2 && period == 24'd512 && sampleofs == 24'd256 && sjw == 0 && !nrzi
                 && crc_width == 0 && (idle_bits == 5'd1 || idle_bits == 5'd4 || idle_bits == 5'd6));
 `endif
-        if (z_on && !z_new && !restart) assume (z_settings == z_before);
+        if (z_on && rst_n && !restart && (z_rst || !z_rst2)) assume (z_settings == z_before);
+        if (z_on && rst_n) assume (z_rst || !z_rst2);       // H1: a reset lasts two clocks
     end
 
     // Tokens for the receiver (P18, P24, P25)
@@ -111,13 +112,14 @@
 
     always @(posedge clk)
         if (!rst_n || restart) begin
-            z_line <= idle; z_quiet <= 0; z_idle <= 0; z_frame <= 0; z_stuffing <= 0; z_after <= 0; z_level <= 0; z_run <= 0;
+            z_line <= idle; z_quiet <= 0; z_idle <= 0; z_frame <= z_flags; z_stuffing <= z_flags; z_after <= 0; z_level <= 0;
+            z_run <= 0;                                         // P27: with DELIM = flag it looks for a flag at once
             z_mark <= 0; z_open <= 0; z_held <= 0; z_holds <= 0; z_word <= 0; z_count <= 0; z_setn_n <= 0; z_lines <= 0;
             z_bits <= 0; z_crc <= 0; z_n_v <= 0; z_next_v <= 0; z_n <= 0; z_next <= 0;
         end else begin
             if (smp) begin z_line <= a_in; z_quiet <= a_in != idle ? 5'd0 : z_quiet == 31 ? 5'd31 : z_quiet + 5'd1; end
             if (z_sample) begin
-                z_lines <= z_lines + 12'd1;
+                if (!z_sleep) z_lines <= z_lines + 12'd1;
                 z_after <= z_after && (z_marks || z_abort);       // it is over once this bit is no flag
                 if (z_stuffing || z_after) begin
                     z_level <= z_bit;
@@ -132,7 +134,7 @@
             if (z_length && !tx_data[11] && !z_late) begin z_n_v <= 1; z_n <= tx_data[10:0]; end
             if (z_full_w || z_setn) z_count <= 0;
             if (z_setn) z_setn_n <= tx_data[4:0] == 0 || tx_data[4:0] > 16 ? 5'd16 : tx_data[4:0];
-            if (z_end) begin z_open <= 0; z_stuffing <= 0; z_after <= 1; end
+            if (z_end) begin z_open <= 0; z_stuffing <= z_flags; z_after <= !z_flags; end   // P24, P27
             if (z_se0 || z_sleep) begin z_frame <= 0; z_open <= 0; z_stuffing <= 0; z_after <= 0; z_mark <= 0; end
             if (z_sleep) z_idle <= 1;
             if (z_opens || z_flag) begin                    // a new frame
@@ -151,6 +153,7 @@
         assert (late_set == z_late);
         // The sender's proof takes these from the real receiver.
         assert (goes_idle == z_sleep && se0_s == z_se0 && s_err == z_wrong && s_bit == z_stuff);
+        assert (lcnt == z_lines[10:0]);                                                     // also after the frame (P26)
         assert (fr_want == (z_say && live && !(oe_auto && own)));                           // P29: with OE_AUTO our own frames are not reported
         if (fr_want) assert (fr_tag == z_tag && fr_data == z_token);
     end
@@ -164,7 +167,6 @@
         if (z_stuffing || z_after || z_mark) assert (rl == z_level && rc == z_run);
         if (z_stuffing && !z_open) assert (!fr_v && z_flags);                               // after an abort, or before the first flag
         assert (fnx_v == z_next_v && (!z_next_v || fnx_n == z_next));
-        if (z_frame) assert (lcnt == z_lines[10:0]);
         if (z_open) begin
             assert (dcnt == z_bits[10:0] && z_bits <= 12'd2047);
             assert (z_crc == crc << z_pad && (crc & ~(16'hffff >> z_pad)) == 0);

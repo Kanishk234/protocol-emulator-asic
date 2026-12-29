@@ -2,7 +2,7 @@
 
 The v1.1 TRIPWIRE RTL, main at `cfcc3a00`, running on a PYNQ-Z2 at 50 MHz on
 2026-12-23. All tests in the first table ran inside the FPGA, with no wires and no outside devices. On 2026-12-25 it
-also [talked to a real chip](#a-real-device-the-audio-chip).
+also [talked to a real chip](#a-real-device-the-audio-chip). The next chip, v1.2, has [its own results](#the-v12-chip).
 
 The bitstream was built before this work was committed: the test hardware now in
 `57b5bede` (only a comment has changed since) and the v1.1 `src/trw_host.v` fix. Every file in its `src/` and `programs/` is identical
@@ -27,6 +27,36 @@ Timing is met with 1.585 ns setup and 0.042 ns hold slack.
 
 Changing between UART and I²C takes about 90 ms, including the firmware load,
 without reprogramming the FPGA. Speed limits are in [TEST_PLAN.md](TEST_PLAN.md).
+
+## The v1.2 chip
+
+On 2026-12-28 and 29 the chip of step 5 of [the plan for v1.2](../../docs/design/V1_2_PLAN.md) (`63d29c70`) ran the full check
+(`tools/host/full_check.py`) on the same board at 50 MHz. All other results on this page are from v1.1.0. The real devices below were not
+connected again.
+
+| Test | Result |
+| --- | --- |
+| Chip ID | 2,000 of 2,000 reads correct, over 20 resets |
+| Chip checking itself: UART, SPI, I²C | 10 of 10 rounds |
+| Separate UART, SPI and I²C partners inside the FPGA, also two and three at once | All pass |
+| UART bursts of 8,192 bytes | 50 of 50 |
+| Recordings of simulations of this chip, 67 of them with random programs | 213 of 213 match on all 24 output signals |
+| A new program loaded over the old one, without a reset | 300 of 300 rounds. 917 loads, 137 different programs |
+| Random tests for one hour | 12,904 rounds, 0 failed. Each of the nine kinds ran 1,376 to 1,482 times |
+
+**The first run had one wrong recording.** 185 of 186 matched, and `random.clear_89005` differed in one clock while a program was loaded. The
+board was right. The simulator that made the recording let a new setting through one clock early (BUGS #216). We made this recording again
+from a build with flip-flops in place of the latches, and added 27 new ones. We stopped the first run in its random hour, where the wrong
+recording had failed twice more. The table is the second run, from start to end.
+
+The programs are those of `63d29c70`. `can` changed right after it and `ps2_host` a day later (BUGS #217 and #219).
+
+**What the recordings would not notice.** We put the faults of v1.1.0 back into this chip, one at a time, and played 173 of the recordings in
+simulation. They notice six of them (#157, #159, #162, #163, #164 and #167), but not #158, #160, #161, #165, #166, #172, #173, #182 and #185 to
+#190. Those need rare moments, and the tests of the pin units and the proofs cover them.
+
+Bitstream SHA-256: `b5a3b91f88ae24c577c34d9953ff982483f64a5d6d10b9a940d7afc384d5aa8a`. Timing is met with 1.080 ns setup and
+0.022 ns hold slack.
 
 ## A real device: the audio chip
 
@@ -164,6 +194,27 @@ in both directions. I²C ran at 100 kHz. [What went wrong first, and the limit a
 This used a later build, with the HDMI and USB plugs, the audio chip and a faster host link. The audio test passed on it
 again. SHA-256: `35ffee4edb601483e6d61755a4663938a6b911f66a3a8ceee12bb8bce79099c5`. Timing is met with 1.481 ns setup and
 0.012 ns hold slack. The USB plug has not been tested with a computer.
+
+## UART, SPI and I²C at once, with an audio chip and a laptop
+
+On 2026-12-28 `volume_monitor` took keys over UART, set the volume of the board's audio chip over SPI, and gave a Windows laptop the
+volume as the name of a monitor, over I²C (DDC, HDMI input). SPI ran at 5 MHz and UART at 115200 baud.
+
+| Test | Result |
+| --- | --- |
+| Without the laptop and the audio chip: the board's own I²C controller reads the second half of the EDID 200 times, while 16,000 random letters arrive | 12,800 bytes, 0 errors |
+| 20,000 random letters with the audio chip, no laptop | 40,002 SPI messages, 0 errors. The audio chip then had the right volume in both ears |
+| A first run with the laptop and music | 18,809 letters, 37,620 SPI messages, 17 full reads by the laptop, 0 errors |
+| The filmed run | 14,219 letters, 28,440 SPI messages, 13 full reads by the laptop, 0 errors |
+| Names in the Windows settings in the video | `VOLUME` 14, 24, 25, 18, 17, 15 and 20. All 7 match the page |
+
+An error means a report from TRIPWIRE that is missing or not the expected one, or a wrong byte over I²C. For SPI, TRIPWIRE reports what it
+sent. It does not read the audio chip back while it runs. The music got louder and quieter with the keys, for one listener and in the
+video. It goes through the audio chip and not through TRIPWIRE. The other end of UART is a Xilinx block in the same FPGA, and it only
+sends. A laptop reads the name only when a monitor is announced, so the board's processor drops and raises the hot plug wire after
+the last key.
+
+This is a new build. SHA-256: `a95f876365cc154db8557a40fb22d5ced508d3f409bb876a8507658541adb4bf`. Timing is met with 1.444 ns setup and 0.019 ns hold slack.
 
 ## What a recording is
 

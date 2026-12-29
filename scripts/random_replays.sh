@@ -6,12 +6,15 @@
 # Each seed gives three recordings: programs that each start from a reset, programs that are loaded one over the other without a
 # reset (ARCHITECTURE H2a), and programs with the pin settings of CAN, USB, HDLC and Ethernet. In the simulation the model agrees
 # with the chip after every clock (test_internal/l2/test_random_programs.py). A recording has the 40 pins of the chip for each clock.
+# The chip is built with flip-flops in place of the latches for the settings (the version of the FPGA). With the latches, Verilator can let
+# a new setting through before the flip-flops store the old one, for one clock of a load (BUGS #216).
 # PROGRAMS: how many in each (25). JOBS: how many at once (4). Needs the project venv and Verilator. About 9 s per program.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 out=$(realpath -m "$1"); shift
 mkdir -p "$out/work"
 export out RANDOM_EPISODES=${PROGRAMS:-25}
+export COMPILE_ARGS="-DTRW_PIN_CFG_FLOPS -DTRW_SLOTS_FLOPS"
 test_() { make -C test_internal/l2 COCOTB_TEST_MODULES=test_random_programs SIM_BUILD="$out/work/sim" "$@"; }
 export -f test_
 test_ "$out/work/sim/Vtop" >"$out/work/build.log" 2>&1

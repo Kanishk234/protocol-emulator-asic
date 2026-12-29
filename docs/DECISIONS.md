@@ -2504,3 +2504,27 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Alternatives:** use the chip of step 3 and cover #200 with the order of the host's writes only. It has a layout that passes, so it is
   the way back if this one does not. Or run the same source again and hope: refused.
 - **Status:** on `v1.2-asic-clear`, waiting for its layout.
+
+## D-222 (2026-12-28): with DELIM = flag the receiver always looks for a flag
+
+- **Context:** a reviewer found two cases in which an HDLC receiver stays deaf (BUGS #210, #211): when the line carries flags without a
+  pause from before the start, and after `FRAME` ended a frame early. In both, the receiver waited for an idle line. HDLC lets a sender
+  fill every pause with flags, so that idle level may never come. The first case is also in v1.1.0.
+- **Decision:** with DELIM = flag the receiver looks for a flag from the first clock after a reset or a settings write, and it goes on after
+  bit n of `FRAME`. P24 and P27 say so. All other DELIM modes stay as they are: CAN and USB need the idle line to find a frame.
+- **Cost:** four register inputs in `trw_pin_bs.v` now depend on DELIM. No new register.
+- **Alternatives:** leave it, with a rule for the user ("start the chip before the other side"). Refused, because the other side is
+  not ours to control, and the fault is silent.
+- **The limits that stay** are now in the text: EV_RESET, the carrier and the selection by pin C have no effect on BITSYNC framing, and
+  STUFF_N is at most 14 with DELIM = flag.
+- **Status:** candidate for v1.2, needs its own layout.
+
+## D-223 (2026-12-28, proposed, not built): an abort keeps the SYNC of the next frame
+
+- **Context:** a `SYNC` that is taken while the last bit of our frame is still on the line belongs to the next frame. If the readback of that
+  bit fails, P26 clears it with the rest of the queue, and the next frame is thrown away. `can.trw` then waited forever (BUGS #217).
+- **Now:** the chip follows P26, and P26 says how a program avoids this. `can.trw` no longer checks the last bit of its EOF.
+- **Proposal:** the abort leaves a waiting `SYNC`, and what comes after it, alone. The general need is that an error in one frame ends that
+  frame only. No program would have to think about it, and CAN could check its last bit again.
+- **Cost:** a condition on five register inputs of `trw_pin_bs.v`, the model, the sender's proof, and a new layout.
+- **Status:** open, for the team. Every program that we ship works without it.

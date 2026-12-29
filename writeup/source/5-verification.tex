@@ -52,7 +52,7 @@ Each box is checked in its own way. Table~\ref{tab:layers} is a map of this chap
 \textbf{Check} & \textbf{The question it answers} & \textbf{Section}\\ \midrule
 Block and chip tests & Does each part, and the whole, do what it should? & \ref{sec:tests}\\
 Model against Verilog & Do two separate versions agree on every clock? & \ref{sec:lock}\\
-Outside judges & Do people who never saw our chip agree with it? & \ref{sec:judges}\\
+Outside judges & Do judges that know nothing of our chip agree with it? & \ref{sec:judges}\\
 Changes that must not matter & Does the answer stay the same when it should? & \ref{sec:meta}\\
 Proofs & Is it true in every case, not only the tested ones? & \ref{sec:formal}\\
 Testing the tests & Would we notice a mistake? & \ref{sec:mut}\\
@@ -125,7 +125,7 @@ In the later runs, on December 26, we also compared every word that the host rea
 
 \subsection*{Our own programs}
 
-Random programs rarely do anything useful. So we also ran the tests of our own programs with the Verilog behind the model: 110 programs, 121.8 million clocks, with the pads and the state compared after every clock. The other 23 programs that we had then have tests on the Verilog chip already. This found two mistakes in the model and one small fault of the chip, number 182 in Section~\ref{sec:faults}.
+Random programs rarely do anything useful. So we also ran the tests of our own programs with the Verilog behind the model: 104 of our 136 programs, 84.1 million clocks, with the pads and the state compared after every clock. The tests of the other 32 are slow or do not fit this method. This found two mistakes in the model and one small fault of the chip, number 182 in Section~\ref{sec:faults}.
 
 What these methods cannot find is a mistake in the specification itself, because both sides would copy it. That is a job for the next section.
 
@@ -143,13 +143,13 @@ Does our I$^2$C really follow the rules of I$^2$C? We should not be the only one
 \node[blk,minimum width=3.0cm] (ok) at (9.4,-2.2) {Same bytes, legal timing?};
 \draw[w] (dec) -- (ok); \draw[w] (dev.south) |- ++(0,-0.6) -| (ok.north);
 \end{tikzpicture}
-\caption{Testing a protocol. The device and the decoder know nothing about TRIPWIRE}\label{fig:judges}
+\caption{Testing a protocol. The decoder knows nothing about TRIPWIRE. We wrote the device without looking at our program}\label{fig:judges}
 \end{figure}
 
 \begin{overview}
-\item \textbf{Test devices} were written from the protocols' documents, not from our programs. For some of the randomly picked protocols, such as I3C, PROFIBUS and USB Power Delivery, we did not have the official documents and used public descriptions. Many of the devices also check the timing.
+\item We wrote the \textbf{test devices} ourselves, from the protocols' documents and not from our programs. For some of the randomly picked protocols, such as I3C, PROFIBUS and USB Power Delivery, we did not have the official documents and used public descriptions. Many of the devices also check the timing.
 \item \textbf{Decoders} come from sigrok, an open-source project for logic analyzers. People use them every day on real signals. Where sigrok has a decoder for the protocol, it has to read the same bytes.
-\item \textbf{Somebody else's hardware.}\quad An I$^2$C controller written by Alex Forencich talks to our I$^2$C memory program, and all bytes come back right at 385 kHz and 1 MHz.
+\item \textbf{Somebody else's Verilog.}\quad An I$^2$C controller written by Alex Forencich talks to our I$^2$C memory program, and all bytes come back right at 385 kHz and 1 MHz.
 \item \textbf{Recordings of real devices.}\quad Three recordings from sigrok's public collection, made with real UART, I$^2$C and SPI parts, were played into the chip. It read them as sigrok does.
 \end{overview}
 
@@ -176,7 +176,7 @@ Run at half the speed & The programmed times on the wire double\\ \bottomrule
 A test tries some cases. In a \emph{formal proof}, a program called a solver looks for any input that would break a rule. Some of our proofs cover any length of time. Others are \emph{bounded}: they cover every input, but only for a number of clocks after reset. Table~\ref{tab:formal} says which is which.
 
 \begin{table}[H]\centering
-\caption{What is proven for the parts, and under which conditions}\label{tab:formal}
+\caption{What is proven for the parts, and under which conditions. The known faults in Section~\ref{sec:faults} are exceptions}\label{tab:formal}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
 \textbf{Rule} & \textbf{Conditions} & \textbf{Length}\\ \midrule
 A blocking channel never loses, repeats or changes a token & Each of the nine senders. The connections stay as they were set & any\\
@@ -188,7 +188,7 @@ The receiver of a pin unit does what the specification says & Both kinds of unit
 So does the sender of an SPI or I$^2$C target & The same & any\\
 So does the sender with timed commands: levels, UART words, clocks, pulses and carrier & Both kinds of unit. The settings stay the same & any\\
 So does the bit-sync mode of U0, for CAN, USB and HDLC & Frames of fewer than 2,048 bits. A bit is sampled at least one clock after it starts & any\\
-A changed input changes the output within 7 clocks & The rule is urgent and no rule stands above it. Any other rules, routines, second lane and host traffic, but nothing else writes to that output & any\\
+A changed input changes the output within 7 clocks & The rule is urgent and no rule stands above it. Any other rules, routines, second lane and host traffic, but nothing else writes to that output. One change on a quiet pin. Right at a clock edge it can take one clock more & any\\
 Every lane instruction does what the written specification says & Any program, any input. A normal reset & any\\
 The host link reads and writes the right words, and each of the 65,536 addresses does what the table says & The host may have its own clock. SCK is at most an eighth of ours & any\\
 The parts are wired as the specification says, from the host's words to the settings, lanes, channels, memory and pads & On the whole chip. Lanes, pin units and memory may do anything & any\\
@@ -252,7 +252,9 @@ Total & 2,000\\ \bottomrule
 \end{tabular}
 \end{table}
 
-So every fault that can do anything was noticed. That was not so at first. A few slipped through in places where two proofs did not quite meet. For example, one half of the bit-sync mode tells the other which bits are stuff bits. The proof of the second half took that for granted, and the proof of the first did not check it. We closed these gaps, and the chip turned out to be right in all of them. Then we drew 500 new faults and changed nothing in the tests and proofs. Of these, 450 can have an effect, and all 450 were noticed.
+So every fault that can do anything was noticed. That was not so at first. A few slipped through in places where two proofs did not quite meet. For example, one half of the bit-sync mode tells the other which bits are stuff bits. The proof of the second half took that for granted, and the proof of the first did not check it. We closed these gaps, and the chip turned out to be right in all of them. Then we drew 500 new faults and changed nothing in the tests and proofs. Of these, 450 can have an effect, and all 450 were noticed. For 16 of them the sign was a proof that did not go through any more.
+
+On December 28 we asked the question the other way round, and let a solver list every output of a block that no proof looks at. It found four gaps, for example the moment at which an SPI target takes a command. The proofs now cover all four, and again the chip was right.
 
 We also went through the channels completely. There are 52 ways in which a receiver can hold up a sender. We removed each of them once, and the tests of the channels caught all 52. At first they had missed 6, so we added a test that tries every connection.
 

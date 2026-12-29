@@ -75,11 +75,7 @@
     wire        z_l      = !nrzi ? z_b : z_b ? z_now : !z_now;                              // its line level (P29)
     wire        z_joins  = z_other && z_first && z_left != 0 && !z_due && z_l != idle && !z_jambit;         // P21
     wire        z_free   = bnd && !z_jambit;
-`ifdef STRICT_LAST_STUFF
-    wire        z_goes   = z_free && z_left != 0 && (z_due || !z_first || bus_idle);
-`else
-    wire        z_goes   = z_free && (z_due || (z_left != 0 && (!z_first || bus_idle)));    // also a last stuff bit: BUGS #166
-`endif
+    wire        z_goes   = z_free && (z_due ? z_left != 0 || z_zeros != 0 : z_left != 0 && (!z_first || bus_idle));  // P25
     wire        z_bitgo  = z_goes || z_joins;
     wire        z_opens  = z_goes && !z_due && bus_idle && (z_first || z_l != idle);        // P-G32: our frame starts
     wire        z_begins = z_opens || z_joins;
@@ -121,23 +117,15 @@
                 z_drives <= 1; z_level <= 0; z_se0 <= 1; z_mode <= z_check; z_zeros <= z_zeros - 5'd1;
             end else if (z_free && z_left == 0 && z_j) begin
                 z_drives <= 1; z_level <= idle; z_mode <= z_check; z_j <= 0;
-            end
+            end else if (z_free && z_due) begin z_due <= 0; z_run <= 0; end                 // P25: nothing follows
             if (z_begins) begin z_first <= 0; z_own <= 1; end
             // JAM (P28)
-`ifdef STRICT_ONCE
             if (z_error && z_armed && !z_silent && !(z_jambit && z_fire)) z_fire <= 1;
-`else
-            if (z_error && z_armed && !z_silent) z_fire <= 1;                               // BUGS #188
-`endif
             if (z_take && z_jamcmd && !tx_data[1]) begin
                 if (tx_data[2]) z_silent <= 0;
                 else if (tx_data[4] && tx_data[0]) begin z_armed <= 0; z_fire <= 0; end
                 else if (tx_data[4]) begin z_armed <= 1; z_an <= tx_data[11:8] + 5'd1; z_al <= tx_data[5]; end
-`ifdef STRICT_JAM
                 else if (!z_own && !z_silent && !tx_data[0]) begin
-`else
-                else if (!z_own && !z_silent) begin         // [0] alone is not ignored: BUGS #173
-`endif
                     z_jn <= tx_data[11:8] + 5'd1; z_jw <= tx_data[7:6] + 3'd1; z_jl <= tx_data[5];
                 end
             end
@@ -145,7 +133,7 @@
             if (smp) z_hold <= 0;
             if (z_wait) begin z_hold <= 1; if (!z_silent) z_drop <= 0; end
             if (z_word) begin z_q <= z_bits; z_left <= z_len; z_feeds <= 1; end
-            if (z_sync && !z_silent) begin z_first <= 1; z_crc <= crc_init << z_pad; z_drop <= 0; end
+            if (z_sync && !z_silent) begin z_first <= 1; z_crc <= crc_init << z_pad; z_drop <= 0; z_due <= 0; end
             if (z_line) begin
                 z_check <= tx_data[1:0]; z_stuffs <= tx_data[2];
                 if (tx_data[6]) z_crc <= crc_init << z_pad;
@@ -162,21 +150,26 @@
             end
         end
 
-    // Status tokens (P26): the RX producer, and one place to wait. Frame tokens go first.
+    // What goes to the lanes and the host (P26): the RX producer, and one place to wait. What waits goes first, then the token
+    // of the receiver (its own proof), then our reports. If only one can wait, it is the first report, or else the first word.
     reg         z_w_v, z_w_v1, z_out_v, z_over;
-    reg  [15:0] z_w, z_w1, z_out;
-    reg  [2:0]  z_ev;
-    reg  [15:0] z_ev_d;
+    reg  [17:0] z_w, z_w1, z_out;
+    reg  [3:0]  z_ev;
+    reg  [17:0] z_ev_d;
     always @* begin
-        z_ev = !live ? 3'd0 : {z_sync && z_silent, (z_opens && z_first) || z_joins, z_tell};
+        z_ev = {!live ? 3'd0 : {z_sync && z_silent, (z_opens && z_first) || z_joins, z_tell}, fr_want};
         z_w_v1 = z_w_v; z_w1 = z_w; z_out_v = 0; z_out = 0; z_over = 0;
-        if (z_w_v && rx_free && !fr_want) begin z_out_v = 1; z_out = z_w; z_w_v1 = 0; end
-        for (z_i = 0; z_i < 3; z_i = z_i + 1) if (z_ev[z_i]) begin
-            z_ev_d = z_i == 1 ? 16'h9001 : z_i == 2 ? 16'hC001 :
-                     (z_mode == 1 ? 16'h8000 : z_mode == 2 ? 16'hA000 : 16'hB000) | {1'b0, a_in, 14'd0} | {4'd0, lcnt, 1'b0};
-            if (!z_w_v1 && !z_out_v && rx_free && !fr_want) begin z_out_v = 1; z_out = z_ev_d; end
+        if (z_w_v && rx_free && live) begin z_out_v = 1;        // H1a, H2a: inactive units load nothing
+            z_out = z_w; z_w_v1 = 0; end
+        for (z_i = 0; z_i < 4; z_i = z_i + 1) if (z_ev[z_i]) begin
+            z_ev_d = z_i == 0 ? {fr_tag, fr_data} : z_i == 2 ? {`TRW_TAG_EVENT, 16'h9001} : z_i == 3 ? {`TRW_TAG_EVENT, 16'hC001} :
+                     {`TRW_TAG_EVENT, (z_mode == 1 ? 16'h8000 : z_mode == 2 ? 16'hA000 : 16'hB000) | {1'b0, a_in, 14'd0} | {4'd0, lcnt, 1'b0}};
+            if (!z_w_v1 && !z_out_v && rx_free) begin z_out_v = 1; z_out = z_ev_d; end
             else if (!z_w_v1) begin z_w_v1 = 1; z_w1 = z_ev_d; end
-            else z_over = 1;
+            else begin
+                z_over = 1;
+                if (z_i != 0 && !(z_w1[17:16] == `TRW_TAG_EVENT && z_w1[15])) z_w1 = z_ev_d;
+            end
         end
     end
     always @(posedge clk) if (!rst_n || restart) begin z_w_v <= 0; z_w <= 0; end else begin z_w_v <= z_w_v1; z_w <= z_w1; end
@@ -189,11 +182,8 @@
         assert (tx_lvl == z_lvl_next && tx_se0 == z_se0_next);
         assert (own == z_own);
         assert (o_start == z_opens);                        // the proofs of the receiver and the bit clock take it from here
-        if (!fr_want) begin
-            assert (rx_load == z_out_v);
-            if (rx_load) assert (rx_tag == `TRW_TAG_EVENT && rx_data == z_out);
-        end
-        assert (ovr_set == ((fr_want && !rx_free) || z_over));
+        assert (rx_load == z_out_v && ovr_set == z_over);
+        if (rx_load) assert ({rx_tag, rx_data} == z_out);
     end
     // How the two keep the same things. This connects their states for the induction.
     integer z_k;
@@ -214,5 +204,6 @@
         else if (jdv) assert (z_jn == jb && z_jw == 0 && (jb == 0 || z_jl == jl));
         else assert (z_jn == 0 && z_jw == 0);
         if (z_silent) assert (!z_drives && z_jn == 0 && !z_fire && z_left == 0 && z_empty && !z_due && !z_first && !z_own);
-        assert (st_v == z_w_v && (!z_w_v || st_d == z_w));
+        assert (st_v == z_w_v && (!z_w_v || {st_t, st_d} == z_w));
+        if (z_j && (z_due || z_left != 0)) assert (z_zeros != 0);
     end

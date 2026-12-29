@@ -14,7 +14,7 @@ formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes, the 
   - a unit or lane gets the last token of the sender that its connection names (table in section 4.6),
   - the units see input pads two clocks later and output pads at once, and each output pad shows its owner's pin and nothing else,
   - every lane sees the same clock counter, lanes and host have their turns at the SRAM, and every other wire of trw_chip.v
-    between the parts goes where it should, in both directions. U0 is the full unit.
+    between the parts goes where it should, in both directions. U0 is the full unit, and U1 has the answer fence.
 And for a pin unit alone: a write to its settings clears everything that a reset clears (every register gets the same new value,
 from any state). So a proof that begins with a reset also holds after the settings were changed.
 Then one mistake at a time is planted in the real sources, and the solver must find each one.
@@ -80,7 +80,7 @@ MISTAKES = {
     'slots: last word one bit too short': (S, '(w % 4 == 3)) ? 5 : 16;', '(w % 4 == 3)) ? 4 : 16;'),
     'slots: latches always open': (S, 'assign gclk = clk & en_l;', 'assign gclk = clk;'),
     'slots: data one clock late': (S, 'wdata_q <= wdata;', 'if (!we) wdata_q <= wdata;'),
-    'channel: a taken token stays': (P, 'else if (took || filtered || drop)', 'else if (filtered || drop)'),
+    'channel: a taken token stays': (P, 'else if (took || filtered)', 'else if (filtered)'),
     'inputs one clock too new': ('trw_sync.v', 'q  <= s1;', 'q  <= d;'),
     'ui and uio pads swapped': (C, '{uio_s, uo_out, ui_s};', '{ui_s, uo_out, uio_s};'),
     'MISO and IRQ swapped': (C, 'irq, pad_out[5:4], miso,', 'miso, pad_out[5:4], irq,'),
@@ -100,7 +100,8 @@ MISTAKES = {
     'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
     'host reads the flags of the wrong lane': (C, 'rpc, pend, flags, state, regs};', 'rpc, pend, state, flags, regs};'),
     'host reads LATE and OVERRUN swapped': (C, '.overrun (overrun), .late (late),', '.overrun (late), .late (overrun),'),
-    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1])', '.cfg_en (hwd[1]), .cfg_tap (hwd[0])'),
+    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1] &&', '.cfg_en (hwd[1]), .cfg_tap (hwd[0] &&'),
+    'connections: BUGS #167 again: HOST_OUT as a tap': (C, '.cfg_tap (hwd[1] && !port_we[C_H])', '.cfg_tap (hwd[1])'),
     'host: pin settings can change while a lane runs': (HOST, 'wire w_pc   = wr && !(|run) &&', 'wire w_pc   = wr && !(&run) &&'),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
     # What the blocks say, and how they are built. No proof saw these faults before December 28 (a review of the proofs).
@@ -113,7 +114,7 @@ MISTAKES = {
     'pins A and N of a unit swapped': (C, '.a_out (a_out[u]), .a_oe (a_oe[u]), .n_out (n_out[u]), .n_oe (n_oe[u])', '.a_out (n_out[u]), .a_oe (n_oe[u]), .n_out (a_out[u]), .n_oe (a_oe[u])'),
     'enable of pin N from another unit': (C, '.n_oe (n_oe[u])', '.n_oe (n_oe[NU-1-u])'),
     'U0 built as a basic unit': (C, 'trw_pin_unit #(.FULL (FULL)', 'trw_pin_unit #(.FULL (0)'),
-    'an answer fence in U1, which v1.1.0 does not have': (C, 'RX_EVENT_FENCE_UNIT = -1', 'RX_EVENT_FENCE_UNIT = 1'),
+    'the answer fence in U2': (C, 'RX_EVENT_FENCE_UNIT = 1', 'RX_EVENT_FENCE_UNIT = 2'),
     'every unit waits for the readers of U0': (C, '.all_taken (all_taken[u])', '.all_taken (all_taken[0])'),
 }
 UNIT = ['trw_pin_unit.v', 'trw_pin_tx.v', 'trw_pin_rx.v', 'trw_pin_io.v', 'trw_pin_bs.v', 'trw_defs.vh', 'trw_assert.vh']

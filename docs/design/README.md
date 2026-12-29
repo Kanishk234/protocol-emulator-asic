@@ -10,6 +10,7 @@ document the consequences for implementation.
 | [Instruction set](ISA.md) | How are reflexes and routines encoded and executed? |
 | [Verification plan](VERIFICATION.md) | Which properties and test scopes do we track? |
 | [Physical design and CI](PHYSICAL_DESIGN_AND_CI.md) | How are the ASIC constraints, SRAM and official flow configured? |
+| [Plan for v1.2](V1_2_PLAN.md) | What changes in the next chip, in which order, and when may it replace v1.1.0? |
 
 The [encoding specification](../../spec/tripwire.yaml) is the input for
 generated software and RTL tables. The [verification guide](../guides/verification.md)

@@ -85,11 +85,7 @@
                 z_bits  <= z_join && !z_drop ? z_new >> 1 : z_new;
                 z_left  <= z_join && !z_drop ? z_len - 5'd1 : z_len;
                 z_last  <= z_join && !z_drop ? z_len == 1 : z_last && !z_drop && !z_edge;
-`ifdef STRICT_P9
                 z_first <= tx_preload && !(z_last && !z_drop);
-`else
-                z_first <= tx_preload && !z_last;           // also if the deselection just ended the last bit: BUGS #165
-`endif
             end
         end
 

@@ -39,6 +39,8 @@ JOBS = {
     'map: the word from the memory is taken too early': (HOST, 'host_map.vh', ('h_await <= mem_en && !hp_we;', 'h_await <= hp_v && !hp_we;')),
     'map: HOST_OUT takes a token that the status did not show': (HOST, 'host_map.vh', ('hout_avail_q && (!st_seen || st_av)', 'hout_avail_q')),
     'map: HOST_OUT takes a token that came too late': (HOST, 'host_map.vh', ('(ra == `TRW_HA_HOST_OUT) && hout_avail_q', '(ra == `TRW_HA_HOST_OUT) && hout_avail')),
+    'map: BUGS #157 again: no way to clear a lane': (HOST, 'host_map.vh', ('(o_ln[4:0] <= `TRW_HL_FLAGS)', '(o_ln[4:0] <= `TRW_HL_STATE)')),
+    'map: the pin units stay live': (HOST, 'host_map.vh', ('(live && !wd[`TRW_HA_RUN_LIVE_BIT])', 'live')),
     'map: IRQ ignores its enable': (HOST, 'host_map.vh', ('|(irq_st & irq_en)', '|(irq_st)')),
 }
 CLOCK = ROOT/'src/trw_sync.v'

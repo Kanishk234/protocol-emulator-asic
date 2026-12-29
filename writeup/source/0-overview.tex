@@ -12,7 +12,7 @@
 TRIPWIRE is a chip that speaks many wire protocols, one at a time or several at once. Its two small processors do not step through a list of instructions to find out what has happened. Each holds 12 rules of the form ``when this, do that'' and tests all 12 on every clock. Load
 a new program, and the same hardware is a UART, an I$^2$C target or a CAN node.
 
-It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. It is designed for a 50 MHz clock and laid out on 8$\times$4 Tiny Tapeout tiles in IHP's 130 nm CMOS5L process, 58\% filled.
+It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek. It is designed for a 50 MHz clock and laid out on 8$\times$4 Tiny Tapeout tiles in IHP's 130 nm CMOS5L process, 59\% filled. This document is about version 1.2 of the chip.
 
 \section{Seen Working}\label{sec:seen}
 
@@ -27,7 +27,7 @@ It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sa
 \caption{Six demos. Click a picture to watch the video}\label{fig:seen}
 \end{figure}
 
-It is the same chip each time, with another program. Its design has not changed since December 23, 2026, and the four programs marked ``new'' were written after that. In the videos TRIPWIRE runs on an FPGA board, because the chip has not been made yet. \chap{6} explains each demo and says what it does not show.
+It is the same chip each time, with another program. The videos show version 1.1. Its design was frozen on December 23, 2026, and the four programs marked ``new'' were written after that. Version 1.2 fixes the faults that we found in 1.1. It passes our tests on the same board, but the devices in the videos have not been connected to it yet. In the videos TRIPWIRE runs on an FPGA board, because the chip has not been made yet. \chap{6} explains each demo and says what it does not show.
 
 \section{One Rule}\label{sec:rule}
 
@@ -94,12 +94,12 @@ I$^2$C & controller & 100 kHz, about 400 kHz and 1 MHz, also when the device hol
 \end{tabular}
 \end{table}
 
-CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 136 programs altogether, and some have run
+CAN, HDLC, LIN, SMBus, 1-Wire, PS/2, JTAG, SWD, I$^2$S, MIDI, DMX, WS2812, DShot, servo and infrared programs were tested on the Verilog too, most of them in one direction or with a few frames. \repo{docs/guides/protocols.md} says exactly what each test covers. The repository has 137 programs altogether, and some have run
 only in the software model.
 
 \subsection*{Picked by chance}
 
-How does the chip do with protocols that we had never tried? We let chance pick them. Twice we published a list of protocols that we had no program for, 28 and then 22 names, with rules for what counts as a pass. Only then did a public random number, which nobody could know in advance, choose eight names from each list. The hardware, version 1.1, was already frozen: it could not change any more.
+How does the chip do with protocols that we had never tried? We let chance pick them. Twice we published a list of protocols that we had no program for, 28 and then 22 names, with rules for what counts as a pass. Only then did a public random number, which nobody could know in advance, choose eight names from each list. The hardware was version 1.1, already frozen: it could not change any more. Version 1.2 came later and only repairs faults. The same programs pass on it.
 
 \begin{table}[H]\centering
 \caption{Sixteen protocols picked at random}\label{tab:chance}
@@ -115,7 +115,7 @@ Does not fit, 2 & GPIB and the parallel camera bus. They need eight data lines a
 
 \subsection*{Picked by us}
 
-We also chose four ourselves. The programs for Ethernet, PDM and BiSS-C were written after the hardware was frozen. The one for USB is older, and only its version with a UART is new. All of them pass on the routed netlist of the submitted chip, with simulated devices at the other end.
+We also chose four ourselves. The programs for Ethernet, PDM and BiSS-C were written after the hardware was frozen. The one for USB is older, and only its version with a UART is new. All of them pass on the routed netlist of version 1.1, with simulated devices at the other end.
 
 \begin{table}[H]\centering
 \caption{Four demos on the frozen chip}\label{tab:after}
@@ -145,24 +145,24 @@ The `t' comes out while the I$^2$C half is in the middle of a transfer. Neither 
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{layout.png}
-\caption{The cells of the submitted layout, colored by the block they belong to}\label{fig:layout0}
+\caption{The cells of the layout, colored by the block they belong to}\label{fig:layout0}
 \end{figure}
 
-The layout has about 44,000 cells and one SRAM of 512 words. \chap{3} explains it, and the chip can be turned around in 3D at \weburl{https://kanishk234.github.io/protocol-emulator-asic/}.
+The layout has about 45,000 cells and one SRAM of 512 words. \chap{3} explains it, and the chip can be turned around in 3D at \weburl{https://kanishk234.github.io/protocol-emulator-asic/}.
 
 \section{Results}
 
 \begin{table}[H]\centering
-\caption{The results at a glance, for version 1.1 if nothing else is said}\label{tab:results}
+\caption{The results at a glance, for version 1.2 if nothing else is said}\label{tab:results}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}\toprule
 \textbf{Question} & \textbf{Result}\\ \midrule
 Can it be made? & Yes. It passes the full Tiny Tapeout flow and precheck\\
-Does the finished layout work? & Its gates are proven to be the same design as the Verilog. All 146 recorded simulations pass on them without delays, and six short programs with the calculated delays. A separate tool calculates the timing, and 50 MHz is met for a slow, a normal and a fast chip\\
-Does the Verilog work? & 297 block and chip tests pass in each of two simulators, and 59 newer ones in one of them\\
-Does it match its model? & 1,930 random programs, 4.7 million clocks: no difference, after we corrected the model and told it about the known faults of the chip\\
-Does it follow its specification? & The lanes, the channels, the host link, the pin units and the wiring between them are proven to, for any input, under the conditions in \chap{5}. The known faults are the exceptions\\
-Would the tests notice a mistake? & A computer planted 2,000 faults at random in the Verilog. Tests and proofs noticed all 1,823 that can have an effect\\
-Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 24,326 rounds of UART, SPI and I$^2$C went through without a failure. With the FPGA it has also worked with an audio chip, a TV and a laptop\\ \bottomrule
+Does the finished layout work? & Its gates are proven to be the same design as the Verilog. The 213 recorded simulations pass on them without delays, and seven short programs with the calculated delays. A separate tool calculates the timing, and 50 MHz is met for a slow, a normal and a fast chip\\
+Does the Verilog work? & 368 block and chip tests pass in each of two simulators, and 90 newer ones in one of them\\
+Does it match its model? & 1,200 random programs, 2.9 million clocks: no difference, after we corrected one mistake in the model and one in the test\\
+Does it follow its specification? & The lanes, the channels, the host link, the pin units and the wiring between them are proven to, for any input, under the conditions in \chap{5}\\
+Would the tests notice a mistake? & A computer planted 500 faults at random in the Verilog. Tests and proofs noticed all 442 that can have an effect. Before that, 3,000 others in earlier versions helped us to improve the proofs\\
+Does it work in real hardware? & Inside an FPGA, yes. It repeats 213 recorded simulations exactly, on all 24 outputs and every clock. In a one-hour test, 12,904 rounds of UART, SPI and I$^2$C went through without a failure. Version 1.1 has also worked with an audio chip, a TV and a laptop\\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -172,9 +172,9 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
-\item It has worked with only three real devices: the audio chip on our FPGA board, over I$^2$C, SPI and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
+\item Version 1.2 has not met a real device yet. Version 1.1, in the FPGA, has worked with only three: the audio chip on our FPGA board, over I$^2$C, SPI and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
 \item There are four pin units, and an SPI controller needs three of them. Quad SPI and parallel displays do not fit.
-\item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 21.
+\item Version 1.1 had 21 known faults. A table in \chap{5} lists them. Version 1.2 fixes them all, and we know of no others. That does not mean that there are none.
 \end{overview}
 
 \section{Try It}

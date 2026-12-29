@@ -4,8 +4,8 @@
 The engines are the timed and linked sender, the receiver and the bit-sync engine. Each has its own proofs. This one is about
 the rest of trw_pin_unit.v and trw_pin_io.v: which pad each engine reads and what "selected" means, that each engine gets the
 right settings (by word and bit of the table in section 7.2), which engine takes a token or loads one, how pins A and N are
-driven (open drain, chip select, SE0), and the flags LATE and OVERRUN. formal/props/pin_unit_reference.vh, written from the
-document, is compared with the unit in every clock, for the basic and for the full unit. Settings, pins and tokens are free. The
+driven (open drain, chip select, SE0), the flags LATE and OVERRUN, and the answer fence of U1 (P46). formal/props/pin_unit_reference.vh, written from the
+document, is compared with the unit in every clock, for the basic unit, the basic unit with the fence and the full unit. Settings, pins and tokens are free. The
 proof is an induction, so it holds for any length of time after a reset. formal_proof_conditions.py proves its conditions.
 Then one mistake at a time is planted in the real sources, and the solver must find each one, starting from a reset.
 """
@@ -39,6 +39,18 @@ MISTAKES = {
     'C_OE without the clock of delay': (U, '(!c_oe || sel_q)', '(!c_oe || sel)'),
     'clearing wins over a new LATE': (U, 'late_set || (late && !clr_late)', '(late_set || late) && !clr_late'),
     'OVERRUN of the bit-sync engine lost': (U, 'assign ovr_set = ovr_h || ovr_b;', 'assign ovr_set = ovr_h;'),
+    'the bit-sync engine hands out a word in other modes': ('trw_pin_bs.v', '(st_v || n_one);', '(st_v || n_one || !active);'),
+    'LATE of the bit-sync engine in other modes': ('trw_pin_bs.v', 'assign late_set = f_now && (', 'assign late_set = !active || f_now && ('),
+}
+FENCE = {
+    'fence: closes one clock after the event': (U, '(boundary || fenced);', 'fenced;'),
+    'fence: any word opens it': (U, 'fenced && delivered && load_h', 'fenced && load_h'),
+    'fence: a second event does not count': (U, 'end else if (boundary) begin', 'end else if (boundary && !fenced) begin'),
+    'fence: an event that was lost counts as delivered': (U, 'delivered <= load_h;', "delivered <= 1'b1;"),
+    'fence: waiting answers stay in the port': (U, '(take_t || (tx_fence && tx_avail))', 'take_t'),
+    'fence: an answer on its way out goes on': (U, '.sel_fall (sel_fall || tx_fence)', '.sel_fall (sel_fall)'),
+    'fence: also without EV_RESET': (U, 'wire enabled = ev_reset && (rxmode', 'wire enabled = (rxmode'),
+    'fence: also in a timed sender': (U, "((tx_edge == `TRW_PCE_TX_EDGE_RISE) || (tx_edge == `TRW_PCE_TX_EDGE_FALL)) &&", "1'b1 &&"),
 }
 
 
@@ -51,21 +63,23 @@ COMMON = 'rst_n, restart, live, '
 PORTS = [
     told('trw_pin_tx', '    output wire        late_set', COMMON + 'txmode, order, idle, idle_next, tx_lentok, tx_preload, stretch, tx_edge, '
          'period, presc, nbits, sym0_t1, sym0_first, sym0_t2, sym1_t1, sym1_first, sym1_t2, carrier, carrier_active, a_in, b_rise, '
-         'b_fall, sel, sel_fall, tx_avail, tx_tag, tx_data, tx_take, lvl, lvl_next, oe, echo, rxset, rxset_n, smp, late_set'),
+         'b_fall, sel, sel_fall, tx_avail, tx_tag, tx_data, tx_take, lvl, lvl_next, oe, echo, rxset, rxset_n, smp, smp_two, late_set'),
     told('trw_pin_rx', '    output wire        ovr_set', COMMON + 'rxmode, order, idle, autorearm, rx_echo, rx_edge, ev_pin, ev_edge, '
          'ev_qual, ev_reset, period, sampleofs, presc, nbits, rx_nbits, rx_nbits2, a_in, a_prev, b_in, b_rise, b_fall, c_in, c_prev, '
-         'sel, echo, rxset, rxset_n, smp, rx_free, rx_load, rx_tag, rx_data, ovr_set'),
+         'sel, echo, rxset, rxset_n, smp, smp_two, rx_free, rx_load, rx_tag, rx_data, ovr_set'),
     told('trw_pin_bs', '    output wire        smp           // a sample in this clock'.split('  //')[0].rstrip(), COMMON +
          'active, idle_next, idle, order, tx_lentok, nrzi, oe_auto, delim, period, sample_delta, sampleofs, sjw, idle_bits, resync_both, '
          'nbits, rx_nbits, stuff_n, stuff_lvl, crc_width, crc_skip, crc_poly, crc_init, crc_res, crc_xor, a_in, a_prev, b_in, tx_avail, '
          'tx_tag, tx_data, rx_free, tx_take, late_set, rx_load, rx_tag, rx_data, ovr_set, tx_lvl, tx_lvl_next, tx_se0, tx_se0_next, tx_drv'),
-    (U, '.late_set (late_t)\n', '.late_set (late_t), .z_told (z_tx)\n'),
+    (U, '.late_set (late_t), .smp_two (smp_two)\n', '.late_set (late_t), .smp_two (smp_two), .z_told (z_tx)\n'),
     (U, '.rx_data (data_h), .ovr_set (ovr_h)\n', '.rx_data (data_h), .ovr_set (ovr_h), .z_told (z_rx)\n'),
     (U, '.bnd (bs_bnd), .smp (bs_smp)\n', '.bnd (bs_bnd), .smp (bs_smp), .z_told (z_bsi)\n'),
 ]
 PORTS[2] = ('trw_pin_bs.v', '    output wire        smp           // a sample in this clock\n);', PORTS[2][2])
 UNIT = '-set FULL {} -set USE_MERGED_LEVEL 1 -set USE_LEVEL_CACHE 1 -set USE_SAMPLE_DELTA 1 -set USE_BITSYNC_ACTIVE 1'
+U1 = UNIT.format(0) + ' -set RX_EVENT_TX_FENCE 1'
 
 if __name__ == '__main__':
     run('The pin unit around its engines', 'formal_pin_unit_reference', 'pin_unit_reference.vh', FILES, 'trw_pin_unit',
-        proofs={'full unit': UNIT.format(1), 'basic unit': UNIT.format(0)}, known={}, mistakes=MISTAKES, ports=PORTS, depth=16)
+        proofs={'full unit': UNIT.format(1), 'basic unit': UNIT.format(0), 'basic unit with the answer fence (U1)': U1},
+        known={}, mistakes=MISTAKES | FENCE, ports=PORTS, depth=16, variants=dict.fromkeys(FENCE, U1))

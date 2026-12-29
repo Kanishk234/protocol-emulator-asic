@@ -35,17 +35,9 @@
     always @(posedge clk)
         if (!rst_n || restart) begin z_time <= 0; z_sampled <= 0; z_moved <= 0; end
         else begin
-`ifdef STRICT_OWN_START
             z_time    <= z_ends && o_start ? 26'd256 : z_t + 26'd256 - (z_ends ? period : 24'd0);
-`else
-            z_time    <= z_t + 26'd256 - (z_ends ? period : 24'd0);                         // our own start too: BUGS #182
-`endif
             z_sampled <= !z_ends && (z_sample || (z_sampled && !z_starts));
-`ifdef STRICT_FLAG
             z_moved   <= !z_ends && !z_starts && (z_moved || z_moves);
-`else
-            z_moved   <= !z_ends && (z_moved || z_moves);                                   // also after a hard sync: BUGS #163
-`endif
         end
 
     always @* if (z_on && rst_n && !restart) begin

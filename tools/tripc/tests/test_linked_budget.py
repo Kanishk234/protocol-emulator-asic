@@ -17,6 +17,7 @@ def inputs(program='i2c_target_eeprom_guard'):
     image, _ = tripc.compile_file(PROGRAMS / f'{program}.trw')
     queries = json.loads((PROGRAMS / 'analysis/i2c_memory_response.json').read_text())
     budget = json.loads((PROGRAMS / 'analysis/i2c_memory_linked_budget.json').read_text())
+    budget['unit'] = 'U1' if program == 'i2c_target_eeprom' else 'U0'                 # the unit on SDA
     return image, queries, budget
 
 

@@ -77,7 +77,7 @@ jobs:
           IVERILOG_DUMPER: none
         run: >
           make -C test_internal/chip COCOTB_RESULTS_FILE=results_links.xml
-          COCOTB_TEST_MODULES=test_usb_low_speed,test_ethernet_demo,test_program_switch
+          COCOTB_TEST_MODULES=test_usb_low_speed,test_ethernet_demo,test_program_switch,test_hdlc_fill
 
       - name: Independent I2C controller RTL peer
         run: make -C test_internal/i2c_peer
@@ -91,6 +91,21 @@ jobs:
               SIM_BUILD=sim_build/ic_$v COCOTB_RESULTS_FILE=results_ic_$v.xml
           done
 
+      - name: "Lane fairness variant suite (Icarus, Issue #11)"
+        run: |
+          for v in S0 S2 S3 S4 S7_toggle S7_toggle_C2 S7_toggle_C4wc; do
+            make -C test_internal/lane_fairness VARIANT=$v SIM=icarus COCOTB_RESULTS_FILE=results_lf_$v.xml
+          done
+
+      - name: "Integrated cross-feature suite (Icarus, Issue #14)"
+        env:
+          IVERILOG_DUMPER: none
+        run: |
+          for v in S0_C0 S0_C4wc S7_C0 S7_C4wc S2_neg; do
+            make -C test_internal/integration_q14 VARIANT=$v SIM=icarus \
+              SIM_BUILD=sim_build/ic_$v COCOTB_RESULTS_FILE=results_q14_ic_$v.xml
+          done
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -99,6 +114,8 @@ jobs:
           path: |
             test_internal/**/results*.xml
             test_internal/sram_bw/results/*.json
+            test_internal/lane_fairness/results/*.json
+            test_internal/integration_q14/results/*.json
             test_internal/chip/*.vcd
             test_internal/i2c_peer/*.vcd
 
@@ -158,6 +175,9 @@ jobs:
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs \
             RANDOM_SEED=6001 RANDOM_EPISODES=40 COCOTB_RESULTS_FILE=results_random.xml
+          # the same, but each program is loaded after a clear (ARCHITECTURE H2a) and not after a reset
+          make -C test_internal/l2 SIM=verilator COCOTB_TEST_MODULES=test_random_programs RANDOM_CLEAR=1 \
+            RANDOM_SEED=6002 RANDOM_EPISODES=20 COCOTB_RESULTS_FILE=results_random_clear.xml
 
       - name: "SRAM bandwidth variant suite, Yosys delta and formal arbiter proof (Verilator, Issue #10)"
         run: |
@@ -168,6 +188,27 @@ jobs:
           done
           python3 test_internal/sram_bw/check_synth_formal.py
 
+      - name: "Lane fairness variant suite (Verilator, Issue #11)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          for v in S0 S2 S3 S4 S7_toggle S7_toggle_C2 S7_toggle_C4wc; do
+            make -C test_internal/lane_fairness VARIANT=$v SIM=verilator SIM_BUILD=sim_build/vl_$v COCOTB_RESULTS_FILE=results_vl_lf_$v.xml
+          done
+
+      - name: "Lane fairness Yosys generic stats and SBY formal (Issue #11)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          python3 test_internal/lane_fairness/check_synth_formal.py
+
+      - name: "Integrated cross-feature suite and direct formal equivalence (Verilator, Issue #14)"
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          for v in S0_C0 S0_C4wc S7_C0 S7_C4wc S2_neg; do
+            make -C test_internal/integration_q14 VARIANT=$v SIM=verilator \
+              SIM_BUILD=sim_build/vl_$v COCOTB_RESULTS_FILE=results_vl_q14_$v.xml
+          done
+          python3 test_internal/integration_q14/check_direct_formal.py
+
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -176,6 +217,8 @@ jobs:
           path: |
             test_internal/**/results_vl*.xml
             test_internal/sram_bw/results/*.json
+            test_internal/lane_fairness/results/*.json
+            test_internal/integration_q14/results/*.json
             test_internal/i2c_peer/*.vcd
 
   # The protocols picked by public randomness (docs/reports/RANDOM_DRAW.md) on the chip's Verilog. Some are slow on
@@ -222,7 +265,7 @@ jobs:
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           make -C test_internal/chip SIM=verilator SIM_BUILD=sim_build/vl COCOTB_RESULTS_FILE=results_plugs.xml \
-            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor,test_cec
+            COCOTB_TEST_MODULES=test_all_three,test_usb_keyboard,test_edid_monitor,test_cec,test_i2c_late_stop,test_p6_event_fence
 
       - name: Upload results
         if: always()
@@ -268,7 +311,7 @@ jobs:
       fail-fast: false
       matrix:
         sim: [icarus, verilator]
-        config: [default, p6, split]
+        config: [default, no_fence, split]
     env:
       OSS_CAD_SUITE_TAG: '2026-06-29'
       COCOTB_RANDOM_SEED: '4194304'
@@ -304,7 +347,7 @@ jobs:
           mkdir -p build/protocol-envelope
           git rev-parse HEAD > build/protocol-envelope/sha.txt
           { python --version; cocotb-config --version; if [ "$SIM" = icarus ]; then iverilog -V; else verilator --version; fi; } > build/protocol-envelope/versions.txt 2>&1
-          read -r extra fence modules < <(python -c 'import json,os; c=json.load(open("test_internal/chip/protocol_envelope_matrix_v1.json"))["native"]["configs"][os.environ["ENVELOPE_CONFIG"]]; print(c["extra"],c["fence"],c["modules"])')
+          read -r extra fence modules < <(python -c 'import json,os; c=json.load(open("test_internal/chip/protocol_envelope_matrix_v2.json"))["native"]["configs"][os.environ["ENVELOPE_CONFIG"]]; print(c["extra"],c["fence"],c["modules"])')
           make -C test_internal/chip SIM="$SIM" SIM_BUILD="sim_build/envelope_${SIM}_${ENVELOPE_CONFIG}" RX_EXTRA_SLOT_UNIT="$extra" RX_EVENT_FENCE_UNIT="$fence" COCOTB_TEST_MODULES="$modules" COCOTB_RESULTS_FILE=results_envelope.xml 2>&1 | tee build/protocol-envelope/run.log
           cp test_internal/chip/results_envelope.xml build/protocol-envelope/results.xml
           python scripts/ci/protocol_envelope_receipts.py collect --config "$ENVELOPE_CONFIG" --simulator "$SIM" --log build/protocol-envelope/run.log --xml build/protocol-envelope/results.xml --output build/protocol-envelope/receipt.json

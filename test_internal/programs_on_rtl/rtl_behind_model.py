@@ -9,7 +9,7 @@ and then the same pin levels and host words in every clock. It has to show the s
 lane registers, channels and flags after every sixteenth. So a test that passes has passed on the Verilog too.
 
 The SPI link is left out (any_host.v). A model with another size than the chip, or a test that does something the chip
-cannot do, is not compared. The report at the end says how many. Known differences are in docs/BUGS.md.
+cannot do, is not compared. The report at the end says how many.
 """
 from collections import Counter
 import ctypes
@@ -30,7 +30,6 @@ from tripsim.isa import encode_slot  # noqa: E402
 from tripsim.lane import Lane  # noqa: E402
 from tripsim.lockstep import first_difference, snapshot  # noqa: E402
 from adapter import CandidateMap, _lane_words  # noqa: E402
-from known_differences import apply_known_differences  # noqa: E402
 
 LIB = ctypes.CDLL(os.environ['RTL_LIBRARY'])
 LIB.chip_new.restype = ctypes.c_void_p
@@ -115,7 +114,6 @@ class Rtl:
             LIB.chip_bit_clock(self.chip, raw)
             engine.t = (m.cycle << 8) + raw[0] - engine.P
             engine.sampled, engine.resynced, engine.idle_cnt, engine.bus_idle = bool(raw[1]), bool(raw[2]), raw[3], bool(raw[4])
-        apply_known_differences(m)
         LIB.chip_inputs(self.chip, uio << 8 | ui, uio_before << 8 | ui_before)
 
     def before_step(self):
@@ -258,18 +256,11 @@ def settled(chip, *_, **__):
     return []
 
 
-LATE_PULSES = 'BUGS #159: one clock more between two words of pulses'
-EXPECTED = {'test_sk6812_rgbw_buffers_both_words_and_resets': LATE_PULSES,
-            'test_pulse_width_symbols_exact_and_back_to_back': LATE_PULSES,
-            'test_p32_a_very_old_cursor_moves_up_to_a_whole_tick': 'BUGS #189: the chip keeps the clocks inside the tick',
-            'test_p34_a_gap_between_two_clk_tokens_counts': 'BUGS #190: the chip joins the two clock bursts'}
 MODEL_ONLY = {'test_p44_same_edge_order_in_linked_mode': 'sets the inside of the model by hand'}
 
 
 def pytest_collection_modifyitems(items):
     for item in items:
-        if item.originalname in EXPECTED:
-            item.add_marker(pytest.mark.xfail(reason=EXPECTED[item.originalname], strict=True))
         if item.originalname in MODEL_ONLY:
             item.add_marker(pytest.mark.skip(reason=MODEL_ONLY[item.originalname]))
 

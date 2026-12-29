@@ -27,7 +27,10 @@ MISTAKES = {
     'sample point one clock late': (R, 'wire start_due = sofs[RW-1:FRAC] == 16\'d0;', "wire start_due = 1'b0;"),
     'period without its carry': (R, 'track_frac[FRAC] ? per_hi : per_minus_one', 'per_minus_one'),
     'never rearms': (R, 'S_SAMP:  if (srx_smp && done) sst <= autorearm ? S_IDLE : S_STOP;', 'S_SAMP:  if (srx_smp && done) sst <= S_STOP;'),
-    'SETN does not rearm': (R, 'default: if (rxset) sst <= S_IDLE;', 'default: ;'),
+    'SETN does not rearm': (R, 'else if (rxset && ((sst == S_SAMP) || (sst == S_STOP) || start))', "else if (1'b0)"),
+    'BUGS #160 again: SETN ignored inside a word': (R, 'else if (rxset && ((sst == S_SAMP) || (sst == S_STOP) || start))', 'else if (rxset && (sst == S_STOP))'),
+    'SETN makes a waiting receiver miss the next start edge': (R, 'else if (rxset && ((sst == S_SAMP) || (sst == S_STOP) || start))', 'else if (rxset)'),
+    'BUGS #172 again: second SAMPLE in a clock not reported': (R, 'smp_ok && (ms || smp_two);', 'smp_ok && ms;'),
     'linked mode on the wrong edge': (R, 'rx_edge ? b_fall : b_rise', 'rx_edge ? b_rise : b_fall'),
     'linked mode without selection': (R, 'm_lrx && sel &&', 'm_lrx &&'),
     'two bits in a clock not reported': (R, '|| smp_lost)', ')'),
@@ -63,4 +66,4 @@ UNIT = '-set FULL {} -set USE_MERGED_LEVEL 1 -set USE_LEVEL_CACHE 1 -set USE_SAM
 
 if __name__ == '__main__':
     run('The receiver', 'formal_pin_rx_reference', 'pin_rx_reference.vh', FILES, 'trw_pin_unit',
-        proofs={'basic unit': UNIT.format(0), 'full unit': UNIT.format(1)}, known={'BUGS #160': 'STRICT_P37'}, mistakes=MISTAKES, ports=PORTS)
+        proofs={'basic unit': UNIT.format(0), 'full unit': UNIT.format(1)}, known={}, mistakes=MISTAKES, ports=PORTS)

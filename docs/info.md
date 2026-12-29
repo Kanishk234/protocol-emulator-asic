@@ -6,7 +6,7 @@ output timing, and a channel fabric can deliver one message to multiple
 consumers. A host loads the program and configuration over SPI.
 
 The qualified design uses 8×4 IHP CMOS5L tiles, 512×16 SRAM and a 50 MHz
-internal clock. The v1.1 ASIC build passed hardening, precheck, top-port
+internal clock. The v1.2 ASIC build passed hardening, precheck, top-port
 gate-level tests and the layout viewer. Protocol results come from
 digital simulation. The design also runs on an FPGA board. Silicon measurements remain open.
 
@@ -17,8 +17,9 @@ digital simulation. The design also runs on an FPGA board. Silicon measurements 
 2. Connect host CS_n to `ui[4]`, SCK to `ui[5]`, MOSI to `ui[6]` and MISO to
    `uo[3]`. Read at 5 MHz or less, and keep CS_n low for the whole transfer. `uo[6]` is IRQ. Firmware assigns the other 19 digital pads through
    owner registers.
-3. Before every load after the first, pulse `rst_n` low again. The lanes keep
-   state from the old program that nothing else clears. While the lanes are halted, load the compiled firmware, SRAM data, pin
+3. Before every load after the first, clear the chip or pulse `rst_n` low again.
+   The clear is a short list of host writes (`clear_sequence` in `tools/host`),
+   and the host library sends it by itself. While the lanes are halted, load the compiled firmware, SRAM data, pin
    configuration and channel bindings. Then start the selected lanes. Reload
    after power loss or design deselection. Shared SRAM/config writes require
    all lanes halted.

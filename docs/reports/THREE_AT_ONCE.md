@@ -60,8 +60,8 @@ baud and SPI at 186 kHz.
   | 625 kHz | 10 of 10 | 62 to 71 | 2 to 5 of 149 | none |
   | 781 kHz | 10 of 10 | 127 to 128 | 115 to 117 of 120 | none |
 
-  The chip raised its overrun flags in every run. The test is in
-  [pull request #36](https://github.com/Kanishk234/protocol-emulator-asic/pull/36) ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52238349487), v1.1.0 RTL, both simulators agree). An
+  The chip raised its overrun flags in every run. The test is `test_internal/load_test/`
+  ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52238349487), v1.1.0 RTL, both simulators agree). An
   earlier version of this page said that nothing is lost up to 556 kHz. That came from one short run for each speed. We did
   not look for a speed without any loss. The runs in the table above, with pauses between messages, lose nothing.
 - The devices on the board were blocks in the same FPGA, not separate chips.

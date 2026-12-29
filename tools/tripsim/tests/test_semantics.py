@@ -8,7 +8,7 @@ import pytest
 
 import tripwire_spec as S
 from tripsim import PAD_UI, PAD_UIO, PAD_UO, Chip, pinregs
-from tripsim.pinunit import PinConfig
+from tripsim.pinunit import CMD_CLK, CMD_SAMPLE, PinConfig
 from tripsim.isa import TAG_DATA
 from tripsim.asm import Routine, link_routines, reflex
 
@@ -147,6 +147,63 @@ def test_d041_b_units_wait_for_first_run_or_step():
     stepped = Chip(lanes=1, pin_units=1)
     assert stepped.host_write(S.HOST_MAP["step"][0], 1)
     assert stepped.live and stepped.host_read(S.HOST_MAP["run"][0]) & (1 << S.HOST_RUN_LIVE_BIT)
+
+
+def test_h2a_inactive_unit_takes_and_loads_nothing_but_finishes_what_it_has():
+    """BUGS #200: the clear (RUN = 0x8000) stops the tokens at both ends of a unit. A burst that runs goes on."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UO, txmode="clkgen", idle=0, period=20, ev_edge="both")
+    chip.connect("U0.tx", "HOST_IN")
+    chip.run([0])
+    chip.host_push(CMD_CLK << 12 | 4, tag=1)
+    chip.run_for(15)
+    chip.host_push(CMD_CLK << 12 | 1, tag=1)
+    chip.host_write(S.HOST_MAP["run"][0], 1 << S.HOST_RUN_LIVE_BIT)
+    unit, levels = chip.pins[0], []
+    taken = unit.stats["tx_tokens"]
+    for _ in range(100):
+        chip.step()
+        levels.append(unit.level)
+    assert not chip.live and unit.stats["tx_tokens"] == taken == 1
+    assert sum(b and not a for a, b in zip(levels, levels[1:])) >= 3 and levels[-1] == 0
+    chip.run([0])
+    chip.run_for(5)
+    assert unit.stats["tx_tokens"] == 2
+
+
+def test_p34_a_period_leaves_the_count_when_its_active_half_starts():
+    """BUGS #202: 255 + 255 + 2 is one more than the counter holds, so the third CLK waits for the first ACTIVE half."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UO, txmode="clkgen", idle=0, period=40)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.run([0])
+    for n in (255, 255, 2):
+        chip.host_push(CMD_CLK << 12 | n, tag=1)
+    unit = chip.pins[0]
+    while not unit.level:
+        assert unit.stats["tx_tokens"] < 3
+        chip.step()
+    chip.run_for(2)
+    assert unit.level and unit.stats["tx_tokens"] == 3
+
+
+def test_p5_sample_bits_do_not_move_the_samples_of_shift_rx():
+    """BUGS #201: a SAMPLE in the middle of a word adds a bit; the next regular sample comes at its own time."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UI, rxmode="shift_rx", txmode="level", idle=1, period=20, nbits=6)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.connect("HOST_OUT", "U0.rx")
+    chip.settle_inputs(ui=1)
+    chip.run([0])
+    chip.run_for(5)
+    chip.ui_in = 0                                        # the start edge
+    chip.run_for(35)
+    chip.host_push(CMD_SAMPLE << 12, tag=1)               # SAMPLE now, between the 2nd and the 3rd regular one
+    start = chip.cycle
+    while not chip.host_out:
+        chip.step()
+        assert chip.cycle < start + 200
+    assert 50 <= chip.cycle - start <= 65, chip.cycle - start       # five regular samples and one SAMPLE, not six
 
 
 def test_d041_a_host_pin_cfg_word_write_restarts_and_clears_flags():
@@ -624,6 +681,22 @@ def test_p28_response_jam_taken_in_own_frame_is_discarded():
     assert bs.tx_bit is None                                # the refused response cannot fire later
 
 
+@pytest.mark.parametrize("n", [0, 8, 16])
+def test_p27_flags_from_before_the_start(n):
+    """BUGS #210, #211: no idle level before the first flag, and a frame that FRAME ends early does not hide the next one."""
+    flag = [0, 1, 1, 1, 1, 1, 1, 0]
+    bs = bitsync_unit(delim="flag", stuff_n=5, stuff_lvl=1).pins[0].bs
+    bs.frame_n_next = n
+    got = []
+    for bit in flag[3:] + flag + [b >> i & 1 for b in (0x12, 0x34) for i in range(8)] + flag + [0x56 >> i & 1 for i in range(8)] + flag:
+        bs._sample_bit(bit)
+        got += bs.out
+        bs.out.clear()
+    data, event = S.TAGS["DATA"], S.TAGS["EVENT"]
+    first = {0: [(data, 0x12), (data, 0x34), (event, 0)], 8: [(event, 0x12)], 16: [(data, 0x12), (event, 0x34)]}[n]
+    assert got == first + [(data, 0x56), (event, 0)]
+
+
 def test_p28_flag_abort_error_carries_current_line_bit_count():
     bs = bitsync_unit(delim="flag", stuff_n=5, stuff_lvl=1).pins[0].bs
     bs.in_frame = bs.rx_on = True
@@ -653,6 +726,43 @@ def test_p28_jam_bits_do_not_enable_readback():
     assert bs.tx_bit == 1 and bs.tx_rb == 0                 # D-055 P-G39
 
 
+def test_p28_jam_drives_the_line_level_also_with_nrzi():
+    for level in (0, 1):
+        for before in (0, 1):
+            bs = bitsync_unit(nrzi=True).pins[0].bs
+            bs.nrzi_tx = before
+            bs.jam = [level, 1, 0, False]
+            bs._tx_bit_start(0)
+            assert bs.u._tx_apply[-1] == (0, "level", level)    # BUGS #204
+            bs.q.append(("b", 0, True))
+            bs._tx_bit_start(1)                                 # a data 0 changes the level that is there now
+            assert bs.u._tx_apply[-1] == (1, "level", 1 - level)
+
+
+def test_p29_se0_without_bits_does_not_wait_for_the_sync():
+    bs = bitsync_unit(nrzi=True).pins[0].bs
+    bs.newframe = True
+    bs.q.append(("line", 0x010))
+    seen = []
+    for bit in range(3):
+        bs._tx_bit_start(bit)
+        seen.append((bs.tx_bit, bs.se0))
+    assert seen == [(0, True), (bs.rec, False), (None, False)]  # SE0, J, released: BUGS #205
+    assert bs.newframe                                          # the SYNC is for the bits that come later
+
+
+def test_p21_the_echo_of_an_se0_starts_no_frame_of_ours():
+    for kind, own in (("x", False), ("b", True)):
+        bs = bitsync_unit(nrzi=True).pins[0].bs
+        bs.prev, bs.bus_idle = bs.rec, True
+        bs.q.append((kind, "se0") if kind == "x" else (kind, 0, False))
+        bs._tx_bit_start(0)
+        start = bs.t
+        bs.step(3, 1 - bs.rec)
+        assert bs.in_frame and bs.own == own
+        assert bs.t == (start if own else 3 << 8)               # a hard sync to the echo: BUGS #205
+
+
 def test_p23_foreign_frame_stuff_error_preserves_queued_tx():
     bs = bitsync_unit(stuff_n=1, stuff_lvl=0).pins[0].bs
     bs.in_frame, bs.rx_on, bs.rx_stuff, bs.own = True, True, True, False
@@ -664,12 +774,32 @@ def test_p23_foreign_frame_stuff_error_preserves_queued_tx():
 
 def test_p26_status_event_wait_register_holds_one_pending_event():
     bs = bitsync_unit().pins[0].bs
+    bs.u.rx_prod.free = lambda: False                       # nobody reads
     bs._emit(S.TAGS["EVENT"], 0xA001)
-    bs._emit(S.TAGS["EVENT"], 0xA002)
-    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)]
-    bs._emit(S.TAGS["EVENT"], 0xA003)
+    bs._load_waiting()
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)] and not bs.u.flags["OVERRUN"]
+    bs._emit(S.TAGS["DATA"], 0x55)
+    bs._load_waiting()
     assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)]
     assert bs.u.flags["OVERRUN"]
+
+
+def test_p26_word_goes_before_a_status_event_of_the_same_clock():
+    bs = bitsync_unit().pins[0].bs
+    bs._emit(S.TAGS["EVENT"], 0xA001)
+    bs._emit(S.TAGS["DATA"], 0x55)
+    bs._load_waiting()
+    assert bs.u.rx_prod._load == (S.TAGS["DATA"], 0x55)
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA001)] and not bs.u.flags["OVERRUN"]
+
+
+def test_p26_a_status_takes_the_place_of_a_waiting_word():
+    bs = bitsync_unit().pins[0].bs
+    for tag, data in (("DATA", 0x55), ("DATA", 0x33), ("EVENT", 0xA068), ("EVENT", 0x9001)):
+        bs._emit(S.TAGS[tag], data)
+        bs._load_waiting()
+    assert bs.u.rx_prod._load == (S.TAGS["DATA"], 0x55)
+    assert list(bs.out) == [(S.TAGS["EVENT"], 0xA068)] and bs.u.flags["OVERRUN"]
 
 
 def test_p26_each_tx_bit_carries_the_readback_mode_at_bit_start():
@@ -1049,3 +1179,33 @@ def test_shared_host_writes_require_all_lanes_halted(lane):
     assert chip.host_write(address, 0x5678)
     assert chip.host_read(address) == 0x5678
     assert chip.host_write(pin_config, 0)
+
+
+def test_p13_sample_bits_before_the_start_edge_stay_in_the_word():
+    """Found by random programs, seed 89003009: the start edge of SHIFT_RX must not drop the bits that SAMPLE took."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UI, rxmode="shift_rx", txmode="level", idle=1, period=20, nbits=6)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.connect("HOST_OUT", "U0.rx")
+    chip.settle_inputs(ui=1)
+    chip.run([0])
+    chip.run_for(5)
+    for _ in range(2):
+        chip.host_push(CMD_SAMPLE << 12, tag=1)
+        chip.run_for(5)
+    chip.ui_in = 0
+    chip.run_for(150)
+    assert [data for _, data in chip.host_out] == [0b000011]
+
+
+def test_p18_a_sample_in_the_clock_of_setn_rx_is_dropped():
+    """P18: the sample comes first in the clock, also when its command came after SETN."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UI, rxmode="linked_rx", pin_b=PAD_UI + 1, txmode="level", idle=1, nbits=6)
+    chip.settle_inputs(ui=1)
+    unit = chip.pins[0]
+    chip.run([0])
+    chip.run_for(5)
+    unit.actions = [(chip.cycle, "rxlen", 2), (chip.cycle, "sample", 0)]
+    chip.run_for(3)
+    assert unit._rx_bits == [] and unit._rx_len == 2

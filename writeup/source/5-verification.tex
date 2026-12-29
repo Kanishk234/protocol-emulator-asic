@@ -332,7 +332,7 @@ now runs with all the others. This correction is the main reason that there is a
 
 Table~\ref{tab:faults} lists all 21 faults that we know of in the submitted chip. Those that a normal program is most likely to meet come first.
 
-The random programs of Section~\ref{sec:lock} found eight of them, a review of the Verilog five, the comparison of all our programs one, and the proofs of the pin units six more. The last one, number 210, came out of a second review on December 28. The proofs had missed it, because the second receiver that we wrote for them waits for an idle line too. We left them in, because none of them stops a protocol that we tested, and a new layout takes hours and may fail.
+The random programs of Section~\ref{sec:lock} found eight of them, a review of the Verilog five, the comparison of all our programs one, and the proofs of the pin units six more. The last one, number 210, came out of a second review on December 28. The proofs had missed it, because the second receiver that we wrote for them waits for an idle line too. Only this last one stops a protocol that we tested, HDLC, and there is a way around it. We left all of them in, because a new layout takes hours and may fail.
 
 \begin{table}[H]\centering
 \caption{The known faults, with their numbers in \repo{docs/BUGS.md}}\label{tab:faults}

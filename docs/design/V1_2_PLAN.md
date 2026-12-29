@@ -71,7 +71,7 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 | January 18 | Deadline of the competition |
 
 Issues #33 to #35 ask for a written yes from Kanishk and Krithik before a layout starts. Kanishk asked for this branch and for
-the fault fixes on December 28. Krithik's yes is still open.
+the fault fixes on December 28. Krithik said yes by text message to Kanishk on the same day.
 
 ## A second verification pass, on the new chip
 

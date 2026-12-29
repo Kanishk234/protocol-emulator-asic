@@ -145,7 +145,8 @@ With no netlist argument the helper synthesizes a smoke-test netlist, which
 provides no placement, routing or extracted timing result.
 
 Functional gate-level simulation and static timing analysis answer different
-questions. Our routed replays have no SDF annotation. The official flow and
+questions. Our routed replays have no SDF annotation, except the six in
+[GATE_DELAYS.md](reports/GATE_DELAYS.md). The official flow and
 read-only extracted audit supply the timing evidence.
 
 ## CI helper tests

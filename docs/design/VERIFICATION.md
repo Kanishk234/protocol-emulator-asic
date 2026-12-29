@@ -295,7 +295,7 @@ Priority: below L2, L3 and L5. If the schedule slips, L9 is cut first, with a DE
   - proven bounded to depth N;
   - tested;
   - simulated only.
-- **`tools/vplan_status.py`:** lists every check ID and whether a passing test or proof exists; run in CI and published in the report.
+- **`tools/vplan_status.py`:** lists every check ID and whether a passing test or proof exists.
 - **`docs/VERIFICATION_REPORT.md`:** the final write-up. Numbers, the bug ledger, coverage, the mutation table, tolerance envelopes, and what was *not* verified.
 
 ---

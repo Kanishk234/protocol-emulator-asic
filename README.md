@@ -9,8 +9,9 @@ watching meanwhile.
 
 ## See it work
 
-One chip, a different program each time. The chip's design has not changed since December 23, and the four programs
-marked **new** were written after that.
+One chip, a different program each time. The videos show version 1.1. Its design was frozen on December 23, and the four
+programs marked **new** were written after that. This page is about version 1.2, which fixes the faults that we found in 1.1 and
+passes [our full check on the same board](fpga/pynq-z2/RESULTS.md#the-v12-chip). We have not connected the devices in the videos to it yet.
 
 | [![Video: a page and a laptop show the same volume](docs/img/demos/three.jpg)](https://drive.google.com/file/d/1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA/view) | [![Video: a TV shows HELLO JUDGES](docs/img/demos/tv.jpg)](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view) | [![Video: a page with buttons for the music](docs/img/demos/spi.jpg)](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) |
 | --- | --- | --- |
@@ -27,14 +28,14 @@ In the videos TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not
 
 | Question | Answer | Check it |
 | --- | --- | --- |
-| Can it learn a protocol that we did not plan for? | Yes. HDMI-CEC, the language of the TV above, came three days after the last change to the chip. And of 16 protocols that public randomness chose for us, 13 work in simulation, 1 works in part, and 2 do not fit because they need eight data lines at once | [Rules and results](docs/reports/RANDOM_DRAW.md) |
-| Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests. Static timing finds no violation at 50 MHz at three corners | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) |
-| Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,453 compared points | `scripts/formal_netlist_equivalence.py` |
-| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input, but for [21 known faults](docs/guides/verification.md#known-faults-of-the-chip) | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
-| Does it match its model? | 1,930 random programs, 4.7 million clocks, no difference, after we fixed the model and told it about the known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
-| Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 450 that can have an effect (for 16 of them the sign is a proof that does not go through any more). Before that, 2,000 others helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
-| Does it work with real devices? | With an audio chip, a TV and one laptop out of two, all with the FPGA. The TV ignored our volume keys | [Results and limits](fpga/pynq-z2/RESULTS.md) |
-| UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA, with SPI at 186 kHz. In simulation, SPI at 417 kHz and more without a pause loses bytes, and the chip's flag says so | [Report](docs/reports/THREE_AT_ONCE.md) |
+| Can it learn a protocol that we did not plan for? | Yes. HDMI-CEC, the language of the TV above, came three days after version 1.1 was frozen. And of 16 protocols that public randomness then chose for us, 13 work in simulation, 1 works in part, and 2 do not fit because they need eight data lines at once. Version 1.2 only repairs faults and passes the same tests | [Rules and results](docs/reports/RANDOM_DRAW.md) |
+| Can it be made? | Yes. The layout passes Tiny Tapeout's full flow, precheck and gate-level tests. Static timing finds no violation at 50 MHz at three corners, and the slowest path has 1.48 ns to spare | [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52488838736), [timing](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861) |
+| Is the layout the design that we tested? | **Proven.** Gates and Verilog agree at all 9,443 compared points | `scripts/formal_netlist_equivalence.py` |
+| Does the Verilog follow its specification? | **Proven** for the lanes, channels, host link, pin units and the wiring between them, for any input. The [21 faults of version 1.1](docs/guides/verification.md#known-faults-of-version-11) are fixed, and we know of no others | [Claim by claim](docs/reports/VERIFICATION_CLOSEOUT.md), with commands |
+| Does it match its model? | 1,200 random programs, 2.9 million clocks, no difference, after we corrected one mistake in the model and one in the test. No exceptions for known faults | [Report and command](docs/reports/RANDOM_LOCKSTEP.md#run-it) |
+| Would we notice a mistake? | A computer planted 500 random faults. Tests and proofs noticed all 442 that can have an effect (for 12 of them the sign is a proof that does not go through any more). Before that, 3,000 others in earlier versions helped us to improve the proofs | [Report](docs/reports/PLANTED_FAULTS.md), `scripts/planted_faults.py` |
+| Does it work with real devices? | Version 1.1 does, in the FPGA: with an audio chip, a TV and one laptop out of two. The TV ignored our volume keys. Version 1.2 has not been tried with them yet | [Results and limits](fpga/pynq-z2/RESULTS.md) |
+| UART, SPI and I²C at once? | 2,256 of 2,256 rounds on the FPGA, every byte right in both directions, against AMD's blocks in the same FPGA, with SPI at 186 kHz (version 1.1; version 1.2 passes a shorter run of the same test). In simulation, SPI at 417 kHz and more without a pause loses bytes, and the chip's flag says so | [Report](docs/reports/THREE_AT_ONCE.md) |
 
 There is no silicon yet. [What else we do not know](docs/guides/verification.md#limits) ·
 [Every bug we found](docs/BUGS.md)
@@ -70,13 +71,13 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 
 | | |
 | --- | --- |
-| **Protocols** | UART, SPI and I²C from both ends. CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more, most of them in one direction or with a few frames. 50 protocol cases pass on the routed netlist. [What each one covers](docs/guides/protocols.md) |
+| **Protocols** | UART, SPI and I²C from both ends. CAN, HDLC, SWD, JTAG, 1-Wire, SMBus, LIN, I²S and more, most of them in one direction or with a few frames. On the routed netlist, 146 recorded tests of programs and protocols give the same outputs, and 67 random programs too. [What each one covers](docs/guides/protocols.md) |
 | **Two at once** | UART and I²C, [in your browser](https://tripwire-ide.netlify.app/?demo=together). Low-speed USB control transfers while the other lane echoes UART at 460,800 baud, [in simulation](docs/reports/LINK_DEMOS.md) |
 | **Three at once** | UART, an SPI target and an I²C target on one chip, each sending and receiving, in simulation and [on an FPGA](docs/reports/THREE_AT_ONCE.md#on-the-fpga). [What was tested](docs/reports/THREE_AT_ONCE.md) |
-| **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after the hardware was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
+| **Our own picks** | 10BASE-T frames with their CRC, PDM bit capture and a BiSS-C read, all written after version 1.1 was frozen, and low-speed USB, written before. They are demos in simulation. The Ethernet sender needs a 40 MHz clock. [USB and Ethernet limits](docs/reports/LINK_DEMOS.md) · [PDM and BiSS-C](docs/reports/FROZEN_RTL_CHALLENGE.md) |
 | **Reaction** | Pin to pin in 7 clocks (140 ns), proven for an urgent rule at the top of its lane, whatever the other rules, routines and the host do, as long as nothing else writes to its output, for one change on a quiet pin. A change right at a clock edge can take one clock more |
-| **Limits** | Four pin units, and an SPI controller needs three of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. Reset before loading a new program. [Known faults of the chip](docs/guides/verification.md#known-faults-of-the-chip) |
-| **Not done** | No silicon yet. Few real devices, and nothing wired to the pins of the board. With their real delays the gates ran only [six short programs](docs/reports/GATE_DELAYS.md) |
+| **Limits** | Four pin units, and an SPI controller needs three of them. One bit-sync engine, which CAN, HDLC, USB and receiving Ethernet need. SPI target at about 400 kHz. [What we do not know](docs/guides/verification.md#limits) |
+| **Not done** | No silicon yet. Few real devices, and nothing wired to the pins of the board. With their real delays the gates ran only [seven short programs](docs/reports/GATE_DELAYS.md) |
 
 [Write-up](writeup/README.md) ·
 [How it differs from PIO and PRU](writeup/0-overview.pdf) ·
@@ -86,10 +87,10 @@ arrows carry data, hollow ones control, and a slash gives the number of bits. Th
 [Datasheet](docs/info.md)
 
 We built it for the Jane Street Protocol Emulator ASIC Competition, on 8×4 tiles in Tiny Tapeout's IHP
-CMOS5L flow. The chip is 58% full, and the end of the [microarchitecture chapter](writeup/3-microarchitecture.pdf)
+CMOS5L flow. The chip is 59% full, and the end of the [microarchitecture chapter](writeup/3-microarchitecture.pdf)
 says why we stopped there.
 
-![The submitted layout, each cell colored by its block](writeup/source/layout.png)
+![The layout, each cell colored by its block](writeup/source/layout.png)
 
 ## Try it
 

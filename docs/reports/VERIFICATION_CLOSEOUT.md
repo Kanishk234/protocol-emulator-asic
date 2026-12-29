@@ -85,7 +85,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 ## What is still open
 
 - There is no silicon. Nothing here says how the finished chip behaves.
-- v1.1.0 has [21 known faults](../guides/verification.md#known-faults-of-the-chip). One of them stops a protocol: an HDLC receiver
+- v1.1.0 has [21 known faults](../guides/verification.md#known-faults-of-version-11). One of them stops a protocol: an HDLC receiver
   hears nothing if the other side already sends flags when the chip starts (#210). The others stop none that we tested. This branch fixes
   all of them.
 - A mistake in the specification itself would be in the model, the Verilog and the proofs alike. Only the outside judges can

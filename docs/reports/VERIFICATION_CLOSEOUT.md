@@ -10,7 +10,7 @@ run again before this chip can replace v1.1.0.
 conditions in the third column. "Tested" covers the cases that ran. Every proof here also has planted mistakes that the solver
 had to find, and it found all of them. (The last row of the second table is a check of the proofs and has none.) Each proof also checks what the others take from its part.
 The lane, the pin units, the host link and the wiring are proven with Bitwuzla, and again with a solver from another group: Z3 for
-the lane, Yices for the rest (`scripts/formal_second_solver.sh`).
+the lane, Yices for the rest (`scripts/formal_second_solver.sh`, last run on December 29 with this source).
 
 Commands run from the top of the repository, in the project venv, with the OSS CAD suite.
 

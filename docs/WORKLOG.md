@@ -3593,3 +3593,21 @@ Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1
   Two reviewers' reports (pin units, proofs). Recordings for the faults that none notices. RANDOM_LOCKSTEP.md and the text of #42. A new zip for the board.
 - **For `main`:** the local branch `verification-wording` has the corrections of the write-up and the load fix. It is not pushed.
 - No box ticked.
+
+## 2026-12-28, night: step 4 is in, step 5 starts
+
+- **Step 4 is in `v1.2-asic`** (#42, with #37 to #39). Its layout (gds run 52410669049) passes all four jobs. The timing audit (run 52444140780) gives
+  0.897 ns to spare in the slow corner. v1.1.0 has 0.572 ns.
+- **The reviewer of the pin units found two faults in the chip.** An HDLC receiver stays deaf if the other side already sends flags when the
+  chip starts (#210, also in v1.1.0). And after `FRAME` ended an HDLC frame early, later frames were lost (#211, came in with our own fixes).
+  Both are fixed (D-222), with tests at the pins and with the shipped `hdlc.trw`. The tests fail on the chip of step 4.
+- **The reviewer of the proofs found no fault in the chip**, but 14 of 76 planted faults that no proof noticed. The proofs now cover them.
+- **Proofs on the new source:** receiver 52 of 52 planted mistakes, sender 49 of 49, bit clock 19 of 19, pin unit 35 of 35, wiring 58 of 58. The
+  receiver's proof failed at first: it let the settings change one clock after a restart, which the chip cannot do. It now has the rule of the bit clock's proof.
+- **Random programs, 720 with seeds 89001 to 89006:** 718 agreed. The other two are the same program, loaded in two ways, and the model was wrong (#212).
+- **Old faults put back, 173 recordings:** the recordings notice #157, #159, #162, #163, #164 and #167. They do not notice #158, #160, #161, #165, #166, #172, #173,
+  #182 and #185 to #188. #189 and #190 are still running. The pin tests cover all of them, the recordings on the board do not.
+- **`main` is merged in** (the volume monitor). CI's `unit` run is red on `main` since `0c1afc61`, because two test files have the same name. One has a new name here.
+
+Next: the layout of step 5 and its timing audit. The rest of the reviewer's notes on the pin units. #43.
+

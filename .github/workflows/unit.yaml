@@ -77,7 +77,7 @@ jobs:
           IVERILOG_DUMPER: none
         run: >
           make -C test_internal/chip COCOTB_RESULTS_FILE=results_links.xml
-          COCOTB_TEST_MODULES=test_usb_low_speed,test_ethernet_demo,test_program_switch
+          COCOTB_TEST_MODULES=test_usb_low_speed,test_ethernet_demo,test_program_switch,test_hdlc_fill
 
       - name: Independent I2C controller RTL peer
         run: make -C test_internal/i2c_peer

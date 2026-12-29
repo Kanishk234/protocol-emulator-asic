@@ -3464,3 +3464,15 @@ No RTL, layout, encoding or official workflow changes.
 - `volume_control.trw` does the same with UART and SPI partners inside the FPGA. It has not run on the board.
 
 Next: DOOM, with TRIPWIRE as the sound card.
+
+## 2026-12-28, night: corrections before the deadline
+
+No RTL, layout, encoding or official workflow changes.
+
+- **One more known fault, #210:** an HDLC receiver hears nothing if the other side already sends flags without a pause when the chip starts. A
+  reviewer found it with the shipped `hdlc.trw`. It is in the list of known faults, now 21, with a work-around. The fix is on a branch for v1.2.
+- **Proofs:** a review of the proofs planted 76 new faults, and 14 got past. The proofs now cover them and pass on v1.1.0: wiring 57 of 57
+  planted mistakes, pin unit 25 of 25, receiver 31 of 31, bit-sync receiver 44 of 44, bit clock 17 of 17.
+- **Claims and write-up** say the conditions of the proofs, the timing margin and the counts exactly.
+- **Host tools:** a load restarts the pin units after the pads get their owners (#207), and programs without a lane work (#208).
+- **`unit` was red** since `0c1afc61`, because two test files had the same name. One has a new name.

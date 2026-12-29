@@ -25,7 +25,7 @@ links to exact inputs and receipts.
 
 ## Known faults of the chip
 
-These are all 20 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
+These are all 21 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
 meet come first.
 
 | What goes wrong | When | Does a normal program meet it? | [BUGS.md](../BUGS.md#bugs-in-the-released-chip) |
@@ -34,6 +34,7 @@ meet come first.
 | One extra clock (20 ns) between two words of pulses | Pulse output with a time step of one clock | Yes, in the programs for WS2812 and SK6812 lamps. The limits of the lamps allow it | #159 |
 | A received word is lost, and the overrun flag is set. The specification lets one word wait | Bit-sync mode (CAN, HDLC, USB), and the word before it is still unread | Only if the reader is too slow. In simulation the host link kept up with HDLC at 500 kbit/s, but not at 1 Mbit/s | #164 |
 | An HDLC frame gets no end marker. It and the next arrive as one good frame | The frame has 256 bytes with its checksum, or a multiple of that | Only if such a frame arrives. Avoid these lengths | #158 |
+| An HDLC receiver hears nothing | The other side already sends flags without a pause when the chip starts, or when the setting is written | Yes, if such a sender runs first. Start the chip first, or leave the line idle for 8 bits once | #210 |
 | An SPI target starts its answer one bit late | The controller breaks off in the last bit of a byte, and the answer arrives in that very clock | No, if the controller finishes its bytes. To be safe, answer only after the end of the transfer is reported | #165 |
 | Stray bits count as a short bad frame, or one timing correction is skipped. Error reports count bits from 0, not from 1 | Bit-sync mode, with noise just before a frame, or a damaged frame | Only on a noisy wire, and the checksum rejects the bad frame. No program of ours uses the bit number | #161, #162, #163 |
 | All bits of a frame come up to 20 ns later than the specification says, all by the same amount | Bit-sync mode, in a frame that the chip starts itself | Yes, in every such frame. It has no effect on a receiver | #182 |
@@ -45,7 +46,8 @@ meet come first.
 
 [Random programs](../reports/RANDOM_LOCKSTEP.md) found eight of them, a review of the Verilog five, running all our
 programs on the model and the Verilog together one (#182), and the [proofs of the pin units](../reports/VERIFICATION_CLOSEOUT.md)
-the last six, #185 to #190. We left them in, because none of them stops a protocol that we tested, and a new layout takes
+six more, #185 to #190. The last one, #210, came out of a review on December 28. The proofs had missed it, because the second
+receiver that we wrote for them waits for an idle line too. We left them in, because none of them stops a protocol that we tested, and a new layout takes
 hours and may fail
 ([D-214](../DECISIONS.md)).
 

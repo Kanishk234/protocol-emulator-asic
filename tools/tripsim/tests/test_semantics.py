@@ -710,6 +710,19 @@ def test_p28_jam_bits_do_not_enable_readback():
     assert bs.tx_bit == 1 and bs.tx_rb == 0                 # D-055 P-G39
 
 
+def test_p28_jam_drives_the_line_level_also_with_nrzi():
+    for level in (0, 1):
+        for before in (0, 1):
+            bs = bitsync_unit(nrzi=True).pins[0].bs
+            bs.nrzi_tx = before
+            bs.jam = [level, 1, 0, False]
+            bs._tx_bit_start(0)
+            assert bs.u._tx_apply[-1] == (0, "level", level)    # BUGS #204
+            bs.q.append(("b", 0, True))
+            bs._tx_bit_start(1)                                 # a data 0 changes the level that is there now
+            assert bs.u._tx_apply[-1] == (1, "level", 1 - level)
+
+
 def test_p23_foreign_frame_stuff_error_preserves_queued_tx():
     bs = bitsync_unit(stuff_n=1, stuff_lvl=0).pins[0].bs
     bs.in_frame, bs.rx_on, bs.rx_stuff, bs.own = True, True, True, False

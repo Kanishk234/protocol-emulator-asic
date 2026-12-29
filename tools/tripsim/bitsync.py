@@ -107,7 +107,7 @@ class BitSync:
 
     def _drive(self, now, v, raw=False):
         """Drive data bit v (None = release). NRZI turns a 0 into a transition (D-027); raw
-        levels (SE0, J) bypass it. With OE_AUTO the pad is driven only while we transmit."""
+        levels (SE0, J, JAM) bypass it. With OE_AUTO the pad is driven only while we transmit."""
         c = self.u.cfg
         if v is None:
             line, self.nrzi_tx, self.se0 = self.rec, self.rec, False
@@ -379,7 +379,8 @@ class BitSync:
             lvl, left, _, own_ok = self.jam
             if own_ok or not (self.own and self.in_frame):       # a response never covers our frame
                 self.tx_bit, self.tx_rb = lvl, 0
-                self._drive(now, lvl)
+                self._drive(now, lvl, raw=True)                  # a line level, not a data bit for NRZI
+                self.nrzi_tx = lvl
                 self.jam[1] -= 1
                 if self.jam[1] == 0:
                     self.jam = None

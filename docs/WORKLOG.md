@@ -3654,3 +3654,14 @@ Next: the board, then the margin of the step 5 layout (run 52448845945).
   and protocol tests. The evidence is next to each box.
 
 Open for v1.2: `repo-audit` for the new source, the demos with real devices, README, write-up and claims, and the team's decision on January 10.
+
+## 2026-12-29, morning: everything merged, and the documents are about v1.2
+
+- **Step 5 (#44) and its results (#46) are in `v1.2-asic`.** The branch now holds all five steps.
+- **A layout of the merged branch** (gds run 52488838736) gives the same netlist as the layout of step 5, bit by bit (SHA-256 `97070c7a…`). So everything
+  that we checked on those gates holds for the branch.
+- **README, datasheet, claims, the verification guide and all chapters of the write-up** are about v1.2 now. Results that only v1.1.0 has say so,
+  first of all the videos. The layout picture, the area table and the numbers of tests are new. The clock tables were recorded again and are the same.
+- **The text of #45 is merged here too.** Where it touched proofs or the specification, this branch already had its own version, and that stays.
+
+Open for v1.2: `repo-audit` and `netlist` for the new source, the demos with real devices, a release, and the team's decision on January 10.

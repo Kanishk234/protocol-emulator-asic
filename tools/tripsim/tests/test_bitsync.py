@@ -192,3 +192,30 @@ def test_stuffing_switched_on_inside_a_run(before):
     stuffed = [0] if before == 4 else []                     # only here the fifth one is sent with stuffing on
     bits = [0] + [1] * before + [1] + stuffed + [1, 1, 0, 1, 1, 0] + [1] * 5 + [0, 0]
     assert got == bits + [1] * (24 - len(bits))
+
+
+@pytest.mark.parametrize("n, before", [(15, 13), (15, 14), (15, 15), (15, 18), (14, 14), (14, 18)])
+def test_runs_are_counted_up_to_15(n, before):
+    """§14 P25: with STUFF_N = 15 a run that is longer already when stuffing is switched on still gets a stuff bit after its
+    next bit. With STUFF_N up to 14 it gets none."""
+    chip = Chip(lanes=1)
+    chip.settle_inputs(ui=1)
+    chip.pin_config(0, pin_a=PAD_UO + 0, pin_s=PAD_UI + 0,
+                    **(HDLC | dict(stuff_n=n, stuff_lvl=None, crc_width=0, idle_bits=31, tx_lentok=True)))
+    chip.own(PAD_UO + 0, 0)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.connect("HOST_OUT", "U0.rx")
+    chip.run([0])
+    chip.run_for(35 * PERIOD)
+    # FRAME: our own receiver looks at one bit only, so that the run is no stuff error. Then SYNC, stuffing off, 0 and the ones.
+    tokens = [(TAG_CTRL, 0x9801), (TAG_CTRL, 0x5000), (TAG_CTRL, 0xA000), (TAG_DATA, 0)] + [(TAG_DATA, 1)] * before
+    for tag, token in tokens + [(TAG_CTRL, 0xA004), (TAG_DATA, 0x400F)]:                     # stuffing on, 1 1 1 1 0
+        chip.host_push(token, tag=tag)
+    line = []
+    for _ in range(40 * PERIOD):
+        chip.step()
+        line.append(chip.outputs()[0] & 1)
+    first = line.index(0)
+    ones = {(15, 13): 2, (15, 14): 1, (15, 15): 1, (15, 18): 1}.get((n, before), 4)          # sent before the stuff bit
+    sent = [0] + [1] * (before + ones) + ([0] if ones < 4 else []) + [1] * (4 - ones) + [0, 1, 1]
+    assert [line[first + PERIOD // 2 + k * PERIOD] for k in range(len(sent))] == sent

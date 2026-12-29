@@ -43,9 +43,10 @@ def edit(path, old, new):
     path.write_text(text.replace(old, new))
 
 
-def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), depth=24, jobs=4):
+def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), depth=24, jobs=4, variants={}):
     """proofs: name -> parameters for chparam. known: name -> define that removes the exception.
-    mistakes: name -> (file, old text, new text), or with a define that limits the search to a few settings. ports: edits that bring the state of a block inside `top` out."""
+    mistakes: name -> (file, old text, new text), or with a define that limits the search to a few settings. ports: edits that bring the state of a block inside `top` out.
+    variants: name of a mistake -> parameters, if not those of the first proof."""
     out = ROOT/'build'/script
     shutil.rmtree(out, ignore_errors=True)
     reference = ROOT/'formal/props'/reference
@@ -72,7 +73,7 @@ def run(what, script, reference, files, top, proofs, known, mistakes, ports=(), 
         settings = PROOF if proof else dict(options=SEARCH.format(depth=depth), engine='abc bmc3',
                                             lower='techmap\nopt -fast\nsetundef -anyseq')
         (folder/'proof.sby').write_text(SBY.format(
-            **settings, top=top, parameters=proofs.get(name, basic), define=f'-D{define}' if define else '',
+            **settings, top=top, parameters=proofs.get(name, variants.get(name, basic)), define=f'-D{define}' if define else '',
             files='\n'.join(files), verilog=' '.join(f for f in files if f.endswith('.v'))))
         begin = time.monotonic()
         subprocess.run(['sby', '-f', '-d', 'run', 'proof.sby'], cwd=folder, capture_output=True, timeout=1800)

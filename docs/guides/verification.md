@@ -23,7 +23,8 @@ links to exact inputs and receipts.
 
 ## Known faults of the chip
 
-These are all 20 faults that we know of in the submitted v1.1.0 chip. Those that a normal program is most likely to
+These are all 20 faults that we know of in the submitted v1.1.0 chip. On the branch `v1.2-asic` they are all fixed, and each
+has a test that fails on v1.1.0. Those that a normal program is most likely to
 meet come first.
 
 | What goes wrong | When | Does a normal program meet it? | [BUGS.md](../BUGS.md#bugs-in-the-released-chip) |

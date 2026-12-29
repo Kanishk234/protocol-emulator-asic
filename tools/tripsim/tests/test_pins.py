@@ -167,6 +167,33 @@ def test_setn_rx_restarts_framing_at_the_cursor():
     assert list(chip.host_out) == [(0, 0b101)]           # the stray bit was dropped
 
 
+def test_setn_rx_while_waiting_does_not_hide_the_next_start():
+    """§14 P37: only a word that has begun is dropped. A start edge one clock after the SETN rx still counts."""
+    seen = {}
+    for k in range(12):
+        chip = Chip(lanes=1)
+        chip.pin_config(0, pin_a=PAD_UI + 0, idle=1, rxmode="shift_rx", autorearm=1, period=10,
+                        sampleofs=1.5, rx_nbits=8)
+        chip.connect("U0.tx", "HOST_IN")
+        chip.connect("HOST_OUT", "U0.rx")
+        chip.ui_in = 1
+        chip.run([0])
+        chip.run_for(20)
+        chip.host_push(0x5000, tag=1)                    # SYNC
+        chip.host_push(0x6020 | 8, tag=1)                # SETN rx, 8 bits
+        unit, start, at, edge = chip.pins[0], chip.cycle, None, None
+        for n in range(200):
+            chip.ui_in = 0 if k <= n < k + 90 else 1     # a start bit and eight zeros
+            before = unit._rx_len
+            chip.step()
+            at = chip.cycle if at is None and unit._rx_len != before else at
+            edge = chip.cycle if edge is None and unit._prev_a == 0 else edge
+        assert start < at
+        seen[edge - at] = list(chip.host_out)
+    assert seen[0] == [] and seen[1] == [(0, 0)]
+    assert all(words == ([(0, 0)] if d > 0 else []) for d, words in seen.items())
+
+
 def test_sample_reads_pin_a_at_timed_points():
     """§14 P19: SAMPLE puts pin A's level at cursor + delay into the RX framing."""
     chip = rx_unit(rx_nbits=3)

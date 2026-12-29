@@ -166,9 +166,10 @@ async def test_write_decode(dut):
     ev = h.events("slot_we")
     assert [(e[2], e[3], e[6]) for e in ev] == [(0b010, 5 * 4 + 2, 0xBEEF), (1 << LT, 12 * 4 + 3, 0x1234)], ev
     await h.write(HM["lanes"] + LT * S.HOST_LANE_STRIDE + LW["state"], [0x7])
-    await h.write(HM["lanes"] + 1 * S.HOST_LANE_STRIDE + LW["flags"], [0x7])   # read-only: no strobe
+    await h.write(HM["lanes"] + 1 * S.HOST_LANE_STRIDE + LW["flags"], [0x7])   # clears the lane (H2a)
+    await h.write(HM["lanes"] + 1 * S.HOST_LANE_STRIDE + LW["rpc"], [0x7])     # read-only: no strobe
     ev = h.events("lane_hwe")
-    assert [(e[2], e[4], e[6]) for e in ev] == [(1 << LT, 4, 7)]
+    assert [(e[2], e[4], e[6]) for e in ev] == [(1 << LT, 4, 7), (1 << 1, 5, 7)]
     await h.write(HM["ports"], [0x3FF, 0x001, 0x2A5])   # auto-increment: ports 0, 1, 2
     ev = h.events("port_we")
     assert [(e[2], e[6]) for e in ev] == [(1, 0x3FF), (2, 0x001), (4, 0x2A5)]

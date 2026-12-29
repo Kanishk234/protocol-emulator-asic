@@ -70,6 +70,25 @@ this size would have a chance of less than 5%. For 101 of the 112 the solver fou
 does not go through any more. ABC showed that 43 faults have no effect. The other 7 we checked in the Verilog by hand: each
 changes a value that is written again before anything reads it, or a condition for a state that does not exist.
 
+## A third draw, on the chip of v1.2
+
+On December 28 we did the same on the branch `v1.2-asic-clear` (source of `632d7638`), where all known faults of v1.1.0 are fixed:
+500 new faults, seed 2028, out of 394,466 possible ones. Only the nine recordings of random programs were played.
+
+| | Faults |
+|---|---|
+| Noticed by random programs | 336 |
+| Noticed by proofs | 115 |
+| No effect | 49 |
+
+Again nothing that can have an effect was missed: 451 of 451. For 102 of the 115 the solver found inputs that show the mistake. For 13 the
+proof does not go through any more. For one of the 102 the script did not find the wire in its own copy of the unit, so we planted this
+fault by hand (a wrong bit in the CRC setting of the bit-sync engine), and the proof of the pin unit found it. ABC showed that 40 faults
+have no effect. We checked the other 9 in the Verilog: test inputs of the memory that are switched off, values that are written again before
+anything reads them, and conditions that are never true.
+
+One line of the channel port changed after this draw (D-221). Its new form is proven to do the same in every clock.
+
 ## Limits
 
 - One change to one wire is not every possible mistake. A misunderstanding in the specification is not one of them.

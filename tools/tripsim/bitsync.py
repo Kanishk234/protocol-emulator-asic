@@ -74,17 +74,31 @@ class BitSync:
         # NRZI (D-027): the line level we last drove / last sampled; SE0 on the complement pad
         self.nrzi_tx = self.nrzi_rx = self.rec
         self.tx_line = None                     # line level we drive this bit (None: released)
+        self.tx_raw = False                     # it is a JAM, SE0 or J bit: it starts no frame of ours (§14 P21)
         self.se0 = False
         self.sense_b = None
-        self.out = deque()
+        self.out = deque()                      # tokens for the producer; one may wait for it (§14 P26)
+        self.waiting = 0                        # how many of them were there when this clock began
 
     # ------------------------------------------------------------ helpers
     def _emit(self, tag, data):
-        if len(self.out) < 1:                   # one-entry wait register before the producer
-            self.out.append((tag, data))
-        else:
-            self.u.flags["OVERRUN"] = 1
-            self.u.stats["overruns"] += 1
+        """A token of this clock. A word or a verdict goes before a status EVENT of the same clock (§14 P26)."""
+        if self.u.inactive:                     # §14 H2a
+            return
+        self.out.insert(len(self.out) if self._is_status((tag, data)) else self.waiting, (tag, data))
+
+    @staticmethod
+    def _is_status(token):
+        return token[0] == isa.TAG_EVENT and token[1] >> 15
+
+    def _stuff_follower(self):
+        """Is there a data bit, a CRC bit or SE0 behind a due stuff bit (§14 P25)? A SYNC starts another frame."""
+        for item in self.q:
+            if item[0] == "sync":
+                return False
+            if item[0] != "line" or item[1] & 0x10 or item[1] & 8 and self.u.cfg.crc_width:
+                return True
+        return False
 
     def _word(self, bits):
         n = len(bits)
@@ -94,7 +108,7 @@ class BitSync:
 
     def _drive(self, now, v, raw=False):
         """Drive data bit v (None = release). NRZI turns a 0 into a transition (D-027); raw
-        levels (SE0, J) bypass it. With OE_AUTO the pad is driven only while we transmit."""
+        levels (SE0, J, JAM) bypass it. With OE_AUTO the pad is driven only while we transmit."""
         c = self.u.cfg
         if v is None:
             line, self.nrzi_tx, self.se0 = self.rec, self.rec, False
@@ -104,6 +118,7 @@ class BitSync:
         else:
             line = v
         self.tx_line = None if v is None else line
+        self.tx_raw = raw
         self.u._tx_apply.append((now, "level", line))
         if c.oe_auto:
             self.u._tx_apply.append((now, "oe", 0 if v is None else 1))
@@ -147,7 +162,7 @@ class BitSync:
         edge = self.prev is not None and s != self.prev
         if edge and (s != self.rec or c.resync == "both"):
             if (not self.in_frame and self.bus_idle and s != self.rec
-                    and self.tx_line is not None and self.tx_line != self.rec):
+                    and self.tx_line is not None and self.tx_line != self.rec and not self.tx_raw):
                 self._start_frame(self.t)       # the echo of our own first bit: keep our timing
                 self.own = True
             elif not self.in_frame and self.bus_idle and s != self.rec:
@@ -179,10 +194,18 @@ class BitSync:
         self._load_waiting()
 
     def _load_waiting(self):
+        if self.u.inactive:                     # §14 H2a: what waits goes on waiting
+            return
         prod = self.u.rx_prod
         if self.out and prod.free() and prod._load is None:
             prod.load(*self.out.popleft())
             self.u.stats["rx_tokens"] += 1
+            self.waiting = 0
+        if len(self.out) > 1:                   # one may wait: the oldest status, or else the oldest word
+            self.u.flags["OVERRUN"] = 1
+            self.u.stats["overruns"] += len(self.out) - 1
+            self.out = deque([next(filter(self._is_status, self.out), self.out[0])])
+        self.waiting = len(self.out)
 
     def _sample(self, s):
         stuff = self._sample_bit(s)
@@ -233,7 +256,7 @@ class BitSync:
         if self.rx_on or self.post_check:
             if self.rx_stuff and self._stuff_due():
                 if s == self.run_lvl:
-                    self._emit(isa.TAG_ERR, ERR_STUFF << 12 | (self.bitno & 0xFFF))
+                    self._emit(isa.TAG_ERR, ERR_STUFF << 12 | (self.bitno & 0x7FF))
                     self.rx_on = self.post_check = False
                     self._error(abort_tx=self.own)
                     return False
@@ -262,7 +285,7 @@ class BitSync:
                 self.run_n = 0
             else:                                              # abort (7 ones)
                 if self.frame_bits and not self.hunting:          # a frame with data was cut
-                    self._emit(isa.TAG_ERR, ERR_ABORT << 12 | (self.bitno & 0xFFF))
+                    self._emit(isa.TAG_ERR, ERR_ABORT << 12 | (self.bitno & 0x7FF))
                 self.hunting, self.held = True, []
                 self.run_n = n + 2
             return False
@@ -358,14 +381,15 @@ class BitSync:
             lvl, left, _, own_ok = self.jam
             if own_ok or not (self.own and self.in_frame):       # a response never covers our frame
                 self.tx_bit, self.tx_rb = lvl, 0
-                self._drive(now, lvl)
+                self._drive(now, lvl, raw=True)                  # a line level, not a data bit for NRZI
+                self.nrzi_tx = lvl
                 self.jam[1] -= 1
                 if self.jam[1] == 0:
                     self.jam = None
                 return
             self.jam = None
         # a stuff bit due after the last stuffed bit goes out before any LINE change (§14 P23)
-        due = self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n and self.q
+        due = self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n and self._stuff_follower()
         while not due and self.q and self.q[0][0] not in ("b", "x"):
             item = self.q[0]
             if item[0] == "sync":
@@ -387,7 +411,7 @@ class BitSync:
                 val = self.tcrc ^ c.crc_xor
                 for i in reversed(range(c.crc_width)):
                     self.q.appendleft(("b", (val >> (c.crc_width - 1 - i)) & 1, False))
-        if self.newframe:
+        if self.newframe and not (self.q and self.q[0][0] == "x"):       # an SE0 without bits does not wait (§14 P29)
             self.tx_bit = None                  # waiting for bus idle, or for another node's frame to end
             self._drive(now, None)
             return
@@ -411,6 +435,8 @@ class BitSync:
         else:
             self.tx_bit, self.tx_rb = None, 0
             self._drive(now, None)
+            if self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n:
+                self.tx_run_lvl, self.tx_run_n = None, 0          # no stuff bit without a follower; the run is over
             return
         if c.stuff_lvl is None:                 # runs count every bit sent, stuffed or not
             self.tx_run_n = self.tx_run_n + 1 if v == self.tx_run_lvl else 1
@@ -461,7 +487,7 @@ class BitSync:
                 n = arg & 0x7FF
                 if arg & 0x800:                 # for the next frame
                     self.frame_n_next = n
-                elif self.in_frame and self.rx_on and self.frame_bits < n:
+                elif self.in_frame and self.rx_on and self.frame_bits < n and not (c.delim == "flag" and self.hunting):
                     self.frame_n = n            # for the frame in progress
                 else:
                     self.u.flags["LATE"] = 1    # no frame, or already past n bits

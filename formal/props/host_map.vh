@@ -52,7 +52,7 @@
         assert(rd_data == z_read);
         for (z_i = 0; z_i < 2; z_i = z_i + 1) begin
             assert(slot_we[z_i] == (wr && wa >= 16'h1000 + 256*z_i && wa <= 16'h10ff + 256*z_i && wa[3:2] == 0 && !run[z_i]));
-            assert(lane_hwe[z_i] == (wr && wa >= 16'h5000 + 32*z_i && wa <= 16'h5004 + 32*z_i));
+            assert(lane_hwe[z_i] == (wr && wa >= 16'h5000 + 32*z_i && wa <= 16'h5005 + 32*z_i));
         end
         if (|slot_we) assert(slot_waddr == {wa[7:4], wa[1:0]});
         if (|lane_hwe) assert(lane_hsel == wa[2:0]);
@@ -88,7 +88,8 @@
     always @* if (z_was) begin
         assert(run == (z_wr && z_wa == 0 ? z_wd[1:0] : z_run));
         assert(step == (z_wr && z_wa == 1 ? z_wd[1:0] & ~z_run : 2'd0));
-        assert(live == (z_live || (z_wr && z_wa == 0 && z_wd[1:0] != 0) || (z_wr && z_wa == 1 && (z_wd[1:0] & ~z_run) != 0)));
+        // H1a, H2a: a RUN or STEP makes the pin units live, RUN with [15] and no lane bit ends that
+        assert(live == ((z_live && !(z_wr && z_wa == 0 && z_wd[15])) || (z_wr && z_wa == 0 && z_wd[1:0] != 0) || (z_wr && z_wa == 1 && (z_wd[1:0] & ~z_run) != 0)));
         assert(irq_en == (z_wr && z_wa == 3 ? z_wd[10:0] : z_irq_en));
         assert(irq == ((z_status & z_irq_en) != 0));
         if (z_wr && z_wa >= 16'h8000 && z_wa <= 16'h81ff && z_run == 0)

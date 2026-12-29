@@ -62,7 +62,8 @@ class Chip:
                      for u in range(pin_units)]
         self.sram = Sram(sram_words)
         self.cycle = 0
-        self.live = False
+        self.live = False               # §14 H1a: the pin units take and load tokens
+        self.units_run = False          # they have been live since the reset, so their state goes on (§14 H2a)
         self.host_in = deque()
         self.host_out = deque()
         self.host_fifo_depth = host_fifo_depth
@@ -110,9 +111,14 @@ class Chip:
     def run(self, lanes=None):
         selected = list(range(len(self.lanes)) if lanes is None else lanes)
         if selected:
-            self.live = True
+            self._go_live()
         for k in selected:
             self.lanes[k].running = True
+
+    def _go_live(self):
+        self.live = self.units_run = True
+        for unit in self.pins:
+            unit.start()
 
     def halt(self, lanes=None):
         for k in (range(len(self.lanes)) if lanes is None else lanes):
@@ -123,7 +129,7 @@ class Chip:
         lane = self.lanes[k]
         if lane.running:
             raise RuntimeError("STEP needs a halted lane")
-        self.live = True
+        self._go_live()
         lane.stepping = True
         self.step()
 
@@ -214,11 +220,14 @@ class Chip:
         """Write one word through the D-046 register map; return whether accepted."""
         address &= 0xFFFF; value &= 0xFFFF
         if address == _S.HOST_MAP["run"][0]:
+            if value >> _S.HOST_RUN_LIVE_BIT & 1 and not value & (1 << len(self.lanes)) - 1:
+                self.live = False                                           # §14 H2a; a RUN bit wins
+                for unit in self.pins: unit.stop()
             self.run([i for i in range(len(self.lanes)) if value >> i & 1]); self.halt([i for i in range(len(self.lanes)) if not value >> i & 1]); return True
         if address == _S.HOST_MAP["step"][0]:
             stepping = [lane for i, lane in enumerate(self.lanes)
                         if value >> i & 1 and not lane.running]
-            if stepping: self.live = True
+            if stepping: self._go_live()
             for lane in stepping: lane.stepping = True
             if stepping: self.step()
             return True
@@ -262,7 +271,7 @@ class Chip:
             new_source = srcs[sel] if sel < len(srcs) else None
             port._take = False
             if port.src is not None: port.src.subs.remove(port)
-            port.en = value & 1; port.blocking = int(not (value >> 1 & 1)); port.accept = (value >> 6) & 15
+            port.en = value & 1; port.blocking = int(not (value >> 1 & 1) or name == "HOST_OUT"); port.accept = (value >> 6) & 15
             port.src = self.fabric.producers.get(new_source) if new_source else None
             if port.src is not None:
                 port.src.subs.append(port)
@@ -276,6 +285,7 @@ class Chip:
             if l.running: return False
             if word < 4: l.write_reg(word, value); return True
             if word == 4: l.write_state(value); return True
+            if word == 5: l.clear(); return True                            # §14 H2a
             return False
         i = self._map_block("owners", address)
         if i is not None:
@@ -338,7 +348,7 @@ class Chip:
         rot = now % 4
         if rot < len(self.lanes) and (self.lanes[rot].running or self.lanes[rot].stepping):
             self.lanes[rot].mem_access(self.sram)
-        if self.live:
+        if self.live or self.units_run:
             for u in self.pins:
                 sense = u.cfg.pin_a if u.cfg.pin_s is None else u.cfg.pin_s
                 # §14 P42: an unattached pin A/S reads IDLE and pin B reads 0 (C: always selected)
@@ -357,7 +367,7 @@ class Chip:
         self.fabric.commit()
         for lane in self.lanes:
             lane.commit()
-        if self.live:
+        if self.live or self.units_run:
             for u in self.pins:
                 u.commit()
         self._sync = [(self.ui_in, self.uio_in), self._sync[0]]

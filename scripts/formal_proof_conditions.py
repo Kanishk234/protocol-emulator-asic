@@ -80,7 +80,7 @@ MISTAKES = {
     'slots: last word one bit too short': (S, '(w % 4 == 3)) ? 5 : 16;', '(w % 4 == 3)) ? 4 : 16;'),
     'slots: latches always open': (S, 'assign gclk = clk & en_l;', 'assign gclk = clk;'),
     'slots: data one clock late': (S, 'wdata_q <= wdata;', 'if (!we) wdata_q <= wdata;'),
-    'channel: a taken token stays': (P, 'else if (took || filtered || drop)', 'else if (filtered || drop)'),
+    'channel: a taken token stays': (P, 'else if (took || filtered)', 'else if (filtered)'),
     'inputs one clock too new': ('trw_sync.v', 'q  <= s1;', 'q  <= d;'),
     'ui and uio pads swapped': (C, '{uio_s, uo_out, ui_s};', '{ui_s, uo_out, uio_s};'),
     'MISO and IRQ swapped': (C, 'irq, pad_out[5:4], miso,', 'miso, pad_out[5:4], irq,'),
@@ -100,7 +100,8 @@ MISTAKES = {
     'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
     'host reads the flags of the wrong lane': (C, 'rpc, pend, flags, state, regs};', 'rpc, pend, state, flags, regs};'),
     'host reads LATE and OVERRUN swapped': (C, '.overrun (overrun), .late (late),', '.overrun (late), .late (overrun),'),
-    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1])', '.cfg_en (hwd[1]), .cfg_tap (hwd[0])'),
+    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1] &&', '.cfg_en (hwd[1]), .cfg_tap (hwd[0] &&'),
+    'connections: BUGS #167 again: HOST_OUT as a tap': (C, '.cfg_tap (hwd[1] && !port_we[C_H])', '.cfg_tap (hwd[1])'),
     'host: pin settings can change while a lane runs': (HOST, 'wire w_pc   = wr && !(|run) &&', 'wire w_pc   = wr && !(&run) &&'),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
 }

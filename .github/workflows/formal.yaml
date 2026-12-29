@@ -55,12 +55,11 @@ jobs:
           cd formal
           sby -f --prefix ../build/formal-pad-ownership pad_ownership.sby
           sby -f --prefix ../build/formal-pad-open-drain pad_open_drain.sby
-      - name: Scratch status-merge candidate proofs (not hardware adoption)
+      - name: BITSYNC output queue (D-216; it replaces the status queue of v1.1.0 and its two proofs)
         run: |
           source .venv/bin/activate
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
-          python scripts/formal_status_queue.py
-          python scripts/formal_status_candidate_integration.py
+          python scripts/formal_bs_queue.py
       - name: Production merged-output and mode-cache correspondence
         run: |
           source .venv/bin/activate
@@ -90,8 +89,7 @@ jobs:
             build/formal-fabric-isolation_*/
             build/formal-pad-ownership_*/
             build/formal-pad-open-drain_*/
-            build/formal_status_queue/
-            build/formal_status_candidate_integration/
+            build/formal_bs_queue/
             build/formal_merged_pin_output/
 
   phase4:

@@ -91,6 +91,23 @@ have no header.
 `tripwire_demo.ipynb` switches protocols live, runs UART and I²C at the same
 time, plots the signals and plays every recording.
 
+### All checks in one go
+
+```sh
+cd tripwire && python3 tools/host/full_check.py      # as root, in a terminal of Jupyter
+```
+
+It runs the checks above, 50 long UART bursts, every recording, `switching.py` and an hour of random tests, all without
+wires, and writes `full_check.log`. It goes on after a failure and ends with one line for each step.
+
+`tools/host/switching.py` needs a chip from v1.2 on. It loads programs over each other without a reset
+([ARCHITECTURE.md](../../docs/design/ARCHITECTURE.md), H2a), while the old one is in the middle of something. After each switch a protocol test
+must pass.
+
+Random programs can be recordings too. `scripts/random_replays.sh OUT SEED...` runs them in simulation, where the model
+agrees with the chip after every clock, and writes one recording for each 25 programs. Add `OUT` behind `--replays` when you
+pack the zip. The FPGA then has to do the same on all 24 output signals in every clock.
+
 ## A real device: the board's audio chip
 
 The board has an ADAU1761 audio chip whose I²C wires reach the FPGA. `tripwire_audio.ipynb` lets TRIPWIRE set it up

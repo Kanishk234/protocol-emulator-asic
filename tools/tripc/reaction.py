@@ -116,3 +116,25 @@ def analyze_lane(words, context=None):
                         'selected_if_ready': possible and not before,
                         'selected_if_ready_with_issuable_routine': possible and not urgent_before})
     return results
+
+
+def always_pending(words):
+    """[(slot, writer, flag), ...]: `slot` tests a flag that `writer` can write in every clock.
+
+    A flag is pending from the EVAL that picks its writer to the EXEC that writes it, and a slot that tests it waits
+    (ISA.md §4.4). A writer that stays ready is picked again in between, so the flag never stops being pending (§14 L9).
+    """
+    fields = [_fields(w) for w in words]
+    found = []
+    for j, w in enumerate(fields):
+        flag = w['DF']
+        stays = w['V'] and w['DFE'] and flag != 3 and w['OP'] != S.OPS['CALL'] \
+            and not w['FM'] >> flag & 1 and w['ASRC'] not in (S.ASRC['I0'], S.ASRC['I1']) \
+            and w['DST'] not in (S.DST['O0'], S.DST['O1']) \
+            and (not w['NSE'] or not w['SE'] or w['NS'] == w['SV'])
+        if not stays:
+            continue
+        for i, f in enumerate(fields):
+            if i != j and f['V'] and f['FM'] >> flag & 1 and overlap_witness(words[i], words[j]) is not None:
+                found.append((i, j, flag))
+    return found

@@ -23,19 +23,18 @@ not, we submit v1.1.0 and lose nothing.
 
 ## Steps
 
-The order puts first what a user notices, and leaves for later what can cost timing.
+First room in the timing, then the faults. Each step contains the ones before it.
 
-| Step | What | Faults ([BUGS](../BUGS.md)) | Where | Fix written? |
+| Step | What | Faults ([BUGS](../BUGS.md)) | Where | Where it stands |
 | --- | --- | --- | --- | --- |
-| 0 | Find out why the timing is tight. No chip change. In #23 most of the paths that failed start at the settings of pin unit U0. The slowest paths of v1.1.0 start there too, says #32 | none | issue #32 | no |
-| 1 | **Load a second program without a reset**, and keep tag and data of the host output together | #157, #167 | `trw_lane.v`, `trw_host.v`, `trw_chip.v` | yes, in #23 |
-| 2 | I2C targets answer after a controller stops early (D-215 in #23) | none, a limit of the simple program | `trw_chip.v`, `trw_pin_unit.v` | yes, on `i2c-hw-fix`. Its [layout passed](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51864024360) alone. Its margin is not measured yet |
-| 3 | Pin units, receive and send | #160, #165, #172 | `trw_pin_rx.v`, `trw_pin_tx.v` | yes, in #23 |
-| 4 | U0 bit sync, first half | #158, #159, #161, #162, #163, #164, #166, #173 | `trw_pin_bs.v` | yes, in #23 |
-| 5 | The faults that the proofs found later | #182, #185, #186, #187, #188, #189, #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | **no** |
+| 1 | **Make room in the timing.** The slowest paths of #23 and of the first three layouts here start at settings kept in latches, which pass a value on late. These settings are now in flip-flops (D-217) | none | `trw_pin_cfg.v` | [#37](https://github.com/Kanishk234/protocol-emulator-asic/pull/37), layout passes with 0.46 ns to spare |
+| 2 | **The 13 faults of #23**, with three mistakes in its fixes corrected (#196 to #198). I2C targets answer after a controller stops early (D-215, D-216) | #157 to #167, #172, #173 | `trw_lane.v`, `trw_host.v`, `trw_chip.v`, `trw_pin_*.v` | [#38](https://github.com/Kanishk234/protocol-emulator-asic/pull/38), contains step 1, layout running |
+| 3 | **The last seven faults**, which the proofs found later (D-218) | #182, #185 to #190 | `trw_pin_bs.v`, `trw_pin_tx.v` | [#39](https://github.com/Kanishk234/protocol-emulator-asic/pull/39), contains steps 1 and 2, layout passes with 0.86 ns to spare |
+| 4 | **What the second verification pass finds.** So far one: after a clear without a reset, a word of the old program could reach the next one (D-219). And the end of the slowest paths is shorter (D-221) | #200 | `trw_pin_bs.v`, `trw_chan_port.v` | [#42](https://github.com/Kanishk234/protocol-emulator-asic/pull/42), contains steps 1 to 3 and #40. Its first layout missed the timing by 0.17 ns, the next one has D-221 |
 
-If step 0 finds logic that depends only on settings, moving it off the slow paths is a step of its own, before step 4.
-Steps 4 and 5 change the block with the least time to spare, so expect trouble there. If step 4 fails, split it.
+This is not the order of the first version of this plan, which had five smaller steps. The proofs and tests of the pin units check
+all fixes together, so splitting them would have meant writing each proof several times. If the layout of a step misses the timing,
+that step gets split.
 
 **After the faults, one at a time, and only with time to spare:**
 
@@ -52,13 +51,14 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 
 | | What happens to it |
 | --- | --- |
-| #33 | Step 1 closes it |
-| #32, #13 | Step 0, then the layouts. The power part of #13 is in #27 |
-| #23 | Source of steps 1 to 4. Close it when they are in |
-| #14, #25 | #25 is in this branch. The rest of #14 is the regression of the combined chip, after the layouts |
+| #33 | Step 2 closes it |
+| #32, #13 | Step 1 answers part of #32. The layouts show the rest. The power part of #13 is in #27 |
+| #23 | It is in step 2. Close it when that is in |
+| #14, #25 | #25 is in this branch. The rest of #14 is the second verification pass below |
 | #8, #17, #11, #22, #34, #35 | The ideas above. What is not done by January 10 stays open, for after the competition |
-| #22, #24, #26, #27, #36, #28 | In this branch: tests, tools and reports, no chip change. #26 describes an older `main`. If v1.2 does not make it, they go to `main` from their own pull requests |
-| #29, #30 | Firmware and warnings that need no new chip. Not done yet |
+| #22, #24, #26, #27, #36, #28 | In this branch since [#40](https://github.com/Kanishk234/protocol-emulator-asic/pull/40): tests, tools and reports, no chip change. #26 describes an older `main`. If v1.2 does not make it, they go to `main` from their own pull requests |
+| #29 | Firmware for more speed with three protocols at once. Aditya works on it |
+| #30 | Warnings for faults of v1.1.0. This chip does not have them, so it is only useful if v1.1.0 stays the entry |
 | #18, #31 | Need the FPGA board, so not before January 10 |
 
 ## Dates
@@ -71,7 +71,28 @@ These four are not part of the fault fixes. We do not expect them by January 10.
 | January 18 | Deadline of the competition |
 
 Issues #33 to #35 ask for a written yes from Kanishk and Krithik before a layout starts. Kanishk asked for this branch and for
-the fault fixes on December 28. Krithik's yes is still open.
+the fault fixes on December 28. Krithik said yes by text message to Kanishk on the same day.
+
+## A second verification pass, on the new chip
+
+The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4.
+
+- [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
+- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
+      two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
+- [x] A proof that a cleared chip acts like a fresh one, whatever ran before (`scripts/formal_clear.py`). It found #203, a fault in the
+      order of the host's writes. Fixed without a change of the chip (D-220).
+- [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.
+- [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
+      the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 43 assumptions is proven, tested or explained.
+- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
+      effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
+- [ ] Four reviewers with fresh eyes, who did not write any of it: pin units, the rest of the chip, the proofs, and the documents.
+- [ ] All reference proofs, with all their planted mistakes.
+- [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).
+- [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
+
+It can show that we know of no fault. It cannot show that there is none.
 
 ## When it may replace `main`
 
@@ -80,6 +101,7 @@ All of these, on the same commit:
 - [ ] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner.
 - [ ] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has.
 - [ ] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
+- [ ] The second verification pass above is done, and every fault it found is fixed.
 - [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
 - [ ] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.

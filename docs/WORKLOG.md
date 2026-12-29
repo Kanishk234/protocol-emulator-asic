@@ -3288,6 +3288,13 @@ No RTL, layout or official workflow changes.
 
 Next: film the board for chapter 6 of the write-up, then try the HDMI and USB plugs on a real PC.
 
+## 2026-12-25: v1.2 candidate (branch `v1.2-candidate`, RTL changes)
+
+- **All 13 known chip faults are fixed** (D-216), on top of the I2C change of D-215. Each has a test that fails on v1.1.0.
+- **Not the submission.** v1.1.0 stays. No box is ticked by this work.
+
+Next: read the hardening result of this branch, for timing and routing.
+
 ## 2026-12-25: three protocols at once, the speed limit
 
 No RTL, layout or official workflow changes on `main`.
@@ -3458,6 +3465,25 @@ Next: a person who has not seen the project reads the README and chapter 0.
 
 Next: step 0 of the plan (#32), and step 1 (#33).
 
+## 2026-12-28: v1.2-asic, all 20 known faults fixed, layouts running
+
+RTL changes, on branches only. `main` and v1.1.0 are as they were.
+
+- **Step 1** (`v1.2-asic-timing`, #37): the open-drain setting of U0 is in a flip-flop. 48 of the 53 paths that missed the timing
+  in #23 started at its latch (D-217). More settings followed, see below.
+- **Step 2** (`v1.2-asic-faults`, #38): the 13 faults of #23. The proofs found three mistakes in those fixes, now corrected
+  (BUGS #196 to #198). A waiting I2C answer is dropped at START and STOP on U1. That rule is P46 now, the model has it, and U1 is
+  proven against it.
+- **Step 3** (`v1.2-asic-faults2`): the last seven faults (D-218). The proofs of the pin units have no exceptions left, and the random
+  programs and all programs on the Verilog run without a list of known differences.
+- **Text of the specification** made clearer in three places: P34 (another token ends a clock burst), P37 (a waiting receiver goes
+  on waiting) and P46 (new, the answer fence).
+- **Local checks of step 3:** pin units 144 of 144 and 113 of 113 (19 more need U0's engine), lanes, host, USB and Ethernet, 40 random programs,
+  and every reference proof with all its planted mistakes.
+- **Red as expected:** `repo-audit`, because it compares `src/` with v1.1.0.
+
+Next: the results of the three layouts, then `official-timing-audit` for each. A step comes into `v1.2-asic` when its margin is known.
+
 ## 2026-12-28: six test pull requests for v1.2-asic
 
 No RTL changes. Branch `v1.2-asic-tests`.
@@ -3474,3 +3500,68 @@ No RTL changes. Branch `v1.2-asic-tests`.
 - **#24:** SRAM activity, power and area research. #27 has the newer power numbers. **#26:** a report about an older `main`.
 
 Next: the firmware in issue #29 can lower the loss without a new chip.
+
+## 2026-12-28: the first layout of step 1 failed
+
+- The layout of #37 (gds run 52353115166) missed setup by 0.83 ns in the slow corner, on 7 paths. DRC, LVS and hold were clean.
+- All 7 start at the latch of one setting, U3's PIN_A. D-217 now moves all settings on this way to flip-flops, not one bit.
+- The layouts of #38 and #39 with the first version: one passed with 0.19 ns to spare, the other missed by 0.12 ns. So the times of
+  U0's bit clock are in flip-flops too.
+- Lint, pin, host, I²C peer and USB/Ethernet/program switch tests pass, and 40 random programs. The new layout decides.
+
+## 2026-12-28: trial of the last checks on the first layout of step 2
+
+The layout of gds run 52358329054 (source `f644913a`) passed, but with 0.19 ns to spare it is not the one we want. It was good for a
+trial of the checks that the final chip needs.
+
+- **Gates against Verilog:** proven equal at all 9,469 compared points, and 13 of 13 planted wrong gates refused. Synthesis made the same
+  13 state machines one-hot as in v1.1.0, so the list in `formal/` still holds.
+- **Recordings:** 144 of 146 are the same on the new gates, 50.8 million clocks. `l3_ws2812_tx` and
+  `sk6812_full_pixel_after_two_host_writes` differ as they should: the last pulse of a word is 30 clocks long, not 31 (the fix of
+  #159). They have to be recorded again from the new Verilog.
+- Still to do on the final layout: the same two checks, and the runs with real delays.
+
+## 2026-12-28: second verification pass, first part
+
+- **#40 is in `v1.2-asic`**: the six test pull requests, 87 of 87 checks passed.
+- **Review of every changed line** of the chip: one fault. After a clear without a reset (H2a), a word that waited in U0 could reach the next
+  program (#200, D-219). The proof's reference had the same gap. Fixed, with a test, a planted mistake and a new mode of the random
+  programs. The proofs of the pin units, of U0's engine and of the whole chip pass with it, with all their planted mistakes.
+- **3,040 new random programs**, 1,040 of them loaded after a clear. They showed two mistakes in the model (#201, #202), none in the chip.
+- `scripts/formal_status_queue.py` does not run on this source. It proves one older version of the engine, by checksum.
+  `formal_bitsync_tx_reference.py` covers the rule now.
+
+Next: planted faults over the whole chip, all programs on the Verilog, inputs that do not keep to the clock, and the layout of step 4.
+
+## 2026-12-28: second verification pass, second part
+
+- **A cleared chip acts like a fresh one**, proven for any two pasts, any program and any length of time (`scripts/formal_clear.py`, six cases,
+  19 of 19 planted mistakes found). It found #203: during the load, the output pads still belonged to the old program, and a new
+  receiver could count an edge on them. The SPI controller then returned 0x52 instead of 0xA5. The host now releases all pads first (D-220).
+  No change of the chip. v1.1.0 has no such clear. 120 new random programs with the new order agree with the model.
+- **Which outputs does no proof look at?** (`scripts/formal_proof_coverage.py`) Four gaps, all closed now, no fault in the chip behind them:
+  1. in linked mode (SPI and I²C targets), when the sender takes a command, when LEVEL, OE and SAMPLE act, and LATE,
+  2. the wires that bring a lane's registers to the host,
+  3. a channel that is switched off is offered nothing,
+  4. in all other modes, U0's bit-sync engine stays silent.
+- `scripts/faults_against_proofs.py` did not know an option of the newer proofs and would have stopped. Fixed.
+- **Layouts:** step 1 passes with 0.46 ns to spare in the slow corner, step 3 with 0.86 ns (runs 52378263694 and 52384866339, audits
+  52401002358 and 52405446040). v1.1.0 has 0.57 ns. Step 2 alone was stopped, step 3 contains it. Step 4 is running.
+
+Next: the layout of step 4, then the merge into `v1.2-asic`. Planted faults over the whole chip are running.
+
+## 2026-12-28: the first layout of step 4 misses the timing
+
+- **Layout of step 4** (gds run 52394391656): 2 paths miss setup by 0.17 and 0.06 ns in the slow corner. DRC, LVS and hold pass. Both end in the
+  read position of a channel port. The port no longer waits for the sender's late decision (D-221), and a new layout runs.
+- The new port acts like the old one in every clock (proven). The channel, clear and wiring proofs pass with it, with all their planted
+  mistakes (35 of 35 checks, 19 of 19, 47 of 47), and the channel tests with 10 of 10 mutants.
+- **A mistake of ours in a proof:** the last change of `formal/props/channel_all.sv` left one of its registers without a start value. The proof
+  failed for the old port too, and CI showed it on `8285892b`. It starts at 0 now, so it also checks that DROPPED is 0 after a reset.
+- All programs pass on the Verilog of step 4 (`scripts/programs_on_rtl.sh`, before D-221).
+- **New: the power-up.** `scripts/formal_clear.py` has one more case. Two chips with any contents of all registers and stores get two clocks
+  of reset and a load. They then do the same at all pads, at the memory and for the host, for any program. During the load the pads are the
+  same too, and quiet until they get their owners. No fault found. Six more planted mistakes, all found, 25 in all. Until now only
+  gate-level simulations of single programs started from unknown registers.
+
+Next: this layout. If it passes with about 0.57 ns or more, step 4 goes into `v1.2-asic`. If not, step 3's chip is the way back.

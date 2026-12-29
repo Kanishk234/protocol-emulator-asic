@@ -38,7 +38,10 @@ GUARD = 'i2c_target_eeprom_guard'
 # Offsets denote extra whole idle clocks, not analog clock phase.
 DEFAULT_CASES = (
     Case('legacy_partial_anchor', LEGACY, 50, 13, 0, 'address', 6, False, None, 'strict-pass'),
-    Case('legacy_late_stop_control', LEGACY, 50, 13, 0, 'address', 7, False, 0, 'known-legacy-loss'),
+    Case('late_stop_anchor', LEGACY, 50, 13, 0, 'address', 7, False, 0, 'strict-pass'),       # the answer fence of U1 (P46)
+    Case('late_write_anchor', LEGACY, 50, 13, 0, 'write', 7, False, 0, 'strict-pass'),
+    Case('late_adjacent_low', LEGACY, 51, 13, 1, 'address', 7, False, 0, 'exploratory'),
+    Case('late_adjacent_high', LEGACY, 51, 26, 2, 'write', 7, False, 0, 'exploratory'),
     Case('guard_late_stop_anchor', GUARD, 50, 13, 0, 'address', 7, False, 0, 'strict-pass'),
     Case('guard_late_write_anchor', GUARD, 50, 25, 3, 'write', 7, False, 0, 'strict-pass'),
     Case('legacy_adjacent_low', LEGACY, 51, 13, 1, 'address', 6, False, None, 'exploratory'),
@@ -49,12 +52,12 @@ DEFAULT_CASES = (
     Case('guard_adjacent_restart_high', GUARD, 52, 27, 0, 'address', 7, True, 0, 'exploratory'),
 )
 
-P6_CASES = (
-    # Prior P6 pair is a control at the documented shortest-high profile.
-    Case('p6_late_stop_anchor', LEGACY, 50, 13, 0, 'address', 7, False, 0, 'strict-pass'),
-    Case('p6_late_write_anchor', LEGACY, 50, 13, 0, 'write', 7, False, 0, 'strict-pass'),
-    Case('p6_adjacent_low', LEGACY, 51, 13, 1, 'address', 7, False, 0, 'exploratory'),
-    Case('p6_adjacent_high', LEGACY, 51, 26, 2, 'write', 7, False, 0, 'exploratory'),
+# A build without the fence, as in v1.1.0: the control, in which the next message must be lost
+NO_FENCE_CASES = (
+    Case('no_fence_late_stop', LEGACY, 50, 13, 0, 'address', 7, False, 0, 'known-legacy-loss'),
+    Case('no_fence_late_write', LEGACY, 50, 13, 0, 'write', 7, False, 0, 'known-legacy-loss'),
+    Case('no_fence_adjacent_low', LEGACY, 51, 13, 1, 'address', 7, False, 0, 'exploratory'),
+    Case('no_fence_adjacent_high', LEGACY, 51, 26, 2, 'write', 7, False, 0, 'exploratory'),
 )
 
 

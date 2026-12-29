@@ -84,7 +84,7 @@
     wire        z_load = rx_free && (z_event || z_give);
     wire [1:0]  z_tag  = z_event ? `TRW_TAG_EVENT : `TRW_TAG_DATA;
     wire [15:0] z_data = z_event ? {z_new, z_ticks} : order ? z_turned : z_bits;
-    wire        z_lost = (z_event && !rx_free) || (z_give && (z_event || !rx_free)) || (z_main && z_extra && live);
+    wire        z_lost = (z_event && !rx_free) || (z_give && (z_event || !rx_free)) || (z_extra && (z_main || smp_two) && live);     // P38
 
     always @(posedge clk)
         if (!rst_n || restart) begin
@@ -103,11 +103,7 @@
             if (z_begin || z_wait == Z_BITS) z_left <= z_now - 25'd256 + (z_timed ? {1'b0, period} : 25'd0);
             if (z_wait == Z_IDLE && z_a == idle) z_wait <= Z_START;
             if (z_timed && z_full) z_wait <= autorearm ? Z_IDLE : Z_DONE;
-`ifdef STRICT_P37
             if (rxset && (z_wait == Z_DONE || z_wait == Z_BITS || z_begin)) z_wait <= Z_IDLE;       // P37
-`else
-            if (rxset && z_wait == Z_DONE) z_wait <= Z_IDLE;    // P37, but in the middle of a word it goes on: BUGS #160
-`endif
             if (!z_sel) begin                                 // P15
                 z_wait <= Z_IDLE; z_word <= 0; z_count <= 0; z_second <= 0; z_own <= 0;
             end

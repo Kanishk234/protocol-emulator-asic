@@ -22,7 +22,7 @@ def _measure_steady_state(image, *, fire_period=1, external_periods=None,
     tripc.load(chip, image)
     # Control external pin endpoints explicitly via external_periods instead of
     # letting unconfigured PinUnits auto-drain U*.tx every clock.
-    chip.live = False
+    chip.live = chip.units_run = False
 
     sources = sorted({
         prod for port, prod, mode, _ in _final_bindings(image['connect'])

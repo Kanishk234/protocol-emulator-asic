@@ -4,7 +4,7 @@
 formal/props/bitsync_rx_reference.vh, a second receiver written from the document, runs next to the real one inside
 trw_pin_bs. It covers bus idle, frame start and end, stuff bits, any CRC up to 16 bits, words, frame lengths, flags, aborts
 and SE0. Settings, line levels and tokens are free in every clock. Conditions: the settings change only with a restart, a
-sample point lies at least one clock after the start of its bit, and a frame has fewer than 2,048 line bits (BUGS #158).
+sample point lies at least one clock after the start of its bit.
 The clock of each sample point and what our own sender does are taken from the real engine.
 
 The chip differs from the document in three cases that need two things in the same clock, or the smallest IDLE_BITS. The
@@ -26,27 +26,34 @@ MISTAKES = {
     'stuff error not reported after bit n': (B, 'wire        err_tok  = s_err && (words_on || post);', 'wire        err_tok  = s_err && words_on;'),
     'no stuff bit after bit n': (B, "lvl_ok && (stuff_on || post)", 'lvl_ok && stuff_on'),
     'words go on after a stuff error': (B, "if (s_err) begin                               // P23: framing stops for the frame\n                    words_on <= 1'b0;", "if (s_err) begin\n                    words_on <= 1'b1;"),
-    'line bit in ERR': (B, "fr_data  = err_tok ? {4'h1, 1'b0, lcnt}", "fr_data  = err_tok ? {4'h1, 1'b0, dcnt}"),
-    'word length': (B, '(dcnt1 == fr_n)) || (wn1 == wlen);', '(dcnt1 == fr_n)) || (wn == wlen);'),
+    'line bit in ERR': (B, "fr_data  = err_tok ? {4'h1, 1'b0, lcnt1}", "fr_data  = err_tok ? {4'h1, 1'b0, dcnt1[10:0]}"),
+    'BUGS #161 again: line bits count from 0': (B, "fr_data  = err_tok ? {4'h1, 1'b0, lcnt1}", "fr_data  = err_tok ? {4'h1, 1'b0, lcnt}"),
+    'BUGS #162 again: words before the first flag': (B, "words_on <= !dlf;", "words_on <= 1'b1;", 'ONLY_FLAGS'),
+    'word length': (B, "(dcnt1 == {1'b0, fr_n})) || (wn1 == wlen);", "(dcnt1 == {1'b0, fr_n})) || (wn == wlen);"),
     'bit order': (B, "w1       = order ?", "w1       = !order ?"),
     'NBITS for RX_NBITS 0': (B, "(rx_nbits == 5'd0) ? {1'b0, nbits} + 5'd1", "(rx_nbits == 5'd0) ? {1'b0, nbits}"),
     'SETN 0': (B, "wlen_o <= ((arg[4:0] == 5'd0) || (arg[4:0] > 5'd16)) ? 5'd16 : arg[4:0];", "wlen_o <= (arg[4:0] > 5'd16) ? 5'd16 : arg[4:0];"),
     'SETN keeps the partial word': (B, "// SETN rx restarts the framing (applies at once)\n                w <= 16'd0;\n                wn <= 5'd0;", "\n"),
     'last word sent twice': (B, 'wire        n_tok    = at_n && words_on;', "wire        n_tok    = at_n && words_on && (wn1 != wlen);"),
-    'length one bit off': (B, '(dcnt1 == fr_n);      // this', '(dcnt == fr_n);      // this'),
-    'length for the next frame used twice': (B, "fr_v <= fnx_v;  fr_n <= fnx_n;  fnx_v <= 1'b0;\n                hbn", "fr_v <= fnx_v;  fr_n <= fnx_n;\n                hbn"),
-    'length for the next frame forgotten': (B, "fr_v <= fnx_v;  fr_n <= fnx_n;  fnx_v <= 1'b0;\n                hbn", "fr_v <= 1'b0;  fr_n <= fnx_n;  fnx_v <= 1'b0;\n                hbn"),
+    'length one bit off': (B, "(dcnt1 == {1'b0, fr_n});      // this", "(dcnt == fr_n);      // this"),
+    'length for the next frame used twice': (B, "fnx_v <= fnx_v && dlf;", "fnx_v <= fnx_v;"),
+    'length for the next frame forgotten': (B, "fr_v <= fnx_v && !dlf;", "fr_v <= 1'b0;"),
+    'length for the next frame used before the first flag': (B, "fnx_v <= fnx_v && dlf;", "fnx_v <= 1'b0;", 'ONLY_FLAGS'),
     'LATE not reported': (B, 'assign late_set = f_now && (!in_frame || !words_on ||', 'assign late_set = f_now && (!in_frame ||'),
+    'BUGS #185 again: FRAME in the clock of its bit': (B, " || (cm && (dcnt1 == {1'b0, arg[10:0]})));", ");"),
+    'BUGS #186 again: FRAME in the clock of a frame start': (B, "if (tx_take && c_frame && arg[11]) begin", "if (tx_take && c_frame && arg[11] && !f_start_ungated && !o_start) begin"),
+    'BUGS #187 again: abort lost when the bus becomes idle': (B, '(!goes_idle || f6)', '!goes_idle', 'ONLY_FLAGS'),
+    'idle wins against a flag': (B, " && !(f6 && (rec_bit != rl));", ";", 'ONLY_FLAGS'),
     'LATE one bit off': (B, '(dcnt >= arg[10:0])', '(dcnt > arg[10:0])'),
     'idle one sample early': (B, '(icnt_r >= idle_bits)', '(icnt >= idle_bits)'),
     'idle while we drive': (B, "(idle_bits != 5'd0) && !drv &&", "(idle_bits != 5'd0) &&"),
-    'idle ends a USB frame': (B, '!(dls && in_frame);', "1'b1;"),
-    'idle bit is a frame bit': (B, 'fbit     = smp && in_frame && !goes_idle && !se0_s;', 'fbit     = smp && in_frame && !se0_s;'),
+    'idle ends a USB frame': (B, '!(dls && in_frame) &&', "1'b1 &&"),
+    'idle bit is a frame bit': (B, '(!goes_idle || f6) && !se0_s;', '!se0_s;'),
     'frame starts before the bus is idle': (B, 'wire f_start_ungated = bus_idle && dom_edge;', 'wire f_start_ungated = !in_frame && dom_edge;'),
     'NRZI upside down': (B, 'nrzi ? (a_in == rxl) : a_in;', 'nrzi ? (a_in != rxl) : a_in;'),
     'SE0 on one line': (B, 'dls && !a_in && !b_in;', 'dls && !a_in;'),
     'SE0 without a verdict': (B, 'wire        se_tok   = se0_s && words_on;', "wire        se_tok   = se0_s && words_on && (wn != 5'd0);"),
-    'flag counted as data': (B, "(hbn == ({1'b0, stuff_n} + 5'd1));", "(hbn == {1'b0, stuff_n});"),
+    'flag counted as data': (B, "(hbn == ({1'b0, stuff_n} + 5'd1));", "(hbn == {1'b0, stuff_n});", 'ONLY_FLAGS'),
     'held bits kept after a flag': (B, "fr_v <= fnx_v;  fr_n <= fnx_n;  fnx_v <= 1'b0;  hbn <= 5'd0;", "fr_v <= fnx_v;  fr_n <= fnx_n;  fnx_v <= 1'b0;", 'ONLY_FLAGS'),
     'verdict for an empty frame': (B, "(f6 && words_on && (dcnt != 11'd0))", '(f6 && words_on)', 'ONLY_FLAGS'),
     'abort not reported': (B, 'wire        ab_tok   = ab_s && words_on &&', "wire        ab_tok   = ab_s && !words_on &&", 'ONLY_FLAGS'),
@@ -57,10 +64,9 @@ MISTAKES = {
     'stuff bits not told to the sender': (B, 'wire        s_bit    = fbit && s_due && !run_eq;', "wire        s_bit    = 1'b0 && s_due && !run_eq;"),
     'stuff errors not told to the sender': (B, 'wire        s_err    = fbit && s_due && run_eq && !dlf;',
                                             "wire        s_err    = fbit && s_due && run_eq && !dlf && words_on;"),
-    'lost word not reported': (B, 'assign ovr_set = (fr_want && !rx_free) || st_overflow;', 'assign ovr_set = st_overflow;'),
 }
 
 if __name__ == '__main__':
     run('The bit-sync receiver', 'formal_bitsync_rx_reference', 'bitsync_rx_reference.vh', [B, 'trw_defs.vh', 'trw_assert.vh'],
         'trw_pin_bs', proofs={'bit-sync receiver': '-set USE_SAMPLE_DELTA 1 -set USE_LEVEL_CACHE 1'}, mistakes=MISTAKES,
-        known={'BUGS #185': 'STRICT_LATE', 'BUGS #186': 'STRICT_NEXT', 'BUGS #187': 'STRICT_ABORT'}, depth=40, jobs=6)
+        known={}, depth=40, jobs=6)

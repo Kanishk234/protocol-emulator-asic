@@ -79,6 +79,7 @@ module trw_pin_tx #(
     output reg         rxset,
     output reg  [4:0]  rxset_n,
     output reg         smp,
+    output reg         smp_two,     // a second SAMPLE is due in the same clock: its bit is lost (P38)
     output wire        lvl_next,
     output wire        late_set
 );
@@ -184,6 +185,8 @@ module trw_pin_tx #(
     // ------------------------------------------------------------------ the running shift / burst
     wire [15:0] bt_i    = bt[BW-1:FRAC+1];
     wire        pl_zero = (pt == 12'd0) && (ps == 8'd0);
+    wire        p_one   = ((pt == 12'd0) && (ps == 8'd1))          // one clock left after this one; with
+                       || ((pt == 12'd1) && (ps == 8'd0) && (presc == 8'd0));   // PRESC = 1 that is a whole tick
     wire        fire    = p_act && !p_sw && (m_pulse ? pl_zero : (bt_i == 16'd0));
     wire [BW-1:0] step  = m_clk ? {1'b0, per} : {per, 1'b0};  // CLKGEN: half periods (P11)
     wire [BW:0] bt_add  = {1'b0, bt} + {1'b0, step};
@@ -212,9 +215,9 @@ module trw_pin_tx #(
     wire p_end   = (tail && fire) || c_swend;                          // the burst ends at this edge
     // P3: all pending pad actions at edges <= n+1
     wire tail_ok = (!m_pulse && tail && (bt_i <= 16'd1)) || (lastb && (bt_add_i == 16'd1)) || c_swend
-                || (p_tail && (pt == 12'd0) && (ps <= 8'd1)) || (p_lastb && p_t2one);
+                || (p_tail && (pl_zero || p_one)) || (p_lastb && p_t2one);
     wire pe_m1   = (!m_pulse && tail && (bt_i == 16'd1)) || (lastb && (bt_add_i == 16'd1))
-                || (p_tail && (pt == 12'd0) && (ps == 8'd1)) || (p_lastb && p_t2one);
+                || (p_tail && p_one) || (p_lastb && p_t2one);
     wire pe_fv   = lastb || c_swend || p_lastb;                        // the end time is known now
     wire [FRAC-1:0] pe_f = (c_swend || m_pulse) ? {FRAC{1'b0}} : bt_add[FRAC:1];   // PULSE: whole clocks
 
@@ -245,7 +248,8 @@ module trw_pin_tx #(
     wire h_timed = h_lvl || c_oe || h_rxs || c_smp || h_shift || h_clk;
     wire h_cur   = h_timed || c_gap || c_sync;
     wire clk_run = m_clk && p_act;                                     // P34: up to and including the final release
-    wire h_ext   = h_clk && clk_run;                                   // P11, P34: extends the burst
+    // P11, P34: extends the burst, but not past another token that was taken since it began (BUGS #190)
+    wire h_ext   = h_clk && clk_run && !e_own;
     wire [9:0] cn_sum = {1'b0, cn} + {2'b0, arg[7:0]};
     wire pend_go = pend_v && (eq == 16'hffff) && (er == presc);        // due at the next edge
     wire pend_ok = !pend_v || (pend_go && (pend_k != K_START));
@@ -296,21 +300,6 @@ module trw_pin_tx #(
     wire       necho = d_hi ? (lk_join || s_bit || lk_bit || pb1 || pb2) : (due_lvl_v || d_lo) ? 1'b0 : echo;
 
     // ------------------------------------------------------------------ next cursor
-    reg [15:0] qn;
-    reg [7:0]  rn;
-    always @* begin
-        qn = q_b;
-        rn = r_b;
-        if (tk && !h_ext) begin
-            if (c_sync || tk_late) begin
-                qn = 16'hffff;             // cursor := earliest
-                rn = presc;
-            end else if (c_gap || tk_timed) begin
-                qn = q_sub[15:0];
-            end
-        end
-    end
-    wire        r_wrap = (rn == presc);
     // Compute cursor arithmetic independently of the late token selection.
     wire q_reset = tk && !h_ext && (c_sync || tk_late);
     wire q_delay = tk && !h_ext && !(c_sync || tk_late) && (c_gap || tk_timed);
@@ -318,14 +307,17 @@ module trw_pin_tx #(
     wire [15:0] base_inc = (base_wrap && (q_b != 16'h7fff)) ? q_b + 16'd1 : q_b;
     wire [15:0] delay_inc = (base_wrap && (q_sub[15:0] != 16'h7fff)) ? q_sub[15:0] + 16'd1 : q_sub[15:0];
     wire [15:0] q_inc = q_reset ? 16'd0 : q_delay ? delay_inc : base_inc;
-    wire [7:0]  r_inc  = r_wrap ? 8'h00 : rn + 8'd1;
+    // P32: a cursor of 32 767 ticks stays there, at a whole tick and without a fraction (BUGS #189). A new cursor at the
+    // earliest edge (q_reset) starts at clock 0 as well, so the late token only selects.
+    wire        q_old  = q_delay ? (q_sub[15:0] == 16'h7fff) : (q_b == 16'h7fff);
+    wire [7:0]  r_inc  = (q_reset || base_wrap || q_old) ? 8'h00 : r_b + 8'd1;
 
     always @(posedge clk) begin
         if (!rst_n || restart) begin
             eq <= 16'h0000;  er <= 8'h00;  cf <= {FRAC{1'b0}};  e_own <= 1'b0;
             pend_v <= 1'b0;  pend_k <= K_LVL;  pend_a <= 5'd0;
             due_lvl_v <= 1'b0;  due_lvl <= 1'b0;  due_oe_v <= 1'b0;  due_oe <= 1'b0;
-            rxset <= 1'b0;  rxset_n <= 5'd0;  smp <= 1'b0;
+            rxset <= 1'b0;  rxset_n <= 5'd0;  smp <= 1'b0;  smp_two <= 1'b0;
             p_act <= 1'b0;  bt <= {BW{1'b0}};  rem <= 5'd0;  bi <= 4'd0;  sreg <= 16'h0000;
             cn <= 9'd0;  ph <= 1'b0;  p_first <= 1'b0;  p_sw <= 1'b0;
             lk_ret <= 1'b0;  lk_pre <= 1'b0;  w_v <= 1'b0;  w_rise <= 1'b0;
@@ -336,7 +328,7 @@ module trw_pin_tx #(
             // cursor
             eq <= q_inc;
             er <= r_inc;
-            cf <= ((tk && !h_ext && (c_sync || tk_late)) || w_fire) ? {FRAC{1'b0}} : cf_eff;
+            cf <= (q_reset || w_fire || q_old) ? {FRAC{1'b0}} : cf_eff;
             if (load_proc)
                 e_own <= 1'b0;
             else if (tk && !h_ext)
@@ -357,6 +349,7 @@ module trw_pin_tx #(
             rxset     <= (pend_go && pend_k == K_RXS) || (tk_now && h_rxs);
             rxset_n   <= (tk_now && h_rxs) ? arg[4:0] : pend_a;
             smp       <= (pend_go && pend_k == K_SMP) || (tk_now && c_smp);
+            smp_two   <= (pend_go && pend_k == K_SMP) && (tk_now && c_smp);
 
             // pad registers
             lvx  <= nlvx;
@@ -428,11 +421,11 @@ module trw_pin_tx #(
             end
 
             // linked return-to-IDLE and preload
+            // A word taken in the clock of an abort is for the next selection, so its bit 0 still goes out (BUGS #165)
+            lk_pre <= tk && h_lk && tx_preload && (rem == 5'd0) && (!lk_ret || lk_abort);
             if (lk_abort) begin
                 lk_ret <= 1'b0;
-                lk_pre <= 1'b0;
             end else begin
-                lk_pre <= tk && h_lk && tx_preload && (rem == 5'd0) && !lk_ret;
                 if (lk_join)
                     lk_ret <= (lenm1 == 4'd0);
                 else if (lk_bit && (rem == 5'd1))

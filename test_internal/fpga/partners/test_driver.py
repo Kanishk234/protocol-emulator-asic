@@ -12,7 +12,7 @@ from cocotb.simtime import get_sim_time
 from cocotb.task import bridge, resume
 from cocotb.triggers import ClockCycles, FallingEdge, Timer
 
-from host import audio_codec, audio_sound, audio_spi, console, partners, pynq_z2, selftest, volume
+from host import audio_codec, audio_sound, audio_spi, console, partners, pynq_z2, selftest, switching, volume
 from host.audio_codec import ADDRESS
 from host.cec import quiet
 from test_partners import PROGRAMS, Bench
@@ -196,7 +196,7 @@ async def drive(dut, function, *args, pause=1.0, **kwargs):
         await Timer(max(1, round(seconds * pause * 1e9)), "ns")
 
     now = lambda: get_sim_time("ns") * 1e-9
-    for module in (pynq_z2, partners, audio_codec, audio_sound, audio_spi, console, volume):
+    for module in (pynq_z2, partners, audio_codec, audio_sound, audio_spi, console, volume, switching):
         module.sleep, module.monotonic = sleep, now
     generator = random.Random(1)
     partners.os = audio_codec.os = console.os = volume.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
@@ -405,3 +405,23 @@ async def driver_volume(dut):
     dut._log.info(said[0])
     assert "UART 40," in said[0] and "In 0 of" not in said[0]
     assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0 and dut.codec.spi.value == 0
+
+
+@cocotb.test()
+@cocotb.parametrize(seed=[1, 2, 3])
+async def driver_switching(dut, seed):
+    """Programs loaded one over the other without a reset (ARCHITECTURE H2a), each stopped in the middle of something."""
+    said, low = [], []
+    images = {name: compile_file(PROGRAMS / f"{name}.trw", {})[0] for name in ("uart", "spi_controller", "i2c_controller", "can")}
+    tests = [lambda b: selftest.uart(b, b"\x00\x55\xaa\xff", 1000000), lambda b: selftest.spi(b, b"\x01\x80\x3c"),
+             lambda b: selftest.i2c(b, period=130), lambda b: partners.spi_controller(b, period=24)]
+
+    async def watch():
+        await ClockCycles(dut.clk50, 100_000)
+        while True:
+            await FallingEdge(dut.core.core_running)
+            low.append(get_sim_time("us"))
+    cocotb.start_soon(watch())
+    await drive(dut, lambda board: switching.run(board, 2, seed, tests=tests, programs=images, say=said.append), pause=0.1)
+    dut._log.info(f"{said}, resets {low}")
+    assert said[-1].startswith("2 of 2") and not low, (said, low)

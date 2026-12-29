@@ -100,9 +100,9 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       `test_start_in_traffic_2.py` adds DMX, Modbus, NMEA 0183, SBUS, SLIP, COBS, PS/2 and servo pulses. It found #219 in the PS/2 program.
 - [x] All reference proofs, with all their planted mistakes, on step 5 ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991), jobs `proofs`).
 - [x] All programs, protocol tests and the public random draw on the new Verilog ([unit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546670), [protocols](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546933),
-      job `programs-on-verilog` of [this run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991)). Inputs that do not keep to the clock: 276 test cases, 0 fail
+      job `programs-on-verilog` of [this run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020)). Inputs that do not keep to the clock: 276 test cases, 0 fail
       ([report](../reports/INPUT_UNCERTAINTY.md)).
-- [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
+- [x] On the gates of step 5: equal to the Verilog, all 213 recordings (one of them in Icarus, BUGS #216), and 14 runs with real delays ([page](../reports/VERIFICATION_CLOSEOUT.md)).
 
 It can show that we know of no fault. It cannot show that there is none.
 
@@ -112,10 +112,10 @@ All of these, on the same commit:
 
 - [x] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), step 5).
 - [x] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has. Step 5 has 1.48 ns ([audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861)).
-- [ ] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
-- [ ] The second verification pass above is done, and every fault it found is fixed.
-- [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
-- [ ] The recorded simulations and the runs with real delays pass on the new netlist.
+- [x] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
+- [x] The second verification pass above is done, and every fault it found is fixed.
+- [x] All proofs pass on the new source ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020)), and the gates are proven equal to the new Verilog.
+- [x] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.
 - [ ] The tests on the FPGA board are repeated with the new chip. Inside the FPGA: done on December 29 with step 5, all pass
       ([results](../../fpga/pynq-z2/RESULTS.md#the-v12-chip)). The demos with real devices are open. They need Krithik and the board.

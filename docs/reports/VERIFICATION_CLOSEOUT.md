@@ -3,8 +3,8 @@
 One page for the chip on the branch `v1.2-asic`: what we say about it, how we know, what that does not cover, and the command that checks
 it again. State of December 29, 2026, for the source of step 5 (`63d29c70`). **The submitted chip is v1.1.0.** Its page is the one on `main`.
 
-Some rows are about the finished gates or about long runs on v1.1.0. They say so, and [the plan](../design/V1_2_PLAN.md) lists what has to
-run again before this chip can replace v1.1.0.
+Some rows also give results of v1.1.0. They say so. [The plan](../design/V1_2_PLAN.md) lists what is still open before this chip can replace
+v1.1.0.
 
 "Proven" means that a solver found no counterexample for any input, for any length of time after a reset, under the
 conditions in the third column. "Tested" covers the cases that ran. Every proof here also has planted mistakes that the solver
@@ -16,14 +16,14 @@ Commands run from the top of the repository, in the project venv, with the OSS C
 
 ## Is it the chip that we tested?
 
-**These four rows are about v1.1.0.** The layout of step 5 was not finished when we wrote this.
+The gates are those of the layout of step 5 ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945)). The rows of v1.1.0 are on the page of `main`.
 
 | Claim | How we know | What it does not cover | Check it |
 | --- | --- | --- | --- |
-| The gates that go to the factory are the same design as our Verilog | **Proven** at all 9,453 flip-flops, latches, memory pins and outputs. 13 of 13 changed netlists were refused | Delays, what storage holds at power-on (next row), and the insides of the clock gates and the SRAM | `python scripts/formal_netlist_equivalence.py NETLIST LIBERTY` |
-| Whole programs run on these gates, whatever storage holds at power-on | **Tested**: the 146 recordings of chip tests, 50.9 million clocks, all 24 outputs on every clock. Each ran five times: all storage starts at 0, at 1, and three times at random. 50 protocol cases before that | No delays | `STARTS='0 1 2 3 4' scripts/gl_replay.sh NETLIST LIBERTY` |
-| The gates work with their real delays | **Tested** with six short programs. UART, SPI and I²C at the slow, typical and fast corner. [Report](GATE_DELAYS.md) | Setup and hold, which static timing covers. CAN, SWD and JTAG ran at fewer corners | `scripts/gl_timing.sh NETLIST SDF_DIR` |
-| It runs at 50 MHz | **Calculated**: static timing, no violation at three corners. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934) | Real silicon | the `gds` workflow |
+| The gates that go to the factory are the same design as our Verilog | **Proven** at all 9,443 flip-flops, latches, memory pins and outputs. 13 of 13 changed netlists were refused | Delays, what storage holds at power-on (next row), and the insides of the clock gates and the SRAM | `python scripts/formal_netlist_equivalence.py NETLIST LIBERTY` |
+| Whole programs run on these gates, whatever storage holds at power-on | **Tested**: 213 recordings of chip simulations, 204.8 million clocks, all 24 outputs on every clock. Each ran five times: all storage starts at 0, at 1, and three times at random. 212 match every time. The other, `random.clear_89005`, differs in one clock while a program is loaded. That is the simulator, Verilator: in Icarus the same gates match (BUGS #216) | No delays | `STARTS='0 1 2 3 4' scripts/gl_replay.sh NETLIST LIBERTY`. `RECORDINGS` names the folder with the new recordings (`scripts/record_replays.py`, `scripts/random_replays.sh`) |
+| The gates work with their real delays | **Tested** with seven short programs, 14 runs. UART, SPI and I²C at the slow, typical and fast corner. [Report](GATE_DELAYS.md) | Setup and hold, which static timing covers. CAN, SWD, JTAG and HDLC ran at fewer corners | `scripts/gl_timing.sh NETLIST SDF_DIR` |
+| It runs at 50 MHz | **Calculated**: static timing, no violation at three corners. The slowest path has 1.48 ns to spare at the slow corner, v1.1.0 has 0.57 ns. [Official run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), [audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861) | Real silicon | the `gds` workflow |
 
 NETLIST is `tt_um_tripwire.v` from a release or from the files of a `gds` run. LIBERTY is a corner of the IHP standard cells.
 
@@ -63,7 +63,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 | Claim | How we know | What it does not cover | Check it |
 | --- | --- | --- | --- |
 | They agree on random programs | **Tested**: 1,200 programs on this source, with random rules, routines, wiring and traffic, 2.9 million clocks. A third of them are loaded without a reset, after a clear. Every register, channel and pad is compared after every clock. Two differed at first: a mistake in the model and one in the test, none in the chip. Before that, 4,360 on earlier steps and 1,930 on v1.1.0. [Report](RANDOM_LOCKSTEP.md) | Mistakes that model and chip share | see the report |
-| They agree on our own programs | **Tested**: the tests of 105 of the 137 programs run on both at once, 86.9 million clocks. Pads are compared after every clock, registers and channels after every sixteenth ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991)) | The SPI link, which this run leaves out. The tests of the other 32 are slow or do not fit this way of running | `scripts/programs_on_rtl.sh` |
+| They agree on our own programs | **Tested**: the tests of 106 of the 137 programs run on both at once, 137.2 million clocks. Pads are compared after every clock, registers and channels after every sixteenth ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020)) | The SPI link, which this run leaves out. The tests of the other 31 are slow or do not fit this way of running | `scripts/programs_on_rtl.sh` |
 
 ## Would the tests notice a mistake?
 
@@ -75,7 +75,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 
 | Claim | How we know | What it does not cover | Check it |
 | --- | --- | --- | --- |
-| UART, SPI and I²C, controller and target | **Tested** on the Verilog and the FPGA, and on the gates of v1.1.0, against separate test devices, sigrok's decoders, and an I²C controller by another author. [Matrix](../guides/protocols.md) | Most of the devices are simulated or in the same FPGA | `make -C test` |
+| UART, SPI and I²C, controller and target | **Tested** on the Verilog and the FPGA, and on the gates, against separate test devices, sigrok's decoders, and an I²C controller by another author. [Matrix](../guides/protocols.md) | Most of the devices are simulated or in the same FPGA | `make -C test` |
 | Protocols that we did not choose | **Tested**: public randomness picked 16 for v1.1.0. On this chip, too, 13 pass, 1 is partial, 2 do not fit. Of the next five on the lists 4 pass. [Rules and results](RANDOM_DRAW.md) | One role each, in simulation. We wrote the test devices | `make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_random_draw` |
 | A receiver works when the chip starts in the middle of traffic | **Tested** for 15 protocols, on the model and on the Verilog: UART, SPI, I²C, CAN, HDLC, USB, Ethernet, PS/2, DMX, Modbus, NMEA 0183, SBUS, SLIP, COBS and servo pulses. On v1.1.0 HDLC fails, which is #210. It also showed a mistake in `ps2_host.trw` (#219) | Other protocols, and other roles: SPI and I²C are targets here, USB is a device | `scripts/programs_on_rtl.sh tools/kernels/tests -k "start_in_traffic or ps2"` |
 | After a message that is cut off or disturbed, the next one works. A broken CAN, HDLC or Ethernet frame was never reported as good | **Tested** for CAN, HDLC and SPI at every bit, and at many places for USB, UART and Ethernet, on the model and on the Verilog. I²C and PS/2 have their own tests. One mistake in `can.trw` was found on the way (#217) | One disturbance per message | `scripts/programs_on_rtl.sh tools/kernels/tests/test_cut_anywhere.py` |

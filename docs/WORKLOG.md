@@ -3626,7 +3626,9 @@ Next: the board, then the margin of the step 5 layout (run 52448845945).
   gives 1.480 ns to spare in the slow corner. Step 4 had 0.897 ns, v1.1.0 has 0.572 ns.
 - **The finished gates are the Verilog:** proven at 9,443 points, 13 of 13 changed netlists refused.
 - **All 213 recordings on these gates,** 204.8 million clocks: 212 are the same. `random.clear_89005` differs in one clock in Verilator, and in
-  Icarus it does not (BUGS #216).
+  Icarus it does not (BUGS #216). The same with four other power-up contents.
+- **Real delays:** 14 runs of seven programs on these gates pass (`docs/reports/GATE_DELAYS.md`).
+- **A second solver** (Z3 for the lane, Yices for the rest) proves the same on this source.
 - **The FPGA board** ran the whole check with this source: all pass (`fpga/pynq-z2/RESULTS.md`).
 - **Starting in the middle of traffic, and messages that are cut off:** tests for 15 and for 7 protocols. They found mistakes in the CAN and
   the PS/2 program (#217, #219), none in the chip.
@@ -3634,4 +3636,7 @@ Next: the board, then the margin of the step 5 layout (run 52448845945).
 - **The fourth reviewer read the documents** against the Verilog, the scripts and the CI runs. One sentence of the specification was wrong for
   STUFF_N = 15 (#220, D-224). The model follows the chip now. The rest were stale numbers and sentences that said more than the tests show.
   All corrected here. What also holds for v1.1.0 is corrected in #45.
-- **Ticked in the plan:** the official flow, the margin, the reference proofs, and all programs and protocol tests, with their run numbers.
+- **Ticked in the plan:** the official flow, the margin, the second verification pass, the proofs, the recordings and the real delays, all programs
+  and protocol tests. The evidence is next to each box.
+
+Open for v1.2: `repo-audit` for the new source, the demos with real devices, README, write-up and claims, and the team's decision on January 10.

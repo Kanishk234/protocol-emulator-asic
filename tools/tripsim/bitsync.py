@@ -397,13 +397,10 @@ class BitSync:
         due = self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n and self._stuff_follower()
         while not due and self.q and self.q[0][0] not in ("b", "x"):
             item = self.q[0]
-            if item[0] == "sync":
-                if not self.in_frame or self.newframe:
-                    self.q.popleft()
-                    self.newframe = True
-                    self.tcrc = c.crc_init
-                break
             self.q.popleft()
+            if item[0] == "sync":                                # the next bits wait for bus idle, an SE0 does not (§14 P29)
+                self.newframe, self.tcrc = True, c.crc_init
+                continue
             arg = item[1]
             self.rb, self.tx_stuff = arg & 3, bool(arg & 4)
             if arg & 0x10:                                       # SE0 for n bits, then J (§14 P29)

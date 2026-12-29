@@ -146,3 +146,23 @@ def test_override_drives_exactly_one_bit_in_another_nodes_frame():
         if (chip.outputs()[0] & 1) == 0:
             seen["low_while_line_high"] += 1
     assert PERIOD - 2 <= seen["low_while_line_high"] <= PERIOD + 2   # exactly one bit
+
+
+def test_se0_goes_out_in_a_foreign_frame_although_syncs_wait():
+    """§14 P29: an SE0 without bits before it does not wait, also after a SYNC. BUGS #215: in another node's
+    frame the model let the SYNC hold up the SE0."""
+    chip = rx_chip()
+    chip.ui_in = 1
+    chip.run_for(12 * PERIOD)
+    chip.ui_in = 0                                           # another node starts a frame
+    chip.run_for(3 * PERIOD)
+    assert chip.pins[0].bs.in_frame and not chip.pins[0].bs.own
+    for _ in range(3):
+        chip.host_push(0x5000, tag=TAG_CTRL)                 # SYNC
+    chip.host_push(0xA110, tag=TAG_CTRL)                     # LINE: SE0 for two bits
+    low = 0
+    for i in range(6 * PERIOD):
+        chip.ui_in = i // PERIOD % 2                         # the other frame goes on
+        chip.step()
+        low += 1 - (chip.outputs()[0] & 1)
+    assert abs(low - 2 * PERIOD) <= PERIOD // 2              # its edges move our bit clock a little

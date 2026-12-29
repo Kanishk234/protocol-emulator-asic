@@ -3476,3 +3476,5 @@ No RTL, layout, encoding or official workflow changes.
 - **Claims and write-up** say the conditions of the proofs, the timing margin and the counts exactly.
 - **Host tools:** a load restarts the pin units after the pads get their owners (#207), and programs without a lane work (#208).
 - **`unit` was red** since `0c1afc61`, because two test files had the same name. One has a new name.
+- **CAN program:** if the last bit of a frame was disturbed while the next frame waited, the program hung (#217). Fixed in the firmware,
+  and the tests of the CAN program pass on the Verilog of v1.1.0.

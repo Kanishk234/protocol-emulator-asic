@@ -55,7 +55,7 @@ planted 76 new faults, and 14 of them got past. The proofs now also check what e
 is built, and the number of a line bit after a frame. The counts above include 15 of these new mistakes.
 
 The proofs of the pin units ask three things of a program: PERIOD is at least one clock, two for clock bursts, and a bit in
-bit-sync mode is sampled at least one clock after it starts. All 136 programs keep to that, and none sends commands to a pin
+bit-sync mode is sampled at least one clock after it starts and before it ends. All 136 programs keep to that, and none sends commands to a pin
 unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 
 ## Do model and chip agree?
@@ -83,6 +83,7 @@ unit over a tap (`tools/tripc/tests/test_proof_conditions.py`).
 ## What is still open
 
 - There is no silicon. Nothing here says how the finished chip behaves.
-- The chip has [21 known faults](../guides/verification.md#known-faults-of-the-chip). None stops a protocol that we tested.
+- The chip has [21 known faults](../guides/verification.md#known-faults-of-the-chip). One stops a protocol that we
+  tested: an HDLC receiver hears nothing if the other side already sends flags when the chip starts (#210). Start the chip first.
 - A mistake in the specification itself would be in the model, the Verilog and the proofs alike. Only the outside judges can
   find that: sigrok, recordings of real devices, other people's controllers, and the board.

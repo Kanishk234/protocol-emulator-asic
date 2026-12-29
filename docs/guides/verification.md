@@ -47,8 +47,8 @@ meet come first.
 [Random programs](../reports/RANDOM_LOCKSTEP.md) found eight of them, a review of the Verilog five, running all our
 programs on the model and the Verilog together one (#182), and the [proofs of the pin units](../reports/VERIFICATION_CLOSEOUT.md)
 six more, #185 to #190. The last one, #210, came out of a review on December 28. The proofs had missed it, because the second
-receiver that we wrote for them waits for an idle line too. We left them in, because none of them stops a protocol that we tested, and a new layout takes
-hours and may fail
+receiver that we wrote for them waits for an idle line too. Only this last one stops a protocol that we tested, HDLC, and there is a way
+around it. We left all of them in, because a new layout takes hours and may fail
 ([D-214](../DECISIONS.md)).
 
 ## Limits

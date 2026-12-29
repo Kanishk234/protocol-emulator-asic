@@ -92,8 +92,9 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
 - [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the
       firmware), one a gap in the specification (P25), one is no fault: a glitch on an idle CAN bus is ignored or answered as CAN wants it.
-- [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts at any point of traffic that is already
-      running (`test_start_in_traffic.py`), and a message is cut off or disturbed at any bit (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
+- [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts in the middle of traffic
+      (`test_start_in_traffic.py`), and a message is cut off or disturbed at many places, for CAN, HDLC and SPI at every bit
+      (`test_cut_anywhere.py`). UART, SPI, CAN, HDLC,
       USB and Ethernet in both, I2C in the first and in `test_i2c_recovery.py`. On v1.1.0 the first of them finds #210.
 - [ ] All reference proofs, with all their planted mistakes.
 - [ ] All programs, protocol tests and the public random draw on the new Verilog. Inputs that do not keep to the clock: done, 268 test cases, 0 fail ([report](../reports/INPUT_UNCERTAINTY.md)).

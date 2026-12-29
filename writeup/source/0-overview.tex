@@ -16,17 +16,18 @@ It was made for the Jane Street Protocol Emulator ASIC Competition by Kanishk Sa
 
 \section{Seen Working}\label{sec:seen}
 
-\newcommand{\demo}[3]{\begin{minipage}[t]{2.6cm}\centering\href{https://drive.google.com/file/d/#1/view}{\includegraphics[width=\linewidth]{../../docs/img/demos/#2.jpg}}\\[2pt]\scriptsize #3\end{minipage}}
+\newcommand{\demo}[3]{\begin{minipage}[t]{4.1cm}\centering\href{https://drive.google.com/file/d/#1/view}{\includegraphics[width=\linewidth]{../../docs/img/demos/#2.jpg}}\\[2pt]\scriptsize #3\end{minipage}}
 \begin{figure}[H]\centering
+\demo{1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA}{three}{It speaks UART, SPI and I$^2$C at once. \textbf{New}}\hfill
 \demo{1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o}{tv}{It turns a TV off and on. \textbf{New}}\hfill
-\demo{1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p}{spi}{It changes the volume while music plays. \textbf{New}}\hfill
+\demo{1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p}{spi}{It changes the volume while music plays. \textbf{New}}\\[6pt]
 \demo{1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg}{monitor}{A laptop finds a monitor called TRIPWIRE. \textbf{New}}\hfill
 \demo{1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3}{terminal}{It carries a Linux login}\hfill
 \demo{10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g}{music}{It plays music in headphones}
-\caption{Five demos. Click a picture to watch the video}\label{fig:seen}
+\caption{Six demos. Click a picture to watch the video}\label{fig:seen}
 \end{figure}
 
-It is the same chip each time, with another program. Its design has not changed since December 23, 2026, and the three programs marked ``new'' were written after that. In the videos TRIPWIRE runs on an FPGA board, because the chip has not been made yet. \chap{6} explains each demo and says what it does not show.
+It is the same chip each time, with another program. Its design has not changed since December 23, 2026, and the four programs marked ``new'' were written after that. In the videos TRIPWIRE runs on an FPGA board, because the chip has not been made yet. \chap{6} explains each demo and says what it does not show.
 
 \section{One Rule}\label{sec:rule}
 
@@ -172,7 +173,7 @@ Does it work in real hardware? & Inside an FPGA, yes. It repeats 146 recorded si
 \begin{overview}
 \item The chip has not been manufactured, so there are no measurements of real silicon.
 \item It has worked with only three real devices: the audio chip on our FPGA board, over I$^2$C, SPI and I$^2$S, a laptop, over I$^2$C, and a TV, over HDMI-CEC. A second laptop did not get our answer. All other devices were built inside the same FPGA.
-\item There are four pin units, and an SPI controller uses all of them. Quad SPI and parallel displays do not fit.
+\item There are four pin units, and an SPI controller needs three of them. Quad SPI and parallel displays do not fit.
 \item The chip has known faults. The main one is that a new program needs a reset before it is loaded. A table in \chap{5} lists all 20.
 \end{overview}
 

@@ -7,13 +7,14 @@
 \newcommand{\tvvideo}{https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view}
 \newcommand{\uartvideo}{https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view}
 \newcommand{\spivideo}{https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view}
+\newcommand{\volumevideo}{https://drive.google.com/file/d/1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA/view}
 \begin{document}
 \setcounter{chapter}{5}
 \chapter{Demos}
 
 The other chapters explain the chip and how we tested it. This one shows it doing something you can see or hear.
 
-A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with something that we did not design. For the terminal in Section~\ref{sec:terminal} that is a finished circuit inside the same FPGA. For all the others it is a separate device. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
+A demo is in this chapter only if TRIPWIRE ran on real hardware and worked with something that we did not design. For the terminal in Section~\ref{sec:terminal} that is a finished circuit inside the same FPGA. The last demo uses the same circuit and two separate devices. For all the others it is a separate device. For now the hardware is an FPGA, a chip whose circuits can be set up to behave like ours, because TRIPWIRE has not been manufactured. Our USB and Ethernet demos ran only in simulation, so they are in \chap{0} instead.
 \newhere
 
 \section{TRIPWIRE Plays Music}\label{sec:music}
@@ -158,6 +159,7 @@ You need a PYNQ-Z2 board and wired headphones.
 \noindent Both recordings are in the public domain: \href{https://commons.wikimedia.org/wiki/File:Jfk_rice_university_we_choose_to_go_to_the_moon.ogg}{Kennedy's speech} (John F.~Kennedy Presidential Library) and \href{https://commons.wikimedia.org/wiki/File:Sousa's_\%22The_Stars_and_Stripes_Forever\%22_-_United_States_Marine_Band_(2017).ogg}{\emph{The Stars and Stripes Forever}} (United States Marine Band, 2017). All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
 \clearpage
+\clearpage
 \section{TRIPWIRE Controls a TV}\label{sec:tv}
 
 Click \textbf{Off} on a laptop, and the TV goes dark. Click \textbf{On}, and it wakes up. Type a message, and it fills the whole screen. The laptop is not connected to the TV. TRIPWIRE is, with a normal HDMI cable.
@@ -232,6 +234,7 @@ For the words, the processor loads another program into TRIPWIRE, the UART of \c
 \caption[The setup of the TV demo]{The setup. The black cable at the top of the board goes to the TV. The page shows what was said: we speak on the right, and the TV answers on the left}\label{fig:tvsetup}
 \end{figure}
 
+\clearpage
 \subsection*{What happened}
 
 \begin{table}[H]\centering
@@ -266,7 +269,7 @@ You need a PYNQ-Z2 board, an HDMI cable, a TV and a computer.
 \item Start the page as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#plugs-on-the-board}{guide} describes, and open it on the computer.
 \end{enumerate}
 
-\newpage
+\clearpage
 \section{TRIPWIRE Pretends to Be a Monitor}\label{sec:monitor}
 
 Plug an HDMI cable from a laptop into the board, and Windows finds a monitor called \textbf{TRIPWIRE}. There is no screen. Load the program with another name, and Windows finds a different monitor.
@@ -362,13 +365,13 @@ You need a PYNQ-Z2 board, an HDMI cable and a computer.
 \item In Windows, open Settings, System, Display, Advanced display. TRIPWIRE is in the list at the top.
 \end{enumerate}
 
-\newpage
+\clearpage
 \section{TRIPWIRE Carries a Linux Terminal}\label{sec:terminal}
 
 Open a page on a laptop, log in to a Linux computer and type a command. The answer appears, as in any terminal. But every letter, in both directions, goes through TRIPWIRE. Stop the chip, and the terminal is dead.
 
 \begin{figure}[H]\centering
-\begin{minipage}[c]{5.6cm}\href{\uartvideo}{\includegraphics[width=\linewidth]{uart-video.jpg}}\end{minipage}\hspace{9mm}
+\begin{minipage}[c]{4.5cm}\href{\uartvideo}{\includegraphics[width=\linewidth]{uart-video.jpg}}\end{minipage}\hspace{9mm}
 \begin{minipage}[c]{6.2cm}\small
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5cm}@{}}
 \textbf{0:00} & TRIPWIRE is held in reset\\[2pt]
@@ -404,12 +407,11 @@ The Linux computer is the processor on the board. It has a network cable to the 
 \draw[dashed] (3.4,-1.95) rectangle (6.6,1.95); \node[s,anchor=south west] at (3.4,1.98) {the board's processor};
 \draw[dashed] (8.6,-1.95) rectangle (12.2,1.95); \node[s,anchor=south west] at (8.6,1.98) {the FPGA};
 \end{tikzpicture}
-\caption[The way of a letter]{The way of a letter. The two wires in the FPGA are the UART. Nothing else connects the page to the login}\label{fig:uartparts}
+\caption[The way of a letter]{The way of a letter. The two wires in the FPGA are the UART. Nothing else connects the page to the login. A small script of ours joins the login and the other UART}\label{fig:uartparts}
 \end{figure}
 
 A UART has no clock wire. Both sides agree on a speed, here 115{,}200 bits per second, and the receiver starts to count when the wire goes low. So every letter begins with a 0, and a 1 ends it.
 
-\needroom{3.4cm}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=0.95cm,y=0.62cm]
 % 'l' is 0x6C: start 0, then 0 0 1 1 0 1 1 0 (lowest bit first), stop 1
@@ -422,39 +424,36 @@ A UART has no clock wire. Both sides agree on a speed, here 115{,}200 bits per s
 \caption[One letter on the wire]{The first letter of \code{ls} on the wire. It takes 87 millionths of a second}\label{fig:uartframe}
 \end{figure}
 
-The program is \repo{programs/uart.trw}. It has four rules, and one of them does all the sending. It adds the 0 and the 1 to a letter and hands the ten bits to a pin unit, which puts them on the wire. The other three receive. They check that the 0 and the 1 are where they should be, and pass the letter on. If not, the page stops with an error.
+The program is \repo{programs/uart.trw}. It has four rules, and one of them does all the sending. It adds the 0 and the 1 to a letter and hands the ten bits to a pin unit, which puts them on the wire. The other three receive, check the 0 and the 1, and pass the letter on. If a check fails, the page stops with an error.
 
 \subsection*{What happened}
 
 \begin{figure}[H]\centering
-\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.74\linewidth]{uart-terminal.jpg}}
-\caption[The terminal]{The terminal at 0:48 in the video. We straightened and sharpened this picture. The first login had timed out while we got ready to film}\label{fig:terminal}
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.42\linewidth]{uart-terminal.jpg}}
+\caption[The terminal]{The terminal at 0:48, straightened and sharpened. The first login had timed out before we filmed}\label{fig:terminal}
 \end{figure}
 
 \begin{table}[H]\centering
 \caption{A Linux terminal through TRIPWIRE, 27 December 2026}\label{tab:terminal}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{7.9cm}@{}}\toprule
 \textbf{Test} & \textbf{Result}\\ \midrule
-10{,}000 random bytes each way, 7 times & 0 errors. Each run took about 1.5 seconds\\
+10{,}000 random bytes each way, 7 times & 0 errors. About 1.5 seconds each, 0.87 of them on the wire\\
 Log in and run commands & Worked. One answer, timed from the laptop, took 0.06 s\\
 Hold TRIPWIRE in reset & What we typed did not arrive, and nothing came back\\
 Start it again & The same login went on\\ \bottomrule
 \end{tabular}
 \end{table}
 
-The wire alone would need 0.87 seconds for 10{,}000 bytes. The rest is waiting for the script that feeds both ends. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
-\needroom{5cm}
 \subsection*{What this does not show}
 
 \begin{overview}
-\item The UART never leaves the FPGA, so there is no cable to see. The network cable in the picture only carries the page.
-\item The other UART is a finished design from AMD, but it is in the same FPGA. Its clock runs at another speed than TRIPWIRE's, but both come from the same source. A separate device would have a source of its own.
-\item A small script of ours connects that UART to the Linux login.
+\item The UART never leaves the FPGA. The network cable in the picture only carries the page.
+\item The other UART is a finished design from AMD, in the same FPGA. Both clocks come from one source, and a separate device would have its own.
 \item We tried one speed, and it ran on an FPGA, not on a manufactured TRIPWIRE chip.
 \end{overview}
 
-\needroom{3cm}
 \subsection*{Try it}
 
 You need a PYNQ-Z2 board and a computer.
@@ -465,7 +464,7 @@ You need a PYNQ-Z2 board and a computer.
 \item Type a command. Then press \textbf{Hold in reset} and type again.
 \end{enumerate}
 
-\newpage
+\clearpage
 \section{TRIPWIRE Changes the Music While It Plays}\label{sec:spi}
 
 Music plays in the headphones. Click \textbf{Left}, and only the left ear has it. Click \textbf{Quieter}, and it gets quieter. The music does not stop for any of this, because TRIPWIRE speaks two protocols to the audio chip at the same time.
@@ -567,7 +566,7 @@ The program is \repo{programs/spi\_i2s.trw}. It has 14 rules, 10 for the music a
 \subsection*{What happened}
 
 \begin{figure}[H]\centering
-\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.6\linewidth]{spi-page.jpg}}
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.46\linewidth]{spi-page.jpg}}
 \caption[The page after three clicks]{The page at 0:15 in the video. We straightened and sharpened this picture. The small text is the SPI message}\label{fig:spipage}
 \end{figure}
 
@@ -584,7 +583,6 @@ Seconds with only one ear on: 24 & The recording matches that ear's half of the 
 
 For the last two rows a computer compared the sound in the video with the song, second by second. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
 
-\needroom{4cm}
 \subsection*{What this does not show}
 
 \begin{overview}
@@ -594,7 +592,6 @@ For the last two rows a computer compared the sound in the video with the song, 
 \item It ran on an FPGA, and the audio chip is on the same board.
 \end{overview}
 
-\needroom{3.5cm}
 \subsection*{Try it}
 
 You need a PYNQ-Z2 board, wired headphones and a computer.
@@ -606,5 +603,140 @@ You need a PYNQ-Z2 board, wired headphones and a computer.
 \end{enumerate}
 
 Afterwards, switch the board off and on before you use the audio chip over I$^2$C again. It stays with SPI until it loses power.
+
+\clearpage
+\section{TRIPWIRE Does Three Things at Once}\label{sec:three}
+
+Press \textbf{+}, and the music in the headphones gets louder. Then look at the laptop's display settings. A monitor is listed there, and its name is the new volume: \textbf{VOLUME 24}. One program does all of this, and it speaks three protocols at the same time.
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{6.0cm}\href{\volumevideo}{\includegraphics[width=\linewidth]{volume-video.jpg}}\end{minipage}\hspace{9mm}
+\begin{minipage}[c]{6.0cm}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\textbf{0:08} & The laptop lists VOLUME 14\\[2pt]
+\textbf{0:12} & Louder, ten times\\[2pt]
+\textbf{0:20} & It lists VOLUME 24\\[2pt]
+\textbf{0:27} & Louder, once\\[2pt]
+\textbf{0:33} & Quieter. The list follows\\[2pt]
+\textbf{0:47} & It lists VOLUME 15\\[2pt]
+\textbf{0:51} & Louder again\\[2pt]
+\textbf{1:02} & It lists VOLUME 20
+\end{tabular}\\[9pt]
+\qrcode[nolink,height=2.1cm]{\volumevideo}\hspace{3mm}\href{\volumevideo}{\textbf{Watch the video}}
+\end{minipage}
+\caption[The demo with three protocols on video]{The demo on video, 64 seconds in one take, with sound. A phone recorded the headphones on the floor. We made the sound louder and took out some of the noise of the room. We blurred the room and private details.}\label{fig:volumevideo}
+\end{figure}
+
+\subsection*{Three protocols, four pin units}
+
+\begin{itemize}[itemsep=1pt]
+\item \textbf{UART} brings the letter \textbf{+} or \textbf{--} from the page.
+\item \textbf{SPI} sets the volume in the audio chip, as in Section~\ref{sec:spi}.
+\item \textbf{I$^2$C} gives the laptop the name of the monitor, as in Section~\ref{sec:monitor}.
+\end{itemize}
+
+SPI needs three pin units here, and I$^2$C needs one. That is all four, and UART has none left. But the unit that moves the select wire only sends. A pin unit can send on one pin and receive on another, so this one receives the letters as well.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  n/.style={circle,draw,fill=white,inner sep=0pt,minimum size=3.6mm,font=\scriptsize\bfseries},
+  u/.style={blk,minimum width=2.1cm,minimum height=8.5mm},
+  t/.style={-{Latex[length=1.6mm]}}]
+\draw[line width=1.3pt] (2.35,-4.15) rectangle (9.75,3.45); \node[font=\small\bfseries] at (6.05,3.15) {TRIPWIRE};
+\node[blk,minimum width=1.6cm,minimum height=77mm] (cpu) at (0.55,-1.05) {\textbf{Proces-}\\\textbf{sor}\\[2pt]\scriptsize the page\\[-2pt]\scriptsize with + and --};
+\node[blk,minimum width=6.05cm,minimum height=8.5mm] (u3) at (6.425,2.35) {\scriptsize\textbf{Pin unit U3}\\[-2pt]\scriptsize letters in, select out};
+\node[blk,minimum width=2.3cm,minimum height=18mm] (l1) at (4.55,0.5) {\textbf{Lane 1}\\\scriptsize volume and name\\[-2pt]\scriptsize 12 rules};
+\node[blk,minimum width=1.55cm,minimum height=11mm] (ram) at (4.925,-1.65) {\scriptsize\textbf{Memory}\\[-2pt]\scriptsize volume,\\[-2pt]\scriptsize 128 bytes};
+\node[blk,minimum width=2.3cm,minimum height=11mm] (l0) at (4.55,-3.4) {\textbf{Lane 0}\\\scriptsize I$^2$C, 12 rules};
+\node[u] (ck) at (8.4,1.0) {\scriptsize\textbf{Pin unit U1}\\[-2pt]\scriptsize clock};
+\node[u] (dat) at (8.4,-0.05) {\scriptsize\textbf{Pin unit U2}\\[-2pt]\scriptsize data};
+\node[u,minimum height=11mm] (iic) at (8.4,-3.4) {\scriptsize\textbf{Pin unit U0}\\[-2pt]\scriptsize I$^2$C};
+\node[dev,minimum width=1.6cm,minimum height=33mm] (codec) at (11.85,1.15) {\textbf{Audio}\\\textbf{chip}\\[2pt]\scriptsize to the\\[-2pt]\scriptsize headphones};
+\node[dev,minimum width=1.6cm,minimum height=22mm] (pc) at (11.85,-3.8) {\textbf{Laptop}};
+% UART
+\draw[hw] (1.35,2.35) -- node[s,above=0.3mm,pos=0.26] {UART} (u3.west);
+\draw[t] (3.75,1.925) -- (3.75,1.4);
+% SPI
+\draw[t] (5.35,1.4) -- (5.35,1.925);
+\draw[t] (5.7,1.0) -- (ck.west); \draw[t] (5.7,-0.05) -- (dat.west);
+\draw[hw] (9.45,2.35) -- node[s,above=0.3mm,pos=0.6] {select} (11.05,2.35);
+\draw[hw] (ck.east) -- node[s,above=0.3mm,pos=0.6] {clock} (11.05,1.0);
+\draw[hw] (dat.east) -- node[s,above=0.3mm,pos=0.6] {data} (11.05,-0.05);
+% memory and I2C
+\draw[bi] (4.925,-0.4) -- (ram.north);
+\draw[bi] (3.75,-0.4) -- node[s,left=0.3mm] {which\\byte?} (3.75,-2.85);
+\draw[bi] (l0.east) -- (iic.west);
+\draw[bi] (9.45,-3.2) -- node[s,above=0.3mm,pos=0.5] {data} (11.05,-3.2);
+\draw[c] (11.05,-3.65) -- node[s,below=0.3mm,pos=0.5] {clock} (9.45,-3.65);
+% beside TRIPWIRE
+\draw[c] (1.35,-4.6) -- node[s,below=0.3mm,pos=0.5] {``a monitor is here''} (11.05,-4.6);
+\draw[t,densely dashed] (pc.north) -- node[s,left=0.3mm] {music} (codec.south);
+\draw (12.75,2.7) -- (12.85,2.7) -- node[right=0.3mm,font=\small] {SPI} (12.85,-0.35) -- (12.75,-0.35);
+\draw (12.75,-3.0) -- (12.85,-3.0) -- node[right=0.3mm,font=\small] {I$^2$C} (12.85,-3.85) -- (12.75,-3.85);
+\node[n] at (3.75,1.68) {1}; \node[n] at (5.35,1.62) {2}; \node[n] at (6.5,1.0) {2}; \node[n] at (6.5,-0.05) {2}; \node[n] at (4.925,-0.75) {3}; \node[n] at (6.5,-3.4) {4}; \node[n] at (3.75,-0.75) {5};
+\end{tikzpicture}
+\caption[Three protocols at once]{Three protocols at once. Steps 1 to 3 follow a key, and 4 and 5 a question from the laptop. The music goes from the laptop through the audio chip and never enters TRIPWIRE}\label{fig:threeparts}
+\end{figure}
+
+\textbf{A key} is one letter. When it arrives (1), lane 1 works out the new volume, always 2~dB more or less. It sends the audio chip two SPI messages, one for each ear (2). Then it writes the number into the name in TRIPWIRE's memory and corrects the checksum at the end (3).
+
+\textbf{The laptop} asks for the 128 bytes that describe a monitor. Lane 0 handles its questions (4), and lane 1 fetches each byte from the memory (5). It fetches the next byte ahead of time. In all our tests the byte was ready when the laptop wanted it, even with keys arriving in between.
+
+\needroom{3.2cm}
+These 13 bytes are the name. A key changes two of them:
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.92cm,y=1cm]
+\foreach \c/\h [count=\i from 0] in {V/56,O/4F,L/4C,U/55,M/4D,E/45,{}/20,2/32,4/34,{end}/0A,{}/20,{}/20,{}/20} {\draw (\i,0) rectangle +(1,0.45); \node[font=\ttfamily\footnotesize] at (\i+0.5,0.225) {\h}; \node[s] at (\i+0.5,0.68) {\c};}
+\draw[line width=1.3pt] (7,0) rectangle (9,0.45);
+\draw (7,-0.08) -- (7,-0.17) -- (9,-0.17) -- (9,-0.08); \node[s] at (8,-0.38) {written by lane 1};
+\end{tikzpicture}
+\caption[The volume in the name]{The volume in the name, in hexadecimal}\label{fig:volumename}
+\end{figure}
+
+A laptop reads the name only when a monitor is plugged in. So one second after the last key, the board's processor pretends to pull out the cable and put it back. While the laptop then reads, the processor keeps sending letters that change nothing. TRIPWIRE sends the volume again for each of them, so all three protocols are busy at the same time.
+
+The program is \repo{programs/volume\_monitor.trw}. It uses all 24 rules.
+
+\subsection*{What happened}
+
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.44\linewidth]{volume-page.jpg}}
+\caption[The laptop and the page agree]{The laptop at 0:23, straightened and sharpened. In the settings on the left, Display 2 is TRIPWIRE}\label{fig:volumepage}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption{UART, SPI and I$^2$C at once, 28 December 2026}\label{tab:three}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}\toprule
+\textbf{Test} & \textbf{Result}\\ \midrule
+16{,}000 random letters, without the laptop and the audio chip & 0 errors. Meanwhile the board's own I$^2$C controller read 12{,}800 bytes\\
+20{,}000 more random letters, with the audio chip & 0 errors in 40{,}002 SPI messages. At the end the audio chip had the right volume in both ears\\
+The run that we filmed & 14{,}219 letters, 28{,}440 SPI messages, 13 reads, 0 errors\\
+Names in the laptop's settings in the video: 7 & All 7 match the volume on the page\\ \bottomrule
+\end{tabular}
+\end{table}
+
+``0 errors'' for SPI means that TRIPWIRE reported the right volume for every letter. All measurements are in \repo{fpga/pynq-z2/RESULTS.md}.
+
+\subsection*{What this does not show}
+
+\begin{overview}
+\item The audio chip and the laptop are real devices that we did not design. The other end of UART is a finished circuit inside the same FPGA, and here it only sends.
+\item TRIPWIRE does not hear back from the audio chip here. After the 20{,}000 letters we read the volume with another program, and in the video you can hear it.
+\item No picture is sent. It ran on an FPGA, and the audio chip is on the same board.
+\end{overview}
+
+\subsection*{Try it}
+
+You need a PYNQ-Z2 board, wired headphones, a laptop, and an audio and an HDMI cable.
+
+\begin{enumerate}[itemsep=1pt]
+\item Plug the headphones into the \textbf{HP+MIC} jack. Do not put them on yet. Connect the laptop's headphone jack to \textbf{LINE IN}.
+\item Connect the laptop to the board's HDMI \textbf{input}, the port on the short edge.
+\item Start the page, as the \href{https://github.com/Kanishk234/protocol-emulator-asic/blob/main/fpga/pynq-z2/README.md\#a-volume-control-that-is-also-a-monitor}{guide} describes, and open it on the laptop. Play some music.
+\item Press \textbf{+} and \textbf{--}, and look at \textbf{Advanced display} in the Windows settings.
+\end{enumerate}
+
+Afterwards, switch the board off and on before you use the audio chip over I$^2$C again.
 
 \end{document}

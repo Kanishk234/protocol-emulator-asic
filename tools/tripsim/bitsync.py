@@ -62,6 +62,7 @@ class BitSync:
         self.tx_rb = 0                          # readback mode of that bit
         self.rb, self.tx_stuff = 0, False
         self.tx_run_lvl, self.tx_run_n = None, 0
+        self.tx_due = False                     # the last bit made the run STUFF_N long, with stuffing on (§14 P25)
         self.discard = False
         self.wait_sp = False
         self.own = False                        # this unit transmits the frame in progress
@@ -137,7 +138,7 @@ class BitSync:
         self.post_check = False
         self.crc = c.crc_init
         self.bits = []
-        self.tx_run_lvl, self.tx_run_n = None, 0
+        self.tx_run_lvl, self.tx_run_n, self.tx_due = None, 0, False
         self.held, self.hunting, self.after6 = [], True, False
         self.nrzi_rx = self.rec
 
@@ -371,7 +372,7 @@ class BitSync:
         self.own = False
         self.q.clear()
         self.tx_bit, self.tx_rb = None, 0
-        self.rb, self.tx_stuff = 0, False
+        self.rb, self.tx_stuff, self.tx_due = 0, False, False
         self.newframe = False
         self.discard = True
 
@@ -394,12 +395,12 @@ class BitSync:
                 return
             self.jam = None
         # a stuff bit due after the last stuffed bit goes out before any LINE change (§14 P23)
-        due = self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n and self._stuff_follower()
+        due = self.tx_due and self._stuff_follower()
         while not due and self.q and self.q[0][0] not in ("b", "x"):
             item = self.q[0]
             self.q.popleft()
             if item[0] == "sync":                                # the next bits wait for bus idle, an SE0 does not (§14 P29)
-                self.newframe, self.tcrc = True, c.crc_init
+                self.newframe, self.tcrc, self.tx_due = True, c.crc_init, False
                 continue
             arg = item[1]
             self.rb, self.tx_stuff = arg & 3, bool(arg & 4)
@@ -437,14 +438,15 @@ class BitSync:
         else:
             self.tx_bit, self.tx_rb = None, 0
             self._drive(now, None)
-            if self.tx_stuff and c.stuff_n and self.tx_run_n >= c.stuff_n:
-                self.tx_run_lvl, self.tx_run_n = None, 0          # no stuff bit without a follower; the run is over
+            if self.tx_due:                     # no stuff bit without a follower; the run is over
+                self.tx_run_lvl, self.tx_run_n, self.tx_due = None, 0, False
             return
         if c.stuff_lvl is None:                 # runs count every bit sent, stuffed or not
             self.tx_run_n = self.tx_run_n + 1 if v == self.tx_run_lvl else 1
         else:
             self.tx_run_n = self.tx_run_n + 1 if v == c.stuff_lvl else 0
         self.tx_run_lvl = v
+        self.tx_due = bool(self.tx_stuff and c.stuff_n and self.tx_run_n == c.stuff_n)
         self.tx_bit, self.tx_rb = v, self.rb
         self._drive(now, v)
 

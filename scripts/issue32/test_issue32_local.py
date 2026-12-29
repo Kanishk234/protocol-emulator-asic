@@ -242,3 +242,24 @@ def test_collect_slow_libs_requires_stdcell(tmp_path: Path) -> None:
     }
     libs = _collect_slow_libs(cfg_ok, tmp_path, tmp_path)
     assert std_lib in libs and macro_lib in libs
+
+
+def test_dlygate_is_not_classified_as_latch(tmp_path: Path) -> None:
+    nl = tmp_path / "hold_neg.nl.v"
+    nl.write_text(
+        """module hold_neg(clk, d, y);
+  input clk;
+  input d;
+  output y;
+  wire q, hq;
+  sg13cmos5l_dfrbpq_1 u_ff (.CLK(clk), .D(d), .Q(q));
+  sg13cmos5l_dlygate4sd3_1 hold1 (.A(q), .X(hq));
+  assign y = hq;
+endmodule
+""",
+        encoding="utf-8",
+    )
+    g = parse_verilog_netlist(nl)
+    c = trace_launch_cone(g, "hold1")
+    assert c["classification"] == "runtime_only"
+    assert c["latch_count"] == 0 and c["flop_count"] == 1

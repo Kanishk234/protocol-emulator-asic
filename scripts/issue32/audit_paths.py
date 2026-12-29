@@ -49,7 +49,7 @@ def is_flop_cell(cell_type: str) -> bool:
 
 
 def is_latch_cell(cell_type: str) -> bool:
-    return cell_type.startswith("sg13cmos5l_dl")
+    return cell_type.startswith("sg13cmos5l_dl") and not is_hold_delay_cell(cell_type)
 
 
 def is_sram_cell(cell_type: str) -> bool:
@@ -359,7 +359,7 @@ def parse_verilog_netlist(nl_path: Path | str) -> dict[str, Any]:
     }
 
 
-def trace_launch_cone(graph: dict[str, Any], inst_name: str, *, max_nodes: int = 5000) -> dict[str, Any]:
+def trace_launch_cone(graph: dict[str, Any], inst_name: str, *, max_nodes: int = 100000) -> dict[str, Any]:
     """Backward BFS from a cell instance (or startpoint) to sequential/PI drivers.
 
     For sequential cells (flop/latch/SRAM), starts at the cell's own instance

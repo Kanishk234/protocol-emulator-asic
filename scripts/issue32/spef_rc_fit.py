@@ -460,6 +460,12 @@ def _fit_and_eval_group(
             "p90": _percentile(detours, 90.0) if detours else None,
             "length_weighted": (rlen_hpwl_sum / hpwl_sum) if hpwl_sum > 0.0 else None,
         },
+        "c_only_gate_10pct_median_model": (
+            ev_med["c_median_ape_pct"] is not None and ev_med["c_median_ape_pct"] <= 10.0
+        ),
+        "c_only_gate_10pct_weighted_model": (
+            ev_wavg["c_median_ape_pct"] is not None and ev_wavg["c_median_ape_pct"] <= 10.0
+        ),
         "gate_10pct_median_median_model": (
             ev_med["r_median_ape_pct"] is not None
             and ev_med["c_median_ape_pct"] is not None
@@ -533,12 +539,14 @@ def _per_layer_stats(records: list[dict[str, Any]], tech_rc: dict[str, Any] | No
         recs = by_layer[layer]
         r_vals = [r["r_total_ohm"] / r["routed_len_um"] for r in recs]
         c_cg_vals = [r["cg_ff"] / r["routed_len_um"] for r in recs]
+        c_half_vals = [r["c_half_cc_ff"] / r["routed_len_um"] for r in recs]
         c_tot_vals = [r["c_total_ff"] / r["routed_len_um"] for r in recs]
         entry: dict[str, Any] = {
             "net_count": len(recs),
             "total_routed_len_um": sum(r["routed_len_um"] for r in recs),
             "median_r_ohm_per_um": _percentile(r_vals, 50.0),
             "median_cg_ff_per_um": _percentile(c_cg_vals, 50.0),
+            "median_c_half_cc_ff_per_um": _percentile(c_half_vals, 50.0),
             "median_c_total_ff_per_um": _percentile(c_tot_vals, 50.0),
         }
         if layer in tech_layers:

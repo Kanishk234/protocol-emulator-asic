@@ -546,16 +546,19 @@ def main() -> None:
     ))
     # Also test C_half_cc (OpenSTA single-net uncoupled equivalent check)
     sig_half_lw = rc_fit["signal_fits"]["c_half_cc_ff"]["length_weighted"]
-    # Also test per-layer `set_layer_rc` on pre-route GRT (proves LAYERS_RC fix for IHP-Open-PDK #1282!)
+    # Test per-layer `set_layer_rc` on pre-route GRT using TRUE sheet R (NOT via-polluted median_r_ohm_per_um!)
     def _layer_rc_env(use_half_cc: bool = False) -> dict[str, str]:
         entries: list[str] = []
         per_l = rc_fit.get("per_layer_signal", {})
+        tech_layers = tech_rc.get("layers", {})
+        r_sheet_fallback = rc_fit.get("signal_r_length_via_fit", {}).get("a_sheet_ohm_per_um", 0.515)
         for lname, info in sorted(per_l.items()):
             if info.get("net_count", 0) <= 0:
                 continue
-            r_ohm = info["median_r_ohm_per_um"]
+            # Use tech-LEF sheet R (matches OLS a=0.5185 within 0.7%) to avoid baking 20 Ohm/via into Ohm/um
+            r_ohm = tech_layers.get(lname, {}).get("r_ohm_per_um", r_sheet_fallback)
             c_ff = (
-                0.5 * (info["median_cg_ff_per_um"] + info["median_c_total_ff_per_um"])
+                info.get("median_c_half_cc_ff_per_um", 0.5 * (info["median_cg_ff_per_um"] + info["median_c_total_ff_per_um"]))
                 if use_half_cc
                 else info["median_c_total_ff_per_um"]
             )
@@ -563,9 +566,9 @@ def main() -> None:
             entries.append(f"{lname},{r_u:.9g},{c_u:.9g}")
         env = {"I32_LAYER_RC": ";".join(entries)}
         env.update(_rc_env(
-            sig_half_lw["r_ohm_per_um"] if use_half_cc else sig_fit_lw["r_ohm_per_um"],
+            r_sheet_fallback,
             sig_half_lw["c_ff_per_um"] if use_half_cc else sig_fit_lw["c_ff_per_um"],
-            clk_fit_lw["r_ohm_per_um"] if clk_fit_lw else None,
+            r_sheet_fallback,
             clk_fit_lw["c_ff_per_um"] if clk_fit_lw else None,
         ))
         return env
@@ -573,7 +576,6 @@ def main() -> None:
     if preroute_odb and preroute_odb.is_file():
         retime_modes.append(("preroute_fitted_layer_rc_grt", preroute_odb, "global_routing", _layer_rc_env(False)))
         retime_modes.append(("preroute_fitted_layer_halfcc_grt", preroute_odb, "global_routing", _layer_rc_env(True)))
-        # Also test length-weighted R/C with exact sheet+via-free comparison on routed ODB (no SPEF)
         retime_modes.append(("routed_fitted_halfcc_pl", routed_odb, "placement", _rc_env(
             sig_half_lw["r_ohm_per_um"],
             sig_half_lw["c_ff_per_um"],
@@ -646,18 +648,16 @@ def main() -> None:
 
     # 9. Evaluate Issue #32 pass gates honestly
     sig_r_lv_gate = rc_fit.get("signal_r_length_via_fit", {}).get("gate_10pct_median", False)
-    sig_half_gate = rc_fit["signal_fits"]["c_half_cc_ff"].get("gate_10pct_median_median_model", False)
+    sig_half_c_gate = rc_fit["signal_fits"]["c_half_cc_ff"].get("c_only_gate_10pct_median_model", False)
     sig_med_gate = rc_fit["signal_fits"]["c_total_ff"].get("gate_10pct_median_median_model", False)
     sig_lw_gate = rc_fit["signal_fits"]["c_total_ff"].get("gate_10pct_median_weighted_model", False)
     stock_err = comparisons.get("preroute_stock_grt", {}).get("abs_worst_slack_error_ns")
     fit_lw_err = comparisons.get("preroute_fitted_lw_grt", {}).get("abs_worst_slack_error_ns")
-    fit_half_err = comparisons.get("preroute_fitted_halfcc_grt", {}).get("abs_worst_slack_error_ns")
     best_fit_err = min(
         (
             e
             for e in (
                 fit_lw_err,
-                fit_half_err,
                 comparisons.get("preroute_fitted_layer_rc_grt", {}).get("abs_worst_slack_error_ns"),
                 comparisons.get("preroute_fitted_layer_halfcc_grt", {}).get("abs_worst_slack_error_ns"),
             )
@@ -692,7 +692,7 @@ def main() -> None:
         "comparisons": comparisons,
         "rc_fit_gates": {
             "signal_r_length_via_10pct": sig_r_lv_gate,
-            "signal_c_half_cc_median_10pct": sig_half_gate,
+            "signal_c_half_cc_only_median_10pct": sig_half_c_gate,
             "signal_c_total_median_10pct": sig_med_gate,
             "signal_c_total_weighted_10pct": sig_lw_gate,
             "retime_best_err_ns": best_fit_err,

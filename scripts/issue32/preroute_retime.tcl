@@ -106,14 +106,14 @@ redirect [file join $i32_out "${i32_mode}_functional_25.rpt"] {
     puts "FLOP_DATA_ENDPOINTS [llength $i32_flop_d]"
     puts "OUTPUT_ENDPOINTS [llength [all_outputs]]"
     report_checks -path_delay max -to $i32_func_ends -sort_by_slack \
-        -group_count 25 -endpoint_count 1 -format full_clock_expanded \
+        -group_path_count 25 -endpoint_path_count 1 -format full_clock_expanded \
         -fields {slew cap input net fanout} -digits 6
 }
 
 redirect [file join $i32_out "${i32_mode}_all_25.rpt"] {
     puts "TRIPWIRE_ISSUE32_RETIME_ALL $i32_mode"
     report_checks -path_delay max -sort_by_slack \
-        -group_count 25 -endpoint_count 1 -format full_clock_expanded \
+        -group_path_count 25 -endpoint_path_count 1 -format full_clock_expanded \
         -fields {slew cap input net fanout} -digits 6
 }
 

@@ -364,17 +364,17 @@ def main() -> None:
 
     units = parse_report_units(units_path.read_text(encoding="utf-8", errors="replace"))
 
-    # Resolve exact Docker image cached by Pass A and dump ODB geometry + tech-LEF RC via OpenROAD
+    # Resolve exact Docker image cached by Pass A and dump ODB geometry + tech-LEF RC via OpenROAD Python
     image = _resolve_librelane_docker_image(flow_ver)
     mounts = [candidate, pdk_root, _ROOT, output]
-    odb_dump_tcl = _ROOT / "scripts/issue32/dump_odb_geometry.tcl"
+    odb_dump_py = _ROOT / "scripts/issue32/dump_odb_geometry.py"
     subprocess.run(
         [
             "docker", "run", "--rm",
             *[arg for mp in {str(m.resolve()) for m in mounts} for arg in ("-v", f"{mp}:{mp}")],
             "-e", f"I32_ODB={routed_odb.resolve()}",
             "-e", f"I32_OUT_DIR={extracted_dir.resolve()}",
-            image, "openroad", "-exit", "-no_init", str(odb_dump_tcl.resolve()),
+            image, "openroad", "-python", "-exit", str(odb_dump_py.resolve()),
         ],
         check=True,
     )
@@ -435,8 +435,13 @@ def main() -> None:
     retime_dir.mkdir(parents=True, exist_ok=True)
 
     # Build fitted -signal / -clock RC args from signal_fits.c_total_ff.length_weighted & clock_fits
-    sig_fit_lw = rc_fit["signal_fits"]["c_total_ff"]["length_weighted"]
-    sig_fit_med = rc_fit["signal_fits"]["c_total_ff"]["unweighted_median"]
+    sig_ctot = rc_fit["signal_fits"]["c_total_ff"]
+    if sig_ctot.get("insufficient_data"):
+        raise RuntimeError(
+            f"Insufficient joined signal nets with routed_len_um > 0 for RC fit: {rc_fit['join_stats']}"
+        )
+    sig_fit_lw = sig_ctot["length_weighted"]
+    sig_fit_med = sig_ctot["unweighted_median"]
     clk_fit_lw = rc_fit["clock_fits"]["c_total_ff"].get("length_weighted")
 
     def _rc_env(sig_r_ohm: float, sig_c_ff: float, clk_r_ohm: float | None, clk_c_ff: float | None) -> dict[str, str]:

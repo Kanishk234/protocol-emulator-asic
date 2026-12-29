@@ -26,12 +26,15 @@ _SLACK_RE = re.compile(r"^\s*([+-]?[0-9.eE+-]+)\s+slack\s+\((MET|VIOLATED)\)\s*$
 _ARRIVAL_RE = re.compile(r"^\s*([+-]?[0-9.eE+-]+)\s+data arrival time\s*$", re.M)
 _REQUIRED_RE = re.compile(r"^\s*([+-]?[0-9.eE+-]+)\s+data required time\s*$", re.M)
 # Standard data/clock row with -fields {slew cap input net fanout}:
-# e.g. "   1.23  0.045  0.000  0.123  3.456  ^  u_foo/X (sg13cmos5l_buf_2)"
-# or net row: "   3  0.012  net_name (net)"
-_NET_ROW_RE = re.compile(r"^\s*(\d+)\s+([0-9.eE+-]+)\s+(\S+)\s+\(net\)\s*$")
+# Real OpenSTA output prints Fanout & Cap on the DRIVER PIN row, and bare net name on the (net) row:
+#   "     6    0.057938    0.192739    0.282244    3.673334 ^ wire14540/X (sg13cmos5l_buf_2)"
+#   "                                                        net14539 (net)"
+#   "                      0.193928    0.012882    3.686216 ^ _41100_/A_N (sg13cmos5l_nand2b_1)"
+_NET_ROW_RE = re.compile(r"^\s*(?:(\d+)\s+([0-9.eE+-]+)\s+)?(\S+)\s+\(net\)\s*$")
 _PIN_ROW_RE = re.compile(
-    r"^\s*(?:[0-9.eE+-]+\s+)*?([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+([v^])\s+(\S+)\s+\(([^)]+)\)\s*$"
+    r"^\s*(?:(\d+)\s+([0-9.eE+-]+)\s+)?([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+([v^])\s+(\S+)\s+\(([^)]+)\)\s*$"
 )
+_BORROW_RE = re.compile(r"^\s*([+-]?[0-9.eE+-]+)\s+[0-9.eE+-]+\s+time given to startpoint\s*$")
 _CLK_EDGE_RE = re.compile(r"^\s*([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+clock\s+(\S+)\s+\((rise|fall)\s+edge\)\s*$")
 _CLK_NET_DELAY_RE = re.compile(r"^\s*([0-9.eE+-]+)\s+([0-9.eE+-]+)\s+clock network delay\b")
 
@@ -94,6 +97,7 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
         capture_clk_edge = None
         launch_clk_delay = None
         capture_clk_delay = None
+        latch_borrow_ns = 0.0
         clk_edge_seen = 0
         clk_delay_seen = 0
         seen_data_arrival = False
@@ -105,6 +109,11 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                 continue
             if "data required time" in line:
                 break
+
+            bm = _BORROW_RE.match(line)
+            if bm and not seen_data_arrival:
+                latch_borrow_ns = float(bm.group(1))
+                continue
 
             cm = _CLK_EDGE_RE.match(line)
             if cm:
@@ -131,19 +140,16 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
 
             nm = _NET_ROW_RE.match(line)
             if nm:
-                fo = int(nm.group(1))
-                cap = float(nm.group(2))
-                if in_data:
-                    max_fanout = max(max_fanout, fo)
-                    total_net_cap += cap
+                if nm.group(1) and nm.group(2) and in_data:
+                    max_fanout = max(max_fanout, int(nm.group(1)))
+                    total_net_cap += float(nm.group(2))
                 after_net = True
                 continue
 
             pm = _PIN_ROW_RE.match(line)
             if pm:
-                incr = float(pm.group(1))
-                pin_name = pm.group(4)
-                cell_type = pm.group(5)
+                fo_s, cap_s, _slew_s, incr_s, _time_s, _dir, pin_name, cell_type = pm.groups()
+                incr = float(incr_s)
                 if (
                     not in_data
                     and (pin_name == startpoint or pin_name.startswith(startpoint + "/"))
@@ -158,6 +164,9 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                     in_data = True
                     prev_was_clock_section = False
                     after_net = False
+                    if fo_s and cap_s:
+                        max_fanout = max(max_fanout, int(fo_s))
+                        total_net_cap += float(cap_s)
                     # Startpoint clock-to-Q is cell delay when pin is sequential output
                     cell_delay_sum += incr
                     continue
@@ -169,6 +178,9 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
                         # OpenSTA attributes wire RC delay from driver to sink onto the sink input pin row
                         wire_delay_sum += incr
                     else:
+                        if fo_s and cap_s:
+                            max_fanout = max(max_fanout, int(fo_s))
+                            total_net_cap += float(cap_s)
                         cell_delay_sum += incr
                         inst = pin_name.rsplit("/", 1)[0] if "/" in pin_name else pin_name
                         data_cells.append({"inst": inst, "pin": pin_name, "cell_type": cell_type, "incr_ns": incr})
@@ -203,6 +215,7 @@ def parse_sta_paths(report_text: str) -> list[dict[str, Any]]:
             "launch_clk_delay_ns": launch_clk_delay,
             "capture_clk_delay_ns": capture_clk_delay,
             "clock_skew_ns": clock_skew,
+            "latch_borrow_ns": latch_borrow_ns,
             "cell_delay_sum_ns": round(cell_delay_sum, 6),
             "wire_delay_sum_ns": round(wire_delay_sum, 6),
             "logic_arc_count": len(data_cells),

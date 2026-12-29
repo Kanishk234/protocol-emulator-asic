@@ -43,9 +43,9 @@ class BitSync:
         self.bus_idle = False                   # set by a sample while we drive nothing, cleared by a frame
         self.prev = None
         # RX frame
-        self.in_frame = False
+        self.in_frame = c.delim == "flag"       # it looks for the first flag at once (§14 P27)
         self.bitno = 0                          # line bits sampled since the frame start
-        self.rx_on = False                      # word framing active
+        self.rx_on = self.in_frame              # word framing active
         self.frame_bits = 0                     # destuffed bits of the frame so far
         self.frame_n = self.frame_n_next = 0
         self.rx_stuff = False
@@ -130,7 +130,8 @@ class BitSync:
         self.in_frame, self.rx_on = True, True
         self.bus_idle = False
         self.bitno = self.frame_bits = 0
-        self.frame_n, self.frame_n_next = self.frame_n_next, 0
+        if self.u.cfg.delim != "flag":          # else the first flag takes it (§14 P27)
+            self.frame_n, self.frame_n_next = self.frame_n_next, 0
         self.rx_stuff = c.stuff_n > 0
         self.run_lvl, self.run_n = None, 0
         self.post_check = False
@@ -317,6 +318,7 @@ class BitSync:
             self._emit(isa.TAG_EVENT if ok else isa.TAG_ERR, w | self.own << 14 if ok else ERR_CRC << 12 | w)
         self.held, self.bits, self.frame_bits, self.hunting = [], [], 0, False
         self.bitno, self.crc = 0, c.crc_init
+        self.frame_n, self.frame_n_next = self.frame_n_next, 0
 
     def _stuff_due(self):
         return self.run_n >= self.u.cfg.stuff_n
@@ -345,8 +347,11 @@ class BitSync:
             w = self._word(self.bits) & 0xFFF
             # the last word: EVENT (data[14] = our own frame) if the CRC is good, else ERR
             self._emit(isa.TAG_EVENT if ok else isa.TAG_ERR, w | self.own << 14 if ok else ERR_CRC << 12 | w)
-            self.bits, self.rx_on = [], False
-            self.post_check = self.rx_stuff
+            self.bits = []
+            if c.delim == "flag":               # nothing more until the next flag (§14 P24)
+                self.hunting, self.held = True, []
+            else:
+                self.rx_on, self.post_check = False, self.rx_stuff
         elif len(self.bits) == self.rx_len:
             self._emit(isa.TAG_DATA, self._word(self.bits))
             self.bits = []

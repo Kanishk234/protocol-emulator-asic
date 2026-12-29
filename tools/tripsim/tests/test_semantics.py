@@ -681,6 +681,22 @@ def test_p28_response_jam_taken_in_own_frame_is_discarded():
     assert bs.tx_bit is None                                # the refused response cannot fire later
 
 
+@pytest.mark.parametrize("n", [0, 8, 16])
+def test_p27_flags_from_before_the_start(n):
+    """BUGS #210, #211: no idle level before the first flag, and a frame that FRAME ends early does not hide the next one."""
+    flag = [0, 1, 1, 1, 1, 1, 1, 0]
+    bs = bitsync_unit(delim="flag", stuff_n=5, stuff_lvl=1).pins[0].bs
+    bs.frame_n_next = n
+    got = []
+    for bit in flag[3:] + flag + [b >> i & 1 for b in (0x12, 0x34) for i in range(8)] + flag + [0x56 >> i & 1 for i in range(8)] + flag:
+        bs._sample_bit(bit)
+        got += bs.out
+        bs.out.clear()
+    data, event = S.TAGS["DATA"], S.TAGS["EVENT"]
+    first = {0: [(data, 0x12), (data, 0x34), (event, 0)], 8: [(event, 0x12)], 16: [(data, 0x12), (event, 0x34)]}[n]
+    assert got == first + [(data, 0x56), (event, 0)]
+
+
 def test_p28_flag_abort_error_carries_current_line_bit_count():
     bs = bitsync_unit(delim="flag", stuff_n=5, stuff_lvl=1).pins[0].bs
     bs.in_frame = bs.rx_on = True
@@ -1163,3 +1179,33 @@ def test_shared_host_writes_require_all_lanes_halted(lane):
     assert chip.host_write(address, 0x5678)
     assert chip.host_read(address) == 0x5678
     assert chip.host_write(pin_config, 0)
+
+
+def test_p13_sample_bits_before_the_start_edge_stay_in_the_word():
+    """Found by random programs, seed 89003009: the start edge of SHIFT_RX must not drop the bits that SAMPLE took."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UI, rxmode="shift_rx", txmode="level", idle=1, period=20, nbits=6)
+    chip.connect("U0.tx", "HOST_IN")
+    chip.connect("HOST_OUT", "U0.rx")
+    chip.settle_inputs(ui=1)
+    chip.run([0])
+    chip.run_for(5)
+    for _ in range(2):
+        chip.host_push(CMD_SAMPLE << 12, tag=1)
+        chip.run_for(5)
+    chip.ui_in = 0
+    chip.run_for(150)
+    assert [data for _, data in chip.host_out] == [0b000011]
+
+
+def test_p18_a_sample_in_the_clock_of_setn_rx_is_dropped():
+    """P18: the sample comes first in the clock, also when its command came after SETN."""
+    chip = Chip(lanes=1, pin_units=1)
+    chip.pin_config(0, pin_a=PAD_UI, rxmode="linked_rx", pin_b=PAD_UI + 1, txmode="level", idle=1, nbits=6)
+    chip.settle_inputs(ui=1)
+    unit = chip.pins[0]
+    chip.run([0])
+    chip.run_for(5)
+    unit.actions = [(chip.cycle, "rxlen", 2), (chip.cycle, "sample", 0)]
+    chip.run_for(3)
+    assert unit._rx_bits == [] and unit._rx_len == 2

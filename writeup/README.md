@@ -15,7 +15,7 @@ Start with the [overview](0-overview.pdf). It takes about ten minutes.
 If you have half an hour, read 1 and 5. To learn to program the chip, read 4. The last page of 0 explains the words that
 the others use.
 
-They describe version 1.1 of the chip. TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
+They describe version 1.2 of the chip. The demos in the last one ran with version 1.1. TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
 The layout follows the style of the LC-3b appendices used in computer architecture courses. The text and drawings are our own.
 

@@ -33,9 +33,9 @@ Each fault is counted in the first column that caught it, from left to right:
 1. **Random programs.** Nine recordings of the [random programs](RANDOM_LOCKSTEP.md) that chip and model agree on. A fault is
    caught when a register, channel or pad differs.
 2. **Chip tests.** Forty recordings of the protocol tests. They show the pads only.
-3. **Proofs.** The [proofs against the specification](VERIFICATION_CLOSEOUT.md). For 448 faults the solver found inputs that show
-   the mistake. For the other 32 it found none in a minute, but the proof does not go through any more. Those that we looked at
-   need a very long pause or change something that is overwritten before it matters.
+3. **Proofs.** The [proofs against the specification](VERIFICATION_CLOSEOUT.md). For at least 431 faults the solver
+   found inputs that show the mistake. For the other 49 the proof, which passes on the good chip, does not go through any more. For 32 of
+   them a search of a minute found no such inputs. For 17 in the lanes there was no separate search. Those that we looked at need a very long pause or change something that is overwritten before it matters.
 4. **No effect.** For 154 faults the ABC tool showed that no register and no output can ever differ. For 23 all proofs still go
    through. We looked at each of these: reset values of registers that are written before they are used, values that are held
    but not read, and conditions that are never true.
@@ -66,7 +66,7 @@ another seed (2027) and changed no test and no proof.
 | No effect | 50 |
 
 Again nothing that can have an effect was missed: 450 of 450. If more than 0.7% of such faults went unnoticed, a clean sample of
-this size would have a chance of less than 5%. For 101 of the 112 the solver found inputs that show the mistake. For 11 the proof
+this size would have a chance of less than 5%. For 96 of the 112 the solver found inputs that show the mistake. For 16 the proof
 does not go through any more. ABC showed that 43 faults have no effect. The other 7 we checked in the Verilog by hand: each
 changes a value that is written again before anything reads it, or a condition for a state that does not exist.
 

@@ -1,5 +1,8 @@
 # TRIPWIRE claims and evidence
 
+The README is about version 1.2. Its claims are in [the section about that chip](#claims-added-on-2026-12-29-the-v12-chip). Claims about older chips
+stay in the other sections, with the version they belong to.
+
 For current results, start with [the baseline](BASELINE.md), [main qualification receipt](reports/phase3_main_official_green_47246278170.json), [formal acceptance table](#phase-3-formal-gate-audit) and [compiler gate evidence](#phase-3-compiler-gate-evidence). Earlier rows retain their named experiment/model scope and do not become whole-chip or silicon claims. This ledger keeps details; the [evidence index](reports/README.md) is the reading guide.
 
 **Current qualification:** claim 28 and [the baseline](BASELINE.md) supersede the pending official-integration status of earlier experimental claims. Earlier rows describe the artifact and date named in each row, not additional present-day blockers.
@@ -7,7 +10,7 @@ For current results, start with [the baseline](BASELINE.md), [main qualification
 Every claim made in the README or the submission, with its evidence and blind spot.
 Evidence status is one of: **proven unbounded**, **proven bounded (depth N)**, **tested**, **simulated only**, **not yet verified**.
 
-Never claim: zero latency, sub-ns timing, USB/Ethernet support, real-hardware testing, or "formally verified" without naming the property and its bound.
+Never claim: zero latency, sub-ns timing, USB/Ethernet support, tests of our own silicon, or "formally verified" without naming the property and its bound.
 
 | # | Claim | Evidence (check ID, run, file) | Status | Blind spot |
 |---|---|---|---|---|
@@ -834,18 +837,18 @@ The 100-million-clock lockstep covers one receive program with two instructions,
 
 | Claim | Evidence | Limits |
 | --- | --- | --- |
-| The released netlist and the Verilog are the same design. Proven, any length of time | `scripts/formal_netlist_equivalence.py`: 9,453 points equal, 13 of 13 changed netlists refused | No delays, no power-on values (see the recordings below). The insides of the clock gates and the SRAM are not compared |
+| The released netlist and the Verilog are the same design. Proven, any length of time | `scripts/formal_netlist_equivalence.py`: 9,453 points equal, 12 of 12 changed netlists and one wrong hint refused | No delays, no power-on values (see the recordings below). The insides of the clock gates and the SRAM are not compared |
 | Every lane instruction does what `ISA.md` says. Proven, any length of time after a reset | `scripts/formal_lane_reference.py`, 34 of 34 planted mistakes found | Against a second lane that we wrote from the document |
 | A channel from any of the nine senders to any of the nine receivers never loses, repeats or changes a word. Proven, any length of time | `scripts/formal_channel_all.py`, 17 of 17 planted mistakes found | The connections do not change |
 | Pin to pin in at most 7 clocks for an urgent rule at the top of its lane, with any other rules, routines, second lane and host traffic. Proven, any length of time | `scripts/formal_pin_reaction_busy.py` | Nothing else writes to the same output |
-| The host link and its address map follow the specification, also with a host that has its own clock, up to SCK = clk/8. Proven, any length of time after a reset | `scripts/formal_host_link.py`, 20 of 20 planted mistakes found | Without the delays of pads and wires |
-| Every write and read of the host reaches the right part of the chip. Settings, connections, pads and turns at the memory are wired as `ARCHITECTURE.md` says, and what the proofs of lanes and pin units take for granted is true. Proven, any length of time after a reset | `scripts/formal_proof_conditions.py`, 46 of 46 planted mistakes found | Lanes, pin units, the SPI receiver and the memory macro are stand-ins that may do anything |
-| A pin unit follows `ARCHITECTURE.md` around its engines: pins, edges, open drain, LATE, OVERRUN. Proven, any length of time after a reset | `scripts/formal_pin_unit_reference.py`, both kinds of unit, 23 of 23 planted mistakes found | Its engines have proofs of their own, in the next rows |
+| The host link and its address map follow the specification, also with a host that has its own clock, up to SCK = clk/8. Proven, any length of time after a reset | `scripts/formal_host_link.py`, 18 of 18 planted mistakes found, and 4 of 4 hosts that break the rules | Without the delays of pads and wires |
+| Every write and read of the host reaches the right part of the chip. Settings, connections, pads and turns at the memory are wired as `ARCHITECTURE.md` says, and what the proofs of lanes and pin units take for granted is true. Proven, any length of time after a reset | `scripts/formal_proof_conditions.py`, 57 of 57 planted mistakes found | Lanes, pin units, the SPI receiver and the memory macro are stand-ins that may do anything |
+| A pin unit follows `ARCHITECTURE.md` around its engines: pins, edges, open drain, LATE, OVERRUN. Proven, any length of time after a reset | `scripts/formal_pin_unit_reference.py`, both kinds of unit, 25 of 25 planted mistakes found | Its engines have proofs of their own, in the next rows |
 | The receiver of a pin unit follows `ARCHITECTURE.md`. Proven, any length of time after a reset | `scripts/formal_pin_rx_reference.py`, both kinds of unit, 31 of 31 planted mistakes found | But for BUGS #160. PERIOD is at least one clock. Against a second receiver that we wrote from the document |
 | The linked sender of a pin unit (SPI and I²C targets) follows `ARCHITECTURE.md`. Proven, any length of time after a reset | `scripts/formal_pin_linked_tx_reference.py`, both kinds of unit, 23 of 23 planted mistakes found | But for BUGS #165. The clock of a `LEVEL` or `OE` command is taken from the real sender |
 | The sender of a pin unit with timed commands follows `ARCHITECTURE.md`: levels, output enable, shifts, clock bursts, pulses, carrier, WAIT, LATE. Proven, any length of time after a reset | `scripts/formal_pin_timed_tx_reference.py`, both kinds of unit, 41 of 41 planted mistakes found | But for BUGS #159, #189 and #190. PERIOD is at least one clock, two for clock bursts. All programs in `programs/` keep to that, `tools/tripc/tests/test_proof_conditions.py` |
-| The bit-sync mode of U0 follows `ARCHITECTURE.md`: bit clock, receiver, sender. Proven, any length of time after a reset | `scripts/formal_bitsync_clock_reference.py`, `..._rx_reference.py`, `..._tx_reference.py`, 17, 42 and 40 planted mistakes, all found | But for BUGS #158, #161 to #164, #166, #173, #182 and #185 to #188. Frames below 2,048 line bits, a sample point at least one clock after the start of its bit |
-| The tests of 110 programs and the rule tests of the model give the same pads and the same state on the Verilog as in the model, 121.8 million clocks | `scripts/programs_on_rtl.sh`: 1,139 tests pass, and four differ as expected, for known faults | Without the SPI link. The other 23 programs have tests on the Verilog chip |
+| The bit-sync mode of U0 follows `ARCHITECTURE.md`: bit clock, receiver, sender. Proven, any length of time after a reset | `scripts/formal_bitsync_clock_reference.py`, `..._rx_reference.py`, `..._tx_reference.py`, 17, 44 and 40 planted mistakes, all found | But for BUGS #158, #161 to #164, #166, #173, #182, #185 to #188 and #210. Frames below 2,048 line bits, a sample point at least one clock after the start of its bit |
+| The tests of 104 of 136 programs and the rule tests of the model give the same pads and the same state on the Verilog as in the model, 84.1 million clocks | `scripts/programs_on_rtl.sh`, [CI run 52188590260](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52188590260) | Without the SPI link. The tests of the other 32 programs are slow or do not fit this method |
 | 880 more random programs agree with the model, the words that the host reads included | [Report](reports/RANDOM_LOCKSTEP.md) | The test tells the model about the known faults |
 | All 146 recordings give the same outputs on the released netlist, 50,871,352 clocks. The same with five power-up states: all storage 0, all 1, and three random ones | `scripts/gl_replay.sh` | No delays |
 | Random programs, chip tests and proofs together noticed all of 2,000 randomly drawn faults that can have an effect: 1,823. The other 177 have none. A second draw of 500, with nothing changed, gave 450 of 450. | [Report](reports/PLANTED_FAULTS.md), `scripts/planted_faults.py`, `scripts/faults_against_proofs.py` | One changed wire at a time. The proofs were improved with some of the first 2,000 |
@@ -853,7 +856,29 @@ The 100-million-clock lockstep covers one receive program with two instructions,
 | Six short programs run on the released netlist with the delays of the finished layout | [Report](reports/GATE_DELAYS.md) | UART, SPI and I²C at three corners, CAN at two, SWD and JTAG at one. No setup or hold checks |
 | Five more protocols from the random lists: EM4100, SD card commands, smart card and RMII pass, LPC does not fit | [Report](reports/RANDOM_DRAW.md#going-on-in-the-same-order) | One role each, in simulation. RMII is a sender only and not Ethernet support |
 
+## Claims added on 2026-12-29 (the v1.2 chip)
+
+The source is step 5 of [the plan](design/V1_2_PLAN.md), `63d29c70`. The layout of the branch `v1.2-asic` ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52488838736)) gave the same netlist
+as the layout of the step ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945)), SHA-256 `97070c7a…`. [Claim by claim](reports/VERIFICATION_CLOSEOUT.md) has the commands.
+
+| Claim | Evidence | Blind spot |
+| --- | --- | --- |
+| The layout passes Tiny Tapeout's flow, precheck and gate-level tests, with no violation of timing or layout rules at three corners | [Run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945) | Magic's design rule check and the XOR of two layouts are off, as in v1.1.0 (D-185) |
+| The slowest path has 1.48 ns of 20 ns to spare at the slow corner. v1.1.0 has 0.57 ns | [Timing audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861) | Calculated, not measured |
+| All 21 known faults of v1.1.0 are fixed. Each has a test that fails on v1.1.0, and we know of no other fault | [BUGS](BUGS.md#bugs-in-the-released-chip), [plan](design/V1_2_PLAN.md) | We know of none. That does not mean that there is none |
+| The gates and the Verilog are the same design. Proven, any length of time | `scripts/formal_netlist_equivalence.py`: 9,443 points equal, 13 of 13 changed netlists refused | No delays, no power-on values. The insides of the clock gates and the SRAM are not compared |
+| Lanes, channels, host link, pin units and the wiring between them follow `ISA.md` and `ARCHITECTURE.md`. Proven, any length of time after a reset, without exceptions for known faults | [CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020), all planted mistakes found. A second solver gives the same results | Against second designs that we wrote from the same documents. The conditions are in the table of each proof |
+| Two clocks of reset and a load give the same chip, whatever it held at power-on. A clear without a reset leaves nothing of the old program. Proven | `scripts/formal_clear.py` | How the supply comes up. Memory that a program reads although nobody wrote it |
+| 1,200 random programs agree with the model, 2.9 million clocks | [Report](reports/RANDOM_LOCKSTEP.md) | Two differed at first: a mistake in the model and one in the test. Mistakes that model and chip share stay hidden |
+| The tests of 106 of 137 programs give the same pads and the same state on the Verilog as in the model, 137.2 million clocks | [CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020) | Without the SPI link. The tests of the other 31 programs are slow or do not fit this method |
+| 213 recordings give the same outputs on the gates, 204.8 million clocks, with five power-up states | `scripts/gl_replay.sh` | No delays. `random.clear_89005` differs in one clock in Verilator and in none in Icarus (BUGS #216) |
+| Seven short programs run on the gates with their real delays, 14 runs | [Report](reports/GATE_DELAYS.md) | No setup or hold checks. Not every program at every corner |
+| Random programs, chip tests and proofs together noticed all 442 of 500 randomly drawn faults that can have an effect. The other 58 have none | [Report](reports/PLANTED_FAULTS.md) | One changed wire at a time. For 12 of them the sign is a proof that does not go through any more |
+| In an FPGA at 50 MHz: 213 of 213 recordings match, 300 of 300 rounds of changing programs without a reset, 12,904 random rounds in an hour, none failed | [Results](../fpga/pynq-z2/RESULTS.md#the-v12-chip) | The other devices are inside the same FPGA. The audio chip, the TV and the laptops ran with v1.1.0 only |
+
 ## Current README claims on the frozen design
+
+These rows are from Phase 5, about the design frozen on December 21 (`ac0f660e`), and are kept for their evidence.
 
 | README claim | Evidence and scope |
 | --- | --- |

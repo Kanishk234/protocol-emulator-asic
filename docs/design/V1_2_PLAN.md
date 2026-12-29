@@ -110,7 +110,7 @@ It can show that we know of no fault. It cannot show that there is none.
 
 All of these, on the same commit:
 
-- [x] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), step 5).
+- [x] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), step 5). The layout of the branch itself, with all steps merged, gives the same netlist ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52488838736)).
 - [x] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has. Step 5 has 1.48 ns ([audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861)).
 - [x] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
 - [x] The second verification pass above is done, and every fault it found is fixed.
@@ -119,6 +119,7 @@ All of these, on the same commit:
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.
 - [ ] The tests on the FPGA board are repeated with the new chip. Inside the FPGA: done on December 29 with step 5, all pass
       ([results](../../fpga/pynq-z2/RESULTS.md#the-v12-chip)). The demos with real devices are open. They need Krithik and the board.
-- [ ] README, write-up and claims say what is true for the new chip. "The design has not changed since December 23" and the
-      videos belong to v1.1.0.
+- [x] README, write-up and claims say what is true for the new chip. December 29. The videos belong to v1.1.0, and they say so.
+- [ ] A release v1.2.0 with its files. Then `SUBMISSION.md`, `BASELINE.md`, the reviewer kit and the first lines of
+      [the verification page](../reports/VERIFICATION_CLOSEOUT.md) name it as the submitted chip. They name v1.1.0 until then.
 - [ ] Kanishk and Krithik both say yes.

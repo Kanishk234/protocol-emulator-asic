@@ -3472,6 +3472,20 @@ No RTL, layout, encoding or official workflow changes.
 
 Next: DOOM, with TRIPWIRE as the sound card.
 
+## 2026-12-28, night: corrections before the deadline
+
+No RTL, layout, encoding or official workflow changes.
+
+- **One more known fault, #210:** an HDLC receiver hears nothing if the other side already sends flags without a pause when the chip starts. A
+  reviewer found it with the shipped `hdlc.trw`. It is in the list of known faults, now 21, with a work-around. The fix is on a branch for v1.2.
+- **Proofs:** a review of the proofs planted 76 new faults, and 14 got past. The proofs now cover them and pass on v1.1.0: wiring 57 of 57
+  planted mistakes, pin unit 25 of 25, receiver 31 of 31, bit-sync receiver 44 of 44, bit clock 17 of 17.
+- **Claims and write-up** say the conditions of the proofs, the timing margin and the counts exactly.
+- **Host tools:** a load restarts the pin units after the pads get their owners (#207), and programs without a lane work (#208).
+- **`unit` was red** since `0c1afc61`, because two test files had the same name. One has a new name.
+- **CAN program:** if the last bit of a frame was disturbed while the next frame waited, the program hung (#217). Fixed in the firmware,
+  and the tests of the CAN program pass on the Verilog of v1.1.0.
+
 ## 2026-12-28: the branch v1.2-asic
 
 - **New branch `v1.2-asic`**, made from `main`, for the next chip. Only the plan is in it so far:
@@ -3640,3 +3654,14 @@ Next: the board, then the margin of the step 5 layout (run 52448845945).
   and protocol tests. The evidence is next to each box.
 
 Open for v1.2: `repo-audit` for the new source, the demos with real devices, README, write-up and claims, and the team's decision on January 10.
+
+## 2026-12-29, morning: everything merged, and the documents are about v1.2
+
+- **Step 5 (#44) and its results (#46) are in `v1.2-asic`.** The branch now holds all five steps.
+- **A layout of the merged branch** (gds run 52488838736) gives the same netlist as the layout of step 5, bit by bit (SHA-256 `97070c7a…`). So everything
+  that we checked on those gates holds for the branch.
+- **README, datasheet, claims, the verification guide and all chapters of the write-up** are about v1.2 now. Results that only v1.1.0 has say so,
+  first of all the videos. The layout picture, the area table and the numbers of tests are new. The clock tables were recorded again and are the same.
+- **The text of #45 is merged here too.** Where it touched proofs or the specification, this branch already had its own version, and that stays.
+
+Open for v1.2: `repo-audit` and `netlist` for the new source, the demos with real devices, a release, and the team's decision on January 10.

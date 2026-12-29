@@ -145,7 +145,13 @@ def main() -> None:
             if stype in ("POWER", "GROUND", "TIEOFF"):
                 continue
             nname = net.getName()
-            is_clk = 1 if stype == "CLOCK" else 0
+            is_clk = (
+                1
+                if stype == "CLOCK"
+                or nname in ("clk", "clk_regs")
+                or nname.startswith(("clknet_", "clkbuf_"))
+                else 0
+            )
 
             minx, miny = 1e30, 1e30
             maxx, maxy = -1e30, -1e30

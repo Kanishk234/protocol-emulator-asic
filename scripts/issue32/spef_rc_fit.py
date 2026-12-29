@@ -238,7 +238,11 @@ def load_odb_wirelengths(csv_path: Path | str) -> dict[str, dict[str, Any]]:
             hpwl = float(r["hpwl_um"])
             fanout = int(r["fanout"])
             via_count = int(r.get("via_count", "0") or "0")
-            is_clock = r["is_clock"].strip().lower() in ("1", "true", "yes")
+            is_clock = (
+                r["is_clock"].strip().lower() in ("1", "true", "yes")
+                or name in ("clk", "clk_regs")
+                or name.startswith(("clknet_", "clkbuf_"))
+            )
             dom_layer = r.get("dom_layer", "").strip() or "unknown"
             layers_raw = r.get("layers_json", "{}").strip() or "{}"
             try:
@@ -471,6 +475,53 @@ def _fit_and_eval_group(
     }
 
 
+def _fit_r_length_via(records: list[dict[str, Any]], *, holdout_frac: float, seed: int) -> dict[str, Any]:
+    """Pure-Python 2-parameter OLS fit: R_total = a * routed_len_um + b * via_count.
+
+    Directly captures constant per-via resistance (e.g., ~20.1 Ohm/via in sg13cmos5l)
+    that causes a single-scalar R/L model to fail on short nets.
+    """
+    usable = [r for r in records if r["routed_len_um"] > 0.0 and r["r_total_ohm"] >= 0.0]
+    if len(usable) < 5:
+        return {"insufficient_data": True, "count": len(usable)}
+    train, test = stratified_split(usable, holdout_frac=holdout_frac, seed=seed)
+    s_ll = sum(r["routed_len_um"] ** 2 for r in train)
+    s_lv = sum(r["routed_len_um"] * r["via_count"] for r in train)
+    s_vv = sum(float(r["via_count"]) ** 2 for r in train)
+    s_lr = sum(r["routed_len_um"] * r["r_total_ohm"] for r in train)
+    s_vr = sum(float(r["via_count"]) * r["r_total_ohm"] for r in train)
+    det = s_ll * s_vv - s_lv * s_lv
+    if abs(det) < 1e-18:
+        return {"insufficient_data": True, "reason": "singular_matrix", "count": len(usable)}
+    a_ohm_um = (s_vv * s_lr - s_lv * s_vr) / det
+    b_ohm_via = (s_ll * s_vr - s_lv * s_lr) / det
+    apes: list[float] = []
+    actuals: list[float] = []
+    preds: list[float] = []
+    for r in test:
+        pred = a_ohm_um * r["routed_len_um"] + b_ohm_via * float(r["via_count"])
+        act = r["r_total_ohm"]
+        preds.append(pred)
+        actuals.append(act)
+        if act > 0.0:
+            apes.append(100.0 * abs(pred - act) / act)
+    med_ape = _percentile(apes, 50.0) if apes else None
+    return {
+        "count": len(usable),
+        "n_train": len(train),
+        "n_test": len(test),
+        "a_sheet_ohm_per_um": a_ohm_um,
+        "b_via_ohm_per_via": b_ohm_via,
+        "holdout": {
+            "n_eval": len(test),
+            "r_median_ape_pct": med_ape,
+            "r_p90_ape_pct": _percentile(apes, 90.0) if apes else None,
+            "r_spearman_rho": spearman_rho(actuals, preds),
+        },
+        "gate_10pct_median": (med_ape is not None and med_ape <= 10.0),
+    }
+
+
 def _per_layer_stats(records: list[dict[str, Any]], tech_rc: dict[str, Any] | None) -> dict[str, Any]:
     by_layer: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in records:
@@ -568,6 +619,7 @@ def analyze_spef_vs_odb(
             "c_half_cc_ff": _fit_and_eval_group(clk_nets, cap_field="c_half_cc_ff", holdout_frac=holdout_frac, seed=seed),
             "cg_ff": _fit_and_eval_group(clk_nets, cap_field="cg_ff", holdout_frac=holdout_frac, seed=seed),
         },
+        "signal_r_length_via_fit": _fit_r_length_via(sig_nets, holdout_frac=holdout_frac, seed=seed),
         "per_layer_signal": _per_layer_stats(sig_nets, tech_rc),
         "per_layer_clock": _per_layer_stats(clk_nets, tech_rc),
         "openrcx_uncertainty_note": (

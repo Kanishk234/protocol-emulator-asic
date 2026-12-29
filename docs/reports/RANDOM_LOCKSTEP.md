@@ -42,7 +42,8 @@ On December 28 the source of `v1.2-asic` ran against the model, with new seeds a
 
 - **The one program that differed**, seed 12006187, showed a mistake in the model (BUGS #202). With the model corrected it agrees.
 - **The second row is new.** The chip carries on after the program before, and must then do on every clock what a model does that starts
-  from a reset. The first runs of it showed the chip's fault #200 and the model's mistake #201. The table has the runs after both fixes.
+  from a reset. The first runs of it showed #200, a fault of the chip that
+  reading the changes had just found, and the model's mistake #201. The table has the runs after both fixes.
 - **The programs that differed in step 4** (88003006, 88008023, and 89003009 in two kinds) showed mistakes in the model
   (BUGS #204, #205 and #212), none in the chip. With the model corrected they agree.
 - **The programs that differed in step 5** (91003008 and 91006003) use HDLC. In both, the test started the model as if it still looked for
@@ -62,11 +63,11 @@ The first runs did not agree. We traced each difference to a cause:
 
 ## Limits
 
-- The runs in the table were made with v1.1.0, and the test told the model about its known faults. On the branch `v1.2-asic`
+- The runs in the first table were made with v1.1.0, and the test told the model about its known faults. On the branch `v1.2-asic`
   the faults are fixed and nothing is left out. The test ends a program early in the cases that `watch_for_the_end` lists. That happened in 3 of the
   560 programs and 41 of the 490, and in 4 of the 560 and 31 of the 320 of December 26.
 - Random programs rarely do useful protocol work. The protocol tests cover that.
-- In the first two rows, the words that the host reads back were not compared.
+- In the first two rows of the first table, the words that the host reads back were not compared.
 - This is a simulation of the RTL, not of the netlist, and not a proof.
 
 ## Run it
@@ -82,4 +83,4 @@ Set `RANDOM_PINS="can can_passive_rx hdlc usb_ls eth10_rx"` for the second row. 
 on every push, with this fixed seed.
 
 The pin settings are drawn from all files in `programs/`. Each new program therefore changes what a seed gives. The
-first two rows were made when there were 110, as in commit `78a3566e`, and the last two with 133.
+first two rows of the first table were made when there were 110, as in commit `78a3566e`, and its last two with 133.

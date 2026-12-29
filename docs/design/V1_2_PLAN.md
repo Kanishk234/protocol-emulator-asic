@@ -79,17 +79,18 @@ the fault fixes on December 28. Krithik said yes by text message to Kanishk on t
 The same as for v1.1.0, and before January 8, so that a fault found by it can still be fixed. It runs on the source of step 4, and what a later step touches runs again on that step.
 
 - [x] A critical review of every changed line, and of what the changes can do together. December 28: one fault, #200, fixed in step 4.
-- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs,
-      two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
+- [x] At least as many new random programs as for v1.1.0 (1,930), with new seeds and no known differences. 3,040 programs
+      on step 4: two mistakes in the model, none in the chip ([report](../reports/RANDOM_LOCKSTEP.md)).
 - [x] A proof that a cleared chip acts like a fresh one, whatever ran before (`scripts/formal_clear.py`). It found #203, a fault in the
       order of the host's writes. Fixed without a change of the chip (D-220).
 - [x] The same for the power-up: any contents of all registers and stores, two clocks of reset and a load give the same chip. No fault found.
 - [x] A list of what no proof looks at (`scripts/formal_proof_coverage.py`). It found four gaps in the proofs, now closed, and no fault in
       the chip. All 99 outputs of the blocks are fixed by a proof, and each of the 45 assumptions is proven, tested or explained.
-- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. 500 faults, 451 noticed, 49 without an
-      effect ([report](../reports/PLANTED_FAULTS.md)). Drawn before D-221, which is proven to change nothing outside its block.
-- [ ] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
-      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: still to do.
+- [x] New planted faults over the whole Verilog. Each one is noticed, or shown to have no effect. On step 4, 500 faults: 451
+      noticed, 49 without an effect. On step 5, 500 more: 442 noticed, 58 without an effect ([report](../reports/PLANTED_FAULTS.md)).
+- [x] Four reviewers with fresh eyes, who did not write any of it. Pin units: two faults, #210 and #211, fixed in step 5. The rest of the
+      chip: no fault. The proofs: 14 of 76 new mistakes got past them, now all are found. The documents: one wrong sentence in
+      the specification (#220, D-224), and stale numbers. All corrected.
 - [x] The three suspicions that the reviewer of the pin units could not show. One was a hang of the CAN program (#217, fixed in the
       firmware), one a gap in the specification (P25), one is no fault: a glitch on an idle CAN bus is ignored or answered as CAN wants it.
 - [x] What nearly all tests took for granted, a quiet line and whole messages. The chip starts in the middle of traffic
@@ -99,9 +100,9 @@ The same as for v1.1.0, and before January 8, so that a fault found by it can st
       `test_start_in_traffic_2.py` adds DMX, Modbus, NMEA 0183, SBUS, SLIP, COBS, PS/2 and servo pulses. It found #219 in the PS/2 program.
 - [x] All reference proofs, with all their planted mistakes, on step 5 ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991), jobs `proofs`).
 - [x] All programs, protocol tests and the public random draw on the new Verilog ([unit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546670), [protocols](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52459546933),
-      job `programs-on-verilog` of [this run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845991)). Inputs that do not keep to the clock: 276 test cases, 0 fail
+      job `programs-on-verilog` of [this run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020)). Inputs that do not keep to the clock: 276 test cases, 0 fail
       ([report](../reports/INPUT_UNCERTAINTY.md)).
-- [ ] On the final gates: equal to the Verilog, the recordings, and the runs with real delays.
+- [x] On the gates of step 5: equal to the Verilog, all 213 recordings (one of them in Icarus, BUGS #216), and 14 runs with real delays ([page](../reports/VERIFICATION_CLOSEOUT.md)).
 
 It can show that we know of no fault. It cannot show that there is none.
 
@@ -111,10 +112,10 @@ All of these, on the same commit:
 
 - [x] The official Tiny Tapeout flow, precheck and gate-level tests pass at 50 MHz, with no violation in any corner ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945), step 5).
 - [x] The slowest path has at least 0.57 ns to spare in the slow corner, as v1.1.0 has. Step 5 has 1.48 ns ([audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52474547861)).
-- [ ] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
-- [ ] The second verification pass above is done, and every fault it found is fixed.
-- [ ] All proofs pass on the new source, and the gates are proven equal to the new Verilog.
-- [ ] The recorded simulations and the runs with real delays pass on the new netlist.
+- [x] Every fault that we call fixed has its test, and random programs agree with the model without that known difference.
+- [x] The second verification pass above is done, and every fault it found is fixed.
+- [x] All proofs pass on the new source ([run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52475193020)), and the gates are proven equal to the new Verilog.
+- [x] The recorded simulations and the runs with real delays pass on the new netlist.
 - [ ] `repo-audit` is bound to the new source, and all workflows are green.
 - [ ] The tests on the FPGA board are repeated with the new chip. Inside the FPGA: done on December 29 with step 5, all pass
       ([results](../../fpga/pynq-z2/RESULTS.md#the-v12-chip)). The demos with real devices are open. They need Krithik and the board.

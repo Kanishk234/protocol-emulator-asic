@@ -48,7 +48,7 @@ workload's queue/entry invariants or characterize pads.
 | `can.trw` | CAN 2.0A/B: 11/29-bit IDs, remote frames, arbitration, ACK, error flags, TEC/REC, passive, bus-off | 12 + 12 (2 lanes) | 7 | Reference CAN 2.0 node (error frames, retries) and sigrok `can`, 125 k / 500 k / 1 Mbit/s |
 | `dmx.trw` | DMX512-A TX (BREAK, MAB, slots) and RX (break detection) | 5 | 1 | Reference decoder/encoder and sigrok `dmx512` |
 | `servo.trw` | RC servo / ESC PWM, 20 ms frames | 2 | 1 | Pulse and period measurement, sigrok `pwm` |
-| `ir_nec.trw` | IR NEC TX (38 kHz carrier) and RX (demodulated), repeat codes | 2 + 2 (2 lanes) | 2 | Reference NEC encoder/decoder and sigrok `ir_nec` |
+| `ir_nec.trw` | IR NEC TX (38 kHz carrier) and RX (demodulated), repeat codes | 2 + 3 (2 lanes) | 2 | Reference NEC encoder/decoder and sigrok `ir_nec` |
 | `smbus.trw` | SMBus controller with PEC computed and checked on chip | 12 | 4 | Reference SMBus device with PEC |
 | `lin.trw` | LIN 2.x commander with bus monitor: publish/subscribe, both checksums, slot pacing | 4 + 5 (2 lanes) | 4 | Reference LIN responder and sigrok `lin` |
 | `i2s.trw` | I2S controller, 16-bit stereo out and in | 7 | — | Reference I2S receiver/ADC and sigrok `i2s` |
@@ -202,14 +202,14 @@ host SPI loading.
 
 | Firmware | Active slots by lane | SRAM words reported | Largest printed routine service bound |
 | --- | --- | --- | --- |
-| [can.trw](can.trw) | L0: 12, L1: 12 | 354 | — |
+| [can.trw](can.trw) | L0: 12, L1: 12 | 355 | — |
 | [cjtag_idcode.trw](cjtag_idcode.trw) | L0: 6, L1: 1 | 145 | — |
 | [dcf77_rx.trw](dcf77_rx.trw) | L0: 4, L1: 7 | 140 | 19 clocks |
 | [dmx.trw](dmx.trw) | L0: 5 | 45 | — |
 | [dshot.trw](dshot.trw) | L0: 2 | 44 | — |
 | [dsi_tx.trw](dsi_tx.trw) | L0: 3 | — | — |
 | [dynamixel2_ping.trw](dynamixel2_ping.trw) | L0: 5 | 197 | — |
-| [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | — |
+| [edid_monitor.trw](edid_monitor.trw) | L0: 12, L1: 10 | 169 | 31 clocks |
 | [em4100_reader.trw](em4100_reader.trw) | L0: 3 | 134 | — |
 | [espi_get_config.trw](espi_get_config.trw) | L0: 7, L1: 7 | 176 | — |
 | [hdlc.trw](hdlc.trw) | L0: 6 | 50 | — |
@@ -231,7 +231,7 @@ host SPI loading.
 | [onewire_master.trw](onewire_master.trw) | L0: 9 | 51 | — |
 | [parallel4_rx.trw](parallel4_rx.trw) | L0: 3, L1: 3 | 48 | — |
 | [profibus_status.trw](profibus_status.trw) | L0: 4 | 149 | 27 clocks |
-| [ps2_host.trw](ps2_host.trw) | L0: 12 | 49 | — |
+| [ps2_host.trw](ps2_host.trw) | L0: 12, L1: 4 | 46 | — |
 | [pt2262_tx.trw](pt2262_tx.trw) | L0: 3 | 51 | — |
 | [rmii_tx.trw](rmii_tx.trw) | L0: 10, L1: 1 | 352 | — |
 | [sbus_rx.trw](sbus_rx.trw) | L0: 4 | 135 | 27 clocks |
@@ -250,12 +250,12 @@ host SPI loading.
 | [uart.trw](uart.trw) | L0: 4 | — | — |
 | [uart_bridge_capture.trw](uart_bridge_capture.trw) | L0: 3, L1: 2 | — | — |
 | [uart_even_parity.trw](uart_even_parity.trw) | L0: 4, L1: 5 | — | — |
-| [uart_spi_i2c.trw](uart_spi_i2c.trw) | L0: 12, L1: 6 | 56 | — |
+| [uart_spi_i2c.trw](uart_spi_i2c.trw) | L0: 12, L1: 6 | 53 | 31 clocks |
 | [usb_ls.trw](usb_ls.trw) | L0: 6 | 380 | 135 clocks |
-| [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | — |
+| [usb_ls_keyboard.trw](usb_ls_keyboard.trw) | L0: 8, L1: 5 | 378 | 155 clocks |
 | [usb_ls_uart.trw](usb_ls_uart.trw) | L0: 6, L1: 1 | 380 | 135 clocks |
 | [usb_pd_sink.trw](usb_pd_sink.trw) | L0: 8, L1: 12 | 495 | 39 clocks |
 | [volume_control.trw](volume_control.trw) | L0: 11, L1: 4 | 215 | — |
-| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | — |
+| [volume_monitor.trw](volume_monitor.trw) | L0: 12, L1: 12 | 361 | 27 clocks |
 | [wiegand.trw](wiegand.trw) | L0: 3, L1: 3 | 144 | — |
 | [ws2812.trw](ws2812.trw) | L0: 2 | — | — |

@@ -294,7 +294,7 @@ slot 6 U  when I0:EVENT, head[15]=1 (STOP)      do MOV none := I0 ; deq ; STATE:
   - START and STOP are told apart by the condition alone (`HE/HV`). The old version needed a compare action.
   - The constants no longer use two of the four registers.
   - CALL waits for RB = 0 automatically.
-- **Possible pin-unit improvement (for the model to evaluate):** separate TX and RX `NBITS` in the pin unit would remove the `SETN` token entirely, arming the ACK about 2 clocks earlier.
+- **Possible pin-unit improvement (for the model to evaluate):** separate TX and RX `NBITS` in the pin unit would remove the `SETN` token entirely, arming the ACK 3 clocks earlier.
 
 ---
 

@@ -441,10 +441,10 @@ class BitSync:
             if self.tx_due:                     # no stuff bit without a follower; the run is over
                 self.tx_run_lvl, self.tx_run_n, self.tx_due = None, 0, False
             return
-        if c.stuff_lvl is None:                 # runs count every bit sent, stuffed or not
-            self.tx_run_n = self.tx_run_n + 1 if v == self.tx_run_lvl else 1
+        if c.stuff_lvl is None:                 # runs count every bit sent, stuffed or not, up to 15 (P25)
+            self.tx_run_n = min(self.tx_run_n + 1, 15) if v == self.tx_run_lvl else 1
         else:
-            self.tx_run_n = self.tx_run_n + 1 if v == c.stuff_lvl else 0
+            self.tx_run_n = min(self.tx_run_n + 1, 15) if v == c.stuff_lvl else 0
         self.tx_run_lvl = v
         self.tx_due = bool(self.tx_stuff and c.stuff_n and self.tx_run_n == c.stuff_n)
         self.tx_bit, self.tx_rb = v, self.rb

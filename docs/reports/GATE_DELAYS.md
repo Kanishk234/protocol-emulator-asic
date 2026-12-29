@@ -17,6 +17,15 @@ finished layout (SDF). The netlist is unchanged. This closes the item that
 
 Each test loads its program through the host pins at 50 MHz.
 
+## The v1.2 chip
+
+On December 29 we ran the same tests on the netlist of step 5 of [the plan for v1.2](../design/V1_2_PLAN.md) (source `63d29c70`,
+[layout](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/52448845945)), with the delays of its own layout. The same 13 runs pass:
+UART, SPI and I²C at three corners, CAN at the slow and the fast one, SWD and JTAG at the slow one. One is new, also at the slow corner:
+an HDLC receiver that starts while the other side already sends flags (`test_hdlc_fill`), which v1.1.0 cannot do. It passes too.
+
+The simulator set 91,227 cell paths and added 96,634 wire delays. No path was missing. The largest piece of wire that was left out has 0.012 ns.
+
 ## How it works
 
 Icarus cannot read the SDF file as it is: it stops at the paths of the SRAM ([issue 509](https://github.com/steveicarus/iverilog/issues/509)).
@@ -45,7 +54,16 @@ after it. The test now reads half a clock later. It still passes on the Verilog,
 | `nom_typ_1p20V_25C` SDF | `291af80e52c9b3994f018964f9c5fdba4b07b118c2a3096263755f47ecba2d9e` |
 | `nom_fast_1p32V_m40C` SDF | `26c1c7f9d3703bfb17746d21e559c1e1a2f7b82a7ce8047d352f95bff832f86c` |
 
-The SDF files are in the `GDS_logs` artifact of [the release's `gds` run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934).
+For step 5 of v1.2:
+
+| File | SHA-256 |
+| --- | --- |
+| `tt_um_tripwire.v` | `97070c7acfb78e0bb4642378e66aa13a2ab23d8ac8271962ab30c91c750ab71b` |
+| `nom_slow_1p08V_125C` SDF | `fe88e30683dc654b686c5cd93c10e51270f1c2e4b847f0891b7817cc057c6269` |
+| `nom_typ_1p20V_25C` SDF | `86372a63582d06d6070542b2050d21cfb9e2a3fd8754ea47c23bbbb08445db15` |
+| `nom_fast_1p32V_m40C` SDF | `d5d63508414d342f0f3bd13d995a35c5863f5376eb43456bb520cf31eb0398d4` |
+
+The SDF files of v1.1.0 are in the `GDS_logs` artifact of [the release's `gds` run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51506495934).
 
 ## Run it
 

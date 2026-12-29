@@ -165,6 +165,33 @@ are on their wires at the same time. Any other letter goes the same way but leav
 The music goes straight through the audio chip, not through TRIPWIRE. The audio chip is a real device from another company. The
 other ends of UART and SPI are Xilinx blocks in the same FPGA, and UART is used in one direction only.
 
+## A volume control that is also a monitor
+
+This needs a build from December 28, 2026 or later. It also uses UART, SPI and I²C at once, but two of them with real devices.
+
+1. Connect a phone to LINE IN with a 3.5 mm cable, and headphones to HP+MIC. Start with a low volume on the phone.
+2. Connect a laptop to the HDMI **input** with an HDMI cable. Never use the HDMI output for a laptop.
+3. Run these in the folder `tools` on the board. The first needs neither music nor a laptop:
+
+```bash
+sudo -E python3 -m host.volume_monitor ../tripwire_pynq_z2.bit --test
+sudo -E python3 -m host.volume_monitor ../tripwire_pynq_z2.bit
+```
+
+Press + or − on the page at `http://BOARD:8000`. TRIPWIRE runs [volume_monitor.trw](../../programs/volume_monitor.trw):
+
+1. The key arrives over UART.
+2. TRIPWIRE works out the new volume and writes it to the audio chip over SPI.
+3. It also writes it into the name of a monitor, such as `VOLUME 13`. The laptop reads that name over I²C and shows it in its
+   display settings.
+
+A laptop reads the name only when a monitor is plugged in. So one second after the last key, the board's processor unplugs the monitor
+and plugs it in again. This is one wire of the HDMI input, and nobody has to touch the cable. The screen of the laptop may flicker.
+While the laptop reads, the processor sends letters that leave the volume as it is, so that UART and SPI are busy too.
+
+TRIPWIRE does not read the volume back from the audio chip here. The music goes straight through the audio chip, and the other end of
+UART is a Xilinx block in the same FPGA. **To use I²C with the audio chip again, switch the board off and on.**
+
 ## Partners through real pins
 
 Power the board off and wire one partner at a time. Both ends are on

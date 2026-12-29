@@ -546,18 +546,40 @@ def main() -> None:
     ))
     # Also test C_half_cc (OpenSTA single-net uncoupled equivalent check)
     sig_half_lw = rc_fit["signal_fits"]["c_half_cc_ff"]["length_weighted"]
-    if preroute_odb and preroute_odb.is_file():
-        retime_modes.append((
-            "preroute_fitted_halfcc_grt",
-            preroute_odb,
-            "global_routing",
-            _rc_env(
-                sig_half_lw["r_ohm_per_um"],
-                sig_half_lw["c_ff_per_um"],
-                clk_fit_lw["r_ohm_per_um"] if clk_fit_lw else None,
-                clk_fit_lw["c_ff_per_um"] if clk_fit_lw else None,
-            ),
+    # Also test per-layer `set_layer_rc` on pre-route GRT (proves LAYERS_RC fix for IHP-Open-PDK #1282!)
+    def _layer_rc_env(use_half_cc: bool = False) -> dict[str, str]:
+        entries: list[str] = []
+        per_l = rc_fit.get("per_layer_signal", {})
+        for lname, info in sorted(per_l.items()):
+            if info.get("net_count", 0) <= 0:
+                continue
+            r_ohm = info["median_r_ohm_per_um"]
+            c_ff = (
+                0.5 * (info["median_cg_ff_per_um"] + info["median_c_total_ff_per_um"])
+                if use_half_cc
+                else info["median_c_total_ff_per_um"]
+            )
+            r_u, c_u = convert_wire_rc_for_openroad(r_ohm, c_ff, units)
+            entries.append(f"{lname},{r_u:.9g},{c_u:.9g}")
+        env = {"I32_LAYER_RC": ";".join(entries)}
+        env.update(_rc_env(
+            sig_half_lw["r_ohm_per_um"] if use_half_cc else sig_fit_lw["r_ohm_per_um"],
+            sig_half_lw["c_ff_per_um"] if use_half_cc else sig_fit_lw["c_ff_per_um"],
+            clk_fit_lw["r_ohm_per_um"] if clk_fit_lw else None,
+            clk_fit_lw["c_ff_per_um"] if clk_fit_lw else None,
         ))
+        return env
+
+    if preroute_odb and preroute_odb.is_file():
+        retime_modes.append(("preroute_fitted_layer_rc_grt", preroute_odb, "global_routing", _layer_rc_env(False)))
+        retime_modes.append(("preroute_fitted_layer_halfcc_grt", preroute_odb, "global_routing", _layer_rc_env(True)))
+        # Also test length-weighted R/C with exact sheet+via-free comparison on routed ODB (no SPEF)
+        retime_modes.append(("routed_fitted_halfcc_pl", routed_odb, "placement", _rc_env(
+            sig_half_lw["r_ohm_per_um"],
+            sig_half_lw["c_ff_per_um"],
+            clk_fit_lw["r_ohm_per_um"] if clk_fit_lw else None,
+            clk_fit_lw["c_ff_per_um"] if clk_fit_lw else None,
+        )))
 
     retime_runs: dict[str, Any] = {}
     for mode, odb_p, est, w_env in retime_modes:
@@ -631,7 +653,16 @@ def main() -> None:
     fit_lw_err = comparisons.get("preroute_fitted_lw_grt", {}).get("abs_worst_slack_error_ns")
     fit_half_err = comparisons.get("preroute_fitted_halfcc_grt", {}).get("abs_worst_slack_error_ns")
     best_fit_err = min(
-        (e for e in (fit_lw_err, fit_half_err) if e is not None),
+        (
+            e
+            for e in (
+                fit_lw_err,
+                fit_half_err,
+                comparisons.get("preroute_fitted_layer_rc_grt", {}).get("abs_worst_slack_error_ns"),
+                comparisons.get("preroute_fitted_layer_halfcc_grt", {}).get("abs_worst_slack_error_ns"),
+            )
+            if e is not None
+        ),
         default=None,
     )
     retime_within_075 = best_fit_err is not None and best_fit_err <= 0.75

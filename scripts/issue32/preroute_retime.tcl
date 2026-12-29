@@ -44,6 +44,16 @@ report_units
 puts "%I32_END_REPORT"
 
 # Apply wire RC if requested (units ALREADY converted in Python from report_units!)
+# Note: OpenROAD `estimate_parasitics -global_routing` uses `set_layer_rc` (driven by LAYERS_RC),
+# whereas `-placement` uses `set_wire_rc -signal / -clock`!
+if {[info exists ::env(I32_LAYER_RC)] && $::env(I32_LAYER_RC) ne ""} {
+    foreach i32_entry [split $::env(I32_LAYER_RC) ";"] {
+        set i32_entry [string trim $i32_entry]
+        if {$i32_entry eq ""} { continue }
+        lassign [split $i32_entry ","] i32_ln i32_lr i32_lc
+        set_layer_rc -layer $i32_ln -resistance $i32_lr -capacitance $i32_lc
+    }
+}
 if {[info exists ::env(I32_SIG_R)] && $::env(I32_SIG_R) ne ""} {
     set_wire_rc -signal -resistance $::env(I32_SIG_R) -capacitance $::env(I32_SIG_C)
 } elseif {[info exists ::env(I32_SIG_LAYER)] && $::env(I32_SIG_LAYER) ne ""} {

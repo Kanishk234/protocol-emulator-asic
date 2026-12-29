@@ -451,8 +451,9 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
     always @(posedge clk) begin
         if (!rst_n || restart || !active) begin
             tb <= per;  smp_done <= 1'b0;  rs_done <= 1'b0;  icnt <= 5'd0;
-            bus_idle <= 1'b0;  in_frame <= 1'b0;  w <= 16'd0;  wn <= 5'd0;  wlen_o <= 5'd0;
-            rl <= 1'b0;  rc <= 4'd0;  stuff_on <= 1'b0;  words_on <= 1'b0;  lcnt <= 11'd0;  dcnt <= 11'd0;
+            // P27: with DELIM = flag the search for the first flag starts at once, not only at bus idle (BUGS #210)
+            bus_idle <= 1'b0;  in_frame <= dlf && active;  w <= 16'd0;  wn <= 5'd0;  wlen_o <= 5'd0;
+            rl <= 1'b0;  rc <= 4'd0;  stuff_on <= dlf && active;  words_on <= 1'b0;  lcnt <= 11'd0;  dcnt <= 11'd0;
             crc <= 16'd0;  fr_v <= 1'b0;  fr_n <= 11'd0;  fnx_v <= 1'b0;  fnx_n <= 11'd0;  post <= 1'b0;
             rxl <= idle;  hb <= 16'd0;  hbn <= 5'd0;  f6 <= 1'b0;
             q <= 16'd0;  q_hi <= 1'b0;  qn <= 5'd0;  q_crc <= 1'b0;  sync_p <= 1'b0;  wt_p <= 1'b0;  ts_on <= 1'b0;
@@ -652,8 +653,8 @@ module trw_pin_bs #(parameter USE_SAMPLE_DELTA = 0, parameter USE_LEVEL_CACHE = 
                             crc <= crc1;
                         if (at_n) begin                        // P24: verdict; stuffing stops (one more may be due)
                             words_on <= 1'b0;
-                            stuff_on <= 1'b0;
-                            post     <= 1'b1;
+                            stuff_on <= dlf;               // P27: the flag of the next frame must be found (BUGS #211)
+                            post     <= !dlf;
                             fr_v     <= 1'b0;
                             w <= 16'd0;  wn <= 5'd0;
                         end else if (words_on) begin

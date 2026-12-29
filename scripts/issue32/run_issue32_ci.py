@@ -358,13 +358,28 @@ def main() -> None:
         raise FileNotFoundError(f"Missing Pass A output: {name}")
 
     units_path = _locate("issue32_units.txt")
-    tech_rc_path = _locate("issue32_tech_layer_rc.json")
-    odb_csv_path = _locate("issue32_odb_wirelengths.csv")
     ext_func_rpt = _locate("issue32_extracted_functional_25.rpt")
     ext_all_rpt = _locate("issue32_extracted_all_25.rpt")
     ext_summary_path = _locate("issue32_extracted_summary.txt")
 
     units = parse_report_units(units_path.read_text(encoding="utf-8", errors="replace"))
+
+    # Resolve exact Docker image cached by Pass A and dump ODB geometry + tech-LEF RC via OpenROAD
+    image = _resolve_librelane_docker_image(flow_ver)
+    mounts = [candidate, pdk_root, _ROOT, output]
+    odb_dump_tcl = _ROOT / "scripts/issue32/dump_odb_geometry.tcl"
+    subprocess.run(
+        [
+            "docker", "run", "--rm",
+            *[arg for mp in {str(m.resolve()) for m in mounts} for arg in ("-v", f"{mp}:{mp}")],
+            "-e", f"I32_ODB={routed_odb.resolve()}",
+            "-e", f"I32_OUT_DIR={extracted_dir.resolve()}",
+            image, "openroad", "-exit", "-no_init", str(odb_dump_tcl.resolve()),
+        ],
+        check=True,
+    )
+    tech_rc_path = _locate("issue32_tech_layer_rc.json")
+    odb_csv_path = _locate("issue32_odb_wirelengths.csv")
     tech_rc = json.loads(tech_rc_path.read_text(encoding="utf-8"))
 
     # 3. SPEF vs ODB wire RC correlation & stratified 80/20 fit on selected (and all available!) SPEF corners
@@ -390,6 +405,8 @@ def main() -> None:
 
     # 4. Resolve exact unmasked signoff SDC (explicitly NOT any masked final/sdc!)
     sdc_candidates = []
+    if (slow_dir / "issue32_effective_slow.sdc").is_file():
+        sdc_candidates.append(("stapostpnr_effective_slow_sdc", slow_dir / "issue32_effective_slow.sdc"))
     if pr_state and pr_state.get("sdc"):
         sdc_candidates.append(("preroute_state_sdc", Path(pr_state["sdc"])))
     if state.get("sdc"):
@@ -397,22 +414,25 @@ def main() -> None:
     if (physical / "final/sdc/tt_um_tripwire.sdc").is_file():
         sdc_candidates.append(("final_sdc", physical / "final/sdc/tt_um_tripwire.sdc"))
     sdc_audits = {lbl: audit_sdc_text(sp) for lbl, sp in sdc_candidates if sp.is_file()}
-    # Pick STAPostPNR state_in SDC (or preroute SDC) as authoritative unmasked SDC
-    unmasked_sdc = Path(state["sdc"]) if state.get("sdc") and Path(state["sdc"]).is_file() else (
-        Path(pr_state["sdc"]) if pr_state and pr_state.get("sdc") and Path(pr_state["sdc"]).is_file() else None
-    )
-    if unmasked_sdc is None:
+    # Prefer effective unmasked slow-corner SDC emitted by Pass A (carries exact derates/uncertainty/driving cells)
+    eff_sdc = slow_dir / "issue32_effective_slow.sdc"
+    if eff_sdc.is_file() and not sdc_audits["stapostpnr_effective_slow_sdc"]["has_masking_exceptions"]:
+        unmasked_sdc = eff_sdc
+    elif state.get("sdc") and Path(state["sdc"]).is_file():
+        unmasked_sdc = Path(state["sdc"])
+    elif pr_state and pr_state.get("sdc") and Path(pr_state["sdc"]).is_file():
+        unmasked_sdc = Path(pr_state["sdc"])
+    else:
         raise FileNotFoundError("Could not find unmasked SDC for Pass B re-timing")
+    print(f"I32_SELECTED_SDC: {unmasked_sdc}")
 
     # 5. Pass B: Re-time pre-route ODB (stock vs fitted) & final routed ODB (stock vs fitted, no SPEF!)
     slow_libs = _collect_slow_libs(config, candidate, pdk_root)
     libs_file = output / "slow_libs.txt"
     libs_file.write_text("\n".join(str(p) for p in slow_libs) + "\n", encoding="utf-8")
-    image = _resolve_librelane_docker_image(flow_ver)
     retime_tcl = _ROOT / "scripts/issue32/preroute_retime.tcl"
     retime_dir = output / "retime"
     retime_dir.mkdir(parents=True, exist_ok=True)
-    mounts = [candidate, pdk_root, _ROOT, output]
 
     # Build fitted -signal / -clock RC args from signal_fits.c_total_ff.length_weighted & clock_fits
     sig_fit_lw = rc_fit["signal_fits"]["c_total_ff"]["length_weighted"]

@@ -8,8 +8,11 @@ pin units, random pad levels and random host traffic.
 
 Compared: every lane register, flag, state, routine and output register, every producer and consumer, unit
 flags and the pads, with the host's MISO and IRQ (host_link.py works out what they must be).
+
+With RANDOM_TRACE=file.rpl.gz the run becomes a recording for the FPGA board and for the gates (scripts/random_replays.sh).
 """
 
+import gzip
 import os
 
 import cocotb
@@ -20,16 +23,18 @@ from test_l2 import CSN, MISO, MOSI, RTL_DIR, SCK, _bits
 from adapter import CandidateMap, model_snapshot, rtl_snapshot
 import tripwire_spec as S
 from host import HM, frame_read, frame_write, slot_words
+from host.host import clear_sequence
 from host_link import HostLink
-from known_differences import apply_known_differences
 from random_image import Episode, pin_setups, random_token
 from tripsim import Chip
 from tripsim.lockstep import first_difference
 
 SEED = int(os.environ.get("RANDOM_SEED", "1"))
 EPISODES = int(os.environ.get("RANDOM_EPISODES", "4"))
+FIRST = int(os.environ.get("RANDOM_FIRST", "0"))       # to repeat a late program quickly: skip those before it
 CLOCKS = int(os.environ.get("RANDOM_CLOCKS", "2500"))
-TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py)
+TRACE = os.environ.get("RANDOM_TRACE")                 # write all pin levels to this file (planted_faults.py, or *.rpl.gz)
+CLEAR = os.environ.get("RANDOM_CLEAR") == "1"          # load each further program after a clear (§14 H2a), not a reset
 PINS = os.environ.get("RANDOM_PINS", "").split()       # use only the pin settings of these programs
 HOST_UI = 1 << CSN | 1 << SCK | 1 << MOSI
 IRQ = 6
@@ -86,7 +91,12 @@ def host_traffic(rng):
         return frame_write(HM["irq_en"], [rng.randrange(1 << 11) & rng.randrange(1 << 11)])
     if kind < 0.95:
         return frame_write(HM["unit_flags"] + rng.randrange(4), [rng.randrange(4)])
-    return frame_write(HM["run"], [rng.choice((0, 1, 2, 3, 3, 3))])
+    if kind < 0.96:                                     # clear a lane, which only a halted one obeys
+        return frame_write(HM["lanes"] + S.HOST_LANE_STRIDE * rng.randrange(2) + S.HOST_LANE_WORDS.index("flags"), [0])
+    run = rng.choice((0, 1, 2, 3, 3, 3))
+    if CLEAR and run == 0:                              # every other halt also makes the pin units inactive (§14 H2a)
+        run = rng.randrange(2) << S.HOST_RUN_LIVE_BIT
+    return frame_write(HM["run"], [run])
 
 
 def restart_unit(unit, now):
@@ -97,9 +107,10 @@ def restart_unit(unit, now):
 
 
 def align_start(dut, chip):
-    """Three start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
+    """Start values that ARCHITECTURE.md leaves open, taken from the RTL when the units go live: the
     level of pin C seen before RUN, the phase of the free-running bit clock of BITSYNC (it means nothing
-    before the first edge on the bus), and its TX CRC register before the first SYNC or LINE [6]."""
+    before the first edge on the bus), its TX CRC register before the first SYNC or LINE [6], and how far its search
+    for the first flag has come."""
     for unit in chip.pins:
         selected = chip.synced(unit.cfg.pin_c)
         unit._sel = unit._sel_next = selected is None or selected == unit.cfg.c_active
@@ -110,6 +121,36 @@ def align_start(dut, chip):
         engine.sampled, engine.resynced = bool(_bits(rtl.smp_done)), bool(_bits(rtl.rs_done))
         engine.idle_cnt, engine.bus_idle = _bits(rtl.icnt), bool(_bits(rtl.bus_idle))
         engine.tcrc = _bits(rtl.tcrc)
+        cfg = chip.pins[0].cfg
+        if cfg.delim == "flag":                             # it looks for a flag from the last settings write on (§14 P27)
+            assert not _bits(rtl.words_on), "a whole flag came before RUN"
+            engine.in_frame = engine.rx_on = bool(_bits(rtl.in_frame))
+            ones = _bits(rtl.rl) == (1 if cfg.stuff_lvl is None else cfg.stuff_lvl)
+            engine.run_n, engine.after6 = _bits(rtl.rc) * ones, bool(_bits(rtl.f6))
+            engine.bitno = _bits(rtl.lcnt)
+
+
+async def clear_chip(dut, sram):
+    """Stop the program that runs and clear the chip as the host does (§14 H2a). The SRAM keeps what the program left."""
+    dut.ui_in.value = _bits(dut.ui_in) & ~HOST_UI | 1 << CSN            # the last transaction may have been cut off
+    await ClockCycles(dut.clk, 4 * HALF, rising=False)
+    for address, words in clear_sequence():
+        for level in waveform(frame_write(address, words)):
+            dut.ui_in.value = _bits(dut.ui_in) & ~HOST_UI | level
+            await ClockCycles(dut.clk, HALF, rising=False)
+    assert _bits(dut.dbg_run) == 0 and _bits(dut.dbg_live) == 0
+    memory = dut.dut.u_chip.u_sram.sram.i_SRAM_1P_behavioral_bm_bist.memory
+    sram[:] = [_bits(memory[i]) for i in range(512)]
+
+
+def carry_channels(dut, chip, cmap):
+    """After a clear, a producer keeps its last token and sequence bit. No port may still offer it."""
+    assert _bits(dut.dut.u_chip.avail) == 0, f"old tokens at the ports {_bits(dut.dut.u_chip.avail):09b}"
+    for name, (valid, seq, tag, data) in rtl_snapshot(dut, cmap)["producers"]:
+        producer = chip.fabric.producers[name]
+        producer.valid, producer.seq, producer.tag, producer.data = valid, seq, tag, data
+        for port in producer.subs:
+            port.last_seq = seq
 
 
 class Trace:
@@ -132,8 +173,37 @@ class Trace:
             self.flags = 0
 
 
+class Recording(Trace):
+    """The same for fpga/pynq-z2/replay.v and scripts/gl_replay.sh: one 64-bit word for each time that the pins stay the same.
+    From bit 63: clocks[21], last word, compare, rst_n, uio_oe, uio_out, uo_out, uio_in, ui_in."""
+
+    async def record(self):
+        dut, held, clocks, resets = self.dut, None, 0, 0
+        while True:
+            await FallingEdge(dut.clk)
+            await ReadOnly()                                    # nothing changes any more before the rising edge
+            rst_n = _bits(dut.rst_n)
+            now = rst_n << 40 | _bits(dut.uio_in) << 8 | _bits(dut.ui_in)
+            if resets == 2:                                     # before two clocks of reset the outputs can be anything
+                now |= 1 << 41 | _bits(dut.uio_oe) << 32 | _bits(dut.uio_out) << 24 | _bits(dut.uo_out) << 16
+            elif not rst_n:
+                resets += 1
+            if clocks and (now != held or clocks == (1 << 21) - 1):
+                self.file.write((clocks << 43 | held).to_bytes(8, "little"))
+                clocks = 0
+            held, clocks = now, clocks + 1
+            self.last = clocks << 43 | 1 << 42 | held
+
+    def pack(self, path):
+        self.file.write(self.last.to_bytes(8, "little"))
+        self.file.close()
+        with open(self.file.name, "rb") as raw, open(path, "wb") as packed:
+            packed.write(gzip.compress(raw.read(), 6, mtime=0))
+        os.unlink(self.file.name)
+
+
 class EndEpisode(Exception):
-    """The chip and the model part here for a known reason, so the rest of this program tells us nothing."""
+    """The document leaves the behaviour open from here on, so the rest of this program tells us nothing."""
 
 
 def watch_for_the_end(chip):
@@ -141,29 +211,8 @@ def watch_for_the_end(chip):
 
     - BITSYNC data sent on an idle bus without a SYNC first: ARCHITECTURE.md does not define its timing.
       Every program in programs/ sends the SYNC.
-    - A linked shift takes a word in the clock pin C is deselected, with the last word still ending (BUGS #165).
-    - SETN rx in the middle of a SHIFT_RX word (BUGS #160).
-    - Two SAMPLE commands due in the same clock (BUGS #172).
     - SE0 with readback on: P26 does not say if SE0 counts as a bit that we drive. No program does this.
     """
-    for unit in chip.pins:
-        act = unit.compute_tx
-
-        def compute_with_due(now, b=None, a=None, unit=unit, act=act):
-            due = [kind for edge, kind, _ in unit.actions if edge <= now]
-            if due.count("sample") > 1 or "rxlen" in due and unit.cfg.rxmode == "shift_rx" and unit._rx == "shift":
-                raise EndEpisode
-            act(now, b, a)
-        unit.compute_tx = compute_with_due
-        if unit._linked():
-            compute = unit.compute_tx
-
-            def compute_tx(now, b=None, a=None, unit=unit, compute=compute):
-                ending, taken = unit._deselect and unit.linked_end, unit.stats["tx_tokens"]
-                compute(now, b, a)
-                if ending and unit.stats["tx_tokens"] > taken:
-                    raise EndEpisode
-            unit.compute_tx = compute_tx
     engine = chip.pins[0].bs
     if engine is not None:
         drive, start = engine._drive, engine._start_frame
@@ -224,16 +273,23 @@ class SramReads:
         return {**state, "lanes": tuple(lanes)}
 
 
-async def run_episode(dut, cmap, ep, sram, first, trace):
+async def run_episode(dut, cmap, ep, sram, first, trace, clear=False):
     ui, uio = 1 << CSN | ep.rng.randrange(256) & ~HOST_UI, ep.rng.randrange(256)
-    dut.ui_in.value, dut.uio_in.value, dut.rst_n.value = ui, uio, 0
-    await ClockCycles(dut.clk, 10, rising=False)
-    dut.rst_n.value = 1
+    if clear:
+        await clear_chip(dut, sram)
+        dut.ui_in.value, dut.uio_in.value = ui, uio
+    else:
+        dut.ui_in.value, dut.uio_in.value, dut.rst_n.value = ui, uio, 0
+        await ClockCycles(dut.clk, 10, rising=False)
+        dut.rst_n.value = 1
     await ClockCycles(dut.clk, 5, rising=False)
 
     chip = Chip(host_fifo_depth=0)            # the RTL has no FIFO: a token leaves when the host reads it
     chip.sram.mem = sram
-    for address, words in load_writes(ep, sram, first):
+    writes = list(load_writes(ep, sram, first))
+    if clear:
+        ep.rng.shuffle(writes)                # the order of a load does not matter
+    for address, words in writes:
         for level in waveform(frame_write(address, words)):
             dut.ui_in.value = ui & ~HOST_UI | level
             await ClockCycles(dut.clk, HALF, rising=False)
@@ -287,7 +343,8 @@ async def run_episode(dut, cmap, ep, sram, first, trace):
             chip.host_write(*write)
             if not live:
                 align_start(dut, chip)
-                apply_known_differences(chip)
+                if clear:
+                    carry_channels(dut, chip, cmap)
                 watch_for_the_end(chip)
                 live = True
         if not live:
@@ -319,12 +376,13 @@ async def random_programs(dut):
     cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
     cmap, setups, sram, total, bad = CandidateMap(RTL_DIR), pin_setups(), [0] * 512, {}, []
     setups = {name: setups[name] for name in PINS or setups}
-    trace = Trace(dut, TRACE)
+    board = TRACE and TRACE.endswith(".rpl.gz")
+    trace = Recording(dut, TRACE[:-7] + ".rpl") if board else Trace(dut, TRACE)
     await FallingEdge(dut.clk)
-    for n in range(EPISODES):
+    for n in range(FIRST, EPISODES):
         ep = Episode(SEED * 1000 + n, setups)
         try:
-            stats = await run_episode(dut, cmap, ep, sram, n == 0 or bool(bad), trace)
+            stats = await run_episode(dut, cmap, ep, sram, n == FIRST or bool(bad), trace, CLEAR and n > FIRST and not bad)
         except AssertionError as error:
             dut._log.error("%s", error)
             bad.append(ep.seed)
@@ -332,8 +390,10 @@ async def random_programs(dut):
             continue
         for key, value in stats.items():
             total[key] = total.get(key, 0) + value
-    if trace.file:
+    if board and not bad:
+        trace.pack(TRACE)
+    elif trace.file:
         trace.file.flush()
-    dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - len(bad), EPISODES,
+    dut._log.info("random lockstep: %d of %d programs agree; %s", EPISODES - FIRST - len(bad), EPISODES - FIRST,
                   ", ".join(f"{v} {k}" for k, v in total.items()))
     assert not bad, f"different seeds: {bad}"

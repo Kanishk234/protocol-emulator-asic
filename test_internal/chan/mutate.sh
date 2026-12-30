@@ -8,8 +8,8 @@ WORK="$(mktemp -d)"
 # file # sed expression # what it breaks
 MUTANTS=(
   "trw_chan_port.v#s/assign blocking = en \&\& !tap;/assign blocking = en;/#4.2: a tap holds its producer"
-  "trw_chan_port.v#s/wire drop     = tap \&\& avail \&\& !take \&\& s_load;/wire drop     = 1'b0 \&\& s_load;/#F4: tap drops not counted"
-  "trw_chan_port.v#s/end else if (took || filtered || drop) begin/end else if (took || filtered) begin/#F4: a drop does not count as a take (BUGS #2)"
+  "trw_chan_port.v#s/assign dropped = missed ? count_incremented/assign dropped = 1'b0 ? count_incremented/#F4: tap drops not counted"
+  "trw_chan_port.v#s/((last_seq != s_seq) || unread)/(last_seq != s_seq)/#F4: a drop does not count as a take (BUGS #2)"
   "trw_chan_port.v#s/last_seq <= w_seq;/last_seq <= s_seq;/#F5: re-pointing uses the old source's seq"
   "trw_chan_port.v#s/wire filtered = present \&\& !accepted;/wire filtered = 1'b0 \&\& accepted;/#F7: a filtered token is not dropped"
   "trw_chan_port.v#s/wire accepted = accept\[s_tok\[17:16\]\];/wire accepted = accept[{s_tok[16], s_tok[17]}];/#F7: tag bits swapped in the mask"

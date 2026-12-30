@@ -46,7 +46,7 @@ module channel_all #(
         reg off = 1, listens = 0, tap = 0, open = 0;                 // open: a token was sent and is not yet taken or skipped
         reg [3:0] accept = 0;
         reg missed = 0, cleared = 0, watched = 1;
-        reg [7:0] before = 0;
+        reg [7:0] before = 0;                               // DROPPED is 0 after a reset
         wire wired = CODE[4*g +: 4] != 4'd15;
         wire offered = listens && open && accept[last[17:16]];
         assign waits[g] = listens && open && !tap;

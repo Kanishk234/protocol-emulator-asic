@@ -241,7 +241,7 @@ Neither program knows about the other. The I$^2$C half is the same file that run
 
 \section{More Protocols on the Frozen Chip}\label{sec:pdm}
 
-The real test of a programmable chip is a protocol that comes after the hardware is finished. We wrote the programs for Ethernet, PDM and BiSS-C after version 1.1 was frozen. The one for USB is older: it ran on the software model in September. After the freeze we added one request to it, and a version that shares the chip with a UART. All of them pass on the routed netlist, with simulated devices at the other end.
+The real test of a programmable chip is a protocol that comes after the hardware is finished. We wrote the programs for Ethernet, PDM and BiSS-C after version 1.1 was frozen. The one for USB is older: it ran on the software model in September. After the freeze we added one request to it, and a version that shares the chip with a UART. All of them pass on the routed netlist of that version, with simulated devices at the other end.
 
 \subsection*{Low-speed USB}
 
@@ -285,7 +285,7 @@ It captures 64 bits for each request and then stops the clock. A real microphone
 
 BiSS-C is used by industrial position sensors. \repo{programs/biss_c_encoder_read.trw} reads one position in a fixed frame of 18 bits and checks its CRC in a routine. The details of both are in \repo{docs/reports/FROZEN_RTL_CHALLENGE.md}, and those of USB and Ethernet in \repo{docs/reports/LINK_DEMOS.md}.
 
-We picked these protocols ourselves, so this is not an independent test. So we also let chance pick. Twice we published a list of protocols that we had no firmware for, 28 and then 22 names, together with rules for what counts. Only then was a public random number drawn, which nobody could know in advance, and it chose eight names from each list. The chip was already frozen.
+We picked these protocols ourselves, so this is not an independent test. So we also let chance pick. Twice we published a list of protocols that we had no firmware for, 28 and then 22 names, together with rules for what counts. Only then was a public random number drawn, which nobody could know in advance, and it chose eight names from each list. The chip, version 1.1, was already frozen.
 
 \begin{table}[H]\centering
 \caption{Sixteen protocols picked at random}\label{tab:draw}
@@ -330,7 +330,7 @@ Tests built into the rules & Without the test of a token's top or bottom bit, fi
 \item \textbf{More than four timed wires.}\quad There are four pin units, and an SPI controller needs three of them. Quad SPI and parallel displays do not fit.
 \item \textbf{Very fast protocols.}\quad At 50 MHz, I3C at 12.5 MHz leaves 4 clocks per bit, less than one reaction. A controller that writes can plan its bits ahead, but a target could not answer in time. Full-speed USB leaves about 4 clocks per bit as well. CAN FD needs longer checksums than U0 can compute.
 \item \textbf{USB and Ethernet as products.}\quad The demos in Section~\ref{sec:pdm} are not complete devices, and we do not claim support for either.
-\item \textbf{Many protocols at once.}\quad Two is the limit, and a program such as CAN needs both lanes for itself.
+\item \textbf{Many protocols at once.}\quad Two separate programs are the limit, one for each lane, and a program such as CAN needs both lanes for itself. For more at once, someone has to write one program that does it all, as we did for UART, SPI and I$^2$C.
 \item \textbf{Long recordings.}\quad There are 512 words of memory. The host can fetch about 89,000 tokens per second, so a UART that receives nonstop above about 890,000 bits per second needs a program that stores bytes first.
 \item \textbf{Electrical work.}\quad The pins are digital. A real CAN bus needs a transceiver chip, and I$^2$C needs its usual pull-up resistors.
 \item \textbf{Remembering.}\quad The program is lost when the power goes off, and the host has to load it again.

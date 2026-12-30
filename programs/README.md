@@ -48,7 +48,7 @@ workload's queue/entry invariants or characterize pads.
 | `can.trw` | CAN 2.0A/B: 11/29-bit IDs, remote frames, arbitration, ACK, error flags, TEC/REC, passive, bus-off | 12 + 12 (2 lanes) | 7 | Reference CAN 2.0 node (error frames, retries) and sigrok `can`, 125 k / 500 k / 1 Mbit/s |
 | `dmx.trw` | DMX512-A TX (BREAK, MAB, slots) and RX (break detection) | 5 | 1 | Reference decoder/encoder and sigrok `dmx512` |
 | `servo.trw` | RC servo / ESC PWM, 20 ms frames | 2 | 1 | Pulse and period measurement, sigrok `pwm` |
-| `ir_nec.trw` | IR NEC TX (38 kHz carrier) and RX (demodulated), repeat codes | 2 + 2 (2 lanes) | 2 | Reference NEC encoder/decoder and sigrok `ir_nec` |
+| `ir_nec.trw` | IR NEC TX (38 kHz carrier) and RX (demodulated), repeat codes | 2 + 3 (2 lanes) | 2 | Reference NEC encoder/decoder and sigrok `ir_nec` |
 | `smbus.trw` | SMBus controller with PEC computed and checked on chip | 12 | 4 | Reference SMBus device with PEC |
 | `lin.trw` | LIN 2.x commander with bus monitor: publish/subscribe, both checksums, slot pacing | 4 + 5 (2 lanes) | 4 | Reference LIN responder and sigrok `lin` |
 | `i2s.trw` | I2S controller, 16-bit stereo out and in | 7 | — | Reference I2S receiver/ADC and sigrok `i2s` |

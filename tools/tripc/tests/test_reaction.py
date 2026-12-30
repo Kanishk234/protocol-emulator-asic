@@ -5,7 +5,7 @@ import pytest
 import tripc
 import tripwire_spec as S
 from kernels import PROGRAMS
-from tripc.reaction import WIDTHS, analyze_lane, overlap_witness, readiness
+from tripc.reaction import WIDTHS, always_pending, analyze_lane, overlap_witness, readiness
 from tripsim import Chip, isa
 from tripsim.lane import Lane
 
@@ -203,3 +203,38 @@ lane L0:
     chip.run_for(32)
     assert chip.lanes[0].stats['fired'][0] == 32 // period
     assert chip.lanes[0].stats['fired'][1] == 0
+
+
+DELAY = """program delay
+connect L0.I0 <- HOST_IN
+connect HOST_OUT <- L0.O0
+lane L0:
+    states IDLE WAIT TEST
+    slot: when IDLE, I0 is DATA do MOV r1 <- I0, deq then WAIT
+"""
+ONE_STATE = """    slot urgent: when WAIT, f0 == 1 do MOVB O0 <- zero, 0x55 then IDLE
+    slot: when WAIT do SUB r1 <- r1, 1 -> f0
+"""
+TWO_STATES = """    slot urgent: when TEST, f0 == 1 do MOVB O0 <- zero, 0x55 then IDLE
+    slot: when WAIT do SUB r1 <- r1, 1 -> f0 then TEST
+    slot: when TEST, f0 == 0 do MOV none <- zero then WAIT
+"""
+
+
+@pytest.mark.parametrize('loop,answers', [(ONE_STATE, False), (TWO_STATES, True)], ids=['one state', 'two states'])
+def test_warns_about_a_flag_that_is_always_pending(loop, answers):
+    """BUGS #209: the model confirms what the warning says."""
+    image, report = tripc.compile_text(DELAY + loop)
+    assert ('is then always pending' in ' '.join(report.split())) != answers
+    chip = Chip()
+    tripc.load(chip, image)
+    chip.host_in.append((0, 20))
+    for _ in range(300):
+        chip.step()
+    assert list(chip.host_out) == ([(0, 0x55)] if answers else [])
+
+
+def test_no_shipped_program_waits_for_a_flag_that_is_always_pending():
+    for path in PROGRAMS.glob('*.trw'):
+        for name, lane in tripc.compile_file(path)[0]['lanes'].items():
+            assert not always_pending([int(w, 16) for w in lane['slots']]), (path.name, name)

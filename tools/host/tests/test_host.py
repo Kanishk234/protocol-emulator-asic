@@ -8,7 +8,7 @@ import pytest
 import tripc
 import tripwire_spec as S
 from host import HM, Host, RegisterModel, frame_read, frame_write, load_sequence, port_word, slot_words
-from host.host import LANES, PC_WORDS, UNITS, lane_addr
+from host.host import LANES, PC_WORDS, UNITS, clear_sequence, lane_addr
 
 PROGRAMS = sorted((pathlib.Path(__file__).resolve().parents[3] / "programs").glob("*.trw"))
 ACCESS = {"run", "step", "irq_en", "unit_flags", "slots", "ports", "dropped", "pin_cfg", "owners", "lanes",
@@ -46,6 +46,7 @@ def test_load_sequence_programs_every_register(path):
     seq = load_sequence(image)
     assert seq[0] == (HM["run"], [0])
     used = sorted(int(n[1:]) for n in image["lanes"])
+    assert used
     assert seq[-1] == (HM["run"], [sum(1 << k for k in used)])
     m = RegisterModel()
     for addr, words in seq:
@@ -126,7 +127,7 @@ def test_client_push_pop_and_load():
 
 
 def test_load_refuses_a_chip_that_has_run():
-    """BUGS #157: only a reset clears a halted routine, so a second load must not go ahead."""
+    """BUGS #157: v1.1.0 stays live after a clear. Only a reset helps there, so the load must not go ahead."""
     writes = []
 
     def xfer(frame):
@@ -139,7 +140,24 @@ def test_load_refuses_a_chip_that_has_run():
     image, _ = tripc.compile_file(PROGRAMS[0])
     with pytest.raises(RuntimeError, match="rst_n"):
         Host(xfer).load(image)
-    assert not writes
+    assert writes == [frame_write(address, words) for address, words in clear_sequence()]
+
+
+@pytest.mark.parametrize("has_run", [True, False])
+def test_load_always_clears_the_chip(has_run):
+    """BUGS #206: also a chip that is not live can hold the settings of a load without a RUN, or of one that was broken off."""
+    image, _ = tripc.compile_file(PROGRAMS[0])
+    writes, live = [], [has_run]
+
+    def xfer(frame):
+        if frame[0] & 0x80:
+            writes.append(frame)
+            live[0] &= frame[1:3] != HM["run"].to_bytes(2, "big") or not frame[3] >> 7
+            return bytes(len(frame))
+        return bytes([0, 0, 0, 0, live[0] << 7, 0])
+
+    Host(xfer).load(image)
+    assert writes == [frame_write(address, words) for address, words in clear_sequence() + load_sequence(image)]
 
 
 def test_a_program_without_lanes_runs_an_empty_lane():

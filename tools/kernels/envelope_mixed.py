@@ -1,6 +1,6 @@
 """Frozen #12 mixed traffic fixture, not a production firmware personality.
 
-Both EEPROM lanes and U0 are unchanged. U1 samples a raw 10-bit 8N1 word
+Both EEPROM lanes and U1 are unchanged. U0 samples a raw 10-bit 8N1 word
 directly into the existing blocking HOST_OUT. Model register service and
 native host SPI service are intentionally distinct premises.
 """
@@ -42,10 +42,10 @@ CASES = (
 def image():
     source = (PROGRAMS / "i2c_target_eeprom.trw").read_text(encoding="utf-8")
     source = source.replace("program i2c_target_eeprom", "program envelope_mixed", 1)
-    anchor = "own uio0 U0"
+    anchor = "own uio0 U1"
     assert source.count(anchor) == 1
-    source = source.replace(anchor, anchor + "\npin U1: pin_a=ui0 rxmode=shift_rx nbits=10 period=50 idle=1\n"
-                            "connect HOST_OUT <- U1.rx", 1)
+    source = source.replace(anchor, anchor + "\npin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=50 idle=1\n"
+                            "connect HOST_OUT <- U0.rx", 1)
     return tripc.compile_text(source)[0]
 
 

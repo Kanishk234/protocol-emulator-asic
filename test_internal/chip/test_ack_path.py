@@ -11,9 +11,10 @@ from tripc.linked_budget import compose_linked_response
 from tripc.response import analyze_queries
 
 
-def contracts(image):
+def contracts(image, program):
     queries = json.loads((ROOT / 'programs/analysis/i2c_memory_response.json').read_text())
     budget = json.loads((ROOT / 'programs/analysis/i2c_memory_linked_budget.json').read_text())
+    budget['unit'] = 'U0' if program.endswith('guard') else 'U1'                    # the unit on SDA
     responses = analyze_queries(image, queries)
     for r in responses.values():
         r['linked_budget'] = compose_linked_response(image, r, budget)
@@ -22,7 +23,8 @@ def contracts(image):
 
 def internal_snapshot(dut, clock, scl, outputs, enables):
     lane = dut.u_chip.g_lane[0].u_lane
-    unit = dut.u_chip.g_unit[0].u_unit
+    block = next(b for b in (dut.u_chip.g_unit[k] for k in range(4)) if int(b.u_unit.pin_a.value) == 16)      # on SDA
+    unit = block.u_unit
     tx = unit.u_tx
     get = lambda signal: int(signal.value)
     head = get(lane.in_head) & ((1 << 18) - 1)
@@ -38,7 +40,7 @@ def internal_snapshot(dut, clock, scl, outputs, enables):
                               or get(tx.p_act) or get(tx.w_v)),
                 tx_bits=get(tx.rem), selected=bool(get(unit.sel) and get(unit.sel_q)),
                 enabled=bool(get(tx.oe)), running=bool(get(lane.run)),
-                rx_free=bool(get(unit.rx_free)), rx_seq=get(dut.u_chip.g_unit[0].u_prod.seq),
+                rx_free=bool(get(unit.rx_free)), rx_seq=get(block.u_prod.seq),
                 out_seq=get(lane.out_seq) & 1, out_valid=bool(get(lane.out_valid) & 1),
                 out_tag=output >> 16, out_data=output & 0xFFFF)
 
@@ -103,7 +105,7 @@ async def test_ack_entry_path(dut):
             ctrl = AckTimingController(period, high, phase)
             expected = exercise(ctrl)
             profile = 'fast_at_20ns' if period == 125 else 'fast_plus_at_20ns'
-            records = await waveform(dut, p, ctrl, contracts(image), profile, expected,
+            records = await waveform(dut, p, ctrl, contracts(image, program), profile, expected,
                                      f'{program}_{period}_{high}_{phase}', True)
             assert len(records) == 35 and all(r['entry_checked'] for r in records)
 
@@ -114,7 +116,7 @@ async def test_ack_edge_budget(dut):
     for index, program in enumerate(('i2c_target_eeprom', 'i2c_target_eeprom_guard')):
         p = await start(dut, uio=0xFF, clock=index == 0)
         image = await load(p, program)
-        responses = contracts(image)
+        responses = contracts(image, program)
         for high in (25, 13):
             ctrl = AckTimingController(50, high)
             # Fully seed the bytes read, so profiles can run without host reload.

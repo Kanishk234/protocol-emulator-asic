@@ -63,7 +63,7 @@ def load_sequence(image, run=True):
     one of them counts that as a bit, and the second write of its settings restarts it (BUGS #207).
     The pin units work only after a RUN (§14 H1a), so a program without lanes runs an empty lane 0 (BUGS #208).
 
-    The sequence starts from a reset chip. To switch programs, pulse rst_n first (BUGS #157)."""
+    The sequence starts from a reset chip, or one after `clear_sequence` (BUGS #157)."""
     seq = [(HM["run"], [0])]
     for u in range(UNITS):
         regs = [int(w, 16) for w in image["pin_regs"][f"U{u}"]]
@@ -92,6 +92,16 @@ def load_sequence(image, run=True):
     if run:
         seq.append((HM["run"], [sum(1 << k for k in used)]))
     return seq
+
+
+def clear_sequence():
+    """Host writes that bring a chip that has run back to where a load can start (§14 H2a): halt the lanes and make
+    the pin units inactive, release all pads, clear both lanes, the DROPPED counts and the IRQ enables. The pads come
+    before the new settings: a unit that already listens to an output pad must not see the old program leave (BUGS #203).
+    v1.1.0 does not have this."""
+    return [(HM["run"], [1 << S.HOST_RUN_LIVE_BIT]), (HM["owners"], [7] * 16)] + \
+        [(lane_addr(k, "flags"), [0]) for k in range(LANES)] + \
+        [(HM["dropped"], [0] * len(S.FABRIC_CONSUMERS)), (HM["irq_en"], [0])]
 
 
 # ----------------------------------------------------------------------------- client
@@ -180,7 +190,7 @@ class Host:
         return (status & 3, data) if status >> 15 & 1 else None
 
     def started(self):
-        """True once a lane has run since the last reset: RUN bit 15, which only rst_n clears."""
+        """True once a lane has run since the last reset or clear: RUN bit 15."""
         return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
 
     def load(
@@ -193,14 +203,12 @@ class Host:
         disabled_faults=(),
         chip_version="v1.1.0",
     ):
-        """Load an image into a chip that has not run since reset.
+        """Load an image. The chip is always cleared first: also a load that was broken off, or one without a RUN,
+        leaves settings behind, and RUN bit 15 does not show that (BUGS #206).
 
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
-        program, and no register write clears it.
-        Pulse rst_n before every load after the first (BUGS #157).
+        program (BUGS #157). v1.1.0 cannot be cleared by a register write, and needs a pulse on rst_n.
         """
-        if self.started():
-            raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         if warn_faults:
             from tripc.fault_warnings import SOUNDINESS_LIMITS, check_image_faults
             found = check_image_faults(
@@ -215,6 +223,10 @@ class Host:
                     RuntimeWarning,
                     stacklevel=2,
                 )
+        for addr, words in clear_sequence():
+            self.write(addr, words)
+        if self.started():
+            raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         for addr, words in load_sequence(image, run):
             self.write(addr, words)
 
@@ -226,6 +238,7 @@ class RegisterModel:
     def __init__(self):
         self.mem = {}
         self.run = 0
+        self.live = False                               # RUN bit 15 (§14 H2a)
 
     def write(self, addr, words):
         for i, w in enumerate(words):
@@ -236,8 +249,12 @@ class RegisterModel:
                     and self.run >> ((a - HM["slots"]) >> 8 & 3) & 1:
                 continue                                # a running lane's slots are not written
             self.mem[a] = w
-            if a == HM["run"]:
-                self.run = w
+            if a in (HM["run"], HM["step"]):
+                lanes = w & (1 << LANES) - 1
+                self.live = bool(lanes) or self.live and not (a == HM["run"] and w >> S.HOST_RUN_LIVE_BIT & 1)
+                if a == HM["run"]:
+                    self.run = lanes
+                self.mem[HM["run"]] = self.run | self.live << S.HOST_RUN_LIVE_BIT
 
     def slot(self, lane, s):
         w = [self.mem.get(slot_addr(lane, s, i), None) for i in range(4)]

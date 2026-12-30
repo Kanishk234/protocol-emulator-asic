@@ -69,7 +69,7 @@ jobs:
   build-60mhz:
     needs: schema-preflight
     runs-on: ubuntu-24.04
-    timeout-minutes: 210
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -183,3 +183,7 @@ jobs:
             build/issue34_${{ matrix.candidate }}/sta/*/nom_*/functional_setup_frontier.rpt
             build/issue34_${{ matrix.candidate }}/sta/*/nom_*/clock.rpt
             build/issue34_${{ matrix.candidate }}/sta/*/nom_*/skew.*.rpt
+            runs/wokwi/*-openroad-resizertimingpostcts/*.log
+            runs/wokwi/*-openroad-resizertimingpostgrt/*.log
+            runs/wokwi/*-openroad-globalrouting/*.log
+            runs/wokwi/*-openroad-detailedrouting/*.log

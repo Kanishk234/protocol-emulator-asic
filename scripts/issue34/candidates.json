@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "target": {
+    "base_branch": "v1.2-asic",
+    "baseline_gds_run": 52488838736,
+    "baseline_timing_run": 52513831982,
+    "baseline_period_ns": 20.0,
+    "baseline_slow_slack_ns": 1.47956,
+    "baseline_fmax_mhz": 53.9944,
+    "target_clock_hz": 60000000,
+    "target_period_ns": 16.667,
+    "min_slow_setup_slack_ns": 0.3,
+    "min_fast_hold_slack_ns": 0.05,
+    "required_clock_uncertainty_ns": 0.25,
+    "corners": [
+      "nom_slow_1p08V_125C",
+      "nom_typ_1p20V_25C",
+      "nom_fast_1p32V_m40C"
+    ]
+  },
+  "candidates": {
+    "c1_margins": {
+      "description": "Zero-RTL config control: 60 MHz period, aggressive setup margins, trimmed hold margins, slew/fanout caps, post-GRT repair, IOPad/a221oi_1 exclusion (stock empty LAYERS_RC).",
+      "config_override": {
+        "CLOCK_PERIOD": 16.667,
+        "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+        "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.5,
+        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+        "MAX_TRANSITION_CONSTRAINT": 0.75,
+        "MAX_FANOUT_CONSTRAINT": 8,
+        "RUN_POST_GRT_DESIGN_REPAIR": true,
+        "RUN_POST_GRT_RESIZER_TIMING": true,
+        "EXTRA_EXCLUDED_CELLS": [
+          "sg13cmos5l_buf_1",
+          "sg13cmos5l_nand2_1",
+          "sg13cmos5l_nor3_1",
+          "sg13cmos5l_a22oi_1",
+          "sg13cmos5l_a221oi_1",
+          "sg13cmos5l_IOPad*"
+        ]
+      }
+    },
+    "c2_layers_rc": {
+      "description": "Zero-RTL primary candidate: c1_margins plus corner-keyed LAYERS_RC calibrated from PR #49 (IHP-Open-PDK #1282: R_sheet=0.5185 ohm/um, C_half_cc per metal layer from 44,014/44,014 joined TRIPWIRE nets).",
+      "config_override": {
+        "CLOCK_PERIOD": 16.667,
+        "PL_RESIZER_SETUP_SLACK_MARGIN": 2.0,
+        "GRT_RESIZER_SETUP_SLACK_MARGIN": 1.5,
+        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+        "MAX_TRANSITION_CONSTRAINT": 0.75,
+        "MAX_FANOUT_CONSTRAINT": 8,
+        "RUN_POST_GRT_DESIGN_REPAIR": true,
+        "RUN_POST_GRT_RESIZER_TIMING": true,
+        "EXTRA_EXCLUDED_CELLS": [
+          "sg13cmos5l_buf_1",
+          "sg13cmos5l_nand2_1",
+          "sg13cmos5l_nor3_1",
+          "sg13cmos5l_a22oi_1",
+          "sg13cmos5l_a221oi_1",
+          "sg13cmos5l_IOPad*"
+        ],
+        "LAYERS_RC": {
+          "*": {
+            "Metal2": {"res": 0.0005185, "cap": 0.0001394},
+            "Metal3": {"res": 0.0005185, "cap": 0.0001451},
+            "Metal4": {"res": 0.0005185, "cap": 0.0001354}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,185 @@
+name: issue34-60mhz
+on:
+  push:
+    branches:
+      - perf/issue34-60mhz
+    paths:
+      - 'scripts/issue34/**'
+      - '.github/workflows/issue34-60mhz.yaml'
+  workflow_dispatch:
+    inputs:
+      candidates:
+        description: JSON array of candidate names to run
+        required: false
+        default: '["c1_margins", "c2_layers_rc"]'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  schema-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      pdk_version: ${{ steps.pdk.outputs.PDK_VERSION }}
+      flow_version: ${{ steps.pdk.outputs.FLOW_VERSION }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: 52488838736
+      - name: Read exact v1.2-asic PDK & LibreLane version
+        id: pdk
+        run: |
+          jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
+          PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)
+          FLOW_VERSION=$(jq -er '.FLOW_VERSION' submission/tt_submission/pdk.json)
+          echo "PDK_VERSION=$PDK_VERSION" >> "$GITHUB_OUTPUT"
+          echo "FLOW_VERSION=$FLOW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "PDK_VERSION=$PDK_VERSION" >> "$GITHUB_ENV"
+          echo "FLOW_VERSION=$FLOW_VERSION" >> "$GITHUB_ENV"
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
+      - name: Validate candidate keys and stdcell Liberty
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install "librelane==$FLOW_VERSION"
+          python scripts/issue34/validate_schema.py \
+            --candidates scripts/issue34/candidates.json \
+            --base-config src/config.json \
+            --pdk-root /home/runner/pdk \
+            --output build/issue34_schema_report.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue34-schema-preflight
+          path: build/issue34_schema_report.json
+
+  build-60mhz:
+    needs: schema-preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [c1_margins, c2_layers_rc]
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Apply ephemeral candidate config overlay (never committed)
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          cand = "${{ matrix.candidate }}"
+          spec = json.loads(pathlib.Path("scripts/issue34/candidates.json").read_text())
+          ov = spec["candidates"][cand]["config_override"]
+          cfg_path = pathlib.Path("src/config.json")
+          cfg = json.loads(cfg_path.read_text())
+          cfg.update(ov)
+          cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
+          info_path = pathlib.Path("info.yaml")
+          txt = info_path.read_text()
+          import re
+          txt_new, n = re.subn(r"clock_hz:\s*\d+", "clock_hz: 60000000", txt, count=1)
+          assert n == 1, "clock_hz not found in info.yaml"
+          info_path.write_text(txt_new)
+          print(f"Applied {cand}: CLOCK_PERIOD={cfg['CLOCK_PERIOD']}, LAYERS_RC={'LAYERS_RC' in ov}")
+          PY
+
+      - name: Build GDS at 60 MHz (official Tiny Tapeout flow)
+        continue-on-error: true
+        id: gds
+        uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+
+      - name: Install exact PDK for functional frontier STA
+        if: always()
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ needs.schema-preflight.outputs.pdk_version }}
+          pdk_root: /home/runner/pdk
+
+      - name: Run 3-corner functional setup frontier STA and score gate
+        if: always()
+        env:
+          FLOW_VERSION: ${{ needs.schema-preflight.outputs.flow_version }}
+          CANDIDATE: ${{ matrix.candidate }}
+          GDS_OUTCOME: ${{ steps.gds.outcome }}
+        run: |
+          set -e
+          mkdir -p "build/issue34_${CANDIDATE}"
+          echo "GDS_OUTCOME=$GDS_OUTCOME"
+          if [ ! -f runs/wokwi/final/metrics.json ]; then
+            echo "{\"candidate\": \"$CANDIDATE\", \"gds_outcome\": \"$GDS_OUTCOME\", \"passed_issue34_gate\": false, \"failures\": [\"no final/metrics.json produced\"]}" > "build/issue34_${CANDIDATE}/summary.json"
+            exit 0
+          fi
+          cp runs/wokwi/final/metrics.json "build/issue34_${CANDIDATE}/metrics.json"
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install "librelane==$FLOW_VERSION"
+          python - <<'PY'
+          import json, os, pathlib, sys
+          sys.path.insert(0, "scripts/ci")
+          from status_merge_screen import invoke
+          root = pathlib.Path(".").resolve()
+          cand = os.environ["CANDIDATE"]
+          physical = root / "runs/wokwi"
+          steps = list(physical.glob("*-openroad-stapostpnr"))
+          assert len(steps) == 1, f"expected 1 stapostpnr step, got {steps}"
+          step = steps[0]
+          cfg = json.loads((step / "config.json").read_text())
+          state = json.loads((step / "state_in.json").read_text())
+          old_pdk = cfg.get("PDK_ROOT", "")
+          def rebase(item):
+              if isinstance(item, dict): return {k: rebase(v) for k, v in item.items()}
+              if isinstance(item, list): return [rebase(v) for v in item]
+              if isinstance(item, str) and old_pdk: return item.replace(old_pdk, "/home/runner/pdk")
+              return item
+          cfg, state = rebase(cfg), rebase(state)
+          cfg["meta"] = {"version": 1, "flow": ["OpenROAD.STAPostPNR"]}
+          cfg["STA_EXTRA_CORNER_TCL_FILE"] = str(root / "scripts/ci/functional_setup_frontier.tcl")
+          out_dir = root / f"build/issue34_{cand}"
+          state_file = out_dir / "sta_state_in.json"
+          state_file.write_text(json.dumps(state))
+          cfg_file = out_dir / "sta_config.json"
+          cfg_file.write_text(json.dumps(cfg, indent=2) + "\n")
+          invoke(root, cfg_file, out_dir / "sta", pathlib.Path("/home/runner/pdk"), source=state_file)
+          PY
+          STA_STEP=$(echo "build/issue34_${CANDIDATE}/sta"/*-openroad-stapostpnr)
+          python scripts/issue34/parse_frontier.py \
+            --candidate "$CANDIDATE" \
+            --candidates-file scripts/issue34/candidates.json \
+            --metrics "build/issue34_${CANDIDATE}/metrics.json" \
+            --sta-dir "$STA_STEP" \
+            --output "build/issue34_${CANDIDATE}/summary.json"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue34-result-${{ matrix.candidate }}
+          path: |
+            build/issue34_${{ matrix.candidate }}/summary.json
+            build/issue34_${{ matrix.candidate }}/metrics.json
+            build/issue34_${{ matrix.candidate }}/sta/*/nom_*/functional_setup_frontier.rpt
+            build/issue34_${{ matrix.candidate }}/sta/*/nom_*/clock.rpt
+            build/issue34_${{ matrix.candidate }}/sta/*/nom_*/skew.*.rpt

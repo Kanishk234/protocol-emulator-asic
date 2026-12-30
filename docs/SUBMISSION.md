@@ -16,6 +16,22 @@ changing the hardware.
 
 TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
+## Watch it work
+
+The chip's design has not changed since December 23, 2026. The programs of the first four demos were written after that. In all
+six TRIPWIRE runs on an FPGA board at 50 MHz, because the chip has not been made yet.
+
+| Video | Protocols |
+| --- | --- |
+| [It speaks three protocols at once](https://drive.google.com/file/d/1sJ45oYOdqXnyx4N2u_3jY6vKMwnhHehA/view): a key comes in, the volume of an audio chip changes, and a laptop reads it as the name of a monitor | UART, SPI and I²C at the same time |
+| [It turns a TV off and on](https://drive.google.com/file/d/1Lwn4wY9BabBZzjmr3WIqg6tbFB8hE29o/view), and sends the words that a separate circuit draws | HDMI-CEC, UART |
+| [It changes the volume while music plays](https://drive.google.com/file/d/1mDsQmb1ylKDRJP-g0LZD2W6DdTmCab7p/view) | SPI and I²S at the same time |
+| [A laptop finds a monitor called TRIPWIRE](https://drive.google.com/file/d/1Pdlkvn2VYd4HAeKQOiE3znd-_1z_dJYg/view) | I²C, as the target |
+| [It carries a Linux login](https://drive.google.com/file/d/1I4DulvAjCOLdKe0kBEF-2ElH46SMBmF3/view) | UART |
+| [It plays music in headphones](https://drive.google.com/file/d/10e60Leg8xWyjL4DRUUUJGxRHEwuGMg8g/view) | I²C, then I²S |
+
+[How each demo works, and what it does not show](../writeup/6-demos.pdf) · [Every measurement](../fpga/pynq-z2/RESULTS.md)
+
 ## See two protocols run together
 
 Open [UART + I²C together](https://tripwire-ide.netlify.app/?demo=together). UART sends
@@ -51,7 +67,7 @@ write-up are developed on `main`.
 | Chip against its specification | Proven for the lanes, the channels, the host link, the pin units, the wiring between them and the 7-clock reaction. The released gates are proven to be the same design as the Verilog. [Claim by claim](reports/VERIFICATION_CLOSEOUT.md) |
 | Would we notice a mistake? | A computer planted 2,000 random faults in the Verilog. Tests and proofs noticed all 1,823 that can have an effect, and all 450 in a second draw of 500. [Report](reports/PLANTED_FAULTS.md) |
 | Protocols picked by chance | After the hardware was frozen we published lists of protocols that we had no program for, and public randomness chose 16. In simulation 13 work, 1 works with half of its data lines, and 2 do not fit because they need eight data lines at once. [Lists, rules and results](reports/RANDOM_DRAW.md) |
-| Formal | Scheduling, isolation, and protocol properties of parts of the design, with stated premises and bounds. [Verification report](reports/VERIFICATION_REPORT.md) · [Limits](guides/verification.md#limits) |
+| Formal | Scheduling, isolation, and protocol properties of parts of the design, with stated premises and bounds. [Report for v1.0](reports/VERIFICATION_REPORT.md) · [Limits](guides/verification.md#limits) |
 | PYNQ-Z2 at 50 MHz | The board matched 146 recorded RTL cases over about 51 million clocks. Separate on-FPGA peers exercised UART, SPI, I²C, and concurrent UART with I²C. The board used internal wiring and FPGA memory. [Results, source provenance, and replay instructions](../fpga/pynq-z2/RESULTS.md) |
 
 The HOST_OUT poll bug illustrates how the checks work together. A host

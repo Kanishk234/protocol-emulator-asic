@@ -347,7 +347,7 @@ COMMAND = {'LEVEL': 'After the delay, set the wire to level v',
          'next bit is read',
  'SAMPLE': 'After the delay, read one bit from the wire'}
 HOST_TEXT = {'run': 'Which lanes are running, one bit per lane. Write to start and stop them. Bit [15] reads 1 once the pin '
-        'units are on',
+        'units are on. Writing 0x8000 stops the lanes and switches the pin units off',
  'step': 'Let a stopped lane do one action, one bit per lane',
  'time': "The chip's time",
  'irq_en': 'Which of the conditions in irq_status may interrupt the host',
@@ -358,12 +358,12 @@ HOST_TEXT = {'run': 'Which lanes are running, one bit per lane. Write to start a
  'id': 'Identifies the chip. Always 0x7157',
  'slots': 'The reflex slots and constants. In the address, [9:8] is the lane, [7:4] the slot (12 for the '
           'constants) and [1:0] the word',
- 'ports': 'The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept. In order: L0.I0, L0.I1, L1.I0, L1.I1, U0.tx to U3.tx, HOST_OUT',
+ 'ports': 'The connection of each consumer: [0] on, [1] tap, [5:2] which producer, [9:6] which tags to accept. In order: L0.I0, L0.I1, L1.I0, L1.I1, U0.tx to U3.tx, HOST_OUT. HOST_OUT is never a tap',
  'dropped': 'How many tokens each tap has lost, in the same order. Write to clear',
  'pin_cfg': 'The settings of the pin units. Unit u starts at + 32u',
  'owners': 'Which unit drives each output pad, uo0 first. 7 means none',
  'lanes': 'What is inside each lane. Lane k starts at + 32k. The first five words, r0--r3 and STATE, can be '
-          'written while it is stopped',
+          'written while it is stopped. Writing the sixth, the flags, clears the lane',
  'host_in': 'Send a token to the chip. The address picks the tag: + 0 is DATA. Ignored if the last token is still '
             'there',
  'host_status': '[15] a token is waiting for the host, [14] the chip can take a token, [1:0] tag of the waiting '
@@ -619,7 +619,7 @@ def tables():
         n = e.get("count", 1)
         a = f"0x{e['addr']:04X}" + (f"--0x{e['addr'] + n - 1:04X}" if n > 1 else "")
         desc = HOST_TEXT[e["name"]]
-        e["access"] = {"R, W1C": "R, write 1 to clear", "R; W 0-4 while halted": "R, partly W", "R, W clears": "R, W"}.get(
+        e["access"] = {"R, W1C": "R, write 1 to clear", "R; W 0-5 while halted": "R, partly W", "R, W clears": "R, W"}.get(
             e["access"], e["access"])
         rows.append(rf"{a} & \code{{{tex(e['name'])}}} & {tex(e['access'])} & {tex(desc).replace('----', '--')} \\")
     write("hostmap.tex", "\n".join(rows))

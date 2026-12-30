@@ -4,18 +4,21 @@
 //
 // Times are in 1/256 clocks. Taken from the real engine: bus idle, the level that we drive ourselves, and whether our own
 // frame starts at this bit. Conditions: PERIOD is at least one clock, SAMPLEOFS is less than one bit, and the settings change
-// only with a restart that goes on for one more clock: PERIOD is not the last word that the host writes to the unit.
+// only with a restart, and a reset lasts two clocks (H1).
     reg z_on = 1'b0;
     always @(posedge clk) z_on <= 1'b1;
     always @* if (!z_on) assume (!rst_n);
     wire [73:0] z_settings = {idle, resync_both, period, sampleofs, sjw};
     reg  [73:0] z_before;
     reg         z_a_before;
+    reg         z_rst = 1'b1, z_rst2 = 1'b1;               // no reset one and two clocks ago
+    always @(posedge clk) begin z_rst <= rst_n; z_rst2 <= z_rst; end
     always @(posedge clk) begin z_before <= z_settings; z_a_before <= a_in; end
     always @* begin
         assume (active && period >= 24'd256 && sampleofs < period && sample_delta == {1'b0, sampleofs} - {1'b0, period});
         if (z_on) assume (a_prev == z_a_before);
-        if (z_on && rst_n && !restart) assume (z_settings == z_before);
+        if (z_on && rst_n && !restart && (z_rst || !z_rst2)) assume (z_settings == z_before);
+        if (z_on && rst_n) assume (z_rst || !z_rst2);         // H1: a reset lasts two clocks
     end
 
     reg  [25:0] z_time;                                     // since the start of this bit, at the start of this clock
@@ -32,17 +35,9 @@
     always @(posedge clk)
         if (!rst_n || restart) begin z_time <= 0; z_sampled <= 0; z_moved <= 0; end
         else begin
-`ifdef STRICT_OWN_START
             z_time    <= z_ends && o_start ? 26'd256 : z_t + 26'd256 - (z_ends ? period : 24'd0);
-`else
-            z_time    <= z_t + 26'd256 - (z_ends ? period : 24'd0);                         // our own start too: BUGS #182
-`endif
             z_sampled <= !z_ends && (z_sample || (z_sampled && !z_starts));
-`ifdef STRICT_FLAG
             z_moved   <= !z_ends && !z_starts && (z_moved || z_moves);
-`else
-            z_moved   <= !z_ends && (z_moved || z_moves);                                   // also after a hard sync: BUGS #163
-`endif
         end
 
     always @* if (z_on && rst_n && !restart) begin

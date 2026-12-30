@@ -1,0 +1,278 @@
+{
+  "schema": "tripwire.issue14.integration_manifest.v1",
+  "pinned_refs": {
+    "v1.1.0": "a04661389a8c6cf2ca8123534ca801d7d2bfed6d",
+    "main": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+    "pr17_latency": "e0bbdefc7058ee6fff19c42569685c0f028172a4",
+    "pr22_fairness": "7239a7454b7e97a604e3f0a98827ee04b9032c52",
+    "pr23_v12": "cca0cc1aa76da5956910db5c9621053722a8934b",
+    "pr24_ppa": "07b69da0a837faa7c96a6686adc5c9c9778d2bfd"
+  },
+  "merged_milestones": [
+    {
+      "pr": 4,
+      "merge_commit": "f9e37cf4ae3f4b76e6246eeb623e4c9aa995680a",
+      "scope": "Combined BITSYNC and data-loss (P1-P7)"
+    },
+    {
+      "pr": 15,
+      "merge_commit": "cfcc3a0028b63bb73772789efd6fd0eca900fa28",
+      "scope": "HOST_OUT SPI read alignment"
+    },
+    {
+      "pr": 16,
+      "merge_commit": "a04661389a8c6cf2ca8123534ca801d7d2bfed6d",
+      "scope": "PYNQ-Z2 FPGA build and test results (v1.1.0)"
+    },
+    {
+      "pr": 19,
+      "merge_commit": "af54d81a1f663b492d685e62bf3118ab420fadfc",
+      "scope": "Compiler admission contract, GCD fast-path, witness checker, TEG ceiling (#9)"
+    },
+    {
+      "pr": 20,
+      "merge_commit": "d2649782e8147665be2f54be3c78b043043b7106",
+      "scope": "Finite UART, SPI, I2C, and mixed operating envelopes (#12)"
+    },
+    {
+      "pr": 21,
+      "merge_commit": "61d1f224b438d1ea31a3d4d8b3f765feb5e1f5dc",
+      "scope": "SRAM bandwidth characterization & isolated variants C0/C2/C3/C4_mod2/C4_wc (#10)"
+    }
+  ],
+  "protected_prefixes": [
+    "src/",
+    "macro/",
+    "info.yaml",
+    "tools/tripwire_spec.py",
+    ".github/workflows/gds.yaml",
+    ".github/workflows/test.yaml",
+    ".github/workflows/docs.yaml",
+    ".github/workflows/fpga.yaml"
+  ],
+  "configurations": [
+    {
+      "id": "A_v110",
+      "ref": "a04661389a8c6cf2ca8123534ca801d7d2bfed6d",
+      "role": "frozen_submission",
+      "mutable": false,
+      "status": "read_only_reference"
+    },
+    {
+      "id": "B_main",
+      "ref": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+      "role": "merged_stock_baseline",
+      "mutable": false,
+      "ci_checks": "79/79 success"
+    },
+    {
+      "id": "C_main_pr17_off",
+      "refs": [
+        "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+        "e0bbdefc7058ee6fff19c42569685c0f028172a4"
+      ],
+      "option": "ENABLE_AUTONOMOUS=0",
+      "role": "default_off_compatibility",
+      "status": "merge_tree_clean_9_protected_files_untested_on_new_main"
+    },
+    {
+      "id": "D_pr17_on",
+      "ref": "e0bbdefc7058ee6fff19c42569685c0f028172a4",
+      "option": "ENABLE_AUTONOMOUS=1",
+      "role": "experimental_latency",
+      "ci_checks": "68/68 success on parent f14710ed (+5/-103 vs main)"
+    },
+    {
+      "id": "E_sram_variants",
+      "ref": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+      "variants": [
+        "C0",
+        "C2",
+        "C3",
+        "C4_mod2",
+        "C4_wc"
+      ],
+      "role": "isolated_sram_candidates_merged_pr21",
+      "status": "digitally_qualified_not_adopted"
+    },
+    {
+      "id": "F_fairness_variants",
+      "ref": "7239a7454b7e97a604e3f0a98827ee04b9032c52",
+      "variants": [
+        "S0",
+        "S2",
+        "S3",
+        "S4",
+        "S7_toggle",
+        "S7_toggle_C2",
+        "S7_toggle_C4wc"
+      ],
+      "role": "isolated_fairness_candidates_draft_pr22",
+      "ci_checks": "69/69 success; unit.yaml conflict with main"
+    },
+    {
+      "id": "G_pr23_v12",
+      "ref": "cca0cc1aa76da5956910db5c9621053722a8934b",
+      "role": "team_v12_candidate",
+      "hold_until": "2027-01-18",
+      "ci_checks": "71/78 (chip_tap x2, gds, audit failed)"
+    },
+    {
+      "id": "H_integrated_S7_C4wc",
+      "base": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+      "variants": [
+        "S0_C0",
+        "S0_C4wc",
+        "S7_C0",
+        "S7_C4wc",
+        "S2_neg"
+      ],
+      "role": "isolated_cross_feature_candidate_issue14",
+      "status": "active_qualification_target"
+    },
+    {
+      "id": "I_pr24_ppa_tools",
+      "ref": "07b69da0a837faa7c96a6686adc5c9c9778d2bfd",
+      "role": "physical_baseline_and_sram_activity_helper",
+      "ci_checks": "69/69 success; clean merge with main"
+    }
+  ],
+  "pr23_v12_expected_delta": {
+    "pr": 23,
+    "head": "cca0cc1aa76da5956910db5c9621053722a8934b",
+    "hold_until": "2027-01-18",
+    "ci_summary_checked": {
+      "total": 78,
+      "success": 71,
+      "skipped": 3,
+      "failed": 4
+    },
+    "failures": [
+      {
+        "check": "observed-bins (chip_tap, icarus)",
+        "classification": "spec_delta_test_mismatch",
+        "detail": "test_internal/chip/test_chip_tap_saturation.py:40 asserts HOST_OUT tap=1 readback; PR #23 BUG #167 intentionally forces HOST_OUT always blocking (tap=0)."
+      },
+      {
+        "check": "observed-bins (chip_tap, verilator)",
+        "classification": "spec_delta_test_mismatch",
+        "detail": "Same BUG #167 HOST_OUT blocking contract mismatch as Icarus."
+      },
+      {
+        "check": "gds",
+        "classification": "physical_closure_failure",
+        "detail": "LibreLane failed on nom_slow_1p08V_125C setup violations, MaxSlewViolations, and DRT missing-route warnings (hold6553/A net _00000_ + 2001 similar). LVS/KLayout DRC/Routing DRC/Illegal Overlap reported clear."
+      },
+      {
+        "check": "audit",
+        "classification": "expected_freeze_policy_failure",
+        "detail": "ValueError: Changed qualified physical input: src/trw_chip.v (expected because v1.1.0 is frozen)."
+      }
+    ],
+    "conflicts_with_main": [
+      "docs/WORKLOG.md"
+    ],
+    "conflicts_with_pr17": [
+      "src/trw_chip.v",
+      "test_internal/chip/tb_chip.v"
+    ],
+    "overlaps_with_pr17": [
+      "src/trw_chip.v",
+      "src/trw_host.v",
+      "test_internal/chip/tb_chip.v"
+    ]
+  },
+  "git_merge_matrix": {
+    "refs_present": {
+      "main": "fbf229cb3fc2f51e157d7e94cc9827218be8f882",
+      "v1.1.0": "fd989542d6996640d53ab5b4be8b0e8a13e4359b",
+      "pr/17": "e0bbdefc7058ee6fff19c42569685c0f028172a4",
+      "pr/22": "7239a7454b7e97a604e3f0a98827ee04b9032c52",
+      "pr/23": "cca0cc1aa76da5956910db5c9621053722a8934b",
+      "pr/24": "07b69da0a837faa7c96a6686adc5c9c9778d2bfd"
+    },
+    "merge_tree": {
+      "main+pr/17": {
+        "clean": true,
+        "conflicts": []
+      },
+      "main+pr/22": {
+        "clean": false,
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in .github/workflows/unit.yaml"
+        ]
+      },
+      "main+pr/23": {
+        "clean": false,
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in docs/WORKLOG.md"
+        ]
+      },
+      "main+pr/24": {
+        "clean": true,
+        "conflicts": []
+      },
+      "pr/17+pr/22": {
+        "clean": true,
+        "conflicts": []
+      },
+      "pr/17+pr/23": {
+        "clean": false,
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in src/trw_chip.v",
+          "CONFLICT (content): Merge conflict in test_internal/chip/tb_chip.v"
+        ]
+      },
+      "pr/17+pr/24": {
+        "clean": true,
+        "conflicts": []
+      },
+      "pr/22+pr/23": {
+        "clean": true,
+        "conflicts": []
+      },
+      "pr/22+pr/24": {
+        "clean": true,
+        "conflicts": []
+      },
+      "pr/23+pr/24": {
+        "clean": true,
+        "conflicts": []
+      }
+    }
+  },
+  "main_key_src_sha256": {
+    "trw_chip.v": "414cac315616c595a4be38bb394db29b114bfaa1c15e49bb2dc8afd360be04f4",
+    "trw_lane.v": "763d231dfc4b864c3d4d782d5c8854f776407a842a13fbe7fde23e7cec2a1eff",
+    "trw_host.v": "0de35fe088805afdd0d69705301bdb474c77fdcc646651c8a4955274c0c567d8",
+    "trw_pin_unit.v": "1706b7b267afa07c7263861fefdc4fbe502bb5196d42ff089c901817f067c011",
+    "trw_pin_bs.v": "243c1f026d44ee1452a2c63a5c96bc9dc186e48d53ebbca2bb44e9e7cee72878"
+  },
+  "q14_patch_sha256": {
+    "test_internal/integration_q14/patches/S0_C4wc.patch": "50b07eacf1aa5a6500d134db08aba99f14a566238fd7e97452edb69ea460a7e9",
+    "test_internal/integration_q14/patches/S7_C0.patch": "f90d5abb2ab1dbd988b45c414f537c05665e0fc323ed63e50812276cb55ba421",
+    "test_internal/integration_q14/patches/S7_C4wc.patch": "c8faf7816d7a74622a99bb480a8c3eb55b1c1052f8e6762e87f8e8094e79156b"
+  },
+  "vetoed_proposals": [
+    {
+      "id": "P5",
+      "score": 45,
+      "reason": "From-scratch C++ HyPFuzz harness: low ROI and unrunnable on local Windows."
+    },
+    {
+      "id": "P7",
+      "score": 35,
+      "reason": "HARD VETO: Hours-long multi-corner LibreLane GDS x2 breaches free CI budget; PR17+PR23 unmergeable; PR23 pre-Jan-18 hold."
+    },
+    {
+      "id": "P9",
+      "score": 30,
+      "reason": "HARD VETO: FPGA-in-the-loop fuzzing requires unavailable PYNQ-Z2 hardware (owned under #18)."
+    },
+    {
+      "id": "P10",
+      "score": 25,
+      "reason": "HARD VETO: Rocq/Koika RTL rewrite violates src/*.v freeze and verifies a different artifact."
+    }
+  ]
+}

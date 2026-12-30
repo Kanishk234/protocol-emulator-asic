@@ -39,7 +39,7 @@ from tripsim.pinunit import PinConfig
 
 from .channel_graph import report_channel_graph
 from .expr import ExprError, evaluate
-from .reaction import analyze_lane
+from .reaction import always_pending, analyze_lane
 from .service import routine_service
 
 LANE_SLOTS = 12
@@ -468,6 +468,9 @@ class Compiler:
                 word, kw = self._slot(lane, n, urgent, text)
                 lane.words.append(word)
                 lane.info.append((n, urgent, text))
+            for i, j, flag in always_pending(lane.words):
+                self.warnings.append(f"lane {lane.name}: slot {i} tests f{flag}, which slot {j} can write in every clock. The flag is "
+                                     f"then always pending, and slot {i} never fires (ISA.md §4.4). Let slot {j} change the state")
         image = {
             "program": self.program, "params": {k: self.names[k] for k in self.params},
             "pins": {f"U{u}": cfg for u, cfg in sorted(self.pins.items())},

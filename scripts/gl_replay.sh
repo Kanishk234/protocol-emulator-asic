@@ -7,6 +7,7 @@
 # PATTERN  recordings to play, for instance 'chip.*'. Needs Yosys and Verilator. JOBS: how many at once.
 # STARTS   what flip-flops, latches and memory hold at power-up: 0 all zeros, 1 all ones, 2, 3, ... random. Default: 2. With
 #          STARTS='0 1 2 3', every recording is played four times.
+# RECORDINGS  another folder of *.rpl.gz, for a chip whose recordings are not in the repository (scripts/record_replays.py OUT).
 #
 # The recordings are chip simulations of the Verilog, with the program loaded through the host pins. As a control, one
 # recording with a changed output bit must be refused. Results: build/gl_replay/result.txt.
@@ -16,13 +17,14 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 netlist=$(realpath "$1"); liberty=$(realpath "$2"); pattern=${3:-*}
 jobs=${JOBS:-$(nproc)}
 out="$PWD/build/gl_replay"
+source=$(realpath "${RECORDINGS:-fpga/pynq-z2/recordings}")
 macro=$(dirname "$(find macro -name 'RM_IHPSG13_1P_core_behavioral_bm_bist.v')")
 rm -rf "$out"; mkdir -p "$out/recordings"
 python scripts/netlist_functions.py "$netlist" "$liberty" "$out/gates.v"
 verilator --cc --exe --build -O3 -CFLAGS -O2 -j "$jobs" --no-timing --top-module tt_um_tripwire -Wno-fatal -Wno-lint -Wno-style \
   -DFUNCTIONAL -Mdir "$out/obj" -o replay "$out/gates.v" "$macro/RM_IHPSG13_1P_512x16_c2_bm_bist.v" \
   "$macro/RM_IHPSG13_1P_core_behavioral_bm_bist.v" "$PWD/test_internal/gl_replay/replay.cpp" >"$out/build.log" 2>&1
-for f in fpga/pynq-z2/recordings/$pattern.rpl.gz; do gzip -dc "$f" >"$out/recordings/$(basename "$f" .rpl.gz)"; done
+for f in "$source"/$pattern.rpl.gz; do gzip -dc "$f" >"$out/recordings/$(basename "$f" .rpl.gz)"; done
 cd "$out/recordings"
 python - <<'EOF'
 from pathlib import Path

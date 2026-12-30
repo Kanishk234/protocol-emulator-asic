@@ -5,6 +5,8 @@ import re
 import shutil
 import subprocess
 
+import pytest
+
 from protomodels.can import crc15, frame_line_bits
 from test_can import Bus, frame_clocks, make, send, sigrok_frames
 from tripsim.isa import TAG_DATA, TAG_ERR, TAG_EVENT
@@ -210,3 +212,32 @@ def test_passive_then_bus_off_then_recovery():
     bus.run(frame_clocks(PERIOD, 1) + 30 * PERIOD)
     assert states()[-1] == 0
     assert [(r["id"], r["data"]) for r in ref.received] == [(0x100, data)]
+
+
+@pytest.mark.parametrize("bit", range(-9, 4))
+def test_a_disturbed_end_does_not_stop_the_next_frame(bit):
+    """Two frames wait, and one bit near the end of the first is disturbed (0 = the first bit after its EOF). BUGS #217:
+    in the last EOF bit the error threw away the SYNC of the second frame, and the program waited for it forever."""
+    from protomodels.can import CANNode
+    data = [0xF0]
+    chip, ref = make(PERIOD), CANNode(PERIOD)
+    bus = Glitch(chip, [ref], bit=len(frame_line_bits(0x100, data)) + bit)
+    bus.run(TR)
+    send(chip, 0x100, data)
+    send(chip, 0x155, [0x5A])
+    bus.run(3 * frame_clocks(PERIOD, 2) + 60 * PERIOD)
+    assert ref_frames(ref)[-1] == (0x155, False, False, 1, [0x5A])
+    assert [d for t, d in bus.got if t == TAG_EVENT].count(0x9001) == 2
+
+
+@pytest.mark.parametrize("clocks, answers", [(1, 0), (40, 0), (74, 0), (76, 6), (PERIOD, 6)])
+def test_a_glitch_on_an_idle_bus(clocks, answers):
+    """Shorter than the sample point (75 of 100 clocks) it is no start bit, and we stay silent. A longer one is a start
+    bit with six equal bits behind it: a stuff error, and an error flag of six bits is right."""
+    chip, low = make(PERIOD), 0
+    for clock in range(60 * PERIOD):
+        ours = chip.outputs()[0] & 1
+        low += 1 - ours
+        chip.ui_in = ours & (not 15 * PERIOD <= clock < 15 * PERIOD + clocks)
+        chip.step()
+    assert low == answers * PERIOD

@@ -1,5 +1,9 @@
 # Issue #12: sampled protocol operating-envelope witnesses (v1)
 
+> **On v1.2** the tests use version 2 of the matrix (`protocol_envelope_matrix_v2.json`). The I2C target is on U1, which has the
+> answer fence (P46), and the UART receiver is on U0. The chip's own build must pass a late STOP. A build without the fence is the
+> control, and it must still lose the next message. The results below are from version 1 on v1.1.0.
+
 **Status:** all planned runs passed on Linux, in both RTL simulators ([CI run](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51873764029)).
 The results are below. They hold for the points that were tested, and are no general limits. This is not an electrical, FPGA, gate-level,
 CDC, STA, or sustained throughput characterization. No production RTL, firmware,

@@ -152,7 +152,7 @@ ready(s) =  V
          && (ASRC ∉ {I0,I1} || ( avail(ASRC)                    // implicit
                                  && (!TE || head.tag == TAG)
                                  && (!HE || (HS ? head.data[0] : head.data[15]) == HV) ))
-         && (DST  ∉ {O0,O1} || free(DST))                       // implicit, includes reservation
+         && (DST  ∉ {O0,O1} || OP == CALL || free(DST))         // implicit, includes reservation; CALL has no output
          && (OP != CALL || !RB)                                 // implicit
 ```
 
@@ -174,7 +174,7 @@ clock n+1  EXEC : read registers/K, ALU, write r[d] or load O0/O1, write f[DF] a
 ```
 
 - STATE updates are visible to the next EVAL (0 extra clocks).
-- A slot whose `FM` covers a pending flag waits exactly **one** extra clock.
+- A slot whose `FM` covers a pending flag waits **one** extra clock after the action that writes the flag. If the flag is written in every clock, it is always pending (`ARCHITECTURE.md` §14 L9), and the slot never fires. So a loop that counts down with `-> f0` and tests f0 needs a second state. `tripc` warns.
 - Registers are read in EXEC, so a slot that uses a register written by the previous action pays nothing extra.
 
 ---
@@ -214,6 +214,7 @@ BR conditions: 0 = always, 1 = rz, 2 = nrz.
 | 8 | GETK | r[arg[1:0]] := K[arg[3:2]] |
 <!-- /GENERATED:routine_formats -->
 
+- `off` of `LD` and `ST` has no sign: 0 to 255.
 - ALU words: B = bs ? zext(b) : r[b[1:0]]; F = bs ? zext(b) : r[b[1:0]][7:0]; rd := d (write rd = ra for compare-only use). Op 14 (CALL) is reserved in routines (no nesting).
 
 Branch offsets are signed and relative to the next instruction.
@@ -236,7 +237,7 @@ This resolves:
   - `OUT` stays in RIR while its output is full, and is not a candidate meanwhile, so it does not hold back non-urgent slots (`ARCHITECTURE.md` §14 R5).
 
 Consequences, which the compiler reports:
-- **Urgent reflexes** are never delayed by a routine.
+- **Urgent reflexes** are never delayed by a routine, unless both use the same output: an `OUT` step that was picked reserves it (`ARCHITECTURE.md` §14 L7, R5).
 - **Non-urgent reflexes** are delayed by at most one clock per routine step, i.e. at most 1 clock in every 4.
 - **A routine** makes one step per rotation (4 clocks), unless urgent reflexes are firing on the clocks when its step is waiting.
 - Routine writes to STATE/flags (`SETST`, `SETF`, `CLRF`, `CPYF`) take effect at the routine's EXEC. Reflex conditions see them from the next clock. If a reflex's static `NS` and a routine `SETST` hit the same clock, the reflex update wins (`ARCHITECTURE.md` §14 R4, decided).
@@ -272,9 +273,9 @@ slot 2    when STATE=SEND, f0=1                 do MOV O1 := zero, tag EVENT ; S
 
 ### 7.2 I2C target: address match and ACK
 Setup:
-- U0: pin A = SDA (`uio0`, open-drain), pin B = SCL (`uio1`); LINKED_RX on SCL rise, 8 + 1 bit framing, echo suppression; events on SDA edges while SCL is high (START/STOP); TX linked to SCL fall, length in the token.
+- U1: pin A = SDA (`uio0`, open-drain), pin B = SCL (`uio1`). Only U1 has the answer fence that an I2C target needs (P46). LINKED_RX on SCL rise, 8 + 1 bit framing, echo suppression; events on SDA edges while SCL is high (START/STOP); TX linked to SCL fall, length in the token.
 - The full read + write kernel (12 slots) is `tools/kernels/i2c_target.py`; the listing below is the address/ACK part as first drafted.
-- L0.I0 ← U0.rx (blocking); L0.O0 → U0.tx.
+- L0.I0 ← U1.rx (blocking); L0.O0 → U1.tx.
 - `K0 = 0x00FE` (address-bit mask), `K1 = own address << 1`, `K2 = 0x6001` (`SETN 1`).
 - All general registers stay free.
 
@@ -285,15 +286,15 @@ slot 2 U  when STATE=ACKQ, f0=1                 do OR O0 := zero, K2, tag CTRL ;
 slot 3 U  when STATE=ACK1                       do MOV O0 := zero (DATA 0: one ACK bit) ; STATE:=ACKD
 slot 4    when STATE=ACKD                       do CALL addr_ok ; STATE:=XFER
 slot 5 U  when STATE=ACKQ, f0=0                 do MOV none := zero ; STATE:=IDLE
-slot 6 U  when I0:EVENT, head[15]=0 (STOP)      do MOV none := I0 ; deq ; STATE:=IDLE
+slot 6 U  when I0:EVENT, head[15]=1 (STOP)      do MOV none := I0 ; deq ; STATE:=IDLE
 ```
 
-- **Timeline:** unchanged from `ARCHITECTURE.md` §13. The ACK is armed about 10 clocks (200 ns) after the 8th SCL rising edge, against a ≥ 600 ns (400 kHz) or ≥ 260 ns (1 MHz) budget.
+- **Timeline:** unchanged from `ARCHITECTURE.md` §13. The ACK is armed 11 clocks (220 ns) after the 8th SCL rising edge, against a ≥ 600 ns (400 kHz) or ≥ 260 ns (1 MHz) budget.
 - **Improvements over the old version:**
   - START and STOP are told apart by the condition alone (`HE/HV`). The old version needed a compare action.
   - The constants no longer use two of the four registers.
   - CALL waits for RB = 0 automatically.
-- **Possible pin-unit improvement (for the model to evaluate):** separate TX and RX `NBITS` in the pin unit would remove the `SETN` token entirely, arming the ACK about 2 clocks earlier.
+- **Possible pin-unit improvement (for the model to evaluate):** separate TX and RX `NBITS` in the pin unit would remove the `SETN` token entirely, arming the ACK 3 clocks earlier.
 
 ---
 

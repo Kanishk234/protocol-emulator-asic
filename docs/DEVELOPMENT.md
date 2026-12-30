@@ -37,7 +37,8 @@ export PATH="$PATH:$HOME/oss-cad-suite/bin"
 The last command assumes the OSS CAD Suite is installed at that location.
 Appending it preserves the system Icarus used by the RTL CI job. Check your
 environment with `iverilog -V`, `verilator --version` and `yosys -V`.
-If `python3` is a newer version, run `PYTHON=python3.12 scripts/setup_venv.sh`.
+The setup needs Python 3.11 to 3.13. Ubuntu 26.04 comes with 3.14. There, install Python 3.12 next to it, for example with
+[uv](https://docs.astral.sh/uv/) (`uv python install 3.12`), and run `PYTHON=python3.12 scripts/setup_venv.sh`.
 Always activate the project venv before Python, pip, pytest or cocotb commands.
 
 ## Compile an example
@@ -144,7 +145,8 @@ With no netlist argument the helper synthesizes a smoke-test netlist, which
 provides no placement, routing or extracted timing result.
 
 Functional gate-level simulation and static timing analysis answer different
-questions. Our routed replays have no SDF annotation. The official flow and
+questions. Our routed replays have no SDF annotation, except the six in
+[GATE_DELAYS.md](reports/GATE_DELAYS.md). The official flow and
 read-only extracted audit supply the timing evidence.
 
 ## CI helper tests

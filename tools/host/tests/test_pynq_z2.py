@@ -8,7 +8,7 @@ import pytest
 
 import tripc
 from host import RegisterModel, audio_sound, load_sequence
-from host.host import HM
+from host.host import HM, clear_sequence
 from host.pynq_z2 import (CR, CR_BASE, CR_INHIBIT, DRR, DTR, FIFO, GPIO_CONTROL, GPIO_STATUS, SR, SRR, SSR,
                           Board, HostStream, QuadSpi)
 
@@ -131,10 +131,9 @@ def test_load_resets_then_writes_the_whole_image(name):
     board.load(image)
     assert chip.resets == before + 1
     expected = RegisterModel()
-    for address, words in load_sequence(image):
+    for address, words in clear_sequence() + load_sequence(image):
         expected.write(address, words)
-    assert {a: w for a, w in chip.model.mem.items() if a not in (0xFE, 0xFF, HM["irq_en"])} == expected.mem
-    assert chip.model.mem[HM["irq_en"]] == 1 << 8
+    assert {a: w for a, w in chip.model.mem.items() if a not in (0xFE, 0xFF)} == {**expected.mem, HM["irq_en"]: 1 << 8}
     assert chip.model.run == expected.run
 
 

@@ -10,11 +10,13 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.simtime import get_sim_time
 from cocotb.task import bridge, resume
-from cocotb.triggers import ClockCycles, FallingEdge, Timer
+from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
 
-from host import audio_codec, audio_sound, audio_spi, console, partners, pynq_z2, selftest, volume
+from host import audio_codec, audio_sound, audio_spi, console, partners, pynq_z2, selftest, switching, volume, volume_monitor
 from host.audio_codec import ADDRESS
 from host.cec import quiet
+from host.edid import edid
+from protomodels.i2c_memory import MemoryController
 from test_partners import PROGRAMS, Bench
 from tripc import compile_file
 from tripwire_spec import TAGS
@@ -196,10 +198,10 @@ async def drive(dut, function, *args, pause=1.0, **kwargs):
         await Timer(max(1, round(seconds * pause * 1e9)), "ns")
 
     now = lambda: get_sim_time("ns") * 1e-9
-    for module in (pynq_z2, partners, audio_codec, audio_sound, audio_spi, console, volume):
+    for module in (pynq_z2, partners, audio_codec, audio_sound, audio_spi, console, volume, volume_monitor, switching):
         module.sleep, module.monotonic = sleep, now
     generator = random.Random(1)
-    partners.os = audio_codec.os = console.os = volume.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
+    partners.os = audio_codec.os = console.os = volume.os = volume_monitor.os = type("Os", (), {"urandom": staticmethod(generator.randbytes)})
 
     def body():
         board = pynq_z2.Board(host, GpioModel(dut), StreamRegs(bench))
@@ -405,3 +407,68 @@ async def driver_volume(dut):
     dut._log.info(said[0])
     assert "UART 40," in said[0] and "In 0 of" not in said[0]
     assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0 and dut.codec.spi.value == 0
+
+
+@cocotb.test()
+@cocotb.parametrize(seed=[1, 2, 3])
+async def driver_switching(dut, seed):
+    """Programs loaded one over the other without a reset (ARCHITECTURE H2a), each stopped in the middle of something."""
+    said, low = [], []
+    images = {name: compile_file(PROGRAMS / f"{name}.trw", {})[0] for name in ("uart", "spi_controller", "i2c_controller", "can")}
+    tests = [lambda b: selftest.uart(b, b"\x00\x55\xaa\xff", 1000000), lambda b: selftest.spi(b, b"\x01\x80\x3c"),
+             lambda b: selftest.i2c(b, period=130), lambda b: partners.spi_controller(b, period=24)]
+
+    async def watch():
+        await ClockCycles(dut.clk50, 100_000)
+        while True:
+            await FallingEdge(dut.core.core_running)
+            low.append(get_sim_time("us"))
+    cocotb.start_soon(watch())
+    await drive(dut, lambda board: switching.run(board, 2, seed, tests=tests, programs=images, say=said.append), pause=0.1)
+    dut._log.info(f"{said}, resets {low}")
+    assert said[-1].startswith("2 of 2") and not low, (said, low)
+
+
+@cocotb.test()
+async def driver_volume_monitor(dut):
+    """The test of the volume monitor: the board's I2C controller reads the name, then the audio chip gets the volumes."""
+    said = []
+    await drive(dut, lambda board: said.append(volume_monitor.test(board, count=24, rounds=1, reads=24)), pause=0.05)
+    dut._log.info(said[0])
+    assert dut.codec.spi.value == 1 and dut.codec.starts.value == 0 and dut.hdmi_hpd.value == 0
+    assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0
+
+
+@cocotb.test()
+async def driver_volume_monitor_laptop(dut):
+    """A PC at the HDMI input reads the new name while letters arrive and SPI messages go to the audio chip."""
+    got, results = [], []
+
+    async def computer():
+        await RisingEdge(dut.hdmi_hpd)
+        pc, transfers = MemoryController(500), int(dut.codec.spi_transfers.value)
+        pc.idle(200)
+        pc.random_read(0x50, 72, 56)
+        while not pc.done():
+            await FallingEdge(dut.clk50)
+            wires = int(dut.ddc.value)
+            scl, sda = pc.step(wires >> 1, wires & 1)
+            dut.pc_ddc_low.value = (1 - scl) << 1 | (1 - sda)
+        got.extend(entry[1] for entry in pc.log if entry[0] == "R")
+        results.append(int(dut.codec.spi_transfers.value) - transfers)
+
+    def body(board):
+        remote = volume_monitor.Remote(board, reads=24)
+        remote.open()
+        remote.press(b"++-+")
+        results.append(remote.replug())
+        assert remote.name() == "VOLUME 15"
+        return remote.close()
+
+    task = cocotb.start_soon(computer())
+    await drive(dut, lambda board: results.append(body(board)), pause=0.05)
+    await task
+    assert got == edid("VOLUME 15", "TRIPWIRE")[72:], bytes(got)
+    during, read, found = (next(x for x in results if type(x) is kind) for kind in (int, bool, list))
+    assert during > 20 and read and found == [0x7F] * 2, results
+    assert dut.codec.timing_errors.value == 0 and dut.codec.conflicts.value == 0

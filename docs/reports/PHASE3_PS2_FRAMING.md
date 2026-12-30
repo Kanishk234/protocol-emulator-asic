@@ -1,5 +1,8 @@
 # PS/2 framing and unmodified-capture verification
 
+**December 29, 2026:** `ps2_host.trw` has changed since this report. It now starts a new frame after a pause of the clock (BUGS #219).
+The tests below still pass on the model and on the Verilog. The run on the netlist was with the old program.
+
 The existing `ps2_host.trw` is unchanged. New checks exercise its start/stop
 mask and parity handling independently, including rejection followed by a clean
 frame. The historical recorder-only extra clock has been removed from both

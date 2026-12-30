@@ -162,6 +162,7 @@ class Board(Host):
     """
 
     PARTNERS = {None: 0, "uart": 1, "spi_controller": 2, "spi_device": 3, "i2c": 4, "uart+i2c": 5, "monitor": 6,
+                "monitor_volume": 6,        # the monitor, with the audio chip over SPI and the UART partner
                 "tv": 6,        # with TV: the control wire of the HDMI output
                 "usb": 7, "audio": 0,       # the audio chip is partner 0 with INSIDE
                 "audio_spi": 0,             # the same over SPI, and it makes the sound clocks
@@ -207,7 +208,7 @@ class Board(Host):
         """
         self.fifo.stop(clear=True)
         self.control = (self.PARTNERS[partner] << 2 | self.INSIDE * bool(inside and partner)
-                        | self.STRETCH * stretch | self.TV * (partner == "tv") | self.AUDIO_SPI * (partner in ("audio_spi", "volume"))
+                        | self.STRETCH * stretch | self.TV * (partner == "tv") | self.AUDIO_SPI * (partner in ("audio_spi", "volume", "monitor_volume"))
                         | self.AUDIO_SOUND * (partner == "volume")
                         | self.MEMORY * memory)
         self.gpio.write(GPIO_CONTROL, self.control)
@@ -224,7 +225,7 @@ class Board(Host):
         self.gpio.write(GPIO_CONTROL, self.control & ~self.RESET_N)
 
     def plug_monitor(self, there=True):
-        """With partner "monitor", after loading edid_monitor: tell the PC at the HDMI input that a screen is there."""
+        """With partner "monitor" or "monitor_volume", after loading the firmware: tell the PC at the HDMI input that a screen is there."""
         if self.control >> 2 & 7 != self.PARTNERS["monitor"] or self.control & self.TV:
             raise RuntimeError('call connect("monitor") first')
         self.gpio.write(GPIO_CONTROL, self.control | self.RESET_N | self.HOTPLUG * there)
@@ -255,7 +256,13 @@ class Board(Host):
 
     def load(self, image, run=True):
         self.reset()
+        self.switch(image, run)
+
+    def switch(self, image, run=True):
+        """Load over the program that runs now, without a reset (ARCHITECTURE H2a). Needs a chip from v1.2 on."""
+        self.fifo.stop(clear=True)
         super().load(image, run)
+        self.write(HM["irq_en"], [1 << HOST_IRQ_BITS["host_out"]])      # the clear switched it off
         if run:
             self.fifo.start()
 

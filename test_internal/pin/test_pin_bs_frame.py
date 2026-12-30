@@ -6,7 +6,7 @@ and `FRAME [11] n` (n = the frame's SOF..CRC bit count) sent before each frame.
 
 Expected tokens from P24: every 8 destuffed bits a DATA word, until bit n; at bit n the verdict carries the word so
 far (P-G30: also when bit n completes it), EVENT `word[11:0]` if the CRC register equals CRC_RES, else ERR
-`0x0www`. A stuff error is ERR `0x1nnn` with nnn = the index of the offending line bit in the frame (P-G27), and
+`0x0www`. A stuff error is ERR `0x1nnn` with nnn = the number of the offending line bit in the frame, from 1 (P23), and
 the frame's words stop.
 """
 
@@ -102,7 +102,7 @@ async def test_can_bad_crc_and_stuff_error(dut):
     await tb.until(end + 40)
     want = expected(bad_crc, crc_good=False)
     want += [(DATA, int("".join(map(str, destuffed_before[8 * i:8 * i + 8])), 2)) for i in range(k // 8)]
-    want += [(ERR, 0x1000 | k)]
+    want += [(ERR, 0x1000 | (k + 1))]
     want += expected(good)
     assert got_tokens(tb) == want, (got_tokens(tb), want)
 
@@ -148,7 +148,7 @@ async def test_stuff_bit_right_after_n_is_checked(dut):
     await tb.start(cfg(), pads=0xFFFFFF)
     end = await send_frames(tb, [(line + [1] * 10, len(f)), (violated + [1] * 10, len(f))], tb.n + 400)
     await tb.until(end + 40)
-    want = expected(f) + expected(f) + [(ERR, 0x1000 | (len(line) - 1))]
+    want = expected(f) + expected(f) + [(ERR, 0x1000 | len(line))]
     assert got_tokens(tb) == want, (got_tokens(tb), want)
 
 

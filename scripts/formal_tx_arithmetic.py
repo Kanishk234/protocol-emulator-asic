@@ -15,7 +15,7 @@ def main():
     output = ROOT / 'build/formal_tx_arithmetic'
     output.mkdir(parents=True, exist_ok=True)
     subtract = region(source, '    wire [16:0] q_sub_eq', '    // ----')
-    advance = region(source, '    reg [15:0] qn;', '    always @(posedge clk)')
+    advance = region(source, '    // Compute cursor arithmetic', '    always @(posedge clk)')
     quotient = ''.join(
         region(source, f'    wire [15:0] {signal}', '\n') + '\n'
         for signal in ('q_eff', 'q_b ')

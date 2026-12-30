@@ -1,4 +1,7 @@
-# TRIPWIRE verification report
+# TRIPWIRE verification report for v1.0
+
+This is the report for the older chip v1.0, kept for its numbers. For the submitted chip, v1.1.0, read
+[Verification of v1.1.0, claim by claim](VERIFICATION_CLOSEOUT.md).
 
 This report summarizes the v1.0 verification campaign, starting from
 the RTL freeze at `ac0f660e`. We checked firmware behavior at the chip

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the program tests and the rule tests of the model with the Verilog chip behind the model, compared after every clock.
+# Run the program tests and the rule tests of the model with the Verilog chip behind the model.
+# The pads are compared after every clock, registers and channels after every sixteenth.
 #
 #   scripts/programs_on_rtl.sh [pytest arguments]      default: tools/kernels/tests without the slow ones, and tools/tripsim/tests
 #

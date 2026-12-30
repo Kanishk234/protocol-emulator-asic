@@ -10,12 +10,12 @@ Start with the [overview](0-overview.pdf). It takes about ten minutes.
 | [3. Microarchitecture](3-microarchitecture.pdf) | What the circuits do on each clock, the layout and the area |
 | [4. Toolchain](4-toolchain.pdf) | How to write a program and run it |
 | [5. Verification](5-verification.pdf) | How we know that it works, what we do not know, and how we used AI |
-| [6. Demos](6-demos.pdf) | What it has done on real hardware: TRIPWIRE plays music through an audio chip, controls a TV, pretends to be a monitor and carries a Linux terminal |
+| [6. Demos](6-demos.pdf) | What it has done on real hardware: TRIPWIRE plays music through an audio chip, controls a TV, pretends to be a monitor, carries a Linux terminal and speaks three protocols at once |
 
 If you have half an hour, read 1 and 5. To learn to program the chip, read 4. The last page of 0 explains the words that
 the others use.
 
-They describe version 1.1 of the chip. TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
+They describe version 1.2 of the chip. The demos in the last one ran with version 1.1. TRIPWIRE was made by Kanishk Sama, Krithik Sama, Aditya Patra and Anish Vivek.
 
 The layout follows the style of the LC-3b appendices used in computer architecture courses. The text and drawings are our own.
 

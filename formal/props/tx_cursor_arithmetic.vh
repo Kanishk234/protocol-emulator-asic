@@ -23,6 +23,7 @@
         assert(late == (wide_delta >= 18'sd0));
         assert(at_m1 == (wide_delta == -18'sd1 && {1'b0, r_b} + 9'd1 == prescale_span));
         assert($signed(q_inc) == expected_quotient);
-        assert({1'b0, r_inc} == (crosses_tick ? 9'd0 : next_remainder));
+        // P32: a cursor of 32,767 ticks stays there, at a whole tick
+        assert({1'b0, r_inc} == ((crosses_tick || selected_quotient == 18'sd32767) ? 9'd0 : next_remainder));
         assert(r_inc <= presc);
     end

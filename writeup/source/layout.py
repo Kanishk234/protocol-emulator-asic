@@ -95,8 +95,8 @@ print('total',round(tot), 'die',1724.16*710.64)
 S, W, H = 1.7, 1724.16, 710.64
 C = {'Lane 0': '#0072B2', 'Lane 1': '#56B4E9', 'U0': '#D55E00', 'U0, bit sync': '#F0A030', 'U1': '#009E73', 'U2': '#5CC9A0',
      'U3': '#00664B', 'Channels': '#CC79A7', 'Host': '#6B4C9A', 'SRAM': '#9A9A9A', 'Other': '#C9C9C9'}
-LABELS = {'Lane 0': (440, 130), 'Lane 1': (950, 100), 'U0': (1430, 560), 'U0, bit sync': (1140, 395), 'U1': (770, 610), 'U2': (190, 575),
-          'U3': (190, 345), 'Channels': (800, 420), 'Host': (480, 470), 'SRAM': (129, 135), 'Free': (1530, 180)}
+LABELS = {'Lane 0': (300, 322), 'Lane 1': (803, 175), 'U0': (1439, 342), 'U0, bit sync': (1272, 121), 'U1': (1044, 389), 'U2': (1071, 610),
+          'U3': (181, 549), 'Channels': (703, 476), 'Host': (529, 623), 'SRAM': (129, 135), 'Free': (1600, 75)}
 im = Image.new('RGB', (int(W * S), int(H * S)), 'white')
 d = ImageDraw.Draw(im)
 for b, x, y, w, h in out:

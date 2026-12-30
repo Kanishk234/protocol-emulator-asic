@@ -464,37 +464,37 @@ The Verilog describes what the circuits do. Tiny Tapeout's tools then turn it in
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\textwidth]{layout.png}
-\caption{The layout of version 1.1, about 1.7 mm wide and 0.7 mm high. Each cell has the color of its block. White is free. Small patches of a block's color elsewhere are its buffers and pad logic}\label{fig:layout}
+\caption{The layout of version 1.2, about 1.7 mm wide and 0.7 mm high. Each cell has the color of its block. White is free. Small patches of a block's color elsewhere are its buffers and pad logic}\label{fig:layout}
 \end{figure}
 
 \begin{table}[H]\centering
-\caption{Version 1.1 in numbers, from the official build}\label{tab:phys}
+\caption{Version 1.2 in numbers, from the official build}\label{tab:phys}
 \small\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{8.0cm}@{}}\toprule
 \textbf{Item} & \textbf{Value}\\ \midrule
 Process & IHP CMOS5L, 130 nm\\
-Size & 8$\times$4 tiles, 1.23 mm$^2$. Cells and SRAM fill 58\% of it\\
+Size & 8$\times$4 tiles, 1.23 mm$^2$. Cells and SRAM fill 59\% of it\\
 Clock & 50 MHz\\
-Cells & 44,068, of which 4498 are flip-flops and latches\\
+Cells & 44,920, of which 4497 are flip-flops and latches\\
 SRAM & one block of 512 words of 16 bits, 4\% of the area\\
-Wire & 2.15 m\\
+Wire & 2.16 m\\
 Violations of timing and layout rules & 0\\ \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[H]\centering
-\caption{Where the area goes. Cells of the final layout, buffers and clock tree included, sorted by the block they serve}\label{tab:area}
+\caption{Where the area goes. Cells of the final layout, buffers and clock tree included, sorted by the block they serve. The shares are rounded}\label{tab:area}
 \small\begin{tabular}{@{}lrr@{}}\toprule
 \textbf{Block} & \textbf{Area ($\mu$m$^2$)} & \textbf{Share}\\ \midrule
-Two lanes & 224,000 & 32\%\\
+Two lanes & 225,000 & 32\%\\
 \quad of this, the stores of the 24 rules & 111,000 & 16\%\\
-Pin units U1, U2 and U3 & 172,000 & 25\%\\
-Pin unit U0 & 148,000 & 21\%\\
-\quad of this, the bit-sync engine & 46,000 & 7\%\\
-Channels & 63,000 & 9\%\\
+Pin units U1, U2 and U3 & 177,000 & 25\%\\
+Pin unit U0 & 156,000 & 22\%\\
+\quad of this, the bit-sync engine & 52,000 & 7\%\\
+Channels & 60,000 & 9\%\\
 SRAM & 47,000 & 7\%\\
-Clock tree, reset and pin routing & 22,000 & 3\%\\
+Clock tree, reset and pin routing & 23,000 & 3\%\\
 Host interface & 21,000 & 3\%\\ \midrule
-Total & 697,000 & 100\%\\ \bottomrule
+Total & 709,000 & 100\%\\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -507,12 +507,12 @@ Two choices made it fit.
 \item \textbf{The memory in a corner.}\quad The SRAM is a finished block that wires cannot easily cross. In a corner it is least in the way.
 \end{overview}
 
-\subsection*{Why 58\%}
+\subsection*{Why 59\%}
 
 We first designed for 6$\times$4 tiles, three quarters of today's area. There we tried to fill the space, and measured what broke. Table~\ref{tab:trials} has the trials.
 
 \begin{table}[t]\centering
-\caption{Trials with the SRAM on 6$\times$4 tiles, and the submitted chip. An overflow is a place where more wires want to pass than there is room for}\label{tab:trials}
+\caption{Trials with the SRAM on 6$\times$4 tiles, and version 1.2. An overflow is a place where more wires want to pass than there is room for}\label{tab:trials}
 \small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{6.4cm}@{}}\toprule
 \textbf{Design} & \textbf{Filled at placement} & \textbf{Result}\\ \midrule
 Three lanes, six basic pin units & 70\% & No room for the cells that the tools add for timing\\
@@ -520,19 +520,19 @@ Three lanes, four basic pin units & 59\% & 4883 overflows, 4651 of them on the l
 Two lanes, four basic pin units & 48\% & No overflow, and the tools could finish the wires\\
 Two lanes, U0 with all its abilities & 56\% & 5350 overflows. Stopped at the six-hour limit\\
 The same, with smaller logic & 55\% & 821 overflows, but the tools could finish the wires\\ \midrule
-The submitted chip, on 8$\times$4 tiles & 45\% & No overflow, and the timing is met\\ \bottomrule
+Version 1.2, on 8$\times$4 tiles & 46\% & No overflow, and the timing is met\\ \bottomrule
 \end{tabular}
 \end{table}
 
 The channels connect everything with everything, and Metal3 is the only layer whose wires run from side to side. So on 6$\times$4 tiles the wires across the middle were the limit, not the cells. And in the two trials whose wires could be finished, a slow chip still missed its timing.
 
-In November we moved to 8$\times$4 tiles, the largest size that the competition allows, and kept the two lanes and four pin units. That gave the wires room: the submitted layout uses 52\% of Metal3. It starts at 45\%, and the cells that the tools add for timing bring it to 58\%. We did not try a third lane there. We used the time to test the design that we had. So 58\% is where we stopped, not where the chip was full. \repo{docs/reports/AREA.md} lists the runs.
+In November we moved to 8$\times$4 tiles, the largest size that the competition allows, and kept the two lanes and four pin units. That gave the wires room: the layout uses 51\% of Metal3. It starts at 46\%, and the cells that the tools add for timing bring it to 59\%. We did not try a third lane there. We used the time to test the design that we had. So 59\% is where we stopped, not where the chip was full. \repo{docs/reports/AREA.md} lists the runs.
 
 \subsection*{Notes for those who read the reports}
 
 \begin{overview}
-\item \textbf{The setup slack is exactly 0.000 ns.}\quad This is not a near miss. The worst path ends in a latch, and a latch may borrow time from the next half of the clock. This one borrows 4.72 ns of the 9.68 ns allowed. There are no violations for a slow, a normal or a fast chip, and the tools give 51.5 MHz as the limit of the slow one.
-\item \textbf{A fifth of the cell area is there for timing.}\quad The tools added 12,137 buffers and delay cells, 21\% of the total in Table~\ref{tab:area}. More than half of that is 4749 delay cells, which slow down paths that are too short.
+\item \textbf{The setup slack is exactly 0.000 ns.}\quad This is not a near miss. The worst path ends in a latch, and a latch may borrow time from the next half of the clock. This one borrows 6.86 ns of the 9.82 ns allowed. There are no violations for a slow, a normal or a fast chip, and the tools give 54.0 MHz as the limit of the slow one. A second calculation looks only at paths that end in a flip-flop or at an output. There the slowest one has 1.48 ns to spare.
+\item \textbf{A fifth of the cell area is there for timing.}\quad The tools added 12,414 buffers and delay cells, 21\% of the total in Table~\ref{tab:area}. More than half of that is 4948 delay cells, which slow down paths that are too short.
 \item \textbf{Three checks differ from the default.}\quad Magic's design rule check does not support the SRAM block and is off, KLayout's is on and must be clean. The comparison of the two programs' layouts (XOR) is off. For the power grid we use a copy of the SRAM's outline in which four blocked areas are split, with the pins unchanged.
 \item \textbf{The power script has no \code{ExtendPowerStripes} step.}\quad The competition's FAQ asks for it, because the tools cut the power stripes around a memory. Our script, from the Loom entry (\chap{1}), runs the stripes over the SRAM's power pins instead, and stops the build if one misses. LVS matches, and all power shapes are connected.
 \end{overview}
@@ -541,5 +541,5 @@ In November we moved to 8$\times$4 tiles, the largest size that the competition 
 
 \section{How We Know}
 
-The tables of clocks in this chapter were recorded from a simulation of the version 1.1 Verilog. \chap{5} describes how the design was tested, and what has not been tested yet.
+The tables of clocks in this chapter were recorded from a simulation of the Verilog. Versions 1.1 and 1.2 give the same tables. \chap{5} describes how the design was tested, and what has not been tested yet.
 \end{document}

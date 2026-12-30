@@ -1,27 +1,33 @@
-# PS/2 host (e.g. talking to a keyboard or mouse). 2 pin units, no new primitives.
+# PS/2 host (e.g. talking to a keyboard or mouse). 3 pin units, no new primitives.
 #   DATA = uio0, CLK = uio1, both open drain. The device generates the clock.
 #   Host: HOST_IN DATA byte = send it to the device; HOST_OUT = bytes from the device (DATA), or the
 #   raw 11-bit frame tagged ERR when its start/stop/parity is wrong; ERR 0 = the device did not ACK a send.
 program ps2_host
-# 12 slots + 1 routine.
+# When CLK has been still for 150 us, a new frame begins. So a start in the middle of a byte, or a disturbed clock, costs the
+# bytes up to the next pause and no more.
+# 12 + 4 slots, 1 routine.
 const SYNC = 0x5000
 const LEVEL0 = 0x1000
 const LEVEL1 = 0x1800
 const LEN10 = 0x9000                    # TX length-in-token: 10 bits
 const RX11 = 0x602B                     # SETN rx=1, n=11: restart RX framing
 
-# DATA: LINKED_RX on the device's CLK fall (11-bit frames); TX shifts on CLK fall (host-to-device).
-# Echo is kept: the word captured during a send ends with the device's ACK bit.
-pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 order=lsb presc=50 rxmode=linked_rx rx_edge=fall rx_nbits=11 txmode=shift tx_edge=fall tx_lentok=true
-# CLK: the host only drives it low (inhibit / request to send); 1 tick = 1 us
-pin U1: pin_a=uio1 od=true idle=1 presc=50 txmode=level
+const QUIET = 0x10000 - 150 * 25        # counts up to zero, two clocks each: 150 us. The slowest clock has a fall every 100 us
+# DATA: TX shifts on CLK fall (host-to-device).
+pin U0: pin_a=uio0 pin_b=uio1 od=true idle=1 order=lsb presc=50 txmode=shift tx_edge=fall tx_lentok=true
+# CLK: the host only drives it low (inhibit / request to send); 1 tick = 1 us. An event for each fall, ours too
+pin U1: pin_a=uio1 od=true idle=1 presc=50 txmode=level ev_edge=fall
+# DATA again: LINKED_RX on the device's CLK fall (11-bit frames). It also hears what we send: that word ends with the device's ACK bit
+pin U2: pin_a=uio0 pin_b=uio1 order=lsb rxmode=linked_rx rx_edge=fall rx_nbits=11
 own uio0 U0
 own uio1 U1
 connect L0.I0 <- HOST_IN
-connect L0.I1 <- U0.rx
+connect L0.I1 <- U2.rx
 connect U0.tx <- L0.O0
 connect U1.tx <- L0.O1 accept=CTRL
 connect HOST_OUT <- L0.O1 accept=DATA|ERR
+connect L1.I0 <- U1.rx
+connect U2.tx <- L1.O0
 
 lane L0:
     K0 = 0x401                          # frame check mask: start and stop bits
@@ -45,18 +51,27 @@ lane L0:
     slot: when ACKC, f0 == 0                    do MOV O1 <- zero, tag ERR                  then RX
     slot: when ACKC, f0 == 1                    do MOV none <- zero                         then RX
 
-# Our own CLK-low edge is a fall LINKED_RX would count; SETN rx restarts the framing at 100 us,
-# while CLK is still held low, so the send's word starts with the start bit.
-routine rts:                            # CLK low 110 us, DATA low (start bit) at 100 us, release CLK
+# Restart the framing once CLK is quiet, high or low.
+lane L1:
+    K0 = QUIET
+    K1 = RX11
+    r3 = QUIET
+    states COUNT STILL
+    slot: when COUNT, I0 is EVENT               do MOVB r3 <- I0, K0, deq -> f0
+    slot: when COUNT, f0 == 1                   do MOVB O0 <- zero, K1, tag CTRL            then STILL
+    slot: when COUNT, f0 == 0                   do ADD r3 <- r3, 1 -> f0
+    slot: when STILL, I0 is EVENT               do MOVB r3 <- I0, K0, deq -> f0             then COUNT
+
+# Our own CLK-low edge is a fall that LINKED_RX counts. L1 restarts the framing 150 us later, while CLK is still held low,
+# so the send's word starts with the start bit.
+routine rts:                            # CLK low 200 us, DATA low (start bit) at 190 us, release CLK
     load16 r1, SYNC
     out O1, r1, CTRL
     out O0, r1, CTRL
     load16 r1, LEVEL0
     out O1, r1, CTRL
-    load16 r1, LEVEL1 | 110
+    load16 r1, LEVEL1 | 200
     out O1, r1, CTRL
-    load16 r1, LEVEL0 | 100
-    out O0, r1, CTRL
-    load16 r1, RX11
+    load16 r1, LEVEL0 | 190
     out O0, r1, CTRL
     ret

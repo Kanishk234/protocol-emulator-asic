@@ -40,6 +40,15 @@ starts at 7 clocks per bit, for the reasons below.
   300 ns. A recording with only one sample every 25 clocks has the same problem, because
   both lines often change in the same sample.
 
+## The chip of v1.2
+
+On December 28 the same tests ran on the branch `v1.2-asic-clear` (source of `ef8daf31`), with new random numbers: 268 test cases, 0 fail.
+244 pass as they are, 18 count one clock more or less with all data right, and 6 show the same limits as above: one for the SPI target, one
+for the I²C recording and four for eSPI.
+
+On December 29 they ran again on the source of step 5 (`63d29c70`), with other random numbers: 276 test cases, 0 fail. 252 pass as they
+are, 18 count one clock more or less, and the same 6 show the limits.
+
 ## Limits
 
 - The simulation shows the effect of a late change, not of the analog state behind it.

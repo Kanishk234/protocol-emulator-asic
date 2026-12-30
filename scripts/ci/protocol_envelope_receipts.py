@@ -12,7 +12,7 @@ import re
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
-MATRIX = json.loads((ROOT / 'test_internal/chip/protocol_envelope_matrix_v1.json').read_text())
+MATRIX = json.loads((ROOT / 'test_internal/chip/protocol_envelope_matrix_v2.json').read_text())
 MARKERS = {'UART_ENVELOPE': 'uart', 'SPI_ENVELOPE': 'spi',
            'I2C_ENVELOPE': 'i2c', 'ENVELOPE_MIXED': 'mixed'}
 
@@ -34,8 +34,8 @@ def expected(config):
                     keys.extend(f'{lane}/{name}/cadence{c}' for c in MATRIX['model']['uart_spi_cadences'])
                 else:
                     keys.append(f'{lane}/{name}')
-    if config in ('default', 'p6', 'model'):
-        keys.extend('i2c/' + r['name'] for r in MATRIX['i2c']['p6' if config == 'p6' else 'default'])
+    if config in ('default', 'no_fence', 'model'):
+        keys.extend('i2c/' + r['name'] for r in MATRIX['i2c']['no_fence' if config == 'no_fence' else 'default'])
     if config in ('default', 'split', 'model'):
         keys.extend('mixed/' + r['case_id'] for r in MATRIX['mixed']['rows'])
     if config == 'model':

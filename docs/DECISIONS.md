@@ -2386,3 +2386,157 @@ functional qualification. Keep banked-C as the existing green reference.
 - **Cost:** the model is less independent of the RTL in these corners.
 - **Alternatives:** fix the RTL and requalify. Rejected, because a new hardening takes hours, may fail, and none of the faults stops a tested protocol.
 - **Status:** proposed by the review and carried out at the team's request to apply its fixes. Team to confirm.
+
+## D-215 (2026-12-25): experiment, START and STOP drop a waiting I2C answer on U1
+- **Context:** a controller that stops, or starts again, before the last bit of a byte leaves the target's ACK waiting in the
+  pin unit. It then goes out in the next address, and the target misses that message (BUGS, "late-byte STOP").
+- **Change, on the branch `i2c-hw-fix` only:** `RX_EVENT_FENCE_UNIT` is 1 instead of -1. The logic was already in
+  `trw_pin_unit.v` and off. The four simple I2C target programs move to U1.
+- **Why not U0:** the fence also acts on our own START. On U0 the tests of `i2c_controller` and `smbus` do not finish.
+  Controllers stay on U0, and so does the full unit's bit sync.
+- **Cost:** a little logic in U1. An I2C target now has to use U1, and an I2C controller must not.
+- **Written down and checked (2026-12-28):** the rule is P46 in `ARCHITECTURE.md`, and the model has it. `formal_pin_unit_reference.py`
+  proves U1 against the rule and finds eight planted mistakes in the fence. The protocol-envelope tests moved with it (version 2 of
+  their matrix): the chip's own build must pass a late STOP, and a build without the fence must still lose the next message.
+- **Alternatives:** a configuration bit for each unit would remove that rule, but it changes the encoding. The guarded
+  program needs no chip change, but a second pin unit.
+- **Status:** experiment. v1.1.0 stays the submission. The repository audit is expected to fail on this branch, because the
+  chip source is no longer the qualified one.
+
+## D-216 (2026-12-25): v1.2 candidate, all 13 known chip faults fixed
+- **Context:** BUGS #157 to #167, #172 and #173. D-214 left them in v1.1.0, because its hardware is frozen. The team asked for
+  the fixes on the branch `v1.2-candidate`, on top of D-215.
+- **Pin units (#158 to #166, #172, #173):** the chip now does what P9, P15, P17, P22, P25 to P28, P37 and P38 say.
+- **Clearing a lane (#157, H2a):** a write to a lane's `flags` word clears a halted lane, and RUN [15] = 1 makes the pin units
+  inactive. Both addresses ignored such writes before. `Host.load()` uses them, and still refuses a v1.1.0 chip that has run.
+- **HOST_OUT (#167, F8):** always blocking. Holding the token in 16 more flip-flops would have kept the tap. No program uses it.
+- **Where the text was open:** ERR bit numbers count from 1, as D-055 has it (#161). If only one token can wait, a
+  status takes the place of a word (#164). Both are now in `ARCHITECTURE.md`.
+- **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`, `test_program_switch.py`). The
+  random programs agree with the model without a list of known differences. The reference proofs of the pin units and of the
+  bit-sync engine now hold without exceptions for these faults, and each fault put back is found. They also found
+  three mistakes in the fixes themselves (#196 to #198). The proofs of the lane's scheduler and its
+  host writes cover the clear. `scripts/formal_bs_queue.py` proves the new token queue and rejects four planted faults. In CI it
+  takes the place of two proofs about the old status queue.
+- **Cost:** 0.68 % more cell area than v1.1.0 after Yosys, with D-215 and the first version of D-217 (352,564 against 350,174 um2), and 9
+  flip-flops.
+  Not yet known: timing and routing, which need a full hardening.
+- **Alternatives:** one branch for each fault. Rejected, because each needs a hardening of 4 to 5 hours.
+- **Status:** candidate. v1.1.0 stays the submission. The repository audit and the proofs that name the exact v1.1.0 source are
+  expected to fail on this branch.
+
+## D-217 (2026-12-28): settings at the start of the longest paths are kept in flip-flops
+- **Context:** branch `v1.2-asic`. The layout of `v1.2-candidate` missed setup by 1.06 ns. 48 of its 53 failing paths start at one
+  bit, the open-drain setting (OD) of U0. It selects the level of an output pad, comes back in through the pad (P7), and crosses
+  the whole bit-sync engine in the same clock.
+- **First try:** only this bit moved to a flip-flop. Its layout (gds run 52353115166) missed setup by 0.83 ns. All 7 failing paths
+  start at one bit of U3's PIN_A, and take the same way through the pad into U0.
+- **Second and third layout,** with the fault fixes (gds runs 52358329054 and 52363425837): one passed with 0.19 ns to spare, and 22 of
+  its 25 tightest paths start at one bit of U0's PIN_A. The other missed by 0.12 ns, on 2 paths from bit 8 of U0's PERIOD.
+- **Change:** these settings move from latches to flip-flops, as IDLE and the low byte of PERIOD did before: OD, C_OE, PIN_A and
+  PIN_N of all units, and PIN_B, PIN_S, PERIOD, SAMPLEOFS and SJW of U0. The difference SAMPLEOFS - PERIOD that is kept beside
+  them does too, and no longer needs a stage and a clock gate. All are written at the same clock edge and read the same at every
+  later edge. A latch hands its value on more than 1 ns later than a flip-flop.
+- **Check:** the old block, the block of v1.1.0 and the new one agree in 2.4 million clocks with random writes and resets. Two
+  planted mistakes are found.
+- **Cost:** 122 flip-flops instead of latches. 2.4 % more cell area than v1.1.0 after Yosys (358,672 against 350,174 um2).
+- **Alternatives:** declare the path as never used, because settings only change while the lanes are halted. Rejected: that
+  changes the constraints, and pin units can run while the lanes are halted (D-066).
+- **Status:** in `v1.2-asic`. Its layout passes with 0.46 ns to spare (gds run 52378263694).
+
+## D-218 (2026-12-28): the last seven known faults, #182 and #185 to #190
+- **Context:** D-216 fixes the 13 faults that were known on December 25. The proofs of the pin units found the others later.
+- **U0 bit sync:** our own frame starts its bit clock at a whole clock (#182). A `FRAME` counts the bit of its own clock (#185),
+  and one with [11] is kept when a frame starts in that clock (#186). A flag or an abort is seen before the bus counts as idle
+  (#187). An armed `JAM` fires once (#188).
+- **Pin units:** a cursor of 32,767 ticks stays there, at a whole tick (#189). A `CLK` continues a burst only if no other token
+  came in between (#190). P34 now says so. That is the only change of the text.
+- **Timing:** the new terms come from registers and settings. The start of our own frame is worked out before the late bit
+  boundary, and the cursor no longer waits for the choice of the token.
+- **Check:** each fault has a test that fails on v1.1.0 and passes here (`test_fixed_faults.py`). The reference proofs hold with
+  no exceptions. The random programs, and all programs on the Verilog, run without a list of known differences.
+- **Cost:** with all 20 faults fixed the cells take 0.42 % more area than in v1.1.0 after Yosys (351,646 against
+  350,174 um2), and there are 8 more flip-flops. That is less than with D-216 alone (352,779), because the cursor logic
+  became simpler. Measured without D-217.
+- **Alternatives:** leave them in, since no program of ours meets them. Rejected: this chip is new anyway, and without
+  exceptions the proofs say more.
+- **Status:** in `v1.2-asic`. Its layout passes with 0.86 ns to spare (gds run 52384866339).
+
+## D-219 (2026-12-28): what an inactive pin unit does
+
+- **Context:** the clear of D-216 (H2a) makes the pin units inactive while they may be in the middle of something. H1a was written
+  for units that have not started yet. The second verification pass found that U0 could still hand out a word that waited (BUGS #200).
+- **Decision:** an inactive unit takes no token and loads none, also not one that waits in it. What it has already taken, for example a
+  clock burst, goes on until the write of its settings restarts it. H2a says so now.
+- **Two more places made exact:** the samples of SHIFT_RX keep their times when a `SAMPLE` or an EV_RESET comes in between (P5), and a
+  period leaves the burst counter when its ACTIVE half starts (P34). The chip did both already. The model did not (BUGS #201, #202).
+- **Cost:** one gate in `trw_pin_bs.v`. It needs a new layout, as any change of the source.
+- **Alternatives:** only ask hosts to write the pin settings before the ports. Rejected: the next person would not know.
+- **Status:** candidate, like D-216.
+
+## D-220 (2026-12-28): the clear releases all pads first
+
+- **Context:** H2a left the pad owners alone until the load wrote the new ones, after the settings. An inactive receiver already follows its pins,
+  so it could count an edge that the old program's output pad made during the load (BUGS #203).
+- **Decision:** right after the halt, the host writes 7 (none) to all pad owners, before the lanes, the ports and the settings. `clear_sequence()` does it.
+  The pads then look like after a reset: `uo` pads are 0, `uio` pads are not driven.
+- **Proof:** `scripts/formal_clear.py`. Two chips with any two pasts get the same clear and load. From RUN on, all output pads, all
+  memory accesses and the words that the host reads are the same in every clock, for any program and any length of time. The leftovers
+  that a host can still read are named in the script. It takes for granted that a program only reads memory that was loaded or that it wrote.
+- **Cost:** 16 more host writes at each change of the program. No change of the chip.
+- **Alternatives:** hold the receiver in reset while the unit is inactive. That also covers edges from outside, but it needs a new
+  layout, and it changes what a unit does after a reset. Not now.
+- **Status:** candidate, like D-216.
+
+## D-221 (2026-12-28): a tap counts a missed token one step later inside, and the same outside
+
+- **Context:** the layout of step 4 (gds run 52394391656, source `632d7638`) missed setup by 0.17 ns on 2 paths. DRC, LVS and hold passed.
+  Step 3 passes with 0.86 ns, and its chip differs in two gates only. So a layout can lose about 1 ns by chance, and it helps to make the
+  slowest paths shorter. Both failing paths go from a pad through the whole bit-sync engine to U0's decision to send a token, and from
+  there into the read position (`last_seq`) of a channel port. The port needed that decision only to see that a tap missed a token.
+- **Decision:** `trw_chan_port.v` no longer looks at the sender's `load`. It keeps one bit, `unread`: a tap had a token and did not take it. If
+  the sender's sequence bit has moved on in the next clock, the tap missed that token. It counts it in the same clock as before.
+- **Nothing changes outside:** the old and the new port give the same outputs in every clock, for every input, for ports with 5, 6 and 7
+  senders (all that the chip has). Proven without assumptions about the host or the receiver, 6 of 6 planted mistakes found. F1 to F7
+  stay as they are.
+- **Cost:** the same number of flip-flops, 1 % more area per port. `avail` is one cell deeper, `last_seq` no longer waits for the 7 cells
+  after `load`. The input `src_load` stays, unused, so that the fabric and its proofs keep their ports.
+- **Alternatives:** use the chip of step 3 and cover #200 with the order of the host's writes only. It has a layout that passes, so it is
+  the way back if this one does not. Or run the same source again and hope: refused.
+- **Status:** in `v1.2-asic`. Its layout passes with 0.90 ns to spare (gds run 52410669049).
+
+## D-222 (2026-12-28): with DELIM = flag the receiver always looks for a flag
+
+- **Context:** a reviewer found two cases in which an HDLC receiver stays deaf (BUGS #210, #211): when the line carries flags without a
+  pause from before the start, and after `FRAME` ended a frame early. In both, the receiver waited for an idle line. HDLC lets a sender
+  fill every pause with flags, so that idle level may never come. The first case is also in v1.1.0.
+- **Decision:** with DELIM = flag the receiver looks for a flag from the first clock after a reset or a settings write, and it goes on after
+  bit n of `FRAME`. P24 and P27 say so. All other DELIM modes stay as they are: CAN and USB need the idle line to find a frame.
+- **Cost:** four register inputs in `trw_pin_bs.v` now depend on DELIM. No new register.
+- **Alternatives:** leave it, with a rule for the user ("start the chip before the other side"). Refused, because the other side is
+  not ours to control, and the fault is silent.
+- **The limits that stay** are now in the text: EV_RESET, the carrier and the selection by pin C have no effect on BITSYNC framing, and
+  STUFF_N is at most 14 with DELIM = flag.
+- **Status:** step 5 of v1.2. Its layout passes with 1.48 ns to spare (gds run 52448845945).
+
+## D-223 (2026-12-28, proposed, not built): an abort keeps the SYNC of the next frame
+
+- **Context:** a `SYNC` that is taken while the last bit of our frame is still on the line belongs to the next frame. If the readback of that
+  bit fails, P26 clears it with the rest of the queue, and the next frame is thrown away. `can.trw` then waited forever (BUGS #217).
+- **Now:** the chip follows P26, and P26 says how a program avoids this. `can.trw` no longer checks the last bit of its EOF.
+- **Proposal:** the abort leaves a waiting `SYNC`, and what comes after it, alone. The general need is that an error in one frame ends that
+  frame only. No program would have to think about it, and CAN could check its last bit again.
+- **Cost:** a condition on five register inputs of `trw_pin_bs.v`, the model, the sender's proof, and a new layout.
+- **Status:** open, for the team. Every program that we ship works without it.
+
+## D-224 (2026-12-29): the text follows the chip where runs are longer than 15
+
+- **Context:** a reviewer read the documents against the Verilog. With STUFF_N = 15, a run that is 15 long or longer when stuffing is switched
+  on still gets a stuff bit after its next bit. P25 said that such a run gets none (BUGS #220).
+- **Decision:** the text changes, not the chip. Runs are counted in 4 bits. P25 now says that its rule holds for STUFF_N up to 14.
+- **Alternatives:** a fifth bit for the counter of the sender. It costs a flip-flop and a new layout for a case that no protocol we know has:
+  CAN stuffs after 5 bits, HDLC after 5 and USB after 6.
+- **Also clearer now, with no change of the chip:** the start of a `JAM` (P28 and the table of commands), `JAM` with [0] and without [4], the
+  line-bit number after 2,047 (P23), EVENT tokens at a BITSYNC unit (P34), and an event whose token is lost while the fence of U1 is closed (P46).
+- **For the next change of `src/`:** two comments are out of date. The one above `k_jam` in `trw_pin_bs.v` says that [0] without [4] is a response,
+  and the one above `u_bs` in `trw_pin_unit.v` says that a token of the engine is lost when an event comes in the same clock. It waits (P26).

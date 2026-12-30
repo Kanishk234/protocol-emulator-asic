@@ -1,4 +1,4 @@
-"""Native selected-unit U1 + generated fabric + stock SPI HOST_OUT. 1 Mbaud."""
+"""Native selected-unit U0 + generated fabric + stock SPI HOST_OUT. 1 Mbaud."""
 import os
 
 import cocotb
@@ -7,15 +7,15 @@ from chiplib import HM, TAGS, S, Wire, load_sequence, start, tripc
 from protomodels import uart
 
 PROGRAM = """program direct_uart
-pin U1: pin_a=ui0 rxmode=shift_rx nbits=10 period=50 idle=1
-connect HOST_OUT <- U1.rx
+pin U0: pin_a=ui0 rxmode=shift_rx nbits=10 period=50 idle=1
+connect HOST_OUT <- U0.rx
 lane L0:
     r0 = 0
 """
 FIRST, SECOND = 0x53, 0xAC
 def raw_word(b):
     return 0x200 | b << 1
-P = S.FABRIC_PRODUCERS.index("U1.rx")
+P = S.FABRIC_PRODUCERS.index("U0.rx")
 H = S.FABRIC_CONSUMERS.index("HOST_OUT")
 
 
@@ -30,7 +30,7 @@ async def replay(dut, enter_at=None):
     offers, takes, publishes = [], [], []
     n = 0
     c = dut.u_chip
-    unit = c.g_unit[1].u_unit
+    unit = c.g_unit[0].u_unit
 
     async def observe():
         nonlocal n
@@ -51,7 +51,7 @@ async def replay(dut, enter_at=None):
         enter = n
         first = await p.pop()
         second = await p.pop()
-        flags, = await p.read(HM["unit_flags"] + 1)
+        flags, = await p.read(HM["unit_flags"])
         assert first == (TAGS["DATA"], raw_word(FIRST))
         assert len(offers) == 2 and offers[1] - offers[0] == 500, offers
         return offers, takes, publishes, enter, second, flags
@@ -62,7 +62,7 @@ async def replay(dut, enter_at=None):
 
 @cocotb.test()
 async def test_uart_aligned_host_take_and_rx_offer(dut):
-    extra = int(os.environ["RX_EXTRA_SLOT_UNIT"]) == 1
+    extra = int(os.environ["RX_EXTRA_SLOT_UNIT"]) == 0
     offers, takes, _, enter, _, _ = await replay(dut)
     # The wait is counted from the first rising edge; observe counts falling edges.
     target = offers[1] - (takes[0] - enter) + 1

@@ -163,15 +163,15 @@ async def test_ones_stuffing_crc_xor_and_stuff_before_line(dut):
     await tb.start(cfg(order=0, tx_lentok=0, stuff_lvl=enum("stuff_lvl", 1), crc_width=16, crc_poly=0x1021,
                        crc_init=0xFFFF, crc_xor=0xFFFF, crc_res=0x1D0F, idle_bits=11,
                        delim=enum("delim", "flag")), pads=0xFFFFFF)
-    toks = [ctrl("SYNC"), line_op(stuff=True, crc_reset=True), (DATA, data[0]), (DATA, data[1]),
-            line_op(stuff=True, crc_append=True), line_op(), (DATA, 0x7E)]
+    toks = [ctrl("SYNC"), line_op(), (DATA, 0x7E), line_op(stuff=True, crc_reset=True), (DATA, data[0]),
+            (DATA, data[1]), line_op(stuff=True, crc_append=True), line_op(), (DATA, 0x7E)]
     tb.send(*toks, at=tb.n + 5)
     await tb.until_taken(len(toks))
     await tb.settle(PERIOD * 24)
     s = starts(tb)
     assert len(s) == 1, tb.loads
-    sent = bits_at(tb, s[0], len(line) + 8 + 2)
-    assert sent == line + hdlc.FLAG + [1, 1], (sent, line + hdlc.FLAG)
+    sent = bits_at(tb, s[0], 8 + len(line) + 8 + 2)
+    assert sent == hdlc.FLAG + line + hdlc.FLAG + [1, 1], (sent, hdlc.FLAG + line + hdlc.FLAG)
     words = [sum(b[8 * k + i] << i for i in range(8)) for k in range(4)]
     assert got(tb) == [START] + [(DATA, w) for w in words] + [(EVENT, 0x4000)], got(tb)
 

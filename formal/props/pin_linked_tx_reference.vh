@@ -2,8 +2,8 @@
 // P4, P6, P9, P13-P15, P30, P31, P36, P40 and P44. scripts/formal_pin_linked_tx_reference.py puts it into trw_pin_unit.v and
 // proves that pin A and pin N, the output enable and the mark for our own bits are the same in every clock.
 //
-// Taken from the real sender: the clock in which a LEVEL or OE command acts (other proofs cover these times), and when a
-// token is taken. That a word is taken only after all bits of the last one, and at once if nothing else is in the way,
+// Taken from the real sender: the clock in which a LEVEL or OE command acts, and when a token is taken. Both are proven in
+// pin_timed_tx_reference.vh. That a word is taken only after all bits of the last one, and at once if nothing else is in the way,
 // is checked here.
     reg z_started = 1'b0;
     always @(posedge clk) z_started <= 1'b1;
@@ -85,11 +85,7 @@
                 z_bits  <= z_join && !z_drop ? z_new >> 1 : z_new;
                 z_left  <= z_join && !z_drop ? z_len - 5'd1 : z_len;
                 z_last  <= z_join && !z_drop ? z_len == 1 : z_last && !z_drop && !z_edge;
-`ifdef STRICT_P9
                 z_first <= tx_preload && !(z_last && !z_drop);
-`else
-                z_first <= tx_preload && !z_last;           // also if the deselection just ended the last bit: BUGS #165
-`endif
             end
         end
 

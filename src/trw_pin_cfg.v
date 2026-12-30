@@ -113,31 +113,11 @@ module trw_pin_cfg #(
                                ? {delta_data[7:0], cfg[`TRW_PC_SAMPLEOFS_LSB+15:`TRW_PC_SAMPLEOFS_LSB]}
                                : cfg[`TRW_PC_SAMPLEOFS_MSB:`TRW_PC_SAMPLEOFS_LSB];
         wire [8:0] next_delta = {1'b0, next_sample[7:0]} - {1'b0, next_period[7:0]};
-        reg [8:0] delta_stage;
-        always @(posedge clk) begin
-            if (!rst_n)
-                delta_stage <= delta_write ? next_delta : 9'd0;
-            else if (delta_write)
-                delta_stage <= next_delta;
-        end
-        wire delta_gclk;
-`ifdef SYNTHESIS
-        sg13cmos5l_lgcp_1 u_icg_delta (.GCLK(delta_gclk), .CLK(clk), .GATE(delta_write));
-`else
-        reg delta_en_l;
-        /* verilator lint_off LATCH */
-        always @* begin
-            if (!clk) delta_en_l = delta_write;
-        end
-        /* verilator lint_on LATCH */
-        assign delta_gclk = clk & delta_en_l;
-`endif
+        // Written at the same edge as the words it comes from (D-217).
         reg [8:0] delta_q;
-        /* verilator lint_off LATCH */
-        always @* begin
-            if (delta_gclk) delta_q = delta_stage;
+        always @(posedge clk) begin
+            if (delta_write) delta_q <= next_delta;
         end
-        /* verilator lint_on LATCH */
         // Split the upper difference at the word boundary so the borrow can
         // be computed from a short parallel comparator, not a 16-bit ripple.
         wire [7:0] sample_mid = cfg[`TRW_PC_SAMPLEOFS_LSB+15:`TRW_PC_SAMPLEOFS_LSB+8];
@@ -173,6 +153,20 @@ module trw_pin_cfg #(
         end
     end
 
+    // Settings at the start of the longest paths are in flip-flops, which hand them on earlier than latches (D-217):
+    //   - what chooses the level of an output pad, or the pad U0 reads: the level comes back in and crosses the
+    //     whole bit-sync engine in one clock;
+    //   - the times of U0's bit clock.
+    localparam [`TRW_PC_BITS-1:0] ONE = 1;
+    localparam [`TRW_PC_BITS-1:0] PIN = 31;
+    localparam [`TRW_PC_BITS-1:0] TIME = {{(`TRW_PC_BITS-24){1'b0}}, 24'hFFFFFF};
+    localparam [`TRW_PC_BITS-1:0] FF_ALL = (ONE << `TRW_PC_IDLE_LSB) | (ONE << `TRW_PC_OD_LSB) | (ONE << `TRW_PC_C_OE_LSB)
+                                         | (PIN << `TRW_PC_PIN_A_LSB) | (PIN << `TRW_PC_PIN_N_LSB);
+    localparam [`TRW_PC_BITS-1:0] FF_FULL = (PIN << `TRW_PC_PIN_B_LSB) | (PIN << `TRW_PC_PIN_S_LSB)
+                                          | (TIME << `TRW_PC_PERIOD_LSB) | (TIME << `TRW_PC_SAMPLEOFS_LSB)
+                                          | (TIME << `TRW_PC_SJW_LSB);
+    localparam [`TRW_PC_BITS-1:0] IN_FF = FF_ALL | ((FULL != 0) ? FF_FULL : {`TRW_PC_BITS{1'b0}});
+
     genvar w, b;
     generate
         for (w = 0; w < NW; w = w + 1) begin : g_word
@@ -190,7 +184,9 @@ module trw_pin_cfg #(
                     assign cfg[16*w + b] = STORE[16*w + b] ? mem[b] : 1'b0;
                 end
 `else
-                wire gclk;
+                /* verilator lint_off UNUSEDSIGNAL */
+                wire gclk;           // a word with flip-flops only does not use it, and synthesis drops its gate
+                /* verilator lint_on UNUSEDSIGNAL */
                 /* verilator lint_off LATCH */
 `ifdef SYNTHESIS
                 // Synthesis (Yosys, LibreLane): the library's integrated clock gate.
@@ -209,9 +205,7 @@ module trw_pin_cfg #(
                     if (STORE[16*w + b]) begin : g_latch
                         // Transparent while the gated clock is high (intentional latch).
                         reg q;
-                        if ((16*w + b) == `TRW_PC_IDLE_LSB ||
-                            (FULL != 0 && (16*w + b) >= `TRW_PC_PERIOD_LSB &&
-                             (16*w + b) < `TRW_PC_PERIOD_LSB + 8)) begin : g_timing_ff
+                        if (IN_FF[16*w + b]) begin : g_timing_ff
                             // Same write edge/visibility as the staged latch. Reset
                             // clears this stored bit only when its word is written.
                             always @(posedge clk) begin

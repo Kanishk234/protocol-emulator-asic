@@ -14,7 +14,7 @@ formal/props/chip_stand_ins.v takes the place of the host's SPI, the lanes, the 
   - a unit or lane gets the last token of the sender that its connection names (table in section 4.6),
   - the units see input pads two clocks later and output pads at once, and each output pad shows its owner's pin and nothing else,
   - every lane sees the same clock counter, lanes and host have their turns at the SRAM, and every other wire of trw_chip.v
-    between the parts goes where it should.
+    between the parts goes where it should, in both directions. U0 is the full unit, and U1 has the answer fence.
 And for a pin unit alone: a write to its settings clears everything that a reset clears (every register gets the same new value,
 from any state). So a proof that begins with a reset also holds after the settings were changed.
 Then one mistake at a time is planted in the real sources, and the solver must find each one.
@@ -37,11 +37,11 @@ PROPS = ['proof_conditions.vh', 'chip_stand_ins.v']
 PLACES = [('trw_chip.v', '    localparam NL  = `TRW_LANES;'), ('trw_chip.v', "    wire _unused = &{1'b0, ena,"),
           ('trw_chip.v', '            assign pin_a[5*u +: 5] = cfg['),
           ('trw_chip.v', '            assign p_valid[P_L+2*k +: 2]       = ov;'), ('trw_chan_port.v', '    wire present  = en && s_valid')]
-TOLD = [('            wire        restart, rx_load, rx_free;', '            wire [428:0] z_told;\n'), ('                .late (late[u]),', '.z_told(z_told),'),
-        ('            wire [1:0]  ov, os;', '            wire [794:0] z_told;\n'), ('                .dbg_regs (regs),', '.z_told(z_told), .z_shows(z_shows[102*k +: 102]),'),
+TOLD = [('            wire        restart, rx_load, rx_free;', '            wire [428:0] z_told; wire [31:0] z_says;\n'), ('                .late (late[u]),', '.z_told(z_told), .z_says(z_says),'),
+        ('            wire [1:0]  ov, os;', '            wire [794:0] z_told; wire [70:0] z_says;\n'), ('                .dbg_regs (regs),', '.z_told(z_told), .z_says(z_says), .z_shows(z_shows[102*k +: 102]),'),
         ('        .pad_out (pad_out), .pad_oe (pad_oe)\n', '.z_told(z_owners),'),
         ('        .run (run), .step (step), .live (live), .time_now (tnow),', '.z_bus(z_bus), .z_reads(z_reads),'),
-        ('        .take (take), .avail (avail), .head (head),', '.z_told(z_fab),'), ('        .clk (clk), .rst_n (rst_n), .en (s_en)', '.z_told(z_mem),')]
+        ('        .take (take), .avail (avail), .head (head),', '.z_told(z_fab),'), ('        .clk (clk), .rst_n (rst_n), .en (s_en)', '.z_told(z_mem), .z_says(z_memsays),')]
 SBY = """[options]
 mode {mode}
 depth {depth}
@@ -80,7 +80,7 @@ MISTAKES = {
     'slots: last word one bit too short': (S, '(w % 4 == 3)) ? 5 : 16;', '(w % 4 == 3)) ? 4 : 16;'),
     'slots: latches always open': (S, 'assign gclk = clk & en_l;', 'assign gclk = clk;'),
     'slots: data one clock late': (S, 'wdata_q <= wdata;', 'if (!we) wdata_q <= wdata;'),
-    'channel: a taken token stays': (P, 'else if (took || filtered || drop)', 'else if (filtered || drop)'),
+    'channel: a taken token stays': (P, 'else if (took || filtered)', 'else if (filtered)'),
     'inputs one clock too new': ('trw_sync.v', 'q  <= s1;', 'q  <= d;'),
     'ui and uio pads swapped': (C, '{uio_s, uo_out, ui_s};', '{ui_s, uo_out, uio_s};'),
     'MISO and IRQ swapped': (C, 'irq, pad_out[5:4], miso,', 'miso, pad_out[5:4], irq,'),
@@ -100,9 +100,22 @@ MISTAKES = {
     'host: a write to an unused word restarts the unit': (G, 'restart <= we && (waddr < NW);', 'restart <= we;'),
     'host reads the flags of the wrong lane': (C, 'rpc, pend, flags, state, regs};', 'rpc, pend, state, flags, regs};'),
     'host reads LATE and OVERRUN swapped': (C, '.overrun (overrun), .late (late),', '.overrun (late), .late (overrun),'),
-    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1])', '.cfg_en (hwd[1]), .cfg_tap (hwd[0])'),
+    'connections: tap and enable swapped': (C, '.cfg_en (hwd[0]), .cfg_tap (hwd[1] &&', '.cfg_en (hwd[1]), .cfg_tap (hwd[0] &&'),
+    'connections: BUGS #167 again: HOST_OUT as a tap': (C, '.cfg_tap (hwd[1] && !port_we[C_H])', '.cfg_tap (hwd[1])'),
     'host: pin settings can change while a lane runs': (HOST, 'wire w_pc   = wr && !(|run) &&', 'wire w_pc   = wr && !(&run) &&'),
     'channel: the host loads although the token is not taken': (H, 'assign load = load_req && free;', 'assign load = load_req;'),
+    # What the blocks say, and how they are built. No proof saw these faults before December 28 (a review of the proofs).
+    'host: bytes of a read word swapped': (HOST, '.rd_data (rd_data),', '.rd_data ({rd_data[7:0], rd_data[15:8]}),'),
+    'host: SCK and MOSI swapped': (HOST, '.csn (csn), .sck (sck), .mosi (mosi), .miso (miso),\n        .wr', '.csn (csn), .sck (mosi), .mosi (sck), .miso (miso),\n        .wr'),
+    'memory: bytes of a read word swapped': ('trw_sram.v', '.A_DOUT      (rdata)', '.A_DOUT      ({rdata[7:0], rdata[15:8]})'),
+    'memory: requests of the two lanes swapped': (C, '.mem_en (l_en[k]), .mem_we (l_we[k])', '.mem_en (l_en[NL-1-k]), .mem_we (l_we[NL-1-k])'),
+    'I0 and I1 taken for each other': (C, '.in_take (take[2*k +: 2])', '.in_take ({take[2*k], take[2*k+1]})'),
+    'tokens taken from the wrong unit': (C, '.tx_take (take[C_U+u])', '.tx_take (take[C_U+NU-1-u])'),
+    'pins A and N of a unit swapped': (C, '.a_out (a_out[u]), .a_oe (a_oe[u]), .n_out (n_out[u]), .n_oe (n_oe[u])', '.a_out (n_out[u]), .a_oe (n_oe[u]), .n_out (a_out[u]), .n_oe (a_oe[u])'),
+    'enable of pin N from another unit': (C, '.n_oe (n_oe[u])', '.n_oe (n_oe[NU-1-u])'),
+    'U0 built as a basic unit': (C, 'trw_pin_unit #(.FULL (FULL)', 'trw_pin_unit #(.FULL (0)'),
+    'the answer fence in U2': (C, 'RX_EVENT_FENCE_UNIT = 1', 'RX_EVENT_FENCE_UNIT = 2'),
+    'every unit waits for the readers of U0': (C, '.all_taken (all_taken[u])', '.all_taken (all_taken[0])'),
 }
 UNIT = ['trw_pin_unit.v', 'trw_pin_tx.v', 'trw_pin_rx.v', 'trw_pin_io.v', 'trw_pin_bs.v', 'trw_defs.vh', 'trw_assert.vh']
 RESTARTS = {                                                # name -> (full unit, planted mistake)
@@ -182,12 +195,14 @@ def build(out, mistake=None, flat=False):
     edit(out/'trw_pins.v', '    output reg  [15:0]   pad_oe\n);', '    output reg  [15:0]   pad_oe, output wire [47:0] z_told\n); assign z_told = own;')
     edit(out/'trw_fabric.v', '    output wire [71:0] dropped\n);', '    output wire [71:0] dropped, output wire [225:0] z_told\n); assign z_told = {p_valid, p_seq, '
          'p_load, p_tok, take, cfg_we, cfg_accept, cfg_sel, cfg_tap, cfg_en, clr_dropped};')
-    edit(out/HOST, '    input  wire [15:0]       mem_rdata\n);', '    input  wire [15:0]       mem_rdata, output wire [32:0] z_bus, output wire [589:0] z_reads\n); '
+    edit(out/HOST, '    input  wire [15:0]       mem_rdata\n);', '    input  wire [15:0]       mem_rdata, output wire [32:0] z_bus, output wire [589:0] z_reads\n); wire [19:0] z_hears; '
          'assign z_reads = {time_now, host_slot, mosi, sck, csn, late, overrun, own_q, hin_free, hout_avail, hout_head, mem_rdata, port_state, '
          'dropped, rst_n, lane_dbg};')
-    edit(out/HOST, '        .rd_ack (rd_ack), .rd_done (rd_done)', '.z_bus(z_bus),        .rd_ack (rd_ack), .rd_done (rd_done)')
-    edit(out/'trw_sram.v', '    output wire [15:0] rdata\n);', '    output wire [15:0] rdata, output wire [30:0] z_told\n);')
-    edit(out/'trw_sram.v', '        .A_CLK  ', '        .z_told(z_told), .A_CLK  ')
+    edit(out/HOST, '        .rd_ack (rd_ack), .rd_done (rd_done)', '.z_bus(z_bus), .z_hears(z_hears),        .rd_ack (rd_ack), .rd_done (rd_done)')
+    text = (out/HOST).read_text(); head, tail = text.rsplit('endmodule', 1)
+    (out/HOST).write_text(head + 'always @(posedge clk) assert (z_hears == {csn, sck, mosi, miso, rd_data}); endmodule' + tail)
+    edit(out/'trw_sram.v', '    output wire [15:0] rdata\n);', '    output wire [15:0] rdata, output wire [30:0] z_told, output wire [15:0] z_says\n);')
+    edit(out/'trw_sram.v', '        .A_CLK  ', '        .z_told(z_told), .z_says(z_says), .A_CLK  ')
     pads = '{ui_in, uio_in, uo_out, uio_out, uio_oe, ena, rst_n}'     # the same at the top as inside
     edit(out/C, '    input  wire       rst_n\n);', f'    input  wire       rst_n, output wire [41:0] z_inside\n); assign z_inside = {pads};')
     edit(out/TOP, 'low to reset\n);', f'low to reset\n); wire [41:0] z_inside; always @(posedge clk) assert (z_inside == {pads});')

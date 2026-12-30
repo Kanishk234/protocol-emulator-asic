@@ -5,6 +5,40 @@
 [Hardware release v1.1.0](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) ·
 [Offline model ZIP](https://github.com/Kanishk234/protocol-emulator-asic/releases/download/v1.1.0/tripwire-reviewer-kit.zip)
 
+## Check our two main proofs in five minutes
+
+Everything that we say about the chip, with its limits and its command, is on one page:
+[Verification of v1.1.0, claim by claim](../reports/VERIFICATION_CLOSEOUT.md). Here are the two claims that matter most. You need the
+[project venv](../DEVELOPMENT.md#environment) and the OSS CAD Suite on the `PATH`.
+
+**Every lane instruction does what the written specification says, in any program.** A solver compares the lane with a second one that we
+wrote from the document. Then it has to find 34 mistakes that we plant.
+
+```sh
+python scripts/formal_lane_reference.py
+```
+
+It takes about two minutes and ends with `Lane = ISA.md: proven; 34 of 34 planted mistakes found`.
+
+**The gates that we submitted are the same design as the Verilog that we tested.** This takes the netlist from the release and the
+functions of its cells from the maker of the chips, and then has to refuse 13 changed netlists.
+
+```sh
+mkdir -p build/release && cd build/release
+curl -fLo release.zip https://github.com/Kanishk234/protocol-emulator-asic/releases/download/v1.1.0/tripwire-v1.1.0-tt_submission.zip
+curl -fLo cells.lib https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+unzip -jo release.zip '*tt_um_tripwire.v' && cd ../..
+python scripts/formal_netlist_equivalence.py build/release/tt_um_tripwire.v build/release/cells.lib
+```
+
+It takes about two minutes and ends with `The netlist is the Verilog: PROVEN`. With the same two files, `scripts/gl_replay.sh` plays all 146
+recorded chip tests on the gates.
+
+**Would we notice a mistake?** [A computer planted 2,500 faults](../reports/PLANTED_FAULTS.md) at random places. The report says who
+noticed them, and which kinds of mistake this cannot show.
+
+## A challenge after the freeze
+
 The [frozen-RTL challenge](../reports/FROZEN_RTL_CHALLENGE.md) adds two
 programs after v1.1.0, for PDM microphone capture and BiSS-C position
 readout, and tests them against the release's Verilog sources.
@@ -78,7 +112,7 @@ git diff --exit-code cfcc3a00 v1.1.0 -- src macro info.yaml spec .github/workflo
 | Maintained source, workflows, and qualification receipts | [Release-commit repository audit](https://github.com/Kanishk234/protocol-emulator-asic/actions/runs/51488837956) · [Run the audit locally](../DEVELOPMENT.md) |
 | Exact routed workloads and their scope | [Release notes](https://github.com/Kanishk234/protocol-emulator-asic/releases/tag/v1.1.0) · [Protocol matrix](../guides/protocols.md) |
 | FPGA evidence and hardware setup | [PYNQ-Z2 results and bitstream hash](../../fpga/pynq-z2/RESULTS.md) · [Board guide](../../fpga/pynq-z2/README.md) |
-| Known limits and historical evidence | [Verification guide](../guides/verification.md) · [Verification report](../reports/VERIFICATION_REPORT.md) |
+| Known limits and historical evidence | [Verification guide](../guides/verification.md) · [Report for v1.0](../reports/VERIFICATION_REPORT.md) |
 
 ### Replay the new firmware on the submitted netlist
 
@@ -102,7 +136,7 @@ creation and modification timestamps in the GDS records. The remaining
 records match the original artifact.
 
 This replay checks the four PDM and BiSS-C cases against the functional
-gate model in about 2–3 minutes on the recorded test machine (11 minutes on a slower one), after
+gate model in 3 to 15 minutes, depending on the machine, after
 downloads. The script verifies the test inventory and treats a skipped
 case as a failure. The run uses no SDF delay annotation.
 [Frozen firmware and test scope](../reports/FROZEN_RTL_CHALLENGE.md)

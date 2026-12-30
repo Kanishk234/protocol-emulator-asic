@@ -6,8 +6,8 @@ trw_pin_unit, for the basic and for the full unit. The settings of this mode, pa
 The proof is an induction from any state in which the two agree, so it holds for any length of time after a reset.
 The one condition is that the settings change only with a restart.
 
-The chip differs from the document in one known case, BUGS #165. The same comparison without this exception must fail.
-Then one mistake at a time is planted in the real sender, and the solver must find each one starting from a reset.
+Then one mistake at a time is planted in the real sender, and the solver must find each one starting from a reset. One of
+them is BUGS #165, a fault of v1.1.0.
 """
 from reference_proof import run
 
@@ -19,7 +19,8 @@ MISTAKES = {
     'no abort': (T, "wire lk_abort = linked && sel_fall &&", "wire lk_abort = 1'b0 &&"),
     'abort keeps the bits': (T, "else if (lk_abort)\n                rem <= 5'd0;", "else if (1'b0)\n                rem <= 5'd0;"),
     'preload forgotten': (T, 'lk_pre <= tk && h_lk && tx_preload &&', "lk_pre <= 1'b0 &&"),
-    'preload although a bit is still out': (T, "tx_preload && (rem == 5'd0) && !lk_ret;", "tx_preload && (rem == 5'd0);"),
+    'preload although a bit is still out': (T, "(rem == 5'd0) && (!lk_ret || lk_abort);", "(rem == 5'd0);"),
+    'BUGS #165 again: first bit lost after a deselection': (T, "(rem == 5'd0) && (!lk_ret || lk_abort);", "(rem == 5'd0) && !lk_ret;"),
     'no joined words': (T, 'wire lk_join = !lk_abort && lk_edge && lk_ret && tk && h_lk;', "wire lk_join = 1'b0;"),
     'joined word sends bit 0 twice': (T, "lk_join ? {1'b0, lenm1} : ({1'b0, lenm1} + 5'd1)", "{1'b0, lenm1} + 5'd1"),
     'joined word of one bit': (T, "lk_ret <= (lenm1 == 4'd0);", "lk_ret <= 1'b0;"),
@@ -51,11 +52,11 @@ assign r_shift = {3'd0, lk_ret, lk_pre, ntx_v, ntx, bi, sreg};
 assign r_rem = rem;
 assign r_other = {p_act, pend_v && pend_k == K_START};
 assign r_carrier = {cph, ct};"""),
-    ('trw_pin_unit.v', '.late_set (late_t)\n', '.late_set (late_t), .r_lvl_now(r_lvl_now), .r_lvl(r_lvl), '
+    ('trw_pin_unit.v', '.late_set (late_t), .smp_two (smp_two)\n', '.late_set (late_t), .smp_two (smp_two), .r_lvl_now(r_lvl_now), .r_lvl(r_lvl), '
      '.r_oe_now(r_oe_now), .r_oe_v(r_oe_v), .r_busy(r_busy), .r_shift(r_shift), .r_rem(r_rem), .r_other(r_other), .r_carrier(r_carrier)\n'),
 ]
 UNIT = '-set FULL {} -set USE_MERGED_LEVEL 1 -set USE_LEVEL_CACHE 1 -set USE_SAMPLE_DELTA 1 -set USE_BITSYNC_ACTIVE 1'
 
 if __name__ == '__main__':
     run('The linked sender', 'formal_pin_linked_tx_reference', 'pin_linked_tx_reference.vh', FILES, 'trw_pin_unit',
-        proofs={'basic unit': UNIT.format(0), 'full unit': UNIT.format(1)}, known={'BUGS #165': 'STRICT_P9'}, mistakes=MISTAKES, ports=PORTS)
+        proofs={'basic unit': UNIT.format(0), 'full unit': UNIT.format(1)}, known={}, mistakes=MISTAKES, ports=PORTS)

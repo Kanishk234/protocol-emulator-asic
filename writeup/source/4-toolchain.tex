@@ -357,12 +357,12 @@ from host import Host
 
 host = Host(xfer)
 print(host.ident())                  # the version and the chip's ID
-host.load(json.load(open("uart.json")))   # once after each reset
+host.load(json.load(open("uart.json")))
 host.push(0x55)                      # send a byte
 print(host.pop())                    # a received token, or None
 \end{Verbatim}
 
-To change to another program, pulse the chip's reset pin first and then load. \code{load} refuses to load a chip that has already run, because old state would stay in the lanes.
+To change to another program, just load it. \code{load} always clears the chip first, so that no state of the old program stays behind. Version 1.1 cannot do this and needs a pulse on its reset pin before each load.
 
 For the PYNQ-Z2 board, which holds the whole design in an FPGA, everything is ready. A notebook loads one program after another and shows the pins, and changing from UART to I$^2$C takes about 90 milliseconds. \repo{fpga/pynq-z2/README.md} explains how to set it up.
 

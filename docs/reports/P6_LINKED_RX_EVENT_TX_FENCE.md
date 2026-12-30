@@ -1,4 +1,8 @@
-# Experimental linked RX event / TX fence (P6)
+# Linked RX event / TX fence (P6)
+
+**On v1.2 the fence is on for U1** (D-215, rule P46 in `ARCHITECTURE.md`). The software model has it, and
+`scripts/formal_pin_unit_reference.py` proves the unit against the rule. The text below is from the first experiment on v1.1.0,
+where it was off. The limits under "Scope and limitations" still hold, except for the ones about the model and the layout.
 
 `trw_chip.RX_EVENT_FENCE_UNIT` is an elaboration-time selector, default `-1` (off); stock production top does not select it. This experimental option uses existing pin/event configuration, without adding firmware image or host register bits. It activates only for a selected pin running LINKED_RX with EV_RESET, a clock-qualified delimiter, and rising/falling-edge SHIFT TX. P2’s additional RX entry and this fence cannot be active on the same unit: if both selectors designate that unit, P2 takes precedence and its fence is disabled. Select distinct units to use the experiments together.
 
@@ -13,4 +17,4 @@ The policy is intended for DATA-only linked reply streams in which a complete po
 Use stable bindings and distinct simulation build/result directories for each backend and selector:
 
 - Component: `make -C test_internal/pin SIM=icarus FULL=1 RX_EVENT_TX_FENCE=1 COCOTB_TEST_MODULES=test_p6_event_fence`.
-- Chip: `make -C test_internal/chip SIM=icarus RX_EVENT_FENCE_UNIT=0 COCOTB_TEST_MODULES=test_p6_event_fence`, repeat with selector `-1` for the expected legacy gap and `SIM=verilator` for independent emulation. Use normal project cocotb dependencies. The intentional diagnostic controls are not in default CI.
+- Chip: `make -C test_internal/chip SIM=icarus RX_EVENT_FENCE_UNIT=1 COCOTB_TEST_MODULES=test_p6_event_fence`, repeat with selector `-1` for the expected legacy gap and `SIM=verilator` for independent emulation. Use normal project cocotb dependencies. The intentional diagnostic controls are not in default CI.

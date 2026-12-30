@@ -1,0 +1,102 @@
+name: issue32-wire-rc
+on:
+  push:
+    branches:
+      - analysis/issue32-wire-rc-u0-audit
+    paths:
+      - 'scripts/issue32/**'
+      - '.github/workflows/issue32-wire-rc.yaml'
+  workflow_dispatch:
+    inputs:
+      official_run:
+        description: Official v1.1.0 GDS run ID
+        required: true
+        default: '51506495934'
+      pr23_run:
+        description: Optional PR #23 GDS run ID for read-only failure comparison
+        required: false
+        default: '51871208621'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  wire-rc-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Bind exact official v1.1.0 source revision
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.official_run || '51506495934' }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          mkdir -p build
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > build/timing-source.json
+          jq -e '.status == "completed" and .conclusion == "success" and .path == ".github/workflows/gds.yaml"' build/timing-source.json
+          echo "sha=$(jq -r .head_sha build/timing-source.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          path: candidate
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.official_run || '51506495934' }}
+
+      - name: Read original PDK identity
+        run: |
+          jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          FLOW_VERSION=$(jq -er '.FLOW_VERSION | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+(\\.dev[0-9]+|rc[0-9]+)?$"))' submission/tt_submission/pdk.json)
+          echo "FLOW_VERSION=$FLOW_VERSION" >> "$GITHUB_ENV"
+
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.official_run || '51506495934' }}
+
+      - name: Download PR #23 GDS_logs read-only (best-effort comparison)
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: pr23
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.pr23_run || '51871208621' }}
+
+      - name: Run local unit tests and read-only Issue #32 wire RC and U0 25-path audit
+        run: |
+          scripts/setup_venv.sh
+          source .venv/bin/activate
+          pip install --quiet pytest "librelane==$FLOW_VERSION"
+          python -m pytest -q scripts/issue32/test_issue32_local.py
+          python scripts/issue32/run_issue32_ci.py --candidate candidate --pr23 pr23 --pdk-root /home/runner/pdk --output build/issue32
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue32-results
+          path: |
+            build/issue32/
+            build/timing-source.json

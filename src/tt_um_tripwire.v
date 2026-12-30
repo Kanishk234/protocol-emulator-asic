@@ -9,7 +9,7 @@
 // 19 pads belong to the pin units through the owner registers.
 `default_nettype none
 
-module tt_um_tripwire (
+module tt_um_tripwire #(parameter ENABLE_AUTONOMOUS=0) (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -19,7 +19,7 @@ module tt_um_tripwire (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
-    trw_chip u_chip (
+    trw_chip #(.ENABLE_AUTONOMOUS(ENABLE_AUTONOMOUS)) u_chip (
         .ui_in (ui_in), .uo_out (uo_out), .uio_in (uio_in), .uio_out (uio_out), .uio_oe (uio_oe),
         .ena (ena), .clk (clk), .rst_n (rst_n)
     );

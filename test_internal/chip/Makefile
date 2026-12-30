@@ -15,7 +15,7 @@ MACRO_MODELS = $(MACRO_DIR)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(MACRO_DIR)
 ifneq ($(GATES),yes)
 # RTL
 SIM_BUILD = sim_build/rtl
-VERILOG_SOURCES = $(addprefix $(SRC_DIR)/,$(CHIP_SOURCES)) $(MACRO_MODELS) $(TB_DIR)/tb_chip.v
+VERILOG_SOURCES = $(addprefix $(SRC_DIR)/,$(CHIP_SOURCES)) $(addprefix $(SRC_DIR)/,trw_autonomous_session.sv autonomous_prefetch.sv lease_release_observer.sv leased_spi_query.sv) $(MACRO_MODELS) $(TB_DIR)/tb_chip.v
 COMPILE_ARGS += -I$(SRC_DIR) -DFUNCTIONAL -DSIM_ASSERT
 else
 # Gate level: supply NETLIST and matching PDK_ROOT explicitly (with the UDP file,
@@ -60,6 +60,16 @@ else
 COMPILE_ARGS += -Ptb_chip.RX_EVENT_FENCE_UNIT=$(RX_EVENT_FENCE_UNIT)
 endif
 export RX_EVENT_FENCE_UNIT
+endif
+ifneq ($(origin ENABLE_AUTONOMOUS),undefined)
+ifeq ($(GATES),yes)
+$(error ENABLE_AUTONOMOUS is RTL-only)
+endif
+ifeq ($(SIM),verilator)
+COMPILE_ARGS += -GENABLE_AUTONOMOUS=$(ENABLE_AUTONOMOUS)
+else
+COMPILE_ARGS += -Ptb_chip.ENABLE_AUTONOMOUS=$(ENABLE_AUTONOMOUS)
+endif
 endif
 COCOTB_TEST_MODULES ?= test_chip
 

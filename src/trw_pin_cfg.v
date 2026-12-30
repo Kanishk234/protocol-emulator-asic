@@ -210,6 +210,7 @@ module trw_pin_cfg #(
                         // Transparent while the gated clock is high (intentional latch).
                         reg q;
                         if ((16*w + b) == `TRW_PC_IDLE_LSB ||
+                            (16*w + b) == `TRW_PC_OD_LSB ||
                             (FULL != 0 && (16*w + b) >= `TRW_PC_PERIOD_LSB &&
                              (16*w + b) < `TRW_PC_PERIOD_LSB + 8)) begin : g_timing_ff
                             // Same write edge/visibility as the staged latch. Reset

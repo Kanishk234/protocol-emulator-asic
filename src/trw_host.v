@@ -27,6 +27,7 @@ module trw_host #(
     parameter NL = 3,                       // lanes
     parameter NU = 6,                       // pin units
     parameter NC = 13,                      // fabric consumer ports
+    parameter ENABLE_AUTONOMOUS = 0,
     parameter LDW = 180                     // lane debug bus width, per lane
 ) (
     input  wire              clk,
@@ -78,7 +79,12 @@ module trw_host #(
     output wire              mem_we,
     output wire [8:0]        mem_addr,
     output wire [15:0]       mem_wdata,
-    input  wire [15:0]       mem_rdata
+    input  wire [15:0]       mem_rdata,
+    output wire legacy_idle,
+    output wire autonomous_write,
+    output wire legacy_activity,
+    output wire [15:0] autonomous_addr,
+    input wire [15:0] autonomous_status
 );
     // ---------------------------------------------------------------- SPI
     wire        wr, rd_req, rd_ack, rd_done;
@@ -90,6 +96,9 @@ module trw_host #(
         .rd_ack (rd_ack), .rd_done (rd_done)
     );
     assign wdata = wd;
+    assign autonomous_write = (ENABLE_AUTONOMOUS != 0) && wr && wa >= 16'h00f0 && wa <= 16'h00f5;
+    assign autonomous_addr = wa;
+    assign legacy_activity = wr || rd_req;
 
     // ---------------------------------------------------------------- write decode
     wire [15:0] o_uf  = wa - `TRW_HA_UNIT_FLAGS;
@@ -288,6 +297,7 @@ module trw_host #(
         else if (ra == `TRW_HA_IRQ_EN)              rd_data = {5'd0, irq_en};
         else if (ra == `TRW_HA_IRQ_STATUS)          rd_data = {5'd0, irq_st};
         else if (r_uf < NU)                         rd_data = {14'd0, uf_late, uf_ovr};
+        else if ((ENABLE_AUTONOMOUS != 0) && ra == 16'h00f3) rd_data = autonomous_status;
         else if (ra == `TRW_HA_VERSION)             rd_data = `TRW_SPEC_VERSION;
         else if (ra == `TRW_HA_ID)                  rd_data = `TRW_HOST_ID;
         else if (r_pt < NC)                         rd_data = port_status_word;
@@ -298,4 +308,5 @@ module trw_host #(
         else if (ra == `TRW_HA_HOST_OUT)            rd_data = hout_head[15:0];
         else if (r_sr < `TRW_HA_SRAM_N)             rd_data = h_rq;
     end
+    assign legacy_idle = csn && !wr && !rd_req && !rd_ack && !rd_done && !hp_v && !h_await;
 endmodule

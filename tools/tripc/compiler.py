@@ -39,6 +39,7 @@ from tripsim.pinunit import PinConfig
 
 from .channel_graph import report_channel_graph
 from .expr import ExprError, evaluate
+from .p46_warning import check_p46_warnings
 from .reaction import always_pending, analyze_lane
 from .service import routine_service
 
@@ -485,6 +486,7 @@ class Compiler:
             "routines": {name: {"index": i, "words": nw, "max_steps": st}
                          for i, (name, nw, st) in enumerate(rinfo)},
         }
+        self.warnings.extend(check_p46_warnings(image))
         return image, self.report(image, rinfo)
 
     def report(self, image, rinfo):

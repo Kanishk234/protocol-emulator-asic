@@ -36,7 +36,7 @@ def test_candidates_schema_offline(tmp_path: pathlib.Path):
     assert p.returncode == 0, p.stderr + p.stdout
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["errors"] == []
-    assert set(data["candidates"]) == {"c1_margins", "c2_layers_rc"}
+    assert set(data["candidates"]) == {"c4_mode_ff", "c4_mode_ff_s06"}
 
 
 def test_info_yaml_has_clock_hz():
@@ -46,16 +46,14 @@ def test_info_yaml_has_clock_hz():
 
 def test_layers_rc_uses_pr49_calibrated_values():
     spec = json.loads((REPO_ROOT / "scripts/issue34/candidates.json").read_text(encoding="utf-8"))
-    c1 = spec["candidates"]["c1_margins"]["config_override"]
-    c2 = spec["candidates"]["c2_layers_rc"]["config_override"]
-    assert "LAYERS_RC" not in c1
-    rc = c2["LAYERS_RC"]["*"]
-    assert set(rc) == {"Metal2", "Metal3", "Metal4"}
-    for layer in ("Metal2", "Metal3", "Metal4"):
-        assert 5.1e-4 <= rc[layer]["res"] <= 5.25e-4  # kOhm/um
-        assert 1.3e-4 <= rc[layer]["cap"] <= 1.5e-4   # pF/um
-    # C2 differs from C1 strictly by LAYERS_RC (clean A/B attribution).
-    assert {k: v for k, v in c2.items() if k != "LAYERS_RC"} == c1
+    for name in ("c4_mode_ff", "c4_mode_ff_s06"):
+        rc = spec["candidates"][name]["config_override"]["LAYERS_RC"]["*"]
+        assert set(rc) == {"Metal2", "Metal3", "Metal4"}
+        for layer in ("Metal2", "Metal3", "Metal4"):
+            assert 5.1e-4 <= rc[layer]["res"] <= 5.25e-4  # kOhm/um
+            assert 1.3e-4 <= rc[layer]["cap"] <= 1.5e-4   # pF/um
+        patch = REPO_ROOT / spec["candidates"][name]["rtl_patch"]
+        assert patch.is_file()
 
 
 def test_parse_top_paths_counts_hold_delaybuf_and_latch():

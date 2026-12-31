@@ -11,7 +11,7 @@ on:
       candidates:
         description: JSON array of candidate names to run
         required: false
-        default: '["c1_margins", "c2_layers_rc"]'
+        default: '["c4_mode_ff", "c4_mode_ff_s06"]'
 
 permissions:
   contents: read
@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        candidate: [c1_margins, c2_layers_rc]
+        candidate: [c4_mode_ff, c4_mode_ff_s06]
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -85,23 +85,30 @@ jobs:
           python-version: '3.11'
 
       - name: Apply ephemeral candidate config overlay (never committed)
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
         run: |
           python3 - <<'PY'
-          import json, pathlib
-          cand = "${{ matrix.candidate }}"
+          import json, os, pathlib, re, subprocess
+          cand = os.environ["CANDIDATE"]
           spec = json.loads(pathlib.Path("scripts/issue34/candidates.json").read_text())
-          ov = spec["candidates"][cand]["config_override"]
+          entry = spec["candidates"][cand]
+          patch = entry.get("rtl_patch")
+          if patch:
+              subprocess.check_call(["git", "apply", "--check", patch])
+              subprocess.check_call(["git", "apply", patch])
+              print(f"Applied ephemeral RTL patch: {patch}")
+          ov = entry["config_override"]
           cfg_path = pathlib.Path("src/config.json")
           cfg = json.loads(cfg_path.read_text())
           cfg.update(ov)
           cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
           info_path = pathlib.Path("info.yaml")
           txt = info_path.read_text()
-          import re
           txt_new, n = re.subn(r"clock_hz:\s*\d+", "clock_hz: 60000000", txt, count=1)
           assert n == 1, "clock_hz not found in info.yaml"
           info_path.write_text(txt_new)
-          print(f"Applied {cand}: CLOCK_PERIOD={cfg['CLOCK_PERIOD']}, LAYERS_RC={'LAYERS_RC' in ov}")
+          print(f"Applied {cand}: CLOCK_PERIOD={cfg['CLOCK_PERIOD']}, LAYERS_RC={'LAYERS_RC' in ov}, patch={patch}")
           PY
 
       - name: Build GDS at 60 MHz (official Tiny Tapeout flow)

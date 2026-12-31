@@ -1,0 +1,18 @@
+diff --git a/src/trw_pin_cfg.v b/src/trw_pin_cfg.v
+index 01241d61..5bf4ba94 100644
+--- a/src/trw_pin_cfg.v
++++ b/src/trw_pin_cfg.v
+@@ -160,7 +160,12 @@ module trw_pin_cfg #(
+     localparam [`TRW_PC_BITS-1:0] ONE = 1;
+     localparam [`TRW_PC_BITS-1:0] PIN = 31;
+     localparam [`TRW_PC_BITS-1:0] TIME = {{(`TRW_PC_BITS-24){1'b0}}, 24'hFFFFFF};
+-    localparam [`TRW_PC_BITS-1:0] FF_ALL = (ONE << `TRW_PC_IDLE_LSB) | (ONE << `TRW_PC_OD_LSB) | (ONE << `TRW_PC_C_OE_LSB)
++    // Issue #34 Run 2 (C4): also move TXMODE/RXMODE (g_word[0][4:0]) into flip-flops (+20 FFs total across U0-U3).
++    // In Run 1b (c2_layers_rc, 59.88 MHz / -0.0345 ns), 9 of the 10 slowest paths launched from txmode[2:1] latches.
++    localparam [`TRW_PC_BITS-1:0] TXM = 7;
++    localparam [`TRW_PC_BITS-1:0] RXM = 3;
++    localparam [`TRW_PC_BITS-1:0] FF_ALL = (TXM << `TRW_PC_TXMODE_LSB) | (RXM << `TRW_PC_RXMODE_LSB)
++                                         | (ONE << `TRW_PC_IDLE_LSB) | (ONE << `TRW_PC_OD_LSB) | (ONE << `TRW_PC_C_OE_LSB)
+                                          | (PIN << `TRW_PC_PIN_A_LSB) | (PIN << `TRW_PC_PIN_N_LSB);
+     localparam [`TRW_PC_BITS-1:0] FF_FULL = (PIN << `TRW_PC_PIN_B_LSB) | (PIN << `TRW_PC_PIN_S_LSB)
+                                           | (TIME << `TRW_PC_PERIOD_LSB) | (TIME << `TRW_PC_SAMPLEOFS_LSB)

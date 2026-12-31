@@ -4,6 +4,8 @@
     "base_branch": "v1.2-asic",
     "baseline_gds_run": 52488838736,
     "baseline_timing_run": 52513831982,
+    "run1b_c2_run": 52860917942,
+    "run1b_c2_slow_slack_ns": -0.034465,
     "baseline_period_ns": 20.0,
     "baseline_slow_slack_ns": 1.47956,
     "baseline_fmax_mhz": 53.9944,
@@ -19,8 +21,9 @@
     ]
   },
   "candidates": {
-    "c1_margins": {
-      "description": "Zero-RTL config control (Run 1b): 60 MHz period, realistic +0.30 ns setup margins (down from 2.0/1.5 after Run 1 stalled on 1,939 endpoints), 20% setup buffer/TNS caps, trimmed hold margins, slew/fanout caps, post-GRT repair, IOPad/a221oi_1 exclusion (stock empty LAYERS_RC).",
+    "c4_mode_ff": {
+      "description": "Run 2 primary (C4): c2_layers_rc + IN_FF for TXMODE/RXMODE (g_word[0][4:0], +20 FFs total) + hold 0.12/0.08 + max_tran 1.5.",
+      "rtl_patch": "scripts/issue34/patches/c4_mode_ff.patch",
       "config_override": {
         "CLOCK_PERIOD": 16.667,
         "PL_RESIZER_SETUP_SLACK_MARGIN": 0.3,
@@ -29,9 +32,9 @@
         "GRT_RESIZER_SETUP_MAX_BUFFER_PCT": 20,
         "PL_RESIZER_SETUP_REPAIR_TNS_PCT": 20,
         "GRT_RESIZER_SETUP_REPAIR_TNS_PCT": 20,
-        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
-        "MAX_TRANSITION_CONSTRAINT": 0.75,
+        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.12,
+        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
+        "MAX_TRANSITION_CONSTRAINT": 1.5,
         "MAX_FANOUT_CONSTRAINT": 8,
         "RUN_POST_GRT_DESIGN_REPAIR": true,
         "RUN_POST_GRT_RESIZER_TIMING": true,
@@ -42,22 +45,30 @@
           "sg13cmos5l_a22oi_1",
           "sg13cmos5l_a221oi_1",
           "sg13cmos5l_IOPad*"
-        ]
+        ],
+        "LAYERS_RC": {
+          "*": {
+            "Metal2": {"res": 0.0005185, "cap": 0.0001394},
+            "Metal3": {"res": 0.0005185, "cap": 0.0001451},
+            "Metal4": {"res": 0.0005185, "cap": 0.0001354}
+          }
+        }
       }
     },
-    "c2_layers_rc": {
-      "description": "Zero-RTL primary candidate (Run 1b): exact c1_margins plus corner-keyed LAYERS_RC calibrated from PR #49 (IHP-Open-PDK #1282: R_sheet=0.5185 ohm/um, C_half_cc per metal layer from 44,014/44,014 joined TRIPWIRE nets).",
+    "c4_mode_ff_s06": {
+      "description": "Run 2 margin arm (C4+): exact c4_mode_ff with PL/GRT setup margin raised to 0.6 ns (buffer/TNS caps 25%) to hit >= +0.30 ns reserve cleanly.",
+      "rtl_patch": "scripts/issue34/patches/c4_mode_ff.patch",
       "config_override": {
         "CLOCK_PERIOD": 16.667,
-        "PL_RESIZER_SETUP_SLACK_MARGIN": 0.3,
-        "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.3,
-        "PL_RESIZER_SETUP_MAX_BUFFER_PCT": 20,
-        "GRT_RESIZER_SETUP_MAX_BUFFER_PCT": 20,
-        "PL_RESIZER_SETUP_REPAIR_TNS_PCT": 20,
-        "GRT_RESIZER_SETUP_REPAIR_TNS_PCT": 20,
-        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
-        "MAX_TRANSITION_CONSTRAINT": 0.75,
+        "PL_RESIZER_SETUP_SLACK_MARGIN": 0.6,
+        "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.6,
+        "PL_RESIZER_SETUP_MAX_BUFFER_PCT": 25,
+        "GRT_RESIZER_SETUP_MAX_BUFFER_PCT": 25,
+        "PL_RESIZER_SETUP_REPAIR_TNS_PCT": 25,
+        "GRT_RESIZER_SETUP_REPAIR_TNS_PCT": 25,
+        "PL_RESIZER_HOLD_SLACK_MARGIN": 0.12,
+        "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.08,
+        "MAX_TRANSITION_CONSTRAINT": 1.5,
         "MAX_FANOUT_CONSTRAINT": 8,
         "RUN_POST_GRT_DESIGN_REPAIR": true,
         "RUN_POST_GRT_RESIZER_TIMING": true,

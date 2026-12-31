@@ -121,3 +121,44 @@ def test_opaque_image_and_non_mutation():
     ws = check_p46_warnings(img)
     assert len(ws) == 1
     assert img == snap
+
+
+def test_audit_edge_cases():
+    # [MEDIUM] ev_qual=true/false encodes to EV_QUAL_1/EV_QUAL_0 in pinregs.py.
+    for val in ("true", "false"):
+        img, _ = compile_text(
+            _base_p46_trw(
+                u1_extra=f"ev_reset=true ev_qual={val} ev_edge=both tx_edge=fall rxmode=linked_rx txmode=shift"
+            )
+        )
+        assert len(check_p46_warnings(img)) == 1, f"missed ev_qual={val}"
+
+    # [LOW] Last-write-wins own resolution: overwrite to U1 clears warning; overwrite to U2 warns on U2 only.
+    img_cleared, _ = compile_text(_base_p46_trw(own_line="own uio1 U0\nown uio1 U1"))
+    assert check_p46_warnings(img_cleared) == []
+
+    img_u2, _ = compile_text(
+        _base_p46_trw(
+            u0_line="pin U2: pin_a=uio1 pin_b=uio0 od=true idle=1 txmode=clkgen period=100",
+            own_line="own uio1 U0\nown uio1 U2",
+        )
+    )
+    ws_u2 = check_p46_warnings(img_u2)
+    assert len(ws_u2) == 1 and "U2 owns and drives" in ws_u2[0]
+
+    # [LOW] Input-only pad (ui0) and host pad (uo3) are not drivable by owner registers.
+    input_src = """\
+program p46_ui0
+pin U1: pin_a=uio0 pin_b=ui0 od=true idle=1 order=msb rx_edge=rise rx_nbits=8 ev_reset=true ev_qual=1 ev_edge=both tx_edge=fall rxmode=linked_rx txmode=shift
+pin U0: pin_a=ui0 txmode=clkgen period=100
+own ui0 U0
+"""
+    assert check_p46_warnings(compile_text(input_src)[0]) == []
+
+    # [INFO] ev_pin=c still warns conservatively matching RTL.
+    img_c, _ = compile_text(
+        _base_p46_trw(
+            u1_extra="ev_pin=c ev_reset=true ev_qual=1 ev_edge=both tx_edge=fall rxmode=linked_rx txmode=shift"
+        )
+    )
+    assert len(check_p46_warnings(img_c)) == 1

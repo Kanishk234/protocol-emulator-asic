@@ -177,11 +177,13 @@ def judge_dynamixel2_rx(raw_bytes):
     Returns `(rxpacket, result, error)`. Non-zero `result` (e.g. COMM_RX_CORRUPT)
     indicates rejection by the official SDK.
     """
-    from dynamixel_sdk import Protocol2PacketHandler
+    from dynamixel_sdk import PKT_ERROR, Protocol2PacketHandler
 
     handler = Protocol2PacketHandler()
     port = _MemoryPort(raw_bytes)
-    return handler.rxPacket(port, False)
+    rxpacket, result = handler.rxPacket(port, False)
+    error = rxpacket[PKT_ERROR] if result == 0 and len(rxpacket) > PKT_ERROR else 0
+    return rxpacket, result, error
 
 
 def build_dynamixel2_tx(packet_id, instruction, params=()):

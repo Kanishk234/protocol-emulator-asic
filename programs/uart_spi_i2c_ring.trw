@@ -1,8 +1,8 @@
 # Issue #29 D4: 2-byte SPI RX packing + 32-word SRAM unified ring + DRR drain.
-# Zero RTL changes. Uses ~165/512 SRAM words (347 free), 12/12 L0 slots, 12/12 L1 slots.
+# Zero RTL changes. Uses 291/512 SRAM words (221 free), 12/12 L0 slots, 12/12 L1 slots.
 # Zero blocking OUT on the hot path:
 #   - push_d (2B SPI), push_e (CS + odd-byte tail flush), push_u (UART frame check)
-#     write into SRING/STAG (32 words) in ~50-80 clks on mod-4 and NEVER wait on O1.
+#     write into SRING/STAG (32 words; 29-42 worst-case steps) and NEVER wait on O1.
 #   - drain_load alternates DRR(quantum=1) between SRING (SPI/CS/UART) and RING (I2C)
 #     and stages 1 word into r1 with state ED/EC/EE + f2=1 (emit pending).
 #   - Urgent ED/EC/EE reflex slots emit O1 <- r1 non-blockingly and clear f2 via CLR_F2

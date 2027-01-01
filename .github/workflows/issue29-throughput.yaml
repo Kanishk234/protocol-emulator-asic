@@ -176,6 +176,7 @@ jobs:
           path: build/issue29_all
       - name: Score Issue #29 gates & ±0-clk parity
         run: |
+          python -m unittest -v test_internal/issue29/test_score_issue29.py
           mkdir -p build/issue29_flat
           find build/issue29_all -type f -exec cp {} build/issue29_flat/ \;
           python test_internal/issue29/score_issue29.py --dir build/issue29_flat --out build/issue29_flat/issue29_scorecard.json

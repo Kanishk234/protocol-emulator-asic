@@ -1,4 +1,4 @@
-"""Aggregate Issue #29 D1/D2/D3, zero-gap model, 8 Mbaud capture & dual-sim parity."""
+"""Aggregate Issue #29 D1-D4/D4_tight, zero-gap model, 8 Mbaud capture & dual-sim parity."""
 from __future__ import annotations
 
 import argparse
@@ -22,15 +22,16 @@ def _summarize_load(path: Path) -> dict:
     for rate, rows in sorted(by_rate.items(), key=lambda kv: kv[1][0]["spi_half"], reverse=True):
         zero_loss = sum(
             1 for r in rows
-            if r["spi"]["dropped_count"] == 0
-            and r["spi"]["tail_unmatched_count"] == 0
-            and r["uart"]["dropped_count"] == 0
-            and r["uart"]["tail_unmatched_count"] == 0
-            and r["i2c"]["dropped_count"] == 0
-            and r["i2c"]["tail_unmatched_count"] == 0
+            if all(
+                r[p]["rx"] == r[p]["offered"]
+                and r[p]["dropped_count"] == 0
+                and r[p]["tail_unmatched_count"] == 0
+                and r[p]["in_order_ok"] is True
+                and r[p]["conservation"]["ok"] is True
+                for p in ("spi", "uart", "i2c")
+            )
             and r["unit_flags_final"] == [0, 0, 0, 0]
             and all(v == 0 for v in r["dropped_regs_final"])
-            and r["spi"]["in_order_ok"] and r["uart"]["in_order_ok"] and r["i2c"]["in_order_ok"]
         )
         rates[rate] = {
             "spi_half": rows[0]["spi_half"],
@@ -49,7 +50,22 @@ def _summarize_load(path: Path) -> dict:
             "ambiguous_total": sum(r[p]["ambiguous_match_count"] for r in rows for p in ("spi", "uart", "i2c")),
         }
     odd_runs = [r for r in d["runs"] if r.get("odd_tail")]
-    return {"mode": d["mode"], "source_sha": d["source_sha"], "rates": rates, "odd_tail_runs": len(odd_runs), "odd_tail_ok": all(r["spi"]["rx"] == r["spi"]["offered"] and r["unit_flags_final"] == [0, 0, 0, 0] for r in odd_runs)}
+    odd_tail_ok = bool(odd_runs) and all(
+        all(
+            r[p]["rx"] == r[p]["offered"]
+            and r[p]["dropped_count"] == 0
+            and r[p]["tail_unmatched_count"] == 0
+            and r[p]["in_order_ok"] is True
+            and r[p]["conservation"]["ok"] is True
+            for p in ("spi", "uart", "i2c")
+        )
+        and r["ring_overflow_count"] == 0
+        and r["cs_events"] == 2
+        and r["unit_flags_final"] == [0, 0, 0, 0]
+        and all(v == 0 for v in r["dropped_regs_final"])
+        for r in odd_runs
+    )
+    return {"mode": d["mode"], "source_sha": d["source_sha"], "rates": rates, "odd_tail_runs": len(odd_runs), "odd_tail_ok": odd_tail_ok}
 
 
 def _compact(r: dict) -> dict:
@@ -93,11 +109,31 @@ def main() -> int:
 
     zg = eval_zerogap()
     d4_rates = summaries.get("d4", {}).get("rates", {})
-    gate_beat_556 = any(
-        d4_rates.get(rk, {}).get("zero_loss_runs", 0) == 10
-        for rk in ("625k", "781k")
-    ) and d4_rates.get("556k", {}).get("zero_loss_runs", 0) == 10
-    gate_8m = all(m8.get(s, {}).get("exact_match") and m8.get(s, {}).get("received_bytes") == 1024 for s in ("verilator", "icarus"))
+    gate_beat_556 = (
+        d4_rates.get("556k", {}).get("n") == 10
+        and d4_rates.get("556k", {}).get("zero_loss_runs") == 10
+        and any(
+            d4_rates.get(rk, {}).get("n") == 10
+            and d4_rates.get(rk, {}).get("zero_loss_runs") == 10
+            for rk in ("625k", "781k")
+        )
+    )
+    gate_8m = all(
+        m8.get(s, {}).get("exact_match") is True
+        and m8.get(s, {}).get("offered_bytes") == 1024
+        and m8.get(s, {}).get("received_bytes") == 1024
+        and m8.get(s, {}).get("u0_flags") == 0
+        and m8.get(s, {}).get("l0_framing_errors") == 0
+        and m8.get(s, {}).get("l1_ring_overflow") == 0
+        and m8.get(s, {}).get("xz_errors_post_reset") == 0
+        for s in ("verilator", "icarus")
+    )
+    gate_parity = all(parity.get(k, {}).get("parity_ok") is True for k in ("d4", "d4_tight"))
+    gate_odd_tail = all(
+        summaries.get(k, {}).get("odd_tail_runs", 0) >= 1
+        and summaries.get(k, {}).get("odd_tail_ok") is True
+        for k in ("d4", "d4_tight")
+    )
 
     card = {
         "schema": "tripwire.issue29.scorecard.v1",
@@ -110,13 +146,14 @@ def main() -> int:
             "beat_556k_10_of_10_zero_loss": gate_beat_556,
             "uart_8mbaud_1024_dual_sim": gate_8m,
             "zerogap_194kbs_direct_packed": any(m["meets_194_kbs"] and m["meets_p99_454_us_at_194_kbs"] for m in zg["models"]),
-            "parity_ok_all": all(v.get("parity_ok") for v in parity.values()) if parity else False,
+            "parity_ok_all": gate_parity,
+            "odd_tail_ok": gate_odd_tail,
         },
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(card["gates"], indent=2))
-    return 0
+    return 0 if all(card["gates"].values()) else 1
 
 
 if __name__ == "__main__":

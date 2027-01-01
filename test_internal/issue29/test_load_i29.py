@@ -357,7 +357,19 @@ async def run_i29_load(dut):
         runs.append(row)
         dut._log.info(f"[{mode.upper()} ODD] {row['key']}: spi={row['spi']['rx']}/{row['spi']['offered']} cs={row['cs_events']} ovf={row['ring_overflow_count']} flags={row['unit_flags_final']}")
         if mode in ("d4", "d4_tight"):
-            assert row["spi"]["rx"] == row["spi"]["offered"] and row["spi"]["dropped_count"] == 0 and row["ring_overflow_count"] == 0 and row["unit_flags_final"] == [0, 0, 0, 0]
+            assert (
+                all(
+                    row[p]["rx"] == row[p]["offered"]
+                    and row[p]["dropped_count"] == 0
+                    and row[p]["tail_unmatched_count"] == 0
+                    and row[p]["in_order_ok"] is True
+                    for p in ("spi", "uart", "i2c")
+                )
+                and row["ring_overflow_count"] == 0
+                and row["cs_events"] == 2
+                and row["unit_flags_final"] == [0, 0, 0, 0]
+                and all(v == 0 for v in row["dropped_regs_final"])
+            )
 
     payload = {
         "schema": "tripwire.issue29.load.v1",

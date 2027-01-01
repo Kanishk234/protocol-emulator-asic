@@ -18,7 +18,7 @@ connect L1.I0 <- L0.O1 accept=DATA
 connect HOST_OUT <- L1.O1
 
 # 416-word circular ring (415 usable words before wr==rd overflow sentinel).
-# Entry table (32) + routines (~26) + RING (416) = ~474 <= 512 SRAM words.
+# Entry table (32) + routines (22) + RING (416) = 470 <= 512 SRAM words.
 table RING:
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

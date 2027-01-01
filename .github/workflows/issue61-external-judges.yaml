@@ -1,0 +1,63 @@
+name: issue61-external-judges
+on:
+  push:
+    branches:
+      - feat/issue61-external-judges
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-judges:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OSS_CAD_SUITE_TAG: '2026-06-29'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cache OSS CAD Suite
+        id: ocs
+        uses: actions/cache@v5
+        with:
+          path: ~/oss-cad-suite
+          key: oss-cad-suite-${{ env.OSS_CAD_SUITE_TAG }}
+      - name: Install OSS CAD Suite
+        if: steps.ocs.outputs.cache-hit != 'true'
+        run: |
+          D=${OSS_CAD_SUITE_TAG//-/}
+          curl -sfL -o /tmp/ocs.tgz "https://github.com/YosysHQ/oss-cad-suite-build/releases/download/$OSS_CAD_SUITE_TAG/oss-cad-suite-linux-x64-$D.tgz"
+          tar -xzf /tmp/ocs.tgz -C ~
+      - name: Install sigrok-cli, Python dev deps, and pinned external protocol judges
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sigrok-cli
+          pip install -r requirements-dev.txt
+          pip install dynamixel-sdk==4.1.0 pyprofibus==1.13
+          sigrok-cli --version
+          python -c "import dynamixel_sdk, pyprofibus; print('dynamixel-sdk ok, pyprofibus', pyprofibus.VERSION_STRING)"
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          verilator --version
+      - name: Verify pinned decoders, local model replays, and SDK negative controls
+        env:
+          ISSUE61_REQUIRE_EXTERNAL_SDKS: "1"
+        run: |
+          python -m pytest -v test_internal/issue61/test_external_vectors_local.py
+      - name: Run external wire-level + 2-stage judges on Verilator RTL
+        run: |
+          export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          make -C test_internal/chip SIM=verilator \
+            SIM_BUILD="${{ github.workspace }}/build/verilator_i61" \
+            COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue61/results_i61.xml" \
+            COCOTB_TEST_MODULES=test_issue61_external
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: issue61-external-judges
+          path: |
+            build/issue61/
+            test_internal/chip/i61_*.vcd

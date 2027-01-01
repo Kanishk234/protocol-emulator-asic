@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/sigrokproject/libsigrokdecode",
+  "revision": "71f451443029322d57376214c330b518efd84f88",
+  "license": "GPL-2.0-or-later (per decoder headers; upstream COPYING retained)",
+  "license_file": "COPYING",
+  "scope": "Unmodified upstream sbus_futaba and cjtag decoders (plus common.srdhelper required on libsigrokdecode 0.5.3) for Issue #61 verification only; excluded from ASIC/FPGA sources.",
+  "files": {
+    "sbus_futaba/__init__.py": {
+      "upstream_path": "decoders/sbus_futaba/__init__.py",
+      "sha256": "96893cf202a8edc06a9209d14a3be24d7a260fea41e80a4f59e92f2196a989bc"
+    },
+    "sbus_futaba/pd.py": {
+      "upstream_path": "decoders/sbus_futaba/pd.py",
+      "sha256": "52faa6f8ed020c4e77081e86cea2f5ab21423efa44cdbed6d00c213c88f97c42"
+    },
+    "cjtag/__init__.py": {
+      "upstream_path": "decoders/cjtag/__init__.py",
+      "sha256": "753098676246e4773b5f2ea77783c94e2e62634a44f69b7f85f2370c69953d69"
+    },
+    "cjtag/pd.py": {
+      "upstream_path": "decoders/cjtag/pd.py",
+      "sha256": "bed47551103d697d1e236366f82e00cc1c8b7ed95bb8d96d363db58391c894b8"
+    },
+    "common/__init__.py": {
+      "upstream_path": "decoders/common/__init__.py",
+      "sha256": "535e4dfba1eac121aae67eb535300e85165ca511d5b5354e5dfc5c1a79081d9a"
+    },
+    "common/srdhelper/__init__.py": {
+      "upstream_path": "decoders/common/srdhelper/__init__.py",
+      "sha256": "125b0616dfdd974c2f6e0e83e61cf9cdd21340f9ab11ac7b97b648792dad05d1"
+    },
+    "common/srdhelper/mod.py": {
+      "upstream_path": "decoders/common/srdhelper/mod.py",
+      "sha256": "602b27901820a27af5fcf317b34af1a17d1449fa1ad21279507d1d5ab8acebd6"
+    },
+    "COPYING": {
+      "upstream_path": "COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+  }
+}

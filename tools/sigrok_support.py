@@ -1,7 +1,8 @@
-"""Independent decoder invocation, with a pinned upstream PS/2 stop-edge fix.
+"""Independent decoder invocation, with pinned upstream libsigrokdecode decoders.
 
-Only the PS/2 subprocess gets the vendor search path. Capture samples and
-external protocol timings are never changed to accommodate a decoder.
+Only subprocesses using a vendored decoder receive that directory's
+SIGROKDECODE_DIR. Capture samples and external protocol timings are never
+changed to accommodate a decoder.
 """
 import hashlib
 import json
@@ -13,16 +14,26 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 PS2_VENDOR = ROOT / 'test_internal/vendor/libsigrokdecode_ps2'
+ISSUE61_VENDOR = ROOT / 'test_internal/vendor/libsigrokdecode_issue61'
+
+
+def verify_vendor(vendor_dir):
+    provenance = json.loads((vendor_dir/'PROVENANCE.json').read_text(encoding='utf-8'))
+    for name, info in provenance['files'].items():
+        if hashlib.sha256((vendor_dir/name).read_bytes()).hexdigest() != info['sha256']:
+            raise ValueError(f'Pinned decoder source/license changed ({vendor_dir.name}): {name}')
+    return provenance
 
 
 def decoder_environment(decoder):
     env = dict(os.environ)
-    if any(part.split(':',1)[0] == 'ps2' for part in decoder.split(',')):
-        provenance = json.loads((PS2_VENDOR/'PROVENANCE.json').read_text())
-        for name, info in provenance['files'].items():
-            if hashlib.sha256((PS2_VENDOR/name).read_bytes()).hexdigest() != info['sha256']:
-                raise ValueError('Pinned PS/2 decoder source/license changed: '+name)
+    names = {part.split(':',1)[0] for part in decoder.split(',')}
+    if 'ps2' in names:
+        verify_vendor(PS2_VENDOR)
         env['SIGROKDECODE_DIR'] = str(PS2_VENDOR)
+    elif names & {'sbus_futaba', 'cjtag'}:
+        verify_vendor(ISSUE61_VENDOR)
+        env['SIGROKDECODE_DIR'] = str(ISSUE61_VENDOR)
     return env
 
 

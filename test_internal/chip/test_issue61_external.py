@@ -50,7 +50,8 @@ DATA, EVENT, ERR = TAGS["DATA"], TAGS["EVENT"], TAGS["ERR"]
 DXL_PING_ID1 = bytes.fromhex("FF FF FD 00 01 03 00 01 19 4E")
 DXL_STATUS_ID1_XM430 = bytes.fromhex("FF FF FD 00 01 07 00 55 00 06 04 26 65 5D")
 
-# Verified 25-byte SBUS frame (lossless 11-bit round-trip verified):
+# Round-trip-verified 25-byte SBUS frame (no single pinned upstream capture URL;
+# decoded directly by vendored upstream libsigrokdecode `sbus_futaba` in CI):
 SBUS_VEC = bytes.fromhex(
     "0F 01 04 20 00 FF 07 40 00 02 10 80 2C 64 21 0B 59 08 40 00 02 10 80 00 00"
 )
@@ -355,6 +356,18 @@ async def i61_cjtag_external_judge(dut, check):
             if v != samples[-1][1]:
                 samples.append((get_sim_time("ns"), v))
 
+    # Record exact TCKC rising edges (prev_tckc=0 -> curr_tckc=1) so the mutant flips
+    # a single TDO-phase sample inside SHIFT-DR while leaving nTDI/TMS completely intact.
+    tdo_edge_times = []
+    orig_rise = target.rise
+
+    def _recording_rise():
+        if target.online == "oscan1" and target.state == "shdr" and target.phase == 2:
+            tdo_edge_times.append(get_sim_time("ns"))
+        orig_rise()
+
+    target.rise = _recording_rise
+
     t1 = cocotb.start_soon(_watch_signal(dut.uo_out))
     t2 = cocotb.start_soon(_watch_signal(dut.uio_in))
     await p.push(0, EVENT)
@@ -375,15 +388,23 @@ async def i61_cjtag_external_judge(dut, check):
         f"libsigrokdecode cjtag DR TDO mismatch for 0x{idcode:08x}: {dr_tdo}\n{out[-1200:]}"
     )
 
-    # Negative control: invert TMSC across the middle of the capture (relative to trace start)
-    # and confirm libsigrokdecode `cjtag` no longer decodes the valid IDCODE.
-    t0, t1_end = samples[0][0], samples[-1][0]
-    lo = t0 + (t1_end - t0) * 45 // 100
-    hi = t0 + (t1_end - t0) * 55 // 100
-    mut = [(t, v ^ 2) if lo <= t <= hi else (t, v) for t, v in samples]
+    # Negative control: invert TMSC only across a single TDO-phase rising edge inside SHIFT-DR
+    # (leaving nTDI and TMS untouched) and confirm `cjtag` stays in OSCAN1, emits a full 32-bit
+    # DR TDO word, and differs from `idcode` by exactly 1 bit.
+    assert len(tdo_edge_times) == 32, f"Expected 32 SHIFT-DR TDO edges, got {len(tdo_edge_times)}"
+    target_t = tdo_edge_times[16]
+    fall_after = next(t for t, v in samples if t > target_t and (v & 1) == 0)
+    before = [v for t, v in samples if t < target_t][-1]
+    mut = [(t, v ^ 2) if (target_t - 20 <= t < fall_after) else (t, v) for t, v in samples]
+    if not any(t == target_t - 20 for t, _ in mut):
+        mut.append((target_t - 20, before ^ 2))
+    mut = sorted(mut, key=lambda x: x[0])
     mut_vcd = _write_vcd(f"i61_cjtag_mutant_check{check}.vcd", mut, get_sim_time("ns"), {"TCKC": 0, "TMSC": 1}, unit_ns=20)
     mut_out = decode_required(mut_vcd, "cjtag:tckc=TCKC:tmsc=TMSC", required=True)
-    _, mut_tdo = parse_cjtag_idcodes(mut_out)
-    assert not any(val == idcode and width == 32 for _, val, width in mut_tdo), (
-        f"cjtag mutant unexpectedly still decoded 0x{idcode:08x}: {mut_tdo}"
+    mut_seen_oscan1, mut_tdo = parse_cjtag_idcodes(mut_out)
+    assert mut_seen_oscan1, "cjtag mutant unexpectedly broke OSCAN1 entry"
+    assert len(mut_tdo) == 1 and mut_tdo[0][2] == 32, f"cjtag mutant should still emit 32-bit DR TDO: {mut_tdo}"
+    flipped = mut_tdo[0][1] ^ idcode
+    assert bin(flipped).count("1") == 1, (
+        f"Expected single-bit TDO flip, got got=0x{mut_tdo[0][1]:08x} vs want=0x{idcode:08x} (xor=0x{flipped:08x})"
     )

@@ -49,7 +49,7 @@ class _MemoryPort:
 def parse_uart_stage1(data_stdout, warn_stdout=""):
     """Parse separate `sigrok-cli` UART data and warning streams into bytes.
 
-    Calling `rx-data` and `rx-parity-err:rx-warning:rx-break` separately prevents
+    Calling `rx-data` and `rx-parity-err:rx-warnings:rx-break` separately prevents
     hex byte `0xFE` (e.g. Dynamixel broadcast ID) from colliding with `"FE"` (Frame error).
     Raises AssertionError if `warn_stdout` contains any non-empty `uart-*` annotation.
     """
@@ -102,59 +102,6 @@ def decode_sbus_strict(decode_fn, vcd, baud=100000):
         "footers": [int(x, 16) for x in items("footer")],
         "warnings": items("warning"),
     }
-
-
-def parse_sbus_annotations(stdout):
-    """Parse `sigrok-cli -P uart:...,sbus_futaba -A sbus_futaba=...` stdout.
-
-    Returns dict with keys: headers, channels, digital, framelost, failsafe, footers, warnings.
-    """
-    out = {
-        "headers": [],
-        "channels": [],
-        "digital": [],
-        "framelost": [],
-        "failsafe": [],
-        "footers": [],
-        "warnings": [],
-    }
-    for line in stdout.splitlines():
-        s = line.strip()
-        if not s or not s.startswith("sbus_futaba-"):
-            continue
-        if ": " not in s:
-            continue
-        _, body = s.split(": ", 1)
-        low = body.lower()
-        if any(tok in low for tok in ("unexpected", "invalid", "excess", "unprocessed", "break", "low ", "high ")):
-            out["warnings"].append(body)
-        elif body.startswith("0x"):
-            val = int(body, 16)
-            # sbus_futaba emits header before the 16 proportional channels and footer after.
-            if len(out["headers"]) == len(out["footers"]):
-                out["headers"].append(val)
-            else:
-                out["footers"].append(val)
-        elif re.fullmatch(r"\d+", body):
-            # Track exact annotation stream order using separate annotation call if needed.
-            out["channels"].append(int(body))
-    return out
-
-
-def parse_sbus_frames_strict(stdout):
-    """Parse `sigrok-cli -P uart:...,sbus_futaba` when invoked with separate annotation names.
-
-    Expects lines prefixed by annotation class via `-A` or raw class output from
-    `parse_sbus_class(decode_fn, class_name)` helper.
-    """
-    values = []
-    for line in stdout.splitlines():
-        s = line.strip()
-        if not s or ": " not in s:
-            continue
-        _, body = s.split(": ", 1)
-        values.append(body)
-    return values
 
 
 def parse_cjtag_idcodes(stdout):

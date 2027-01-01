@@ -131,19 +131,53 @@ Nothing is redrawn, and every result is listed here.
 Round 6758042 gave `243dd2463f3e9f1a66209fd58cfbb2dabe93d19d7aef83a21010bc3a5fe286ea`. Drawn, in order:
 camera_dvp, sbus, dynamixel_2, i3c_sdr, swo, espi, cjtag, profibus_dp.
 
-**Seven pass, one does not fit.** Sigrok has no decoder that reads any of these wires, so the only judge is a test peer that we wrote
-from public descriptions. That is weaker than in the first draw.
+**Seven pass, one does not fit.** Originally, sigrok had no decoder in Ubuntu's packaged 0.5.3 set for any of these
+wires, so the only judge was a test peer written from public descriptions. In Issue #61 we added independent external
+judges for **4 of the 7** passes (pinned upstream `libsigrokdecode` decoders for `sbus` and `cjtag`, and 2-stage
+`sigrok-cli` UART framing plus upstream Python libraries for `dynamixel_2` and `profibus_dp`). The other **3** remain
+**"own test only"**.
 
-| Drawn | Result | What it does, and what is missing |
-| --- | --- | --- |
-| camera_dvp | **Does not fit** | Needs 8 pixel lines at one clock. Each pin unit samples one line, and there are four. We wrote no firmware |
-| sbus | **Pass** | [Receiver](../../programs/sbus_rx.trw), 16 channels, also with a sender that is 1.5% too fast or slow. Damaged frames are dropped |
-| dynamixel_2 | **Pass** | [Ping](../../programs/dynamixel2_ping.trw) and its answer, with CRC-16 both ways. Reports a wrong CRC and a missing servo |
-| i3c_sdr | **Pass** | [Controller](../../programs/i3c_controller.trw): broadcast command, then a private write, 12.5 MHz. It needs a bus without I²C devices. Not included: reads, address assignment with ENTDAA, interrupts. Test corrected, see below |
-| swo | **Pass** | [Probe](../../programs/swo_rx.trw) at 1 Mbit/s, also with 1% clock error. Splits the ITM packets |
-| espi | **Pass** | [Controller](../../programs/espi_get_config.trw) at 20 MHz with both CRCs and up to 16 wait states. The chip has to run at 40 MHz. Program corrected, see below |
-| cjtag | **Pass** | [Probe](../../programs/cjtag_idcode.trw): switches to OScan1 and reads three IDCODEs. Descriptions differ on the check bits, so both values were tested |
-| profibus_dp | **Pass** | [Station](../../programs/profibus_status.trw) that answers the status request at 1.5 Mbaud. This is the link layer only, without process data |
+| Drawn | Result | External judge (Issue #61) | What it does, and what is missing |
+| --- | --- | --- | --- |
+| camera_dvp | **Does not fit** | — | Needs 8 pixel lines at one clock. Each pin unit samples one line, and there are four. We wrote no firmware |
+| sbus | **Pass** | **Yes** (RX-only wire: `uart` → vendored `sbus_futaba`) | [Receiver](../../programs/sbus_rx.trw), 16 channels, also with a sender that is 1.5% too fast or slow. Damaged frames are dropped |
+| dynamixel_2 | **Pass** | **Yes** (2-stage: `uart` + `dynamixel-sdk==4.1.0`) | [Ping](../../programs/dynamixel2_ping.trw) and its answer, with CRC-16 both ways. Reports a wrong CRC and a missing servo |
+| i3c_sdr | **Pass** | **own test only** | [Controller](../../programs/i3c_controller.trw): broadcast command, then a private write, 12.5 MHz. It needs a bus without I²C devices. Not included: reads, address assignment with ENTDAA, interrupts. Test corrected, see below |
+| swo | **Pass** | **own test only** | [Probe](../../programs/swo_rx.trw) at 1 Mbit/s, also with 1% clock error. Splits the ITM packets |
+| espi | **Pass** | **own test only** | [Controller](../../programs/espi_get_config.trw) at 20 MHz with both CRCs and up to 16 wait states. The chip has to run at 40 MHz. Program corrected, see below |
+| cjtag | **Pass** | **Yes** (wire: vendored `cjtag`, OScan1) | [Probe](../../programs/cjtag_idcode.trw): switches to OScan1 and reads three IDCODEs. Descriptions differ on the check bits, so both values were tested |
+| profibus_dp | **Pass** | **Yes** (2-stage: `uart` + `pyprofibus==1.13`) | [Station](../../programs/profibus_status.trw) that answers the status request at 1.5 Mbaud. This is the link layer only, without process data |
+
+### External judges added for Issue #61
+
+Run on the unchanged `trw_chip` Verilog under Verilator (`5.049`) with `sigrok-cli 0.7.2` (`libsigrokdecode 0.5.3`) via
+`.github/workflows/issue61-external-judges.yaml` (`test_internal/chip/test_issue61_external.py` and
+`test_internal/issue61/test_external_vectors_local.py`). Each judged protocol includes deliberate mutant negative controls
+so the external judge is proven to reject bad frames.
+
+| Protocol | Judge & pinned version | License | Layer checked | Notes / limitations |
+| --- | --- | --- | --- | --- |
+| `sbus` | `libsigrokdecode` `sbus_futaba` @ `71f45144` (`test_internal/vendor/libsigrokdecode_issue61/`) | GPL-2.0-or-later | Wire (`uart` 100 kbaud 8E2 inverted → `sbus_futaba`) | Receive-only program: judges the wire waveform sent into `sbus_rx.trw` matches all 16 channels, digital bits, flags, header `0x0F`, and footer `0x00`; 4 mutants (bad parity, bad header, bad footer, inverted polarity) rejected |
+| `cjtag` | `libsigrokdecode` `cjtag` @ `71f45144` (`test_internal/vendor/libsigrokdecode_issue61/`) | GPL-2.0-or-later | Wire (`TCKC`/`TMSC` → OScan1 → `DR TDO`) | Verifies chip-driven wires enter `OSCAN1` and decode `0x4BA00477` (32 bits) for both `CHECK=0` and `CHECK=4` (other IDCODEs remain in `test_random_draw.py`); single-bit `TDO`-phase mutant keeps `OSCAN1`, emits 32 bits, and flips exactly 1 bit |
+| `dynamixel_2` | `sigrok-cli` `uart` (1 Mbaud 8N1) + `dynamixel-sdk==4.1.0` | GPL-3.0+ / Apache-2.0 | 2-stage (wire → bytes → official SDK) | Verifies chip TX matches official ROBOTIS e-Manual Ping (`FF FF FD 00 01 03 00 01 19 4E`) and RX decodes the official XM430-W210 Status packet (`FF FF FD 00 01 07 00 55 00 06 04 26 65 5D`); `build_dynamixel2_tx` also checks Broadcast Ping and Read `0x0084`; CRC and payload mutants rejected by both chip and SDK |
+| `profibus_dp` | `sigrok-cli` `uart` (1.5 Mbaud 8E1) + `pyprofibus==1.13` | GPL-3.0+ / GPL-2.0+ | 2-stage (wire → bytes → `FdlTelegram.fromRawData`) | Requests generated by `FdlTelegram_FdlStat_Req`; chip TX (`uo0`) decoded by `sigrok-cli` `uart` (even parity, separate warning pass) matches `FdlTelegram_FdlStat_Con` for masters `1`, `2`, `126`; RS-485 DE (`uo1`) and turnaround timing remain covered in `test_random_draw.py`; bad FCS, bad ED, and bad parity mutants rejected |
+| `i3c_sdr` | **own test only** | — | — | No mainline `libsigrokdecode` decoder exists |
+| `swo` | **own test only** | — | — | Mainline `libsigrokdecode` `arm_itm` decodes NRZ UART only, not Manchester `TRACESWO` |
+| `espi` | **own test only** | — | — | No mainline `libsigrokdecode`, Wireshark, or lightweight PyPI eSPI decoder exists |
+
+The vendored `libsigrokdecode_issue61` directory carries unmodified upstream files plus `common.srdhelper` (required by
+`libsigrokdecode 0.5.3` for `bitpack_lsb` and `SrdStrEnum`), `COPYING`, and SHA-256 `PROVENANCE.json` verified before
+every subprocess call in `tools/sigrok_support.py`. Separate annotation passes are used for `uart` (`rx-data` vs
+`rx-parity-err:rx-warnings:rx-break`) so hex byte `0xFE` cannot collide with frame-error abbreviation `FE`.
+Verification commands:
+
+```sh
+python -m pytest -v test_internal/issue61/test_external_vectors_local.py
+make -C test_internal/chip SIM=verilator COCOTB_TEST_MODULES=test_issue61_external
+```
+
+On commit `8d04c3d2` (CI run `53207263776`), `test_external_vectors_local.py` passed `9/9` (`6.74s`, with
+`ISSUE61_REQUIRE_EXTERNAL_SDKS=1`) and `test_issue61_external` passed `5/5` (`53.48s`) under Verilator.
 
 ### Corrected on 2026-12-25, after the draw
 

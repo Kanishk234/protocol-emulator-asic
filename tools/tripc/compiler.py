@@ -535,6 +535,8 @@ class Compiler:
                     guarantee = 'unknown delay'
                 L.append(f"| {l.name} slot {item['slot']} | {item['competitors_no_routine']} | "
                          f"{item['competitors_with_issuable_routine']} | {guarantee} |")
+        from .reaction_bounds import report_reaction_bounds
+        L += ["", *report_reaction_bounds(image)]
         if self.required_ports:
             L += ["", "## Required delivery bindings", "",
                   "These ports block producer overwrite until they take accepted tokens.",

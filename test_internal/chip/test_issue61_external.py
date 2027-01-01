@@ -375,8 +375,12 @@ async def i61_cjtag_external_judge(dut, check):
         f"libsigrokdecode cjtag DR TDO mismatch for 0x{idcode:08x}: {dr_tdo}\n{out[-1200:]}"
     )
 
-    # Negative control: flip one bit in recorded TMSC during Shift-DR and confirm cjtag sees wrong IDCODE
-    mut = [(t, v ^ 2) if 120_000 <= t <= 125_000 else (t, v) for t, v in samples]
+    # Negative control: invert TMSC across the middle of the capture (relative to trace start)
+    # and confirm libsigrokdecode `cjtag` no longer decodes the valid IDCODE.
+    t0, t1_end = samples[0][0], samples[-1][0]
+    lo = t0 + (t1_end - t0) * 45 // 100
+    hi = t0 + (t1_end - t0) * 55 // 100
+    mut = [(t, v ^ 2) if lo <= t <= hi else (t, v) for t, v in samples]
     mut_vcd = _write_vcd(f"i61_cjtag_mutant_check{check}.vcd", mut, get_sim_time("ns"), {"TCKC": 0, "TMSC": 1}, unit_ns=20)
     mut_out = decode_required(mut_vcd, "cjtag:tckc=TCKC:tmsc=TMSC", required=True)
     _, mut_tdo = parse_cjtag_idcodes(mut_out)

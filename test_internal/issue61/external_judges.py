@@ -74,7 +74,7 @@ def parse_uart_stage1(data_stdout, warn_stdout=""):
 def decode_uart_stage1_strict(decode_fn, vcd, decoder):
     """Run Stage-1 `sigrok-cli -P uart:...` with separate data and warning annotation passes."""
     data_out = decode_fn(vcd, decoder, "uart=rx-data", required=True)
-    warn_out = decode_fn(vcd, decoder, "uart=rx-parity-err:rx-warning:rx-break", required=True)
+    warn_out = decode_fn(vcd, decoder, "uart=rx-parity-err:rx-warnings:rx-break", required=True)
     return parse_uart_stage1(data_out, warn_out)
 
 

@@ -38,7 +38,7 @@ jobs:
           pip install -r requirements-dev.txt
           pip install dynamixel-sdk==4.1.0 pyprofibus==1.13
           sigrok-cli --version
-          python -c "import dynamixel_sdk, pyprofibus; print('dynamixel-sdk ok, pyprofibus', pyprofibus.VERSION_STRING)"
+          python -c "import dynamixel_sdk, pyprofibus.version; print('dynamixel-sdk ok, pyprofibus', pyprofibus.version.VERSION_STRING)"
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
           verilator --version
       - name: Verify pinned decoders, local model replays, and SDK negative controls
@@ -49,6 +49,7 @@ jobs:
       - name: Run external wire-level + 2-stage judges on Verilator RTL
         run: |
           export PATH="$PATH:$HOME/oss-cad-suite/bin"
+          mkdir -p "${{ github.workspace }}/build/issue61"
           make -C test_internal/chip SIM=verilator \
             SIM_BUILD="${{ github.workspace }}/build/verilator_i61" \
             COCOTB_RESULTS_FILE="${{ github.workspace }}/build/issue61/results_i61.xml" \

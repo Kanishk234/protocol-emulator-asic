@@ -356,13 +356,16 @@ async def i61_cjtag_external_judge(dut, check):
             if v != samples[-1][1]:
                 samples.append((get_sim_time("ns"), v))
 
-    # Record exact TCKC rising edges (prev_tckc=0 -> curr_tckc=1) so the mutant flips
-    # a single TDO-phase sample inside SHIFT-DR while leaving nTDI/TMS completely intact.
+    # Record exact TCKC rising edges during real SHIFT-DR (after CAPTURE-DR) so the mutant
+    # flips a single TDO-phase sample while leaving nTDI/TMS completely intact.
     tdo_edge_times = []
+    saw_cdr = [False]
     orig_rise = target.rise
 
     def _recording_rise():
-        if target.online == "oscan1" and target.state == "shdr" and target.phase == 2:
+        if target.online == "oscan1" and target.state == "cdr":
+            saw_cdr[0] = True
+        if saw_cdr[0] and target.online == "oscan1" and target.state == "shdr" and target.phase == 2:
             tdo_edge_times.append(get_sim_time("ns"))
         orig_rise()
 

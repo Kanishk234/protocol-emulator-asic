@@ -3,6 +3,8 @@
 Addresses and layouts come from tools/tripwire_spec.py (generated from spec/tripwire.yaml `host_map`).
 """
 
+import warnings
+
 import tripwire_spec as S
 
 HM = {name: addr for name, (addr, _) in S.HOST_MAP.items()}
@@ -12,6 +14,15 @@ LANES = S.HOST_MAP["lanes"][1] // S.HOST_LANE_STRIDE
 PC_WORDS = max((bit + width - 1) // 16 for bit, width, _ in S.PIN_CFG_FIELDS.values()) + 1
 HOST_PADS = set(S.HOST_PADS)
 WRITE = 0x80
+
+CHIP_VERSION_V1_1 = "v1.1.0"
+CHIP_VERSION_V1_2 = "v1.2"
+CHIP_VERSION_UNKNOWN = "not known yet"
+_VER_MAJOR, _VER_MINOR = (int(p) for p in S.VERSION.split(".")[:2])
+EXPECTED_IDENT = [(_VER_MAJOR << 8) | _VER_MINOR, S.HOST_ID]
+_RUN_LIVE_MASK = 1 << S.HOST_RUN_LIVE_BIT
+_RUN_LANES_MASK = (1 << LANES) - 1
+_RUN_RESERVED_MASK = 0xFFFF & ~(_RUN_LIVE_MASK | _RUN_LANES_MASK)
 
 
 # ----------------------------------------------------------------------------- transactions (§9)
@@ -109,6 +120,7 @@ class Host:
 
     def __init__(self, xfer):
         self.xfer = xfer
+        self.detected_chip_version = None
 
     def write(self, addr, words):
         self.xfer(frame_write(addr, list(words)))
@@ -187,6 +199,122 @@ class Host:
         status, data = self.read(HM["host_status"], 2)
         return (status & 3, data) if status >> 15 & 1 else None
 
+    def reset_detection(self):
+        """Clear cached chip revision (call after hardware reset, disconnect, or bitstream swap)."""
+        self.detected_chip_version = None
+
+    def _read_run_checked(self):
+        word = self.read(HM["run"])[0]
+        return word, (word & _RUN_RESERVED_MASK) == 0
+
+    def _record_observation(self, observed, *, run_before=None, run_after=None, ident=None):
+        prev = self.detected_chip_version
+        if prev is not None and prev != observed:
+            warnings.warn(
+                f"chip revision contradiction: previously {prev}, now observed {observed} "
+                f"(ident={[hex(x) for x in ident] if ident is not None else 'unchecked'}, "
+                f"run_before={hex(run_before) if run_before is not None else 'n/a'}, "
+                f"run_after={hex(run_after) if run_after is not None else 'n/a'}); "
+                f"clearing cache (reset or bitstream swap?)",
+                RuntimeWarning,
+                stacklevel=3,
+            )
+            self.detected_chip_version = None
+            return CHIP_VERSION_UNKNOWN
+        self.detected_chip_version = observed
+        return observed
+
+    def _check_expected(self, result, expected_version, strict):
+        if expected_version is None:
+            return result
+        if result == CHIP_VERSION_UNKNOWN:
+            warnings.warn(
+                f"declared chip version {expected_version} could not be verified "
+                f"(hardware returned '{CHIP_VERSION_UNKNOWN}')",
+                RuntimeWarning,
+                stacklevel=3,
+            )
+            return result
+        if result != expected_version:
+            msg = f"chip version mismatch: declared {expected_version}, detected {result}"
+            if strict:
+                raise RuntimeError(msg)
+            warnings.warn(msg, RuntimeWarning, stacklevel=3)
+        return result
+
+    def detect_chip_version(self, *, allow_clear=False, expected_version=None, strict=False):
+        """Identify v1.1.0 vs v1.2 via RUN[15] W1C behavior (Issue #54, §14 H2a).
+
+        Returns 'v1.1.0', 'v1.2', or 'not known yet'.
+        - Never guesses before a lane has run (live == 0 returns cached value or 'not known yet').
+        - Never halts an actively running lane (run != 0 returns cached value or 'not known yet').
+        - Rejects dead/floating/corrupt SPI reads via ident() == [0x0102, 0x7157],
+          RUN reserved-bit mask 0x7FFC == 0, double-read stability, and trailing ident().
+        - Only writes RUN = 0x8000 (which clears live on v1.2) when allow_clear=True.
+        - expected_version: warns via RuntimeWarning on mismatch (or if unverified);
+          strict=True raises RuntimeError only on a confirmed version mismatch.
+        """
+        if expected_version is not None and expected_version not in (CHIP_VERSION_V1_1, CHIP_VERSION_V1_2):
+            raise ValueError(f"expected_version must be '{CHIP_VERSION_V1_1}', '{CHIP_VERSION_V1_2}', or None")
+        ident_before = self.ident()
+        if ident_before != EXPECTED_IDENT:
+            self.detected_chip_version = None
+            warnings.warn(
+                f"unexpected chip ident {[hex(x) for x in ident_before]} "
+                f"(expected {[hex(x) for x in EXPECTED_IDENT]}); returning '{CHIP_VERSION_UNKNOWN}'",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return self._check_expected(CHIP_VERSION_UNKNOWN, expected_version, strict)
+
+        run_before, ok_before = self._read_run_checked()
+        if not ok_before:
+            self.detected_chip_version = None
+            warnings.warn(
+                f"invalid RUN register {hex(run_before)} (reserved bits set); returning '{CHIP_VERSION_UNKNOWN}'",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return self._check_expected(CHIP_VERSION_UNKNOWN, expected_version, strict)
+
+        lanes_active = run_before & _RUN_LANES_MASK
+        was_live = bool(run_before & _RUN_LIVE_MASK)
+        if lanes_active or not was_live or not allow_clear:
+            current = self.detected_chip_version or CHIP_VERSION_UNKNOWN
+            return self._check_expected(current, expected_version, strict)
+
+        self.write(HM["run"], [_RUN_LIVE_MASK])
+        r1, ok1 = self._read_run_checked()
+        r2, ok2 = self._read_run_checked()
+        ident_after = self.ident()
+        if not (ok1 and ok2 and r1 == r2 and ident_after == EXPECTED_IDENT):
+            self.detected_chip_version = None
+            warnings.warn(
+                f"unstable RUN probe (r1={hex(r1)}, r2={hex(r2)}, "
+                f"ident_after={[hex(x) for x in ident_after]}); returning '{CHIP_VERSION_UNKNOWN}'",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return self._check_expected(CHIP_VERSION_UNKNOWN, expected_version, strict)
+
+        if r1 == _RUN_LIVE_MASK:
+            observed = CHIP_VERSION_V1_1
+        elif r1 == 0:
+            observed = CHIP_VERSION_V1_2
+        else:
+            self.detected_chip_version = None
+            warnings.warn(
+                f"unexpected post-clear RUN register {hex(r1)}; returning '{CHIP_VERSION_UNKNOWN}'",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return self._check_expected(CHIP_VERSION_UNKNOWN, expected_version, strict)
+
+        result = self._record_observation(
+            observed, run_before=run_before, run_after=r1, ident=ident_after
+        )
+        return self._check_expected(result, expected_version, strict)
+
     def started(self):
         """True once a lane has run since the last reset or clear: RUN bit 15."""
         return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
@@ -198,9 +326,20 @@ class Host:
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
         program (BUGS #157). v1.1.0 cannot be cleared by a register write, and needs a pulse on rst_n.
         """
+        pre_run, pre_ok = self._read_run_checked()
         for addr, words in clear_sequence():
             self.write(addr, words)
-        if self.started():
+        post_run, post_ok = self._read_run_checked()
+        still_live = bool(post_run & _RUN_LIVE_MASK)
+        if not pre_ok or not post_ok:
+            self.detected_chip_version = None
+        elif pre_run & _RUN_LIVE_MASK:
+            if post_run == _RUN_LIVE_MASK:
+                self._record_observation(CHIP_VERSION_V1_1, run_before=pre_run, run_after=post_run)
+            elif post_run == 0 and [self.read(HM["version"])[0], self.read(HM["version"] + 1)[0]] == EXPECTED_IDENT:
+                # Re-check version/id as 1-word reads so a stuck-low 0x0000 MISO drop cannot cache v1.2.
+                self._record_observation(CHIP_VERSION_V1_2, run_before=pre_run, run_after=post_run)
+        if still_live:
             raise RuntimeError("the chip has run since its last reset: pulse rst_n, then load")
         for addr, words in load_sequence(image, run):
             self.write(addr, words)

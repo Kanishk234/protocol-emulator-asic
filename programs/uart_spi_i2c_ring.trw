@@ -1,0 +1,310 @@
+# Issue #29 D4: 2-byte SPI RX packing + 32-word SRAM unified ring + DRR drain.
+# Zero RTL changes. Uses 291/512 SRAM words (221 free), 12/12 L0 slots, 12/12 L1 slots.
+# Zero blocking OUT on the hot path:
+#   - push_d (2B SPI), push_e (CS + odd-byte tail flush), push_u (UART frame check)
+#     write into SRING/STAG (32 words; 29-42 worst-case steps) and NEVER wait on O1.
+#   - drain_load alternates DRR(quantum=1) between SRING (SPI/CS/UART) and RING (I2C)
+#     and stages 1 word into r1 with state ED/EC/EE + f2=1 (emit pending).
+#   - Urgent ED/EC/EE reflex slots emit O1 <- r1 non-blockingly and clear f2 via CLR_F2
+#     (higher priority than ingest slots -> zero race, zero duplicates, 0x00-safe!).
+#   - Overflow count is tracked in SRAM PTRS[7] (read post-burst).
+# HOST_OUT wire encoding:
+#   tag=DATA  : 2 arbitrary SPI bytes {byte1, byte0}
+#   tag=CTRL  : 00=UART OK byte, 01=1-byte flushed SPI tail (0x4000|b0), 10=I2C write (0x8000|b)
+#   tag=EVENT : SPI CS level (data[15]=0/1)
+#   tag=ERR   : UART bad-stop frame (data[9:0], emitted directly on error path only)
+program uart_spi_i2c_ring
+param BAUD = 115200
+param ADDR = 0x50
+const PERIOD = 50000000 / BAUD
+const LEN8 = 0x7000
+
+pin U1: pin_a=uio0 pin_b=uio1 order=msb od=true idle=1 rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_nbits2=1 rx_echo=false ev_edge=both ev_qual=1 ev_reset=true txmode=shift tx_edge=fall tx_lentok=true
+pin U0: pin_a=uio2 pin_s=ui3 pin_b=ui1 pin_c=ui2 c_active=0 c_oe=true order=msb idle=1 nbits=8 txmode=shift tx_edge=rise tx_preload=true rxmode=linked_rx rx_edge=rise rx_nbits=8 rx_echo=true ev_pin=c ev_edge=both
+pin U2: pin_a=uo0 txmode=shift nbits=10 period=PERIOD idle=1
+pin U3: pin_a=ui0 rxmode=shift_rx nbits=10 period=PERIOD idle=1
+own uio0 U1
+own uio2 U0
+own uo0 U2
+
+connect L0.I0 <- U1.rx
+connect L0.I1 <- HOST_IN accept=CTRL|EVENT
+connect U1.tx <- L0.O0
+connect U0.tx <- HOST_IN accept=DATA
+connect U2.tx <- L0.O1
+connect L1.I0 <- U0.rx
+connect L1.I1 <- U3.rx
+connect HOST_OUT <- L1.O1
+
+table RING:
+    0, 0, 0, 0, 0, 0, 0, 0
+
+table SRING:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+table STAG:
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+# PTRS: +0=wr, +1=rd, +2=i2c_rd, +3=turn(0=SRING,1=I2C), +4=saved_r1, +5=emit_state(1=ED,2=EC,3=EE), +6=saved_r2, +7=overflows
+table PTRS:
+    0, 0, 0, 0, 0, 0, 0, 0
+
+lane L0:
+    K0 = 0x00FE
+    K1 = ADDR << 1
+    K2 = LEN8
+    r1 = 0xFF
+    r2 = 0x200
+    r3 = 0
+    states ADDR ACKQ RW XFER FWD STORE RT
+    slot urgent: when I0 is EVENT                      do MOV none <- I0, deq                    then ADDR
+    slot urgent: when ADDR, I0 is DATA                 do CMPM none <- I0, mask K0 val K1 -> f0  then ACKQ
+    slot urgent: when ACKQ, f0 == 1                    do MOVB O0 <- I0, 0                       then RW
+    slot urgent: when ACKQ, f0 == 0, I0 is DATA        do MOV none <- I0, deq
+    slot urgent: when RW                               do AND none <- I0, 1, deq -> f1           then XFER
+    slot urgent: when XFER, f1 == 1, I0 is DATA        do MOVB O0 <- I0, 0                       then FWD
+    slot urgent: when FWD                              do MOV r0 <- I0, deq                      then STORE
+    slot urgent: when STORE                            do CALL store                             then XFER
+    slot urgent: when XFER, f1 == 0                    do OR O0 <- r1, K2                        then RT
+    slot urgent: when RT, I0 is DATA                   do XOR none <- I0, 1, deq -> f1           then XFER
+    slot: when I1 is EVENT                             do MOV r1 <- I1, deq
+    slot: when I1 is CTRL                              do SHOR O1 <- I1, f=0x21, deq
+
+lane L1:
+    K0 = 0x201                          # UART frame check mask
+    K1 = 0x200                          # UART expected start=0, stop=1
+    K2 = 0x4000                         # 1-byte flushed SPI tail marker (tag CTRL)
+    r0 = 0                              # SPI byte 0 latch (never modified by routines)
+    r1 = 0                              # staged O1 output word (saved/restored by push routines)
+    r2 = 0                              # incoming token / scratch
+    r3 = 0                              # read-only zero
+    # f1: odd SPI byte pending in r0    f2: staged word in r1 waiting for O1 (state ED/EC/EE)
+    states RX ED EC EE PUSH_D PUSH_E PUSH_U CLR_F2
+    # Priority 1: complete active push/clear step before accepting new inputs (zero race!)
+    slot urgent: when CLR_F2                           do MOVB none <- zero, 1 -> f2             then RX
+    slot urgent: when PUSH_D, rb == 0                  do CALL push_d
+    slot urgent: when PUSH_E, rb == 0                  do CALL push_e
+    slot urgent: when PUSH_U, rb == 0                  do CALL push_u
+    # Priority 2: ingest SPI bytes, CS events, and UART frames atomically when rb == 0
+    slot urgent: when rb == 0, f1 == 0, I0 is DATA     do CMPM r0 <- I0, mask r3 val r3, deq -> f1
+    slot urgent: when rb == 0, f1 == 1, I0 is DATA     do SHOR r2 <- I0, f=0x08, deq             then PUSH_D
+    slot urgent: when rb == 0, I0 is EVENT             do MOV r2 <- I0, deq                      then PUSH_E
+    slot urgent: when rb == 0, I1 is DATA              do MOV r2 <- I1, deq                      then PUSH_U
+    # Priority 3: emit staged word to O1 non-blockingly (implicitly checks free(O1))
+    slot urgent: when ED, rb == 0                      do MOV O1 <- r1, tag DATA                 then CLR_F2
+    slot urgent: when EC, rb == 0                      do MOV O1 <- r1, tag CTRL                 then CLR_F2
+    slot urgent: when EE, rb == 0                      do MOV O1 <- r1, tag EVENT                then CLR_F2
+    # Priority 4: DRR(SRING, RING) loader when idle in RX
+    slot: when RX, rb == 0                             do CALL drain_load
+
+routine store:
+    ldih r0, 0x20
+    st r0, r3, RING
+    add r3, r3, 1
+    and r3, r3, 7
+    ret
+
+routine push_d:
+    st r1, r3, PTRS + 4
+    ld r1, r3, PTRS
+    st r2, r1, SRING
+    st r3, r1, STAG
+    add r1, r1, 1
+    and r1, r1, 31
+    st r1, r3, PTRS
+    ld r2, r3, PTRS + 1
+    xor r2, r1, r2
+    br pd_ok if nrz
+    ld r2, r3, PTRS + 7
+    add r2, r2, 1
+    st r2, r3, PTRS + 7
+  pd_ok:
+    clrf 1
+    tstf 2
+    br pd_rx if nrz
+    ld r2, r3, PTRS + 5
+    sub r2, r2, 1
+    br pd_ed if rz
+    sub r2, r2, 1
+    br pd_ec if rz
+    setst EE
+    ld r1, r3, PTRS + 4
+    ret
+  pd_rx:
+    setst RX
+    ld r1, r3, PTRS + 4
+    ret
+  pd_ed:
+    setst ED
+    ld r1, r3, PTRS + 4
+    ret
+  pd_ec:
+    setst EC
+    ld r1, r3, PTRS + 4
+    ret
+
+routine push_e:
+    st r1, r3, PTRS + 4
+    ld r1, r3, PTRS
+    tstf 1
+    br pe_no_tail if nrz
+    st r2, r3, PTRS + 6
+    getk r2, K2
+    or r2, r0, r2
+    st r2, r1, SRING
+    ldi r2, 1
+    st r2, r1, STAG
+    add r1, r1, 1
+    and r1, r1, 31
+    clrf 1
+    ld r2, r3, PTRS + 6
+  pe_no_tail:
+    st r2, r1, SRING
+    ldi r2, 2
+    st r2, r1, STAG
+    add r1, r1, 1
+    and r1, r1, 31
+    st r1, r3, PTRS
+    ld r2, r3, PTRS + 1
+    xor r2, r1, r2
+    br pe_ok if nrz
+    ld r2, r3, PTRS + 7
+    add r2, r2, 1
+    st r2, r3, PTRS + 7
+  pe_ok:
+    tstf 2
+    br pe_rx if nrz
+    ld r2, r3, PTRS + 5
+    sub r2, r2, 1
+    br pe_ed if rz
+    sub r2, r2, 1
+    br pe_ec if rz
+    setst EE
+    ld r1, r3, PTRS + 4
+    ret
+  pe_rx:
+    setst RX
+    ld r1, r3, PTRS + 4
+    ret
+  pe_ed:
+    setst ED
+    ld r1, r3, PTRS + 4
+    ret
+  pe_ec:
+    setst EC
+    ld r1, r3, PTRS + 4
+    ret
+
+routine push_u:
+    st r1, r3, PTRS + 4
+    getk r1, K0
+    and r1, r2, r1
+    st r2, r3, PTRS + 6
+    getk r2, K1
+    xor r1, r1, r2
+    ld r2, r3, PTRS + 6
+    br pu_ok if rz
+    # Rare bad-stop framing error path
+    out O1, r2, ERR
+    br pu_done
+  pu_ok:
+    ldi r1, 0x71
+    ext r2, r2, r1
+    ld r1, r3, PTRS
+    st r2, r1, SRING
+    ldi r2, 1
+    st r2, r1, STAG
+    add r1, r1, 1
+    and r1, r1, 31
+    st r1, r3, PTRS
+    ld r2, r3, PTRS + 1
+    xor r2, r1, r2
+    br pu_done if nrz
+    ld r2, r3, PTRS + 7
+    add r2, r2, 1
+    st r2, r3, PTRS + 7
+  pu_done:
+    tstf 2
+    br pu_rx if nrz
+    ld r2, r3, PTRS + 5
+    sub r2, r2, 1
+    br pu_ed if rz
+    sub r2, r2, 1
+    br pu_ec if rz
+    setst EE
+    ld r1, r3, PTRS + 4
+    ret
+  pu_rx:
+    setst RX
+    ld r1, r3, PTRS + 4
+    ret
+  pu_ed:
+    setst ED
+    ld r1, r3, PTRS + 4
+    ret
+  pu_ec:
+    setst EC
+    ld r1, r3, PTRS + 4
+    ret
+
+routine drain_load:
+    ld r1, r3, PTRS + 3
+    or r1, r1, r1
+    br dl_i2c if nrz
+  dl_spi:
+    ld r1, r3, PTRS
+    ld r2, r3, PTRS + 1
+    xor r1, r1, r2
+    br dl_spi_empty if rz
+    ld r1, r2, SRING
+    st r1, r3, PTRS + 4
+    ld r1, r2, STAG
+    add r2, r2, 1
+    and r2, r2, 31
+    st r2, r3, PTRS + 1
+    ldi r2, 1
+    st r2, r3, PTRS + 3
+    setf 2
+    or r1, r1, r1
+    br dl_ed if rz
+    sub r1, r1, 1
+    br dl_ec if rz
+    ldi r2, 3
+    st r2, r3, PTRS + 5
+    setst EE
+    ld r1, r3, PTRS + 4
+    ret
+  dl_ed:
+    ldi r2, 1
+    st r2, r3, PTRS + 5
+    setst ED
+    ld r1, r3, PTRS + 4
+    ret
+  dl_ec:
+    ldi r2, 2
+    st r2, r3, PTRS + 5
+    setst EC
+    ld r1, r3, PTRS + 4
+    ret
+  dl_spi_empty:
+  dl_i2c:
+    ld r2, r3, PTRS + 2
+    ld r1, r2, RING
+    or r1, r1, r1
+    br dl_none if rz
+    st r3, r2, RING
+    add r2, r2, 1
+    and r2, r2, 7
+    st r2, r3, PTRS + 2
+    ldi r2, 0
+    st r2, r3, PTRS + 3
+    setf 2
+    ldi r2, 2
+    st r2, r3, PTRS + 5
+    setst EC
+    ret
+  dl_none:
+    st r3, r3, PTRS + 3
+    ret

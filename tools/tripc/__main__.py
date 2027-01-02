@@ -8,6 +8,7 @@ import sys
 from .admission import analyze_admission, format_admission_report
 from .compiler import TrwError, compile_file, required_delivery_ports
 from .expr import evaluate
+from .fault_warnings import SOUNDINESS_LIMITS, check_image_faults
 from .response import analyze_queries, response_report
 from .linked_budget import compose_linked_response, linked_budget_report
 from .periodic_channel import analyze_compiled_channel, analyze_compiled_pipeline
@@ -29,6 +30,10 @@ def main():
     ap.add_argument('--admission-schedule', help='JSON tripwire.admission.v1 workload schedule for one producer')
     ap.add_argument('--admission-results', help='write tripwire.admission.v1 JSON results')
     ap.add_argument('--throughput-graph', action='store_true', help='append TEG/HSDF asymptotic throughput ceiling report')
+    ap.add_argument('--chip-version', default='v1.2', help='target silicon version for known-fault warnings (default: v1.2; pass v1.1.0 for v1.1.0 errata)')
+    ap.add_argument('--no-warn-faults', action='store_true', help='suppress known chip-fault warnings')
+    ap.add_argument('--no-warn-fault', action='append', default=[], metavar='ID', help='suppress one chip-fault warning ID (e.g. 160)')
+    ap.add_argument('--error-on-fault', action='store_true', help='exit 2 if any enabled chip-fault warning is emitted')
     args = ap.parse_args()
     if args.response_results and not args.response_queries:
         ap.error('--response-results requires --response-queries')
@@ -41,7 +46,13 @@ def main():
         name, _, expr = p.partition("=")
         params[name] = evaluate(expr, {})
     try:
-        image, report = compile_file(args.program, params)
+        image, report = compile_file(
+            args.program,
+            params,
+            warn_faults=not args.no_warn_faults,
+            disabled_faults=args.no_warn_fault,
+            chip_version=args.chip_version,
+        )
     except TrwError as e:
         print(f"tripc: {e}", file=sys.stderr)
         return 1
@@ -100,6 +111,15 @@ def main():
             'NOT a phase-aligned zero-loss proof.\n\n'
             f'```json\n{json.dumps(throughput, indent=2)}\n```\n'
         )
+    fault_warnings = []
+    if not args.no_warn_faults:
+        fault_warnings = check_image_faults(
+            image, chip_version=args.chip_version, disabled=args.no_warn_fault
+        )
+        for fw in fault_warnings:
+            print(f'tripc: warning: {fw.format()}', file=sys.stderr)
+        if fault_warnings:
+            print(f'tripc: note: {SOUNDINESS_LIMITS}', file=sys.stderr)
     if args.output:
         with open(args.output, "w") as f:
             json.dump(image, f, indent=1)
@@ -108,6 +128,8 @@ def main():
             f.write(report)
     else:
         print(report)
+    if args.error_on_fault and fault_warnings:
+        return 2
     if channel and channel['status'] != 'no_overrun':
         return 2
     if admission and admission['classification'] != 'conditional_pass':

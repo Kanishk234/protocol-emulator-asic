@@ -3,6 +3,8 @@
 Addresses and layouts come from tools/tripwire_spec.py (generated from spec/tripwire.yaml `host_map`).
 """
 
+import warnings
+
 import tripwire_spec as S
 
 HM = {name: addr for name, (addr, _) in S.HOST_MAP.items()}
@@ -191,13 +193,39 @@ class Host:
         """True once a lane has run since the last reset or clear: RUN bit 15."""
         return bool(self.read(HM["run"])[0] >> S.HOST_RUN_LIVE_BIT & 1)
 
-    def load(self, image, run=True):
+    def load(
+        self,
+        image,
+        run=True,
+        *,
+        warn_faults=True,
+        error_on_fault=False,
+        disabled_faults=(),
+        chip_version="v1.2",
+    ):
         """Load an image. The chip is always cleared first: also a load that was broken off, or one without a RUN,
         leaves settings behind, and RUN bit 15 does not show that (BUGS #206).
 
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
         program (BUGS #157). v1.1.0 cannot be cleared by a register write, and needs a pulse on rst_n.
+
+        Defaults to `chip_version="v1.2"` (all 21 known v1.1.0 faults are fixed in v1.2). Pass
+        `chip_version="v1.1.0"` explicitly when loading onto a frozen v1.1.0 board.
         """
+        if warn_faults:
+            from tripc.fault_warnings import SOUNDINESS_LIMITS, check_image_faults
+            found = check_image_faults(
+                image, chip_version=chip_version, disabled=disabled_faults
+            )
+            if found:
+                joined = "\n".join(fw.format() for fw in found)
+                if error_on_fault:
+                    raise RuntimeError(f"known chip fault(s) detected before load:\n{joined}")
+                warnings.warn(
+                    f"known chip fault(s) detected before load:\n{joined}\nNote: {SOUNDINESS_LIMITS}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
         for addr, words in clear_sequence():
             self.write(addr, words)
         if self.started():

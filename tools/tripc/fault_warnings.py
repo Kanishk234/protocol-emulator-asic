@@ -1,7 +1,9 @@
 """Conservative compile-time and host-load warnings for frozen v1.1.0 chip faults.
 
-Covers documented errata #160, #166, #172, and #173 with zero RTL mutation and
-zero changes to emitted firmware images. Shared by both `tripc` and `tools/host/`
+Default target is `v1.2`, where all 21 documented `v1.1.0` chip faults are fixed.
+Pass `chip_version="v1.1.0"` (or `tripc --chip-version v1.1.0`) to check frozen
+`v1.1.0` errata #160, #166, #172, and #173 with zero RTL mutation and zero
+changes to emitted firmware images. Shared by both `tripc` and `tools/host/`
 because every check operates strictly on the encoded image dictionary (`pins`,
 `connect`, `lanes`, `routines`, `sram`) — never by regex-scanning raw `.trw`
 hex literals (which contain CRC constants, Manchester tables, and HID data).
@@ -408,7 +410,7 @@ def _mk_warning(
 def check_image_faults(
     image: dict[str, Any],
     *,
-    chip_version: str = "v1.1.0",
+    chip_version: str = "v1.2",
     disabled: Collection[str] = (),
 ) -> list[FaultWarning]:
     """Run all applicable silicon-errata checks on a compiled TRIPWIRE image.

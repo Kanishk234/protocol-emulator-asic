@@ -90,8 +90,13 @@ routine send_jam:
     ],
 )
 def test_detects_all_targeted_bad_programs(src, expected_id, expected_certainty, expected_unit):
-    image, report = compile_text(src)
-    ws = check_image_faults(image)
+    # Default target is v1.2 (all 21 known v1.1.0 faults are fixed there).
+    default_image, default_report = compile_text(src)
+    assert check_image_faults(default_image) == []
+    assert f"fault #{expected_id}" not in default_report
+
+    image, report = compile_text(src, chip_version="v1.1.0")
+    ws = check_image_faults(image, chip_version="v1.1.0")
     ids = [w.fault_id for w in ws]
     assert expected_id in ids, f"expected #{expected_id}, got {ids}"
     match = next(w for w in ws if w.fault_id == expected_id)
@@ -112,8 +117,8 @@ lane L0:
     K0 = 0xB401
     slot: when I0 is EVENT do MOVB O0 <- I0, K0, deq, tag CTRL
 """
-    img, _ = compile_text(src_k)
-    assert [w.fault_id for w in check_image_faults(img)] == ["173"]
+    img, _ = compile_text(src_k, chip_version="v1.1.0")
+    assert [w.fault_id for w in check_image_faults(img, chip_version="v1.1.0")] == ["173"]
 
     src_getk = """\
 program bad173_getk
@@ -127,8 +132,8 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    img2, _ = compile_text(src_getk)
-    assert [w.fault_id for w in check_image_faults(img2)] == ["173"]
+    img2, _ = compile_text(src_getk, chip_version="v1.1.0")
+    assert [w.fault_id for w in check_image_faults(img2, chip_version="v1.1.0")] == ["173"]
 
 
 # ------------------------------------------------------------------ zero-FP negative controls
@@ -156,7 +161,7 @@ routine send:
     ret
 """
     img, _ = compile_text(src)
-    assert check_image_faults(img) == []
+    assert check_image_faults(img, chip_version="v1.1.0") == []
 
 
 def test_160_ignores_non_shift_rx_and_setn_without_rx_bit():
@@ -172,7 +177,7 @@ routine send:
     ret
 """
     img, _ = compile_text(src)
-    assert check_image_faults(img) == []
+    assert check_image_faults(img, chip_version="v1.1.0") == []
 
     src_tx_only = """\
 program ok160_tx
@@ -186,7 +191,7 @@ routine send:
     ret
 """
     img2, _ = compile_text(src_tx_only)
-    assert check_image_faults(img2) == []
+    assert check_image_faults(img2, chip_version="v1.1.0") == []
 
 
 def test_166_silent_when_unconnected_or_delim_or_line_crc():
@@ -264,9 +269,12 @@ def test_zero_false_alarms_across_all_shipped_programs():
     false_alarms = []
     for p in progs:
         img, _ = compile_file(p)
-        ws = check_image_faults(img)
-        if ws:
-            false_alarms.append((p.name, [w.format() for w in ws]))
+        ws_v12 = check_image_faults(img)
+        if ws_v12:
+            false_alarms.append((p.name, "v1.2", [w.format() for w in ws_v12]))
+        ws_v11 = check_image_faults(img, chip_version="v1.1.0")
+        if ws_v11:
+            false_alarms.append((p.name, "v1.1.0", [w.format() for w in ws_v11]))
     assert false_alarms == [], f"unexpected false alarms: {false_alarms}"
 
 
@@ -284,10 +292,10 @@ lane L0:
 """
     assert check_image_faults(compile_text(clean_decoys)[0]) == []
 
-    # Renaming routine / adding nop keeps #173 warning invariant.
+    # Renaming routine / adding nop keeps #173 warning invariant on v1.1.0.
     renamed = BAD_173_TRW.replace("send_jam", "my_renamed_routine").replace("ret", "nop\n    ret")
-    w_orig = [w.fault_id for w in check_image_faults(compile_text(BAD_173_TRW)[0])]
-    w_ren = [w.fault_id for w in check_image_faults(compile_text(renamed)[0])]
+    w_orig = [w.fault_id for w in check_image_faults(compile_text(BAD_173_TRW)[0], chip_version="v1.1.0")]
+    w_ren = [w.fault_id for w in check_image_faults(compile_text(renamed)[0], chip_version="v1.1.0")]
     assert w_orig == w_ren == ["173"]
 
 
@@ -303,8 +311,18 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     out_nowarn = tmp_path / "nowarn.json"
 
     env = {"PYTHONPATH": str(REPO_ROOT / "tools")}
-    p_warn = subprocess.run(
+    # Default target is v1.2: v1.1.0-only errata are silent.
+    p_default = subprocess.run(
         [sys.executable, "-m", "tripc", str(bad_file), "-o", str(out_warn)],
+        capture_output=True, text=True, env={**dict(__import__("os").environ), **env}, check=False,
+    )
+    assert p_default.returncode == 0
+    assert "fault #173" not in p_default.stderr
+    assert "fault #173" not in p_default.stdout
+
+    # Explicit v1.1.0 target emits the warning.
+    p_warn = subprocess.run(
+        [sys.executable, "-m", "tripc", str(bad_file), "--chip-version", "v1.1.0", "-o", str(out_warn)],
         capture_output=True, text=True, env={**dict(__import__("os").environ), **env}, check=False,
     )
     assert p_warn.returncode == 0
@@ -312,7 +330,7 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     assert SOUNDINESS_LIMITS in p_warn.stderr
 
     p_sup = subprocess.run(
-        [sys.executable, "-m", "tripc", str(bad_file), "-o", str(out_nowarn), "--no-warn-faults"],
+        [sys.executable, "-m", "tripc", str(bad_file), "--chip-version", "v1.1.0", "-o", str(out_nowarn), "--no-warn-faults"],
         capture_output=True, text=True, env={**dict(__import__("os").environ), **env}, check=False,
     )
     assert p_sup.returncode == 0
@@ -323,7 +341,7 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     assert out_warn.read_bytes() == out_nowarn.read_bytes()
 
     p_one = subprocess.run(
-        [sys.executable, "-m", "tripc", str(bad_file), "--no-warn-fault", "173"],
+        [sys.executable, "-m", "tripc", str(bad_file), "--chip-version", "v1.1.0", "--no-warn-fault", "173"],
         capture_output=True, text=True, env={**dict(__import__("os").environ), **env}, check=False,
     )
     assert p_one.returncode == 0
@@ -339,7 +357,7 @@ def test_cli_flags_stderr_and_byte_identical_image(tmp_path: pathlib.Path):
     assert "fault #173" not in p_v12.stdout
 
     p_err = subprocess.run(
-        [sys.executable, "-m", "tripc", str(bad_file), "--error-on-fault"],
+        [sys.executable, "-m", "tripc", str(bad_file), "--chip-version", "v1.1.0", "--error-on-fault"],
         capture_output=True, text=True, env={**dict(__import__("os").environ), **env}, check=False,
     )
     assert p_err.returncode == 2
@@ -361,7 +379,7 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    assert [w.fault_id for w in check_image_faults(compile_text(fn_src)[0])] == ["173"]
+    assert [w.fault_id for w in check_image_faults(compile_text(fn_src)[0], chip_version="v1.1.0")] == ["173"]
 
     # FP regression: imm=0x12 (0xB012, legal) must NOT be misread as regs[0x12 & 3] == regs[2] == 1.
     fp_src = """\
@@ -377,7 +395,7 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    assert check_image_faults(compile_text(fp_src)[0]) == []
+    assert check_image_faults(compile_text(fp_src)[0], chip_version="v1.1.0") == []
 
 
 def test_166_unused_line_bit5_does_not_suppress():
@@ -393,7 +411,7 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    ws = check_image_faults(compile_text(src)[0])
+    ws = check_image_faults(compile_text(src)[0], chip_version="v1.1.0")
     assert [w.fault_id for w in ws] == ["166"]
     assert "bit [5]" not in ws[0].remediation
 
@@ -439,7 +457,7 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    assert [w.fault_id for w in check_image_faults(compile_text(level_src)[0])] == ["172"]
+    assert [w.fault_id for w in check_image_faults(compile_text(level_src)[0], chip_version="v1.1.0")] == ["172"]
 
     shift_src = """\
 program ok172_shift_data
@@ -470,4 +488,4 @@ routine send:
     out O0, r1, CTRL
     ret
 """
-    assert [w.fault_id for w in check_image_faults(compile_text(src)[0])] == ["173"]
+    assert [w.fault_id for w in check_image_faults(compile_text(src)[0], chip_version="v1.1.0")] == ["173"]

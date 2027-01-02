@@ -201,13 +201,16 @@ class Host:
         warn_faults=True,
         error_on_fault=False,
         disabled_faults=(),
-        chip_version="v1.1.0",
+        chip_version="v1.2",
     ):
         """Load an image. The chip is always cleared first: also a load that was broken off, or one without a RUN,
         leaves settings behind, and RUN bit 15 does not show that (BUGS #206).
 
         A halt freezes a lane where it stands. A routine that was waiting would then carry over into the next
         program (BUGS #157). v1.1.0 cannot be cleared by a register write, and needs a pulse on rst_n.
+
+        Defaults to `chip_version="v1.2"` (all 21 known v1.1.0 faults are fixed in v1.2). Pass
+        `chip_version="v1.1.0"` explicitly when loading onto a frozen v1.1.0 board.
         """
         if warn_faults:
             from tripc.fault_warnings import SOUNDINESS_LIMITS, check_image_faults

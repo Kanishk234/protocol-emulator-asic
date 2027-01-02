@@ -75,7 +75,7 @@ class Compiler:
         *,
         warn_faults=True,
         disabled_faults=(),
-        chip_version="v1.1.0",
+        chip_version="v1.2",
     ):
         self.file = file
         self.lines = text.splitlines()
@@ -574,7 +574,7 @@ def compile_text(
     *,
     warn_faults=True,
     disabled_faults=(),
-    chip_version="v1.1.0",
+    chip_version="v1.2",
 ):
     return Compiler(
         text,
@@ -592,7 +592,7 @@ def compile_file(
     *,
     warn_faults=True,
     disabled_faults=(),
-    chip_version="v1.1.0",
+    chip_version="v1.2",
 ):
     path = pathlib.Path(path)
     return compile_text(

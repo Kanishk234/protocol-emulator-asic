@@ -52,12 +52,23 @@ class FakeHostXfer:
         return bytes(out)
 
 
-def test_host_load_warns_on_fault_173_and_still_loads():
+def test_host_load_defaults_to_v12_and_is_silent():
+    img, _ = compile_text(BAD_173_TRW)
+    xfer = FakeHostXfer()
+    h = Host(xfer)
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter("always")
+        h.load(img)
+    assert rec == []
+    assert xfer.writes > 0
+
+
+def test_host_load_warns_on_fault_173_for_v110_and_still_loads():
     img, _ = compile_text(BAD_173_TRW)
     xfer = FakeHostXfer()
     h = Host(xfer)
     with pytest.warns(RuntimeWarning, match=r"fault #173") as rec:
-        h.load(img)
+        h.load(img, chip_version="v1.1.0")
     assert SOUNDINESS_LIMITS in str(rec[0].message)
     assert xfer.writes > 0
 
@@ -67,7 +78,7 @@ def test_host_load_error_on_fault_aborts_before_writes():
     xfer = FakeHostXfer()
     h = Host(xfer)
     with pytest.raises(RuntimeError, match=r"fault #173"):
-        h.load(img, error_on_fault=True)
+        h.load(img, chip_version="v1.1.0", error_on_fault=True)
     assert xfer.writes == 0
 
 
@@ -76,13 +87,13 @@ def test_host_load_respects_warn_opt_out_and_disabled_ids():
     h1 = Host(FakeHostXfer())
     with warnings.catch_warnings(record=True) as rec:
         warnings.simplefilter("always")
-        h1.load(img, warn_faults=False)
+        h1.load(img, chip_version="v1.1.0", warn_faults=False)
     assert rec == []
 
     h2 = Host(FakeHostXfer())
     with warnings.catch_warnings(record=True) as rec2:
         warnings.simplefilter("always")
-        h2.load(img, disabled_faults=("173",))
+        h2.load(img, chip_version="v1.1.0", disabled_faults=("173",))
     assert rec2 == []
 
 
@@ -92,6 +103,6 @@ def test_host_load_clean_and_decoy_silent():
     h = Host(xfer)
     with warnings.catch_warnings(record=True) as rec:
         warnings.simplefilter("always")
-        h.load(img)
+        h.load(img, chip_version="v1.1.0")
     assert rec == []
     assert xfer.writes > 0

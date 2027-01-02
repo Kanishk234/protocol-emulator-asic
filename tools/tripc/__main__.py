@@ -30,7 +30,7 @@ def main():
     ap.add_argument('--admission-schedule', help='JSON tripwire.admission.v1 workload schedule for one producer')
     ap.add_argument('--admission-results', help='write tripwire.admission.v1 JSON results')
     ap.add_argument('--throughput-graph', action='store_true', help='append TEG/HSDF asymptotic throughput ceiling report')
-    ap.add_argument('--chip-version', default='v1.1.0', help='target silicon version for known-fault warnings (default: v1.1.0)')
+    ap.add_argument('--chip-version', default='v1.2', help='target silicon version for known-fault warnings (default: v1.2; pass v1.1.0 for v1.1.0 errata)')
     ap.add_argument('--no-warn-faults', action='store_true', help='suppress known chip-fault warnings')
     ap.add_argument('--no-warn-fault', action='append', default=[], metavar='ID', help='suppress one chip-fault warning ID (e.g. 160)')
     ap.add_argument('--error-on-fault', action='store_true', help='exit 2 if any enabled chip-fault warning is emitted')

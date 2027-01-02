@@ -1,0 +1,144 @@
+name: issue63-gl-timing
+on:
+  push:
+    branches:
+      - feat/issue63-gl-timing
+  workflow_dispatch:
+    inputs:
+      gds_run_id:
+        description: Successful v1.2-asic gds.yaml run ID
+        required: true
+        default: '52488838736'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  gl-timing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - corner: slow
+            suite: chip
+            module: test_usb_keyboard
+            test: pc_reads_typed_keys
+          - corner: fast
+            suite: chip
+            module: test_usb_keyboard
+            test: pc_reads_typed_keys
+          - corner: slow
+            suite: chip
+            module: test_ethernet_demo
+            test: receive_with_crc
+          - corner: fast
+            suite: chip
+            module: test_ethernet_demo
+            test: receive_with_crc
+          - corner: slow
+            suite: chip
+            module: test_all_three
+            test: test_all_three_400k
+          - corner: fast
+            suite: chip
+            module: test_all_three
+            test: test_all_three_400k
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Bind and verify official v1.2-asic GDS run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.gds_run_id || '52488838736' }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          mkdir -p build/gl_timing
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > build/gl_timing/gds-source.json
+          jq -e '.status == "completed" and .conclusion == "success" and .path == ".github/workflows/gds.yaml"' build/gl_timing/gds-source.json
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$(jq -r .head_sha build/gl_timing/gds-source.json)" >> "$GITHUB_OUTPUT"
+          jq -r '{id, head_branch, head_sha, conclusion, created_at}' build/gl_timing/gds-source.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+          path: submission
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+      - name: Read exact PDK identity from tt_submission
+        run: |
+          jq -e '.PDK == "ihp-sg13cmos5l"' submission/tt_submission/pdk.json
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION submission/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          cat submission/tt_submission/pdk.json
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: /home/runner/pdk
+      - uses: actions/download-artifact@v7
+        with:
+          name: GDS_logs
+          path: gds_logs
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+      - name: Install Tiny Tapeout Icarus 13, sigrok-cli, and Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sigrok-cli
+          pip install -r requirements-dev.txt
+          CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/tripwire"
+          mkdir -p "$CACHE"
+          curl -sfL -o "$CACHE/iverilog13.deb" \
+            "https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb"
+          rm -rf "$CACHE/iverilog-13"
+          dpkg-deb -x "$CACHE/iverilog13.deb" "$CACHE/iverilog-13"
+          "$CACHE/iverilog-13/usr/bin/iverilog" -B "$CACHE/iverilog-13/usr/lib/ivl" -V | sed -n 1p
+          sigrok-cli --version | sed -n 1p
+      - name: Verify RTL/config equivalence with GDS source and locate SDF dir
+        id: paths
+        run: |
+          GDS_SHA="${{ steps.source.outputs.head_sha }}"
+          git fetch --depth=1 origin "$GDS_SHA"
+          git diff --quiet "$GDS_SHA" HEAD -- src/ macro/ info.yaml config.json
+          echo "NETLIST=$PWD/submission/tt_submission/tt_um_tripwire.v" >> "$GITHUB_OUTPUT"
+          SDF_DIR=$(find gds_logs -type d -path '*/final/sdf' | head -n 1)
+          test -n "$SDF_DIR"
+          test -f "$SDF_DIR/nom_slow_1p08V_125C/tt_um_tripwire__nom_slow_1p08V_125C.sdf"
+          test -f "$SDF_DIR/nom_fast_1p32V_m40C/tt_um_tripwire__nom_fast_1p32V_m40C.sdf"
+          echo "SDF_DIR=$PWD/$SDF_DIR" >> "$GITHUB_OUTPUT"
+          sha256sum "$PWD/submission/tt_submission/tt_um_tripwire.v" \
+            "$PWD/$SDF_DIR"/nom_*/tt_um_tripwire__nom_*.sdf
+      - name: Run SDF-annotated gate-level test (${{ matrix.corner }}:${{ matrix.module }}:${{ matrix.test }})
+        env:
+          PDK_ROOT: /home/runner/pdk
+          JOBS: '1'
+          LIMIT: '6600'
+        run: |
+          export VIRTUAL_ENV="$(python -c 'import sys; print(sys.prefix)')"
+          bash scripts/gl_timing.sh \
+            "${{ steps.paths.outputs.NETLIST }}" \
+            "${{ steps.paths.outputs.SDF_DIR }}" \
+            "${{ matrix.corner }}:${{ matrix.suite }}:${{ matrix.module }}:${{ matrix.test }}"
+      - name: Print SDF inputs and simulation summary
+        if: always()
+        run: |
+          echo "=== inputs.sha256 ==="
+          cat build/gl_timing/inputs.sha256 || true
+          echo "=== path_delays & test summary ==="
+          grep -E 'path_delays:|TESTS=|PASS=|FAIL=|turnaround|all active together|AssertionError|FAILED' \
+            "build/gl_timing/${{ matrix.corner }}_${{ matrix.test }}.log" | tail -n 80 || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: issue63-${{ matrix.corner }}-${{ matrix.test }}
+          path: |
+            build/gl_timing/*.log
+            build/gl_timing/*.xml
+            build/gl_timing/*.sha256
+            build/gl_timing/*.json
+            test_internal/chip/all_three_*.vcd
